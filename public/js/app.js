@@ -233,13 +233,12 @@ function bindLevelButtons(group) {
 }
 
 async function switchLevel(level) {
-  if (!DIFFICULTIES.includes(level) || level === state.level) return;
+  if (!DIFFICULTIES.includes(level)) return;
+  // After a failed load any level may be tried again, also the current one.
+  if (level === state.level && $('app').dataset.phase !== 'error') return;
   if (['ready', 'set', 'go'].includes(state.round?.phase)) return; // no switching mid-round
-  const previous = state.level;
   state.level = level;
-  const ok = await loadPuzzle();
-  if (ok) savePref('level', level);
-  else if (state.level === level && $('app').dataset.phase === 'error') state.level = previous; // allow a retry
+  if (await loadPuzzle()) savePref('level', level); // remembered only once it loaded
 }
 
 // ---------- grid drawing ----------
