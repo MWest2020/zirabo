@@ -19,8 +19,9 @@
 </head>
 <body class="embed">
   <div class="app" id="app" data-phase="loading">
+    <h1 class="sr-only">Honeybomb</h1>
     <header class="top">
-      <a class="brand" href="/" aria-label="Honeybomb home">
+      <a class="brand" href="/" aria-label="Honeybomb home" target="_blank" rel="noopener">
         <img src="/img/logo.svg" alt="" width="36" height="36">
         <span class="wordmark">Honeybomb</span>
       </a>
@@ -30,7 +31,7 @@
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
           <button type="button" data-lang="nl" aria-pressed="false">NL</button>
         </div>
-        <a class="about-link" id="aboutLink" href="/about" aria-label="About Honeybomb">?</a>
+        <a class="about-link" id="aboutLink" href="/about" aria-label="About Honeybomb" target="_blank" rel="noopener">?</a>
       </div>
     </header>
 
@@ -50,7 +51,7 @@
     <div class="slots" id="slots" aria-label="Hidden words"></div>
 
     <main class="board">
-      <svg class="grid" id="grid" role="application" aria-label="Letter grid"></svg>
+      <svg class="grid" id="grid" role="group" aria-label="Letter grid"></svg>
       <div class="callout" id="callout" aria-live="assertive"></div>
       <div class="intro" id="intro">
         <p class="tagline" id="tagline">Sniff out the words before it blows.</p>
@@ -67,6 +68,6 @@
     <p class="note" id="storageNote" hidden></p>
 
   </div>
-  <noscript><p class="noscript">Honeybomb needs JavaScript to play. See <a href="/about">About</a>.</p></noscript>
+  <noscript><p class="noscript">Honeybomb needs JavaScript to play. See <a href="/about" target="_blank" rel="noopener">About</a>.</p></noscript>
 </body>
 </html>

@@ -121,6 +121,6 @@ https://honeybomb.westerweel.work/r/123?s=6-8-38-ggygggxx
 
 ## Word lists
 
-English: 12dicts by Alan Beale (public domain / AGID terms). Dutch: OpenTaal (Revised BSD) with
-word frequencies from Tatoeba (CC BY 2.0 FR). All allow commercial use; see
-[data/LICENSES.md](data/LICENSES.md).
+English: 12dicts by Alan Beale (public domain). Dutch: OpenTaal (Revised BSD). Word frequencies
+for both from Tatoeba's sentences (CC BY 2.0 FR). All allow commercial use; see
+[data/LICENSES.md](data/LICENSES.md). The site carries the notices at `/licenses.txt`.

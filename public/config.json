@@ -11,6 +11,9 @@
     "bonusWordPoints": 5,
     "bonusWordsResetFuse": false,
     "foundFlashMs": 450,
+    "goCalloutMs": 700,
+    "toastMs": 1400,
+    "endCalloutMs": 1600,
     "endRevealDelayMs": 900
   },
   "puzzle": {

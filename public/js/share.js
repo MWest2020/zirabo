@@ -7,7 +7,9 @@
 //   example: 6-8-38-ggygggxx  ->  6/8, 3.8 s average
 
 export const STATUS_EMOJI = { g: '🟩', y: '🟨', x: '⬛' };
-const MAX_WORDS = 12;
+// The share image has room for 8 squares; puzzle.wordsPerPuzzle may not go above this
+// (tests/unit/share.test.mjs checks the config against it).
+export const MAX_WORDS = 8;
 const MAX_AVG_TENTHS = 999;
 
 export function encodeResult({ found, total, avgMs, statuses }) {
@@ -18,7 +20,7 @@ export function encodeResult({ found, total, avgMs, statuses }) {
 /** Parses and checks `s`; returns null for anything malformed or inconsistent. */
 export function decodeResult(s) {
   if (typeof s !== 'string' || s.length > 40) return null;
-  const m = /^(\d{1,2})-(\d{1,2})-(\d{1,3})-([gyx]{1,12})$/.exec(s);
+  const m = /^(\d{1,2})-(\d{1,2})-(\d{1,3})-([gyx]{1,8})$/.exec(s);
   if (!m) return null;
   const found = Number(m[1]);
   const total = Number(m[2]);

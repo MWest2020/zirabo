@@ -25,7 +25,7 @@ export function teaserHtml({ origin, n, result, lang }) {
   const card = result
     ? `<p class="big">${result.found}/${result.total}</p>
         <p>${result.found ? `${esc(formatAvg(result.avgMs))} average per word` : 'No words this time'}</p>
-        <p class="emoji-row" aria-label="Per word: green fast, yellow slower, black missed">${esc(emojiRow(result.statuses))}</p>
+        <p class="emoji-row" role="img" aria-label="${result.statuses.split('').map((c) => ({ g: 'fast', y: 'slower', x: 'missed' }[c])).join(', ')}">${esc(emojiRow(result.statuses))}</p>
         <p class="challenge">A friend found ${result.found} of ${result.total} words${esc(avg)}. Can you beat it?</p>`
     : '<p class="challenge">Can you beat today’s Honeybomb?</p>';
   return `<!doctype html>
@@ -66,6 +66,11 @@ export function teaserHtml({ origin, n, result, lang }) {
 </body>
 </html>
 `;
+}
+
+export async function onRequestHead(ctx) {
+  const res = await onRequestGet(ctx);
+  return new Response(null, { status: res.status, headers: res.headers });
 }
 
 export async function onRequestGet({ request, params }) {

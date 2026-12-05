@@ -15,7 +15,7 @@ test('encode and decode round-trip', () => {
 
 test('decode rejects malformed or inconsistent input', () => {
   for (const bad of [null, '', 'abc', '6-8-38', '6-8-38-ggygggx', '7-8-38-ggygggxx', '6-8-38-xxggyggg',
-    '9-8-38-gggggggg', '0-8-12-xxxxxxxx', '6-8-38-ggygggxx<script>', '6-0-0-', '6-8-1000-ggygggxx',
+    '9-8-38-gggggggg', '0-8-12-xxxxxxxx', '6-8-38-ggygggxx<script>', '6-0-0-', '6-8-1000-ggygggxx', '9-9-30-ggggggggg',
     '6-8-38-GGYGGGXX', '1-13-10-gxxxxxxxxxxxx']) {
     assert.equal(decodeResult(bad), null, String(bad));
   }
@@ -41,4 +41,11 @@ test('Dutch results are labelled and link with l=nl', () => {
   assert.equal(shareText(3, r, 'nl'), '💣 Honeybomb NL #3 · 0/5\n⬛⬛⬛⬛⬛');
   assert.ok(shareUrl('https://x.test', 3, r, 'nl').endsWith('/r/3?s=0-5-0-xxxxx&l=nl'));
   assert.equal(emojiRow('gyx'), '🟩🟨⬛');
+});
+
+test('the configured maximum words per puzzle fits the share image', async () => {
+  const { MAX_WORDS } = await import('../../public/js/share.js');
+  const { readFileSync } = await import('node:fs');
+  const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
+  assert.ok(cfg.puzzle.wordsPerPuzzle[1] <= MAX_WORDS);
 });

@@ -30,7 +30,12 @@ const state = {
   countdownTimer: 0,
   canStore: false,
   lastPhase: null,
+  revealTimer: 0,
+  loadSeq: 0,
 };
+
+/** UI timings from the config, with defaults for older config files. */
+const ui = (key, fallback) => state.cfg?.game?.[key] ?? fallback;
 
 // ---------- loading ----------
 
@@ -61,15 +66,26 @@ async function boot() {
 }
 
 async function loadPuzzle() {
+  const seq = ++state.loadSeq;
   cancelAnimationFrame(state.raf);
   clearInterval(state.countdownTimer);
+  clearTimeout(state.revealTimer);
+  clearTimeout(calloutTimer);
+  clearTimeout(toastTimer);
+  state.pointer = null;
+  delete $('app').dataset.falseStart;
+  delete $('fuse').dataset.resets;
+  delete $('fuse').dataset.fuseMs;
+  $('callout').className = 'callout';
+  $('toast').className = 'toast';
   let data;
   try {
     data = await loadJson(`/puzzles/${state.lang}.json`);
   } catch {
-    showFatal(state.lang);
+    if (seq === state.loadSeq) showFatal(state.lang);
     return;
   }
+  if (seq !== state.loadSeq) return; // a newer load (language switch) took over
   state.n = puzzleNumber(Date.now(), state.cfg.daily);
   state.puzzle = data.puzzles[backlogIndex(state.n, data.count)];
   state.lay = layout(state.puzzle.rings);
@@ -81,16 +97,20 @@ async function loadPuzzle() {
   applyTexts();
   drawGrid();
   drawSlots();
-  updateHud(performance.now());
   const stats = loadStats(state.lang);
   const played = stats.history[state.n];
   $('result').hidden = true;
   if (played) {
+    // Already played today: show the stored result, an empty fuse and the stored score.
+    state.round.phase = 'over';
+    state.round.score = Number(played.score) || 0;
     setPhase('over');
     $('intro').hidden = true;
     revealSolution();
     showResult(played, stats, true);
+    updateHud(performance.now());
   } else {
+    updateHud(performance.now());
     setPhase('idle');
     $('intro').hidden = false;
   }
@@ -99,6 +119,7 @@ async function loadPuzzle() {
 
 function showFatal(lang) {
   $('app').dataset.phase = 'error';
+  $('intro').hidden = true;
   $('callout').textContent = t(lang, 'loadError');
   $('callout').className = 'callout show error';
 }
@@ -125,6 +146,8 @@ function applyTexts() {
     b.setAttribute('aria-pressed', String(b.dataset.lang === L));
   }
   $('slots').setAttribute('aria-label', t(L, 'wordSlots', { n: state.puzzle.words.length }));
+  $('grid').setAttribute('aria-label', t(L, 'gridLabel'));
+  $('app').style.setProperty('--found-flash', `${ui('foundFlashMs', 450)}ms`);
 }
 
 function bindStatic() {
@@ -221,7 +244,9 @@ function drawSlots(missed = []) {
   const rest = state.puzzle.words.map((w) => w.word).filter((w) => !foundWords.includes(w));
   rest.sort((a, b) => a.length - b.length);
   for (const w of [...foundWords, ...rest]) {
-    const slot = document.createElement('span');
+    const isMissed = missed.includes(w);
+    const slot = document.createElement(isMissed ? 'button' : 'span');
+    if (isMissed) slot.type = 'button';
     const isFound = foundWords.includes(w);
     slot.className = `slot${isFound ? ' found' : ''}${missed.includes(w) ? ' missed' : ''}`;
     if (isFound || missed.includes(w)) {
@@ -231,11 +256,7 @@ function drawSlots(missed = []) {
       slot.dataset.len = String(w.length);
       for (let i = 0; i < w.length; i++) slot.appendChild(document.createElement('i'));
     }
-    if (missed.includes(w)) {
-      slot.tabIndex = 0;
-      slot.addEventListener('click', () => showWordPath(w));
-      slot.addEventListener('keydown', (e) => { if (e.key === 'Enter') showWordPath(w); });
-    }
+    if (isMissed) slot.addEventListener('click', () => showWordPath(w));
     box.appendChild(slot);
   }
 }
@@ -272,21 +293,29 @@ function tick() {
   const r = state.round;
   if (!r || r.phase === 'idle') return;
   const now = performance.now();
-  const before = r.phase;
-  const changes = r.update(now);
-  for (const c of changes) {
-    if (c === 'set') {
-      setPhase('set');
-      callout(t(state.lang, 'set'), 'phase');
-    } else if (c === 'go') {
-      setPhase('go');
-      callout(t(state.lang, 'go'), 'phase go', 700);
-      $('fuse').dataset.fuseMs = String(r.fuseMs);
-    } else if (c === 'over' && before !== 'over') {
-      finish();
-    }
-  }
+  r.update(now);
+  syncPhase();
   updateHud(now);
+}
+
+/**
+ * Applies the side effects of the round's phase (callouts, finish) by comparing it with the
+ * phase the page last showed, so a change made inside attempt()/submit() is never missed.
+ */
+function syncPhase() {
+  const r = state.round;
+  if (!r || r.phase === state.lastPhase) return;
+  const prev = state.lastPhase;
+  if (r.phase === 'set') {
+    setPhase('set');
+    callout(t(state.lang, 'set'), 'phase');
+  } else if (r.phase === 'go') {
+    setPhase('go');
+    callout(t(state.lang, 'go'), 'phase go', ui('goCalloutMs', 700));
+    $('fuse').dataset.fuseMs = String(r.fuseMs);
+  } else if (r.phase === 'over' && prev !== 'over') {
+    finish();
+  }
 }
 
 function updateHud(now) {
@@ -320,7 +349,7 @@ function toast(text, kind = '') {
   el2.textContent = text;
   el2.className = `toast show ${kind}`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el2.className = 'toast'; }, 1400);
+  toastTimer = setTimeout(() => { el2.className = 'toast'; }, ui('toastMs', 1400));
 }
 
 // ---------- input: shared ----------
@@ -329,7 +358,9 @@ function toast(text, kind = '') {
 function beginInput() {
   const r = state.round;
   if (!r) return false;
+  tick(); // apply any phase change that is due before judging the input
   const a = r.attempt(performance.now());
+  syncPhase();
   if (a.type === 'falseStart') {
     toast(t(state.lang, 'falseStart', { s: (a.penaltyMs / 1000).toFixed(a.penaltyMs % 1000 ? 1 : 0) }), 'bad');
     $('app').dataset.falseStart = 'true';
@@ -351,6 +382,7 @@ function submitWord(word, path) {
     clearPath();
     return;
   }
+  tick();
   const res = r.submit(word, performance.now());
   switch (res.type) {
     case 'found': {
@@ -361,7 +393,6 @@ function submitWord(word, path) {
       drawSlots();
       $('fuse').dataset.fuseMs = String(r.fuseMs);
       $('fuse').dataset.resets = String(Number($('fuse').dataset.resets || 0) + 1);
-      if (res.done) finish();
       break;
     }
     case 'bonus':
@@ -382,6 +413,7 @@ function submitWord(word, path) {
     default:
       clearPath();
   }
+  syncPhase(); // the round may have ended (all words found, or the fuse ran out)
   updateHud(performance.now());
 }
 
@@ -424,6 +456,7 @@ function tileAt(evt, tight) {
 
 function onPointerDown(evt) {
   if (evt.button !== undefined && evt.button > 0) return;
+  if (state.pointer !== null || evt.isPrimary === false) return; // ignore a second finger
   const r = state.round;
   if (!r || r.phase === 'idle' || r.phase === 'over') return;
   evt.preventDefault();
@@ -465,7 +498,8 @@ function onPointerUp(evt) {
   submitWord(word, path);
 }
 
-function onPointerCancel() {
+function onPointerCancel(evt) {
+  if (state.pointer !== evt.pointerId) return;
   state.pointer = null;
   clearPath();
 }
@@ -477,7 +511,8 @@ function onKey(evt) {
   const r = state.round;
   if (!r) return;
   const key = evt.key;
-  if (r.phase === 'idle' && key === 'Enter' && !$('intro').hidden && document.activeElement?.tagName !== 'BUTTON') {
+  const onControl = document.activeElement?.closest?.('a, button, input, textarea, select, [tabindex]');
+  if (r.phase === 'idle' && key === 'Enter' && !$('intro').hidden && !onControl) {
     evt.preventDefault();
     startRound();
     return;
@@ -488,6 +523,7 @@ function onKey(evt) {
     if (state.pointer !== null) return;
     if (!state.typed && !beginInput()) return;
     if (r.phase !== 'go') return;
+    if (state.typed.length >= state.cfg.puzzle.maxWordLength) return;
     const next = state.typed + key.toLowerCase();
     const path = findPath(state.lay, state.puzzle.grid, next, state.path);
     if (!path) {
@@ -527,19 +563,22 @@ function finish() {
   cancelAnimationFrame(state.raf);
   const r = state.round;
   setPhase('over');
+  state.pointer = null;
+  state.typed = '';
   state.path = [];
   renderTiles();
   const res = r.result();
-  callout(t(state.lang, r.reason === 'cleared' ? 'cleared' : 'boom'), r.reason === 'cleared' ? 'phase win' : 'phase boom', 1600);
+  callout(t(state.lang, r.reason === 'cleared' ? 'cleared' : 'boom'), r.reason === 'cleared' ? 'phase win' : 'phase boom', ui('endCalloutMs', 1600));
   const entry = {
     found: res.found, total: res.total, avgMs: Math.round(res.avgMs), statuses: res.statuses,
     score: res.score, reason: res.reason, missed: res.missed, bonus: res.bonus, falseStart: res.falseStart,
   };
   const stats = recordPlay(state.lang, state.n, entry);
-  setTimeout(() => {
+  clearTimeout(state.revealTimer);
+  state.revealTimer = setTimeout(() => {
     revealSolution(res.missed);
     showResult(entry, stats, false);
-  }, state.cfg.game.endRevealDelayMs);
+  }, ui('endRevealDelayMs', 900));
 }
 
 function revealSolution(missed = null) {
@@ -613,6 +652,8 @@ function showResult(entry, stats, revisit) {
   const shareOut = document.createElement('div');
   shareOut.id = 'shareOut';
   shareOut.className = 'share-out';
+  shareOut.setAttribute('role', 'status');
+  shareOut.setAttribute('aria-live', 'polite');
   box.appendChild(shareOut);
 
   if (state.canStore) {
@@ -670,6 +711,7 @@ async function doShare(entry) {
     ta.readOnly = true;
     ta.rows = 3;
     ta.value = full;
+    ta.setAttribute('aria-label', t(L, 'share'));
     out.append(p, ta);
     ta.select();
   }

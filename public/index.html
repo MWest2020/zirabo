@@ -19,6 +19,7 @@
 </head>
 <body>
   <div class="app" id="app" data-phase="loading">
+    <h1 class="sr-only">Honeybomb</h1>
     <header class="top">
       <a class="brand" href="/" aria-label="Honeybomb home">
         <img src="/img/logo.svg" alt="" width="36" height="36">
@@ -50,7 +51,7 @@
     <div class="slots" id="slots" aria-label="Hidden words"></div>
 
     <main class="board">
-      <svg class="grid" id="grid" role="application" aria-label="Letter grid"></svg>
+      <svg class="grid" id="grid" role="group" aria-label="Letter grid"></svg>
       <div class="callout" id="callout" aria-live="assertive"></div>
       <div class="intro" id="intro">
         <p class="tagline" id="tagline">Sniff out the words before it blows.</p>

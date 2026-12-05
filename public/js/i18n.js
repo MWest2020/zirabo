@@ -38,6 +38,7 @@ export const STRINGS = {
     wordSlots: 'Hidden words: {n}',
     fuse: 'Fuse',
     typeHint: 'Type a word, Enter to try it, Esc to clear',
+    gridLabel: 'Letter grid: swipe across touching tiles or type a word',
   },
   nl: {
     tagline: 'Snuffel de woorden op voor hij ontploft.',
@@ -76,6 +77,7 @@ export const STRINGS = {
     wordSlots: 'Verborgen woorden: {n}',
     fuse: 'Lont',
     typeHint: 'Typ een woord, Enter om te proberen, Esc om te wissen',
+    gridLabel: 'Letterraster: veeg over tegels die elkaar raken of typ een woord',
   },
 };
 

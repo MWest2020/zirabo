@@ -27,3 +27,11 @@ test('the shown streak drops to 0 when yesterday was missed', () => {
   assert.equal(currentStreak(s, 3), 2);
   assert.equal(currentStreak(s, 4), 0);
 });
+
+test('malformed stored stats are ignored instead of breaking the page', async () => {
+  const { validStats } = await import('../../public/js/storage.js');
+  for (const bad of [null, 'x', 42, [], {}, { history: null }, { history: {}, streak: 'a', maxStreak: 0, lastN: 0 }]) {
+    assert.equal(validStats(bad), null, JSON.stringify(bad));
+  }
+  assert.ok(validStats({ history: {}, streak: 0, maxStreak: 0, lastN: 0 }));
+});

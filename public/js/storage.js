@@ -32,8 +32,18 @@ function write(key, value) {
   }
 }
 
+const emptyStats = () => ({ history: {}, streak: 0, maxStreak: 0, lastN: 0 });
+
+/** Stored stats, or empty ones when nothing (or something malformed) is stored. */
 export function loadStats(lang) {
-  return read(`stats:${lang}`, { history: {}, streak: 0, maxStreak: 0, lastN: 0 });
+  return validStats(read(`stats:${lang}`, null)) ?? emptyStats();
+}
+
+export function validStats(v) {
+  const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+  if (!isObj(v) || !isObj(v.history)) return null;
+  if (![v.streak, v.maxStreak, v.lastN].every(Number.isFinite)) return null;
+  return v;
 }
 
 /** Pure: the stats after playing puzzle `n` with `entry`. Replaying the same `n` changes nothing. */

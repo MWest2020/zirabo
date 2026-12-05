@@ -23,8 +23,11 @@ async function assets() {
 const coverage = (bits, i) => (i & 1 ? bits[i >> 1] & 15 : bits[i >> 1] >> 4);
 
 function stamp(img, W, bits, w, h, x0, y0, rampStart) {
+  const H = LAYOUT.height;
   for (let y = 0; y < h; y++) {
+    if (y0 + y < 0 || y0 + y >= H) continue;
     for (let x = 0; x < w; x++) {
+      if (x0 + x < 0 || x0 + x >= W) continue; // never touch the next row or its filter byte
       const c = coverage(bits, y * w + x);
       if (c) img[(y0 + y) * (W + 1) + 1 + x0 + x] = rampStart + c;
     }
@@ -51,9 +54,9 @@ export async function renderOg(n, result) {
     const avg = result.found ? ` · ${(result.avgTenths / 10).toFixed(1)}s avg` : '';
     text(img, A, `${result.found}/${result.total}${avg}`, LAYOUT.line2X, LAYOUT.line2Y);
     const ramp = { g: LAYOUT.ramps.good, y: LAYOUT.ramps.slow, x: LAYOUT.ramps.miss };
-    // Eight squares fit on the card (puzzle.wordsPerPuzzle is at most 8).
+    // Eight squares fit on the card; decodeResult accepts at most MAX_WORDS (8) words.
     const step = LAYOUT.sq + LAYOUT.gap;
-    [...result.statuses].slice(0, 8).forEach((st, i) => {
+    [...result.statuses].forEach((st, i) => {
       stamp(img, LAYOUT.width, A.square, LAYOUT.sq, LAYOUT.sq, LAYOUT.squaresX + i * step, LAYOUT.squaresY, ramp[st]);
     });
   }

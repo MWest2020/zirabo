@@ -216,6 +216,10 @@ test.describe('Honeybomb', () => {
     const body = await img.body();
     expect(body.readUInt32BE(16)).toBe(1200);
     expect(body.readUInt32BE(20)).toBe(627);
+    // Link-preview crawlers may probe with HEAD first.
+    expect((await request.head('/og/12.png?s=6-8-38-ggygggxx')).status()).toBe(200);
+    expect((await request.head('/r/12?s=6-8-38-ggygggxx')).status()).toBe(200);
+    expect((await request.get('/licenses.txt')).status()).toBe(200);
   });
 
   test('embed: allowed on Mark\'s site and Honeybomb itself, blocked elsewhere', async ({ page, browserName, baseURL }) => {

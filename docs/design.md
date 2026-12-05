@@ -18,8 +18,8 @@ Puzzles are made offline by `generator/generate.mjs` and committed as `public/pu
    be contained in one ("plane"/"planet"), and may not have been hidden in the last 180 days.
 4. **Fillers.** Tiles that no word uses get letters chosen to add as few extra common words as
    possible. Common letters are tried first, so a filler does not stand out as a rare letter.
-5. **Checks.** A severe blocklist entry (slur, sexual profanity) traceable anywhere rejects the
-   attempt. So do more than 12 (EN) or 14 (NL) bonus words, or more than 35% fillers.
+5. **Checks.** A severe blocklist entry (slur, sexual profanity, also a three-letter root such
+   as "kut") traceable anywhere rejects the attempt. So do more than 12 (EN) or 14 (NL) bonus words, or more than 35% fillers.
 
 Each attempt is seeded from (language, puzzle number, attempt), so the generator is reproducible.
 Once the game is live, run it only with the default "extend" mode: it keeps the existing puzzles.
@@ -92,10 +92,14 @@ wordmark hides and only the logo shows).
 
 Details and verbatim notices: `data/LICENSES.md`. In short, every source allows commercial use:
 
-| Language | Words from | Common-word filter | Licence |
+| Language | Words from (spelling) | Common-word filter | Licence |
 |---|---|---|---|
-| English | 12dicts 6.0.2 (Alan Beale): `2of12inf`, `2of4brif` | `2+2+3frq` frequency bands 1-12 | public domain (`2of4brif`); AGID terms, use and sale permitted with notice (`2of12inf`, `2+2+3frq`) |
+| English | 12dicts 6.0.2 (Alan Beale): `3of6game`, `2of4brif` | at least 80 occurrences in Tatoeba's English sentences | public domain (12dicts); CC BY 2.0 FR (Tatoeba, only counts used) |
 | Dutch | OpenTaal Nederlandse woordenlijst, commit b250510 | at least 8 occurrences in Tatoeba's Dutch sentences | Revised BSD (OpenTaal); CC BY 2.0 FR (Tatoeba, only counts used) |
+
+Not used on purpose: 12dicts' `2+2+3frq` frequency bands (derived from a commercial BYU/COCA
+database) and the AGID-derived `2of12inf`. The site ships the notices at `/licenses.txt`
+(OpenTaal's licence verbatim, the 12dicts acknowledgement, the Tatoeba attribution).
 
 Blocklists (`generator/blocklist/`) are written for this project: offensive words never hidden;
 severe ones never traceable; archaic forms and the words inside the fixed share text ("honey",

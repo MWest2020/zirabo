@@ -38,8 +38,8 @@ and is never sent anywhere. This site loads nothing from other servers.
 
 **Word lists**
 
-English words from 12dicts by Alan Beale (public domain / AGID licence). Dutch words from OpenTaal
-(BSD licence), with word frequencies from Tatoeba (CC BY 2.0 FR).
+English words from 12dicts by Alan Beale (public domain). Dutch words from OpenTaal (BSD licence).
+Word frequencies from the sentences of Tatoeba (CC BY 2.0 FR). [Notices and licences]
 
 [Play today's Honeybomb]
 
@@ -78,7 +78,7 @@ bewaard, in je browser, en gaat nergens heen. Deze site laadt niets van andere s
 
 **Woordenlijsten**
 
-Engelse woorden uit 12dicts van Alan Beale (publiek domein / AGID-licentie). Nederlandse woorden
-van OpenTaal (BSD-licentie), met woordfrequenties van Tatoeba (CC BY 2.0 FR).
+Engelse woorden uit 12dicts van Alan Beale (publiek domein). Nederlandse woorden van OpenTaal
+(BSD-licentie). Woordfrequenties uit de zinnen van Tatoeba (CC BY 2.0 FR). [Bronvermelding en licenties]
 
 [Speel de Honeybomb van vandaag]

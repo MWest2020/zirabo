@@ -8,6 +8,9 @@
   --ink-soft: #6b4a1c;
   --honey: #f5b428;
   --honey-deep: #d98a0b;
+  --link: #8f5600;
+  --good-text: #21733f;
+  --good-bg: #2e7d4a;
   --comb: #fbd679;
   --comb-edge: #c98612;
   --comb-found: #e9a21a;
@@ -42,6 +45,9 @@
     --cell-text: #fff4d6;
     --card: #261a0b;
     --miss: #8a7f72;
+    --bad: #f27266;
+    --link: #f5b428;
+    --good-text: #6fd48f;
     color-scheme: dark;
   }
 }
@@ -58,7 +64,7 @@ html, body {
 
 body { min-height: 100vh; min-height: 100dvh; }
 
-a { color: var(--honey-deep); }
+a { color: var(--link); }
 @media (prefers-color-scheme: dark) { a { color: var(--honey); } }
 
 button { font: inherit; }
@@ -228,8 +234,9 @@ button { font: inherit; }
   opacity: .55;
 }
 
-.slot.found { background: var(--good); color: #fff; }
-.slot.missed { background: var(--miss); color: #fff; cursor: pointer; }
+.slot.found { background: var(--good-bg); color: #fff; }
+.slot.missed { background: var(--miss); color: #fff; cursor: pointer; border: 0; font: inherit; font-weight: 800; font-size: .8rem; letter-spacing: .04em; }
+.slot:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
 
 /* ---------- board ---------- */
 
@@ -271,11 +278,14 @@ button { font: inherit; }
 .tile[data-hits="2"] polygon { fill: var(--comb-found-2); }
 .tile[data-hits="3"] polygon { fill: var(--comb-found-3); }
 .tile[data-hits="2"] text, .tile[data-hits="3"] text { fill: #fffaf0; }
+@media (prefers-color-scheme: dark) {
+  .tile[data-hits="3"] text { fill: #2b1a07; }
+}
 
 .tile.active polygon { fill: var(--active); stroke: #a8341a; }
 .tile.active text { fill: var(--active-text); }
 
-.tile.flash-good polygon { animation: flashGood .45s ease-out; }
+.tile.flash-good polygon { animation: flashGood var(--found-flash, .45s) ease-out; }
 .tile.flash-bonus polygon { animation: flashBonus .6s ease-out; }
 .tile.flash-bad polygon { animation: flashBad .4s ease-out; }
 
@@ -377,8 +387,8 @@ button { font: inherit; }
 }
 
 .toast.show { opacity: 1; }
-.toast.good { color: var(--good); }
-.toast.bonus { color: var(--honey-deep); }
+.toast.good { color: var(--good-text); }
+.toast.bonus { color: var(--link); }
 .toast.bad { color: var(--bad); }
 
 /* ---------- result ---------- */
@@ -399,7 +409,7 @@ button { font: inherit; }
 
 .emoji-row { font-size: 1.5rem; letter-spacing: .1em; margin: 10px 0; }
 .missed, .bonus-list { margin: 6px 0; color: var(--ink-soft); }
-.share-out { margin-top: 8px; font-weight: 700; color: var(--good); }
+.share-out { margin-top: 8px; font-weight: 700; color: var(--good-text); }
 .share-out textarea { width: 100%; font: inherit; font-size: .9rem; }
 .streak, .countdown { margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 .countdown { color: var(--ink-soft); }
@@ -432,7 +442,23 @@ button { font: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---------- about and teaser pages ---------- */

@@ -4,15 +4,20 @@ import { decodeResult } from '../../public/js/share.js';
 import { renderOg } from '../_lib/og-render.js';
 import { parsePuzzleNumber } from '../r/[n].js';
 
+export async function onRequestHead(ctx) {
+  const res = await onRequestGet(ctx);
+  return new Response(null, { status: res.status, headers: res.headers });
+}
+
 export async function onRequestGet({ request, params, waitUntil }) {
   const m = /^(\d+)\.png$/.exec(params.file || '');
   const n = m && parsePuzzleNumber(m[1]);
   const url = new URL(request.url);
   if (!n) return Response.redirect(new URL('/img/og-default.png', url).toString(), 302);
-  const s = url.searchParams.get('s');
-  const result = decodeResult(s);
-  // Normalise the cache key: only a valid s matters.
-  const key = new URL(`/og/${n}.png${result ? `?s=${s}` : ''}`, url).toString();
+  const result = decodeResult(url.searchParams.get('s'));
+  // Normalise the cache key: only a valid s matters, in its canonical form.
+  const canonical = result ? `${result.found}-${result.total}-${result.avgTenths}-${result.statuses}` : '';
+  const key = new URL(`/og/${n}.png${canonical ? `?s=${canonical}` : ''}`, url).toString();
   let cache = null;
   try { cache = caches.default; } catch { /* not available (local tests) */ }
   if (cache) {

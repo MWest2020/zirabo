@@ -6,9 +6,11 @@ const read = (p) => readFileSync(new URL(`../../public/${p}`, import.meta.url), 
 
 test('/embed/ is the game page without the footer (kept in sync with index.html)', () => {
   const body = (html) => html.slice(html.indexOf('<div class="app"'), html.indexOf('</body>'))
-    .replace(/<footer[\s\S]*?<\/footer>/, '').replace(/\s+/g, ' ');
+    .replace(/<footer[\s\S]*?<\/footer>/, '').replace(/ target="_blank" rel="noopener"/g, '').replace(/\s+/g, ' ');
   assert.equal(body(read('embed/index.html')), body(read('index.html')));
   assert.match(read('embed/index.html'), /<body class="embed">/);
+  // Links in the frame open in a new tab even before the script runs.
+  for (const a of read('embed/index.html').match(/<a [^>]*>/g)) assert.match(a, /target="_blank" rel="noopener"/, a);
 });
 
 test('no page loads anything from another origin', () => {
