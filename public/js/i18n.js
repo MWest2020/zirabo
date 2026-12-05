@@ -39,6 +39,10 @@ export const STRINGS = {
     fuse: 'Fuse',
     typeHint: 'Type a word, Enter to try it, Esc to clear',
     gridLabel: 'Letter grid: swipe across touching tiles or type a word',
+    level: 'Level',
+    levelInfo: '{tiles} tiles · {words} words · {s} s per word',
+    levelPlayed: 'Played today',
+    otherLevels: 'Each level has its own puzzle today:',
   },
   nl: {
     tagline: 'Snuffel de woorden op voor hij ontploft.',
@@ -78,6 +82,10 @@ export const STRINGS = {
     fuse: 'Lont',
     typeHint: 'Typ een woord, Enter om te proberen, Esc om te wissen',
     gridLabel: 'Letterraster: veeg over tegels die elkaar raken of typ een woord',
+    level: 'Niveau',
+    levelInfo: '{tiles} tegels · {words} woorden · {s} s per woord',
+    levelPlayed: 'Vandaag gespeeld',
+    otherLevels: 'Elk niveau heeft vandaag een eigen puzzel:',
   },
 };
 

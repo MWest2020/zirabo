@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { DIFFICULTY_LABELS, puzzleFileName } from '../public/js/difficulty.js';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -10,10 +11,14 @@ export function isMain(metaUrl) {
   return !!process.argv[1] && metaUrl === pathToFileURL(resolve(process.argv[1])).href;
 }
 
-// Fixed words of the share text and image ("💣 Honeybomb #12 · 3/5 · 2.5s avg",
-// "Can you beat it?", "Sniff out the words before it blows."). A hidden word inside one of them
-// would look like a spoiler in a shared result, so such words are never hidden.
-export const SHARE_TEXT_WORDS = ['honeybomb', 'avg', 'can', 'you', 'beat', 'it', 'sniff', 'out', 'the', 'words', 'before', 'blows'];
+// Fixed words of the share text and image ("💣 Honeybomb #12 · Normal · 3/5 · 2.5s avg",
+// "Can you beat it?", "Sniff out the words before it blows."), including every level label in
+// every language. A hidden word inside one of them would look like a spoiler in a shared
+// result, so such words are never hidden.
+export const SHARE_TEXT_WORDS = [
+  'honeybomb', 'avg', 'can', 'you', 'beat', 'it', 'sniff', 'out', 'the', 'words', 'before', 'blows',
+  ...Object.values(DIFFICULTY_LABELS).flatMap((labels) => Object.values(labels).map((l) => l.toLowerCase())),
+];
 export const inShareText = (word) => SHARE_TEXT_WORDS.some((f) => f.includes(word));
 
 const blocklists = new Map();
@@ -116,6 +121,6 @@ export function shuffle(arr, rand) {
   return arr;
 }
 
-export function puzzlePath(lang) {
-  return join(ROOT, 'public', 'puzzles', `${lang}.json`);
+export function puzzlePath(lang, difficulty) {
+  return join(ROOT, 'public', 'puzzles', puzzleFileName(lang, difficulty));
 }

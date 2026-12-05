@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Renders the static parts of the share image once, at build time, and writes them as data for
 // the OG Pages Function (functions/_lib/og-assets.js) plus the default image
-// (public/img/og-default.png). The function then only stamps digits and coloured squares on a
-// copy of the base picture, which keeps it fast and free of font or image libraries.
+// (public/img/og-default.png). The function then only stamps digits, a level badge and coloured
+// squares on a copy of the base picture, which keeps it fast and free of font or image libraries.
 //
 //   node scripts/build-og-assets.mjs        (needs Playwright's Chromium; output is committed)
 //
@@ -14,6 +14,7 @@ import { deflateSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePng } from '../functions/_lib/png.js';
+import { DIFFICULTIES, DIFFICULTY_LABELS } from '../public/js/difficulty.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const W = 1200;
@@ -32,6 +33,7 @@ const COLORS = {
   good: '#3a9d5d',
   slow: '#e0ac00',
   miss: '#3a332b',
+  level: '#a86400',
 };
 
 // Where the function draws (all inside the cream card, which is one flat colour).
@@ -42,18 +44,27 @@ const LAYOUT = {
   line2X: 456,
   line2Y: 214,
   squaresX: 456,
-  squaresY: 318,
+  squaresY: 300,
   sq: 70,
   gap: 14,
   glyphSize: 60,
+  // Level badge (pips + name, e.g. "●●○ Normaal") between the squares and the closing line.
+  levelX: 456,
+  levelY: 398,
+  levelSize: 40,
+  closingY: 468,
 };
+
+// One badge per language and level: 1, 2 or 3 filled hexagons out of 3, then the name.
+const BADGES = Object.entries(DIFFICULTY_LABELS).flatMap(([lang, labels]) =>
+  DIFFICULTIES.map((level, i) => ({ key: `${lang}:${level}`, pips: i + 1, text: labels[level] })));
 
 async function render() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   const logo = readFileSync(join(ROOT, 'public/img/logo.svg'), 'utf8');
   await page.setContent('<!doctype html><canvas id="c"></canvas>');
-  const out = await page.evaluate(async ({ W, H, FONT, GLYPHS, C, L, logo }) => {
+  const out = await page.evaluate(async ({ W, H, FONT, GLYPHS, C, L, logo, BADGES }) => {
     const c = document.getElementById('c');
     c.width = W;
     c.height = H;
@@ -104,7 +115,7 @@ async function render() {
         ctx.fillText('Honeybomb ', L.line2X, L.numberY);
         ctx.font = `bold 46px ${FONT}`;
         ctx.fillStyle = C.inkSoft;
-        ctx.fillText(closing, L.line2X, 432);
+        ctx.fillText(closing, L.line2X, L.closingY);
       }
     };
     const img = new Image();
@@ -152,8 +163,32 @@ async function render() {
     const sd = ctx.getImageData(0, 0, L.sq, L.sq).data;
     const square = [];
     for (let i = 3; i < sd.length; i += 4) square.push(sd[i]);
-    return { base: Array.from(base), fallback: Array.from(fallback), glyphs, square, numberX };
-  }, { W, H, FONT, GLYPHS, C: COLORS, L: LAYOUT, logo });
+    // Level badges: coverage masks like the glyphs.
+    const badges = {};
+    const bh = Math.ceil(L.levelSize * 1.3);
+    for (const b of BADGES) {
+      ctx.clearRect(0, 0, W, 200);
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 4;
+      const r = L.levelSize * 0.36;
+      let x = r + 3;
+      for (let i = 0; i < 3; i++) {
+        if (i < b.pips) { hexPath(x, bh / 2, r + 2); ctx.fill(); } else { hexPath(x, bh / 2, r); ctx.stroke(); }
+        x += r * 2 + 4;
+      }
+      x += 10;
+      ctx.font = `bold ${L.levelSize}px ${FONT}`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.text, x, bh / 2 + 2);
+      const w = Math.ceil(x + ctx.measureText(b.text).width + 2);
+      const d = ctx.getImageData(0, 0, w, bh).data;
+      const alpha = [];
+      for (let i = 3; i < d.length; i += 4) alpha.push(d[i]);
+      badges[b.key] = { w, h: bh, alpha };
+    }
+    return { base: Array.from(base), fallback: Array.from(fallback), glyphs, square, badges, numberX };
+  }, { W, H, FONT, GLYPHS, C: COLORS, L: LAYOUT, logo, BADGES });
   await browser.close();
   return out;
 }
@@ -211,7 +246,7 @@ function quantise(rgba, k) {
 }
 
 const out = await render();
-const BASE_COLORS = 192;
+const BASE_COLORS = 176;
 const [basePalette, baseIdx, nearest] = quantise(out.base, BASE_COLORS);
 while (basePalette.length < BASE_COLORS) basePalette.push([0, 0, 0]);
 // The card colour must be exact so the ramps blend into it.
@@ -219,9 +254,10 @@ const cream = hexToRgb(COLORS.cream);
 const creamIdx = nearest(...cream);
 basePalette[creamIdx] = cream;
 const ramp = (to) => Array.from({ length: 16 }, (_, k) => cream.map((c, i) => Math.round(c + (to[i] - c) * (k / 15))));
-const RAMPS = { ink: 192, good: 208, slow: 224, miss: 240 };
+const RAMPS = { level: 176, ink: 192, good: 208, slow: 224, miss: 240 };
 const palette = [
   ...basePalette,
+  ...ramp(hexToRgb(COLORS.level)),
   ...ramp(hexToRgb(COLORS.ink)),
   ...ramp(hexToRgb(COLORS.good)),
   ...ramp(hexToRgb(COLORS.slow)),
@@ -238,12 +274,15 @@ const pack4 = (alpha) => {
 };
 const glyphs = {};
 for (const [ch, g] of Object.entries(out.glyphs)) glyphs[ch] = { w: g.w, h: g.h, adv: g.adv, data: pack4(g.alpha) };
+const badges = {};
+for (const [k, b] of Object.entries(out.badges)) badges[k] = { w: b.w, h: b.h, data: pack4(b.alpha) };
 const layout = { ...LAYOUT, numberX: Math.round(out.numberX), ramps: RAMPS, width: W, height: H };
 
 const js = `// Generated by scripts/build-og-assets.mjs. Do not edit by hand.
 // Base picture of the share image as palette indices (zlib), its palette, glyph coverage masks
-// (4 bits per pixel) for the characters the function writes, and the layout.
+// (4 bits per pixel) for the characters the function writes, the level badges, and the layout.
 export const LAYOUT = ${JSON.stringify(layout)};
+export const BADGES = ${JSON.stringify(badges)};
 export const PALETTE = '${Buffer.from(palette.flat()).toString('base64')}';
 export const BASE = '${deflateSync(Buffer.from(baseIdx), { level: 9 }).toString('base64')}';
 export const GLYPHS = ${JSON.stringify(glyphs)};

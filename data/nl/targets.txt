@@ -1957,7 +1957,6 @@ hang
 hangen
 hangt
 hans
-hard
 harde
 harder
 hardlopen
@@ -2827,7 +2826,6 @@ maak
 maakt
 maakte
 maakten
-maal
 maaltijd
 maaltijden
 maan
@@ -2855,7 +2853,6 @@ mailadres
 mails
 make
 maken
-makkelijk
 makkelijke
 makker
 malen
@@ -3022,7 +3019,6 @@ moeders
 moedertaal
 moedig
 moedigde
-moeilijk
 moeilijke
 moeilijker
 moeite
@@ -3180,7 +3176,6 @@ nooit
 noord
 noorden
 noordpool
-normaal
 normale
 noten
 november

@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Round } from '../../public/js/game.js';
+import { gameConfig } from '../../public/js/difficulty.js';
 
-const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url))).game;
+const cfg = gameConfig(JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url))), 'normal');
 const puzzle = {
   words: [{ word: 'honey' }, { word: 'comb' }, { word: 'fuse' }],
   bonus: ['hone'],
@@ -93,7 +94,7 @@ test('scoring: points per letter plus a speed bonus that shrinks with time', () 
   const fast = started(0); fast.update(goAt);
   const slow = started(0); slow.update(goAt);
   const a = fast.submit('honey', goAt + 100).points;
-  const b = slow.submit('honey', goAt + 4900).points;
+  const b = slow.submit('honey', goAt + cfg.perWordTimerMs - 100).points;
   assert.ok(a > b);
   assert.ok(b >= 5 * cfg.pointsPerLetter);
   assert.ok(a <= 5 * cfg.pointsPerLetter + cfg.speedBonusMax);

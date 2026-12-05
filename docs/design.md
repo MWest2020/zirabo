@@ -4,14 +4,17 @@ Short notes on how the puzzles are made, the choices taken, and where the words 
 
 ## Puzzle generation
 
-Puzzles are made offline by `generator/generate.mjs` and committed as `public/puzzles/<lang>.json`
-(400 per language). The game never generates anything; it only picks the puzzle for today.
+Puzzles are made offline by `generator/generate.mjs` and committed as
+`public/puzzles/<lang>-<level>.json`: one backlog per language and difficulty level, 400 puzzles
+each. The game never generates anything; it only picks the puzzle for today. Every step below
+uses the rules of the level (see [Difficulty levels](#difficulty-levels)).
 
-1. **Word count and grid.** Each puzzle number gets a fixed word count of 5-8. Small grids
-   (2 rings, 19 tiles) are tried for up to 6 words; big grids (3 rings, 37 tiles) for the rest
-   or when the small grid does not fit. If a puzzle keeps failing, the count drops by one per
-   100 attempts.
-2. **Long word first.** One word of 7+ letters goes on a random path of adjacent tiles.
+1. **Word count and grid.** Each puzzle number gets a fixed word count from the level's range.
+   A level with one grid size always uses it; Normal has both: small grids (2 rings, 19 tiles)
+   are tried for up to 6 words, big grids (3 rings, 37 tiles) for the rest or when the small grid
+   does not fit. If a puzzle keeps failing, the count drops by one per 100 attempts.
+2. **Long word first.** One word of the level's minimum longest length (Easy 6, Normal 7,
+   Hard 8) goes on a random path of adjacent tiles.
 3. **Crossing words.** Every next word must share at least one tile with the words already
    placed, where the letters match. Among the paths found for a candidate, the one with the most
    shared tiles wins, which keeps the grid dense. A word may not contain another hidden word or
@@ -19,15 +22,50 @@ Puzzles are made offline by `generator/generate.mjs` and committed as `public/pu
 4. **Fillers.** Tiles that no word uses get letters chosen to add as few extra common words as
    possible. Common letters are tried first, so a filler does not stand out as a rare letter.
 5. **Checks.** A severe blocklist entry (slur, sexual profanity, also a three-letter root such
-   as "kut") traceable anywhere rejects the attempt. So do more than 12 (EN) or 14 (NL) bonus words, or more than 35% fillers.
+   as "kut") traceable anywhere rejects the attempt. So do more bonus words than the level's cap
+   (12 EN / 14 NL; Hard 16 / 18), or more than 35% fillers.
 
-Each attempt is seeded from (language, puzzle number, attempt), so the generator is reproducible.
+Each attempt is seeded from (language, level, puzzle number, attempt), so the generator is reproducible.
 Once the game is live, run it only with the default "extend" mode: it keeps the existing puzzles.
 
 The validator (`generator/validate.mjs`, run in CI on every pull request) checks every rule
 again, independently of the generator: it re-traces every word, rebuilds the bonus list, checks
 coverage of every tile and the numbering. Its report (`reports/validation-report.md`) holds no
 words.
+
+## Difficulty levels
+
+Mark asked for levels after playing the preview (5 Dec 2026): "different difficulties, and a bit
+more time on the shared one". Every number is in `public/config.json` under `difficulties`:
+
+| | Easy (Makkelijk) | Normal (Normaal) | Hard (Moeilijk) |
+|---|---|---|---|
+| Grid | 19 tiles | 19 or 37 tiles | 37 tiles |
+| Words per puzzle | 4-5 | 5-7 | 6-8 |
+| Word length | 4-7 | 4-9 | 5-10 |
+| Longest word at least | 6 | 7 | 8 |
+| Fuse per word | 9 s | 7 s | 5 s |
+| False-start penalty | 0.5 s | 1 s | 1.5 s |
+| Bonus words at most (EN/NL) | 12/14 | 12/14 | 16/18 |
+
+- **Every puzzle is the shared daily puzzle.** There is no practice mode, so "more time on the
+  shared puzzle" means a longer fuse per level: Normal (the default) went from Mark's original
+  5 s to 7 s, Easy has 9 s, Hard keeps the original 5 s.
+- **One daily puzzle per language per level**, the same for everyone who picks that level. The
+  number is the same for all levels (days since launch, Amsterdam time); each level has its own
+  backlog file, so Easy #12 and Hard #12 are different grids. A player can play all three each day.
+- **Choice:** three buttons on the start screen, default Normal, remembered on the device
+  (`honeybomb:v1:pref:level`). After a round the result card offers the other levels. A
+  shared link carries `d=<level>`, and its Play button opens that level (`/?d=hard`).
+- **Streak: one per language**, not per level. A day counts when any level was played, so trying
+  another level never breaks the streak; each level can still be played only once per day.
+  Stored as `honeybomb:v1:stats2:<lang>` (history per day per level). The old key `stats:<lang>`
+  from before the levels is ignored: those puzzles were regenerated.
+- **Bonus words** keep the global word range (4-10 letters), also on Hard where hidden words have
+  at least 5: a common 4-letter word on the grid is still a bonus word. Big Hard grids with long
+  words always spell more extra words, hence the higher cap there.
+- The level names are part of the share text, so they (and words inside them, like "lijk") are
+  never hidden words.
 
 ## Bonus words: yes
 
@@ -36,8 +74,8 @@ every tile touches up to six others, so a dense grid always spells some extra wo
 come from the hidden words themselves ("charm" inside "charming"), so not all of them can be
 avoided. Honeybomb therefore:
 
-- keeps them few (fillers are chosen to avoid them; max 12 EN / 14 NL per puzzle; about 10 on
-  average);
+- keeps them few (fillers are chosen to avoid them; max 12 EN / 14 NL per puzzle, 16 / 18 on
+  Hard; about 10 on average);
 - accepts them: a bonus word scores 5 points, does **not** reset the fuse (`bonusWordsResetFuse`
   in the config) and does not count toward found/total, so the share result is about the hidden
   words only;
@@ -46,8 +84,8 @@ avoided. Honeybomb therefore:
 
 ## Speed game details
 
-- The fuse is per word: `perWordTimerMs` (5 s). A hidden word resets it to full.
-- A false start during "Set…" takes `falseStartPenaltyMs` (1 s) off the first fuse. Only the
+- The fuse is per word: the level's `perWordTimerMs` (9 / 7 / 5 s). A hidden word resets it to full.
+- A false start during "Set…" takes the level's `falseStartPenaltyMs` (0.5 / 1 / 1.5 s) off the first fuse. Only the
   first false start counts; later touches in Set just say "wait for Go".
 - Touching during "Ready…" is ignored (with a hint), as the spec says looking is allowed.
 - Score per hidden word: `pointsPerLetter` × length + up to `speedBonusMax` for the fuse left.
@@ -61,19 +99,22 @@ avoided. Honeybomb therefore:
 The spec prefers an image made on the fly; Cloudflare Pages Functions make that possible
 without a separate server, so that is what Honeybomb uses:
 
-- `/r/<n>?s=<found>-<total>-<avg tenths>-<statuses>` is rendered by `functions/r/[n].js` with the
-  Open Graph and Twitter tags in the HTML. Link previews do not run JavaScript, so the tags have
-  to be there. Statuses are `g`/`y`/`x` per word. Nothing from the puzzle is in the link.
+- `/r/<n>?s=<found>-<total>-<avg tenths>-<statuses>&d=<level>[&l=nl]` is rendered by
+  `functions/r/[n].js` with the Open Graph and Twitter tags in the HTML. Link previews do not run
+  JavaScript, so the tags have to be there. Statuses are `g`/`y`/`x` per word. The page title and
+  heading name the level ("Honeybomb #12 · Normaal") in the link's language. Nothing from the
+  puzzle is in the link.
 - `/og/<n>.png?s=…` is drawn by `functions/og/[file].js`. To stay inside a Pages Function's CPU
   budget, no image or font library runs at request time. The base picture (honeycomb, logo,
-  card, fixed text) and the glyphs for digits and "#/.·savg" are rendered once at build time by
-  `scripts/build-og-assets.mjs` with Chromium. The function copies the base, stamps the number,
-  "6/8 · 3.8s avg" and the coloured squares, and encodes a palette PNG with a small run-length
+  card, fixed text), the glyphs for digits and "#/.·savg" and one badge per level and language
+  (one to three filled hexagons and the name, e.g. "⬢⬢⬡ Normaal") are rendered once at build time
+  by `scripts/build-og-assets.mjs` with Chromium. The function copies the base, stamps the number,
+  the level badge, "6/8 · 3.8s avg" and the coloured squares, and encodes a palette PNG with a small run-length
   deflate (`functions/_lib/png.js`). About 6 ms per image in Node; 1200×627; about 90 KB, well
   under WhatsApp's preview limit. Images are cached by URL (`Cache-Control: immutable` and the
   Cache API).
 - A link with a missing or malformed `s` still works: the page and image show only the puzzle
-  number and "Can you beat it?".
+  number and "Can you beat it?". A missing or unknown `d` leaves the level out.
 
 The static fallback (one image per puzzle number) is not needed. If the function were ever
 switched off, `public/img/og-default.png` is the generic image the static pages already use.
@@ -109,13 +150,13 @@ severe ones never traceable; archaic forms and the words inside the fixed share 
 
 No accounts, no analytics, no external scripts or fonts (system fonts only; the CSP is
 `default-src 'self'`). Streak and history live in `localStorage` under `honeybomb:v1:*` on the
-player's device. The share link holds only counts, an average and colours.
+player's device. The share link holds only counts, an average, colours and the level.
 
 ## Known limits
 
 - The puzzle file for a language holds the whole backlog, so someone reading the network tab can
   see future puzzles. Acceptable for a free daily game. Splitting it per day would only hide the
   file names, not the content.
-- After 400 days the backlog repeats; run `node generator/generate.mjs` (extend mode) well before
-  that (it keeps existing puzzles).
+- After 400 days a backlog repeats; run `node generator/generate.mjs` (extend mode) well before
+  that (it keeps existing puzzles, for every language and level).
 - Dutch "ij" is two tiles (i, j), like typing it.

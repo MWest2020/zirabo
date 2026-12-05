@@ -48,6 +48,27 @@ test('the OG image depends only on the number and the result (no puzzle data)', 
   assert.ok(!a.equals(c));
 });
 
+test('the OG image shows the level, in the language of the link', async () => {
+  const r = decodeResult('3-5-20-ggyxx');
+  const plain = Buffer.from(await renderOg(5, r));
+  const en = Buffer.from(await renderOg(5, r, 'normal', 'en'));
+  const nl = Buffer.from(await renderOg(5, r, 'normal', 'nl'));
+  const hard = Buffer.from(await renderOg(5, r, 'hard', 'en'));
+  assert.ok(!plain.equals(en));
+  assert.ok(!en.equals(nl));
+  assert.ok(!en.equals(hard));
+  assert.ok(plain.equals(Buffer.from(await renderOg(5, r, 'bogus', 'en'))), 'an unknown level draws no badge');
+});
+
+test('teaser page names the level and links to it', () => {
+  const html = teaserHtml({ origin: 'https://h.example', n: 12, result: decodeResult('6-8-38-ggygggxx'), lang: 'nl', level: 'hard' });
+  assert.match(html, /<h1>Honeybomb #12 · Moeilijk<\/h1>/);
+  assert.match(html, /og:title" content="Honeybomb #12 · Moeilijk: 6\/8 in 3.8s avg. Can you beat it\?"/);
+  assert.match(html, /og:image" content="https:\/\/h.example\/og\/12.png\?s=6-8-38-ggygggxx&amp;d=hard&amp;l=nl"/);
+  assert.match(html, /og:url" content="https:\/\/h.example\/r\/12\?s=6-8-38-ggygggxx&amp;d=hard&amp;l=nl"/);
+  assert.match(html, /href="\/\?lang=nl&amp;d=hard"/);
+});
+
 test('teaser page has OG tags in the HTML and escapes everything', () => {
   const html = teaserHtml({ origin: 'https://honeybomb.example', n: 12, result: decodeResult('6-8-38-ggygggxx'), lang: 'en' });
   assert.match(html, /<meta property="og:image" content="https:\/\/honeybomb.example\/og\/12.png\?s=6-8-38-ggygggxx">/);

@@ -1,7 +1,7 @@
 // Draws the share image for a puzzle number and a decoded result: the build-time base picture
-// plus the number, "6/8 · 3.8s avg" and one square per word. Only digits, fixed characters
+// plus the number, the level badge, "6/8 · 3.8s avg" and one square per word. Only digits, fixed characters
 // and colours are drawn: nothing from the puzzle itself.
-import { LAYOUT, PALETTE, BASE, GLYPHS, SQUARE } from './og-assets.js';
+import { LAYOUT, PALETTE, BASE, GLYPHS, SQUARE, BADGES } from './og-assets.js';
 import { encodePngRaw, toScanlines, zlibInflate } from './png.js';
 
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -16,7 +16,9 @@ async function assets() {
   const base = toScanlines(LAYOUT.width, LAYOUT.height, await zlibInflate(b64(BASE)));
   const glyphs = {};
   for (const [ch, g] of Object.entries(GLYPHS)) glyphs[ch] = { ...g, bits: b64(g.data) };
-  cached = { palette, base, glyphs, square: b64(SQUARE) };
+  const badges = {};
+  for (const [k, g] of Object.entries(BADGES)) badges[k] = { ...g, bits: b64(g.data) };
+  cached = { palette, base, glyphs, badges, square: b64(SQUARE) };
   return cached;
 }
 
@@ -45,11 +47,16 @@ function text(img, A, s, x, y) {
   return x;
 }
 
-/** @param result null or { found, total, avgTenths, statuses } (from decodeResult) */
-export async function renderOg(n, result) {
+/**
+ * @param result null or { found, total, avgTenths, statuses } (from decodeResult)
+ * @param level null or a level id (from decodeLevel); lang picks the language of its name
+ */
+export async function renderOg(n, result, level = null, lang = 'en') {
   const A = await assets();
   const img = new Uint8Array(A.base);
   text(img, A, `#${n}`, LAYOUT.numberX, LAYOUT.numberY);
+  const badge = level && (A.badges[`${lang}:${level}`] || A.badges[`en:${level}`]);
+  if (badge) stamp(img, LAYOUT.width, badge.bits, badge.w, badge.h, LAYOUT.levelX, LAYOUT.levelY, LAYOUT.ramps.level);
   if (result) {
     const avg = result.found ? ` · ${(result.avgTenths / 10).toFixed(1)}s avg` : '';
     text(img, A, `${result.found}/${result.total}${avg}`, LAYOUT.line2X, LAYOUT.line2Y);

@@ -5,6 +5,9 @@
 //   statuses: one character per word, in the order found, missed words last:
 //     g = found fast, y = found slower, x = missed
 //   example: 6-8-38-ggygggxx  ->  6/8, 3.8 s average
+//   d = the difficulty level (easy, normal, hard); l = nl for Dutch results
+
+import { difficultyLabel, isDifficulty } from './difficulty.js';
 
 export const STATUS_EMOJI = { g: '🟩', y: '🟨', x: '⬛' };
 // The share image has room for 8 squares; puzzle.wordsPerPuzzle may not go above this
@@ -44,16 +47,23 @@ export function emojiRow(statuses) {
   return [...statuses].map((c) => STATUS_EMOJI[c]).join('');
 }
 
-export function shareUrl(origin, n, result, lang) {
+/** The level from a link's `d` parameter, or null when missing or unknown. */
+export function decodeLevel(d) {
+  return isDifficulty(d) ? d : null;
+}
+
+export function shareUrl(origin, n, result, lang, level) {
   const url = new URL(`/r/${n}`, origin);
   url.searchParams.set('s', encodeResult(result));
+  if (isDifficulty(level)) url.searchParams.set('d', level);
   if (lang && lang !== 'en') url.searchParams.set('l', lang);
   return url.toString();
 }
 
-/** The text tile, e.g. "💣 Honeybomb #123 · 6/8 · 3.8s avg\n🟩🟩🟨🟩🟩🟩⬛⬛". */
-export function shareText(n, result, lang) {
-  const label = lang && lang !== 'en' ? `Honeybomb ${lang.toUpperCase()}` : 'Honeybomb';
+/** The text tile, e.g. "💣 Honeybomb #123 · Normal · 6/8 · 3.8s avg\n🟩🟩🟨🟩🟩🟩⬛⬛". */
+export function shareText(n, result, lang, level) {
+  const name = lang && lang !== 'en' ? `Honeybomb ${lang.toUpperCase()}` : 'Honeybomb';
+  const lvl = isDifficulty(level) ? ` · ${difficultyLabel(lang, level)}` : '';
   const avg = result.found ? ` · ${formatAvg(result.avgMs)} avg` : '';
-  return `💣 ${label} #${n} · ${result.found}/${result.total}${avg}\n${emojiRow(result.statuses)}`;
+  return `💣 ${name} #${n}${lvl} · ${result.found}/${result.total}${avg}\n${emojiRow(result.statuses)}`;
 }

@@ -1,10 +1,8 @@
 {
-  "_comment": "Honeybomb's single config file. The game, the puzzle generator, the validator and the OG function all read it. Times are in milliseconds. Change a value, rebuild nothing: the game reads this file at runtime. Generator values only take effect when puzzles are (re)generated.",
+  "_comment": "Honeybomb's single config file. The game, the puzzle generator, the validator and the OG function all read it. Times are in milliseconds. Change a value, rebuild nothing: the game reads this file at runtime. Puzzle and generator values only take effect when puzzles are (re)generated.",
   "game": {
     "previewReadyMs": 2000,
     "previewSetMs": 1500,
-    "perWordTimerMs": 5000,
-    "falseStartPenaltyMs": 1000,
     "fastWordMs": 3000,
     "pointsPerLetter": 10,
     "speedBonusMax": 50,
@@ -17,11 +15,40 @@
     "endRevealDelayMs": 900
   },
   "puzzle": {
-    "gridRings": [2, 3],
-    "wordsPerPuzzle": [5, 8],
+    "_comment": "Bounds for every word: hidden words, bonus words and what a player may enter. Each difficulty narrows the hidden words (wordLength).",
     "minWordLength": 4,
-    "maxWordLength": 10,
-    "minLongestWordLength": 7
+    "maxWordLength": 10
+  },
+  "difficulties": {
+    "_comment": "Three levels, each with its own daily puzzle per language (the same for everyone who picks that level). Levels are listed easiest first; their ids must match public/js/difficulty.js. gridRings: 2 = 19 tiles, 3 = 37 tiles. wordLength: hidden-word length range. perWordTimerMs and falseStartPenaltyMs are the daily puzzle's fuse and false-start penalty for that level. maxBonusWords (optional) overrides generator.maxBonusWords: dense big grids with long words always spell a few more extra words.",
+    "default": "normal",
+    "levels": {
+      "easy": {
+        "gridRings": [2],
+        "wordsPerPuzzle": [4, 5],
+        "wordLength": [4, 7],
+        "minLongestWordLength": 6,
+        "perWordTimerMs": 9000,
+        "falseStartPenaltyMs": 500
+      },
+      "normal": {
+        "gridRings": [2, 3],
+        "wordsPerPuzzle": [5, 7],
+        "wordLength": [4, 9],
+        "minLongestWordLength": 7,
+        "perWordTimerMs": 7000,
+        "falseStartPenaltyMs": 1000
+      },
+      "hard": {
+        "gridRings": [3],
+        "wordsPerPuzzle": [6, 8],
+        "wordLength": [5, 10],
+        "minLongestWordLength": 8,
+        "perWordTimerMs": 5000,
+        "falseStartPenaltyMs": 1500,
+        "maxBonusWords": { "en": 16, "nl": 18 }
+      }
+    }
   },
   "daily": {
     "timeZone": "Europe/Amsterdam",
