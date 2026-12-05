@@ -7,19 +7,28 @@ items:
   - id: generator
     title: Puzzle generator + validator, 400 puzzles per language (EN, NL)
     status: done
-    evidence: reports/validation-report.md (800/800 pass), PR #1
+    evidence: "reports/validation-report.md (800/800 pass), PR #1"
   - id: game
     title: Game (/, /about draft, /r/<n>, /embed) + OG image function
     status: done
-    evidence: PR #2, Playwright smoke on Chromium, Firefox, WebKit (desktop and touch emulation)
+    evidence: "PR #2, Playwright smoke on Chromium, Firefox, WebKit (desktop and touch emulation)"
   - id: preview
     title: Private preview on Cloudflare Pages behind Access
     status: done
-    evidence: honeybomb.pages.dev answers 302 to cloudflareaccess.com for anonymous requests
+    evidence: "honeybomb.pages.dev answers 302 to cloudflareaccess.com for anonymous requests"
   - id: difficulty
     title: Three levels (Easy/Normal/Hard), each with its own daily puzzle; more time per word on Normal (7 s)
     status: done
-    evidence: PR "Difficulty levels" (validation report 2400/2400 pass, Playwright smoke), Mark's feedback of 5 Dec 2026
+    evidence: "PR \"Difficulty levels\" (validation report 2400/2400 pass, Playwright smoke), Mark's feedback of 5 Dec 2026"
+  - id: words-and-time
+    title: Twice the time per word (18/14/10 s); every real word on the grid counts as a bonus word; "Geen woord" without penalty; names out of the hidden words
+    status: done
+    evidence: "PR #7 (validation report 2400/2400 pass, 71 unit tests, Playwright smoke), Mark's feedback of 5 Dec 2026 17:04"
+  - id: site-embed
+    title: Page westerweel.work/honeybomb/ (NL + EN) with the embedded game, link from Projecten
+    status: todo
+    blocked_by: live
+    evidence: "branch feat/honeybomb-embed in westerweel-work prepared locally, smoke test 103/103 pass; not pushed (public repo, public branch previews) until \"live\""
   - id: about-approval
     title: Mark approves the /about text
     status: waiting-on-mark
@@ -27,4 +36,4 @@ items:
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
     blocked_by: about-approval
-gap: Mark's approval of the /about text and his "live"; then the custom domain and the real link-preview checks.
+gap: Mark's approval of the /about text and his "live"; then the custom domain, the real link-preview checks and merging the westerweel.work page.
