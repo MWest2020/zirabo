@@ -1,13 +1,16 @@
 // Honeybomb in the browser: loads the config and today's puzzle, draws the grid, handles swipes
 // and typing, runs the round (game.js) and shows the result. No network calls besides this
 // site's own files; no analytics.
-import { layout, tileCenter, hexCorners, areAdjacent, findPath } from './hex.js';
+import { layout, tileCenter, hexCorners, areAdjacent, findPath, tileCount } from './hex.js';
 import { Round } from './game.js';
 import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown } from './daily.js';
 import { shareText, shareUrl, emojiRow, formatAvg } from './share.js';
 import { t, pickLanguage } from './i18n.js';
 import {
-  storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref,
+  DIFFICULTIES, difficultyLabel, pickDifficulty, gameConfig, levelOf, puzzleFileName,
+} from './difficulty.js';
+import {
+  storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
 } from './storage.js';
 
 const SIZE = 50; // hex circumradius in SVG units
@@ -17,6 +20,7 @@ const embed = document.body.classList.contains('embed');
 const state = {
   cfg: null,
   lang: 'en',
+  level: 'normal',
   n: 1,
   puzzle: null,
   lay: null,
@@ -32,6 +36,7 @@ const state = {
   lastPhase: null,
   revealTimer: 0,
   loadSeq: 0,
+  loading: false, // a puzzle file is being fetched: Play waits for it
 };
 
 /** UI timings from the config, with defaults for older config files. */
@@ -61,12 +66,20 @@ async function boot() {
     supported: state.cfg.languages,
     fallback: state.cfg.defaultLanguage,
   });
+  state.level = pickDifficulty({
+    param: params.get('d'),
+    saved: loadPref('level'),
+    fallback: state.cfg.difficulties.default,
+  });
   bindStatic();
   await loadPuzzle();
 }
 
+/** Loads today's puzzle for state.lang and state.level. Resolves true when it is shown. */
 async function loadPuzzle() {
   const seq = ++state.loadSeq;
+  state.loading = true;
+  $('playBtn').disabled = true;
   cancelAnimationFrame(state.raf);
   clearInterval(state.countdownTimer);
   clearTimeout(state.revealTimer);
@@ -80,16 +93,21 @@ async function loadPuzzle() {
   $('toast').className = 'toast';
   let data;
   try {
-    data = await loadJson(`/puzzles/${state.lang}.json`);
+    data = await loadJson(`/puzzles/${puzzleFileName(state.lang, state.level)}`);
   } catch {
-    if (seq === state.loadSeq) showFatal(state.lang);
-    return;
+    if (seq === state.loadSeq) {
+      state.loading = false;
+      showFatal(state.lang);
+    }
+    return false;
   }
-  if (seq !== state.loadSeq) return; // a newer load (language switch) took over
+  if (seq !== state.loadSeq) return false; // a newer load (language or level switch) took over
+  state.loading = false;
+  $('playBtn').disabled = false;
   state.n = puzzleNumber(Date.now(), state.cfg.daily);
   state.puzzle = data.puzzles[backlogIndex(state.n, data.count)];
   state.lay = layout(state.puzzle.rings);
-  state.round = new Round(state.puzzle, state.cfg.game);
+  state.round = new Round(state.puzzle, gameConfig(state.cfg, state.level));
   state.path = [];
   state.typed = '';
   state.foundHits = new Array(state.lay.size).fill(0);
@@ -98,7 +116,7 @@ async function loadPuzzle() {
   drawGrid();
   drawSlots();
   const stats = loadStats(state.lang);
-  const played = stats.history[state.n];
+  const played = playedEntry(stats, state.n, state.level);
   $('result').hidden = true;
   if (played) {
     // Already played today: show the stored result, an empty fuse and the stored score.
@@ -115,6 +133,7 @@ async function loadPuzzle() {
     $('intro').hidden = false;
   }
   $('storageNote').hidden = state.canStore;
+  return true;
 }
 
 function showFatal(lang) {
@@ -129,6 +148,10 @@ function showFatal(lang) {
 function applyTexts() {
   const L = state.lang;
   $('puzzleNo').textContent = `#${state.n}`;
+  $('levelBadge').textContent = difficultyLabel(L, state.level);
+  $('levelSwitch').setAttribute('aria-label', t(L, 'level'));
+  syncLevelButtons($('levelSwitch'));
+  $('levelInfo').textContent = levelInfo(L, state.level);
   $('tagline').textContent = t(L, 'tagline');
   $('howto').textContent = t(L, 'howTo');
   $('playBtn').textContent = t(L, 'play');
@@ -158,6 +181,7 @@ function bindStatic() {
     }
   }
   $('playBtn').addEventListener('click', startRound);
+  bindLevelButtons($('levelSwitch'));
   for (const b of document.querySelectorAll('#langSwitch button')) {
     b.addEventListener('click', () => {
       const lang = b.dataset.lang;
@@ -177,6 +201,44 @@ function bindStatic() {
   grid.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', () => tick());
+}
+
+// ---------- difficulty levels ----------
+
+/** "19 tiles · 4-5 words · 9 s per word", from the config of `level`. */
+function levelInfo(L, level) {
+  const lv = levelOf(state.cfg, level);
+  const tiles = lv.gridRings.map(tileCount).join('/');
+  const [lo, hi] = lv.wordsPerPuzzle;
+  const words = lo === hi ? String(lo) : `${lo}–${hi}`;
+  const secs = (lv.perWordTimerMs / 1000).toLocaleString(L, { maximumFractionDigits: 1 });
+  return t(L, 'levelInfo', { tiles, words, s: secs });
+}
+
+function syncLevelButtons(group, stats = loadStats(state.lang)) {
+  for (const b of group.querySelectorAll('button[data-level]')) {
+    const lvl = b.dataset.level;
+    b.setAttribute('aria-pressed', String(lvl === state.level));
+    const done = !!playedEntry(stats, state.n, lvl);
+    b.textContent = difficultyLabel(state.lang, lvl);
+    b.dataset.played = String(done);
+    b.title = done ? t(state.lang, 'levelPlayed') : '';
+  }
+}
+
+function bindLevelButtons(group) {
+  for (const b of group.querySelectorAll('button[data-level]')) {
+    b.addEventListener('click', () => switchLevel(b.dataset.level));
+  }
+}
+
+async function switchLevel(level) {
+  if (!DIFFICULTIES.includes(level)) return;
+  // After a failed load any level may be tried again, also the current one.
+  if (level === state.level && $('app').dataset.phase !== 'error') return;
+  if (['ready', 'set', 'go'].includes(state.round?.phase)) return; // no switching mid-round
+  state.level = level;
+  if (await loadPuzzle()) savePref('level', level); // remembered only once it loaded
 }
 
 // ---------- grid drawing ----------
@@ -276,7 +338,7 @@ function setPhase(phase) {
 }
 
 function startRound() {
-  if (!state.round || state.round.phase !== 'idle') return;
+  if (state.loading || !state.round || state.round.phase !== 'idle') return;
   $('intro').hidden = true;
   state.round.start(performance.now());
   setPhase('ready');
@@ -573,7 +635,7 @@ function finish() {
     found: res.found, total: res.total, avgMs: Math.round(res.avgMs), statuses: res.statuses,
     score: res.score, reason: res.reason, missed: res.missed, bonus: res.bonus, falseStart: res.falseStart,
   };
-  const stats = recordPlay(state.lang, state.n, entry);
+  const stats = recordPlay(state.lang, state.n, state.level, entry);
   clearTimeout(state.revealTimer);
   state.revealTimer = setTimeout(() => {
     revealSolution(res.missed);
@@ -583,7 +645,7 @@ function finish() {
 
 function revealSolution(missed = null) {
   const r = state.round;
-  const played = loadStats(state.lang).history[state.n];
+  const played = playedEntry(loadStats(state.lang), state.n, state.level);
   const miss = missed ?? played?.missed ?? [];
   // Mark every hidden word's tiles as found so the board shows the whole solution.
   state.foundHits = new Array(state.lay.size).fill(0);
@@ -656,6 +718,28 @@ function showResult(entry, stats, revisit) {
   shareOut.setAttribute('aria-live', 'polite');
   box.appendChild(shareOut);
 
+  // The other levels have their own puzzle today: offer them right here.
+  const more = document.createElement('div');
+  more.className = 'more-levels';
+  const moreLabel = document.createElement('p');
+  moreLabel.textContent = t(L, 'otherLevels');
+  moreLabel.id = 'moreLevelsLabel';
+  const group = document.createElement('div');
+  group.className = 'levels';
+  group.id = 'resultLevels';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-labelledby', 'moreLevelsLabel');
+  for (const lvl of DIFFICULTIES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.level = lvl;
+    group.appendChild(b);
+  }
+  syncLevelButtons(group, stats); // the stats just recorded, also when storage is blocked
+  bindLevelButtons(group);
+  more.append(moreLabel, group);
+  box.appendChild(more);
+
   if (state.canStore) {
     const s = document.createElement('p');
     s.className = 'streak';
@@ -695,8 +779,8 @@ function showResult(entry, stats, revisit) {
 
 async function doShare(entry) {
   const L = state.lang;
-  const text = shareText(state.n, entry, L);
-  const url = shareUrl(location.origin, state.n, entry, L);
+  const text = shareText(state.n, entry, L, state.level);
+  const url = shareUrl(location.origin, state.n, entry, L, state.level);
   const full = `${text}\n${url}`;
   window.__honeybombLastShare = { text, url };
   const out = $('shareOut');

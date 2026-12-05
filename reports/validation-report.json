@@ -1,68 +1,190 @@
 {
-  "generated": "2026-12-05T09:16:28.171Z",
+  "generated": "2026-12-05T13:49:47.937Z",
   "summary": [
     {
       "lang": "en",
+      "level": "easy",
       "puzzles": 400,
       "passed": 400,
       "failed": 0,
       "errors": 0,
       "rings": {
-        "2": 157,
-        "3": 243
+        "2": 400
       },
       "wordsPerPuzzle": {
-        "5": 232,
-        "6": 125,
-        "7": 39,
-        "8": 4
+        "4": 206,
+        "5": 194
       },
       "longestWord": {
-        "min": 7,
-        "avg": 8.2,
-        "max": 10
+        "min": 6,
+        "avg": 6.69,
+        "max": 7
       },
       "fillers": {
         "min": 0,
-        "avg": 5.61,
-        "max": 12
+        "avg": 1.55,
+        "max": 6
       },
       "bonusWords": {
         "min": 2,
-        "avg": 9.9,
+        "avg": 9.19,
         "max": 12
       }
     },
     {
-      "lang": "nl",
+      "lang": "en",
+      "level": "normal",
       "puzzles": 400,
       "passed": 400,
       "failed": 0,
       "errors": 0,
       "rings": {
-        "2": 122,
-        "3": 278
+        "2": 147,
+        "3": 253
       },
       "wordsPerPuzzle": {
-        "5": 198,
-        "6": 122,
-        "7": 69,
-        "8": 11
+        "5": 230,
+        "6": 143,
+        "7": 27
       },
       "longestWord": {
         "min": 7,
-        "avg": 8.48,
-        "max": 10
+        "avg": 8.03,
+        "max": 9
       },
       "fillers": {
         "min": 0,
-        "avg": 5.4,
+        "avg": 6.17,
         "max": 12
       },
       "bonusWords": {
         "min": 3,
-        "avg": 11.65,
+        "avg": 9.91,
+        "max": 12
+      }
+    },
+    {
+      "lang": "en",
+      "level": "hard",
+      "puzzles": 400,
+      "passed": 400,
+      "failed": 0,
+      "errors": 0,
+      "rings": {
+        "3": 400
+      },
+      "wordsPerPuzzle": {
+        "6": 340,
+        "7": 57,
+        "8": 3
+      },
+      "longestWord": {
+        "min": 8,
+        "avg": 8.87,
+        "max": 10
+      },
+      "fillers": {
+        "min": 0,
+        "avg": 5.63,
+        "max": 12
+      },
+      "bonusWords": {
+        "min": 5,
+        "avg": 14.14,
+        "max": 16
+      }
+    },
+    {
+      "lang": "nl",
+      "level": "easy",
+      "puzzles": 400,
+      "passed": 400,
+      "failed": 0,
+      "errors": 0,
+      "rings": {
+        "2": 400
+      },
+      "wordsPerPuzzle": {
+        "4": 180,
+        "5": 220
+      },
+      "longestWord": {
+        "min": 6,
+        "avg": 6.71,
+        "max": 7
+      },
+      "fillers": {
+        "min": 0,
+        "avg": 1.35,
+        "max": 6
+      },
+      "bonusWords": {
+        "min": 1,
+        "avg": 10.36,
         "max": 14
+      }
+    },
+    {
+      "lang": "nl",
+      "level": "normal",
+      "puzzles": 400,
+      "passed": 400,
+      "failed": 0,
+      "errors": 0,
+      "rings": {
+        "2": 120,
+        "3": 280
+      },
+      "wordsPerPuzzle": {
+        "5": 189,
+        "6": 158,
+        "7": 53
+      },
+      "longestWord": {
+        "min": 7,
+        "avg": 8.16,
+        "max": 9
+      },
+      "fillers": {
+        "min": 0,
+        "avg": 6.1,
+        "max": 12
+      },
+      "bonusWords": {
+        "min": 2,
+        "avg": 11.5,
+        "max": 14
+      }
+    },
+    {
+      "lang": "nl",
+      "level": "hard",
+      "puzzles": 400,
+      "passed": 400,
+      "failed": 0,
+      "errors": 0,
+      "rings": {
+        "3": 400
+      },
+      "wordsPerPuzzle": {
+        "6": 324,
+        "7": 70,
+        "8": 6
+      },
+      "longestWord": {
+        "min": 8,
+        "avg": 9,
+        "max": 10
+      },
+      "fillers": {
+        "min": 0,
+        "avg": 5.14,
+        "max": 11
+      },
+      "bonusWords": {
+        "min": 5,
+        "avg": 15.57,
+        "max": 18
       }
     }
   ],

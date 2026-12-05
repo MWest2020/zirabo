@@ -3,15 +3,16 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { puzzleNumber, backlogIndex } from '../../public/js/daily.js';
-import { tileCenter } from '../../public/js/hex.js';
+import { tileCenter, tileCount } from '../../public/js/hex.js';
+import { gameConfig, puzzleFileName } from '../../public/js/difficulty.js';
 
 const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
-const G = cfg.game;
+const G = gameConfig(cfg, 'normal'); // the default level
 const START = new Date('2026-12-20T09:00:00+01:00');
 const PAUSE = new Date('2026-12-20T09:00:02+01:00');
 
-function puzzleFor(lang, when = START) {
-  const data = JSON.parse(readFileSync(new URL(`../../public/puzzles/${lang}.json`, import.meta.url)));
+function puzzleFor(lang, when = START, level = 'normal') {
+  const data = JSON.parse(readFileSync(new URL(`../../public/puzzles/${puzzleFileName(lang, level)}`, import.meta.url)));
   const n = puzzleNumber(when.getTime(), cfg.daily);
   return { n, puzzle: data.puzzles[backlogIndex(n, data.count)] };
 }
@@ -194,10 +195,11 @@ test.describe('Honeybomb', () => {
     await page.evaluate(() => { navigator.share = undefined; });
     await page.locator('#shareBtn').click();
     const shared = await page.evaluate(() => window.__honeybombLastShare);
-    expect(shared.text).toMatch(new RegExp(`^💣 Honeybomb #${n} · 1/${puzzle.words.length} · \\d+\\.\\ds avg\\n[🟩🟨]⬛+$`, 'u'));
+    expect(shared.text).toMatch(new RegExp(`^💣 Honeybomb #${n} · Normal · 1/${puzzle.words.length} · \\d+\\.\\ds avg\\n[🟩🟨]⬛+$`, 'u'));
     const url = new URL(shared.url);
     expect(url.pathname).toBe(`/r/${n}`);
     expect(url.searchParams.get('s')).toMatch(/^1-\d-\d+-[gy]x+$/);
+    expect(url.searchParams.get('d')).toBe('normal');
     for (const { word } of puzzle.words) {
       expect(shared.text.toLowerCase()).not.toContain(word);
       expect(shared.url.toLowerCase()).not.toContain(word);
@@ -205,12 +207,14 @@ test.describe('Honeybomb', () => {
   });
 
   test('teaser page and OG image are served without JavaScript', async ({ request }) => {
-    const res = await request.get('/r/12?s=6-8-38-ggygggxx');
+    const res = await request.get('/r/12?s=6-8-38-ggygggxx&d=hard&l=nl');
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<meta property="og:image" content="http://localhost:8788/og/12.png?s=6-8-38-ggygggxx">');
+    expect(html).toContain('<meta property="og:image" content="http://localhost:8788/og/12.png?s=6-8-38-ggygggxx&amp;d=hard&amp;l=nl">');
+    expect(html).toContain('<h1>Honeybomb #12 · Moeilijk</h1>');
+    expect(html).toContain('href="/?lang=nl&amp;d=hard"');
     expect(html).toContain('Play today’s Honeybomb');
-    const img = await request.get('/og/12.png?s=6-8-38-ggygggxx');
+    const img = await request.get('/og/12.png?s=6-8-38-ggygggxx&d=hard&l=nl');
     expect(img.status()).toBe(200);
     expect(img.headers()['content-type']).toBe('image/png');
     const body = await img.body();
@@ -257,14 +261,87 @@ test.describe('Honeybomb', () => {
     expect(await playIn()).toBe(0);
   });
 
-  test('works at 320 px wide (embed) without horizontal scroll', async ({ browser }) => {
+  test('works at 320 px wide (embed) without horizontal scroll; the start screen fits the board', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 320, height: 640 } });
     const page = await ctx.newPage();
     await open(page, 'nl', '/embed/');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    for (const level of ['normal', 'easy']) {
+      if (level !== 'normal') {
+        await page.locator(`#levelSwitch button[data-level="${level}"]`).click();
+        await expect(page.locator('#levelSwitch button[aria-pressed="true"]')).toHaveAttribute('data-level', level);
+      }
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const board = await page.locator('.board').boundingBox();
+      for (const sel of ['#levelSwitch', '#playBtn']) {
+        const b = await page.locator(sel).boundingBox();
+        expect(b.y, sel).toBeGreaterThanOrEqual(board.y - 1);
+        expect(b.y + b.height, sel).toBeLessThanOrEqual(board.y + board.height + 1);
+      }
+    }
     await expect(page.locator('#playBtn')).toHaveText('Spelen');
+    await expect(page.locator('#levelSwitch button[data-level="hard"]')).toHaveText('Moeilijk');
+    // The header (number, level badge, EN/NL, ?) fits at common phone widths too.
+    for (const width of [320, 375, 412]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.locator('#levelSwitch button[data-level="easy"]').click(); // longest Dutch name
+      const about = await page.locator('#aboutLink').boundingBox();
+      expect(about.x + about.width, `width ${width}`).toBeLessThanOrEqual(width);
+    }
     await ctx.close();
+  });
+
+  test('levels: Normal by default, the choice loads its own puzzle and fuse and is remembered', async ({ page }) => {
+    const { puzzle: normal } = puzzleFor('en');
+    const { puzzle: easy } = puzzleFor('en', START, 'easy');
+    await open(page);
+    await expect(page.locator('#levelSwitch button[aria-pressed="true"]')).toHaveAttribute('data-level', 'normal');
+    await expect(page.locator('#levelBadge')).toHaveText('Normal');
+    expect((await page.locator('.tile text').allTextContents()).join('')).toBe(normal.grid.toUpperCase());
+    const E = gameConfig(cfg, 'easy');
+    await expect(page.locator('#levelInfo')).toContainText(`${G.perWordTimerMs / 1000} s per word`);
+    await page.locator('#levelSwitch button[data-level="easy"]').click();
+    await expect(page.locator('#levelBadge')).toHaveText('Easy');
+    await expect(page.locator('#levelInfo')).toContainText(`${E.perWordTimerMs / 1000} s per word`);
+    await expect(page.locator('#levelInfo')).toContainText(`${tileCount(easy.rings)} tiles`);
+    await expect(page.locator('.tile')).toHaveCount(tileCount(easy.rings));
+    expect((await page.locator('.tile text').allTextContents()).join('')).toBe(easy.grid.toUpperCase());
+    await page.reload();
+    await page.locator('.tile').first().waitFor();
+    await expect(page.locator('#levelSwitch button[aria-pressed="true"]')).toHaveAttribute('data-level', 'easy');
+    // The easy fuse is longer; let it run out, then the result offers the other levels.
+    await page.locator('#playBtn').click();
+    await page.clock.runFor(E.previewReadyMs + E.previewSetMs + 50);
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
+    await expect(page.locator('#fuse')).toHaveAttribute('data-fuse-ms', String(E.perWordTimerMs));
+    await page.clock.runFor(E.perWordTimerMs + E.endRevealDelayMs + 200);
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('#resultLevels button[data-level="easy"]')).toHaveAttribute('data-played', 'true');
+    await page.locator('#resultLevels button[data-level="hard"]').click();
+    await expect(page.locator('#intro')).toBeVisible();
+    await expect(page.locator('#levelBadge')).toHaveText('Hard');
+    await expect(page.locator('.tile')).toHaveCount(37);
+  });
+
+  test('storage blocked: the round still plays and the result marks the level just played', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+    });
+    await open(page);
+    await expect(page.locator('#storageNote')).toBeVisible();
+    await toGo(page);
+    await page.clock.runFor(G.perWordTimerMs + G.endRevealDelayMs + 200);
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('#resultLevels button[data-level="normal"]')).toHaveAttribute('data-played', 'true');
+    await expect(page.locator('#streak')).toHaveCount(0);
+  });
+
+  test('a shared link opens the game at the shared level (?d=)', async ({ page }) => {
+    await page.clock.install({ time: START });
+    await page.goto('/?lang=nl&d=hard');
+    await page.locator('.tile').first().waitFor();
+    await expect(page.locator('#levelBadge')).toHaveText('Moeilijk');
+    await expect(page.locator('.tile')).toHaveCount(37);
   });
 });
 

@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-// Honeybomb puzzle generator. Runs offline; writes public/puzzles/<lang>.json.
+// Honeybomb puzzle generator. Runs offline; writes public/puzzles/<lang>-<level>.json, one
+// backlog per language and difficulty level (config `difficulties`).
 //
-//   node generator/generate.mjs                 extend each language's backlog to generator.backlogDays
+//   node generator/generate.mjs                 extend every backlog to generator.backlogDays
 //   node generator/generate.mjs --lang en       one language only
+//   node generator/generate.mjs --level hard    one level only (combine with --lang)
 //   node generator/generate.mjs --regenerate    throw away existing puzzles and start over
 //                                               (never do this once the game is live: past puzzles change)
 //
-// Algorithm (docs/design.md has the long version):
-//   1. pick a word count N (puzzle.wordsPerPuzzle) and a grid (2 rings for N <= 6 when it fits, else 3);
-//   2. place one long word (>= puzzle.minLongestWordLength) on a random path of adjacent tiles;
+// Algorithm (docs/design.md has the long version), with the rules of the level:
+//   1. pick a word count N (wordsPerPuzzle) and a grid from gridRings (with both sizes: 2 rings
+//      for N <= 6 when it fits, else 3);
+//   2. place one long word (>= minLongestWordLength) on a random path of adjacent tiles;
 //   3. place the other words one by one on paths that cross tiles already placed where the letters
 //      match (at least one shared tile, as many as possible);
 //   4. fill the empty tiles with letters chosen to create as few extra common words as possible
@@ -20,13 +23,13 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { layout } from '../public/js/hex.js';
+import { DIFFICULTIES, puzzleRules } from '../public/js/difficulty.js';
 import {
   buildTrie, isMain, isTargetCandidate, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng, shuffle,
   traceableWords,
 } from './lib.mjs';
 
 const cfg = loadConfig();
-const P = cfg.puzzle;
 const G = cfg.generator;
 
 function randInt(rand, lo, hi) {
@@ -71,20 +74,26 @@ function letterWeights(words) {
   return [...counts].map(([ch, n]) => ({ ch, w: n / total })).sort((a, b) => b.w - a.w);
 }
 
-function makeContext(lang) {
+function makeContext(lang, level) {
+  const R = puzzleRules(cfg, level);
   // targets.txt is already filtered by wordlists.mjs; filter again in case it is stale.
-  const targets = loadWordFile(lang, 'targets').filter((w) => isTargetCandidate(w, lang, cfg));
+  const common = loadWordFile(lang, 'targets').filter((w) => isTargetCandidate(w, lang, cfg));
+  // Hidden words: the level's length range. Bonus words: every common word (global range).
+  const targets = common.filter((w) => w.length >= R.minWordLength && w.length <= R.maxWordLength);
   const { severe } = loadBlocklist(lang);
   return {
     lang,
+    level,
+    R,
+    seed: `${lang}:${level}`,
     targets,
-    long: targets.filter((w) => w.length >= P.minLongestWordLength),
+    long: targets.filter((w) => w.length >= R.minLongestWordLength),
     // Bonus words come from the same common-word list as the targets (already blocklist-free).
-    trie: buildTrie(targets),
+    trie: buildTrie(common),
     // Every severe entry, also the three-letter roots: they may not be traceable at all.
     severeTrie: buildTrie(severe),
-    letters: letterWeights(targets),
-    maxBonus: G.maxBonusWords[lang],
+    letters: letterWeights(common),
+    maxBonus: R.maxBonusWords[lang],
   };
 }
 
@@ -100,14 +109,15 @@ function related(a, b) {
 }
 
 function attempt(ctx, n, k, recent, seenGrids) {
-  const rand = rng(`${ctx.lang}:${n}:${k}`);
-  const [wMin, wMax] = P.wordsPerPuzzle;
+  const R = ctx.R;
+  const rand = rng(`${ctx.seed}:${n}:${k}`);
+  const [wMin, wMax] = R.wordsPerPuzzle;
   // The word count is fixed per puzzle and only lowered after many failed attempts, so bigger
   // puzzles are not crowded out by the easier five-word ones.
-  const base = randInt(rng(`${ctx.lang}:${n}:count`), wMin, wMax);
+  const base = randInt(rng(`${ctx.seed}:${n}:count`), wMin, wMax);
   const count = Math.max(wMin, base - Math.floor(k / 100));
-  const [ringsSmall, ringsLarge] = [Math.min(...P.gridRings), Math.max(...P.gridRings)];
-  // Small grids hold up to six words; try them on even attempts so both sizes appear.
+  const [ringsSmall, ringsLarge] = [Math.min(...R.gridRings), Math.max(...R.gridRings)];
+  // With two sizes: small grids hold up to six words; try them on even attempts so both appear.
   const rings = count <= 6 && k % 2 === 0 ? ringsSmall : ringsLarge;
   const lay = layout(rings);
   const grid = new Array(lay.size).fill('');
@@ -163,7 +173,7 @@ function attempt(ctx, n, k, recent, seenGrids) {
   const extraCount = (g) => {
     if (traceableWords(lay, g, ctx.severeTrie, 1).size) return Infinity;
     let extra = 0;
-    for (const w of traceableWords(lay, g, ctx.trie, P.minWordLength)) if (!targetSet.has(w)) extra++;
+    for (const w of traceableWords(lay, g, ctx.trie, R.traceMinLength)) if (!targetSet.has(w)) extra++;
     return extra;
   };
   // Bonus words formed by the crossing words alone; fillers can only add to these.
@@ -188,7 +198,7 @@ function attempt(ctx, n, k, recent, seenGrids) {
 
   // 4. Bonus words and checks.
   if (traceableWords(lay, grid, ctx.severeTrie, 1).size) return fail('severe');
-  const traceable = traceableWords(lay, grid, ctx.trie, P.minWordLength);
+  const traceable = traceableWords(lay, grid, ctx.trie, R.traceMinLength);
   const bonus = [...traceable].filter((w) => !targetSet.has(w)).sort();
   if (bonus.length > ctx.maxBonus) return fail('bonus', bonus.length);
 
@@ -203,16 +213,16 @@ function attempt(ctx, n, k, recent, seenGrids) {
   };
 }
 
-function save(file, lang, puzzles) {
+function save(file, lang, level, puzzles) {
   mkdirSync(dirname(file), { recursive: true });
   // One puzzle per line keeps diffs readable.
   const body = puzzles.map((p) => '    ' + JSON.stringify(p)).join(',\n');
-  writeFileSync(file, `{"lang":${JSON.stringify(lang)},"format":1,"count":${puzzles.length},"puzzles":[\n${body}\n]}\n`);
+  writeFileSync(file, `{"lang":${JSON.stringify(lang)},"difficulty":${JSON.stringify(level)},"format":2,"count":${puzzles.length},"puzzles":[\n${body}\n]}\n`);
 }
 
-function generateLanguage(lang, regenerate) {
-  const ctx = makeContext(lang);
-  const file = puzzlePath(lang);
+function generateBacklog(lang, level, regenerate) {
+  const ctx = makeContext(lang, level);
+  const file = puzzlePath(lang, level);
   const existing = !regenerate && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).puzzles : [];
   const puzzles = [...existing];
   const lastUse = new Map();
@@ -224,25 +234,34 @@ function generateLanguage(lang, regenerate) {
     let puzzle = null;
     for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(ctx, n, k, recent, seenGrids);
     if (!puzzle) console.error(JSON.stringify(Object.fromEntries(Object.entries(failures).filter(([k]) => !k.endsWith('Sizes')))));
-    if (!puzzle) throw new Error(`${lang} #${n}: no puzzle after ${G.attemptsPerPuzzle} attempts`);
+    if (!puzzle) throw new Error(`${lang}-${level} #${n}: no puzzle after ${G.attemptsPerPuzzle} attempts`);
     puzzles.push(puzzle);
     seenGrids.add(puzzle.grid);
     for (const w of puzzle.words) lastUse.set(w.word, n);
-    if (n % 25 === 0) save(file, lang, puzzles); // keep progress if a later puzzle fails
-    if (n % 50 === 0) console.log(`${lang}: ${n} puzzles (${((Date.now() - started) / 1000).toFixed(0)} s)`);
+    if (n % 25 === 0) save(file, lang, level, puzzles); // keep progress if a later puzzle fails
+    if (n % 50 === 0) console.log(`${lang}-${level}: ${n} puzzles (${((Date.now() - started) / 1000).toFixed(0)} s)`);
   }
-  save(file, lang, puzzles);
-  console.log(`${lang}: wrote ${puzzles.length} puzzles to ${file}`);
+  save(file, lang, level, puzzles);
+  console.log(`${lang}-${level}: wrote ${puzzles.length} puzzles to ${file}`);
 }
 
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
-  const only = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;
-  if (only && !cfg.languages.includes(only)) {
-    console.error(`unknown language "${only}"; configured: ${cfg.languages.join(', ')}`);
-    process.exit(2);
-  }
+  // A flag without a valid value is an error, never "all of them".
+  const arg = (name, allowed) => {
+    if (!args.includes(name)) return null;
+    const v = args[args.indexOf(name) + 1];
+    if (!allowed.includes(v)) {
+      console.error(`${name} needs one of: ${allowed.join(', ')} (got ${v === undefined ? 'nothing' : `"${v}"`})`);
+      process.exit(2);
+    }
+    return v;
+  };
+  const only = arg('--lang', cfg.languages);
+  const onlyLevel = arg('--level', DIFFICULTIES);
   for (const lang of cfg.languages) {
-    if (!only || only === lang) generateLanguage(lang, args.includes('--regenerate'));
+    for (const level of DIFFICULTIES) {
+      if ((!only || only === lang) && (!onlyLevel || onlyLevel === level)) generateBacklog(lang, level, args.includes('--regenerate'));
+    }
   }
 }

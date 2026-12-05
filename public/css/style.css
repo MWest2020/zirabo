@@ -350,6 +350,45 @@ button { font: inherit; }
 .tagline { margin: 0; font-weight: 800; font-size: 1.2rem; }
 .howto { margin: 0; max-width: 30ch; color: var(--ink-soft); }
 
+/* Level picker: on the start screen and, after a round, in the result card. */
+.levels {
+  display: inline-flex;
+  border: 2px solid var(--comb-edge);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.levels button {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 6px 12px;
+  font-weight: 800;
+  font-size: .9rem;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.levels button + button { border-left: 2px solid var(--comb-edge); }
+.levels button[aria-pressed="true"] { background: var(--honey); color: #2b1a07; }
+.levels button[data-played="true"]::after { content: " ✓"; }
+.levels button:focus-visible { outline: 3px solid var(--active); outline-offset: -3px; }
+.level-info { margin: -4px 0 0; font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.more-levels { margin-top: 12px; }
+.more-levels p { margin: 0 0 6px; color: var(--ink-soft); font-size: .9rem; }
+
+.level-badge {
+  font-weight: 800;
+  font-size: .8rem;
+  color: var(--ink-soft);
+  border: 2px solid var(--comb-edge);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.level-badge:empty { display: none; }
+
 .btn-play, .btn-share {
   display: inline-block;
   text-decoration: none;
@@ -365,6 +404,7 @@ button { font: inherit; }
   cursor: pointer;
 }
 
+.btn-play:disabled { opacity: .6; cursor: progress; }
 .btn-play:active, .btn-share:active { transform: translateY(2px); box-shadow: none; }
 .btn-play:focus-visible, .btn-share:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
 
@@ -435,8 +475,18 @@ button { font: inherit; }
 .embed .app { padding-top: 8px; padding-bottom: 12px; }
 .embed .grid { max-height: none; }
 
+/* Phones: the level badge needs the room of the wordmark; the logo stays. */
+@media (max-width: 480px) {
+  .top .wordmark { display: none; }
+}
+
 @media (max-width: 380px) {
   .wordmark { display: none; }
+  .levels button { padding: 6px 9px; font-size: .85rem; }
+  .top { gap: 6px; }
+  .level-badge { font-size: .72rem; padding: 1px 6px; }
+  .intro { gap: 8px; padding: 8px; }
+  .howto { font-size: .9rem; }
   .brand img { width: 32px; height: 32px; }
   .score { min-width: 48px; }
 }

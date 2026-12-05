@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { layout } from '../../public/js/hex.js';
 import { buildTrie, traceableWords, loadBlocklist, rng, loadConfig, puzzlePath } from '../../generator/lib.mjs';
-import { validateLanguage } from '../../generator/validate.mjs';
+import { validateBacklog } from '../../generator/validate.mjs';
+import { DIFFICULTIES } from '../../public/js/difficulty.js';
 
 test('traceableWords finds words along adjacent tiles only', () => {
   const lay = layout(2);
@@ -40,14 +41,24 @@ test('rng is deterministic per seed', () => {
 });
 
 for (const lang of ['en', 'nl']) {
-  test(`validator passes the committed ${lang} puzzles`, () => {
-    const r = validateLanguage(lang, loadConfig());
-    assert.deepEqual(r.errors.slice(0, 5), []);
+  for (const level of DIFFICULTIES) {
+    test(`validator passes the committed ${lang}-${level} puzzles`, () => {
+      const r = validateBacklog(lang, level, loadConfig());
+      assert.deepEqual(r.errors.slice(0, 5), []);
+      assert.ok(r.count >= loadConfig().generator.minBacklogDays);
+    });
+  }
+
+  test(`a puzzle of one level fails the rules of another (${lang})`, () => {
+    const cfg = loadConfig();
+    const hard = JSON.parse(readFileSync(puzzlePath(lang, 'hard'), 'utf8'));
+    const r = validateBacklog(lang, 'easy', cfg, { ...hard, difficulty: 'easy' });
+    assert.ok(r.errors.some((e) => e.includes('rings 3 not in 2')));
   });
 
   test(`validator catches broken ${lang} puzzles`, () => {
     const cfg = loadConfig();
-    const data = JSON.parse(readFileSync(puzzlePath(lang), 'utf8'));
+    const data = JSON.parse(readFileSync(puzzlePath(lang, 'normal'), 'utf8'));
     const broken = structuredClone(data);
     const p = broken.puzzles[0];
     // Swap two letters of the grid: the stored paths no longer spell the words.
@@ -57,14 +68,14 @@ for (const lang of ['en', 'nl']) {
     p.grid = g.join('');
     // Drop a filler marker (if any) and break the numbering.
     broken.puzzles[1].n = 99;
-    const r = validateLanguage(lang, cfg, broken);
+    const r = validateBacklog(lang, 'normal', cfg, broken);
     assert.ok(r.errors.some((e) => e.includes('#1:') && e.includes('not a valid path')));
     assert.ok(r.errors.some((e) => e.includes('expected number 2')));
   });
 
   test(`validator rejects malformed ${lang} puzzle entries without crashing`, () => {
     const cfg = loadConfig();
-    const data = JSON.parse(readFileSync(puzzlePath(lang), 'utf8'));
+    const data = JSON.parse(readFileSync(puzzlePath(lang, 'normal'), 'utf8'));
     const cases = [
       (p) => { delete p.bonus; },
       (p) => { p.fillers = 'ab'; },
@@ -77,8 +88,8 @@ for (const lang of ['en', 'nl']) {
     for (const breakIt of cases) {
       const broken = structuredClone(data);
       breakIt(broken.puzzles[0]);
-      const r = validateLanguage(lang, cfg, broken);
-      assert.ok(r.errors.some((e) => e.includes(`${lang} #1:`)), breakIt.toString());
+      const r = validateBacklog(lang, 'normal', cfg, broken);
+      assert.ok(r.errors.some((e) => e.includes(`${lang}-normal #1:`)), breakIt.toString());
     }
   });
 }

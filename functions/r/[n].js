@@ -1,7 +1,8 @@
-// GET /r/<n>?s=<result>[&l=nl]: the teaser page for a shared result. Rendered on the server so
+// GET /r/<n>?s=<result>[&d=<level>][&l=nl]: the teaser page for a shared result. Rendered on the server so
 // link previews (LinkedIn, WhatsApp, Slack: none of them run JavaScript) see the Open Graph tags.
 // It shows only what the link itself carries: counts, an average time, per-word colours.
-import { decodeResult, emojiRow, formatAvg } from '../../public/js/share.js';
+import { decodeResult, decodeLevel, emojiRow, formatAvg } from '../../public/js/share.js';
+import { difficultyLabel } from '../../public/js/difficulty.js';
 import { SECURITY_HEADERS } from '../_lib/headers.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,17 +12,31 @@ export function parsePuzzleNumber(raw) {
   return Number(raw);
 }
 
-export function teaserHtml({ origin, n, result, lang }) {
-  const s = result ? `${result.found}-${result.total}-${result.avgTenths}-${result.statuses}` : null;
-  const query = s ? `?s=${s}${lang !== 'en' ? `&l=${lang}` : ''}` : '';
-  const pageUrl = `${origin}/r/${n}${query}`;
-  const imageUrl = `${origin}/og/${n}.png${s ? `?s=${s}` : ''}`;
+/** The query of a result link in canonical order: s, d, l (only the parts that are valid). */
+export function resultQuery(result, level, lang, { withLang = true } = {}) {
+  const parts = [];
+  const d = decodeLevel(level);
+  if (result) parts.push(`s=${result.found}-${result.total}-${result.avgTenths}-${result.statuses}`);
+  if (d) parts.push(`d=${d}`);
+  if (withLang && lang === 'nl') parts.push('l=nl');
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+export function teaserHtml({ origin, n, result, lang: rawLang = 'en', level: rawLevel = null }) {
+  const lang = rawLang === 'nl' ? 'nl' : 'en';
+  const level = decodeLevel(rawLevel);
+  const pageUrl = `${origin}/r/${n}${resultQuery(result, level, lang)}`;
+  // The image shows the level name in the link's language, so l is part of its URL too.
+  const imageUrl = `${origin}/og/${n}.png${resultQuery(result, level, lang, { withLang: !!level })}`;
   const avg = result && result.found ? ` in ${formatAvg(result.avgMs)} avg` : '';
+  const label = level ? difficultyLabel(lang, level) : '';
+  const head = `Honeybomb #${n}${label ? ` · ${label}` : ''}`;
   const title = result
-    ? `Honeybomb #${n}: ${result.found}/${result.total}${avg}. Can you beat it?`
-    : `Honeybomb #${n}: can you beat it?`;
+    ? `${head}: ${result.found}/${result.total}${avg}. Can you beat it?`
+    : `${head}: can you beat it?`;
   const description = 'A daily honeycomb word game. Sniff out the words before it blows.';
-  const playHref = lang !== 'en' ? `/?lang=${lang}` : '/';
+  const playQuery = [lang !== 'en' ? `lang=${lang}` : '', level ? `d=${level}` : ''].filter(Boolean).join('&');
+  const playHref = playQuery ? `/?${playQuery}` : '/';
   const card = result
     ? `<p class="big">${result.found}/${result.total}</p>
         <p>${result.found ? `${esc(formatAvg(result.avgMs))} average per word` : 'No words this time'}</p>
@@ -56,7 +71,7 @@ export function teaserHtml({ origin, n, result, lang }) {
 <body>
   <main class="page teaser">
     <p><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="44" height="44"> <span class="wordmark">Honeybomb</span></a></p>
-    <h1>Honeybomb #${n}</h1>
+    <h1>${esc(head)}</h1>
     <div class="tile-card">
       ${card}
     </div>
@@ -79,7 +94,8 @@ export async function onRequestGet({ request, params }) {
   if (!n) return Response.redirect(new URL('/', url).toString(), 302);
   const result = decodeResult(url.searchParams.get('s'));
   const lang = url.searchParams.get('l') === 'nl' ? 'nl' : 'en';
-  const html = teaserHtml({ origin: url.origin, n, result, lang });
+  const level = decodeLevel(url.searchParams.get('d'));
+  const html = teaserHtml({ origin: url.origin, n, result, lang, level });
   return new Response(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

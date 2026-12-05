@@ -1706,7 +1706,6 @@ easiest
 easily
 east
 eastern
-easy
 eaten
 eater
 eating
@@ -2486,7 +2485,6 @@ happily
 happiness
 happy
 harbor
-hard
 harder
 hardest
 hardly
@@ -3508,7 +3506,6 @@ none
 nonsense
 noodles
 noon
-normal
 normally
 north
 northern

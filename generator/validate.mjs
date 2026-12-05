@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Honeybomb puzzle validator. Checks every puzzle of every language against the rules and
-// writes a report. Exit code 1 when any check fails.
+// Honeybomb puzzle validator. Checks every puzzle of every language and difficulty level
+// against the rules of that level and writes a report. Exit code 1 when any check fails.
 //
 //   node generator/validate.mjs                  validate, write reports/validation-report.{md,json}
 //   node generator/validate.mjs --no-write       validate only
 //
-// Checks per puzzle: grid size and letters; word count, lengths and the long word; every word is
+// Checks per puzzle (with the level's rules from config `difficulties`): grid size and letters;
+// word count, lengths and the long word; every word is
 // a target word (common, not blocklisted, no word inside another); every stored path is a real
 // path of adjacent tiles spelling the word, and the word can be traced independently; the words
 // form one connected cluster through shared tiles; every tile belongs to a word or is a listed
@@ -16,6 +17,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findPath, isValidPath, layout, tileCount } from '../public/js/hex.js';
+import { DIFFICULTIES, puzzleRules } from '../public/js/difficulty.js';
 import {
   buildTrie, inShareText, isMain, loadBlocklist, loadConfig, loadWordFile, puzzlePath, ROOT, traceableWords,
 } from './lib.mjs';
@@ -23,28 +25,30 @@ import {
 const isIndex = (t, size) => Number.isInteger(t) && t >= 0 && t < size;
 const redact = (msg) => msg.replace(/"[a-z]+"/g, '"…"');
 
-export function validateLanguage(lang, cfg, puzzleFile = null) {
-  const P = cfg.puzzle;
+export function validateBacklog(lang, level, cfg, puzzleFile = null) {
+  const P = puzzleRules(cfg, level);
   const G = cfg.generator;
   const targetList = loadWordFile(lang, 'targets');
   const targets = new Set(targetList);
   const { blocked, severe } = loadBlocklist(lang);
   const trie = buildTrie(targetList);
   const severeTrie = buildTrie(severe);
-  const data = puzzleFile ?? JSON.parse(readFileSync(puzzlePath(lang), 'utf8'));
+  const data = puzzleFile ?? JSON.parse(readFileSync(puzzlePath(lang, level), 'utf8'));
   const errors = [];
   const rows = [];
-  const err = (n, msg) => errors.push(`${lang} #${n}: ${msg}`);
+  const err = (n, msg) => errors.push(`${lang}-${level} #${n}: ${msg}`);
+  if (!Number.isFinite(P.maxBonusWords[lang])) err('-', `no bonus-word cap for ${lang}`);
 
   // The word list itself: every hidden or bonus word comes from it.
   for (const w of targetList) {
-    if (!/^[a-z]+$/.test(w) || w.length < P.minWordLength || w.length > P.maxWordLength) err('list', `target list has malformed word "${w}"`);
+    if (!/^[a-z]+$/.test(w) || w.length < P.traceMinLength || w.length > P.traceMaxLength) err('list', `target list has malformed word "${w}"`);
     else if (blocked(w)) err('list', `target list has blocklisted word "${w}"`);
     else if (inShareText(w)) err('list', `target list has share-text word "${w}"`);
   }
 
   if (data.lang !== lang) err('-', `file says lang ${data.lang}`);
-  if (data.format !== 1) err('-', `unknown format ${data.format}`);
+  if (data.difficulty !== level) err('-', `file says difficulty ${data.difficulty}`);
+  if (data.format !== 2) err('-', `unknown format ${data.format}`);
   const puzzles = Array.isArray(data.puzzles) ? data.puzzles : [];
   if (data.count !== puzzles.length) err('-', `count ${data.count} but ${puzzles.length} puzzles`);
   if (puzzles.length < G.minBacklogDays) err('-', `only ${puzzles.length} puzzles, need ${G.minBacklogDays}`);
@@ -120,11 +124,11 @@ export function validateLanguage(lang, cfg, puzzleFile = null) {
     if (fillerShare > G.maxFillerShare) err(n, `filler share ${fillerShare.toFixed(2)} > ${G.maxFillerShare}`);
     const severeHits = [...traceableWords(lay, grid, severeTrie, 1)];
     if (severeHits.length) err(n, `severe blocklist entry traceable (${severeHits.length})`);
-    const traceable = traceableWords(lay, grid, trie, P.minWordLength);
+    const traceable = traceableWords(lay, grid, trie, P.traceMinLength);
     const bonus = [...traceable].filter((w) => !seen.has(w)).sort();
     if (JSON.stringify(bonus) !== JSON.stringify(p.bonus)) err(n, 'bonus list differs from the traceable common words');
     for (const b of p.bonus) if (typeof b !== 'string' || blocked(b)) err(n, `bonus word "${b}" is blocklisted`);
-    if (bonus.length > G.maxBonusWords[lang]) err(n, `${bonus.length} bonus words > ${G.maxBonusWords[lang]}`);
+    if (bonus.length > P.maxBonusWords[lang]) err(n, `${bonus.length} bonus words > ${P.maxBonusWords[lang]}`);
     for (const { word } of words) lastUse.set(word, n);
 
     rows.push({
@@ -139,7 +143,7 @@ export function validateLanguage(lang, cfg, puzzleFile = null) {
       ok: errors.length === before,
     });
   });
-  return { lang, count: puzzles.length, errors, rows };
+  return { lang, level, count: puzzles.length, errors, rows };
 }
 
 function stats(rows, key) {
@@ -158,6 +162,7 @@ export function summarise(result) {
   const { rows } = result;
   return {
     lang: result.lang,
+    level: result.level,
     puzzles: result.count,
     passed: rows.filter((r) => r.ok).length,
     failed: rows.filter((r) => !r.ok).length,
@@ -174,39 +179,48 @@ function markdown(results, cfg) {
   const lines = [];
   const when = new Date().toISOString().slice(0, 19).replace('T', ' ');
   const allOk = results.every((r) => r.errors.length === 0);
+  const name = (r) => `${r.lang}-${r.level}`;
   lines.push('# Honeybomb puzzle validation report', '');
   lines.push(`Generated ${when} UTC by \`node generator/validate.mjs\`. Result: **${allOk ? 'PASS' : 'FAIL'}**.`, '');
   lines.push('This report contains no puzzle words, so it can be shared without spoiling anything.', '');
-  lines.push('| Language | Puzzles | Passed | Failed | Rings (2/3) | Words per puzzle | Longest word (min/avg/max) | Fillers (min/avg/max) | Bonus words (min/avg/max) |');
+  lines.push('One backlog per language and difficulty level; each is checked against the rules of its level.', '');
+  lines.push('| Backlog | Puzzles | Passed | Failed | Rings (2/3) | Words per puzzle | Longest word (min/avg/max) | Fillers (min/avg/max) | Bonus words (min/avg/max) |');
   lines.push('|---|---|---|---|---|---|---|---|---|');
   for (const r of results) {
     const s = summarise(r);
     const wp = Object.entries(s.wordsPerPuzzle).map(([k, v]) => `${k}: ${v}`).join(', ');
-    lines.push(`| ${r.lang} | ${s.puzzles} | ${s.passed} | ${s.failed} | ${s.rings[2] || 0} / ${s.rings[3] || 0} | ${wp} | ${s.longestWord.min} / ${s.longestWord.avg} / ${s.longestWord.max} | ${s.fillers.min} / ${s.fillers.avg} / ${s.fillers.max} | ${s.bonusWords.min} / ${s.bonusWords.avg} / ${s.bonusWords.max} |`);
+    lines.push(`| ${name(r)} | ${s.puzzles} | ${s.passed} | ${s.failed} | ${s.rings[2] || 0} / ${s.rings[3] || 0} | ${wp} | ${s.longestWord.min} / ${s.longestWord.avg} / ${s.longestWord.max} | ${s.fillers.min} / ${s.fillers.avg} / ${s.fillers.max} | ${s.bonusWords.min} / ${s.bonusWords.avg} / ${s.bonusWords.max} |`);
+  }
+  const G = cfg.generator;
+  lines.push('', '## Rules per level', '');
+  lines.push('| Level | Grid | Words per puzzle | Word length | Longest word at least | Bonus words at most (en/nl) | Fuse per word | False-start penalty |');
+  lines.push('|---|---|---|---|---|---|---|---|');
+  for (const level of DIFFICULTIES) {
+    const P = puzzleRules(cfg, level);
+    const L = cfg.difficulties.levels[level];
+    const grid = P.gridRings.map((r) => `${tileCount(r)} tiles`).join(' or ');
+    lines.push(`| ${level} | ${grid} | ${P.wordsPerPuzzle.join('-')} | ${P.minWordLength}-${P.maxWordLength} | ${P.minLongestWordLength} | ${P.maxBonusWords.en}/${P.maxBonusWords.nl} | ${L.perWordTimerMs / 1000} s | ${L.falseStartPenaltyMs / 1000} s |`);
   }
   lines.push('', '## Rules checked', '');
-  const P = cfg.puzzle;
-  const G = cfg.generator;
   lines.push(
-    `- at least ${G.minBacklogDays} puzzles per language, numbered 1..N without gaps; no repeated grid`,
-    `- grid of ${P.gridRings.join(' or ')} rings (19 or 37 tiles), letters a-z`,
-    `- ${P.wordsPerPuzzle[0]}-${P.wordsPerPuzzle[1]} words of ${P.minWordLength}-${P.maxWordLength} letters, at least one of ${P.minLongestWordLength}+ letters`,
+    `- at least ${G.minBacklogDays} puzzles per language and level, numbered 1..N without gaps; no repeated grid within a backlog`,
+    '- grid size, word count, word lengths and the long word as in the table above; letters a-z',
     '- every word is in the common-word list (frequency-filtered, blocklist applied); no word inside another',
-    '- no hidden word appears inside the fixed share text ("Honeybomb", "avg", ...)',
+    '- no hidden word appears inside the fixed share text ("Honeybomb", "avg", the level names, ...)',
     '- every stored path is a chain of adjacent tiles, each tile once, spelling the word; the word is also traced independently',
     '- the words form one cluster through shared tiles (every word crosses another)',
     `- every tile belongs to a word or is a listed filler; filler share at most ${G.maxFillerShare}`,
     '- no severe blocklist entry (slurs, profanity), not even a three-letter root, can be traced anywhere on the grid',
-    `- bonus words = all other common words that can be traced; at most ${JSON.stringify(G.maxBonusWords)}`,
-    `- no hidden word is reused within ${G.minDaysBetweenReuse} days`,
+    `- bonus words = all other common words of ${cfg.puzzle.minWordLength}-${cfg.puzzle.maxWordLength} letters that can be traced; at most the level's cap (table above)`,
+    `- no hidden word is reused within ${G.minDaysBetweenReuse} days (per backlog)`,
   );
   for (const r of results) {
-    lines.push('', `## Errors: ${r.lang}`, '');
+    lines.push('', `## Errors: ${name(r)}`, '');
     if (!r.errors.length) lines.push('None.');
     else r.errors.slice(0, 200).forEach((e) => lines.push(`- ${redact(e)}`));
   }
   for (const r of results) {
-    lines.push('', `## Per puzzle: ${r.lang}`, '', '<details><summary>Show all puzzles</summary>', '');
+    lines.push('', `## Per puzzle: ${name(r)}`, '', '<details><summary>Show all puzzles</summary>', '');
     lines.push('| # | Rings | Words | Longest | Letters | Fillers | Bonus | OK |', '|---|---|---|---|---|---|---|---|');
     for (const x of r.rows) lines.push(`| ${x.n} | ${x.rings} | ${x.words} | ${x.longest} | ${x.letters} | ${x.fillers} | ${x.bonus} | ${x.ok ? 'yes' : '**no**'} |`);
     lines.push('', '</details>');
@@ -216,10 +230,10 @@ function markdown(results, cfg) {
 
 if (isMain(import.meta.url)) {
   const cfg = loadConfig();
-  const results = cfg.languages.map((lang) => validateLanguage(lang, cfg));
+  const results = cfg.languages.flatMap((lang) => DIFFICULTIES.map((level) => validateBacklog(lang, level, cfg)));
   for (const r of results) {
     const s = summarise(r);
-    console.log(`${r.lang}: ${s.puzzles} puzzles, ${s.passed} passed, ${s.failed} failed`);
+    console.log(`${r.lang}-${r.level}: ${s.puzzles} puzzles, ${s.passed} passed, ${s.failed} failed`);
     r.errors.slice(0, 20).forEach((e) => console.log(`  ${e}`));
   }
   if (!process.argv.includes('--no-write')) {

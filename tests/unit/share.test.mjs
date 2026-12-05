@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeResult, decodeResult, shareText, shareUrl, emojiRow } from '../../public/js/share.js';
+import { encodeResult, decodeResult, decodeLevel, shareText, shareUrl, emojiRow } from '../../public/js/share.js';
+import { inShareText } from '../../generator/lib.mjs';
 
 test('encode and decode round-trip', () => {
   const r = { found: 6, total: 8, avgMs: 3790, statuses: 'ggygggxx' };
@@ -24,10 +25,10 @@ test('decode rejects malformed or inconsistent input', () => {
 test('share text and URL carry no letters of the solution', () => {
   const words = ['comb', 'fuse', 'blossom', 'nectar'];
   const r = { found: 3, total: 4, avgMs: 2500, statuses: 'gygx' };
-  const text = shareText(12, r, 'en');
-  const url = shareUrl('https://honeybomb.westerweel.work', 12, r, 'en');
-  assert.equal(text, '💣 Honeybomb #12 · 3/4 · 2.5s avg\n🟩🟨🟩⬛');
-  assert.equal(url, 'https://honeybomb.westerweel.work/r/12?s=3-4-25-gygx');
+  const text = shareText(12, r, 'en', 'normal');
+  const url = shareUrl('https://honeybomb.westerweel.work', 12, r, 'en', 'normal');
+  assert.equal(text, '💣 Honeybomb #12 · Normal · 3/4 · 2.5s avg\n🟩🟨🟩⬛');
+  assert.equal(url, 'https://honeybomb.westerweel.work/r/12?s=3-4-25-gygx&d=normal');
   const s = new URL(url).searchParams.get('s');
   assert.match(s, /^\d+-\d+-\d+-[gyx]+$/);
   for (const w of words) {
@@ -36,16 +37,30 @@ test('share text and URL carry no letters of the solution', () => {
   }
 });
 
-test('Dutch results are labelled and link with l=nl', () => {
+test('Dutch results are labelled, name the level in Dutch and link with l=nl', () => {
   const r = { found: 0, total: 5, avgMs: 0, statuses: 'xxxxx' };
-  assert.equal(shareText(3, r, 'nl'), '💣 Honeybomb NL #3 · 0/5\n⬛⬛⬛⬛⬛');
-  assert.ok(shareUrl('https://x.test', 3, r, 'nl').endsWith('/r/3?s=0-5-0-xxxxx&l=nl'));
+  assert.equal(shareText(3, r, 'nl', 'easy'), '💣 Honeybomb NL #3 · Makkelijk · 0/5\n⬛⬛⬛⬛⬛');
+  assert.equal(shareText(3, r, 'nl', 'hard').split('\n')[0], '💣 Honeybomb NL #3 · Moeilijk · 0/5');
+  assert.ok(shareUrl('https://x.test', 3, r, 'nl', 'easy').endsWith('/r/3?s=0-5-0-xxxxx&d=easy&l=nl'));
   assert.equal(emojiRow('gyx'), '🟩🟨⬛');
 });
 
-test('the configured maximum words per puzzle fits the share image', async () => {
+test('an unknown level is left out of the text and the link', () => {
+  const r = { found: 1, total: 4, avgMs: 2000, statuses: 'gxxx' };
+  assert.equal(shareText(3, r, 'en', 'insane').split('\n')[0], '💣 Honeybomb #3 · 1/4 · 2.0s avg');
+  assert.ok(!shareUrl('https://x.test', 3, r, 'en', 'insane').includes('d='));
+  assert.equal(decodeLevel('hard'), 'hard');
+  assert.equal(decodeLevel('<b>'), null);
+  assert.equal(decodeLevel(null), null);
+});
+
+test('level names are share-text words, so they are never hidden', () => {
+  for (const w of ['easy', 'normal', 'hard', 'makkelijk', 'normaal', 'moeilijk', 'lijk']) assert.ok(inShareText(w), w);
+});
+
+test('the configured maximum words per puzzle fits the share image (every level)', async () => {
   const { MAX_WORDS } = await import('../../public/js/share.js');
   const { readFileSync } = await import('node:fs');
   const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
-  assert.ok(cfg.puzzle.wordsPerPuzzle[1] <= MAX_WORDS);
+  for (const level of Object.values(cfg.difficulties.levels)) assert.ok(level.wordsPerPuzzle[1] <= MAX_WORDS);
 });

@@ -34,24 +34,49 @@ function write(key, value) {
 
 const emptyStats = () => ({ history: {}, streak: 0, maxStreak: 0, lastN: 0 });
 
+// Stats per language: history[n] = { <level>: entry } (one play per level per day) and one
+// streak for the language. A day counts for the streak when any level was played, so trying
+// another level never breaks it. The key changed with the levels ("stats2"): plays stored
+// before (one puzzle per day, since regenerated) are left alone and not shown.
+const statsKey = (lang) => `stats2:${lang}`;
+
 /** Stored stats, or empty ones when nothing (or something malformed) is stored. */
 export function loadStats(lang) {
-  return validStats(read(`stats:${lang}`, null)) ?? emptyStats();
+  return validStats(read(statsKey(lang), null)) ?? emptyStats();
 }
 
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isEntry = (e) => isObj(e) && Number.isFinite(e.found) && Number.isFinite(e.total) && typeof e.statuses === 'string';
+
 export function validStats(v) {
-  const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   if (!isObj(v) || !isObj(v.history)) return null;
   if (![v.streak, v.maxStreak, v.lastN].every(Number.isFinite)) return null;
+  for (const day of Object.values(v.history)) {
+    if (!isObj(day) || !Object.keys(day).length || !Object.values(day).every(isEntry)) return null;
+  }
   return v;
 }
 
-/** Pure: the stats after playing puzzle `n` with `entry`. Replaying the same `n` changes nothing. */
-export function withPlay(stats, n, entry) {
-  if (stats.history[n]) return stats;
+/** The stored result of puzzle `n` at `level`, or undefined. */
+export function playedEntry(stats, n, level) {
+  const day = stats.history[n];
+  return day && Object.hasOwn(day, level) ? day[level] : undefined;
+}
+
+/**
+ * Pure: the stats after playing puzzle `n` at `level` with `entry`. Replaying the same `n` and
+ * level changes nothing; a second level on the same day adds the entry but not to the streak.
+ */
+export function withPlay(stats, n, level, entry) {
+  if (playedEntry(stats, n, level)) return stats;
+  const day = stats.history[n];
+  const history = { ...stats.history, [n]: { ...day, [level]: entry } };
+  // Already counted, or an older day finished in a tab left open across midnight: the streak
+  // stays as it is.
+  if ((day && Object.keys(day).length) || n < stats.lastN) return { ...stats, history };
   const streak = stats.lastN === n - 1 ? stats.streak + 1 : 1;
   return {
-    history: { ...stats.history, [n]: entry },
+    history,
     streak,
     maxStreak: Math.max(stats.maxStreak, streak),
     lastN: Math.max(stats.lastN, n),
@@ -63,9 +88,9 @@ export function currentStreak(stats, n) {
   return stats.lastN >= n - 1 ? stats.streak : 0;
 }
 
-export function recordPlay(lang, n, entry) {
-  const next = withPlay(loadStats(lang), n, entry);
-  write(`stats:${lang}`, next);
+export function recordPlay(lang, n, level, entry) {
+  const next = withPlay(loadStats(lang), n, level, entry);
+  write(statsKey(lang), next);
   return next;
 }
 

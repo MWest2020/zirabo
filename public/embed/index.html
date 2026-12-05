@@ -26,6 +26,7 @@
         <span class="wordmark">Honeybomb</span>
       </a>
       <span class="puzzle-no" id="puzzleNo"></span>
+      <span class="level-badge" id="levelBadge"></span>
       <div class="top-actions">
         <div class="lang" role="group" aria-label="Language" id="langSwitch">
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -56,6 +57,12 @@
       <div class="intro" id="intro">
         <p class="tagline" id="tagline">Sniff out the words before it blows.</p>
         <p class="howto" id="howto"></p>
+        <div class="levels" role="group" aria-label="Level" id="levelSwitch">
+          <button type="button" data-level="easy" aria-pressed="false">Easy</button>
+          <button type="button" data-level="normal" aria-pressed="true">Normal</button>
+          <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+        </div>
+        <p class="level-info" id="levelInfo"></p>
         <button type="button" class="btn-play" id="playBtn">Play</button>
       </div>
     </main>

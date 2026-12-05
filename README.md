@@ -2,13 +2,23 @@
 
 A daily honeycomb word game. *Sniff out the words before it blows.*
 
-Every day there is one puzzle, the same for everyone. A handful of words hide in a hex grid,
-crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
+Every day there is one puzzle per level (Easy, Normal, Hard), the same for everyone who picks
+that level. A handful of words hide in a hex grid, crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
 fast as you can. Each word relights the fuse; when the fuse burns out, the bomb goes off. A round
 takes less than a minute.
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
-- English and Dutch, each with its own puzzle; the browser language decides, the EN/NL switch overrides.
+- English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.
+- Three levels, picked on the start screen (default Normal, remembered on the device):
+
+  | | Easy / Makkelijk | Normal / Normaal | Hard / Moeilijk |
+  |---|---|---|---|
+  | Grid | 19 tiles | 19 or 37 tiles | 37 tiles |
+  | Words | 4-5, 4-7 letters | 5-7, 4-9 letters | 6-8, 5-10 letters |
+  | Fuse per word | 9 s | 7 s | 5 s |
+  | False-start penalty | 0.5 s | 1 s | 1.5 s |
+
+  One streak per language: a day counts when any level was played.
 - Plain HTML/CSS/JS, no framework, no build step for the site. One Cloudflare Pages Function draws the
   share image and the teaser page. No analytics, no external scripts or fonts, no cookies.
 
@@ -16,8 +26,9 @@ takes less than a minute.
 
 | Path | What |
 |---|---|
-| `public/config.json` | **The one config file**: every timing (`previewReadyMs`, `previewSetMs`, `perWordTimerMs`, `falseStartPenaltyMs`, …), grid sizes, words per puzzle, daily settings, generator settings. The game reads it at runtime: change a value and redeploy, no code change. |
-| `public/` | The static site: `index.html` (game), `embed/`, `about/`, `js/`, `css/`, `img/`, `puzzles/<lang>.json` |
+| `public/config.json` | **The one config file**: shared timings (`previewReadyMs`, `previewSetMs`, …), the levels under `difficulties` (grid, words per puzzle, word length, `perWordTimerMs`, `falseStartPenaltyMs` per level), daily settings, generator settings. The game reads it at runtime: change a timing and redeploy, no code change. |
+| `public/` | The static site: `index.html` (game), `embed/`, `about/`, `js/`, `css/`, `img/`, `puzzles/<lang>-<level>.json` |
+| `public/js/difficulty.js` | Level ids, their names in EN/NL, and the helpers shared by game, generator and functions |
 | `public/_headers`, `public/_routes.json` | Security headers (CSP, `frame-ancestors`) and which paths run Functions |
 | `functions/r/[n].js` | Teaser page for shared results, with Open Graph tags in the HTML |
 | `functions/og/[file].js` | The share image (1200×627 PNG) for a result |
@@ -73,7 +84,7 @@ get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
 2. Leave the Access application on `*.pages.dev` as it is, so previews stay private. The custom
    domain is not covered by it and is public.
 3. Set `daily.launchDate` in `public/config.json` to the launch day (puzzle #1), deploy, and check
-   `https://honeybomb.westerweel.work/`, `/r/1?s=5-6-31-ggygyx` (the preview tools of LinkedIn and
+   `https://honeybomb.westerweel.work/`, `/r/1?s=5-6-31-ggygyx&d=normal` (the preview tools of LinkedIn and
    WhatsApp) and the embed on westerweel.work.
 
 ## Embed on westerweel.work
@@ -97,29 +108,32 @@ After a round, "Share result" uses the Web Share API on phones and copies to the
 elsewhere:
 
 ```
-💣 Honeybomb #123 · 6/8 · 3.8s avg
+💣 Honeybomb #123 · Normal · 6/8 · 3.8s avg
 🟩🟩🟨🟩🟩🟩⬛⬛
-https://honeybomb.westerweel.work/r/123?s=6-8-38-ggygggxx
+https://honeybomb.westerweel.work/r/123?s=6-8-38-ggygggxx&d=normal
 ```
 
 - `s` = found-total-average in tenths of a second-one letter per word (`g` fast < 3 s, `y`
   slower, `x` missed). No word or letter of the puzzle is in the text, the link or the image; the
   validator also keeps words out of the puzzles that occur in the fixed share text ("honey",
-  "bomb", "beat", …). Dutch results add `&l=nl` so the Play button opens the Dutch game.
+  "bomb", "beat", the level names, …). `d` is the level; the Play button opens that level.
+  Dutch results say "Honeybomb NL" and the Dutch level name, and add `&l=nl` so the Play button
+  opens the Dutch game.
 - `/r/123?s=…` is rendered by a Pages Function with the `og:` and `twitter:` tags in the HTML
   (LinkedIn, WhatsApp and Slack do not run JavaScript). The page shows the result, "Can you beat
   it?", a big "Play today's Honeybomb" button and a line about Westerweel Works.
-- `og:image` points to `/og/123.png?s=…`. The function stamps the number, the score line and the
-  coloured squares onto a base picture rendered at build time
+- `og:image` points to `/og/123.png?s=…&d=…`. The function stamps the number, the level badge,
+  the score line and the coloured squares onto a base picture rendered at build time
   (`node scripts/build-og-assets.mjs`) and caches the result per URL. Details in
   [docs/design.md](docs/design.md).
 - Nothing is stored on the server; the link carries the whole result.
 
 ## Puzzles
 
-400 puzzles per language are committed (`public/puzzles/`). The puzzle of the day is
-`days since daily.launchDate + 1` in Europe/Amsterdam time. To extend the backlog later:
-`node generator/generate.mjs` (keeps existing puzzles), then `node generator/validate.mjs`.
+400 puzzles per language and level are committed (`public/puzzles/<lang>-<level>.json`, six
+files). The puzzle of the day is `days since daily.launchDate + 1` in Europe/Amsterdam time, the
+same number for every level. To extend the backlogs later: `node generator/generate.mjs` (keeps
+existing puzzles), then `node generator/validate.mjs`.
 
 ## Word lists
 
