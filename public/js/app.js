@@ -682,6 +682,14 @@ function showResult(entry, stats, revisit) {
   clearInterval(state.countdownTimer);
   state.countdownTimer = setInterval(updateCountdown, 1000);
   box.hidden = false;
+  if (!revisit) {
+    // Bring the result into view inside this document only (never scrolls a page that embeds us).
+    const rect = box.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      document.scrollingElement.scrollTo({ top: window.scrollY + rect.top - 8, behavior });
+    }
+  }
 }
 
 async function doShare(entry) {

@@ -85,8 +85,8 @@ framed, and only by `https://westerweel.work`, `https://www.westerweel.work` and
 (`Content-Security-Policy: frame-ancestors`, in `public/_headers`); every other page sends
 `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`. When storage is blocked in the frame
 (Safari's third-party rules, private mode), the game still plays and shows a small note that no
-streak is kept. Recommended height: 700 px (the game fits 320-800 px wide; at 320 px the
-wordmark hides and only the logo shows).
+streak is kept. Recommended height: 700 px. The game fits from 320 to 800 px wide (at 320 px the wordmark hides
+and only the logo shows); the result card then scrolls into view inside the frame.
 
 ## Word lists and licences
 

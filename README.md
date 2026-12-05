@@ -82,8 +82,10 @@ get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
 <iframe src="https://honeybomb.westerweel.work/embed/" width="100%" height="700" style="border:0" title="Honeybomb" loading="lazy"></iframe>
 ```
 
-- Works from 320 to 800 px wide; 700 px high fits the game and the result card on a phone-sized
-  frame (use 760 if you want the result card without scrolling at 320 px wide).
+- Works from 320 to 800 px wide. At `height="700"` the whole game (fuse, word slots, grid) fits
+  at every width; after the round the result card sits below the grid and the frame scrolls to it
+  by itself (inside the frame only, the page around it does not move). To show the result
+  without scrolling, use about 900 px for phone widths and 1050 px for 800 px wide.
 - Framing is allowed only from `https://westerweel.work`, `https://www.westerweel.work` and
   Honeybomb itself (`frame-ancestors` in `public/_headers`); other sites get a refused frame.
 - If the browser blocks storage inside the frame (Safari), the game still plays, without a streak,
