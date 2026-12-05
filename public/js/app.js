@@ -673,13 +673,14 @@ function showResult(entry, stats, revisit) {
     if (puzzleNumber(Date.now(), state.cfg.daily) !== state.n) {
       clearInterval(state.countdownTimer);
       loadPuzzle();
-      return;
+      return false;
     }
     const ms = msUntilNextPuzzle(Date.now(), state.cfg.daily.timeZone);
     cd.textContent = `${t(L, 'next')} ${formatCountdown(ms)}`;
+    return true;
   };
-  updateCountdown();
   clearInterval(state.countdownTimer);
+  if (!updateCountdown()) return; // the day already changed: the new puzzle is loading
   state.countdownTimer = setInterval(updateCountdown, 1000);
   box.hidden = false;
   if (!revisit) {
