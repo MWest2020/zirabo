@@ -222,7 +222,8 @@ dicks
 ~kanji
 ~billy
 # Offensive or vulgar words found in the broad dictionary (data/en/dictionary.txt, 5 Dec 2026).
-# The dictionary is only used for swiped bonus words, so these are plain entries (not severe).
+# Slurs and explicit words are severe (!, never traceable); milder crude words are plain entries
+# (never hidden, never counted).
 anally
 anuses
 arsed
@@ -245,7 +246,7 @@ buggers
 buggery
 !bulldyke
 !bulldykes
-cholo
+!cholo
 !coolie
 !coolies
 crapola

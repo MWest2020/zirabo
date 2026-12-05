@@ -152,7 +152,8 @@ kill
 ~joods
 ~aids
 # Beledigend of grof, gevonden in het brede woordenboek (data/nl/dictionary.txt, 5 dec 2026).
-# Dat woordenboek telt alleen voor geveegde bonuswoorden, dus dit zijn gewone regels (niet ernstig).
+# Scheldwoorden en expliciete woorden zijn ernstig (!, nooit traceerbaar); mildere grove woorden
+# zijn gewone regels (nooit verborgen, tellen nooit).
 anussen
 anaalklier
 !beffen
@@ -170,16 +171,16 @@ drolletjes
 *erotoma
 erotica
 halfbloed
-hoerachtig
-hoerde
-hoerden
+!hoerachtig
+!hoerde
+!hoerden
 !*hoereer
 !*hoeren
 !*hoerer
 hoeri
 !hoerige
-hoerigheid
-hoert
+!hoerigheid
+!hoert
 !hoertje
 !hoertjes
 !janet
@@ -214,7 +215,7 @@ moffinnen
 mofje
 mongolen
 mongolisme
-pedo
+!pedo
 pedojager
 pedojagers
 !pijpbeurt
@@ -242,9 +243,9 @@ pissige
 pist
 pleuris
 pleurissen
-rukker
-rukkers
-rukkertjes
+!rukker
+!rukkers
+!rukkertjes
 *schijt
 !sletig
 !sletige
@@ -266,12 +267,12 @@ spastische
 !tiet
 !tietjes
 tokkie
-tyfeus
-tyfeuze
-wijven
+!tyfeus
+!tyfeuze
+!wijven
 !zwartje
 !zwartjes
 !anale
 !*goddom
-!*godsakker
+!godsakke
 makaak
