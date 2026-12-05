@@ -628,9 +628,14 @@ function showResult(entry, stats, revisit) {
   cd.id = 'countdown';
   box.appendChild(cd);
   const updateCountdown = () => {
+    // A new day: load the new puzzle (msUntilNextPuzzle never reaches 0, it rolls over).
+    if (puzzleNumber(Date.now(), state.cfg.daily) !== state.n) {
+      clearInterval(state.countdownTimer);
+      loadPuzzle();
+      return;
+    }
     const ms = msUntilNextPuzzle(Date.now(), state.cfg.daily.timeZone);
     cd.textContent = `${t(L, 'next')} ${formatCountdown(ms)}`;
-    if (ms <= 0) { clearInterval(state.countdownTimer); loadPuzzle(); }
   };
   updateCountdown();
   clearInterval(state.countdownTimer);

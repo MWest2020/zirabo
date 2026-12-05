@@ -170,6 +170,18 @@ test.describe('Honeybomb', () => {
     await expect(page.locator('#intro')).toBeHidden();
   });
 
+  test('after midnight (Amsterdam) the next puzzle loads by itself', async ({ page }) => {
+    const { n } = puzzleFor('en');
+    await open(page);
+    await toGo(page);
+    await page.clock.runFor(G.perWordTimerMs + G.endRevealDelayMs + 200);
+    await expect(page.locator('#countdown')).toContainText(/\d\d:\d\d:\d\d/);
+    await page.clock.fastForward('15:00:00'); // 09:00 + 15 h = past midnight
+    await page.clock.runFor(1100);
+    await expect(page.locator('#puzzleNo')).toHaveText(`#${n + 1}`);
+    await expect(page.locator('#intro')).toBeVisible();
+  });
+
   test('share text and link carry no words or letters of the solution', async ({ page, context }, info) => {
     if (info.project.name.includes('chromium')) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const { n, puzzle } = puzzleFor('en');
