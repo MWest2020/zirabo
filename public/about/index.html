@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Honeybomb</title>
+  <meta name="description" content="What Honeybomb is, how to play, who made it, and what it does (not) do with your data.">
+  <meta property="og:title" content="About Honeybomb">
+  <meta property="og:description" content="A daily honeycomb word game. Sniff out the words before it blows.">
+  <meta property="og:image" content="https://honeybomb.westerweel.work/img/og-default.png">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/about.js"></script>
+</head>
+<body>
+  <main class="page">
+    <p><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="40" height="40"> <span class="wordmark">Honeybomb</span></a></p>
+
+    <!-- DRAFT for Mark's review: the English and Dutch text below are not final until he approves them. -->
+    <section data-lang-block="en" lang="en">
+      <h1>About Honeybomb</h1>
+      <p class="lede">Sniff out the words before it blows.</p>
+      <p>Honeybomb is a daily word game on a honeycomb. A handful of words hide in the grid, crossing
+        each other and sharing letters. You get a few seconds per word: the fuse burns, and every word
+        you find lights a fresh one. A round takes less than a minute.</p>
+
+      <h2>How to play</h2>
+      <ol>
+        <li>During <b>Ready… Set…</b> look at the grid, but keep your hands off: touching it early costs you a second.</li>
+        <li>On <b>Go!</b> swipe across touching tiles to spell a word, or type it on a keyboard.</li>
+        <li>Every hidden word resets the fuse. Find them all before the bomb goes off.</li>
+      </ol>
+      <svg class="demo" viewBox="-140 -130 280 260" role="img" aria-label="Example: a finger swipes F, U, S, E across four touching tiles and the word turns green">
+        <g class="tile"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">A</text></g>
+        <g class="tile d1" transform="translate(-43.3 -75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">F</text></g>
+        <g class="tile d2" transform="translate(43.3 -75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">U</text></g>
+        <g class="tile d3" transform="translate(86.6 0)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">S</text></g>
+        <g class="tile d4" transform="translate(43.3 75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">E</text></g>
+        <g class="tile" transform="translate(-86.6 0)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">R</text></g>
+        <g class="tile" transform="translate(-43.3 75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">T</text></g>
+        <circle class="demo-finger" r="16" fill="#2b1a07" opacity="0"/>
+      </svg>
+
+      <h2>A new puzzle every day</h2>
+      <p>At midnight (Amsterdam time) a new Honeybomb appears, the same for everyone. You can play
+        it once. Share your result with the people you want to beat: the share shows how many words you
+        found and how fast, never the words themselves.</p>
+
+      <h2>Who made it</h2>
+      <p>Honeybomb is made by Mark of <a href="https://westerweel.work">Westerweel Works</a>.</p>
+
+      <h2>Privacy</h2>
+      <p>No account, no tracking, no ads. Your streak is stored only on your own device, in your
+        browser, and is never sent anywhere. This site loads nothing from other servers.</p>
+
+      <h2>Word lists</h2>
+      <p>English words from 12dicts by Alan Beale (public domain / AGID licence). Dutch words from
+        OpenTaal (BSD licence), with word frequencies from Tatoeba (CC BY 2.0 FR).</p>
+
+      <p><a class="btn-play" href="/">Play today’s Honeybomb</a></p>
+    </section>
+
+    <section data-lang-block="nl" lang="nl" hidden>
+      <h1>Over Honeybomb</h1>
+      <p class="lede">Snuffel de woorden op voor hij ontploft.</p>
+      <p>Honeybomb is een dagelijks woordspel op een honingraat. Een handvol woorden zit verstopt in
+        het raster; ze kruisen elkaar en delen letters. Je hebt per woord een paar seconden: de lont
+        brandt, en elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt minder dan een minuut.</p>
+
+      <h2>Zo speel je</h2>
+      <ol>
+        <li>Bij <b>Klaar… Af…</b> mag je kijken, maar nog niet aanraken: te vroeg kost je een seconde.</li>
+        <li>Bij <b>Go!</b> veeg je over tegels die elkaar raken om een woord te maken, of je typt het.</li>
+        <li>Elk verborgen woord zet de lont terug. Vind ze allemaal voordat de bom afgaat.</li>
+      </ol>
+      <svg class="demo" viewBox="-140 -130 280 260" role="img" aria-label="Voorbeeld: een vinger veegt L, O, N, T over vier tegels en het woord wordt groen">
+        <g class="tile"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">A</text></g>
+        <g class="tile d1" transform="translate(-43.3 -75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">L</text></g>
+        <g class="tile d2" transform="translate(43.3 -75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">O</text></g>
+        <g class="tile d3" transform="translate(86.6 0)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">N</text></g>
+        <g class="tile d4" transform="translate(43.3 75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">T</text></g>
+        <g class="tile" transform="translate(-86.6 0)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">R</text></g>
+        <g class="tile" transform="translate(-43.3 75)"><polygon points="0,-47 40.7,-23.5 40.7,23.5 0,47 -40.7,23.5 -40.7,-23.5"/><text text-anchor="middle" dominant-baseline="central" y="2">E</text></g>
+        <circle class="demo-finger" r="16" fill="#2b1a07" opacity="0"/>
+      </svg>
+
+      <h2>Elke dag een nieuwe puzzel</h2>
+      <p>Om middernacht (Amsterdamse tijd) verschijnt een nieuwe Honeybomb, voor iedereen dezelfde. Je
+        speelt hem één keer. Deel je score met wie je wilt verslaan: je deelt hoeveel woorden je vond en
+        hoe snel, nooit de woorden zelf.</p>
+
+      <h2>Wie heeft het gemaakt</h2>
+      <p>Honeybomb is gemaakt door Mark van <a href="https://westerweel.work">Westerweel Works</a>.</p>
+
+      <h2>Privacy</h2>
+      <p>Geen account, geen tracking, geen advertenties. Je reeks wordt alleen op je eigen apparaat
+        bewaard, in je browser, en gaat nergens heen. Deze site laadt niets van andere servers.</p>
+
+      <h2>Woordenlijsten</h2>
+      <p>Engelse woorden uit 12dicts van Alan Beale (publiek domein / AGID-licentie). Nederlandse
+        woorden van OpenTaal (BSD-licentie), met woordfrequenties van Tatoeba (CC BY 2.0 FR).</p>
+
+      <p><a class="btn-play" href="/?lang=nl">Speel de Honeybomb van vandaag</a></p>
+    </section>
+
+    <p class="lang" role="group" aria-label="Language" id="langSwitch">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="nl" aria-pressed="false">NL</button>
+    </p>
+  </main>
+</body>
+</html>
