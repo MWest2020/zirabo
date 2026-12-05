@@ -5,6 +5,10 @@ import { decodeResult, decodeLevel } from '../../public/js/share.js';
 import { renderOg } from '../_lib/og-render.js';
 import { parsePuzzleNumber, resultQuery } from '../r/[n].js';
 
+// Bump when the picture changes (scripts/build-og-assets.mjs), so the Cache API does not keep
+// serving images drawn with the old layout for the same URL.
+const RENDER_VERSION = 2;
+
 export async function onRequestHead(ctx) {
   const res = await onRequestGet(ctx);
   return new Response(null, { status: res.status, headers: res.headers });
@@ -19,7 +23,8 @@ export async function onRequestGet({ request, params, waitUntil }) {
   const level = decodeLevel(url.searchParams.get('d'));
   const lang = url.searchParams.get('l') === 'nl' ? 'nl' : 'en';
   // Normalise the cache key: only valid parameters matter, in their canonical form.
-  const key = new URL(`/og/${n}.png${resultQuery(result, level, lang, { withLang: !!level })}`, url).toString();
+  const query = resultQuery(result, level, lang, { withLang: !!level });
+  const key = new URL(`/og/${n}.png${query}${query ? '&' : '?'}v=${RENDER_VERSION}`, url).toString();
   let cache = null;
   try { cache = caches.default; } catch { /* not available (local tests) */ }
   if (cache) {

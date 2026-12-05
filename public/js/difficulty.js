@@ -16,7 +16,8 @@ export const DIFFICULTY_LABELS = {
 export const isDifficulty = (d) => DIFFICULTIES.includes(d);
 
 export function difficultyLabel(lang, d) {
-  return (DIFFICULTY_LABELS[lang] || DIFFICULTY_LABELS.en)[d] ?? DIFFICULTY_LABELS.en[d] ?? '';
+  if (!isDifficulty(d)) return '';
+  return (Object.hasOwn(DIFFICULTY_LABELS, lang) ? DIFFICULTY_LABELS[lang] : DIFFICULTY_LABELS.en)[d];
 }
 
 /** ?d= beats a saved choice, which beats the configured default. */
@@ -29,7 +30,8 @@ export function pickDifficulty({ param, saved, fallback = DEFAULT_DIFFICULTY }) 
 /** The config of level `d` (falls back to the configured default level). */
 export function levelOf(cfg, d) {
   const levels = cfg.difficulties.levels;
-  return levels[d] ?? levels[cfg.difficulties.default] ?? levels[DEFAULT_DIFFICULTY];
+  const pick = (k) => (isDifficulty(k) && Object.hasOwn(levels, k) ? levels[k] : undefined);
+  return pick(d) ?? pick(cfg.difficulties.default) ?? levels[DEFAULT_DIFFICULTY];
 }
 
 /** Round settings for level `d`: the shared game timings plus the level's fuse and penalty. */
@@ -54,7 +56,8 @@ export function puzzleRules(cfg, d) {
     minLongestWordLength: level.minLongestWordLength,
     traceMinLength: cfg.puzzle.minWordLength,
     traceMaxLength: cfg.puzzle.maxWordLength,
-    maxBonusWords: level.maxBonusWords ?? cfg.generator.maxBonusWords,
+    // Per language: a level may override one language and keep the global cap for the other.
+    maxBonusWords: { ...cfg.generator.maxBonusWords, ...level.maxBonusWords },
   };
 }
 

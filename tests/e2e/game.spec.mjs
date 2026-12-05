@@ -323,6 +323,19 @@ test.describe('Honeybomb', () => {
     await expect(page.locator('.tile')).toHaveCount(37);
   });
 
+  test('storage blocked: the round still plays and the result marks the level just played', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+    });
+    await open(page);
+    await expect(page.locator('#storageNote')).toBeVisible();
+    await toGo(page);
+    await page.clock.runFor(G.perWordTimerMs + G.endRevealDelayMs + 200);
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('#resultLevels button[data-level="normal"]')).toHaveAttribute('data-played', 'true');
+    await expect(page.locator('#streak')).toHaveCount(0);
+  });
+
   test('a shared link opens the game at the shared level (?d=)', async ({ page }) => {
     await page.clock.install({ time: START });
     await page.goto('/?lang=nl&d=hard');

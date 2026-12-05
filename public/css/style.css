@@ -404,6 +404,7 @@ button { font: inherit; }
   cursor: pointer;
 }
 
+.btn-play:disabled { opacity: .6; cursor: progress; }
 .btn-play:active, .btn-share:active { transform: translateY(2px); box-shadow: none; }
 .btn-play:focus-visible, .btn-share:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
 

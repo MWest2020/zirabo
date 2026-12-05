@@ -37,6 +37,7 @@ export function validateBacklog(lang, level, cfg, puzzleFile = null) {
   const errors = [];
   const rows = [];
   const err = (n, msg) => errors.push(`${lang}-${level} #${n}: ${msg}`);
+  if (!Number.isFinite(P.maxBonusWords[lang])) err('-', `no bonus-word cap for ${lang}`);
 
   // The word list itself: every hidden or bonus word comes from it.
   for (const w of targetList) {

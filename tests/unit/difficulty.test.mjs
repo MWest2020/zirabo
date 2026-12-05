@@ -56,6 +56,22 @@ test('picking a level: ?d= beats the saved choice, which beats the default', () 
   assert.equal(pickDifficulty({ param: null, saved: null, fallback: 'easy' }), 'easy');
 });
 
+test('Object.prototype keys are not levels', () => {
+  for (const k of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+    assert.equal(difficultyLabel('en', k), '');
+    assert.equal(gameConfig(cfg, k).perWordTimerMs, cfg.difficulties.levels.normal.perWordTimerMs);
+  }
+  assert.equal(difficultyLabel('toString', 'easy'), 'Easy');
+});
+
+test('a level that overrides the bonus cap for one language keeps the global cap for the other', () => {
+  const c = structuredClone(cfg);
+  c.difficulties.levels.easy.maxBonusWords = { nl: 3 };
+  const r = puzzleRules(c, 'easy');
+  assert.equal(r.maxBonusWords.nl, 3);
+  assert.equal(r.maxBonusWords.en, cfg.generator.maxBonusWords.en);
+});
+
 test('labels in both languages and the puzzle file names', () => {
   assert.equal(difficultyLabel('nl', 'normal'), 'Normaal');
   assert.equal(difficultyLabel('en', 'hard'), 'Hard');

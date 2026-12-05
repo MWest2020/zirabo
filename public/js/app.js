@@ -36,6 +36,7 @@ const state = {
   lastPhase: null,
   revealTimer: 0,
   loadSeq: 0,
+  loading: false, // a puzzle file is being fetched: Play waits for it
 };
 
 /** UI timings from the config, with defaults for older config files. */
@@ -74,8 +75,11 @@ async function boot() {
   await loadPuzzle();
 }
 
+/** Loads today's puzzle for state.lang and state.level. Resolves true when it is shown. */
 async function loadPuzzle() {
   const seq = ++state.loadSeq;
+  state.loading = true;
+  $('playBtn').disabled = true;
   cancelAnimationFrame(state.raf);
   clearInterval(state.countdownTimer);
   clearTimeout(state.revealTimer);
@@ -91,10 +95,15 @@ async function loadPuzzle() {
   try {
     data = await loadJson(`/puzzles/${puzzleFileName(state.lang, state.level)}`);
   } catch {
-    if (seq === state.loadSeq) showFatal(state.lang);
-    return;
+    if (seq === state.loadSeq) {
+      state.loading = false;
+      showFatal(state.lang);
+    }
+    return false;
   }
-  if (seq !== state.loadSeq) return; // a newer load (language switch) took over
+  if (seq !== state.loadSeq) return false; // a newer load (language or level switch) took over
+  state.loading = false;
+  $('playBtn').disabled = false;
   state.n = puzzleNumber(Date.now(), state.cfg.daily);
   state.puzzle = data.puzzles[backlogIndex(state.n, data.count)];
   state.lay = layout(state.puzzle.rings);
@@ -124,6 +133,7 @@ async function loadPuzzle() {
     $('intro').hidden = false;
   }
   $('storageNote').hidden = state.canStore;
+  return true;
 }
 
 function showFatal(lang) {
@@ -205,8 +215,7 @@ function levelInfo(L, level) {
   return t(L, 'levelInfo', { tiles, words, s: secs });
 }
 
-function syncLevelButtons(group) {
-  const stats = loadStats(state.lang);
+function syncLevelButtons(group, stats = loadStats(state.lang)) {
   for (const b of group.querySelectorAll('button[data-level]')) {
     const lvl = b.dataset.level;
     b.setAttribute('aria-pressed', String(lvl === state.level));
@@ -223,12 +232,14 @@ function bindLevelButtons(group) {
   }
 }
 
-function switchLevel(level) {
+async function switchLevel(level) {
   if (!DIFFICULTIES.includes(level) || level === state.level) return;
   if (['ready', 'set', 'go'].includes(state.round?.phase)) return; // no switching mid-round
+  const previous = state.level;
   state.level = level;
-  savePref('level', level);
-  loadPuzzle();
+  const ok = await loadPuzzle();
+  if (ok) savePref('level', level);
+  else if (state.level === level && $('app').dataset.phase === 'error') state.level = previous; // allow a retry
 }
 
 // ---------- grid drawing ----------
@@ -328,7 +339,7 @@ function setPhase(phase) {
 }
 
 function startRound() {
-  if (!state.round || state.round.phase !== 'idle') return;
+  if (state.loading || !state.round || state.round.phase !== 'idle') return;
   $('intro').hidden = true;
   state.round.start(performance.now());
   setPhase('ready');
@@ -725,7 +736,7 @@ function showResult(entry, stats, revisit) {
     b.dataset.level = lvl;
     group.appendChild(b);
   }
-  syncLevelButtons(group);
+  syncLevelButtons(group, stats); // the stats just recorded, also when storage is blocked
   bindLevelButtons(group);
   more.append(moreLabel, group);
   box.appendChild(more);

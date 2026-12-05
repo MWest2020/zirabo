@@ -15,13 +15,16 @@ export function parsePuzzleNumber(raw) {
 /** The query of a result link in canonical order: s, d, l (only the parts that are valid). */
 export function resultQuery(result, level, lang, { withLang = true } = {}) {
   const parts = [];
+  const d = decodeLevel(level);
   if (result) parts.push(`s=${result.found}-${result.total}-${result.avgTenths}-${result.statuses}`);
-  if (level) parts.push(`d=${level}`);
-  if (withLang && lang !== 'en') parts.push(`l=${lang}`);
+  if (d) parts.push(`d=${d}`);
+  if (withLang && lang === 'nl') parts.push('l=nl');
   return parts.length ? `?${parts.join('&')}` : '';
 }
 
-export function teaserHtml({ origin, n, result, lang, level = null }) {
+export function teaserHtml({ origin, n, result, lang: rawLang = 'en', level: rawLevel = null }) {
+  const lang = rawLang === 'nl' ? 'nl' : 'en';
+  const level = decodeLevel(rawLevel);
   const pageUrl = `${origin}/r/${n}${resultQuery(result, level, lang)}`;
   // The image shows the level name in the link's language, so l is part of its URL too.
   const imageUrl = `${origin}/og/${n}.png${resultQuery(result, level, lang, { withLang: !!level })}`;

@@ -247,17 +247,18 @@ function generateBacklog(lang, level, regenerate) {
 
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
-  const arg = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
-  const only = arg('--lang');
-  const onlyLevel = arg('--level');
-  if (only && !cfg.languages.includes(only)) {
-    console.error(`unknown language "${only}"; configured: ${cfg.languages.join(', ')}`);
-    process.exit(2);
-  }
-  if (onlyLevel && !DIFFICULTIES.includes(onlyLevel)) {
-    console.error(`unknown level "${onlyLevel}"; known: ${DIFFICULTIES.join(', ')}`);
-    process.exit(2);
-  }
+  // A flag without a valid value is an error, never "all of them".
+  const arg = (name, allowed) => {
+    if (!args.includes(name)) return null;
+    const v = args[args.indexOf(name) + 1];
+    if (!allowed.includes(v)) {
+      console.error(`${name} needs one of: ${allowed.join(', ')} (got ${v === undefined ? 'nothing' : `"${v}"`})`);
+      process.exit(2);
+    }
+    return v;
+  };
+  const only = arg('--lang', cfg.languages);
+  const onlyLevel = arg('--level', DIFFICULTIES);
   for (const lang of cfg.languages) {
     for (const level of DIFFICULTIES) {
       if ((!only || only === lang) && (!onlyLevel || onlyLevel === level)) generateBacklog(lang, level, args.includes('--regenerate'));

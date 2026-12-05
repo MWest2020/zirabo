@@ -45,11 +45,15 @@ export function loadStats(lang) {
   return validStats(read(statsKey(lang), null)) ?? emptyStats();
 }
 
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isEntry = (e) => isObj(e) && Number.isFinite(e.found) && Number.isFinite(e.total) && typeof e.statuses === 'string';
+
 export function validStats(v) {
-  const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   if (!isObj(v) || !isObj(v.history)) return null;
   if (![v.streak, v.maxStreak, v.lastN].every(Number.isFinite)) return null;
-  if (!Object.values(v.history).every(isObj)) return null;
+  for (const day of Object.values(v.history)) {
+    if (!isObj(day) || !Object.keys(day).length || !Object.values(day).every(isEntry)) return null;
+  }
   return v;
 }
 
@@ -67,7 +71,9 @@ export function withPlay(stats, n, level, entry) {
   if (playedEntry(stats, n, level)) return stats;
   const day = stats.history[n];
   const history = { ...stats.history, [n]: { ...day, [level]: entry } };
-  if (day) return { ...stats, history };
+  // Already counted, or an older day finished in a tab left open across midnight: the streak
+  // stays as it is.
+  if ((day && Object.keys(day).length) || n < stats.lastN) return { ...stats, history };
   const streak = stats.lastN === n - 1 ? stats.streak + 1 : 1;
   return {
     history,

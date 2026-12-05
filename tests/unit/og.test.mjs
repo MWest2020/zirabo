@@ -4,7 +4,8 @@ import { inflateSync, crc32 as zcrc } from 'node:zlib';
 import { renderOg } from '../../functions/_lib/og-render.js';
 import { deflateRle } from '../../functions/_lib/png.js';
 import { decodeResult } from '../../public/js/share.js';
-import { teaserHtml, parsePuzzleNumber } from '../../functions/r/[n].js';
+import { teaserHtml, parsePuzzleNumber, resultQuery, onRequestGet as teaserGet } from '../../functions/r/[n].js';
+import { onRequestGet as ogGet } from '../../functions/og/[file].js';
 
 function chunks(png) {
   const out = [];
@@ -82,4 +83,38 @@ test('teaser page has OG tags in the HTML and escapes everything', () => {
   assert.equal(parsePuzzleNumber('12a'), null);
   assert.equal(parsePuzzleNumber('123456'), null);
   assert.equal(parsePuzzleNumber('42'), 42);
+});
+
+test('resultQuery and teaserHtml keep only valid level and language values', () => {
+  const r = decodeResult('1-4-20-gxxx');
+  assert.equal(resultQuery(r, 'bogus', undefined), '?s=1-4-20-gxxx');
+  assert.equal(resultQuery(null, 'easy', 'nl'), '?d=easy&l=nl');
+  const html = teaserHtml({ origin: 'https://h.example', n: 2, result: r, level: '<x>' });
+  assert.doesNotMatch(html, /lang=undefined|l=undefined|d=&lt;x/);
+  assert.match(html, /href="\/"/);
+});
+
+test('teaser function: missing or unknown d leaves the level out; d and l=nl name it in Dutch', async () => {
+  const get = async (q) => (await teaserGet({ request: new Request(`https://h.example/r/7${q}`), params: { n: '7' } })).text();
+  assert.match(await get('?s=1-4-20-gxxx'), /<h1>Honeybomb #7<\/h1>/);
+  assert.match(await get('?s=1-4-20-gxxx&d=nope'), /<h1>Honeybomb #7<\/h1>/);
+  assert.match(await get('?s=1-4-20-gxxx&d=easy&l=nl'), /<h1>Honeybomb #7 · Makkelijk<\/h1>/);
+});
+
+test('OG function: the cache key is canonical (valid parts only) and versioned', async () => {
+  const keys = [];
+  globalThis.caches = { default: { match: async () => undefined, put: async (k) => { keys.push(k); } } };
+  try {
+    const call = (q) => ogGet({ request: new Request(`https://h.example/og/7.png${q}`), params: { file: '7.png' }, waitUntil: (p) => p });
+    const a = await call('?s=1-4-20-gxxx&d=easy&l=nl&junk=1');
+    assert.equal(a.headers.get('content-type'), 'image/png');
+    await call('?s=1-4-20-gxxx&d=nope&l=nl');
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(keys, [
+      'https://h.example/og/7.png?s=1-4-20-gxxx&d=easy&l=nl&v=2',
+      'https://h.example/og/7.png?s=1-4-20-gxxx&v=2',
+    ]);
+  } finally {
+    delete globalThis.caches;
+  }
 });

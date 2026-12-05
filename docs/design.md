@@ -112,7 +112,8 @@ without a separate server, so that is what Honeybomb uses:
   the level badge, "6/8 · 3.8s avg" and the coloured squares, and encodes a palette PNG with a small run-length
   deflate (`functions/_lib/png.js`). About 6 ms per image in Node; 1200×627; about 90 KB, well
   under WhatsApp's preview limit. Images are cached by URL (`Cache-Control: immutable` and the
-  Cache API).
+  Cache API; the Cache API key holds only the valid parameters plus a render version, bumped
+  in `functions/og/[file].js` whenever the picture changes).
 - A link with a missing or malformed `s` still works: the page and image show only the puzzle
   number and "Can you beat it?". A missing or unknown `d` leaves the level out.
 
