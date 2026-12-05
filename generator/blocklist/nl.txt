@@ -119,7 +119,6 @@ dood
 doden
 gedood
 vermoord
-dood
 kill
 # Niet beledigend, wel ouderwets of vreemd als verborgen woord.
 zijt

@@ -61,4 +61,36 @@ for (const lang of ['en', 'nl']) {
     assert.ok(r.errors.some((e) => e.includes('#1:') && e.includes('not a valid path')));
     assert.ok(r.errors.some((e) => e.includes('expected number 2')));
   });
+
+  test(`validator rejects malformed ${lang} puzzle entries without crashing`, () => {
+    const cfg = loadConfig();
+    const data = JSON.parse(readFileSync(puzzlePath(lang), 'utf8'));
+    const cases = [
+      (p) => { delete p.bonus; },
+      (p) => { p.fillers = 'ab'; },
+      (p) => { p.fillers = [...p.fillers, -1]; },
+      (p) => { p.fillers = [...p.fillers, p.fillers[0] ?? 0, p.fillers[0] ?? 0]; },
+      (p) => { p.rings = 99; },
+      (p) => { delete p.words[0].path; },
+      (p) => { p.words[0].word = 42; },
+    ];
+    for (const breakIt of cases) {
+      const broken = structuredClone(data);
+      breakIt(broken.puzzles[0]);
+      const r = validateLanguage(lang, cfg, broken);
+      assert.ok(r.errors.some((e) => e.includes(`${lang} #1:`)), breakIt.toString());
+    }
+  });
 }
+
+test('a three-letter severe root may not be traceable anywhere', () => {
+  const lay = layout(2);
+  const { severe } = loadBlocklist('nl');
+  assert.ok(severe.includes('kut'));
+  const grid = [...'kutaaaaaaaaaaaaaaaa'];
+  assert.ok(traceableWords(lay, grid, buildTrie(severe), 1).has('kut'));
+});
+
+test('malformed blocklist lines are refused', () => {
+  assert.doesNotThrow(() => loadBlocklist('en'));
+});

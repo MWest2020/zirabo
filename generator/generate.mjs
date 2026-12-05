@@ -21,7 +21,8 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { layout } from '../public/js/hex.js';
 import {
-  buildTrie, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng, shuffle, traceableWords,
+  buildTrie, isMain, isTargetCandidate, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng, shuffle,
+  traceableWords,
 } from './lib.mjs';
 
 const cfg = loadConfig();
@@ -71,7 +72,8 @@ function letterWeights(words) {
 }
 
 function makeContext(lang) {
-  const targets = loadWordFile(lang, 'targets');
+  // targets.txt is already filtered by wordlists.mjs; filter again in case it is stale.
+  const targets = loadWordFile(lang, 'targets').filter((w) => isTargetCandidate(w, lang, cfg));
   const { severe } = loadBlocklist(lang);
   return {
     lang,
@@ -79,8 +81,8 @@ function makeContext(lang) {
     long: targets.filter((w) => w.length >= P.minLongestWordLength),
     // Bonus words come from the same common-word list as the targets (already blocklist-free).
     trie: buildTrie(targets),
-    // Severe entries shorter than a playable word are not checked on the grid (see docs/design.md).
-    severeTrie: buildTrie(severe.filter((w) => w.length >= P.minWordLength)),
+    // Every severe entry, also the three-letter roots: they may not be traceable at all.
+    severeTrie: buildTrie(severe),
     letters: letterWeights(targets),
     maxBonus: G.maxBonusWords[lang],
   };
@@ -97,7 +99,7 @@ function related(a, b) {
   return a.includes(b) || b.includes(a);
 }
 
-function attempt(ctx, n, k, recent) {
+function attempt(ctx, n, k, recent, seenGrids) {
   const rand = rng(`${ctx.lang}:${n}:${k}`);
   const [wMin, wMax] = P.wordsPerPuzzle;
   // The word count is fixed per puzzle and only lowered after many failed attempts, so bigger
@@ -190,6 +192,7 @@ function attempt(ctx, n, k, recent) {
   const bonus = [...traceable].filter((w) => !targetSet.has(w)).sort();
   if (bonus.length > ctx.maxBonus) return fail('bonus', bonus.length);
 
+  if (seenGrids.has(grid.join(''))) return fail('duplicate');
   return {
     n,
     rings,
@@ -214,14 +217,16 @@ function generateLanguage(lang, regenerate) {
   const puzzles = [...existing];
   const lastUse = new Map();
   for (const p of puzzles) for (const w of p.words) lastUse.set(w.word, p.n);
+  const seenGrids = new Set(puzzles.map((p) => p.grid));
   const started = Date.now();
   for (let n = puzzles.length + 1; n <= G.backlogDays; n++) {
     const recent = new Set([...lastUse].filter(([, at]) => n - at < G.minDaysBetweenReuse).map(([w]) => w));
     let puzzle = null;
-    for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(ctx, n, k, recent);
+    for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(ctx, n, k, recent, seenGrids);
     if (!puzzle) console.error(JSON.stringify(Object.fromEntries(Object.entries(failures).filter(([k]) => !k.endsWith('Sizes')))));
     if (!puzzle) throw new Error(`${lang} #${n}: no puzzle after ${G.attemptsPerPuzzle} attempts`);
     puzzles.push(puzzle);
+    seenGrids.add(puzzle.grid);
     for (const w of puzzle.words) lastUse.set(w.word, n);
     if (n % 25 === 0) save(file, lang, puzzles); // keep progress if a later puzzle fails
     if (n % 50 === 0) console.log(`${lang}: ${n} puzzles (${((Date.now() - started) / 1000).toFixed(0)} s)`);
@@ -230,8 +235,14 @@ function generateLanguage(lang, regenerate) {
   console.log(`${lang}: wrote ${puzzles.length} puzzles to ${file}`);
 }
 
-const args = process.argv.slice(2);
-const only = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;
-for (const lang of cfg.languages) {
-  if (!only || only === lang) generateLanguage(lang, args.includes('--regenerate'));
+if (isMain(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const only = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;
+  if (only && !cfg.languages.includes(only)) {
+    console.error(`unknown language "${only}"; configured: ${cfg.languages.join(', ')}`);
+    process.exit(2);
+  }
+  for (const lang of cfg.languages) {
+    if (!only || only === lang) generateLanguage(lang, args.includes('--regenerate'));
+  }
 }
