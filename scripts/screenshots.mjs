@@ -10,7 +10,8 @@ const out = process.argv[2] || 'screenshots';
 const base = process.env.HB_URL || 'http://localhost:8788';
 mkdirSync(out, { recursive: true });
 const cfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url)));
-const when = new Date('2026-12-05T10:00:00+01:00');
+// A puzzle far from today, so the screenshots do not spoil the puzzle a reviewer is about to play.
+const when = new Date(process.env.HB_DATE || '2027-01-14T10:00:00+01:00');
 const data = JSON.parse(readFileSync(new URL('../public/puzzles/en.json', import.meta.url)));
 const puzzle = data.puzzles[backlogIndex(puzzleNumber(when.getTime(), cfg.daily), data.count)];
 
