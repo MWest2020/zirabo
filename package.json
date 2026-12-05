@@ -1,0 +1,23 @@
+{
+  "name": "honeybomb",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Honeybomb: a daily honeycomb word minigame",
+  "scripts": {
+    "words": "node generator/wordlists.mjs",
+    "generate": "node generator/generate.mjs",
+    "validate": "node generator/validate.mjs",
+    "test": "node --test tests/unit/",
+    "test:e2e": "playwright test",
+    "dev": "wrangler pages dev public --port 8788",
+    "deploy": "scripts/deploy.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "wrangler": "4.86.0"
+  }
+}

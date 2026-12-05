@@ -1,0 +1,46 @@
+{
+  "_comment": "Honeybomb's single config file. The game, the puzzle generator, the validator and the OG function all read it. Times are in milliseconds. Change a value, rebuild nothing: the game reads this file at runtime. Generator values only take effect when puzzles are (re)generated.",
+  "game": {
+    "previewReadyMs": 2000,
+    "previewSetMs": 1500,
+    "perWordTimerMs": 5000,
+    "falseStartPenaltyMs": 1000,
+    "fastWordMs": 3000,
+    "pointsPerLetter": 10,
+    "speedBonusMax": 50,
+    "bonusWordPoints": 5,
+    "bonusWordsResetFuse": false,
+    "foundFlashMs": 450,
+    "endRevealDelayMs": 900
+  },
+  "puzzle": {
+    "gridRings": [2, 3],
+    "wordsPerPuzzle": [5, 8],
+    "minWordLength": 4,
+    "maxWordLength": 10,
+    "minLongestWordLength": 7
+  },
+  "daily": {
+    "timeZone": "Europe/Amsterdam",
+    "launchDate": "2026-12-05"
+  },
+  "languages": ["en", "nl"],
+  "defaultLanguage": "en",
+  "generator": {
+    "backlogDays": 400,
+    "minBacklogDays": 365,
+    "maxFillerShare": 0.35,
+    "maxBonusWords": { "en": 12, "nl": 14 },
+    "minDaysBetweenReuse": 180,
+    "attemptsPerPuzzle": 800,
+    "frequency": {
+      "en": { "source": "12dicts 2+2+3frq", "maxBand": 12 },
+      "nl": { "source": "Tatoeba nld sentences", "minCount": 8 }
+    }
+  },
+  "site": {
+    "canonicalOrigin": "https://honeybomb.westerweel.work",
+    "makerName": "Westerweel Works",
+    "makerUrl": "https://westerweel.work"
+  }
+}

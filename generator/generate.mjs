@@ -1,0 +1,237 @@
+#!/usr/bin/env node
+// Honeybomb puzzle generator. Runs offline; writes public/puzzles/<lang>.json.
+//
+//   node generator/generate.mjs                 extend each language's backlog to generator.backlogDays
+//   node generator/generate.mjs --lang en       one language only
+//   node generator/generate.mjs --regenerate    throw away existing puzzles and start over
+//                                               (never do this once the game is live: past puzzles change)
+//
+// Algorithm (docs/design.md has the long version):
+//   1. pick a word count N (puzzle.wordsPerPuzzle) and a grid (2 rings for N <= 6 when it fits, else 3);
+//   2. place one long word (>= puzzle.minLongestWordLength) on a random path of adjacent tiles;
+//   3. place the other words one by one on paths that cross tiles already placed where the letters
+//      match (at least one shared tile, as many as possible);
+//   4. fill the empty tiles with letters chosen to create as few extra common words as possible
+//      (and never a severe blocklist entry);
+//   5. every other common word (from data/<lang>/targets.txt) still traceable on the grid becomes
+//      a bonus word; reject the attempt if a severe blocklist entry is traceable, there are too
+//      many bonus words, or too many fillers.
+// Every attempt is seeded from (language, puzzle number, attempt), so a run is reproducible.
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { layout } from '../public/js/hex.js';
+import {
+  buildTrie, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng, shuffle, traceableWords,
+} from './lib.mjs';
+
+const cfg = loadConfig();
+const P = cfg.puzzle;
+const G = cfg.generator;
+
+function randInt(rand, lo, hi) {
+  return lo + Math.floor(rand() * (hi - lo + 1));
+}
+
+/** Random path for `word` on an empty-or-matching grid. Returns up to `want` paths, best overlap first. */
+function findPlacements(lay, grid, word, rand, { requireOverlap, want = 24, budget = 30000 }) {
+  const results = [];
+  let nodes = 0;
+  const used = new Uint8Array(lay.size);
+  const path = [];
+  const walk = (tile, overlap) => {
+    if (++nodes > budget || results.length >= want) return;
+    const ch = word[path.length];
+    if (grid[tile] && grid[tile] !== ch) return;
+    const ov = overlap + (grid[tile] ? 1 : 0);
+    path.push(tile);
+    used[tile] = 1;
+    if (path.length === word.length) {
+      if (!requireOverlap || ov > 0) results.push({ path: [...path], overlap: ov });
+    } else {
+      const nbrs = shuffle([...lay.neighbours[tile]], rand);
+      for (const n of nbrs) if (!used[n]) walk(n, ov);
+    }
+    path.pop();
+    used[tile] = 0;
+  };
+  const starts = shuffle([...Array(lay.size).keys()], rand);
+  for (const s of starts) {
+    if (results.length >= want || nodes > budget) break;
+    walk(s, 0);
+  }
+  results.sort((a, b) => b.overlap - a.overlap);
+  return results;
+}
+
+function letterWeights(words) {
+  const counts = new Map();
+  for (const w of words) for (const ch of w) counts.set(ch, (counts.get(ch) || 0) + 1);
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  return [...counts].map(([ch, n]) => ({ ch, w: n / total })).sort((a, b) => b.w - a.w);
+}
+
+function makeContext(lang) {
+  const targets = loadWordFile(lang, 'targets');
+  const { severe } = loadBlocklist(lang);
+  return {
+    lang,
+    targets,
+    long: targets.filter((w) => w.length >= P.minLongestWordLength),
+    // Bonus words come from the same common-word list as the targets (already blocklist-free).
+    trie: buildTrie(targets),
+    // Severe entries shorter than a playable word are not checked on the grid (see docs/design.md).
+    severeTrie: buildTrie(severe.filter((w) => w.length >= P.minWordLength)),
+    letters: letterWeights(targets),
+    maxBonus: G.maxBonusWords[lang],
+  };
+}
+
+export const failures = {};
+function fail(reason, extra) {
+  failures[reason] = (failures[reason] || 0) + 1;
+  if (extra !== undefined) (failures[reason + 'Sizes'] ||= []).push(extra);
+  return null;
+}
+
+function related(a, b) {
+  return a.includes(b) || b.includes(a);
+}
+
+function attempt(ctx, n, k, recent) {
+  const rand = rng(`${ctx.lang}:${n}:${k}`);
+  const [wMin, wMax] = P.wordsPerPuzzle;
+  // The word count is fixed per puzzle and only lowered after many failed attempts, so bigger
+  // puzzles are not crowded out by the easier five-word ones.
+  const base = randInt(rng(`${ctx.lang}:${n}:count`), wMin, wMax);
+  const count = Math.max(wMin, base - Math.floor(k / 100));
+  const [ringsSmall, ringsLarge] = [Math.min(...P.gridRings), Math.max(...P.gridRings)];
+  // Small grids hold up to six words; try them on even attempts so both sizes appear.
+  const rings = count <= 6 && k % 2 === 0 ? ringsSmall : ringsLarge;
+  const lay = layout(rings);
+  const grid = new Array(lay.size).fill('');
+  const words = [];
+  const usable = (w) => !recent.has(w) && !words.some((p) => related(p.word, w));
+  const severeHit = () => traceableWords(lay, grid, ctx.severeTrie, 1).size > 0;
+  const place = (w, path) => {
+    const before = path.map((t) => grid[t]);
+    path.forEach((t, i) => { grid[t] = w[i]; });
+    if (severeHit()) {
+      path.forEach((t, i) => { grid[t] = before[i]; });
+      return false;
+    }
+    words.push({ word: w, path });
+    return true;
+  };
+
+  // 1. One long word.
+  const longPool = shuffle(ctx.long.filter((w) => w.length <= lay.size && usable(w)), rand).slice(0, 40);
+  for (const w of longPool) {
+    const [hit] = findPlacements(lay, grid, w, rand, { requireOverlap: false, want: 1 });
+    if (hit && place(w, hit.path)) break;
+  }
+  if (!words.length) return fail('long');
+
+  // 2. Crossing words.
+  let tries = 0;
+  while (words.length < count && tries < 120) {
+    tries++;
+    const present = new Set(grid.filter(Boolean));
+    const pool = shuffle(
+      ctx.targets.filter((w) => usable(w) && [...w].some((c) => present.has(c))),
+      rand,
+    ).slice(0, 50);
+    let placed = false;
+    for (const w of pool) {
+      const opts = findPlacements(lay, grid, w, rand, { requireOverlap: true, want: 12, budget: 8000 });
+      if (!opts.length) continue;
+      const best = opts.filter((o) => o.overlap === opts[0].overlap);
+      const pick = best[Math.floor(rand() * best.length)];
+      if (!place(w, pick.path)) continue;
+      placed = true;
+      break;
+    }
+    if (!placed) break;
+  }
+  if (words.length < count) return fail('cross');
+
+  // 3. Fillers.
+  const fillers = grid.map((c, i) => (c ? -1 : i)).filter((i) => i >= 0);
+  if (fillers.length > Math.floor(G.maxFillerShare * lay.size)) return fail('fillers');
+  const targetSet = new Set(words.map((w) => w.word));
+  const extraCount = (g) => {
+    if (traceableWords(lay, g, ctx.severeTrie, 1).size) return Infinity;
+    let extra = 0;
+    for (const w of traceableWords(lay, g, ctx.trie, P.minWordLength)) if (!targetSet.has(w)) extra++;
+    return extra;
+  };
+  // Bonus words formed by the crossing words alone; fillers can only add to these.
+  let current = extraCount(grid);
+  if (current > ctx.maxBonus) return fail('bonus', current);
+  for (const t of shuffle([...fillers], rand)) {
+    let best = null;
+    // Common letters first (with a little noise) so fillers do not stand out as rare letters.
+    const order = ctx.letters
+      .map(({ ch, w }) => ({ ch, key: w * (0.6 + 0.8 * rand()) }))
+      .sort((a, b) => b.key - a.key);
+    for (const { ch } of order) {
+      grid[t] = ch;
+      const cost = extraCount(grid);
+      if (!best || cost < best.cost) best = { ch, cost };
+      if (cost === current) break;
+    }
+    grid[t] = best.ch;
+    current = best.cost;
+    if (current > ctx.maxBonus) return fail('bonus', current);
+  }
+
+  // 4. Bonus words and checks.
+  if (traceableWords(lay, grid, ctx.severeTrie, 1).size) return fail('severe');
+  const traceable = traceableWords(lay, grid, ctx.trie, P.minWordLength);
+  const bonus = [...traceable].filter((w) => !targetSet.has(w)).sort();
+  if (bonus.length > ctx.maxBonus) return fail('bonus', bonus.length);
+
+  return {
+    n,
+    rings,
+    grid: grid.join(''),
+    words,
+    fillers: fillers.sort((a, b) => a - b),
+    bonus,
+  };
+}
+
+function save(file, lang, puzzles) {
+  mkdirSync(dirname(file), { recursive: true });
+  // One puzzle per line keeps diffs readable.
+  const body = puzzles.map((p) => '    ' + JSON.stringify(p)).join(',\n');
+  writeFileSync(file, `{"lang":${JSON.stringify(lang)},"format":1,"count":${puzzles.length},"puzzles":[\n${body}\n]}\n`);
+}
+
+function generateLanguage(lang, regenerate) {
+  const ctx = makeContext(lang);
+  const file = puzzlePath(lang);
+  const existing = !regenerate && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).puzzles : [];
+  const puzzles = [...existing];
+  const lastUse = new Map();
+  for (const p of puzzles) for (const w of p.words) lastUse.set(w.word, p.n);
+  const started = Date.now();
+  for (let n = puzzles.length + 1; n <= G.backlogDays; n++) {
+    const recent = new Set([...lastUse].filter(([, at]) => n - at < G.minDaysBetweenReuse).map(([w]) => w));
+    let puzzle = null;
+    for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(ctx, n, k, recent);
+    if (!puzzle) console.error(JSON.stringify(Object.fromEntries(Object.entries(failures).filter(([k]) => !k.endsWith('Sizes')))));
+    if (!puzzle) throw new Error(`${lang} #${n}: no puzzle after ${G.attemptsPerPuzzle} attempts`);
+    puzzles.push(puzzle);
+    for (const w of puzzle.words) lastUse.set(w.word, n);
+    if (n % 25 === 0) save(file, lang, puzzles); // keep progress if a later puzzle fails
+    if (n % 50 === 0) console.log(`${lang}: ${n} puzzles (${((Date.now() - started) / 1000).toFixed(0)} s)`);
+  }
+  save(file, lang, puzzles);
+  console.log(`${lang}: wrote ${puzzles.length} puzzles to ${file}`);
+}
+
+const args = process.argv.slice(2);
+const only = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;
+for (const lang of cfg.languages) {
+  if (!only || only === lang) generateLanguage(lang, args.includes('--regenerate'));
+}
