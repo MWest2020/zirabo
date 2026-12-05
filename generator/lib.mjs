@@ -1,9 +1,29 @@
 // Shared helpers for the generator and the validator (Node only).
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+/** True when the module with this import.meta.url is the script Node was started with. */
+export function isMain(metaUrl) {
+  return !!process.argv[1] && metaUrl === pathToFileURL(resolve(process.argv[1])).href;
+}
+
+// Fixed words of the share text and image ("💣 Honeybomb #12 · 3/5 · 2.5s avg",
+// "Can you beat it?", "Sniff out the words before it blows."). A hidden word inside one of them
+// would look like a spoiler in a shared result, so such words are never hidden.
+export const SHARE_TEXT_WORDS = ['honeybomb', 'avg', 'can', 'you', 'beat', 'it', 'sniff', 'out', 'the', 'words', 'before', 'blows'];
+export const inShareText = (word) => SHARE_TEXT_WORDS.some((f) => f.includes(word));
+
+const blocklists = new Map();
+/** May `word` be a hidden word (or a bonus word)? Letters a-z, length in range, not blocked. */
+export function isTargetCandidate(word, lang, cfg) {
+  if (!blocklists.has(lang)) blocklists.set(lang, loadBlocklist(lang));
+  const { minWordLength: lo, maxWordLength: hi } = cfg.puzzle;
+  return /^[a-z]+$/.test(word) && word.length >= lo && word.length <= hi
+    && !blocklists.get(lang).blocked(word) && !inShareText(word);
+}
 
 export function loadConfig() {
   return JSON.parse(readFileSync(join(ROOT, 'public', 'config.json'), 'utf8'));
@@ -25,6 +45,7 @@ export function loadBlocklist(lang) {
     if (isSevere) line = line.slice(1);
     const isRoot = line.startsWith('*');
     if (isRoot) line = line.slice(1);
+    if (!/^[a-z]+$/.test(line)) throw new Error(`blocklist ${lang}: malformed line "${raw}" (use !*root, !word, *root or word)`);
     (isRoot ? roots : exact)[isRoot ? 'push' : 'add'](line);
     if (isSevere) severe.push(line);
   }

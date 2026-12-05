@@ -34,7 +34,7 @@
     "minDaysBetweenReuse": 180,
     "attemptsPerPuzzle": 800,
     "frequency": {
-      "en": { "source": "12dicts 2+2+3frq", "maxBand": 12 },
+      "en": { "source": "Tatoeba eng sentences", "minCount": 80 },
       "nl": { "source": "Tatoeba nld sentences", "minCount": 8 }
     }
   },
