@@ -28,24 +28,24 @@
         "wordsPerPuzzle": [4, 5],
         "wordLength": [4, 7],
         "minLongestWordLength": 6,
-        "perWordTimerMs": 9000,
-        "falseStartPenaltyMs": 500
+        "perWordTimerMs": 18000,
+        "falseStartPenaltyMs": 1000
       },
       "normal": {
         "gridRings": [2, 3],
         "wordsPerPuzzle": [5, 7],
         "wordLength": [4, 9],
         "minLongestWordLength": 7,
-        "perWordTimerMs": 7000,
-        "falseStartPenaltyMs": 1000
+        "perWordTimerMs": 14000,
+        "falseStartPenaltyMs": 2000
       },
       "hard": {
         "gridRings": [3],
         "wordsPerPuzzle": [6, 8],
         "wordLength": [5, 10],
         "minLongestWordLength": 8,
-        "perWordTimerMs": 5000,
-        "falseStartPenaltyMs": 1500,
+        "perWordTimerMs": 10000,
+        "falseStartPenaltyMs": 3000,
         "maxBonusWords": { "en": 16, "nl": 18 }
       }
     }
@@ -64,8 +64,9 @@
     "minDaysBetweenReuse": 180,
     "attemptsPerPuzzle": 800,
     "frequency": {
-      "en": { "source": "Tatoeba eng sentences", "minCount": 80 },
-      "nl": { "source": "Tatoeba nld sentences", "minCount": 8 }
+      "_comment": "Target words: at least minCount occurrences in Tatoeba, and at most maxCapitalShare of them capitalised other than at the start of a sentence (more = a name such as Harry or Sara).",
+      "en": { "source": "Tatoeba eng sentences", "minCount": 80, "maxCapitalShare": 0.5 },
+      "nl": { "source": "Tatoeba nld sentences", "minCount": 8, "maxCapitalShare": 0.5 }
     }
   },
   "site": {

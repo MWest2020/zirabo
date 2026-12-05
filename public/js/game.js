@@ -12,7 +12,8 @@ export class Round {
     this.puzzle = puzzle;
     this.cfg = game;
     this.targets = puzzle.words.map((w) => w.word);
-    this.bonusWords = new Set(puzzle.bonus || []);
+    // Listed bonus words (common) and every other real word on the grid (`extra`) count alike.
+    this.bonusWords = new Set([...(puzzle.bonus || []), ...(puzzle.extra || [])]);
     this.phase = 'idle';
     this.found = []; // { word, ms, points, fast }
     this.bonusFound = [];

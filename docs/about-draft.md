@@ -24,9 +24,9 @@ lights a fresh one. A round takes less than a minute.
 
 **Three levels**
 
-- **Easy**: 19 tiles, 4–5 words of 4–7 letters, 9 seconds per word.
-- **Normal**: 19 or 37 tiles, 5–7 words of 4–9 letters, 7 seconds per word.
-- **Hard**: 37 tiles, 6–8 words of 5–10 letters, 5 seconds per word.
+- **Easy**: 19 tiles, 4–5 words of 4–7 letters, 18 seconds per word.
+- **Normal**: 19 or 37 tiles, 5–7 words of 4–9 letters, 14 seconds per word.
+- **Hard**: 37 tiles, 6–8 words of 5–10 letters, 10 seconds per word.
 
 *(On the page the numbers are filled in from `config.json`, so they follow any change.)*
 
@@ -74,9 +74,9 @@ elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt minder dan een min
 
 **Drie niveaus**
 
-- **Makkelijk**: 19 tegels, 4–5 woorden van 4–7 letters, 9 seconden per woord.
-- **Normaal**: 19 of 37 tegels, 5–7 woorden van 4–9 letters, 7 seconden per woord.
-- **Moeilijk**: 37 tegels, 6–8 woorden van 5–10 letters, 5 seconden per woord.
+- **Makkelijk**: 19 tegels, 4–5 woorden van 4–7 letters, 18 seconden per woord.
+- **Normaal**: 19 of 37 tegels, 5–7 woorden van 4–9 letters, 14 seconden per woord.
+- **Moeilijk**: 37 tegels, 6–8 woorden van 5–10 letters, 10 seconden per woord.
 
 **Elke dag een nieuwe puzzel**
 

@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // Builds the word data the generator and validator use, from pinned sources:
 //
-//   data/<lang>/targets.txt     words that may be hidden in a puzzle (common, not blocked)
+//   data/<lang>/targets.txt     words that may be hidden in a puzzle or be a listed bonus word
+//                               (common, not a name, not blocked or avoided)
+//   data/<lang>/dictionary.txt  every real word a player may swipe for bonus points (the whole
+//                               dictionary, not only common words; offensive words blocked)
 //
 // Only the derived lists are committed (with their licence notices in data/LICENSES.md);
 // the sources are downloaded into ~/.cache/honeybomb-words/ and checked by sha256.
 //
 //   node generator/wordlists.mjs
 //
-// Sources (see data/LICENSES.md and docs/design.md). For both languages a word must be in a
-// dictionary-style list (spelling) AND occur often enough in Tatoeba's sentences (commonness):
-//   en: 12dicts 6.0.2 by Alan Beale (wordlist.aspell.net/12dicts), lists 3of6game and 2of4brif,
-//       both released to the public domain by the author
+// Sources (see data/LICENSES.md and docs/design.md). For a target word a word must be in a
+// dictionary-style list (spelling) AND occur often enough in Tatoeba's sentences (commonness),
+// mostly in lower case (not a name such as "Harry" or "Taro"):
+//   en: 12dicts 6.0.2 by Alan Beale (wordlist.aspell.net/12dicts), lists 3of6game and 2of4brif
+//       for targets; for the dictionary every list the author released to the public domain
+//       (all but the AGID-derived 2of12inf and 2+2+3*), without abbreviations
 //   nl: OpenTaal Nederlandse woordenlijst, commit b250510 (Revised BSD License, chosen of BSD/CC BY 3.0)
 //   both: Tatoeba sentences (CC BY 2.0 FR), used only to count how often a word occurs
 import { createHash } from 'node:crypto';
@@ -19,7 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { isMain, isTargetCandidate, loadConfig, ROOT } from './lib.mjs';
+import { isDictionaryWord, isMain, isTargetCandidate, loadConfig, ROOT } from './lib.mjs';
 
 const CACHE = join(homedir(), '.cache', 'honeybomb-words');
 
@@ -81,48 +86,95 @@ function unzipText(zip, member) {
   return execFileSync('unzip', ['-p', zip, member], { maxBuffer: 64 << 20 }).toString('latin1');
 }
 
-/** Word counts from a Tatoeba sentence export (tab-separated: id, lang, text). */
+/**
+ * Word counts from a Tatoeba sentence export (tab-separated: id, lang, text): `counts` per
+ * lower-cased word, and `capitals`: how often it was written with a capital other than as the
+ * first word of a sentence (a name, like "Tom", "Harry" or "Sara").
+ */
 function tatoebaCounts(src, opts) {
   const tsv = execFileSync('bzcat', [fetchPinned(src, opts)], { maxBuffer: 1 << 30 }).toString('utf8');
   const counts = new Map();
+  const capitals = new Map();
   for (const line of tsv.split('\n')) {
     const text = line.split('\t')[2];
     if (!text) continue;
-    for (const w of text.toLowerCase().match(/[\p{L}]+/gu) || []) counts.set(w, (counts.get(w) || 0) + 1);
+    (text.match(/[\p{L}]+/gu) || []).forEach((token, i) => {
+      const w = token.toLowerCase();
+      counts.set(w, (counts.get(w) || 0) + 1);
+      if (i > 0 && token[0] !== w[0]) capitals.set(w, (capitals.get(w) || 0) + 1);
+    });
   }
-  return counts;
+  return { counts, capitals };
 }
 
-function english(cfg, opts) {
+/** Common words: in `valid`, often enough in Tatoeba, and mostly written in lower case. */
+function common(lang, valid, src, cfg, opts) {
+  const { counts, capitals } = tatoebaCounts(src, opts);
+  const { minCount, maxCapitalShare } = cfg.generator.frequency[lang];
+  const names = [];
+  const words = [...counts].filter(([w, n]) => {
+    if (n < minCount || !valid.has(w)) return false;
+    if ((capitals.get(w) || 0) / n > maxCapitalShare) {
+      names.push(w);
+      return false;
+    }
+    return true;
+  }).map(([w]) => w);
+  console.log(`${lang}: ${names.length} common words left out as names (mostly capitalised in Tatoeba)`);
+  return words;
+}
+
+// 12dicts annotations (ReadMe): a trailing ":" or "." marks an abbreviation, ";" a phrasal verb;
+// the other marks ($ + ^ & ! % ~ * = # < >) only say how well attested a word is.
+const MARKS = /[$+^&!%~*=#<>]/g;
+
+/** The words of 12dicts lists, plus the set of words that some list marks as an abbreviation. */
+function twelveDicts(members) {
   const zip = fetchPinned(SOURCES.twelvedicts);
-  const valid = new Set();
-  // Both lists are public domain (12dicts ReadMe); 2of12inf and the 2+2+3 lists are not used.
-  for (const member of ['International/3of6game.txt', 'International/2of4brif.txt']) {
+  const words = new Set();
+  const abbreviations = new Set();
+  for (const member of members) {
     for (const line of unzipText(zip, member).split(/\r?\n/)) {
-      const w = line.replace(/[$+^&!%~*=]/g, '').trim();
-      if (plain(w)) valid.add(w);
+      const raw = line.replace(MARKS, '').trim();
+      if (/[:.]$/.test(raw)) abbreviations.add(raw.replace(/[:.]+$/, '').toLowerCase());
+      else if (plain(raw)) words.add(raw);
     }
   }
-  const counts = tatoebaCounts(SOURCES.tatoebaEng, opts);
-  const { minCount } = cfg.generator.frequency.en;
-  return [...counts].filter(([w, n]) => n >= minCount && valid.has(w)).map(([w]) => w);
+  return { words, abbreviations };
+}
+
+// Every 12dicts list Alan Beale released to the public domain. Left out on purpose: 2of12inf and
+// the 2+2+3 lists (AGID-derived, not public domain) and 6phrase (phrases only).
+const TWELVEDICTS_PD = [
+  'American/2of12.txt', 'American/3esl.txt', 'American/6of12.txt',
+  'International/2of4brif.txt', 'International/3of6all.txt', 'International/3of6game.txt',
+  'International/5d+2a.txt', 'Special/2of5core.txt', 'Special/neol2016.txt',
+];
+
+function english(cfg, opts) {
+  const all = twelveDicts(TWELVEDICTS_PD);
+  const dictionary = [...all.words].filter((w) => !all.abbreviations.has(w));
+  // Targets: the two game-oriented lists only, as before.
+  const valid = twelveDicts(['International/3of6game.txt', 'International/2of4brif.txt']).words;
+  return { common: common('en', valid, SOURCES.tatoebaEng, cfg, opts), dictionary };
 }
 
 function dutch(cfg, opts) {
   const valid = new Set(
     readFileSync(fetchPinned(SOURCES.opentaal), 'utf8').split('\n').map((w) => w.trim()).filter(plain),
   );
-  const counts = tatoebaCounts(SOURCES.tatoebaNld, opts);
-  const { minCount } = cfg.generator.frequency.nl;
-  return [...counts].filter(([w, n]) => n >= minCount && valid.has(w)).map(([w]) => w);
+  return { common: common('nl', valid, SOURCES.tatoebaNld, cfg, opts), dictionary: [...valid] };
 }
 
-function write(lang, common, cfg) {
-  const targets = [...new Set(common)].filter((w) => isTargetCandidate(w, lang, cfg)).sort();
+function write(lang, { common: words, dictionary }, cfg) {
+  const targets = [...new Set(words)].filter((w) => isTargetCandidate(w, lang, cfg)).sort();
+  // Every target is also a dictionary word (the dictionary lists include the target lists).
+  const dict = [...new Set([...dictionary, ...targets])].filter((w) => isDictionaryWord(w, lang, cfg)).sort();
   const dir = join(ROOT, 'data', lang);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'targets.txt'), targets.join('\n') + '\n');
-  console.log(`${lang}: ${targets.length} target words`);
+  writeFileSync(join(dir, 'dictionary.txt'), dict.join('\n') + '\n');
+  console.log(`${lang}: ${targets.length} target words, ${dict.length} dictionary words`);
 }
 
 if (isMain(import.meta.url)) {

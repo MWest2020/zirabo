@@ -18,15 +18,19 @@
 //      (and never a severe blocklist entry);
 //   5. every other common word (from data/<lang>/targets.txt) still traceable on the grid becomes
 //      a bonus word; reject the attempt if a severe blocklist entry is traceable, there are too
-//      many bonus words, or too many fillers.
+//      many bonus words, or too many fillers;
+//   6. every other real word (data/<lang>/dictionary.txt) that can be traced goes into `extra`:
+//      the game accepts it as a bonus word too, so a player is never told a real word "does not
+//      count". `extra` only depends on the grid and the dictionary, so it is recomputed for every
+//      puzzle on every run, also for existing ones (their grids and words do not change).
 // Every attempt is seeded from (language, puzzle number, attempt), so a run is reproducible.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { layout } from '../public/js/hex.js';
 import { DIFFICULTIES, puzzleRules } from '../public/js/difficulty.js';
 import {
-  buildTrie, isMain, isTargetCandidate, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng, shuffle,
-  traceableWords,
+  buildTrie, isDictionaryWord, isMain, isTargetCandidate, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng,
+  shuffle, traceableWords,
 } from './lib.mjs';
 
 const cfg = loadConfig();
@@ -94,8 +98,19 @@ function makeContext(lang, level) {
     severeTrie: buildTrie(severe),
     letters: letterWeights(common),
     maxBonus: R.maxBonusWords[lang],
+    // Every real word (not only common ones), for the `extra` list; offensive words are not in it.
+    dictTrie: buildTrie(loadWordFile(lang, 'dictionary').filter((w) => isDictionaryWord(w, lang, cfg))),
   };
 }
+
+/** The real words on the grid that are neither hidden nor listed bonus words, sorted. */
+export function extraWords(ctx, puzzle) {
+  const known = new Set([...puzzle.words.map((w) => w.word), ...puzzle.bonus]);
+  const lay = layout(puzzle.rings);
+  return [...traceableWords(lay, [...puzzle.grid], ctx.dictTrie, ctx.R.traceMinLength)].filter((w) => !known.has(w)).sort();
+}
+
+const withExtra = (ctx, p) => ({ ...p, extra: extraWords(ctx, p) });
 
 export const failures = {};
 function fail(reason, extra) {
@@ -203,14 +218,14 @@ function attempt(ctx, n, k, recent, seenGrids) {
   if (bonus.length > ctx.maxBonus) return fail('bonus', bonus.length);
 
   if (seenGrids.has(grid.join(''))) return fail('duplicate');
-  return {
+  return withExtra(ctx, {
     n,
     rings,
     grid: grid.join(''),
     words,
     fillers: fillers.sort((a, b) => a - b),
     bonus,
-  };
+  });
 }
 
 function save(file, lang, level, puzzles) {
@@ -224,7 +239,8 @@ function generateBacklog(lang, level, regenerate) {
   const ctx = makeContext(lang, level);
   const file = puzzlePath(lang, level);
   const existing = !regenerate && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).puzzles : [];
-  const puzzles = [...existing];
+  // Existing puzzles keep their grid and words; only their `extra` list is brought up to date.
+  const puzzles = existing.map((p) => withExtra(ctx, p));
   const lastUse = new Map();
   for (const p of puzzles) for (const w of p.words) lastUse.set(w.word, p.n);
   const seenGrids = new Set(puzzles.map((p) => p.grid));

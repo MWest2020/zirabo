@@ -467,10 +467,9 @@ function submitWord(word, path) {
       clearPath();
       break;
     case 'miss':
-      toast(t(L, 'miss'), 'bad');
-      state.path = [];
-      renderTiles(path, 'flash-bad');
-      shake();
+      // Not a word (every real word on the grid counts): a gentle note, no shake, no penalty.
+      toast(t(L, 'miss'));
+      clearPath();
       break;
     default:
       clearPath();

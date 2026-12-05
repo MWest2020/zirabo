@@ -22,12 +22,29 @@ export const SHARE_TEXT_WORDS = [
 export const inShareText = (word) => SHARE_TEXT_WORDS.some((f) => f.includes(word));
 
 const blocklists = new Map();
-/** May `word` be a hidden word (or a bonus word)? Letters a-z, length in range, not blocked. */
-export function isTargetCandidate(word, lang, cfg) {
+const blocklistOf = (lang) => {
   if (!blocklists.has(lang)) blocklists.set(lang, loadBlocklist(lang));
+  return blocklists.get(lang);
+};
+
+/** Letters a-z only, at least one vowel (no "http", "zmlk"), length within config `puzzle`. */
+export function isPlainWord(word, cfg) {
   const { minWordLength: lo, maxWordLength: hi } = cfg.puzzle;
-  return /^[a-z]+$/.test(word) && word.length >= lo && word.length <= hi
-    && !blocklists.get(lang).blocked(word) && !inShareText(word);
+  return /^[a-z]+$/.test(word) && /[aeiouy]/.test(word) && word.length >= lo && word.length <= hi;
+}
+
+/** May `word` be a hidden word (or a bonus word)? Plain, not blocked or avoided, not in the share text. */
+export function isTargetCandidate(word, lang, cfg) {
+  return isPlainWord(word, cfg) && !blocklistOf(lang).avoided(word) && !inShareText(word);
+}
+
+/**
+ * May `word` count when a player swipes it (data/<lang>/dictionary.txt)? Plain and not blocked.
+ * Soft (~) blocklist entries and share-text words are accepted: they are fine words, only
+ * not good as hidden words.
+ */
+export function isDictionaryWord(word, lang, cfg) {
+  return isPlainWord(word, cfg) && !blocklistOf(lang).blocked(word);
 }
 
 export function loadConfig() {
@@ -35,27 +52,34 @@ export function loadConfig() {
 }
 
 /**
- * The blocklist for `lang`: `blocked(word)` is true for an exact entry or a word containing a
- * *root; `severe` lists the strings (exact words and roots) marked ! that may never be
- * traceable anywhere on a grid.
+ * The blocklist for `lang`, matching an exact entry or a word containing a *root:
+ * - `blocked(word)`: never hidden, never a bonus word, never accepted when swiped (offensive);
+ * - `avoided(word)`: blocked, or a soft (~) entry: never hidden or a bonus word, but accepted
+ *   when swiped (archaic, share-text and other fine words that are odd as hidden words);
+ * - `severe`: the strings (exact words and roots) marked ! that may never be traceable anywhere.
  */
 export function loadBlocklist(lang) {
-  const exact = new Set();
-  const roots = [];
+  const hard = { exact: new Set(), roots: [] };
+  const soft = { exact: new Set(), roots: [] };
   const severe = [];
   for (const raw of readFileSync(join(ROOT, 'generator', 'blocklist', `${lang}.txt`), 'utf8').split('\n')) {
     let line = raw.trim().toLowerCase();
     if (!line || line.startsWith('#')) continue;
     const isSevere = line.startsWith('!');
-    if (isSevere) line = line.slice(1);
+    const isSoft = line.startsWith('~');
+    if (isSevere || isSoft) line = line.slice(1);
     const isRoot = line.startsWith('*');
     if (isRoot) line = line.slice(1);
-    if (!/^[a-z]+$/.test(line)) throw new Error(`blocklist ${lang}: malformed line "${raw}" (use !*root, !word, *root or word)`);
-    (isRoot ? roots : exact)[isRoot ? 'push' : 'add'](line);
+    if (!/^[a-z]+$/.test(line)) throw new Error(`blocklist ${lang}: malformed line "${raw}" (use !*root, !word, *root, word, ~*root or ~word)`);
+    const set = isSoft ? soft : hard;
+    if (isRoot) set.roots.push(line);
+    else set.exact.add(line);
     if (isSevere) severe.push(line);
   }
-  const blocked = (word) => exact.has(word) || roots.some((r) => word.includes(r));
-  return { blocked, severe };
+  const hit = (set, word) => set.exact.has(word) || set.roots.some((r) => word.includes(r));
+  const blocked = (word) => hit(hard, word);
+  const avoided = (word) => hit(hard, word) || hit(soft, word);
+  return { blocked, avoided, severe };
 }
 
 export function loadWordFile(lang, name) {

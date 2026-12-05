@@ -8,6 +8,7 @@ const cfg = gameConfig(JSON.parse(readFileSync(new URL('../../public/config.json
 const puzzle = {
   words: [{ word: 'honey' }, { word: 'comb' }, { word: 'fuse' }],
   bonus: ['hone'],
+  extra: ['nooh'],
 };
 
 function started(at = 0) {
@@ -110,4 +111,18 @@ test('bonus words score but do not reset the fuse or count as found', () => {
   assert.equal(r.score, cfg.bonusWordPoints);
   assert.equal(r.submit('hone', goAt + 2100).type, 'again');
   assert.equal(r.submit('zzzz', goAt + 2200).type, 'miss');
+});
+
+test('any other real word on the grid (extra) counts as a bonus word; a non-word is a miss without penalty', () => {
+  const r = started(0);
+  r.update(goAt);
+  const res = r.submit('nooh', goAt + 1000);
+  assert.equal(res.type, 'bonus');
+  assert.equal(r.score, cfg.bonusWordPoints);
+  assert.equal(r.fuseStart, goAt, 'a bonus word does not reset the fuse');
+  assert.equal(r.submit('nooh', goAt + 1100).type, 'again');
+  const before = { score: r.score, fuseStart: r.fuseStart, fuseMs: r.fuseMs };
+  assert.equal(r.submit('qqqq', goAt + 1200).type, 'miss');
+  assert.deepEqual({ score: r.score, fuseStart: r.fuseStart, fuseMs: r.fuseMs }, before, 'no penalty for a miss');
+  assert.deepEqual(r.result().bonus, ['nooh']);
 });
