@@ -1,0 +1,4 @@
+# Cloudflare Pages project (direct upload). Deploy with scripts/deploy.sh.
+name = "honeybomb"
+pages_build_output_dir = "public"
+compatibility_date = "2026-05-01"

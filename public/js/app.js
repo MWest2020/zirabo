@@ -1,0 +1,729 @@
+// Honeybomb in the browser: loads the config and today's puzzle, draws the grid, handles swipes
+// and typing, runs the round (game.js) and shows the result. No network calls besides this
+// site's own files; no analytics.
+import { layout, tileCenter, hexCorners, areAdjacent, findPath } from './hex.js';
+import { Round } from './game.js';
+import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown } from './daily.js';
+import { shareText, shareUrl, emojiRow, formatAvg } from './share.js';
+import { t, pickLanguage } from './i18n.js';
+import {
+  storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref,
+} from './storage.js';
+
+const SIZE = 50; // hex circumradius in SVG units
+const $ = (id) => document.getElementById(id);
+const embed = document.body.classList.contains('embed');
+
+const state = {
+  cfg: null,
+  lang: 'en',
+  n: 1,
+  puzzle: null,
+  lay: null,
+  round: null,
+  path: [], // tiles of the current swipe or typed word
+  typed: '',
+  pointer: null,
+  tileEls: [],
+  foundHits: [],
+  raf: 0,
+  countdownTimer: 0,
+  canStore: false,
+  lastPhase: null,
+  revealTimer: 0,
+  loadSeq: 0,
+};
+
+/** UI timings from the config, with defaults for older config files. */
+const ui = (key, fallback) => state.cfg?.game?.[key] ?? fallback;
+
+// ---------- loading ----------
+
+async function loadJson(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+async function boot() {
+  try {
+    state.cfg = await loadJson('/config.json');
+  } catch {
+    showFatal('en');
+    return;
+  }
+  state.canStore = storageAvailable();
+  const params = new URLSearchParams(location.search);
+  state.lang = pickLanguage({
+    param: params.get('lang'),
+    saved: loadPref('lang'),
+    browser: navigator.languages || [navigator.language],
+    supported: state.cfg.languages,
+    fallback: state.cfg.defaultLanguage,
+  });
+  bindStatic();
+  await loadPuzzle();
+}
+
+async function loadPuzzle() {
+  const seq = ++state.loadSeq;
+  cancelAnimationFrame(state.raf);
+  clearInterval(state.countdownTimer);
+  clearTimeout(state.revealTimer);
+  clearTimeout(calloutTimer);
+  clearTimeout(toastTimer);
+  state.pointer = null;
+  delete $('app').dataset.falseStart;
+  delete $('fuse').dataset.resets;
+  delete $('fuse').dataset.fuseMs;
+  $('callout').className = 'callout';
+  $('toast').className = 'toast';
+  let data;
+  try {
+    data = await loadJson(`/puzzles/${state.lang}.json`);
+  } catch {
+    if (seq === state.loadSeq) showFatal(state.lang);
+    return;
+  }
+  if (seq !== state.loadSeq) return; // a newer load (language switch) took over
+  state.n = puzzleNumber(Date.now(), state.cfg.daily);
+  state.puzzle = data.puzzles[backlogIndex(state.n, data.count)];
+  state.lay = layout(state.puzzle.rings);
+  state.round = new Round(state.puzzle, state.cfg.game);
+  state.path = [];
+  state.typed = '';
+  state.foundHits = new Array(state.lay.size).fill(0);
+  document.documentElement.lang = state.lang;
+  applyTexts();
+  drawGrid();
+  drawSlots();
+  const stats = loadStats(state.lang);
+  const played = stats.history[state.n];
+  $('result').hidden = true;
+  if (played) {
+    // Already played today: show the stored result, an empty fuse and the stored score.
+    state.round.phase = 'over';
+    state.round.score = Number(played.score) || 0;
+    setPhase('over');
+    $('intro').hidden = true;
+    revealSolution();
+    showResult(played, stats, true);
+    updateHud(performance.now());
+  } else {
+    updateHud(performance.now());
+    setPhase('idle');
+    $('intro').hidden = false;
+  }
+  $('storageNote').hidden = state.canStore;
+}
+
+function showFatal(lang) {
+  $('app').dataset.phase = 'error';
+  $('intro').hidden = true;
+  $('callout').textContent = t(lang, 'loadError');
+  $('callout').className = 'callout show error';
+}
+
+// ---------- static texts and controls ----------
+
+function applyTexts() {
+  const L = state.lang;
+  $('puzzleNo').textContent = `#${state.n}`;
+  $('tagline').textContent = t(L, 'tagline');
+  $('howto').textContent = t(L, 'howTo');
+  $('playBtn').textContent = t(L, 'play');
+  $('scoreLabel').textContent = t(L, 'score');
+  $('storageNote').textContent = t(L, 'noStorage');
+  $('aboutLink').setAttribute('aria-label', t(L, 'about'));
+  $('aboutLink').href = `/about?lang=${L}`;
+  if ($('madeBy')) $('madeBy').textContent = t(L, 'madeBy');
+  if ($('aboutFoot')) {
+    $('aboutFoot').textContent = t(L, 'about');
+    $('aboutFoot').href = `/about?lang=${L}`;
+  }
+  if ($('makerLink')) $('makerLink').href = state.cfg.site.makerUrl;
+  for (const b of document.querySelectorAll('#langSwitch button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === L));
+  }
+  $('slots').setAttribute('aria-label', t(L, 'wordSlots', { n: state.puzzle.words.length }));
+  $('grid').setAttribute('aria-label', t(L, 'gridLabel'));
+  $('app').style.setProperty('--found-flash', `${ui('foundFlashMs', 450)}ms`);
+}
+
+function bindStatic() {
+  if (embed) {
+    for (const a of document.querySelectorAll('a')) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+  }
+  $('playBtn').addEventListener('click', startRound);
+  for (const b of document.querySelectorAll('#langSwitch button')) {
+    b.addEventListener('click', () => {
+      const lang = b.dataset.lang;
+      if (lang === state.lang) return;
+      const busy = ['ready', 'set', 'go'].includes(state.round?.phase);
+      if (busy) return; // no switching mid-round
+      state.lang = lang;
+      savePref('lang', lang);
+      loadPuzzle();
+    });
+  }
+  const grid = $('grid');
+  grid.addEventListener('pointerdown', onPointerDown);
+  grid.addEventListener('pointermove', onPointerMove);
+  grid.addEventListener('pointerup', onPointerUp);
+  grid.addEventListener('pointercancel', onPointerCancel);
+  grid.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', () => tick());
+}
+
+// ---------- grid drawing ----------
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(name, attrs = {}, parent = null) {
+  const node = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function drawGrid() {
+  const svg = $('grid');
+  svg.textContent = '';
+  const { lay, puzzle } = state;
+  const R = lay.rings;
+  const w = Math.sqrt(3) * SIZE * (2 * R + 1);
+  const h = SIZE * (3 * R + 2);
+  svg.setAttribute('viewBox', `${-w / 2 - 4} ${-h / 2 - 4} ${w + 8} ${h + 8}`);
+  svg.dataset.rings = String(R);
+  const tilesG = el('g', { class: 'tiles' }, svg);
+  el('polyline', { class: 'trail', id: 'trail', points: '' }, svg);
+  state.tileEls = lay.tiles.map((tile, i) => {
+    const { x, y } = tileCenter(tile, SIZE);
+    const g = el('g', { class: 'tile', 'data-i': String(i), transform: `translate(${x.toFixed(2)} ${y.toFixed(2)})` }, tilesG);
+    const pts = hexCorners(0, 0, SIZE * 0.94).map(([a, b]) => `${a.toFixed(2)},${b.toFixed(2)}`).join(' ');
+    el('polygon', { points: pts }, g);
+    const text = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', y: '2' }, g);
+    text.textContent = displayLetter(puzzle.grid[i]);
+    return g;
+  });
+  renderTiles();
+}
+
+function displayLetter(ch) {
+  return ch.toUpperCase();
+}
+
+function renderTiles(flash = null, flashClass = '') {
+  const inPath = new Set(state.path);
+  state.tileEls.forEach((g, i) => {
+    g.classList.toggle('active', inPath.has(i));
+    g.dataset.hits = String(Math.min(3, state.foundHits[i] || 0));
+    if (flash && flash.includes(i)) {
+      g.classList.remove('flash-good', 'flash-bonus', 'flash-bad');
+      void g.getBoundingClientRect(); // restart the animation
+      g.classList.add(flashClass);
+    }
+  });
+  const pts = state.path.map((i) => {
+    const { x, y } = tileCenter(state.lay.tiles[i], SIZE);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  $('trail').setAttribute('points', pts);
+  const word = state.path.map((i) => state.puzzle.grid[i]).join('');
+  $('wordLine').textContent = word.toUpperCase();
+}
+
+function drawSlots(missed = []) {
+  const box = $('slots');
+  box.textContent = '';
+  const foundWords = state.round ? state.round.found.map((f) => f.word) : [];
+  // Found words first (in the order found), then the rest by length: positions reveal nothing.
+  const rest = state.puzzle.words.map((w) => w.word).filter((w) => !foundWords.includes(w));
+  rest.sort((a, b) => a.length - b.length);
+  for (const w of [...foundWords, ...rest]) {
+    const isMissed = missed.includes(w);
+    const slot = document.createElement(isMissed ? 'button' : 'span');
+    if (isMissed) slot.type = 'button';
+    const isFound = foundWords.includes(w);
+    slot.className = `slot${isFound ? ' found' : ''}${missed.includes(w) ? ' missed' : ''}`;
+    if (isFound || missed.includes(w)) {
+      slot.textContent = w.toUpperCase();
+    } else {
+      slot.textContent = '';
+      slot.dataset.len = String(w.length);
+      for (let i = 0; i < w.length; i++) slot.appendChild(document.createElement('i'));
+    }
+    if (isMissed) slot.addEventListener('click', () => showWordPath(w));
+    box.appendChild(slot);
+  }
+}
+
+function showWordPath(word) {
+  const entry = state.puzzle.words.find((w) => w.word === word);
+  if (!entry) return;
+  state.path = [...entry.path];
+  renderTiles(entry.path, 'flash-bonus');
+}
+
+// ---------- phases and the clock ----------
+
+function setPhase(phase) {
+  $('app').dataset.phase = phase;
+  state.lastPhase = phase;
+}
+
+function startRound() {
+  if (!state.round || state.round.phase !== 'idle') return;
+  $('intro').hidden = true;
+  state.round.start(performance.now());
+  setPhase('ready');
+  callout(t(state.lang, 'ready'), 'phase');
+  loop();
+}
+
+function loop() {
+  tick();
+  if (state.round && state.round.phase !== 'over') state.raf = requestAnimationFrame(loop);
+}
+
+function tick() {
+  const r = state.round;
+  if (!r || r.phase === 'idle') return;
+  const now = performance.now();
+  r.update(now);
+  syncPhase();
+  updateHud(now);
+}
+
+/**
+ * Applies the side effects of the round's phase (callouts, finish) by comparing it with the
+ * phase the page last showed, so a change made inside attempt()/submit() is never missed.
+ */
+function syncPhase() {
+  const r = state.round;
+  if (!r || r.phase === state.lastPhase) return;
+  const prev = state.lastPhase;
+  if (r.phase === 'set') {
+    setPhase('set');
+    callout(t(state.lang, 'set'), 'phase');
+  } else if (r.phase === 'go') {
+    setPhase('go');
+    callout(t(state.lang, 'go'), 'phase go', ui('goCalloutMs', 700));
+    $('fuse').dataset.fuseMs = String(r.fuseMs);
+  } else if (r.phase === 'over' && prev !== 'over') {
+    finish();
+  }
+}
+
+function updateHud(now) {
+  const r = state.round;
+  const frac = r ? r.fuseFraction(now) : 1;
+  const cord = $('fuseCord');
+  const len = cord.getTotalLength ? cord.getTotalLength() : 280;
+  cord.style.strokeDasharray = `${(frac * len).toFixed(1)} ${len.toFixed(1)}`;
+  let p = { x: 40 + frac * 272, y: 22 };
+  try { p = cord.getPointAtLength(frac * len); } catch { /* jsdom-like engines */ }
+  $('spark').setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+  const fuse = $('fuse');
+  fuse.classList.toggle('danger', !!r && r.phase === 'go' && frac < 0.34);
+  fuse.classList.toggle('lit', !!r && r.phase === 'go');
+  fuse.dataset.left = String(Math.round(r ? r.fuseLeft(now) : 0));
+  $('score').textContent = String(r ? r.score : 0);
+}
+
+let calloutTimer = 0;
+function callout(text, kind = '', hideAfter = 0) {
+  const c = $('callout');
+  c.textContent = text;
+  c.className = `callout show ${kind}`;
+  clearTimeout(calloutTimer);
+  if (hideAfter) calloutTimer = setTimeout(() => { c.className = 'callout'; }, hideAfter);
+}
+
+let toastTimer = 0;
+function toast(text, kind = '') {
+  const el2 = $('toast');
+  el2.textContent = text;
+  el2.className = `toast show ${kind}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el2.className = 'toast'; }, ui('toastMs', 1400));
+}
+
+// ---------- input: shared ----------
+
+/** Called when the player starts an input. Returns true when input is open (Go). */
+function beginInput() {
+  const r = state.round;
+  if (!r) return false;
+  tick(); // apply any phase change that is due before judging the input
+  const a = r.attempt(performance.now());
+  syncPhase();
+  if (a.type === 'falseStart') {
+    toast(t(state.lang, 'falseStart', { s: (a.penaltyMs / 1000).toFixed(a.penaltyMs % 1000 ? 1 : 0) }), 'bad');
+    $('app').dataset.falseStart = 'true';
+    shake();
+    return false;
+  }
+  if (a.type === 'tooEarly' || a.type === 'falseStartAgain') {
+    toast(t(state.lang, 'waitForGo'), 'bad');
+    return false;
+  }
+  return a.type === 'ok';
+}
+
+function submitWord(word, path) {
+  const r = state.round;
+  const L = state.lang;
+  if (word.length < state.cfg.puzzle.minWordLength) {
+    if (word.length > 1) toast(t(L, 'tooShort', { n: state.cfg.puzzle.minWordLength }), 'bad');
+    clearPath();
+    return;
+  }
+  tick();
+  const res = r.submit(word, performance.now());
+  switch (res.type) {
+    case 'found': {
+      path.forEach((i) => { state.foundHits[i] = (state.foundHits[i] || 0) + 1; });
+      toast(t(L, 'found', { p: res.points }), 'good');
+      state.path = [];
+      renderTiles(path, 'flash-good');
+      drawSlots();
+      $('fuse').dataset.fuseMs = String(r.fuseMs);
+      $('fuse').dataset.resets = String(Number($('fuse').dataset.resets || 0) + 1);
+      break;
+    }
+    case 'bonus':
+      toast(t(L, 'bonus', { p: res.points }), 'bonus');
+      state.path = [];
+      renderTiles(path, 'flash-bonus');
+      break;
+    case 'again':
+      toast(t(L, 'again'));
+      clearPath();
+      break;
+    case 'miss':
+      toast(t(L, 'miss'), 'bad');
+      state.path = [];
+      renderTiles(path, 'flash-bad');
+      shake();
+      break;
+    default:
+      clearPath();
+  }
+  syncPhase(); // the round may have ended (all words found, or the fuse ran out)
+  updateHud(performance.now());
+}
+
+function clearPath() {
+  state.path = [];
+  state.typed = '';
+  renderTiles();
+}
+
+function shake() {
+  const b = document.querySelector('.board');
+  b.classList.remove('shake');
+  void b.getBoundingClientRect();
+  b.classList.add('shake');
+}
+
+// ---------- input: swipe (touch and mouse via pointer events) ----------
+
+function svgPoint(evt) {
+  const svg = $('grid');
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  const m = svg.getScreenCTM();
+  return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+}
+
+/** Tile under the pointer; `tight` uses a smaller radius so diagonal swipes skip corners. */
+function tileAt(evt, tight) {
+  const p = svgPoint(evt);
+  let best = -1;
+  let bestD = Infinity;
+  state.lay.tiles.forEach((tile, i) => {
+    const c = tileCenter(tile, SIZE);
+    const d = Math.hypot(c.x - p.x, c.y - p.y);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return bestD <= SIZE * (tight ? 0.72 : 0.92) ? best : -1;
+}
+
+function onPointerDown(evt) {
+  if (evt.button !== undefined && evt.button > 0) return;
+  if (state.pointer !== null || evt.isPrimary === false) return; // ignore a second finger
+  const r = state.round;
+  if (!r || r.phase === 'idle' || r.phase === 'over') return;
+  evt.preventDefault();
+  const tile = tileAt(evt, false);
+  if (tile < 0) return;
+  if (!beginInput()) return;
+  state.typed = '';
+  state.pointer = evt.pointerId;
+  try { $('grid').setPointerCapture(evt.pointerId); } catch { /* synthetic events */ }
+  state.path = [tile];
+  renderTiles();
+}
+
+function onPointerMove(evt) {
+  if (state.pointer !== evt.pointerId || !state.path.length) return;
+  evt.preventDefault();
+  const tile = tileAt(evt, true);
+  if (tile < 0) return;
+  const path = state.path;
+  const last = path[path.length - 1];
+  if (tile === last) return;
+  if (path.length > 1 && tile === path[path.length - 2]) {
+    path.pop(); // sliding back undoes the last tile
+    renderTiles();
+    return;
+  }
+  if (path.includes(tile) || !areAdjacent(state.lay, last, tile)) return;
+  if (path.length >= state.cfg.puzzle.maxWordLength) return;
+  path.push(tile);
+  renderTiles();
+}
+
+function onPointerUp(evt) {
+  if (state.pointer !== evt.pointerId) return;
+  state.pointer = null;
+  const path = [...state.path];
+  const word = path.map((i) => state.puzzle.grid[i]).join('');
+  if (state.round.phase !== 'go') { clearPath(); return; }
+  submitWord(word, path);
+}
+
+function onPointerCancel(evt) {
+  if (state.pointer !== evt.pointerId) return;
+  state.pointer = null;
+  clearPath();
+}
+
+// ---------- input: keyboard ----------
+
+function onKey(evt) {
+  if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+  const r = state.round;
+  if (!r) return;
+  const key = evt.key;
+  const onControl = document.activeElement?.closest?.('a, button, input, textarea, select, [tabindex]');
+  if (r.phase === 'idle' && key === 'Enter' && !$('intro').hidden && !onControl) {
+    evt.preventDefault();
+    startRound();
+    return;
+  }
+  if (!['ready', 'set', 'go'].includes(r.phase)) return;
+  if (/^[a-zA-Z]$/.test(key)) {
+    evt.preventDefault();
+    if (state.pointer !== null) return;
+    if (!state.typed && !beginInput()) return;
+    if (r.phase !== 'go') return;
+    if (state.typed.length >= state.cfg.puzzle.maxWordLength) return;
+    const next = state.typed + key.toLowerCase();
+    const path = findPath(state.lay, state.puzzle.grid, next, state.path);
+    if (!path) {
+      toast(next.toUpperCase(), 'bad');
+      shake();
+      return;
+    }
+    state.typed = next;
+    state.path = path;
+    renderTiles();
+    // A hidden word is taken as soon as it is complete.
+    if (r.targets.includes(next) && !r.found.some((f) => f.word === next)) {
+      state.typed = '';
+      submitWord(next, path);
+    }
+  } else if (key === 'Backspace') {
+    evt.preventDefault();
+    if (!state.typed) return;
+    state.typed = state.typed.slice(0, -1);
+    state.path = state.typed ? findPath(state.lay, state.puzzle.grid, state.typed, state.path.slice(0, state.typed.length)) || [] : [];
+    renderTiles();
+  } else if (key === 'Enter') {
+    evt.preventDefault();
+    if (!state.typed || r.phase !== 'go') return;
+    const word = state.typed;
+    const path = [...state.path];
+    state.typed = '';
+    submitWord(word, path);
+  } else if (key === 'Escape') {
+    clearPath();
+  }
+}
+
+// ---------- end of round ----------
+
+function finish() {
+  cancelAnimationFrame(state.raf);
+  const r = state.round;
+  setPhase('over');
+  state.pointer = null;
+  state.typed = '';
+  state.path = [];
+  renderTiles();
+  const res = r.result();
+  callout(t(state.lang, r.reason === 'cleared' ? 'cleared' : 'boom'), r.reason === 'cleared' ? 'phase win' : 'phase boom', ui('endCalloutMs', 1600));
+  const entry = {
+    found: res.found, total: res.total, avgMs: Math.round(res.avgMs), statuses: res.statuses,
+    score: res.score, reason: res.reason, missed: res.missed, bonus: res.bonus, falseStart: res.falseStart,
+  };
+  const stats = recordPlay(state.lang, state.n, entry);
+  clearTimeout(state.revealTimer);
+  state.revealTimer = setTimeout(() => {
+    revealSolution(res.missed);
+    showResult(entry, stats, false);
+  }, ui('endRevealDelayMs', 900));
+}
+
+function revealSolution(missed = null) {
+  const r = state.round;
+  const played = loadStats(state.lang).history[state.n];
+  const miss = missed ?? played?.missed ?? [];
+  // Mark every hidden word's tiles as found so the board shows the whole solution.
+  state.foundHits = new Array(state.lay.size).fill(0);
+  for (const w of state.puzzle.words) for (const i of w.path) state.foundHits[i] += 1;
+  if (r && played && !r.found.length && played.found) {
+    // Revisit after playing: rebuild the found list for the slots.
+    r.found = state.puzzle.words.filter((w) => !miss.includes(w.word)).map((w) => ({ word: w.word }));
+  }
+  renderTiles();
+  drawSlots(miss);
+}
+
+function showResult(entry, stats, revisit) {
+  const L = state.lang;
+  const box = $('result');
+  box.textContent = '';
+  const h = document.createElement('h2');
+  h.textContent = revisit ? t(L, 'played') : t(L, entry.reason === 'cleared' ? 'cleared' : 'boom');
+  box.appendChild(h);
+
+  const nums = document.createElement('div');
+  nums.className = 'nums';
+  const stat = (big, small, id) => {
+    const d = document.createElement('div');
+    d.className = 'num';
+    if (id) d.id = id;
+    const b = document.createElement('b');
+    b.textContent = big;
+    const s = document.createElement('small');
+    s.textContent = small;
+    d.append(b, s);
+    nums.appendChild(d);
+  };
+  stat(`${entry.found}/${entry.total}`, t(L, 'words'), 'resFound');
+  stat(entry.found ? formatAvg(entry.avgMs) : '–', t(L, 'avg'), 'resAvg');
+  stat(String(entry.score), t(L, 'score'), 'resScore');
+  box.appendChild(nums);
+
+  const row = document.createElement('p');
+  row.className = 'emoji-row';
+  row.textContent = emojiRow(entry.statuses);
+  row.setAttribute('aria-hidden', 'true');
+  box.appendChild(row);
+
+  if (entry.missed?.length) {
+    const p = document.createElement('p');
+    p.className = 'missed';
+    p.textContent = `${t(L, 'missed')}: ${entry.missed.map((w) => w.toUpperCase()).join(', ')}`;
+    box.appendChild(p);
+  }
+  if (entry.bonus?.length) {
+    const p = document.createElement('p');
+    p.className = 'bonus-list';
+    p.textContent = `${t(L, 'bonusFound')}: ${entry.bonus.map((w) => w.toUpperCase()).join(', ')}`;
+    box.appendChild(p);
+  }
+
+  const shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.className = 'btn-share';
+  shareBtn.id = 'shareBtn';
+  shareBtn.textContent = t(L, 'share');
+  shareBtn.addEventListener('click', () => doShare(entry));
+  box.appendChild(shareBtn);
+
+  const shareOut = document.createElement('div');
+  shareOut.id = 'shareOut';
+  shareOut.className = 'share-out';
+  shareOut.setAttribute('role', 'status');
+  shareOut.setAttribute('aria-live', 'polite');
+  box.appendChild(shareOut);
+
+  if (state.canStore) {
+    const s = document.createElement('p');
+    s.className = 'streak';
+    s.id = 'streak';
+    s.textContent = `${t(L, 'streak')}: ${currentStreak(stats, state.n)} · ${t(L, 'best')}: ${stats.maxStreak}`;
+    box.appendChild(s);
+  }
+
+  const cd = document.createElement('p');
+  cd.className = 'countdown';
+  cd.id = 'countdown';
+  box.appendChild(cd);
+  const updateCountdown = () => {
+    // A new day: load the new puzzle (msUntilNextPuzzle never reaches 0, it rolls over).
+    if (puzzleNumber(Date.now(), state.cfg.daily) !== state.n) {
+      clearInterval(state.countdownTimer);
+      loadPuzzle();
+      return false;
+    }
+    const ms = msUntilNextPuzzle(Date.now(), state.cfg.daily.timeZone);
+    cd.textContent = `${t(L, 'next')} ${formatCountdown(ms)}`;
+    return true;
+  };
+  clearInterval(state.countdownTimer);
+  if (!updateCountdown()) return; // the day already changed: the new puzzle is loading
+  state.countdownTimer = setInterval(updateCountdown, 1000);
+  box.hidden = false;
+  if (!revisit) {
+    // Bring the result into view inside this document only (never scrolls a page that embeds us).
+    const rect = box.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      document.scrollingElement.scrollTo({ top: window.scrollY + rect.top - 8, behavior });
+    }
+  }
+}
+
+async function doShare(entry) {
+  const L = state.lang;
+  const text = shareText(state.n, entry, L);
+  const url = shareUrl(location.origin, state.n, entry, L);
+  const full = `${text}\n${url}`;
+  window.__honeybombLastShare = { text, url };
+  const out = $('shareOut');
+  out.textContent = '';
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (navigator.share && coarse) {
+    try {
+      await navigator.share({ text, url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(full);
+    out.textContent = t(L, 'copied');
+  } catch {
+    const p = document.createElement('p');
+    p.textContent = t(L, 'copyFailed');
+    const ta = document.createElement('textarea');
+    ta.readOnly = true;
+    ta.rows = 3;
+    ta.value = full;
+    ta.setAttribute('aria-label', t(L, 'share'));
+    out.append(p, ta);
+    ta.select();
+  }
+}
+
+boot();

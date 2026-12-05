@@ -1,5 +1,128 @@
 # Honeybomb
 
-A daily honeycomb word minigame: *Sniff out the words before it blows.*
+A daily honeycomb word game. *Sniff out the words before it blows.*
 
-Work in progress; see the open pull requests.
+Every day there is one puzzle, the same for everyone. A handful of words hide in a hex grid,
+crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
+fast as you can. Each word relights the fuse; when the fuse burns out, the bomb goes off. A round
+takes less than a minute.
+
+- Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
+- English and Dutch, each with its own puzzle; the browser language decides, the EN/NL switch overrides.
+- Plain HTML/CSS/JS, no framework, no build step for the site. One Cloudflare Pages Function draws the
+  share image and the teaser page. No analytics, no external scripts or fonts, no cookies.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `public/config.json` | **The one config file**: every timing (`previewReadyMs`, `previewSetMs`, `perWordTimerMs`, `falseStartPenaltyMs`, …), grid sizes, words per puzzle, daily settings, generator settings. The game reads it at runtime: change a value and redeploy, no code change. |
+| `public/` | The static site: `index.html` (game), `embed/`, `about/`, `js/`, `css/`, `img/`, `puzzles/<lang>.json` |
+| `public/_headers`, `public/_routes.json` | Security headers (CSP, `frame-ancestors`) and which paths run Functions |
+| `functions/r/[n].js` | Teaser page for shared results, with Open Graph tags in the HTML |
+| `functions/og/[file].js` | The share image (1200×627 PNG) for a result |
+| `generator/` | Word lists, puzzle generator and validator ([generator/README.md](generator/README.md)) |
+| `data/` | Derived word lists and their licences ([data/LICENSES.md](data/LICENSES.md)) |
+| `reports/validation-report.md` | Latest validator report (no words in it) |
+| `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
+| `docs/about-draft.md` | The /about text, for Mark's review |
+| `docs/open-questions.md` | Open questions with their defaults |
+
+## Run it locally
+
+```sh
+npm ci
+npm run dev            # wrangler pages dev public --port 8788 (applies _headers and Functions)
+open http://localhost:8788/
+```
+
+Tests:
+
+```sh
+node generator/validate.mjs   # every puzzle of every language; writes reports/validation-report.md
+npm test                      # unit tests (node:test)
+npx playwright install chromium firefox webkit
+npx playwright test           # smoke tests, one browser at a time
+```
+
+On a host without root, WebKit's system libraries can be missing; CI installs them with
+`--with-deps`. Locally, cap memory: `systemd-run --user --scope -p MemoryMax=3000M npx playwright test`.
+
+## Deploy
+
+Hosting is a Cloudflare Pages project named `honeybomb` (direct upload).
+
+```sh
+scripts/deploy.sh            # production branch (main): https://honeybomb.pages.dev
+scripts/deploy.sh preview    # preview of the current branch: https://<branch>.honeybomb.pages.dev
+```
+
+The script reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (or
+`~/.config/cloudflare/worldofnines.env`). Before it uploads, it runs the validator and the unit tests.
+
+**Now (preview, private):** `honeybomb.pages.dev` and `*.honeybomb.pages.dev` sit behind a
+Cloudflare Access application ("honeybomb preview (private)"). It lets in only
+mark@westerweel.work and markwesterweel@gmail.com, with an emailed one-time code. Anonymous requests
+get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
+
+**Going live on https://honeybomb.westerweel.work** (only after Mark says "live"):
+
+1. In the Pages project, add the custom domain `honeybomb.westerweel.work`. Cloudflare creates the
+   `CNAME honeybomb → honeybomb.pages.dev` record in the westerweel.work zone (same account)
+   and issues the certificate. No other DNS record changes.
+2. Leave the Access application on `*.pages.dev` as it is, so previews stay private. The custom
+   domain is not covered by it and is public.
+3. Set `daily.launchDate` in `public/config.json` to the launch day (puzzle #1), deploy, and check
+   `https://honeybomb.westerweel.work/`, `/r/1?s=5-6-31-ggygyx` (the preview tools of LinkedIn and
+   WhatsApp) and the embed on westerweel.work.
+
+## Embed on westerweel.work
+
+```html
+<iframe src="https://honeybomb.westerweel.work/embed/" width="100%" height="700" style="border:0" title="Honeybomb" loading="lazy"></iframe>
+```
+
+- Works from 320 to 800 px wide. At `height="700"` the whole game (fuse, word slots, grid) fits
+  at every width; after the round the result card sits below the grid and the frame scrolls to it
+  by itself (inside the frame only, the page around it does not move). To show the result
+  without scrolling, use about 900 px for phone widths and 1050 px for 800 px wide.
+- Framing is allowed only from `https://westerweel.work`, `https://www.westerweel.work` and
+  Honeybomb itself (`frame-ancestors` in `public/_headers`); other sites get a refused frame.
+- If the browser blocks storage inside the frame (Safari), the game still plays, without a streak,
+  and says so in a small note.
+
+## How the share link and the OG image work
+
+After a round, "Share result" uses the Web Share API on phones and copies to the clipboard
+elsewhere:
+
+```
+💣 Honeybomb #123 · 6/8 · 3.8s avg
+🟩🟩🟨🟩🟩🟩⬛⬛
+https://honeybomb.westerweel.work/r/123?s=6-8-38-ggygggxx
+```
+
+- `s` = found-total-average in tenths of a second-one letter per word (`g` fast < 3 s, `y`
+  slower, `x` missed). No word or letter of the puzzle is in the text, the link or the image; the
+  validator also keeps words out of the puzzles that occur in the fixed share text ("honey",
+  "bomb", "beat", …). Dutch results add `&l=nl` so the Play button opens the Dutch game.
+- `/r/123?s=…` is rendered by a Pages Function with the `og:` and `twitter:` tags in the HTML
+  (LinkedIn, WhatsApp and Slack do not run JavaScript). The page shows the result, "Can you beat
+  it?", a big "Play today's Honeybomb" button and a line about Westerweel Works.
+- `og:image` points to `/og/123.png?s=…`. The function stamps the number, the score line and the
+  coloured squares onto a base picture rendered at build time
+  (`node scripts/build-og-assets.mjs`) and caches the result per URL. Details in
+  [docs/design.md](docs/design.md).
+- Nothing is stored on the server; the link carries the whole result.
+
+## Puzzles
+
+400 puzzles per language are committed (`public/puzzles/`). The puzzle of the day is
+`days since daily.launchDate + 1` in Europe/Amsterdam time. To extend the backlog later:
+`node generator/generate.mjs` (keeps existing puzzles), then `node generator/validate.mjs`.
+
+## Word lists
+
+English: 12dicts by Alan Beale (public domain). Dutch: OpenTaal (Revised BSD). Word frequencies
+for both from Tatoeba's sentences (CC BY 2.0 FR). All allow commercial use; see
+[data/LICENSES.md](data/LICENSES.md). The site carries the notices at `/licenses.txt`.

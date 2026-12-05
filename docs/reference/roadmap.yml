@@ -1,0 +1,26 @@
+# Honeybomb roadmap: read by the overview at westerweel.work/nu/.
+# An item is done only with evidence.
+project: honeybomb
+phase: private-preview
+goal: Daily honeycomb word game live on https://honeybomb.westerweel.work, embedded on westerweel.work
+items:
+  - id: generator
+    title: Puzzle generator + validator, 400 puzzles per language (EN, NL)
+    status: done
+    evidence: reports/validation-report.md (800/800 pass), PR #1
+  - id: game
+    title: Game (/, /about draft, /r/<n>, /embed) + OG image function
+    status: done
+    evidence: PR #2, Playwright smoke on Chromium, Firefox, WebKit (desktop and touch emulation)
+  - id: preview
+    title: Private preview on Cloudflare Pages behind Access
+    status: done
+    evidence: honeybomb.pages.dev answers 302 to cloudflareaccess.com for anonymous requests
+  - id: about-approval
+    title: Mark approves the /about text
+    status: waiting-on-mark
+  - id: live
+    title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
+    status: todo
+    blocked_by: about-approval
+gap: Mark's approval of the /about text and his "live"; then the custom domain and the real link-preview checks.

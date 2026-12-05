@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (p) => readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8');
+
+test('/embed/ is the game page without the footer (kept in sync with index.html)', () => {
+  const body = (html) => html.slice(html.indexOf('<div class="app"'), html.indexOf('</body>'))
+    .replace(/<footer[\s\S]*?<\/footer>/, '').replace(/ target="_blank" rel="noopener"/g, '').replace(/\s+/g, ' ');
+  assert.equal(body(read('embed/index.html')), body(read('index.html')));
+  assert.match(read('embed/index.html'), /<body class="embed">/);
+  // Links in the frame open in a new tab even before the script runs.
+  for (const a of read('embed/index.html').match(/<a [^>]*>/g)) assert.match(a, /target="_blank" rel="noopener"/, a);
+});
+
+test('no page loads anything from another origin', () => {
+  for (const p of ['index.html', 'embed/index.html', 'about/index.html']) {
+    const html = read(p);
+    const srcs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+    for (const s of srcs) {
+      const external = /^https?:/.test(s);
+      // Only plain links to Mark's site may point elsewhere; no external scripts, styles or images.
+      if (external) assert.match(s, /^https:\/\/westerweel\.work/, `${p}: ${s}`);
+    }
+    assert.doesNotMatch(html, /<script(?![^>]*src="\/js\/)/, `${p}: inline or external script`);
+    assert.doesNotMatch(html, /style="/, `${p}: inline style (blocked by the CSP)`);
+  }
+});
+
+test('frame-ancestors: only /embed may be framed by Mark\'s site', () => {
+  const h = read('_headers');
+  assert.match(h, /\/\*\n[\s\S]*?frame-ancestors 'self'\n/);
+  assert.match(h, /\/embed\n[\s\S]*?frame-ancestors 'self' https:\/\/westerweel\.work https:\/\/www\.westerweel\.work https:\/\/honeybomb\.westerweel\.work/);
+});
