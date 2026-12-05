@@ -16,7 +16,7 @@
 //   both: Tatoeba sentences (CC BY 2.0 FR), used only to count how often a word occurs
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isMain, isTargetCandidate, loadConfig, ROOT } from './lib.mjs';
@@ -56,17 +56,22 @@ function fetchPinned(src, { acceptNew = false } = {}) {
   const fresh = acceptNew && src.tatoeba;
   const file = fresh ? src.file.replace(/\d{4}-\d{2}-\d{2}/, new Date().toISOString().slice(0, 10)) : src.file;
   const path = join(CACHE, file);
-  if (!existsSync(path)) {
-    // Download to a temporary name so an interrupted download never looks like a cached file.
-    const tmp = `${path}.tmp`;
-    execFileSync('curl', ['-sSfL', '-m', '600', '-o', tmp, src.url], { stdio: 'inherit' });
-    renameSync(tmp, path);
+  if (existsSync(path) && !fresh) {
+    const got = createHash('sha256').update(readFileSync(path)).digest('hex');
+    if (got !== src.sha256) throw new Error(`${file}: sha256 ${got}, expected ${src.sha256} (delete it to download again)`);
+    return path;
   }
-  const got = createHash('sha256').update(readFileSync(path)).digest('hex');
-  if (got !== src.sha256) {
-    if (!fresh) throw new Error(`${file}: sha256 ${got}, expected ${src.sha256}`);
-    console.warn(`${file}: new snapshot ${got}; update SOURCES and data/LICENSES.md`);
+  // Download to a temporary name; only a complete download with the right checksum (or, with
+  // --accept-new-tatoeba, any complete download) becomes the cached file.
+  const tmp = `${path}.tmp`;
+  execFileSync('curl', ['-sSfL', '-m', '600', '-o', tmp, src.url], { stdio: 'inherit' });
+  const got = createHash('sha256').update(readFileSync(tmp)).digest('hex');
+  if (got !== src.sha256 && !fresh) {
+    unlinkSync(tmp);
+    throw new Error(`${file}: sha256 ${got}, expected ${src.sha256}`);
   }
+  if (got !== src.sha256) console.warn(`${file}: new snapshot ${got}; update SOURCES and data/LICENSES.md`);
+  renameSync(tmp, path);
   return path;
 }
 
