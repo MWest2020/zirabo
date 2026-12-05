@@ -138,7 +138,7 @@ export function validateBacklog(lang, level, cfg, puzzleFile = null) {
     const traceable = traceableWords(lay, grid, trie, P.traceMinLength);
     const bonus = [...traceable].filter((w) => !seen.has(w)).sort();
     if (JSON.stringify(bonus) !== JSON.stringify(p.bonus)) err(n, 'bonus list differs from the traceable common words');
-    for (const b of p.bonus) if (typeof b !== 'string' || blocked(b)) err(n, `bonus word "${b}" is blocklisted`);
+    for (const b of p.bonus) if (typeof b !== 'string' || avoided(b)) err(n, `bonus word "${b}" is blocklisted`);
     if (bonus.length > P.maxBonusWords[lang]) err(n, `${bonus.length} bonus words > ${P.maxBonusWords[lang]}`);
     const listed = new Set([...seen, ...bonus]);
     const extra = [...traceableWords(lay, grid, dictTrie, P.traceMinLength)].filter((w) => !listed.has(w)).sort();

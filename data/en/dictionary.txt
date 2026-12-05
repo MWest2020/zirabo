@@ -2104,6 +2104,7 @@ anomalous
 anomaly
 anomie
 anomy
+anon
 anonymise
 anonymity
 anonymize
@@ -7211,6 +7212,7 @@ brooks
 broom
 brooms
 broomstick
+bros
 broth
 brothel
 brothels
@@ -9272,6 +9274,7 @@ cereus
 cerise
 cerium
 cermet
+cert
 certain
 certainly
 certainty
@@ -9455,6 +9458,7 @@ chants
 chanty
 chaos
 chaotic
+chap
 chaparral
 chapati
 chapatis
@@ -11934,6 +11938,7 @@ conking
 conks
 conman
 conmen
+conn
 connate
 connatural
 connect
@@ -15865,8 +15870,6 @@ dickering
 dickers
 dickey
 dickeys
-dickhead
-dickheads
 dickie
 dickies
 dicky
@@ -17179,7 +17182,6 @@ doubting
 doubtingly
 doubtless
 doubts
-douching
 dough
 doughboy
 doughiness
@@ -20780,7 +20782,6 @@ fanjet
 fanlight
 fanlights
 fanned
-fannies
 fanning
 fans
 fantail
@@ -41032,6 +41033,7 @@ papule
 papyri
 papyrus
 papyruses
+para
 parable
 parables
 parabola
@@ -42519,7 +42521,6 @@ picante
 picaresque
 picayune
 piccalilli
-piccaninny
 piccolo
 piccolos
 pice
@@ -43954,6 +43955,7 @@ positivity
 positron
 positrons
 posits
+poss
 posse
 posses
 possess
@@ -44477,6 +44479,7 @@ preoccupy
 preordain
 preordains
 preowned
+prep
 prepack
 prepackage
 prepacked
@@ -44929,6 +44932,7 @@ productive
 products
 proem
 proemial
+prof
 profane
 profaned
 profanely
@@ -45348,6 +45352,7 @@ pseuds
 pseudy
 pshaw
 psoriasis
+psych
 psyche
 psyched
 psyches
@@ -58896,6 +58901,7 @@ telnet
 temblor
 temblors
 temerity
+temp
 temped
 tempeh
 temper
@@ -64947,6 +64953,7 @@ wedgie
 wedgies
 wedging
 wedlock
+weds
 weed
 weeded
 weeder

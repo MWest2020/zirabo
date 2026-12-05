@@ -5,7 +5,7 @@ A daily honeycomb word game. *Sniff out the words before it blows.*
 Every day there is one puzzle per level (Easy, Normal, Hard), the same for everyone who picks
 that level. A handful of words hide in a hex grid, crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
 fast as you can. Each word relights the fuse; when the fuse burns out, the bomb goes off. A round
-takes less than a minute.
+takes a minute or two.
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
 - English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.

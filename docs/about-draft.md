@@ -11,7 +11,7 @@ approves it. Changes: edit `public/about/index.html` and this file together.
 
 Honeybomb is a daily word game on a honeycomb. A handful of words hide in the grid, crossing each
 other and sharing letters. You get a few seconds per word: the fuse burns, and every word you find
-lights a fresh one. A round takes less than a minute.
+lights a fresh one. A round takes a minute or two.
 
 **How to play**
 
@@ -61,7 +61,7 @@ Word frequencies from the sentences of Tatoeba (CC BY 2.0 FR). [Notices and lice
 
 Honeybomb is een dagelijks woordspel op een honingraat. Een handvol woorden zit verstopt in het
 raster; ze kruisen elkaar en delen letters. Je hebt per woord een paar seconden: de lont brandt, en
-elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt minder dan een minuut.
+elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt een minuut of twee.
 
 **Zo speel je**
 

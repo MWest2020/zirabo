@@ -88,33 +88,43 @@ function unzipText(zip, member) {
 
 /**
  * Word counts from a Tatoeba sentence export (tab-separated: id, lang, text): `counts` per
- * lower-cased word, and `capitals`: how often it was written with a capital other than as the
- * first word of a sentence (a name, like "Tom", "Harry" or "Sara").
+ * lower-cased word; `mid`: how often it stood inside a sentence (not first in the line and not
+ * right after . ! ? … or :); `capitals`: how often it was written with a capital there (a name,
+ * like "Tom", "Harry" or "Sara").
  */
 function tatoebaCounts(src, opts) {
   const tsv = execFileSync('bzcat', [fetchPinned(src, opts)], { maxBuffer: 1 << 30 }).toString('utf8');
   const counts = new Map();
+  const mid = new Map();
   const capitals = new Map();
+  const bump = (m, w) => m.set(w, (m.get(w) || 0) + 1);
   for (const line of tsv.split('\n')) {
     const text = line.split('\t')[2];
     if (!text) continue;
-    (text.match(/[\p{L}]+/gu) || []).forEach((token, i) => {
+    let prevEnd = 0;
+    for (const m of text.matchAll(/[\p{L}]+/gu)) {
+      const token = m[0];
       const w = token.toLowerCase();
-      counts.set(w, (counts.get(w) || 0) + 1);
-      if (i > 0 && token[0] !== w[0]) capitals.set(w, (capitals.get(w) || 0) + 1);
-    });
+      bump(counts, w);
+      const startsSentence = prevEnd === 0 || /[.!?…:]/.test(text.slice(prevEnd, m.index));
+      prevEnd = m.index + token.length;
+      if (startsSentence) continue;
+      bump(mid, w);
+      if (token[0] !== w[0]) bump(capitals, w);
+    }
   }
-  return { counts, capitals };
+  return { counts, mid, capitals };
 }
 
 /** Common words: in `valid`, often enough in Tatoeba, and mostly written in lower case. */
 function common(lang, valid, src, cfg, opts) {
-  const { counts, capitals } = tatoebaCounts(src, opts);
+  const { counts, mid, capitals } = tatoebaCounts(src, opts);
   const { minCount, maxCapitalShare } = cfg.generator.frequency[lang];
   const names = [];
   const words = [...counts].filter(([w, n]) => {
     if (n < minCount || !valid.has(w)) return false;
-    if ((capitals.get(w) || 0) / n > maxCapitalShare) {
+    const inside = mid.get(w) || 0;
+    if (inside > 0 && (capitals.get(w) || 0) / inside > maxCapitalShare) {
       names.push(w);
       return false;
     }
@@ -128,18 +138,33 @@ function common(lang, valid, src, cfg, opts) {
 // the other marks ($ + ^ & ! % ~ * = # < >) only say how well attested a word is.
 const MARKS = /[$+^&!%~*=#<>]/g;
 
-/** The words of 12dicts lists, plus the set of words that some list marks as an abbreviation. */
+// The lists that mark abbreviations; the others (2of12, 2of4brif, 3of6game, 5d+2a, neol2016)
+// leave them out or do not mark them.
+const MARKING = new Set(['American/3esl.txt', 'American/6of12.txt', 'International/3of6all.txt', 'Special/2of5core.txt']);
+
+/**
+ * The words of 12dicts lists, and `abbreviations`: lower-case words that a marking list gives
+ * only as an abbreviation ("approx:") and never as a plain word. A capitalised abbreviation
+ * ("Mass.") or a word a marking list also has unmarked ("temp") is not one.
+ */
 function twelveDicts(members) {
   const zip = fetchPinned(SOURCES.twelvedicts);
   const words = new Set();
-  const abbreviations = new Set();
+  const marked = new Set();
+  const unmarkedInMarking = new Set();
   for (const member of members) {
     for (const line of unzipText(zip, member).split(/\r?\n/)) {
       const raw = line.replace(MARKS, '').trim();
-      if (/[:.]$/.test(raw)) abbreviations.add(raw.replace(/[:.]+$/, '').toLowerCase());
-      else if (plain(raw)) words.add(raw);
+      if (/[:.]$/.test(raw)) {
+        const bare = raw.replace(/[:.]+$/, '');
+        if (plain(bare)) marked.add(bare);
+      } else if (plain(raw)) {
+        words.add(raw);
+        if (MARKING.has(member)) unmarkedInMarking.add(raw);
+      }
     }
   }
+  const abbreviations = new Set([...marked].filter((w) => !unmarkedInMarking.has(w)));
   return { words, abbreviations };
 }
 

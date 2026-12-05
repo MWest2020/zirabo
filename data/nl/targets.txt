@@ -411,7 +411,6 @@ belediging
 beleefd
 beleid
 beleven
-belgen
 bellen
 belofte
 beloften
@@ -832,7 +831,6 @@ chips
 chirurg
 chocola
 chocolade
-chris
 christen
 christenen
 cijfer
@@ -1931,7 +1929,6 @@ handtas
 hang
 hangen
 hangt
-hans
 harde
 harder
 hardlopen
@@ -2207,13 +2204,11 @@ ironisch
 irritant
 irriteert
 islam
-italianen
 jaag
 jaagt
 jaar
 jaarlijks
 jacht
-jack
 jagen
 jager
 jaloers
@@ -2225,6 +2220,7 @@ jarenlang
 jarig
 jarige
 jasje
+jazeker
 jazz
 jeans
 jeugd
@@ -2727,6 +2723,7 @@ lijkt
 lijn
 lijnen
 lijst
+link
 linkerarm
 linkerbeen
 linkerhand
@@ -2828,8 +2825,6 @@ mannen
 mannetje
 mantel
 marathon
-mark
-marker
 markt
 masker
 massa
@@ -3507,7 +3502,6 @@ personen
 persoon
 perziken
 pesten
-peter
 pianist
 piano
 picknick
@@ -3800,7 +3794,6 @@ riskeren
 ritje
 rivier
 rivieren
-robert
 robot
 robots
 rock
@@ -3863,7 +3856,6 @@ salaris
 samen
 sandwich
 sandwiches
-sara
 satelliet
 sauna
 saus
@@ -4455,7 +4447,6 @@ theater
 thee
 thema
 theorie
-thomas
 thuis
 thuiskomt
 thuiskwam
@@ -5590,7 +5581,6 @@ zomaar
 zombie
 zombies
 zomer
-zomers
 zondag
 zondags
 zonde

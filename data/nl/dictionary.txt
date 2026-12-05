@@ -6810,7 +6810,6 @@ anaforisch
 anagram
 anagrammen
 anakoloet
-anale
 analecta
 analecten
 analfabeet
@@ -44070,7 +44069,6 @@ goddeloost
 goddeloze
 goddelozen
 goddelozer
-goddomme
 goden
 godenbeeld
 godenberg
@@ -44107,8 +44105,6 @@ godlof
 godloos
 godloze
 godminnend
-godsakker
-godsakkers
 godsbeeld
 godsbegrip
 godsbesef
@@ -70791,7 +70787,6 @@ majoriteit
 majors
 majuskel
 majuskels
-makaak
 makam
 makamen
 makaperi

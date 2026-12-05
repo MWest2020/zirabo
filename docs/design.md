@@ -101,12 +101,14 @@ Until then only hidden words and common bonus words counted, so a real but less 
   commercially usable word list: for Dutch all of OpenTaal (about 138,000 plain words of 4-10
   letters), for English every 12dicts list that Alan Beale released to the public domain (2of12,
   3esl, 6of12, 2of4brif, 3of6all, 3of6game, 5d+2a, 2of5core, neol2016; about 67,000 words),
-  without the AGID-derived lists and without words 12dicts marks as abbreviations. A word needs
+  without the AGID-derived lists and without words 12dicts gives only as an abbreviation. A word needs
   a vowel (no "http", "zmlk"). `extra` depends only on the grid and the dictionary, so the
   generator recomputes it for every puzzle on every run, also after launch.
 - **Offensive words never count.** The blocklist still applies to the dictionary. Because the
   broad lists hold far more words than the common list, they were scanned for slurs and vulgar
-  words, which were added as plain (not severe) entries: about 135 English and 115 Dutch.
+  words: about 145 English and 120 Dutch entries were added. Slurs and explicit sexual words are
+  severe (`!`), so they can never be traced on a grid either; crude but milder words are plain
+  entries (never hidden, never counted).
   A new kind of entry, `~word` or `~*root` (soft), is for fine words that are odd as hidden
   words (archaic forms like "thou" or "zijt", the words of the share text like "honey" or
   "bomb", "kerk", "dood"): they are never hidden or listed, but count when swiped.
@@ -114,17 +116,18 @@ Until then only hidden words and common bonus words counted, so a real but less 
   / "Geen woord" in neutral colour, without the shake or the red flash, and costs nothing.
 - **Audit of hidden and bonus words.** 50 random puzzles per language and level (300 in all,
   about 1,600 different words per language) were read through. Most words were fine; the odd
-  ones were names that Tatoeba writes in lower case only at the start of a sentence: "harry",
-  "billy", "matt", "ford" in English, "chris", "sara", "robert", "caesar", "khan" in Dutch, plus
-  "kanji" (Tatoeba has many Japanese learners), "dick", "virgin", "idioten", and a few archaic
-  Dutch forms ("zake", "harte", "waart"). The filter is tightened: a common word must be
-  written with a capital (other than as the first word of a sentence) in at most half of its
-  Tatoeba occurrences (`generator.frequency.<lang>.maxCapitalShare`). That leaves out 70
-  English and 80 Dutch words, mostly names and place or language names ("china", "mars",
-  "engels", "noord"), plus a few fine words that Tatoeba often capitalises ("earth", "north");
-  those still count as other real words. The common lists went from 6,099 to 6,033 (EN) and
-  from 5,747 to 5,671 (NL) words, and all backlogs were regenerated (the game is not live yet,
-  so no played puzzle changed).
+  ones were names: words that are also in the dictionary in lower case ("harry", "matt",
+  "ford" in English, "chris", "sara", "robert", "caesar", "khan" in Dutch) but that Tatoeba
+  writes with a capital even in the middle of a sentence. Also odd: "kanji" (Tatoeba has many
+  Japanese learners), "billy", "dick", "virgin", "idioten", and a few archaic Dutch forms ("zake",
+  "harte", "waart"). The filter is tightened: of the occurrences of a common word inside a
+  sentence (not first in the line and not right after . ! ? … or :), at most half may be
+  capitalised (`generator.frequency.<lang>.maxCapitalShare`). That leaves out 79 English and 93
+  Dutch words, mostly names and place or language names ("china", "mars", "engels", "noord"),
+  plus a few fine words that Tatoeba often capitalises ("earth", "north"); those still count as
+  other real words. With the blocklist changes the common lists went from 6,099 to 6,028 (EN)
+  and from 5,747 to 5,661 (NL) words, and all backlogs were regenerated (the game is not live
+  yet, so no played puzzle changed).
 
 ## Speed game details
 

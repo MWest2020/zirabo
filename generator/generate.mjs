@@ -94,6 +94,7 @@ function makeContext(lang, level) {
     long: targets.filter((w) => w.length >= R.minLongestWordLength),
     // Bonus words come from the same common-word list as the targets (already blocklist-free).
     trie: buildTrie(common),
+    commonSet: new Set(common),
     // Every severe entry, also the three-letter roots: they may not be traceable at all.
     severeTrie: buildTrie(severe),
     letters: letterWeights(common),
@@ -111,6 +112,13 @@ export function extraWords(ctx, puzzle) {
 }
 
 const withExtra = (ctx, p) => ({ ...p, extra: extraWords(ctx, p) });
+
+/**
+ * An existing puzzle brought up to date with the word lists: a listed bonus word that is no
+ * longer a common word (blocked since) is dropped, and `extra` is recomputed (so a word only
+ * moves from `bonus` to `extra` if it still counts). Grid and hidden words never change.
+ */
+const refresh = (ctx, p) => withExtra(ctx, { ...p, bonus: p.bonus.filter((w) => ctx.commonSet.has(w)) });
 
 export const failures = {};
 function fail(reason, extra) {
@@ -239,8 +247,8 @@ function generateBacklog(lang, level, regenerate) {
   const ctx = makeContext(lang, level);
   const file = puzzlePath(lang, level);
   const existing = !regenerate && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).puzzles : [];
-  // Existing puzzles keep their grid and words; only their `extra` list is brought up to date.
-  const puzzles = existing.map((p) => withExtra(ctx, p));
+  // Existing puzzles keep their grid and words; only their word lists are brought up to date.
+  const puzzles = existing.map((p) => refresh(ctx, p));
   const lastUse = new Map();
   for (const p of puzzles) for (const w of p.words) lastUse.set(w.word, p.n);
   const seenGrids = new Set(puzzles.map((p) => p.grid));
