@@ -5,7 +5,7 @@ A daily honeycomb word game. *Sniff out the words before it blows.*
 Every day there is one puzzle per level (Easy, Normal, Hard), the same for everyone who picks
 that level. A handful of words hide in a hex grid, crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
 fast as you can. Each word relights the fuse; when the fuse burns out, the bomb goes off. A round
-takes less than a minute.
+takes a minute or two.
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
 - English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.
@@ -15,10 +15,12 @@ takes less than a minute.
   |---|---|---|---|
   | Grid | 19 tiles | 19 or 37 tiles | 37 tiles |
   | Words | 4-5, 4-7 letters | 5-7, 4-9 letters | 6-8, 5-10 letters |
-  | Fuse per word | 9 s | 7 s | 5 s |
-  | False-start penalty | 0.5 s | 1 s | 1.5 s |
+  | Fuse per word | 18 s | 14 s | 10 s |
+  | False-start penalty | 1 s | 2 s | 3 s |
 
   One streak per language: a day counts when any level was played.
+- Hidden words are common words; every other real word you can trace on the grid counts as a
+  bonus word (offensive words never do). A path that is no word just says "Not a word".
 - Plain HTML/CSS/JS, no framework, no build step for the site. One Cloudflare Pages Function draws the
   share image and the teaser page. No analytics, no external scripts or fonts, no cookies.
 
@@ -33,7 +35,7 @@ takes less than a minute.
 | `functions/r/[n].js` | Teaser page for shared results, with Open Graph tags in the HTML |
 | `functions/og/[file].js` | The share image (1200×627 PNG) for a result |
 | `generator/` | Word lists, puzzle generator and validator ([generator/README.md](generator/README.md)) |
-| `data/` | Derived word lists and their licences ([data/LICENSES.md](data/LICENSES.md)) |
+| `data/` | Derived word lists (`targets.txt` common words, `dictionary.txt` every real word that counts) and their licences ([data/LICENSES.md](data/LICENSES.md)) |
 | `reports/validation-report.md` | Latest validator report (no words in it) |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
@@ -140,3 +142,5 @@ existing puzzles), then `node generator/validate.mjs`.
 English: 12dicts by Alan Beale (public domain). Dutch: OpenTaal (Revised BSD). Word frequencies
 for both from Tatoeba's sentences (CC BY 2.0 FR). All allow commercial use; see
 [data/LICENSES.md](data/LICENSES.md). The site carries the notices at `/licenses.txt`.
+Hidden words come from the common part (frequent in Tatoeba, not names); the whole lists decide
+which other swiped words count (`data/<lang>/dictionary.txt`, see [docs/design.md](docs/design.md#words-that-count-5-dec-2026)).

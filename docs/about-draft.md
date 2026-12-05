@@ -11,7 +11,7 @@ approves it. Changes: edit `public/about/index.html` and this file together.
 
 Honeybomb is a daily word game on a honeycomb. A handful of words hide in the grid, crossing each
 other and sharing letters. You get a few seconds per word: the fuse burns, and every word you find
-lights a fresh one. A round takes less than a minute.
+lights a fresh one. A round takes a minute or two.
 
 **How to play**
 
@@ -24,9 +24,9 @@ lights a fresh one. A round takes less than a minute.
 
 **Three levels**
 
-- **Easy**: 19 tiles, 4–5 words of 4–7 letters, 9 seconds per word.
-- **Normal**: 19 or 37 tiles, 5–7 words of 4–9 letters, 7 seconds per word.
-- **Hard**: 37 tiles, 6–8 words of 5–10 letters, 5 seconds per word.
+- **Easy**: 19 tiles, 4–5 words of 4–7 letters, 18 seconds per word.
+- **Normal**: 19 or 37 tiles, 5–7 words of 4–9 letters, 14 seconds per word.
+- **Hard**: 37 tiles, 6–8 words of 5–10 letters, 10 seconds per word.
 
 *(On the page the numbers are filled in from `config.json`, so they follow any change.)*
 
@@ -61,7 +61,7 @@ Word frequencies from the sentences of Tatoeba (CC BY 2.0 FR). [Notices and lice
 
 Honeybomb is een dagelijks woordspel op een honingraat. Een handvol woorden zit verstopt in het
 raster; ze kruisen elkaar en delen letters. Je hebt per woord een paar seconden: de lont brandt, en
-elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt minder dan een minuut.
+elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt een minuut of twee.
 
 **Zo speel je**
 
@@ -74,9 +74,9 @@ elk woord dat je vindt steekt een nieuwe aan. Een ronde duurt minder dan een min
 
 **Drie niveaus**
 
-- **Makkelijk**: 19 tegels, 4–5 woorden van 4–7 letters, 9 seconden per woord.
-- **Normaal**: 19 of 37 tegels, 5–7 woorden van 4–9 letters, 7 seconden per woord.
-- **Moeilijk**: 37 tegels, 6–8 woorden van 5–10 letters, 5 seconden per woord.
+- **Makkelijk**: 19 tegels, 4–5 woorden van 4–7 letters, 18 seconden per woord.
+- **Normaal**: 19 of 37 tegels, 5–7 woorden van 4–9 letters, 14 seconden per woord.
+- **Moeilijk**: 37 tegels, 6–8 woorden van 5–10 letters, 10 seconden per woord.
 
 **Elke dag een nieuwe puzzel**
 

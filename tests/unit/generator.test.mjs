@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { layout } from '../../public/js/hex.js';
-import { buildTrie, traceableWords, loadBlocklist, rng, loadConfig, puzzlePath } from '../../generator/lib.mjs';
+import { buildTrie, traceableWords, loadBlocklist, rng, loadConfig, puzzlePath, loadWordFile, isDictionaryWord } from '../../generator/lib.mjs';
 import { validateBacklog } from '../../generator/validate.mjs';
 import { DIFFICULTIES } from '../../public/js/difficulty.js';
 
@@ -23,7 +23,9 @@ test('blocklist: exact entries, roots and severe entries', () => {
   assert.ok(en.blocked('fucking'), 'root match');
   assert.ok(!en.blocked('grape'), 'exact entries do not match inside other words');
   assert.ok(!en.blocked('honeycomb'));
-  assert.ok(en.blocked('honey'), 'words inside the fixed share text are kept out');
+  assert.ok(en.avoided('honey'), 'words inside the fixed share text are kept out as hidden words');
+  assert.ok(!en.blocked('honey'), 'but a player may swipe them (soft entry)');
+  assert.ok(en.avoided('rape') && en.blocked('rape'), 'a hard entry is both');
   assert.ok(en.severe.includes('fuck'));
   const nl = loadBlocklist('nl');
   assert.ok(nl.blocked('kanker'));
@@ -78,6 +80,9 @@ for (const lang of ['en', 'nl']) {
     const data = JSON.parse(readFileSync(puzzlePath(lang, 'normal'), 'utf8'));
     const cases = [
       (p) => { delete p.bonus; },
+      (p) => { delete p.extra; },
+      (p) => { p.extra = [...p.extra, 'zzzzq'].sort(); },
+      (p) => { p.extra = p.extra.slice(1); },
       (p) => { p.fillers = 'ab'; },
       (p) => { p.fillers = [...p.fillers, -1]; },
       (p) => { p.fillers = [...p.fillers, p.fillers[0] ?? 0, p.fillers[0] ?? 0]; },
@@ -100,6 +105,19 @@ test('a three-letter severe root may not be traceable anywhere', () => {
   assert.ok(severe.includes('kut'));
   const grid = [...'kutaaaaaaaaaaaaaaaa'];
   assert.ok(traceableWords(lay, grid, buildTrie(severe), 1).has('kut'));
+});
+
+test('the dictionary holds the targets, more real words, and no blocklisted word', () => {
+  const cfg = loadConfig();
+  for (const lang of ['en', 'nl']) {
+    const dict = new Set(loadWordFile(lang, 'dictionary'));
+    const targets = loadWordFile(lang, 'targets');
+    assert.ok(targets.every((w) => dict.has(w)), `${lang}: every target is a dictionary word`);
+    assert.ok(dict.size > 5 * targets.length, `${lang}: the dictionary is much broader than the targets`);
+    const { blocked } = loadBlocklist(lang);
+    assert.ok(![...dict].some(blocked), `${lang}: no blocked word`);
+    assert.ok([...dict].every((w) => isDictionaryWord(w, lang, cfg)));
+  }
 });
 
 test('malformed blocklist lines are refused', () => {

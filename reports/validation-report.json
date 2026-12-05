@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T13:49:47.937Z",
+  "generated": "2026-12-05T18:22:46.236Z",
   "summary": [
     {
       "lang": "en",
@@ -17,18 +17,23 @@
       },
       "longestWord": {
         "min": 6,
-        "avg": 6.69,
+        "avg": 6.67,
         "max": 7
       },
       "fillers": {
         "min": 0,
-        "avg": 1.55,
+        "avg": 1.49,
         "max": 6
       },
       "bonusWords": {
         "min": 2,
-        "avg": 9.19,
+        "avg": 9.18,
         "max": 12
+      },
+      "extraWords": {
+        "min": 7,
+        "avg": 30.82,
+        "max": 67
       }
     },
     {
@@ -39,28 +44,33 @@
       "failed": 0,
       "errors": 0,
       "rings": {
-        "2": 147,
-        "3": 253
+        "2": 164,
+        "3": 236
       },
       "wordsPerPuzzle": {
-        "5": 230,
-        "6": 143,
-        "7": 27
+        "5": 222,
+        "6": 145,
+        "7": 33
       },
       "longestWord": {
         "min": 7,
-        "avg": 8.03,
+        "avg": 7.92,
         "max": 9
       },
       "fillers": {
         "min": 0,
-        "avg": 6.17,
+        "avg": 5.68,
         "max": 12
       },
       "bonusWords": {
         "min": 3,
-        "avg": 9.91,
+        "avg": 9.95,
         "max": 12
+      },
+      "extraWords": {
+        "min": 7,
+        "avg": 46.66,
+        "max": 99
       }
     },
     {
@@ -74,24 +84,29 @@
         "3": 400
       },
       "wordsPerPuzzle": {
-        "6": 340,
-        "7": 57,
+        "6": 347,
+        "7": 50,
         "8": 3
       },
       "longestWord": {
         "min": 8,
-        "avg": 8.87,
+        "avg": 8.85,
         "max": 10
       },
       "fillers": {
-        "min": 0,
-        "avg": 5.63,
+        "min": 1,
+        "avg": 5.78,
         "max": 12
       },
       "bonusWords": {
         "min": 5,
-        "avg": 14.14,
+        "avg": 13.98,
         "max": 16
+      },
+      "extraWords": {
+        "min": 25,
+        "avg": 62.55,
+        "max": 123
       }
     },
     {
@@ -110,7 +125,7 @@
       },
       "longestWord": {
         "min": 6,
-        "avg": 6.71,
+        "avg": 6.75,
         "max": 7
       },
       "fillers": {
@@ -119,9 +134,14 @@
         "max": 6
       },
       "bonusWords": {
-        "min": 1,
-        "avg": 10.36,
+        "min": 2,
+        "avg": 10.27,
         "max": 14
+      },
+      "extraWords": {
+        "min": 12,
+        "avg": 42.53,
+        "max": 94
       }
     },
     {
@@ -132,28 +152,33 @@
       "failed": 0,
       "errors": 0,
       "rings": {
-        "2": 120,
-        "3": 280
+        "2": 112,
+        "3": 288
       },
       "wordsPerPuzzle": {
-        "5": 189,
-        "6": 158,
-        "7": 53
+        "5": 174,
+        "6": 164,
+        "7": 62
       },
       "longestWord": {
         "min": 7,
-        "avg": 8.16,
+        "avg": 8.19,
         "max": 9
       },
       "fillers": {
         "min": 0,
-        "avg": 6.1,
+        "avg": 5.92,
         "max": 12
       },
       "bonusWords": {
-        "min": 2,
-        "avg": 11.5,
+        "min": 1,
+        "avg": 11.52,
         "max": 14
+      },
+      "extraWords": {
+        "min": 17,
+        "avg": 68.91,
+        "max": 165
       }
     },
     {
@@ -167,24 +192,29 @@
         "3": 400
       },
       "wordsPerPuzzle": {
-        "6": 324,
-        "7": 70,
-        "8": 6
+        "6": 288,
+        "7": 101,
+        "8": 11
       },
       "longestWord": {
         "min": 8,
-        "avg": 9,
+        "avg": 9.09,
         "max": 10
       },
       "fillers": {
         "min": 0,
-        "avg": 5.14,
+        "avg": 4.69,
         "max": 11
       },
       "bonusWords": {
-        "min": 5,
-        "avg": 15.57,
+        "min": 6,
+        "avg": 15.68,
         "max": 18
+      },
+      "extraWords": {
+        "min": 44,
+        "avg": 87.89,
+        "max": 153
       }
     }
   ],

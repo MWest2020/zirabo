@@ -70,7 +70,6 @@ aardige
 aarzel
 aarzelde
 aarzelen
-abraham
 absoluut
 absurd
 absurde
@@ -99,7 +98,6 @@ actie
 actief
 activiteit
 actrice
-adam
 adelaar
 adem
 ademde
@@ -157,7 +155,6 @@ afzetten
 agenda
 agent
 agressief
-aids
 akkoord
 aktetas
 alarm
@@ -178,7 +175,6 @@ aller
 allergisch
 allerlei
 alles
-alpen
 alsjeblief
 alsmaar
 alsof
@@ -190,8 +186,6 @@ ambitie
 ambitieus
 ambtenaar
 ambulance
-amerikaan
-amerikanen
 amper
 analyse
 ananas
@@ -417,7 +411,6 @@ belediging
 beleefd
 beleid
 beleven
-belgen
 bellen
 belofte
 beloften
@@ -448,8 +441,6 @@ bepaalt
 bepalen
 beperken
 beperkt
-berber
-berbers
 bereid
 bereiden
 bereidt
@@ -729,7 +720,6 @@ bord
 borden
 borst
 bossen
-boston
 boter
 boterham
 botste
@@ -773,7 +763,6 @@ brievenbus
 bril
 briljant
 brillen
-brits
 broek
 broeken
 broer
@@ -816,19 +805,14 @@ cadeau
 cadeaus
 cadeautje
 cadeautjes
-caesar
 cafetaria
 cake
 camera
 campagne
-canada
-canadees
-canadezen
 cellen
 cement
 cent
 centimeter
-centraal
 centrale
 centrum
 ceremonie
@@ -843,12 +827,10 @@ checken
 chef
 chemische
 cheque
-chinees
 chips
 chirurg
 chocola
 chocolade
-chris
 christen
 christenen
 cijfer
@@ -857,7 +839,6 @@ cinema
 circus
 cirkel
 citroen
-city
 club
 coach
 code
@@ -892,7 +873,6 @@ continent
 contract
 controle
 controleer
-cookie
 cool
 coole
 corpus
@@ -1273,7 +1253,6 @@ emotioneel
 energie
 engel
 engelen
-engels
 enig
 enige
 enigszins
@@ -1343,7 +1322,6 @@ ezel
 faalde
 fabriek
 fabrieken
-facebook
 factor
 factuur
 faculteit
@@ -1407,8 +1385,6 @@ fout
 fouten
 frambozen
 frank
-fransman
-fries
 friet
 frieten
 frietjes
@@ -1877,7 +1853,6 @@ greep
 grens
 grenst
 grenzen
-grieken
 griep
 griezelig
 grijp
@@ -1890,7 +1865,6 @@ groeien
 groeit
 groen
 groene
-groenland
 groente
 groenten
 groep
@@ -1913,7 +1887,6 @@ grote
 groter
 grotere
 gunst
-haag
 haai
 haal
 haalde
@@ -1956,18 +1929,15 @@ handtas
 hang
 hangen
 hangt
-hans
 harde
 harder
 hardlopen
 hardop
-hare
 haren
 haring
 harp
 hart
 hartaanval
-harte
 hartelijk
 harten
 haten
@@ -2162,7 +2132,6 @@ ideale
 idealen
 idee
 identiteit
-idioten
 ieder
 iedere
 iedereen
@@ -2192,7 +2161,6 @@ inderdaad
 indien
 indienen
 individuen
-indo
 indruk
 industrie
 ineens
@@ -2236,21 +2204,17 @@ ironisch
 irritant
 irriteert
 islam
-italianen
 jaag
 jaagt
 jaar
 jaarlijks
 jacht
-jack
 jagen
 jager
 jaloers
 jaloezie
 jammer
 januari
-japanner
-japanners
 jaren
 jarenlang
 jarig
@@ -2263,7 +2227,6 @@ jeugd
 jeuk
 jeukt
 jezelf
-joden
 jodendom
 joggen
 jong
@@ -2277,11 +2240,9 @@ jongere
 jongeren
 jongetje
 jongste
-jood
 journalist
 jouw
 jouwe
-juan
 juffrouw
 juist
 juiste
@@ -2328,7 +2289,6 @@ kapper
 kapsel
 karakter
 karaoke
-karen
 kassa
 kast
 kastanjes
@@ -2373,7 +2333,6 @@ kerstdag
 kerstfeest
 kerstkaart
 kerstman
-kerstmis
 ketchup
 ketel
 ketting
@@ -2382,7 +2341,6 @@ keurde
 keus
 keuze
 keuzes
-khan
 kies
 kieskeurig
 kiespijn
@@ -2431,7 +2389,6 @@ kleiner
 kleinkind
 kleinste
 kleinzoon
-kleren
 kletsen
 kleur
 kleuren
@@ -2510,7 +2467,6 @@ konijnen
 koning
 koningen
 koningin
-koninkrijk
 kook
 kookt
 kookte
@@ -2643,7 +2599,6 @@ last
 lastig
 laten
 later
-latijn
 lawaai
 lawaaierig
 leden
@@ -2857,7 +2812,6 @@ makkelijke
 makker
 malen
 maling
-malta
 mama
 mamma
 manager
@@ -2871,11 +2825,7 @@ mannen
 mannetje
 mantel
 marathon
-mark
-marker
 markt
-mars
-mary
 masker
 massa
 massage
@@ -2923,7 +2873,6 @@ meisjes
 melden
 melk
 melken
-melkweg
 melodie
 meloen
 meneer
@@ -2972,7 +2921,6 @@ mijn
 mijne
 mijnheer
 mijzelf
-milaan
 mild
 milieu
 militaire
@@ -3028,7 +2976,6 @@ moest
 moesten
 moet
 moeten
-moge
 mogelijk
 mogelijke
 mogen
@@ -3107,9 +3054,7 @@ nakijken
 namelijk
 namen
 namiddag
-napoleon
 natie
-naties
 nationale
 natte
 nature
@@ -3173,9 +3118,7 @@ nogmaals
 nood
 noodgeval
 nooit
-noord
 noorden
-noordpool
 normale
 noten
 november
@@ -3212,7 +3155,6 @@ olie
 olifant
 olifanten
 olijfolie
-olympische
 omdat
 omdraaien
 omgaan
@@ -3346,7 +3288,6 @@ oorlog
 oorlogen
 oorsprong
 oorzaak
-oost
 oostelijke
 oosten
 opbellen
@@ -3561,7 +3502,6 @@ personen
 persoon
 perziken
 pesten
-peter
 pianist
 piano
 picknick
@@ -3622,7 +3562,6 @@ poetst
 poging
 pogingen
 poker
-polen
 politici
 politicus
 politie
@@ -3631,7 +3570,6 @@ politieke
 politieman
 pols
 pond
-pools
 poort
 poot
 popcorn
@@ -3856,7 +3794,6 @@ riskeren
 ritje
 rivier
 rivieren
-robert
 robot
 robots
 rock
@@ -3874,11 +3811,9 @@ roker
 rokers
 rolde
 rolstoel
-romaanse
 roman
 romans
 romantisch
-romeinse
 rommel
 rond
 ronde
@@ -3908,7 +3843,6 @@ ruimte
 ruit
 rund
 rundvlees
-russen
 rust
 rusten
 rustig
@@ -3922,7 +3856,6 @@ salaris
 samen
 sandwich
 sandwiches
-sara
 satelliet
 sauna
 saus
@@ -4011,7 +3944,6 @@ schop
 schopte
 schot
 schoten
-schots
 schouder
 schouders
 schreef
@@ -4065,7 +3997,6 @@ simpelweg
 sinds
 sindsdien
 single
-sint
 site
 situatie
 situaties
@@ -4132,7 +4063,6 @@ smelt
 smelten
 smerig
 smid
-smith
 snap
 snapt
 snapte
@@ -4177,7 +4107,6 @@ soms
 soort
 soorten
 sorry
-sovjet
 sowieso
 spaar
 spaargeld
@@ -4276,7 +4205,6 @@ staren
 start
 starten
 startte
-staten
 station
 stedelijke
 steden
@@ -4519,7 +4447,6 @@ theater
 thee
 thema
 theorie
-thomas
 thuis
 thuiskomt
 thuiskwam
@@ -4702,7 +4629,6 @@ uitzicht
 uitzien
 uitziet
 uitzoeken
-unie
 uniek
 uniform
 universele
@@ -4860,8 +4786,6 @@ verdwijnen
 verdwijnt
 vereist
 veren
-verenigd
-verenigde
 vereniging
 verf
 verfde
@@ -5344,7 +5268,6 @@ waaronder
 waarop
 waarover
 waarschuw
-waart
 waaruit
 waarvan
 waarvoor
@@ -5468,7 +5391,6 @@ werkwoord
 werpen
 werpt
 wespen
-west
 westen
 westerse
 weten
@@ -5476,9 +5398,7 @@ wetenschap
 wetten
 wezen
 wezens
-whatsapp
 whisky
-white
 wiel
 wiens
 wier
@@ -5564,7 +5484,6 @@ zaden
 zagen
 zakdoek
 zakdoeken
-zake
 zaken
 zakenman
 zakje
@@ -5580,7 +5499,6 @@ zangers
 zaten
 zaterdag
 zebra
-zeeland
 zeep
 zeer
 zeerste
@@ -5628,7 +5546,6 @@ ziet
 zijde
 zijden
 zijn
-zijne
 zilver
 zilveren
 zing
@@ -5664,7 +5581,6 @@ zomaar
 zombie
 zombies
 zomer
-zomers
 zondag
 zondags
 zonde
@@ -5700,7 +5616,6 @@ zowat
 zowel
 zozeer
 zuchtte
-zuid
 zuidelijk
 zuidelijke
 zuiden
@@ -5729,7 +5644,6 @@ zwanger
 zware
 zwart
 zwarte
-zweden
 zweeg
 zweer
 zweet

@@ -44,13 +44,18 @@ more time on the shared one". Every number is in `public/config.json` under `dif
 | Words per puzzle | 4-5 | 5-7 | 6-8 |
 | Word length | 4-7 | 4-9 | 5-10 |
 | Longest word at least | 6 | 7 | 8 |
-| Fuse per word | 9 s | 7 s | 5 s |
-| False-start penalty | 0.5 s | 1 s | 1.5 s |
+| Fuse per word | 18 s | 14 s | 10 s |
+| False-start penalty | 1 s | 2 s | 3 s |
 | Bonus words at most (EN/NL) | 12/14 | 12/14 | 16/18 |
 
 - **Every puzzle is the shared daily puzzle.** There is no practice mode, so "more time on the
   shared puzzle" means a longer fuse per level: Normal (the default) went from Mark's original
-  5 s to 7 s, Easy has 9 s, Hard keeps the original 5 s.
+  5 s to 7 s, Easy had 9 s, Hard kept the original 5 s.
+- **Twice as long (5 Dec 2026, 17:04).** After playing again Mark asked to make the time twice as
+  long ("maak de tijd 2x zo lang"). Every fuse doubled: Easy 18 s, Normal 14 s, Hard 10 s. The
+  false-start penalties doubled with them (1 / 2 / 3 s), so a false start still costs the same
+  share of the first fuse (about a twentieth on Easy, a seventh on Normal, almost a third on
+  Hard) instead of becoming a token penalty.
 - **One daily puzzle per language per level**, the same for everyone who picks that level. The
   number is the same for all levels (days since launch, Amsterdam time); each level has its own
   backlog file, so Easy #12 and Hard #12 are different grids. A player can play all three each day.
@@ -79,13 +84,55 @@ avoided. Honeybomb therefore:
 - accepts them: a bonus word scores 5 points, does **not** reset the fuse (`bonusWordsResetFuse`
   in the config) and does not count toward found/total, so the share result is about the hidden
   words only;
-- only counts common words (the same frequency-filtered list as the hidden words). An obscure
-  real word gets "not one of today's words".
+- lists the common ones (the same frequency-filtered list as the hidden words) in the puzzle's
+  `bonus` field; that list is what the cap and the filler choice are about;
+- and since 5 Dec 2026 accepts **every other real word** on the grid too (see below).
+
+## Words that count (5 Dec 2026)
+
+Mark, after his second round: "zag wel woorden die niet gelden" (saw words that did not count).
+Until then only hidden words and common bonus words counted, so a real but less common word
+(English "plank" or "wades", Dutch "atoom") got "not one of today's words". Now:
+
+- **Every real word counts.** Each puzzle carries an `extra` list: every word of the broad
+  dictionary (`data/<lang>/dictionary.txt`) of 4-10 letters that can be traced on the grid and
+  is not hidden or a listed bonus word. The game accepts those exactly like bonus words (5
+  points, no fuse reset, shown under "Bonus words" after the round). The dictionary is the whole
+  commercially usable word list: for Dutch all of OpenTaal (about 138,000 plain words of 4-10
+  letters), for English every 12dicts list that Alan Beale released to the public domain (2of12,
+  3esl, 6of12, 2of4brif, 3of6all, 3of6game, 5d+2a, 2of5core, neol2016; about 67,000 words),
+  without the AGID-derived lists and without words 12dicts gives only as an abbreviation. A word needs
+  a vowel (no "http", "zmlk"). `extra` depends only on the grid and the dictionary, so the
+  generator recomputes it for every puzzle on every run, also after launch.
+- **Offensive words never count.** The blocklist still applies to the dictionary. Because the
+  broad lists hold far more words than the common list, they were scanned for slurs and vulgar
+  words: about 145 English and 120 Dutch entries were added. Slurs and explicit sexual words are
+  severe (`!`), so they can never be traced on a grid either; crude but milder words are plain
+  entries (never hidden, never counted).
+  A new kind of entry, `~word` or `~*root` (soft), is for fine words that are odd as hidden
+  words (archaic forms like "thou" or "zijt", the words of the share text like "honey" or
+  "bomb", "kerk", "dood"): they are never hidden or listed, but count when swiped.
+- **A non-word gets gentle feedback.** A swipe or typed word that is not a word says "Not a word"
+  / "Geen woord" in neutral colour, without the shake or the red flash, and costs nothing.
+- **Audit of hidden and bonus words.** 50 random puzzles per language and level (300 in all,
+  about 1,600 different words per language) were read through. Most words were fine; the odd
+  ones were names: words that are also in the dictionary in lower case ("harry", "matt",
+  "ford" in English, "chris", "sara", "robert", "caesar", "khan" in Dutch) but that Tatoeba
+  writes with a capital even in the middle of a sentence. Also odd: "kanji" (Tatoeba has many
+  Japanese learners), "billy", "dick", "virgin", "idioten", and a few archaic Dutch forms ("zake",
+  "harte", "waart"). The filter is tightened: of the occurrences of a common word inside a
+  sentence (not first in the line and not right after . ! ? … or :), at most half may be
+  capitalised (`generator.frequency.<lang>.maxCapitalShare`). That leaves out 79 English and 93
+  Dutch words, mostly names and place or language names ("china", "mars", "engels", "noord"),
+  plus a few fine words that Tatoeba often capitalises ("earth", "north"); those still count as
+  other real words. With the blocklist changes the common lists went from 6,099 to 6,028 (EN)
+  and from 5,747 to 5,661 (NL) words, and all backlogs were regenerated (the game is not live
+  yet, so no played puzzle changed).
 
 ## Speed game details
 
-- The fuse is per word: the level's `perWordTimerMs` (9 / 7 / 5 s). A hidden word resets it to full.
-- A false start during "Set…" takes the level's `falseStartPenaltyMs` (0.5 / 1 / 1.5 s) off the first fuse. Only the
+- The fuse is per word: the level's `perWordTimerMs` (18 / 14 / 10 s). A hidden word resets it to full.
+- A false start during "Set…" takes the level's `falseStartPenaltyMs` (1 / 2 / 3 s) off the first fuse. Only the
   first false start counts; later touches in Set just say "wait for Go".
 - Touching during "Ready…" is ignored (with a hint), as the spec says looking is allowed.
 - Score per hidden word: `pointsPerLetter` × length + up to `speedBonusMax` for the fuse left.
@@ -93,6 +140,7 @@ avoided. Honeybomb therefore:
   found, then the missed ones. Time per word counts from Go or from the previous word.
 - Typing: letters must form a path on the grid (otherwise the letter is refused with a shake). A
   hidden word is taken as soon as it is complete; Enter submits anything else (bonus words).
+- A traced path that is no word: "Not a word" / "Geen woord", neutral, no penalty.
 
 ## Share link and OG image: the function option
 
@@ -134,18 +182,19 @@ and only the logo shows); the result card then scrolls into view inside the fram
 
 Details and verbatim notices: `data/LICENSES.md`. In short, every source allows commercial use:
 
-| Language | Words from (spelling) | Common-word filter | Licence |
-|---|---|---|---|
-| English | 12dicts 6.0.2 (Alan Beale): `3of6game`, `2of4brif` | at least 80 occurrences in Tatoeba's English sentences | public domain (12dicts); CC BY 2.0 FR (Tatoeba, only counts used) |
-| Dutch | OpenTaal Nederlandse woordenlijst, commit b250510 | at least 8 occurrences in Tatoeba's Dutch sentences | Revised BSD (OpenTaal); CC BY 2.0 FR (Tatoeba, only counts used) |
+| Language | Common words (hidden, listed bonus) | Common-word filter | Dictionary (other real words that count) | Licence |
+|---|---|---|---|---|
+| English | 12dicts 6.0.2 (Alan Beale): `3of6game`, `2of4brif` | at least 80 occurrences in Tatoeba's English sentences, mostly lower case | every public-domain 12dicts list, without abbreviations | public domain (12dicts); CC BY 2.0 FR (Tatoeba, only counts used) |
+| Dutch | OpenTaal Nederlandse woordenlijst, commit b250510 | at least 8 occurrences in Tatoeba's Dutch sentences, mostly lower case | the whole OpenTaal list | Revised BSD (OpenTaal); CC BY 2.0 FR (Tatoeba, only counts used) |
 
 Not used on purpose: 12dicts' `2+2+3frq` frequency bands (derived from a commercial BYU/COCA
 database) and the AGID-derived `2of12inf`. The site ships the notices at `/licenses.txt`
 (OpenTaal's licence verbatim, the 12dicts acknowledgement, the Tatoeba attribution).
 
-Blocklists (`generator/blocklist/`) are written for this project: offensive words never hidden;
-severe ones never traceable; archaic forms and the words inside the fixed share text ("honey",
-"bomb", "beat", …) kept out as hidden words.
+Blocklists (`generator/blocklist/`) are written for this project: offensive words never hidden
+and never counted; severe ones never traceable; soft (`~`) entries such as archaic forms and the
+words inside the fixed share text ("honey", "bomb", "beat", …) kept out as hidden words but
+counted when swiped.
 
 ## Privacy
 
@@ -158,6 +207,8 @@ player's device. The share link holds only counts, an average, colours and the l
 - The puzzle file for a language holds the whole backlog, so someone reading the network tab can
   see future puzzles. Acceptable for a free daily game. Splitting it per day would only hide the
   file names, not the content.
+- With the `extra` lists a puzzle file is 230-490 KB, 70-155 KB compressed (Cloudflare sends it
+  compressed). Only the file of the chosen language and level loads.
 - After 400 days a backlog repeats; run `node generator/generate.mjs` (extend mode) well before
   that (it keeps existing puzzles, for every language and level).
 - Dutch "ij" is two tiles (i, j), like typing it.

@@ -16,7 +16,6 @@ absorbed
 abstract
 absurd
 academic
-academy
 accent
 accept
 acceptable
@@ -114,7 +113,6 @@ agreed
 agreement
 agrees
 ahead
-aids
 aimed
 aims
 aircraft
@@ -152,7 +150,6 @@ always
 amateur
 amazed
 amazing
-amazon
 ambassador
 ambition
 ambitious
@@ -231,7 +228,6 @@ approve
 approved
 aquarium
 architect
-arctic
 area
 areas
 argue
@@ -325,7 +321,6 @@ attraction
 attractive
 attracts
 audience
-august
 aunt
 author
 authority
@@ -523,7 +518,6 @@ bill
 billion
 billions
 bills
-billy
 binoculars
 biological
 biology
@@ -811,7 +805,6 @@ catch
 catches
 catching
 cathedral
-catholic
 cats
 cattle
 caught
@@ -915,7 +908,6 @@ chill
 chilly
 chimney
 chin
-china
 chip
 chips
 chocolate
@@ -932,9 +924,7 @@ chopsticks
 chores
 chose
 chosen
-christian
 chubby
-chuck
 churches
 cigarette
 cigarettes
@@ -1010,7 +1000,6 @@ code
 coffee
 coin
 coins
-coke
 cola
 cold
 colder
@@ -1120,7 +1109,6 @@ confuse
 confused
 confusing
 confusion
-congress
 connect
 connected
 connection
@@ -1175,7 +1163,6 @@ convinced
 convincing
 cook
 cooked
-cookie
 cookies
 cooking
 cooks
@@ -1334,7 +1321,6 @@ dancing
 danger
 dangerous
 dangers
-danish
 dare
 dared
 dark
@@ -1498,7 +1484,6 @@ dialogue
 diamond
 diamonds
 diary
-dick
 dictator
 dictionary
 died
@@ -1514,7 +1499,6 @@ digital
 dignity
 diligent
 dinars
-diner
 dining
 dinner
 dinosaur
@@ -1698,13 +1682,11 @@ earned
 earns
 earrings
 ears
-earth
 earthquake
 ease
 easier
 easiest
 easily
-east
 eastern
 eaten
 eater
@@ -1770,7 +1752,6 @@ emotional
 emotions
 empathy
 emperor
-empire
 employed
 employee
 employees
@@ -2169,7 +2150,6 @@ force
 forced
 forces
 forcing
-ford
 forecast
 forehead
 foreign
@@ -2361,7 +2341,6 @@ goodbye
 goodness
 goodnight
 goods
-google
 goose
 gorgeous
 gossip
@@ -2439,7 +2418,6 @@ guilty
 guinea
 guitar
 guitarist
-gulf
 gullible
 guns
 gunshot
@@ -2492,7 +2470,6 @@ harm
 harmful
 harmless
 harmony
-harry
 harsh
 harvest
 haste
@@ -2550,7 +2527,6 @@ helpful
 helping
 helpless
 helps
-hemisphere
 herd
 here
 heritage
@@ -2782,7 +2758,6 @@ instantly
 instead
 instinct
 instincts
-institute
 instructed
 instructor
 instrument
@@ -2804,7 +2779,6 @@ interests
 interfere
 interior
 internal
-internet
 interrupt
 interview
 intimate
@@ -2841,7 +2815,6 @@ issues
 item
 items
 itself
-jack
 jackals
 jacket
 jackets
@@ -2857,7 +2830,6 @@ jewelry
 jewels
 jobs
 jogging
-john
 join
 joined
 joining
@@ -2884,7 +2856,6 @@ jury
 just
 justice
 justify
-kanji
 keen
 keep
 keeping
@@ -3124,7 +3095,6 @@ looked
 looking
 looks
 loose
-lord
 lorry
 lose
 loses
@@ -3153,7 +3123,6 @@ luck
 luckily
 lucky
 luggage
-lulu
 lunar
 lunch
 lung
@@ -3178,7 +3147,6 @@ main
 mainly
 maintain
 maintained
-majesty
 major
 majority
 make
@@ -3197,7 +3165,6 @@ management
 manager
 manages
 managing
-mandarin
 mankind
 manner
 manners
@@ -3207,7 +3174,6 @@ many
 maps
 marathon
 marble
-march
 marine
 mark
 marked
@@ -3219,7 +3185,6 @@ marriage
 married
 marry
 marrying
-mars
 martial
 masculine
 mashed
@@ -3236,7 +3201,6 @@ material
 materials
 math
 maths
-matt
 matter
 matters
 mature
@@ -3284,7 +3248,6 @@ mention
 mentioned
 menu
 merchant
-mercury
 mercy
 mere
 merely
@@ -3310,14 +3273,11 @@ middle
 midnight
 might
 mighty
-mike
 mild
 mile
 miles
 military
 milk
-milky
-miller
 million
 millions
 mind
@@ -3378,7 +3338,6 @@ moons
 moral
 more
 morning
-morocco
 mortal
 mosquito
 mosquitoes
@@ -3394,7 +3353,6 @@ motives
 motor
 motorbike
 motorcycle
-mount
 mountain
 mountains
 mouse
@@ -3422,7 +3380,6 @@ music
 musical
 musician
 musicians
-musk
 must
 mustache
 mutual
@@ -3507,7 +3464,6 @@ nonsense
 noodles
 noon
 normally
-north
 northern
 nose
 note
@@ -3668,7 +3624,6 @@ owners
 owns
 oxygen
 pace
-pacific
 pack
 package
 packed
@@ -3804,11 +3759,9 @@ persons
 persuade
 persuaded
 persuasive
-peter
 petrol
 pets
 petty
-pharaoh
 pharmacy
 phase
 phenomenon
@@ -3920,7 +3873,6 @@ policeman
 policemen
 policies
 policy
-polish
 polite
 politely
 political
@@ -3933,7 +3885,6 @@ pool
 poor
 poorly
 popcorn
-pope
 popped
 popular
 popularity
@@ -4381,8 +4332,6 @@ reports
 represent
 represents
 reptiles
-republic
-republican
 reputation
 request
 requested
@@ -4490,7 +4439,6 @@ roll
 rolled
 rolling
 rolls
-roman
 romance
 romantic
 roof
@@ -4673,7 +4621,6 @@ sell
 selling
 sells
 semester
-senate
 send
 sending
 sends
@@ -4727,7 +4674,6 @@ shall
 shallow
 shame
 shampoo
-shanghai
 shape
 shaped
 shapes
@@ -4750,7 +4696,6 @@ shelf
 shell
 shelter
 shelves
-shepherd
 sheriff
 shift
 shine
@@ -4911,7 +4856,6 @@ smile
 smiled
 smiles
 smiling
-smith
 smoke
 smoked
 smoker
@@ -4994,9 +4938,7 @@ soup
 sour
 source
 sources
-south
 southern
-soviet
 space
 spacecraft
 spaces
@@ -5098,7 +5040,6 @@ state
 stated
 statement
 statements
-states
 station
 stations
 statistics
@@ -5273,7 +5214,6 @@ supportive
 supports
 suppose
 supposed
-supreme
 sure
 surely
 surface
@@ -5355,7 +5295,6 @@ tank
 tape
 tapped
 target
-taro
 task
 tasks
 taste
@@ -5541,7 +5480,6 @@ tone
 tongue
 tonight
 tons
-tony
 took
 tool
 tools
@@ -5648,7 +5586,6 @@ truck
 trucks
 true
 truly
-trump
 trumpet
 trunk
 trust
@@ -5661,7 +5598,6 @@ trying
 tube
 tune
 tunnel
-turkey
 turn
 turned
 turning
@@ -5675,7 +5611,6 @@ twice
 twin
 twins
 twisted
-twitter
 type
 types
 typhoon
@@ -5712,11 +5647,9 @@ unhappy
 unhurt
 uniform
 uniforms
-union
 unique
 unit
 unite
-united
 unity
 universal
 universe
@@ -5768,7 +5701,6 @@ vaccines
 vacuum
 vague
 vain
-valentine
 valid
 valley
 valuable
@@ -5813,7 +5745,6 @@ violence
 violent
 violently
 violin
-virgin
 virtual
 virtue
 virus
@@ -5938,8 +5869,6 @@ welfare
 well
 went
 were
-west
-western
 whale
 whales
 what

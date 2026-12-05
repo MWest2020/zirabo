@@ -13,7 +13,7 @@ Answered (by default: Mark did not reply to the mail of 4 Dec 21:45; #10 by his 
 | 4 | DNS: may I create `honeybomb.westerweel.work`? | Yes, only that record, and only at go-live. |
 | 5 | Which domains may embed? | `westerweel.work`, `www.westerweel.work` and Honeybomb itself. |
 | 6 | When live? | Private preview first (Cloudflare Access). Live only after Mark approves /about and says "live". |
-| 10 | Timings: 5 s per word and 1 s false-start penalty (spec values)? | Mark played the preview (5 Dec 14:12): "different difficulties needed, and a bit more time on the shared one". Now three levels, each with its own daily puzzle: Easy 9 s / 0.5 s, Normal (default) 7 s / 1 s, Hard 5 s / 1.5 s. Details in `docs/design.md`; every number in `public/config.json`. |
+| 10 | Timings: 5 s per word and 1 s false-start penalty (spec values)? | Mark played the preview (5 Dec 14:12): "different difficulties needed, and a bit more time on the shared one". Now three levels, each with its own daily puzzle: Easy 9 s / 0.5 s, Normal (default) 7 s / 1 s, Hard 5 s / 1.5 s. Played again (5 Dec 17:04): "maak de tijd 2x zo lang". Now Easy 18 s / 1 s, Normal 14 s / 2 s, Hard 10 s / 3 s (penalties doubled too). Details in `docs/design.md`; every number in `public/config.json`. |
 | 15 | One streak per level, or one for all levels? | One per language: a day counts when any level was played. Each level is still one play per day. |
 | 16 | One daily puzzle per level, or one shared grid with different times? | One per language per level, the same for everyone at that level, numbered by date like before. |
 
@@ -28,3 +28,4 @@ Still open:
 | 12 | A hidden word may come back after 180 days. A whole year without repeats runs out of good crossings after about 300 puzzles. | 180 days. |
 | 13 | Deploys: only the manual `scripts/deploy.sh` for now. The Cloudflare token in use was given as "valid 7 days" on 28 Nov. Auto-deploy from CI needs a long-lived token with Pages edit rights (as a GitHub secret). | Manual deploys. Mark is asked for a lasting token before go-live. |
 | 14 | After go-live, should the Access gate stay on `*.honeybomb.pages.dev`, so previews stay private? | Yes. |
+| 17 | Welke woorden zag je die niet telden? (Mark, 5 Dec 17:04: "zag wel woorden die niet gelden") | Elk echt woord telt nu als bonus: every word of the full OpenTaal / 12dicts lists that can be traced scores as a bonus word (offensive words excepted), a non-word says "Geen woord" without penalty, and names such as "sara" or "harry" are no longer hidden words (they still count when swiped). If he meant other words, they are added to the blocklist or the filter. |

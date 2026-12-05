@@ -5,8 +5,8 @@ Node 20 without dependencies.
 
 | Command | What it does |
 |---|---|
-| `node generator/wordlists.mjs` | Rebuilds `data/<lang>/targets.txt` from the pinned word sources (downloads them once into `~/.cache/honeybomb-words/`, checks sha256). Only needed when the sources, the frequency threshold or the blocklist change. |
-| `node generator/generate.mjs` | Extends every `public/puzzles/<lang>-<level>.json` up to `generator.backlogDays` puzzles. Existing puzzles are kept, so this is safe to run when the backlog runs low. |
+| `node generator/wordlists.mjs` | Rebuilds `data/<lang>/targets.txt` (common words) and `data/<lang>/dictionary.txt` (every real word that counts when swiped) from the pinned word sources (downloads them once into `~/.cache/honeybomb-words/`, checks sha256). Only needed when the sources, the frequency threshold or the blocklist change. |
+| `node generator/generate.mjs` | Extends every `public/puzzles/<lang>-<level>.json` up to `generator.backlogDays` puzzles. Existing puzzles keep their grid and words (only their `extra` list is recomputed from the dictionary), so this is safe to run when the backlog runs low or after the dictionary changes. |
 | `node generator/generate.mjs --lang nl --level hard` | One language and/or one level (easy, normal, hard). The six backlogs are independent, so they can run in parallel. |
 | `node generator/generate.mjs --regenerate` | Starts over. **Never after launch**: every past and current puzzle would change. |
 | `node generator/validate.mjs` | Checks every puzzle and writes `reports/validation-report.md` and `.json`. Exit code 1 on any failure. CI runs this on every pull request. |
@@ -31,6 +31,8 @@ minimum longest word and, optionally, its own `maxBonusWords`.
    a few points, does not reset the fuse, and does not count toward found/total). Reject the
    attempt if a severe blocklist entry (slur, profanity) can be traced anywhere, if there are more
    bonus words than `maxBonusWords`, or if more than `maxFillerShare` of the tiles are fillers.
+6. Every other real word of the dictionary that can be traced goes into `extra`; the game
+   accepts those as bonus words too.
 
 Each attempt is seeded from (language, level, puzzle number, attempt number), so the same inputs
 always give the same puzzles. A puzzle takes about a second (Easy less); one backlog of 400 takes
@@ -42,13 +44,14 @@ a few minutes to about fifteen.
 one puzzle per line:
 
 ```json
-{"n":1,"rings":3,"grid":"…37 letters…","words":[{"word":"…","path":[12,13,20]}],"fillers":[0,5],"bonus":["…"]}
+{"n":1,"rings":3,"grid":"…37 letters…","words":[{"word":"…","path":[12,13,20]}],"fillers":[0,5],"bonus":["…"],"extra":["…"]}
 ```
 
 - `grid`: one letter per tile, tiles in row-major axial order (see `public/js/hex.js`).
 - `words[].path`: the tile indices the generator used; the game accepts any path that spells the word.
 - `fillers`: tiles that belong to no hidden word.
 - `bonus`: the other common words that can be traced.
+- `extra`: every other dictionary word that can be traced (accepted as a bonus word too).
 
 ## The validator
 
