@@ -159,7 +159,7 @@ function bindInput() {
     drawMarks();
   });
   grid.addEventListener('pointermove', (e) => {
-    if (!st.drag || st.drag.id !== e.pointerId) return;
+    if (!st.drag || st.drag.id !== e.pointerId || !st.anchor) return;
     const cell = cellAt(e.clientX, e.clientY);
     if (!cell) return;
     const sel = lineCells(st.anchor, cell, st.puzzle.size);
@@ -190,11 +190,11 @@ function bindInput() {
   });
   grid.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && st.anchor) { st.anchor = null; st.sel = []; drawMarks(); }
+    if (e.key === 'Escape' && (st.anchor || st.drag)) { st.anchor = null; st.drag = null; st.sel = []; drawMarks(); }
   });
   // Keyboard: arrows move, Enter or Space on the first letter and again on the last one.
   $('grid').addEventListener('keydown', (e) => {
-    if (st.watch.stopped || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (st.watch.stopped || st.drag || e.ctrlKey || e.metaKey || e.altKey) return;
     const n = st.puzzle.size;
     const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Home: [0, -n], End: [0, n] };
     if (e.key in moves) {
