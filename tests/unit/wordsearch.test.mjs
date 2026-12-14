@@ -87,6 +87,10 @@ test('selection: a dragged line snaps to 8 directions and matches either way rou
   assert.equal(matchSelection(p, cells.slice(0, -1)), null);
 });
 
+test('theme of the day exists for any date, also before 1970', () => {
+  for (const d of ['1969-12-31', '1900-01-01', '2026-12-14', '2100-06-30']) assert.ok(themeForDate(themes, d)?.words?.length, d);
+});
+
 test('theme of the day: every theme once before one repeats', () => {
   const ids = [];
   // Block-aligned window: day numbers k*16 .. k*16+15.

@@ -190,5 +190,5 @@ export function themeForDate(themes, date) {
   const day = Math.round(Date.UTC(y, m - 1, d) / 86400000);
   const block = Math.floor(day / themes.length);
   const order = makeRng(`woordzoeker-themes:${block}`).shuffle(themes.map((_, i) => i));
-  return themes[order[day % themes.length]];
+  return themes[order[((day % themes.length) + themes.length) % themes.length]];
 }

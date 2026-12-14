@@ -88,7 +88,7 @@ function buildPad() {
 
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest('select, dialog')) return;
+    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog')) return;
     const k = e.key;
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;

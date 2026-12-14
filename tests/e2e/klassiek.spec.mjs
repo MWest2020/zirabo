@@ -90,6 +90,29 @@ test('woordzoeker: find every word of the day, the time stops and stays after a 
   await expect(page.locator('#levels button[data-level="klein"]')).toContainText('✓');
 });
 
+test('woordzoeker: a word can be marked with the keyboard alone', async ({ page }, info) => {
+  test.skip(!!info.project.use.hasTouch, 'keyboard test on desktop engines');
+  await open(page, '/klassiek/woordzoeker/?niveau=klein');
+  const s = WS_SIZES.klein;
+  const theme = themeForDate(themes, DATE);
+  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id });
+  const cells = cellsOf(p.words[0]);
+  await page.locator('#grid').focus();
+  const go = async ([r, c], from) => {
+    for (let k = 0; k < r - from[0]; k++) await page.keyboard.press('ArrowDown');
+    for (let k = 0; k < from[0] - r; k++) await page.keyboard.press('ArrowUp');
+    for (let k = 0; k < c - from[1]; k++) await page.keyboard.press('ArrowRight');
+    for (let k = 0; k < from[1] - c; k++) await page.keyboard.press('ArrowLeft');
+  };
+  await go(cells[0], [0, 0]);
+  await expect(page.locator('#grid')).toHaveAttribute('aria-activedescendant', `ws-${cells[0][0]}-${cells[0][1]}`);
+  await page.keyboard.press('Enter');
+  await go(cells.at(-1), cells[0]);
+  await page.keyboard.press('Enter');
+  await expect(page.locator(`.ws-words li[data-word="${p.words[0].word}"]`)).toHaveClass(/found/);
+  await expect(page.locator(`.ws-words li[data-word="${p.words[0].word}"]`)).toContainText('(gevonden)');
+});
+
 test('woordzoeker: the archive and new puzzles wait for the full version', async ({ page }) => {
   await open(page, '/klassiek/woordzoeker/?datum=2026-12-18');
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');

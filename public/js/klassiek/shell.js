@@ -32,7 +32,6 @@ export async function loadJson(url) {
  * full version: then the unlock card is shown instead).
  */
 export async function startPage({ game, levels, defaultLevel }) {
-  registerOffline();
   let cfg;
   try {
     cfg = await loadJson('/config.json');
@@ -45,12 +44,13 @@ export async function startPage({ game, levels, defaultLevel }) {
     fatal('Klassiek is nog niet open. Speel zolang Honeybomb.', '/');
     return null;
   }
+  registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site
   const params = new URLSearchParams(location.search);
   const saved = loadPref(`level:${game}`, null);
   const level = levels.includes(params.get('niveau')) ? params.get('niveau')
     : levels.includes(saved) ? saved : defaultLevel;
   const date = today(cfg);
-  const pick = pickPuzzle(params, date);
+  const pick = pickPuzzle(params, date, cfg.platform?.archiveDays ?? 30);
   const ctx = { cfg, host, game, level, levels, date, pick };
   if (needsUnlock(pick) && !isUnlocked(cfg, host)) {
     showLockedPage(ctx);
@@ -60,6 +60,7 @@ export async function startPage({ game, levels, defaultLevel }) {
 }
 
 function fatal(text, href) {
+  hideOutsideMain();
   const main = document.querySelector('main');
   main.textContent = '';
   main.append(h('p', { class: 'kl-fatal' }, text, href ? h('br') : null, href ? h('a', { href }, 'Naar Honeybomb') : null));
@@ -87,7 +88,8 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
   for (const lvl of ctx.levels) {
     const done = ctx.pick.kind !== 'extra' && doneEntry(ctx.game, lvl, ctx.pick.id);
     const b = h('button', { type: 'button', 'data-level': lvl, 'aria-pressed': String(lvl === ctx.level) },
-      labels[lvl], done ? h('span', { class: 'kl-tick', 'aria-label': ' (klaar)' }, ' ✓') : null);
+      labels[lvl], done ? h('span', { class: 'kl-tick', 'aria-hidden': 'true' }, ' ✓') : null,
+      done ? h('span', { class: 'sr-only' }, ' (klaar)') : null);
     b.addEventListener('click', () => {
       if (lvl === ctx.level) return;
       savePref(`level:${ctx.game}`, lvl);
@@ -149,7 +151,11 @@ export function openUnlock(ctx, { after } = {}) {
     body.push(h('p', { class: 'kl-preview-note' }, 'Preview: betalen is nog niet ingebouwd. Deze knop opent alles op dit apparaat, zonder te betalen.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'previewUnlock' }, 'Open alles (preview)');
     go.addEventListener('click', () => {
-      previewUnlock(ctx.cfg, ctx.host);
+      if (!previewUnlock(ctx.cfg, ctx.host)) {
+        go.disabled = true;
+        go.after(h('p', { class: 'kl-hint', role: 'alert' }, 'Je browser blokkeert opslag hier, dus openen kan niet onthouden worden.'));
+        return;
+      }
       dlg.close();
       if (after) after(); else location.reload();
     });
@@ -162,7 +168,12 @@ export function openUnlock(ctx, { after } = {}) {
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
 }
 
+function hideOutsideMain() {
+  for (const id of ['pad', 'tools', 'more', 'words', 'levels']) { const el = $(id); if (el) el.hidden = true; }
+}
+
 function showLockedPage(ctx) {
+  hideOutsideMain();
   const main = document.querySelector('main');
   main.textContent = '';
   const open = h('button', { type: 'button', class: 'kl-btn kl-primary' }, 'Volledige versie');

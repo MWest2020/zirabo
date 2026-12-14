@@ -16,6 +16,7 @@ const st = {
   puzzle: null,
   found: new Set(), // words found
   anchor: null, // [r, c] where the drag or the first tap started
+  cursor: [0, 0], // keyboard position
   drag: null, // { id, moved }
   sel: [],
   watch: null,
@@ -52,7 +53,7 @@ async function boot() {
   drawMarks();
   bindInput();
   if (st.found.size === words.size) {
-    finish(done?.ms ?? Number(saved?.ms) ?? 0, false);
+    finish(done?.ms ?? (Number(saved?.ms) || 0), false);
   } else {
     st.watch.start();
     status(`${st.found.size} van ${words.size} woorden gevonden.`);
@@ -67,12 +68,18 @@ function drawGrid() {
   const box = $('grid');
   box.textContent = '';
   box.style.setProperty('--n', size);
-  box.setAttribute('aria-label', `Letterrooster van ${size} bij ${size}. Sleep van de eerste naar de laatste letter van een woord, of tik op beide.`);
+  box.setAttribute('aria-label', `Letterrooster van ${size} bij ${size}. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.`);
   for (let r = 0; r < size; r++) {
+    const row = h('div', { class: 'ws-row', role: 'row' });
     for (let c = 0; c < size; c++) {
-      box.append(h('span', { class: 'ws-cell', 'data-r': r, 'data-c': c }, grid[r][c]));
+      row.append(h('span', {
+        class: 'ws-cell', role: 'gridcell', id: `ws-${r}-${c}`, 'data-r': r, 'data-c': c,
+        'aria-label': `${grid[r][c]}, rij ${r + 1}, kolom ${c + 1}`,
+      }, grid[r][c]));
     }
+    box.append(row);
   }
+  box.setAttribute('aria-activedescendant', 'ws-0-0');
   const svg = $('marks');
   svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
 }
@@ -81,7 +88,9 @@ function drawWords() {
   const list = $('words');
   list.textContent = '';
   for (const p of st.puzzle.words) {
-    list.append(h('li', { class: st.found.has(p.word) ? 'found' : '', 'data-word': p.word }, p.word.toLowerCase()));
+    const found = st.found.has(p.word);
+    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, p.word.toLowerCase(),
+      found ? h('span', { class: 'sr-only' }, ' (gevonden)') : null));
   }
 }
 
@@ -101,11 +110,20 @@ function drawMarks() {
     if (st.found.has(p.word)) svg.append(line(cellsOf(p), 'ws-found'));
   }
   if (st.sel.length) svg.append(line(st.sel, 'ws-sel'));
-  for (const el of $('grid').children) el.classList.remove('anchor');
-  if (st.anchor && !st.drag) cellEl(st.anchor)?.classList.add('anchor');
+  for (const el of $('grid').querySelectorAll('.anchor, .cursor')) {
+    el.classList.remove('anchor', 'cursor');
+    el.removeAttribute('aria-selected');
+  }
+  if (st.anchor && !st.drag) {
+    const a = cellEl(st.anchor);
+    a?.classList.add('anchor');
+    a?.setAttribute('aria-selected', 'true');
+  }
+  cellEl(st.cursor)?.classList.add('cursor');
+  $('grid').setAttribute('aria-activedescendant', `ws-${st.cursor[0]}-${st.cursor[1]}`);
 }
 
-const cellEl = ([r, c]) => $('grid').children[r * st.puzzle.size + c];
+const cellEl = ([r, c]) => document.getElementById(`ws-${r}-${c}`);
 
 // ---------- input: drag from first to last letter, or tap both ends ----------
 
@@ -122,10 +140,13 @@ function bindInput() {
   const grid = $('board');
   grid.addEventListener('pointerdown', (e) => {
     if (st.watch.stopped) return;
+    // Only the primary button or finger, and not while another pointer drags.
+    if ((e.button !== undefined && e.button > 0) || e.isPrimary === false || st.drag) return;
     const cell = cellAt(e.clientX, e.clientY);
     if (!cell) return;
     e.preventDefault();
-    grid.setPointerCapture?.(e.pointerId);
+    try { grid.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
+    st.cursor = cell;
     if (st.anchor && !st.drag) {
       // Second tap: the selection runs from the anchor to here.
       st.drag = { id: e.pointerId, moved: true, tap: true };
@@ -170,6 +191,34 @@ function bindInput() {
   grid.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && st.anchor) { st.anchor = null; st.sel = []; drawMarks(); }
+  });
+  // Keyboard: arrows move, Enter or Space on the first letter and again on the last one.
+  $('grid').addEventListener('keydown', (e) => {
+    if (st.watch.stopped || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = st.puzzle.size;
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Home: [0, -n], End: [0, n] };
+    if (e.key in moves) {
+      e.preventDefault();
+      const [dr, dc] = moves[e.key];
+      st.cursor = [Math.min(n - 1, Math.max(0, st.cursor[0] + dr)), Math.min(n - 1, Math.max(0, st.cursor[1] + dc))];
+      st.sel = st.anchor ? lineCells(st.anchor, st.cursor, n) : [];
+      drawMarks();
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!st.anchor) {
+        st.anchor = st.cursor;
+        st.sel = [];
+        status(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`);
+      } else {
+        const sel = lineCells(st.anchor, st.cursor, n);
+        st.anchor = null;
+        st.sel = [];
+        if (sel.length > 1) tryWord(sel);
+      }
+      drawMarks();
+    }
   });
 }
 

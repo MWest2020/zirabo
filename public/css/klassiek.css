@@ -2,6 +2,7 @@
    fonts as Honeybomb (tokens.css), calmer: no fuse, no flashing, room to think. */
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -232,7 +233,11 @@ a.card:hover { border-color: var(--comb-edge); }
   border-radius: 50%;
 }
 
+.ws-row { display: contents; }
 .ws-cell.anchor { background: var(--honey); color: #2b1a07; }
+.ws-grid:focus { outline: none; }
+.ws-grid:focus-visible .ws-cell.cursor { outline: 3px solid var(--active); outline-offset: -2px; }
+.ws-grid:focus-visible { box-shadow: 0 0 0 3px var(--active); border-radius: 8px; }
 
 .ws-marks {
   position: absolute;
@@ -245,7 +250,7 @@ a.card:hover { border-color: var(--comb-edge); }
 
 .ws-marks line { stroke-linecap: round; stroke-width: .78; }
 .ws-found { stroke: var(--comb); }
-.ws-sel { stroke: var(--honey); opacity: .8; }
+.ws-sel { stroke: var(--active); opacity: .45; }
 
 .ws-words {
   list-style: none;
@@ -299,6 +304,7 @@ a.card:hover { border-color: var(--comb-edge); }
 .sd-cell.same { background: color-mix(in srgb, var(--honey) 35%, transparent); }
 .sd-cell.sel { background: var(--honey); color: #2b1a07; }
 .sd-cell.conflict { color: var(--bad); }
+.sd-cell.sel.conflict { background: var(--bad); color: var(--card); }
 .sd-cell.conflict::after {
   content: "";
   position: absolute;

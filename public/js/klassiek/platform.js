@@ -12,18 +12,17 @@ const DAY_MS = 86400000;
 
 // ---------- the gate: Klassiek stays private until Mark says live ----------
 
-/** Host name of the public site (from site.canonicalOrigin). */
-export function canonicalHost(cfg) {
-  try {
-    return new URL(cfg.site.canonicalOrigin).hostname;
-  } catch {
-    return '';
-  }
+const normHost = (h) => String(h ?? '').toLowerCase().replace(/\.$/, '');
+
+/** Local and preview hosts (Cloudflare Pages previews sit behind Access). Everything else counts as public. */
+export function isPreviewHost(hostname) {
+  const h = normHost(hostname);
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.pages.dev');
 }
 
-/** True when the Klassiek pages may show: everywhere except the public domain before "live". */
+/** True when the Klassiek pages may show: on previews always, elsewhere only once klassiekPublic is true. */
 export function klassiekOpen(cfg, hostname) {
-  return cfg.platform?.klassiekPublic === true || hostname !== canonicalHost(cfg);
+  return cfg.platform?.klassiekPublic === true || isPreviewHost(hostname);
 }
 
 // ---------- dates ----------
@@ -51,7 +50,7 @@ export function dateLabel(date) {
 
 /** "4:05" or "1:02:03". */
 export function formatTime(ms) {
-  const s = Math.floor(Math.max(0, ms) / 1000);
+  const s = Math.floor((Number.isFinite(ms) ? Math.max(0, ms) : 0) / 1000);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = String(s % 60).padStart(2, '0');
@@ -62,13 +61,14 @@ export function formatTime(ms) {
 
 /**
  * Which puzzle a page shows, from its URL parameters. Returns { kind: 'daily'|'archive'|'extra',
- * date, seed, id }. A date in the future, or a broken parameter, falls back to today.
+ * date, seed, id }. A date in the future or outside the archive (`archiveDays` before today), or
+ * a broken parameter, falls back to today.
  */
-export function pickPuzzle(params, todayDate) {
+export function pickPuzzle(params, todayDate, archiveDays = 30) {
   const seed = params.get('nr');
   if (seed && /^[a-z0-9]{4,16}$/.test(seed)) return { kind: 'extra', date: null, seed, id: `x-${seed}` };
   const date = params.get('datum');
-  if (isDate(date) && date < todayDate) return { kind: 'archive', date, seed: date, id: date };
+  if (isDate(date) && date < todayDate && date >= addDays(todayDate, -archiveDays)) return { kind: 'archive', date, seed: date, id: date };
   return { kind: 'daily', date: todayDate, seed: todayDate, id: todayDate };
 }
 
@@ -126,14 +126,15 @@ export const savePref = (name, value) => write(`pref:${name}`, value);
 // unlock.mode in config.json:
 //   "off"   nothing for sale yet: locked puzzles say "binnenkort".
 //   "stub"  PREVIEW ONLY: a button unlocks this device without paying, to try the locked parts.
-//           Never on the public domain (klassiekOpen's host check): there it behaves as "off".
+//           Only on local and preview hosts (isPreviewHost); anywhere else it behaves as "off".
 //   "code"  later: a signed code like Bazibo's (Ed25519, checked offline). Not built yet.
 // No payment runs anywhere in this version.
 
 export function unlockMode(cfg, hostname) {
   const mode = cfg.platform?.unlock?.mode ?? 'off';
-  if (mode === 'stub' && hostname === canonicalHost(cfg)) return 'off';
-  return ['off', 'stub'].includes(mode) ? mode : 'off';
+  // The stub only ever works on local and preview hosts: an allowlist, so any other domain is "off".
+  if (mode === 'stub' && isPreviewHost(hostname)) return 'stub';
+  return 'off';
 }
 
 export function isUnlocked(cfg, hostname) {

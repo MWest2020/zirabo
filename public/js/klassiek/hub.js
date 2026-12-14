@@ -8,7 +8,6 @@ import { difficultyLabel, DIFFICULTIES } from '../difficulty.js';
 import { $, h, loadJson, openUnlock } from './shell.js';
 
 async function boot() {
-  registerOffline();
   let cfg;
   try {
     cfg = await loadJson('/config.json');
@@ -21,6 +20,7 @@ async function boot() {
     location.replace('/');
     return;
   }
+  registerOffline();
   const date = today(cfg);
 
   // Honeybomb: which levels were played today (Dutch stats).

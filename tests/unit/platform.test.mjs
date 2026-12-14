@@ -12,12 +12,17 @@ test('Klassiek is open on previews, closed on the public domain until klassiekPu
   assert.ok(klassiekOpen(cfg, 'localhost'));
   assert.ok(klassiekOpen(cfg, 'feat-klassiek.honeybomb.pages.dev'));
   assert.ok(!klassiekOpen(cfg, 'honeybomb.westerweel.work'));
+  // Fails closed: any other public name, odd spellings, an empty host.
+  for (const h of ['HONEYBOMB.westerweel.work.', 'www.honeybomb.westerweel.work', 'example.com', '']) assert.ok(!klassiekOpen(cfg, h), h);
+  assert.ok(klassiekOpen(cfg, '127.0.0.1'));
   assert.ok(klassiekOpen({ ...cfg, platform: { ...cfg.platform, klassiekPublic: true } }, 'honeybomb.westerweel.work'));
 });
 
 test('the preview unlock never works on the public domain; no other mode exists yet', () => {
   assert.equal(unlockMode(cfg, 'localhost'), cfg.platform.unlock.mode);
   assert.equal(unlockMode(cfg, 'honeybomb.westerweel.work'), 'off');
+  for (const h of ['honeybomb.westerweel.work.', 'www.honeybomb.westerweel.work', 'westerweel.work', '']) assert.equal(unlockMode(cfg, h), 'off', h);
+  assert.equal(unlockMode(cfg, 'feat-klassiek.honeybomb.pages.dev'), 'stub');
   const code = { ...cfg, platform: { ...cfg.platform, unlock: { mode: 'code' } } };
   assert.equal(unlockMode(code, 'localhost'), 'off');
 });
@@ -32,12 +37,16 @@ test('dates', () => {
   assert.equal(today(cfg, Date.parse('2026-12-14T23:30:00Z')), '2026-12-15'); // Amsterdam is ahead
   assert.equal(formatTime(65_000), '1:05');
   assert.equal(formatTime(3_725_000), '1:02:05');
+  assert.equal(formatTime(NaN), '0:00');
 });
 
 test('which puzzle: today is free, the archive and extra puzzles need the full version', () => {
   const p = (q) => pickPuzzle(new URLSearchParams(q), '2026-12-14');
   assert.deepEqual(p(''), { kind: 'daily', date: '2026-12-14', seed: '2026-12-14', id: '2026-12-14' });
   assert.equal(p('datum=2026-12-10').kind, 'archive');
+  assert.equal(p('datum=2026-11-14').kind, 'archive', '30 days back is the oldest');
+  assert.equal(p('datum=2026-11-13').kind, 'daily', 'older than the archive');
+  assert.equal(p('datum=1969-12-31').kind, 'daily');
   assert.equal(p('datum=2026-12-20').kind, 'daily', 'no future puzzles');
   assert.equal(p('datum=2026-12-14').kind, 'daily');
   assert.equal(p('datum=rubbish').kind, 'daily');
