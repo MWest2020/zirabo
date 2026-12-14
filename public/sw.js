@@ -1,0 +1,91 @@
+// Offline support: network first, the cache as fallback. Online the site is always fresh (a new
+// deploy shows at once); offline the pages, scripts, word lists and puzzles seen before still
+// work, and the Klassiek games (generated on the device) keep working entirely.
+// Never touched: the share pages and images (/r/, /og/, made per result) and Cloudflare's own
+// paths (/cdn-cgi/, e.g. the Access login). Only plain 200 answers from this site are cached, never
+// a redirect (an expired Access session) or an HTML page in place of a script or data file.
+const CACHE = 'honeybomb-v1';
+const PRECACHE = [
+  '/puzzels/',
+  '/klassiek/woordzoeker/',
+  '/klassiek/sudoku/',
+  '/config.json',
+  '/manifest.webmanifest',
+  '/css/tokens.css',
+  '/css/klassiek.css',
+  '/klassiek/woordzoeker/thema-nl.json',
+  '/js/daily.js',
+  '/js/storage.js',
+  '/js/difficulty.js',
+  '/js/klassiek/rng.js',
+  '/js/klassiek/platform.js',
+  '/js/klassiek/shell.js',
+  '/js/klassiek/hub.js',
+  '/js/klassiek/wordsearch.js',
+  '/js/klassiek/woordzoeker-app.js',
+  '/js/klassiek/sudoku.js',
+  '/js/klassiek/sudoku-app.js',
+  '/img/logo.svg',
+  '/img/favicon.svg',
+  '/img/woordzoeker.svg',
+  '/img/sudoku.svg',
+  '/img/kruiswoord.svg',
+];
+
+const isPage = (path) => path.endsWith('/') || path.endsWith('.html');
+
+/** A page is cached under its path without the query (?niveau=, ?datum=, ?nr= all share one copy). */
+function cacheKey(url) {
+  return isPage(url.pathname) ? `${url.origin}${url.pathname}` : url.href;
+}
+
+function cacheable(res, url) {
+  if (!res || res.status !== 200 || res.type !== 'basic' || res.redirected) return false;
+  const type = res.headers.get('content-type') || '';
+  // An HTML answer for a script, style or data file is an error or login page.
+  return isPage(url.pathname) || !type.includes('text/html');
+}
+
+async function store(url, res) {
+  if (!cacheable(res, url)) return;
+  const cache = await caches.open(CACHE);
+  await cache.put(cacheKey(url), res);
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    await Promise.allSettled(PRECACHE.map(async (path) => {
+      const url = new URL(path, self.location.origin);
+      const res = await fetch(url, { cache: 'no-cache', redirect: 'manual' });
+      await store(url, res);
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const p = url.pathname;
+  if (p.startsWith('/r/') || p.startsWith('/og/') || p.startsWith('/cdn-cgi/') || p === '/sw.js') return;
+  event.respondWith((async () => {
+    try {
+      const res = await fetch(req);
+      if (cacheable(res, url)) event.waitUntil(store(url, res.clone()).catch(() => {}));
+      return res;
+    } catch {
+      const hit = await caches.match(cacheKey(url));
+      return hit || Response.error();
+    }
+  })());
+});

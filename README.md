@@ -8,6 +8,8 @@ fast as you can. Each word relights the fuse; when the fuse burns out, the bomb 
 takes a minute or two.
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
+- Puzzle platform (private preview): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
+  and `/klassiek/sudoku/`. See [Klassiek](#klassiek-the-puzzle-platform) below.
 - English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.
 - Three levels, picked on the start screen (default Normal, remembered on the device):
 
@@ -37,6 +39,9 @@ takes a minute or two.
 | `generator/` | Word lists, puzzle generator and validator ([generator/README.md](generator/README.md)) |
 | `data/` | Derived word lists (`targets.txt` common words, `dictionary.txt` every real word that counts) and their licences ([data/LICENSES.md](data/LICENSES.md)) |
 | `reports/validation-report.md` | Latest validator report (no words in it) |
+| `public/puzzels/`, `public/klassiek/` | The puzzle home and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` (colours shared with the game in `public/css/tokens.css`) |
+| `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
+| `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
 | `docs/open-questions.md` | Open questions with their defaults |
@@ -88,6 +93,22 @@ get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
 3. Set `daily.launchDate` in `public/config.json` to the launch day (puzzle #1), deploy, and check
    `https://honeybomb.westerweel.work/`, `/r/1?s=5-6-31-ggygyx&d=normal` (the preview tools of LinkedIn and
    WhatsApp) and the embed on westerweel.work.
+
+## Klassiek: the puzzle platform
+
+A home (`/puzzels/`) with Honeybomb and a section Klassiek: woordzoeker and sudoku, the
+kruiswoordraadsel next. Every game has a free puzzle of the day per level, made on the device from
+the date (Europe/Amsterdam), so it works offline. The archive (30 days) and endless new puzzles
+belong to the full version (€1 once). Design and rules: [docs/design.md](docs/design.md#puzzle-platform-klassiek-14-dec-2026).
+
+- **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
+  the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;
+  previews and localhost show them. Honeybomb can go live without Klassiek.
+- **No payments.** `platform.unlock.mode: "stub"` gives the preview a button that opens
+  everything on that device without paying; on the public domain it acts as `"off"`. The real
+  route (a Bazibo-style signed code and/or Play) waits on Mark (open question 20).
+- **Preview:** `scripts/deploy.sh preview` on the branch, then
+  `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview).
 
 ## Embed on westerweel.work
 

@@ -2,7 +2,7 @@
 # An item is done only with evidence.
 project: honeybomb
 phase: private-preview
-goal: Daily honeycomb word game live on https://honeybomb.westerweel.work, embedded on westerweel.work
+goal: Daily honeycomb word game live on https://honeybomb.westerweel.work, embedded on westerweel.work; then a puzzle platform (Honeybomb + Klassiek) with a free puzzle of the day and a €1 unlock
 items:
   - id: generator
     title: Puzzle generator + validator, 400 puzzles per language (EN, NL)
@@ -29,6 +29,24 @@ items:
     status: todo
     blocked_by: live
     evidence: "branch feat/honeybomb-embed in westerweel-work prepared locally, smoke test 103/103 pass; not pushed (public repo, public branch previews) until \"live\""
+  - id: klassiek-shell
+    title: "Puzzle platform: home /puzzels/ (Honeybomb + Klassiek), puzzle of the day per game, archive and new puzzles behind the unlock (stub, no payments), offline"
+    status: done
+    evidence: "PR feat/klassiek (unit tests, Playwright smoke incl. offline), private preview feat-klassiek.honeybomb.pages.dev behind Access"
+  - id: woordzoeker
+    title: Woordzoeker with our own Dutch theme lists, 8 directions, three sizes, drag or tap, timer
+    status: done
+    evidence: "PR feat/klassiek: tests/unit/wordsearch.test.mjs (every word once, all 8 directions), e2e plays the puzzle of the day"
+  - id: sudoku
+    title: Sudoku with a unique solution, three levels by technique, pencil marks, undo, clashes
+    status: done
+    evidence: "PR feat/klassiek: tests/unit/sudoku.test.mjs (uniqueness re-checked by an independent solver), e2e solves the puzzle of the day"
+  - id: kruiswoord
+    title: Kruiswoordraadsel with our own Dutch clues
+    status: todo
+  - id: unlock
+    title: "€1 unlock for real (route per open question 20: Stripe code like Bazibo and/or Play)"
+    status: waiting-on-mark
   - id: about-approval
     title: Mark approves the /about text
     status: waiting-on-mark
@@ -36,4 +54,4 @@ items:
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
     blocked_by: about-approval
-gap: Mark's approval of the /about text and his "live"; then the custom domain, the real link-preview checks and merging the westerweel.work page.
+gap: Mark's answers on #10 (name, Klassiek live, €1 route) and the kruiswoordraadsel; for Honeybomb itself Mark's approval of the /about text and his "live"; then the custom domain, the real link-preview checks and merging the westerweel.work page.

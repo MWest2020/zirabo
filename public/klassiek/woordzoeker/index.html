@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Woordzoeker · Honeybomb</title>
+  <meta name="description" content="Elke dag een woordzoeker per thema, in drie formaten.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5b428">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <script type="module" src="/js/klassiek/woordzoeker-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <h1>Woordzoeker</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Formaat" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="ws-board" id="board">
+        <svg class="ws-marks" id="marks" aria-hidden="true"></svg>
+        <div class="ws-grid" id="grid" role="grid" tabindex="0"></div>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <ul class="ws-words" id="words" aria-label="Te vinden woorden"></ul>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>De woordzoeker heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

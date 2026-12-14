@@ -8,6 +8,7 @@
     "words": "node generator/wordlists.mjs",
     "generate": "node generator/generate.mjs",
     "validate": "node generator/validate.mjs",
+    "woordzoeker": "node generator/woordzoeker.mjs",
     "test": "node --test tests/unit/",
     "test:e2e": "playwright test",
     "dev": "wrangler pages dev public --port 8788",

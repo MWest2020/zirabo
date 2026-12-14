@@ -1,56 +1,7 @@
 /* Honeybomb. Warm honey, a dark comb brown, a fuse that burns orange to red.
    System fonts only: nothing is loaded from elsewhere. */
 
-:root {
-  --bg: #fff4d6;
-  --bg-2: #ffe9b0;
-  --ink: #2b1a07;
-  --ink-soft: #6b4a1c;
-  --honey: #f5b428;
-  --honey-deep: #d98a0b;
-  --link: #8f5600;
-  --good-text: #21733f;
-  --good-bg: #2e7d4a;
-  --comb: #fbd679;
-  --comb-edge: #c98612;
-  --comb-found: #e9a21a;
-  --comb-found-2: #c97f06;
-  --comb-found-3: #a86400;
-  --cell-text: #2b1a07;
-  --active: #e4572e;
-  --active-text: #fffaf0;
-  --spark: #ff7a00;
-  --good: #3a9d5d;
-  --slow: #e0ac00;
-  --miss: #3a332b;
-  --bad: #c0392b;
-  --card: #fffaf0;
-  --shadow: 0 2px 0 rgba(90, 58, 6, .25);
-  --radius: 14px;
-  --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b1309;
-    --bg-2: #2a1d0c;
-    --ink: #fcefd2;
-    --ink-soft: #d8be8c;
-    --comb: #4a3513;
-    --comb-edge: #8a5a00;
-    --comb-found: #9a6a0e;
-    --comb-found-2: #b67a0a;
-    --comb-found-3: #d18f10;
-    --cell-text: #fff4d6;
-    --card: #261a0b;
-    --miss: #8a7f72;
-    --bad: #f27266;
-    --link: #f5b428;
-    --good-text: #6fd48f;
-    color-scheme: dark;
-  }
-}
+@import url('tokens.css');
 
 * { box-sizing: border-box; }
 

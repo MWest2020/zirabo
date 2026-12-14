@@ -12,6 +12,7 @@ import {
 import {
   storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
 } from './storage.js';
+import { klassiekOpen } from './klassiek/platform.js';
 
 const SIZE = 50; // hex circumradius in SVG units
 const $ = (id) => document.getElementById(id);
@@ -165,6 +166,11 @@ function applyTexts() {
     $('aboutFoot').href = `/about?lang=${L}`;
   }
   if ($('makerLink')) $('makerLink').href = state.cfg.site.makerUrl;
+  // The puzzle platform (Klassiek): linked only where it is open (previews; the public domain once live).
+  if ($('moreFoot')) {
+    $('moreFoot').hidden = !klassiekOpen(state.cfg, location.hostname);
+    $('moreLink').textContent = t(L, 'morePuzzles');
+  }
   for (const b of document.querySelectorAll('#langSwitch button')) {
     b.setAttribute('aria-pressed', String(b.dataset.lang === L));
   }

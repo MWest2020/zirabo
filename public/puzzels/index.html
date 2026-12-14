@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Honeybomb · Puzzels</title>
+  <meta name="description" content="Honeybomb en klassieke puzzels: elke dag een gratis woordzoeker en sudoku.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5b428">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <script type="module" src="/js/klassiek/hub.js"></script>
+</head>
+<body>
+  <div class="kl hub" id="app">
+    <header class="kl-top">
+      <a class="brand" href="/puzzels/" aria-label="Honeybomb puzzels">
+        <img src="/img/logo.svg" alt="" width="36" height="36">
+        <span class="wordmark">Honeybomb</span>
+      </a>
+      <span class="kl-sub">Puzzels</span>
+    </header>
+
+    <main>
+      <h1 class="sr-only">Puzzels</h1>
+      <p class="lede" id="hubStatus">Elke dag een nieuwe puzzel per spel, gratis. Geen reclame, geen account; je voortgang blijft op dit apparaat.</p>
+
+      <h2>Honeybomb</h2>
+      <div class="cards">
+        <a class="card" href="/?lang=nl" id="cardHoneybomb">
+          <img class="icon" src="/img/logo.svg" alt="" width="48" height="48">
+          <b>Honeybomb</b>
+          <span>Veeg woorden op de honingraat voor de lont op is.</span>
+          <span class="state" id="hbState"></span>
+        </a>
+      </div>
+
+      <h2>Klassiek</h2>
+      <div class="cards">
+        <a class="card" href="/klassiek/woordzoeker/" id="cardWoordzoeker">
+          <img class="icon" src="/img/woordzoeker.svg" alt="" width="48" height="48">
+          <b>Woordzoeker</b>
+          <span id="wsTheme">Woorden in acht richtingen, per thema.</span>
+          <span class="state" id="wsState"></span>
+        </a>
+        <a class="card" href="/klassiek/sudoku/" id="cardSudoku">
+          <img class="icon" src="/img/sudoku.svg" alt="" width="48" height="48">
+          <b>Sudoku</b>
+          <span>Eén oplossing, op te lossen zonder gokken.</span>
+          <span class="state" id="sdState"></span>
+        </a>
+        <div class="card soon">
+          <img class="icon" src="/img/kruiswoord.svg" alt="" width="48" height="48">
+          <b>Kruiswoordraadsel</b>
+          <span>Binnenkort, met eigen Nederlandse omschrijvingen.</span>
+        </div>
+      </div>
+
+      <section class="full-box" id="full" aria-live="polite"></section>
+    </main>
+
+    <footer class="foot">
+      Gemaakt door <a href="https://westerweel.work">Westerweel Works</a> · <a href="/about?lang=nl">Over</a>
+    </footer>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>De puzzels hebben JavaScript nodig.</p></noscript>
+</body>
+</html>

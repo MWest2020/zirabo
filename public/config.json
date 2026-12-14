@@ -69,6 +69,12 @@
       "nl": { "source": "Tatoeba nld sentences", "minCount": 8, "maxCapitalShare": 0.5 }
     }
   },
+  "platform": {
+    "_comment": "The puzzle platform around Honeybomb (/puzzels/, /klassiek/...). klassiekPublic: false keeps the Klassiek pages and the 'Meer puzzels' link off the public domain (site.canonicalOrigin) until Mark says live; previews (*.pages.dev, localhost) always show them. archiveDays: how many earlier days the archive offers. unlock.mode: 'off' (nothing for sale), 'stub' (preview only: a button opens everything on this device without paying; behaves as 'off' on the public domain), later 'code' (a signed code like Bazibo's). No payment runs in any mode.",
+    "klassiekPublic": false,
+    "archiveDays": 30,
+    "unlock": { "mode": "stub", "price": "€1" }
+  },
   "site": {
     "canonicalOrigin": "https://honeybomb.westerweel.work",
     "makerName": "Westerweel Works",

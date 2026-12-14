@@ -1,0 +1,193 @@
+// Smoke tests for the puzzle home and the Klassiek games (woordzoeker, sudoku). The tests make the
+// same puzzle as the page (same generator, same date) and play it with real input.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { generateWordSearch, WS_SIZES, themeForDate, cellsOf } from '../../public/js/klassiek/wordsearch.js';
+import { generateSudoku } from '../../public/js/klassiek/sudoku.js';
+
+const { themes } = JSON.parse(readFileSync(new URL('../../public/klassiek/woordzoeker/thema-nl.json', import.meta.url)));
+const START = new Date('2026-12-20T09:00:00+01:00');
+
+// The service worker is tested on its own (offline test below); elsewhere it would only make the
+// reloads race its first install.
+test.use({ serviceWorkers: 'block' });
+const DATE = '2026-12-20';
+
+async function open(page, path) {
+  await page.clock.install({ time: START });
+  await page.goto(path);
+}
+
+test('home: Honeybomb, Klassiek and the full-version card', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await expect(page.locator('#cardHoneybomb')).toBeVisible();
+  await expect(page.locator('#cardWoordzoeker')).toContainText(themeForDate(themes, DATE).title);
+  await expect(page.locator('#cardSudoku')).toContainText('nog niet gespeeld');
+  await expect(page.locator('.card.soon')).toContainText('Kruiswoordraadsel');
+  await page.locator('#fullBtn').click();
+  await expect(page.locator('#unlockDialog')).toContainText('betalen is nog niet ingebouwd');
+  await page.locator('#previewUnlock').click();
+  await expect(page.locator('#full')).toContainText('Alles is open op dit apparaat');
+});
+
+test('Honeybomb links to the puzzles on a preview host', async ({ page }) => {
+  await open(page, '/?lang=nl');
+  await expect(page.locator('#moreLink')).toHaveText('Meer puzzels');
+  await expect(page.locator('#moreFoot')).toBeVisible();
+});
+
+async function cellCenter(page, r, c) {
+  const box = await page.locator(`.ws-cell[data-r="${r}"][data-c="${c}"]`).boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** Marks a word: a mouse drag on desktop, two taps (first and last letter) on touch devices. */
+async function markWord(page, w, touch) {
+  const cells = cellsOf(w);
+  const a = await cellCenter(page, ...cells[0]);
+  const b = await cellCenter(page, ...cells.at(-1));
+  if (touch) {
+    await page.mouse.click(a.x, a.y);
+    await page.mouse.click(b.x, b.y);
+    return;
+  }
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  for (let s = 1; s <= 5; s++) await page.mouse.move(a.x + ((b.x - a.x) * s) / 5, a.y + ((b.y - a.y) * s) / 5);
+  await page.mouse.up();
+}
+
+test('woordzoeker: find every word of the day, the time stops and stays after a reload', async ({ page }, info) => {
+  const touch = !!info.project.use.hasTouch;
+  await open(page, '/klassiek/woordzoeker/?niveau=klein');
+  const s = WS_SIZES.klein;
+  const theme = themeForDate(themes, DATE);
+  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id });
+  await expect(page.locator('.ws-cell')).toHaveCount(s.size * s.size);
+  // The page shows the same grid as the generator here.
+  const letters = await page.locator('.ws-cell').allTextContents();
+  expect(letters.join('')).toBe(p.grid.join(''));
+  await expect(page.locator('#meta')).toContainText(theme.title);
+
+  // A line that is no word counts nothing.
+  const first = p.words[0];
+  await markWord(page, { ...first, word: first.word.slice(0, 2) }, touch);
+  await expect(page.locator('#status')).toContainText('Geen woord');
+
+  for (const w of p.words.slice(0, -1)) await markWord(page, w, touch);
+  await expect(page.locator('.ws-words li.found')).toHaveCount(p.words.length - 1);
+  await page.clock.runFor(5000);
+  await markWord(page, p.words.at(-1), touch);
+  await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('#status')).toContainText(`Alle ${p.words.length} woorden gevonden`);
+  const time = await page.locator('#timer').textContent();
+  await page.clock.runFor(10_000);
+  await expect(page.locator('#timer')).toHaveText(time);
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('.ws-words li.found')).toHaveCount(p.words.length);
+  await expect(page.locator('#levels button[data-level="klein"]')).toContainText('✓');
+});
+
+test('woordzoeker: a word can be marked with the keyboard alone', async ({ page }, info) => {
+  test.skip(!!info.project.use.hasTouch, 'keyboard test on desktop engines');
+  await open(page, '/klassiek/woordzoeker/?niveau=klein');
+  const s = WS_SIZES.klein;
+  const theme = themeForDate(themes, DATE);
+  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id });
+  const cells = cellsOf(p.words[0]);
+  await page.locator('#grid').focus();
+  const go = async ([r, c], from) => {
+    for (let k = 0; k < r - from[0]; k++) await page.keyboard.press('ArrowDown');
+    for (let k = 0; k < from[0] - r; k++) await page.keyboard.press('ArrowUp');
+    for (let k = 0; k < c - from[1]; k++) await page.keyboard.press('ArrowRight');
+    for (let k = 0; k < from[1] - c; k++) await page.keyboard.press('ArrowLeft');
+  };
+  await go(cells[0], [0, 0]);
+  await expect(page.locator('#grid')).toHaveAttribute('aria-activedescendant', `ws-${cells[0][0]}-${cells[0][1]}`);
+  await page.keyboard.press('Enter');
+  await go(cells.at(-1), cells[0]);
+  await page.keyboard.press('Enter');
+  await expect(page.locator(`.ws-words li[data-word="${p.words[0].word}"]`)).toHaveClass(/found/);
+  await expect(page.locator(`.ws-words li[data-word="${p.words[0].word}"]`)).toContainText('(gevonden)');
+});
+
+test('woordzoeker: the archive and new puzzles wait for the full version', async ({ page }) => {
+  await open(page, '/klassiek/woordzoeker/?datum=2026-12-18');
+  await expect(page.locator('.kl-locked')).toContainText('volledige versie');
+  await page.getByRole('button', { name: 'Volledige versie' }).click();
+  await page.locator('#previewUnlock').click();
+  await expect(page.locator('#meta')).toContainText('Archief');
+  await page.locator('#newPuzzle').click();
+  await expect(page).toHaveURL(/nr=[a-z0-9]+/);
+  await expect(page.locator('#meta')).toContainText('Extra puzzel');
+});
+
+const cell = (page, i) => page.locator(`.sd-cell[data-i="${i}"]`);
+
+test('sudoku: pencil marks, a clash, undo, and solving the puzzle of the day', async ({ page }) => {
+  await open(page, '/klassiek/sudoku/?niveau=makkelijk');
+  const p = generateSudoku(DATE, 'makkelijk');
+  await expect(page.locator('.sd-cell')).toHaveCount(81);
+  for (let i = 0; i < 81; i++) {
+    if (p.puzzle[i]) await expect(cell(page, i)).toHaveText(String(p.puzzle[i]));
+  }
+  const empty = [...p.puzzle.keys()].filter((i) => !p.puzzle[i]);
+  const i0 = empty[0];
+
+  // Pencil marks.
+  await cell(page, i0).click();
+  await page.locator('#noteBtn').click();
+  await page.locator('.sd-num[data-d="1"]').click();
+  await page.locator('.sd-num[data-d="2"]').click();
+  await expect(cell(page, i0).locator('.sd-notes')).toContainText('12');
+  await page.locator('#noteBtn').click();
+
+  // A digit that clashes with a given in the same row is shown, and undo takes it back.
+  const row = Math.floor(i0 / 9);
+  const clash = p.puzzle.slice(row * 9, row * 9 + 9).find(Boolean);
+  await page.locator(`.sd-num[data-d="${clash}"]`).click();
+  await expect(cell(page, i0)).toHaveClass(/conflict/);
+  await page.locator('#undoBtn').click();
+  await expect(cell(page, i0)).not.toHaveClass(/conflict/);
+  await expect(cell(page, i0).locator('.sd-notes')).toContainText('12');
+
+  // Fill everything but the last cell, by keyboard on desktop and the pad on touch devices.
+  for (const i of empty.slice(0, -1)) {
+    await cell(page, i).click();
+    await page.keyboard.press(String(p.solution[i]));
+  }
+  await expect(page.locator('#status')).toContainText('Nog 1 vakje');
+  const last = empty.at(-1);
+  await cell(page, last).click();
+  await page.locator(`.sd-num[data-d="${p.solution[last]}"]`).click();
+  await expect(page.locator('#status')).toContainText('Opgelost');
+  await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+
+  await page.reload();
+  await expect(page.locator('#status')).toContainText('Opgelost');
+  await page.goto('/puzzels/');
+  await expect(page.locator('#sdState')).toContainText('Makkelijk: klaar in');
+});
+
+test.describe('offline', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('the games still open without a network once visited', async ({ page, context }, info) => {
+    test.skip(!info.project.name.startsWith('desktop-chromium'), 'one engine is enough for the cache');
+    await page.goto('/puzzels/');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.goto('/klassiek/sudoku/');
+    await expect(page.locator('.sd-cell')).toHaveCount(81);
+    await page.goto('/klassiek/woordzoeker/');
+    await expect(page.locator('.ws-cell').first()).toBeVisible();
+    await context.setOffline(true);
+    await page.goto('/klassiek/sudoku/');
+    await expect(page.locator('.sd-cell')).toHaveCount(81);
+    await page.goto('/klassiek/woordzoeker/');
+    await expect(page.locator('.ws-words li').first()).toBeVisible();
+    await page.goto('/puzzels/');
+    await expect(page.locator('#cardSudoku')).toBeVisible();
+    await context.setOffline(false);
+  });
+});

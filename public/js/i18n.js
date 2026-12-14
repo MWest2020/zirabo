@@ -43,6 +43,7 @@ export const STRINGS = {
     levelInfo: '{tiles} tiles · {words} words · {s} s per word',
     levelPlayed: 'Played today',
     otherLevels: 'Each level has its own puzzle today:',
+    morePuzzles: 'More puzzles',
   },
   nl: {
     tagline: 'Snuffel de woorden op voor hij ontploft.',
@@ -86,6 +87,7 @@ export const STRINGS = {
     levelInfo: '{tiles} tegels · {words} woorden · {s} s per woord',
     levelPlayed: 'Vandaag gespeeld',
     otherLevels: 'Elk niveau heeft vandaag een eigen puzzel:',
+    morePuzzles: 'Meer puzzels',
   },
 };
 
