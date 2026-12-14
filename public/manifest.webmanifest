@@ -1,0 +1,13 @@
+{
+  "name": "Honeybomb Puzzels",
+  "short_name": "Puzzels",
+  "lang": "nl",
+  "start_url": "/puzzels/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff4d6",
+  "theme_color": "#f5b428",
+  "icons": [
+    { "src": "/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

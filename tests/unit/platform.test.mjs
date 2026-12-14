@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  klassiekOpen, unlockMode, addDays, isDate, archiveDates, pickPuzzle, needsUnlock, formatTime, today,
+} from '../../public/js/klassiek/platform.js';
+
+const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
+
+test('Klassiek is open on previews, closed on the public domain until klassiekPublic', () => {
+  assert.equal(cfg.platform.klassiekPublic, false, 'stays false until Mark says live');
+  assert.ok(klassiekOpen(cfg, 'localhost'));
+  assert.ok(klassiekOpen(cfg, 'feat-klassiek.honeybomb.pages.dev'));
+  assert.ok(!klassiekOpen(cfg, 'honeybomb.westerweel.work'));
+  assert.ok(klassiekOpen({ ...cfg, platform: { ...cfg.platform, klassiekPublic: true } }, 'honeybomb.westerweel.work'));
+});
+
+test('the preview unlock never works on the public domain; no other mode exists yet', () => {
+  assert.equal(unlockMode(cfg, 'localhost'), cfg.platform.unlock.mode);
+  assert.equal(unlockMode(cfg, 'honeybomb.westerweel.work'), 'off');
+  const code = { ...cfg, platform: { ...cfg.platform, unlock: { mode: 'code' } } };
+  assert.equal(unlockMode(code, 'localhost'), 'off');
+});
+
+test('dates', () => {
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(addDays('2026-03-01', -1), '2026-02-28');
+  assert.ok(isDate('2026-12-14'));
+  assert.ok(!isDate('2026-02-30'));
+  assert.ok(!isDate('14-12-2026'));
+  assert.deepEqual(archiveDates('2026-12-14', 3), ['2026-12-13', '2026-12-12', '2026-12-11']);
+  assert.equal(today(cfg, Date.parse('2026-12-14T23:30:00Z')), '2026-12-15'); // Amsterdam is ahead
+  assert.equal(formatTime(65_000), '1:05');
+  assert.equal(formatTime(3_725_000), '1:02:05');
+});
+
+test('which puzzle: today is free, the archive and extra puzzles need the full version', () => {
+  const p = (q) => pickPuzzle(new URLSearchParams(q), '2026-12-14');
+  assert.deepEqual(p(''), { kind: 'daily', date: '2026-12-14', seed: '2026-12-14', id: '2026-12-14' });
+  assert.equal(p('datum=2026-12-10').kind, 'archive');
+  assert.equal(p('datum=2026-12-20').kind, 'daily', 'no future puzzles');
+  assert.equal(p('datum=2026-12-14').kind, 'daily');
+  assert.equal(p('datum=rubbish').kind, 'daily');
+  assert.equal(p('nr=abc12345').kind, 'extra');
+  assert.equal(p('nr=<script>').kind, 'daily');
+  assert.ok(!needsUnlock(p('')));
+  assert.ok(needsUnlock(p('datum=2026-12-10')));
+  assert.ok(needsUnlock(p('nr=abc12345')));
+});

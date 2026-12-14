@@ -212,3 +212,72 @@ player's device. The share link holds only counts, an average, colours and the l
 - After 400 days a backlog repeats; run `node generator/generate.mjs` (extend mode) well before
   that (it keeps existing puzzles, for every language and level).
 - Dutch "ij" is two tiles (i, j), like typing it.
+
+## Puzzle platform: Klassiek (14 Dec 2026)
+
+Mark, 10 Dec: more puzzles than Honeybomb alone, at least a kruiswoordraadsel and woordzoekers in a
+section "Klassiek", then sudoku and more, with a €1 unlock. Proposal (issue #10, mail of 14 Dec):
+one app, a free puzzle of the day per game, €1 once for the rest. Built first, as a private
+preview: woordzoeker and sudoku. Next: the kruiswoordraadsel with our own Dutch clues.
+
+**Pages.** `/puzzels/` is the home: Honeybomb, the Klassiek cards (woordzoeker, sudoku,
+kruiswoordraadsel "binnenkort") and the full-version card. `/klassiek/woordzoeker/` and
+`/klassiek/sudoku/` are the games. Honeybomb itself stays on `/` (share links, embed and OG image
+depend on it) and gets a "Meer puzzels" link in its footer. Klassiek is Dutch only (Dutch word
+lists; the clues of the kruiswoordraadsel will be Dutch too).
+
+**The gate.** `platform.klassiekPublic` in `config.json` is `false`: on the public domain
+(`site.canonicalOrigin`) the Klassiek pages say "nog niet open" and the footer link stays hidden,
+so Honeybomb can go live alone. Previews (`*.honeybomb.pages.dev`, behind Cloudflare Access) and
+localhost always show them. Going live with Klassiek = set it to `true` and deploy (rollback: back
+to `false`).
+
+**Puzzle of the day.** Both games generate their puzzles on the device, from a seed: today's date
+in Europe/Amsterdam (`?datum=` for the archive, `?nr=<seed>` for an extra puzzle) plus the level.
+The same date and level give the same puzzle in every browser (32-bit integer PRNG, no
+`Math.random`). Nothing is fetched besides the word list, so both games work offline.
+
+**Free and full.** Today's puzzle at every level is free. The full version adds the archive (the
+30 days before today, `platform.archiveDays`) and endless new puzzles. The unlock is a stub behind
+`platform.unlock.mode`:
+
+- `off`: nothing for sale; the locked parts say "binnenkort".
+- `stub` (now): preview only; a button opens everything on this device without paying, so Mark
+  can try the locked parts. On the public domain it behaves as `off`, whatever the config says.
+- `code` (later, not built): Bazibo's model, a signed code (Ed25519, checked offline with
+  WebCrypto, one activation call) bought through a Stripe Payment Link. It fits this site (plain
+  ES modules, WebCrypto, no build step), but it needs a Honeybomb product in the issuer, its own
+  key and payment link, and Mark's choice of route (open question 20). No payment runs anywhere yet.
+
+**Woordzoeker.** Our own word lists by theme (`data/woordzoeker/nl.txt`, 16 themes, about 500
+words, written for this project), every word checked against OpenTaal by
+`node generator/woordzoeker.mjs`, which writes `public/klassiek/woordzoeker/thema-nl.json`. The
+theme of the day is shared by all sizes and runs through every theme before one repeats. Sizes:
+Klein 10×10 with 10 words, Middel 13×13 with 14, Groot 16×16 with 18. Words run in all 8
+directions; long words go first, a placement that crosses one or two letters is preferred. Fillers
+follow Dutch letter frequency and are re-rolled until every hidden word appears exactly once, and
+no hidden word contains another one ("boom"/"boomgaard"), so a selection is never ambiguous. Play:
+drag from the first to the last letter (the line snaps to the 8 directions), or tap both ends. The
+timer runs only while the page is visible.
+
+**Sudoku.** A random solved grid, then cells emptied in symmetric pairs as long as the puzzle keeps
+exactly one solution (a bit-mask solver counts up to 2). A grader then solves it like a person:
+
+| Level | Givens | Needs |
+|---|---|---|
+| Makkelijk | 36-40 | naked and hidden singles |
+| Normaal | 28-32 | naked and hidden singles |
+| Moeilijk | 22-28 | locked candidates or naked pairs as well |
+
+A puzzle that needs guessing is never used. The unit tests check uniqueness again with an
+independent naive solver. Play: pencil marks (a placed digit clears that mark from its row, column
+and box), undo (500 steps), clashes in red, the row, column, box and equal digits of the selected
+cell lightly marked, keyboard (arrows, 1-9, Backspace, N for notes, Ctrl+Z).
+
+**Progress** lives in `localStorage` only (`honeybomb:v1:klassiek:…`): per puzzle the found words
+or the grid with notes and the time, and the finished puzzles with their time. No account, no
+server, no analytics.
+
+**Offline.** `/sw.js` (registered by the puzzle pages): network first, cache as fallback. Online
+every deploy shows at once; offline the pages and files seen before keep working. `/r/` and `/og/`
+are never cached.
