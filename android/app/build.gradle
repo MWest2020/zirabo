@@ -1,0 +1,88 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "work.westerweel.honeybomb"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "work.westerweel.honeybomb"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // scripts/play-internal.py and the workflow android pass the next code Play expects
+        // (-PhbVersionCode, -PhbVersionName); a plain build stays at 1 / 1.0.0
+        versionCode((project.findProperty("hbVersionCode") ?: "1") as Integer)
+        versionName((project.findProperty("hbVersionName") ?: "1.0.0") as String)
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Play's upload key (docs/how-to/android.md; never in the repo). A properties file names storeFile,
+    // storePassword, keyAlias and keyPassword; a relative storeFile is taken relative to that file:
+    // $HONEYBOMB_KEYSTORE_PROPERTIES, else ~/.config/honeybomb/keystore.properties. With neither the
+    // release is unsigned; a variable that points nowhere, a missing key or keystore stops the build.
+    def keyFile = { ->
+        def env = System.getenv('HONEYBOMB_KEYSTORE_PROPERTIES')
+        def file = new File(env ?: "${System.getProperty('user.home')}/.config/honeybomb/keystore.properties")
+        if (env && !file.exists()) throw new GradleException("HONEYBOMB_KEYSTORE_PROPERTIES points to a file that does not exist: ${env}")
+        if (!file.exists()) return null
+        def ks = new Properties()
+        file.withInputStream { ks.load(it) }
+        def missing = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].findAll { !ks[it] }
+        if (missing) throw new GradleException("${file} lacks: ${missing.join(', ')} (docs/how-to/android.md)")
+        def store = new File(ks['storeFile'])
+        if (!store.isAbsolute()) store = new File(file.parentFile, ks['storeFile'])
+        if (!store.exists()) throw new GradleException("the keystore named in ${file} does not exist: ${store}")
+        return [store: store, storePassword: ks['storePassword'], keyAlias: ks['keyAlias'], keyPassword: ks['keyPassword']]
+    }()
+    signingConfigs {
+        if (keyFile) {
+            upload {
+                storeFile keyFile.store
+                storePassword keyFile.storePassword
+                keyAlias keyFile.keyAlias
+                keyPassword keyFile.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keyFile) signingConfig signingConfigs.upload
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // WebSettingsCompat in MainActivity (algorithmic darkening off): already in the app through
+    // Capacitor, named here because the app's own code uses it
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

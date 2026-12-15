@@ -116,8 +116,19 @@ button, select { font: inherit; color: inherit; }
 .kl-btn[aria-pressed="true"] { background: var(--honey); color: #2b1a07; border-color: var(--honey-deep); }
 .kl-btn:disabled { opacity: .5; cursor: default; }
 .kl-primary { background: var(--honey); color: #2b1a07; border-color: var(--honey-deep); }
+/* a quiet way in that looks like a link (the app's "Al een code?") */
+.kl-link {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  min-height: 40px;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
-:is(.kl-btn, .kl-levels button, .sd-cell, .sd-num, select, .card):focus-visible {
+:is(.kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, select, .card):focus-visible {
   outline: 3px solid var(--active);
   outline-offset: 2px;
 }
