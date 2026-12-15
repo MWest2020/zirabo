@@ -87,6 +87,8 @@ test('fonts: served from this site, OFL licences beside them and in /licenses.tx
     assert.match(read(f), /font-src 'self'/, f);
     assert.doesNotMatch(read(f), /font-src 'none'/, f);
   }
+  // a clashing digit keeps the plain board under its red (z-bad on z-surface is checked above)
+  assert.match(read('public/css/klassiek.css'), /\.sd-cell\.same\.conflict, \.sd-cell\.peer\.conflict \{ background: var\(--z-surface\); \}/);
   assert.match(css, /--accent-mark: color-mix\(in srgb, var\(--accent\) 35%, var\(--z-surface\)\)/);
 });
 

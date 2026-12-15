@@ -296,6 +296,10 @@ test('Instellingen: Licht wins over a dark system, the browser bar follows; the 
   await page.goto('/klassiek/woordzoeker/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#f4f1ea');
+  await page.goto('/puzzels/');
+  await page.locator('#themeSwitch [data-choice="auto"]').click();
+  await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#13161d');
+  await expect(page.locator('meta[name="theme-color"][media*="light"]')).toHaveAttribute('content', '#f4f1ea');
   await page.goto('/embed/?lang=nl');
   await page.locator('.tile').first().waitFor();
   await expect(page.locator('#backLink')).toBeHidden();

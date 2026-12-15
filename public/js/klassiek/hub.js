@@ -67,7 +67,7 @@ const THEMES = ['auto', 'licht', 'donker'];
 
 /** js/theme.js applies it (data-theme, the browser bar); the same rule if that script did not run. */
 function applyTheme(choice, root = document.documentElement) {
-  if (typeof window.ziraboTheme === 'function') { window.ziraboTheme(choice); return; }
+  if (root === document.documentElement && typeof window.ziraboTheme === 'function') { window.ziraboTheme(choice); return; }
   if (choice === 'licht') root.setAttribute('data-theme', 'light');
   else if (choice === 'donker') root.setAttribute('data-theme', 'dark');
   else root.removeAttribute('data-theme');

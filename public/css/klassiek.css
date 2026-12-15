@@ -433,6 +433,8 @@ a.z-tile:active { transform: translateY(1px); }
 .sd-cell.same { background: var(--accent-mark); }
 .sd-cell.sel { background: var(--accent); color: var(--accent-on); }
 .sd-cell.conflict { color: var(--z-bad); }
+/* a clash stays on the plain board, where its red keeps AA (zirabo-style.test.mjs) */
+.sd-cell.same.conflict, .sd-cell.peer.conflict { background: var(--z-surface); }
 .sd-cell.sel.conflict { background: var(--z-bad); color: var(--z-surface); }
 .sd-cell.conflict::after {
   content: "";

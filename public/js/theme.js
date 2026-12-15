@@ -32,7 +32,11 @@
     }
     // WebKit may keep the old colours in <use> copies of the marks until they are drawn again
     var uses = document.querySelectorAll('use[href]');
-    for (var j = 0; j < uses.length; j++) uses[j].setAttribute('href', uses[j].getAttribute('href'));
+    for (var j = 0; j < uses.length; j++) {
+      var href = uses[j].getAttribute('href');
+      uses[j].removeAttribute('href'); // setting the same value again would be a no-op
+      uses[j].setAttribute('href', href);
+    }
   }
 
   apply(kept());
