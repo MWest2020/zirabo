@@ -238,16 +238,15 @@ The same date and level give the same puzzle in every browser (32-bit integer PR
 `Math.random`). Nothing is fetched besides the word list, so both games work offline.
 
 **Free and full.** Today's puzzle at every level is free. The full version adds the archive (the
-30 days before today, `platform.archiveDays`) and endless new puzzles. The unlock is a stub behind
-`platform.unlock.mode`:
+30 days before today, `platform.archiveDays`) and endless new puzzles, in every game at every
+level. `platform.unlock.mode` decides how it opens:
 
 - `off`: nothing for sale; the locked parts say "binnenkort".
-- `stub` (now): preview only; a button opens everything on this device without paying, so Mark
+- `stub`: preview only; a button opens everything on this device without paying, so Mark
   can try the locked parts. On the public domain it behaves as `off`, whatever the config says.
-- `code` (later, not built): Bazibo's model, a signed code (Ed25519, checked offline with
-  WebCrypto, one activation call) bought through a Stripe Payment Link. It fits this site (plain
-  ES modules, WebCrypto, no build step), but it needs a Honeybomb product in the issuer, its own
-  key and payment link, and Mark's choice of route (open question 20). No payment runs anywhere yet.
+- `code` (since 15 Dec 2026, the preview's mode): Bazibo's own code, see
+  [One code for everything](#one-code-for-everything-15-dec-2026). On previews and localhost
+  only, until `unlock.codePublic` is `true`.
 
 **Woordzoeker.** Our own word lists by theme (`data/woordzoeker/nl.txt`, 16 themes, about 500
 words, written for this project), every word checked against OpenTaal by
@@ -281,3 +280,71 @@ server, no analytics.
 **Offline.** `/sw.js` (registered by the puzzle pages): network first, cache as fallback. Online
 every deploy shows at once; offline the pages and files seen before keep working. `/r/` and `/og/`
 are never cached.
+
+## One code for everything (15 Dec 2026)
+
+Mark, 15 Dec: "1 code voor alles. dus bazibo en het puzzelplatform. zorgt ervoor dat ouders er wat
+aan hebben en dat we sneller meer users krijgen?" One €1 web code opens Bazibo and the puzzles.
+Nines stays out; store purchases (Play, App Store) stay per app.
+
+**The code is Bazibo's, unchanged.** Format v1 (`BZB1.` + base64url payload + `.` + base64url
+signature; payload: version 1, product, issued day, 10-byte code id; Ed25519 over
+`"bazibo-unlock-v1" || payload`), minted by the issuer in internetnl-cli (api.westerweel.work, the
+Stripe webhook and the claim page; `bazibo-mint` for codes by hand). `public/js/klassiek/unlock-code.js`
+is Bazibo's verifier (`web/js/unlock-code.js` there), trimmed to the offline check and the deep
+link, with the same public key. `tests/unit/unlock-code.test.mjs` verifies a code made by the
+issuer's own `mint()` (from a public test seed), so the two codebases agree byte for byte.
+
+**Product 1, no new product value.** Product 1 already means "the full version"; it now means
+Bazibo and the puzzles. A new value ("all apps", 2) was the other option, but every Bazibo build in
+the field (bazibo.nl, the Android and iOS apps from 1.17) refuses any product but 1, so a code with
+a new value would not open Bazibo on those devices, and the codes buyers already have would need a
+second code to open the puzzles. Reusing 1 lets every existing buyer benefit, needs no issuer
+change and leaves how Bazibo verifies untouched. If a puzzles-only code is ever sold, it gets a new
+value that only this site accepts (`PUZZLE_PRODUCTS`); Bazibo would refuse it, as it should.
+
+**What it opens.** The full version of the puzzles: the archive and endless new puzzles, in every
+game at every level (today's puzzle is always free). Honeybomb's own daily game has no paid part.
+
+**Entry.**
+- On `/puzzels/`: "Ik heb al een code"; on a locked part (the archive, "Nieuwe puzzel"): "Kopen of
+  code invullen". Both first ask the adult question (`gate.js`, Bazibo's parental-gate style: a
+  multiplication in Dutch words, typed in digits; a wrong answer brings a new one, three wrong
+  answers close it). The code card then shows how to buy (four steps, "Naar betalen (€1)" to
+  `unlock.payUrl`, Bazibo's live Stripe Payment Link, in a new tab without opener; only
+  `https://buy.stripe.com/` links are shown) and a field for the code or the mail's link.
+- The link `https://<host>/puzzels/#unlock=<code>` (also on any Klassiek page, also `?unlock=`):
+  no adult question, like Bazibo (whoever opens it took it from the buyer's mail). The code is taken
+  from the address and the address cleaned (`history.replaceState`) before anything else runs; a
+  tab that already shows a page handles it on `hashchange`. The code is never logged.
+
+**Storage and checks.** The code itself is kept in localStorage (`honeybomb:v1:klassiek:unlock`,
+`{kind: "code", code, at}`), never a bare "open" flag. Every page start checks it offline again
+(`loadUnlock`); a kept code that no longer verifies (tampered, another key, revoked) is removed.
+A browser without Ed25519 in WebCrypto (before Chrome/Edge 137, Firefox 129, Safari 17) gets
+"Deze browser is te oud voor codes" and a kept code stays for when it is updated. A device that is
+open keeps its first code: another code is checked but not stored ("Je hebt de volledige versie
+al"). "Code van dit apparaat verwijderen" on `/puzzels/` locks the device again.
+
+**Revoking.** `public/js/klassiek/revoked.js` is this site's copy of Bazibo's `web/js/revoked.js`:
+a code revoked there is added here in the same week (a PR in this repo), with the date and why.
+`bazibo-mint --revoke <code_id>` revokes it at the issuer too (that only stops new activations on
+Bazibo; this site does not call the issuer).
+
+**No activation call (yet).** Bazibo counts devices per code (`POST /bazibo/activate`, at most
+10). This site sends nothing: the CSP stays `connect-src 'self'`. So a code works on any number of
+puzzle devices. When the puzzles go public: add the public origin to the issuer's allowed origins
+(internetnl-cli, its own PR and deploy) and send the same one call (a puzzle device then counts as
+one of the 10), or keep it offline only; see open question 21.
+
+**Flag.** `unlock.mode: "code"` works on previews and localhost only until
+`unlock.codePublic: true`; the public domain shows "binnenkort" until then. Rollback: `mode: "stub"`
+or `"off"` and deploy; kept codes stay in the browsers and open again when the mode returns.
+
+**Tests.** The e2e tests sign codes with a key of their own: `window.__hbUnlockTestKey` replaces the
+issuer's key on `localhost` and `127.0.0.1` only (`isLocalHost` in `platform.js`), never on a
+preview or the public domain.
+
+**Honest limits.** Like Bazibo's website: everything runs in the visitor's own browser, so someone
+who edits the page can open it without paying. The code keeps honest people honest.
+

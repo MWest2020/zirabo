@@ -104,9 +104,16 @@ belong to the full version (€1 once). Design and rules: [docs/design.md](docs/
 - **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
   the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;
   previews and localhost show them. Honeybomb can go live without Klassiek.
-- **No payments.** `platform.unlock.mode: "stub"` gives the preview a button that opens
-  everything on that device without paying; on the public domain it acts as `"off"`. The real
-  route (a Bazibo-style signed code and/or Play) waits on Mark (open question 20).
+- **One code for everything** (Mark, 15 Dec 2026). `platform.unlock.mode: "code"`: Bazibo's €1
+  web code (`BZB1.…`, signed by the issuer in internetnl-cli) opens the full version here too,
+  checked offline with the same public key (`public/js/klassiek/unlock-code.js`). Every code a
+  Bazibo buyer already has works. Entry: "Ik heb al een code" on `/puzzels/` or "Kopen of code
+  invullen" on a locked part, both behind an adult question; or the link
+  `/puzzels/#unlock=<code>` (no question; the address is cleaned at once). Buying goes through
+  Bazibo's Stripe Payment Link (`unlock.payUrl`); no payment runs on this site. Preview and
+  localhost only until `unlock.codePublic` is `true`; on the public domain it acts as `"off"`.
+  Details: [docs/design.md](docs/design.md#one-code-for-everything-15-dec-2026). The old
+  `"stub"` mode (a button that opens everything without paying) still exists for previews.
 - **Preview:** `scripts/deploy.sh preview` on the branch, then
   `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview).
 
