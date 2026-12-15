@@ -21,7 +21,7 @@ test('Klassiek is open on previews, closed on the public domain until klassiekPu
 test('the code unlock works on previews only until codePublic; the stub never on the public domain', () => {
   assert.equal(cfg.platform.unlock.mode, 'code');
   assert.equal(cfg.platform.unlock.codePublic, false, 'stays false until Mark says live');
-  assert.match(cfg.platform.unlock.payUrl, /^https:\/\/buy\.stripe\.com\//, 'the live link, never a test-mode one');
+  assert.match(cfg.platform.unlock.payUrl, /^https:\/\/buy\.stripe\.com\/(?!test_)[A-Za-z0-9]+$/, 'the live link, never a test-mode one');
   assert.equal(unlockMode(cfg, 'localhost'), 'code');
   assert.equal(unlockMode(cfg, 'feat-een-code.honeybomb.pages.dev'), 'code');
   for (const h of ['honeybomb.westerweel.work', 'honeybomb.westerweel.work.', 'www.honeybomb.westerweel.work', 'westerweel.work', '']) assert.equal(unlockMode(cfg, h), 'off', h);

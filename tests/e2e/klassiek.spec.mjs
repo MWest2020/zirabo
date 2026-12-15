@@ -69,7 +69,7 @@ test('home: Honeybomb, Klassiek and the full-version card', async ({ page }) => 
   await page.locator('#codeInput').fill(`${code.slice(0, 50)}\n${code.slice(50)}`);
   await page.locator('#codeSubmit').click();
   await expect(page.locator('#codeResult')).toContainText('Gelukt');
-  await page.locator('#codeDone').click();
+  await page.keyboard.press('Escape'); // closing without "Verder" counts too
   await expect(page.locator('#full')).toContainText('Alles is open op dit apparaat, met je code');
   // every start checks the kept code again
   await page.reload();

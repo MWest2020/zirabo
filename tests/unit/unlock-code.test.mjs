@@ -122,7 +122,7 @@ test('the code mode never shows a test key outside localhost, and no payment lin
   const src = readFileSync(new URL('../../public/js/klassiek/platform.js', import.meta.url), 'utf8');
   assert.match(src, /isLocalHost\(hostname\) && typeof w\.__hbUnlockTestKey === 'string'/);
   const shell = readFileSync(new URL('../../public/js/klassiek/shell.js', import.meta.url), 'utf8');
-  assert.match(shell, /\^https:\\\/\\\/buy\\\.stripe\\\.com\\\//);
+  assert.ok(shell.includes(String.raw`/^https:\/\/buy\.stripe\.com\/(?!test_)/.test(unlock.payUrl)`), 'only live Stripe links are shown');
 });
 
 test('platform: redeem keeps the code, every start checks it again, a bad kept code is removed', async () => {

@@ -61,7 +61,8 @@ export async function startPage({ game, levels, defaultLevel }) {
     if (linked) showLinkResult(ctx, linked);
     return null;
   }
-  if (linked) setTimeout(() => showLinkResult(ctx, linked), 0);
+  // the page is drawn open already: closing the result needs no reload
+  if (linked) setTimeout(() => showLinkResult(ctx, linked, () => {}), 0);
   return ctx;
 }
 
@@ -108,9 +109,13 @@ export function showLinkResult(ctx, r, after) {
   dlg.textContent = '';
   const ok = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeDone' }, 'Verder');
   const opened = r.ok && !r.already;
+  const finish = () => { if (opened) { if (after) after(); else location.reload(); } };
+  // also when the dialog is closed with Escape
+  const native = typeof dlg.close === 'function' && typeof dlg.showModal === 'function';
+  if (native) dlg.addEventListener('close', finish, { once: true });
   ok.addEventListener('click', () => {
-    dlg.close();
-    if (opened) { if (after) after(); else location.reload(); }
+    if (native) dlg.close();
+    else { dlg.removeAttribute('open'); finish(); }
   });
   const text = r.ok
     ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
@@ -157,7 +162,7 @@ export function openCodeCard(ctx, { after } = {}) {
   const dlg = $('unlockDialog');
   const unlock = ctx.cfg.platform?.unlock ?? {};
   const price = unlock.price ?? '€1';
-  const payUrl = typeof unlock.payUrl === 'string' && /^https:\/\/buy\.stripe\.com\//.test(unlock.payUrl) ? unlock.payUrl : '';
+  const payUrl = typeof unlock.payUrl === 'string' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(unlock.payUrl) ? unlock.payUrl : '';
   dlg.textContent = '';
   const body = [h('h2', {}, 'Code invullen')];
   if (payUrl) {

@@ -242,7 +242,7 @@ The same date and level give the same puzzle in every browser (32-bit integer PR
 level. `platform.unlock.mode` decides how it opens:
 
 - `off`: nothing for sale; the locked parts say "binnenkort".
-- `stub` (now): preview only; a button opens everything on this device without paying, so Mark
+- `stub`: preview only; a button opens everything on this device without paying, so Mark
   can try the locked parts. On the public domain it behaves as `off`, whatever the config says.
 - `code` (since 15 Dec 2026, the preview's mode): Bazibo's own code, see
   [One code for everything](#one-code-for-everything-15-dec-2026). On previews and localhost

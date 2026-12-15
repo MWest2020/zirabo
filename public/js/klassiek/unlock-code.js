@@ -81,7 +81,7 @@ const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
  */
 export function extractCode(input) {
   if (typeof input !== 'string' || input.length > MAX_INPUT) return null;
-  const text = input.replace(/[\s​-‍⁠﻿]+/g, '');
+  const text = input.replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, '');
   if (text.startsWith(CODE_PREFIX)) return text;
   if (/^https?:\/\//i.test(text)) {
     try {
