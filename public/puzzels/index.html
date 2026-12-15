@@ -6,10 +6,13 @@
   <title>Zirabo · Puzzels</title>
   <meta name="description" content="Zirabo: elke dag gratis Honeybomb, woordzoeker en sudoku.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f5b428">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/css/tokens.css">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
   <link rel="stylesheet" href="/css/klassiek.css">
   <script type="module" src="/js/klassiek/hub.js"></script>
 </head>
@@ -17,52 +20,63 @@
   <div class="kl hub" id="app">
     <header class="kl-top">
       <a class="brand" href="/puzzels/" aria-label="Zirabo puzzels">
-        <img src="/img/logo.svg" alt="" width="36" height="36">
+        <img src="/img/zirabo.svg" alt="" width="36" height="36">
         <span class="wordmark">Zirabo</span>
       </a>
-      <span class="kl-sub">Puzzels</span>
+      <a class="kl-icon" href="#instellingen" aria-label="Instellingen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      </a>
     </header>
 
     <main>
-      <h1 class="sr-only">Puzzels</h1>
-      <p class="lede" id="hubStatus">Elke dag een nieuwe puzzel per spel, gratis. Geen reclame, geen account; je voortgang blijft op dit apparaat.</p>
+      <h1 class="z-today"><span class="z-kicker">Puzzels van vandaag</span> <span id="hubDate"></span></h1>
+      <p class="lede" id="hubStatus">Elke dag per spel een nieuwe puzzel, gratis. Geen reclame, geen account.</p>
 
-      <h2>Honeybomb</h2>
-      <div class="cards">
-        <a class="card" href="/?lang=nl" id="cardHoneybomb">
-          <img class="icon" src="/img/logo.svg" alt="" width="48" height="48">
-          <b>Honeybomb</b>
-          <span>Veeg woorden op de honingraat voor de lont op is.</span>
-          <span class="state" id="hbState"></span>
+      <nav class="z-tiles" aria-label="Puzzels">
+        <a class="z-tile" data-game="honeybomb" href="/?lang=nl" id="cardHoneybomb">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#honeybomb"/></svg>
+          <span class="z-name">Honeybomb</span>
+          <span class="z-sub">Veeg woorden voor de lont op is.</span>
+          <span class="z-state" id="hbState"></span>
         </a>
-      </div>
-
-      <h2>Klassiek</h2>
-      <div class="cards">
-        <a class="card" href="/klassiek/woordzoeker/" id="cardWoordzoeker">
-          <img class="icon" src="/img/woordzoeker.svg" alt="" width="48" height="48">
-          <b>Woordzoeker</b>
-          <span id="wsTheme">Woorden in acht richtingen, per thema.</span>
-          <span class="state" id="wsState"></span>
+        <a class="z-tile" data-game="woordzoeker" href="/klassiek/woordzoeker/" id="cardWoordzoeker">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#woordzoeker"/></svg>
+          <span class="z-name">Woordzoeker</span>
+          <span class="z-sub" id="wsTheme">Woorden in acht richtingen, per thema.</span>
+          <span class="z-state" id="wsState"></span>
         </a>
-        <a class="card" href="/klassiek/sudoku/" id="cardSudoku">
-          <img class="icon" src="/img/sudoku.svg" alt="" width="48" height="48">
-          <b>Sudoku</b>
-          <span>Eén oplossing, op te lossen zonder gokken.</span>
-          <span class="state" id="sdState"></span>
+        <a class="z-tile" data-game="sudoku" href="/klassiek/sudoku/" id="cardSudoku">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#sudoku"/></svg>
+          <span class="z-name">Sudoku</span>
+          <span class="z-sub">Eén oplossing, zonder gokken.</span>
+          <span class="z-state" id="sdState"></span>
         </a>
-        <div class="card soon">
-          <img class="icon" src="/img/kruiswoord.svg" alt="" width="48" height="48">
-          <b>Kruiswoordraadsel</b>
-          <span>Binnenkort, met eigen Nederlandse omschrijvingen.</span>
+        <div class="z-tile soon" data-game="kruiswoord" id="cardKruiswoord">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#kruiswoord"/></svg>
+          <span class="z-name">Kruiswoord</span>
+          <span class="z-sub">Met eigen Nederlandse omschrijvingen.</span>
+          <span class="z-state" data-state="soon"><span class="z-state-val">Binnenkort</span></span>
         </div>
-      </div>
+      </nav>
 
-      <section class="full-box" id="full" aria-live="polite"></section>
+      <section class="z-card full-box" id="full" aria-live="polite"></section>
+
+      <section class="z-card" id="instellingen" aria-labelledby="settingsHead">
+        <h2 id="settingsHead">Instellingen</h2>
+        <div class="z-setting">
+          <span class="z-setting-name" id="themeLabel">Weergave</span>
+          <div class="kl-levels" role="group" aria-labelledby="themeLabel" id="themeSwitch">
+            <button type="button" data-choice="auto" aria-pressed="true">Automatisch</button>
+            <button type="button" data-choice="licht" aria-pressed="false">Licht</button>
+            <button type="button" data-choice="donker" aria-pressed="false">Donker</button>
+          </div>
+        </div>
+        <p class="kl-hint">Automatisch volgt je telefoon of computer. Geldt voor alle puzzels op dit apparaat.</p>
+      </section>
     </main>
 
     <footer class="foot">
-      Gemaakt door <a href="https://westerweel.work">Westerweel Works</a> · <a href="/about?lang=nl">Over</a> · <a href="/privacy/">Privacy</a>
+      Gemaakt door <a href="https://westerweel.work">Westerweel Works</a> · <a href="/about?lang=nl">Over</a> · <a href="/privacy/">Privacy</a> · <a href="/licenses.txt">Licenties</a>
     </footer>
     <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
   </div>

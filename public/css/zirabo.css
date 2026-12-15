@@ -1,0 +1,89 @@
+/* Zirabo's colours and fonts: the puzzle home and the Klassiek games (klassiek.css uses these).
+   A calm puzzle-page look: warm paper, dark ink, one colour per puzzle. Light by default, dark when
+   the system asks for it, unless Instellingen chose one (data-theme on <html>, js/theme.js).
+   Every text colour pair here keeps WCAG AA (4.5:1) or better; tests/unit/zirabo-style.test.mjs checks them. */
+
+@import url('fonts.css');
+
+:root {
+  --z-bg: #f4f1ea;
+  --z-surface: #fffdf8;
+  --z-surface-2: #ebe6da;
+  --z-line: #d9d2c3;
+  --z-line-strong: #857e70;
+  --z-ink: #1c2130;
+  --z-ink-soft: #4d5363;
+  --z-link: #2949a8;
+  --z-focus: #2f5fd0;
+  --z-good: #1d6a44;
+  --z-bad: #b3261e;
+  --z-primary: #1c2130;
+  --z-on-primary: #fbf8f1;
+  --z-shadow: 0 1px 0 rgba(28, 33, 48, .06), 0 8px 20px -12px rgba(28, 33, 48, .45);
+
+  /* one colour per puzzle: strong (marks, lines), soft (tile, highlight), ink (text on soft), on (text on strong) */
+  --z-honey: #a86b08;       --z-honey-soft: #fbecc8;  --z-honey-ink: #6e4300;
+  --z-words: #2e7d5b;       --z-words-soft: #dcefe4;  --z-words-ink: #1b5239;  --z-words-on: #ffffff;
+  --z-sudoku: #4054b2;      --z-sudoku-soft: #e2e6f8; --z-sudoku-ink: #2b3a8a; --z-sudoku-on: #ffffff;
+  --z-cross: #b3563f;       --z-cross-soft: #f6e2da;  --z-cross-ink: #7f3524;
+
+  --z-radius: 16px;
+  --z-radius-s: 12px;
+  --font: "Zirabo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Zirabo Serif", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --z-bg: #13161d;
+    --z-surface: #1c2029;
+    --z-surface-2: #262b36;
+    --z-line: #353b49;
+    --z-line-strong: #7a8194;
+    --z-ink: #ece8df;
+    --z-ink-soft: #b0b4c0;
+    --z-link: #a9b9ff;
+    --z-focus: #8fb0ff;
+    --z-good: #74d19e;
+    --z-bad: #ff8a80;
+    --z-primary: #ece8df;
+    --z-on-primary: #13161d;
+    --z-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .8);
+    --z-honey: #f0b54d;  --z-honey-soft: #3a2f18;  --z-honey-ink: #f6cf86;
+    --z-words: #6fc89e;  --z-words-soft: #1b3329;  --z-words-ink: #a3e2c3;  --z-words-on: #13161d;
+    --z-sudoku: #97a6f2; --z-sudoku-soft: #242b4a; --z-sudoku-ink: #c3ccff; --z-sudoku-on: #13161d;
+    --z-cross: #ec9680;  --z-cross-soft: #3b2520;  --z-cross-ink: #f6bcad;
+    color-scheme: dark;
+  }
+}
+
+/* the same dark set, chosen under Instellingen (kept in line with the block above) */
+:root[data-theme="dark"] {
+  --z-bg: #13161d;
+  --z-surface: #1c2029;
+  --z-surface-2: #262b36;
+  --z-line: #353b49;
+  --z-line-strong: #7a8194;
+  --z-ink: #ece8df;
+  --z-ink-soft: #b0b4c0;
+  --z-link: #a9b9ff;
+  --z-focus: #8fb0ff;
+  --z-good: #74d19e;
+  --z-bad: #ff8a80;
+  --z-primary: #ece8df;
+  --z-on-primary: #13161d;
+  --z-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .8);
+  --z-honey: #f0b54d;  --z-honey-soft: #3a2f18;  --z-honey-ink: #f6cf86;
+  --z-words: #6fc89e;  --z-words-soft: #1b3329;  --z-words-ink: #a3e2c3;  --z-words-on: #13161d;
+  --z-sudoku: #97a6f2; --z-sudoku-soft: #242b4a; --z-sudoku-ink: #c3ccff; --z-sudoku-on: #13161d;
+  --z-cross: #ec9680;  --z-cross-soft: #3b2520;  --z-cross-ink: #f6bcad;
+  color-scheme: dark;
+}
+
+/* a page or a tile in one puzzle's colour */
+[data-game] { --accent: var(--z-ink); --accent-soft: var(--z-surface-2); --accent-ink: var(--z-ink); --accent-on: var(--z-on-primary); }
+[data-game="honeybomb"] { --accent: var(--z-honey); --accent-soft: var(--z-honey-soft); --accent-ink: var(--z-honey-ink); }
+[data-game="woordzoeker"] { --accent: var(--z-words); --accent-soft: var(--z-words-soft); --accent-ink: var(--z-words-ink); --accent-on: var(--z-words-on); }
+[data-game="sudoku"] { --accent: var(--z-sudoku); --accent-soft: var(--z-sudoku-soft); --accent-ink: var(--z-sudoku-ink); --accent-on: var(--z-sudoku-on); }
+[data-game="kruiswoord"] { --accent: var(--z-cross); --accent-soft: var(--z-cross-soft); --accent-ink: var(--z-cross-ink); }

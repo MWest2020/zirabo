@@ -25,7 +25,7 @@ const OUT = join(ROOT, 'app', 'www');
 export const LEFT_OUT = ['_headers', '_routes.json', 'embed', 'sw.js'];
 
 /** The site's policy (public/_headers) minus what only matters for frames: a <meta> cannot set frame-ancestors. */
-export const APP_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'";
+export const APP_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'";
 
 /** A page as the app serves it: the policy and the native script right after <meta charset>. */
 export function appPage(html, file = 'page') {

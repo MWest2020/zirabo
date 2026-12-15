@@ -52,8 +52,13 @@ test('home: Honeybomb, Klassiek and the full-version card', async ({ page }) => 
   await open(page, '/puzzels/');
   await expect(page.locator('#cardHoneybomb')).toBeVisible();
   await expect(page.locator('#cardWoordzoeker')).toContainText(themeForDate(themes, DATE).title);
-  await expect(page.locator('#cardSudoku')).toContainText('nog niet gespeeld');
-  await expect(page.locator('.card.soon')).toContainText('Kruiswoordraadsel');
+  await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'todo');
+  await expect(page.locator('#cardSudoku')).toContainText('Nog niet gespeeld');
+  await expect(page.locator('#hbState')).toContainText('Nog niet gespeeld');
+  await expect(page.locator('#cardKruiswoord')).toContainText('Binnenkort');
+  await expect(page.locator('#hubDate')).toHaveText('Zondag 20 december');
+  // one tile per puzzle, two a row on a phone
+  await expect(page.locator('.z-tile')).toHaveCount(4);
   await expect(page.locator('#full')).toContainText('Eén code voor alles');
   await page.locator('#fullBtn').click();
   await expect(page.locator('#unlockDialog')).toContainText('opent ook de volledige versie van Bazibo');
@@ -253,7 +258,38 @@ test('sudoku: pencil marks, a clash, undo, and solving the puzzle of the day', a
   await page.reload();
   await expect(page.locator('#status')).toContainText('Opgelost');
   await page.goto('/puzzels/');
-  await expect(page.locator('#sdState')).toContainText('Makkelijk: klaar in');
+  await expect(page.locator('#sdState')).toContainText('Klaar in');
+  await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('#sdState')).toHaveAttribute('title', 'Makkelijk');
+});
+
+test('Instellingen: light or dark on every puzzle page, kept on this device', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await open(page, '/puzzels/');
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await expect(page.locator('#themeSwitch [data-choice="auto"]')).toHaveAttribute('aria-pressed', 'true');
+  const lightBg = await bg();
+  await page.locator('#themeSwitch [data-choice="donker"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await bg()).not.toBe(lightBg);
+  await page.goto('/klassiek/sudoku/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/?lang=nl');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#backLink')).toBeVisible();
+  await page.goto('/puzzels/');
+  await expect(page.locator('#themeSwitch [data-choice="donker"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#themeSwitch [data-choice="auto"]').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
+  expect(await bg()).toBe(lightBg);
+});
+
+test('the fonts load from this site under the CSP', async ({ page }) => {
+  await open(page, '/klassiek/sudoku/');
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')));
+  expect(loaded).toContain('Zirabo Sans');
+  expect(loaded).toContain('Zirabo Serif');
 });
 
 test.describe('offline', () => {

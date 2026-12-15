@@ -32,7 +32,8 @@ takes a minute or two.
 - Hidden words are common words; every other real word you can trace on the grid counts as a
   bonus word (offensive words never do). A path that is no word just says "Not a word".
 - Plain HTML/CSS/JS, no framework, no build step for the site. One Cloudflare Pages Function draws the
-  share image and the teaser page. No analytics, no external scripts or fonts, no cookies.
+  share image and the teaser page. No analytics, no external scripts, no cookies; the two fonts are
+  served from the site itself.
 
 ## Layout
 
@@ -47,11 +48,13 @@ takes a minute or two.
 | `generator/` | Word lists, puzzle generator and validator ([generator/README.md](generator/README.md)) |
 | `data/` | Derived word lists (`targets.txt` common words, `dictionary.txt` every real word that counts) and their licences ([data/LICENSES.md](data/LICENSES.md)) |
 | `reports/validation-report.md` | Latest validator report (no words in it) |
-| `public/puzzels/`, `public/klassiek/` | The puzzle home and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` (colours shared with the game in `public/css/tokens.css`) |
+| `public/puzzels/`, `public/klassiek/` | The puzzle home (one tile per puzzle, Instellingen) and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` with Zirabo's colours in `public/css/zirabo.css` (Honeybomb's own in `public/css/tokens.css`); look and choices: [docs/design.md](docs/design.md#zirabos-own-face-15-dec-2026) |
+| `public/fonts/`, `public/css/fonts.css` | Zirabo's fonts, Newsreader and Public Sans (SIL OFL 1.1, licences beside them and in `/licenses.txt`), cut by `scripts/subset-fonts.sh` |
+| `public/js/theme.js` | Light/dark as chosen under Instellingen, applied on every page before it paints |
 | `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
-| `design/app/`, `store/` | The app icon's drawings; the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
+| `design/app/`, `store/` | The app icon's drawings (the three variants in `design/app/variants/`, contact sheet: `node scripts/icon-sheet.mjs`); the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
 | `public/privacy/`, `PRIVACY.md` | Zirabo's privacy policy (the page, and the same text on GitHub until the site is live) |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |

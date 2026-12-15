@@ -1,5 +1,5 @@
 /* Honeybomb. Warm honey, a dark comb brown, a fuse that burns orange to red.
-   System fonts only: nothing is loaded from elsewhere. */
+   Zirabo's fonts, served from this site (fonts.css): nothing is loaded from elsewhere. */
 
 @import url('tokens.css');
 
@@ -16,7 +16,8 @@ html, body {
 body { min-height: 100vh; min-height: 100dvh; }
 
 a { color: var(--link); }
-@media (prefers-color-scheme: dark) { a { color: var(--honey); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) a { color: var(--honey); } }
+:root[data-theme="dark"] a { color: var(--honey); }
 
 button { font: inherit; }
 
@@ -47,10 +48,26 @@ button { font: inherit; }
 }
 
 .wordmark {
-  font-weight: 800;
-  font-size: 1.35rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45rem;
   letter-spacing: -.01em;
 }
+
+/* back to Zirabo's puzzle home, where the platform is open (the same round button as its pages) */
+.hb-back {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--comb-edge);
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+}
+.hb-back[hidden] { display: none; }
 
 .puzzle-no {
   font-weight: 700;
@@ -230,8 +247,9 @@ button { font: inherit; }
 .tile[data-hits="3"] polygon { fill: var(--comb-found-3); }
 .tile[data-hits="2"] text, .tile[data-hits="3"] text { fill: #fffaf0; }
 @media (prefers-color-scheme: dark) {
-  .tile[data-hits="3"] text { fill: #2b1a07; }
+  :root:not([data-theme="light"]) .tile[data-hits="3"] text { fill: #2b1a07; }
 }
+:root[data-theme="dark"] .tile[data-hits="3"] text { fill: #2b1a07; }
 
 .tile.active polygon { fill: var(--active); stroke: #a8341a; }
 .tile.active text { fill: var(--active-text); }
@@ -513,4 +531,10 @@ button { font: inherit; }
   24% { transform: translate(86px, 0); opacity: .9; }
   32% { transform: translate(43px, 75px); opacity: .9; }
   40%, 100% { transform: translate(43px, 75px); opacity: 0; }
+}
+
+/* the narrowest phones (320 px) with the back button: the mark makes room (the number says which puzzle) */
+@media (max-width: 359px) {
+  .top:has(.hb-back:not([hidden])) .brand img { display: none; }
+  .hb-back { width: 36px; height: 36px; }
 }

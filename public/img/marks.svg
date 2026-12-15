@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Zirabo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/></svg>.
+       Two tones from the page: the strong lines take `color` (currentColor), the filled parts
+       inherit `fill`. Drawn for Zirabo. -->
+  <symbol id="honeybomb" viewBox="0 0 48 48">
+    <path d="M24 13 L36 20 V34 L24 41 L12 34 V20 Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 13 V9.5 C24 6 28 4.5 31 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="34" cy="6.5" r="2.6" fill="currentColor"/>
+    <path d="M24 20 L30 23.5 V30.5 L24 34 L18 30.5 V23.5 Z" fill="currentColor" opacity=".35"/>
+  </symbol>
+  <symbol id="woordzoeker" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/>
+    <path d="M14.5 14.5 L33.5 33.5" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".3"/>
+    <circle cx="14.5" cy="14.5" r="2.4" fill="currentColor"/><circle cx="24" cy="14.5" r="1.8" fill="currentColor" opacity=".55"/><circle cx="33.5" cy="14.5" r="1.8" fill="currentColor" opacity=".55"/>
+    <circle cx="14.5" cy="24" r="1.8" fill="currentColor" opacity=".55"/><circle cx="24" cy="24" r="2.4" fill="currentColor"/><circle cx="33.5" cy="24" r="1.8" fill="currentColor" opacity=".55"/>
+    <circle cx="14.5" cy="33.5" r="1.8" fill="currentColor" opacity=".55"/><circle cx="24" cy="33.5" r="1.8" fill="currentColor" opacity=".55"/><circle cx="33.5" cy="33.5" r="2.4" fill="currentColor"/>
+  </symbol>
+  <symbol id="sudoku" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/>
+    <rect x="17.7" y="17.7" width="12.6" height="12.6" fill="currentColor" opacity=".3"/>
+    <path d="M17.7 6.5 V41.5 M30.3 6.5 V41.5 M6.5 17.7 H41.5 M6.5 30.3 H41.5" stroke="currentColor" stroke-width="2"/>
+    <path d="M30.3 5 H36 A7 7 0 0 1 43 12 V17.7 H30.3 Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="kruiswoord" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/>
+    <path d="M17.7 6.5 V41.5 M30.3 6.5 V41.5 M6.5 17.7 H41.5 M6.5 30.3 H41.5" stroke="currentColor" stroke-width="2"/>
+    <rect x="17.7" y="17.7" width="12.6" height="12.6" fill="currentColor"/>
+    <path d="M5 30.3 H17.7 V43 H12 A7 7 0 0 1 5 36 Z" fill="currentColor"/>
+    <path d="M33 9 H35.5 V14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>

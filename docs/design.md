@@ -379,3 +379,37 @@ around the same pages, no server, offline from the first start. How to build and
   `PRIVACY.md` is the same text for GitHub, the address to use until the site is live.
 - **No device count, as on the site** (open question 21): a code in the app is checked offline only.
 
+
+## Zirabo's own face (15 Dec 2026)
+
+Mark, 15 Dec: "Heeft het ook al een beetje tiles? Styling? Screens?" Zirabo now looks like itself,
+not like Honeybomb and not like Bazibo (no characters, no cut paper).
+
+- **Home in tiles** (`/puzzels/`): one big tile per puzzle (Honeybomb, Woordzoeker, Sudoku,
+  Kruiswoord "binnenkort"), two a row on a phone, four on a tablet in landscape and on desktop. Each
+  tile has its puzzle's colour (a band on top, a soft fill), a drawn mark (`public/img/marks.svg`, two
+  tones from the page: `color` and `fill`) and today's state at its foot: *Nog niet gespeeld*,
+  *Bezig · 1:36* or *Klaar in 5:12* (done at any level; the level in the title). Below: the
+  full-version card and Instellingen.
+- **Instellingen › Weergave**: Automatisch (the system's), Licht, Donker. Kept as
+  `pref:theme` on the device; `js/theme.js` (a plain script in `<head>`, before the styles paint)
+  sets `data-theme` on every page, Honeybomb's included.
+- **Colours** (`public/css/zirabo.css`): warm paper `#f4f1ea`, ink `#1c2130`; per puzzle a strong,
+  soft and ink colour (honey, sage green, indigo, terracotta). Dark: ink-blue `#13161d` with lighter
+  accents. Every text pair is AA (4.5:1) or better and lines and marks 3:1, in both themes;
+  `tests/unit/zirabo-style.test.mjs` computes them from the CSS, so a colour change that breaks it fails CI.
+- **Type**: Newsreader (headings, served as "Zirabo Serif": a calm newspaper serif, the puzzle page of
+  a paper) with Public Sans (text, letters and digits in the grids, "Zirabo Sans": plain, open, clear
+  digits). Both SIL OFL 1.1, cut to Latin by `scripts/subset-fonts.sh` (66 kB together), served from
+  this site (`font-src 'self'`); credited in `/licenses.txt`, the licences beside the fonts.
+- **One header and one button for every puzzle**: a round back button, the puzzle's mark in its
+  colour, the name in the serif, the timer in a pill; switches (levels, sizes, theme) are one
+  segmented control with the chosen part in ink; buttons 44 px high. Honeybomb keeps its honey
+  colours (they are its tile's colour) and gets the fonts and the round back button to the home
+  where the platform is open (not in the embed).
+- **Icon**: three variants in `design/app/variants/` (A "Raster": a 4x4 grid whose filled cells spell
+  a Z, the diagonal in honey as a found word; B "Tegels": the four puzzle colours with a Z; C
+  "Monogram": a Z beside a honey crossword cell). A is the default: it says "puzzle" and "Z" at once,
+  stays readable at launcher size and is unlike Bazibo's. `node scripts/icon-sheet.mjs` draws the
+  contact sheet; `npm run app:icons` renders the launcher icons, launch screens, Play icon and the
+  feature graphics (nl, en) from the chosen one.

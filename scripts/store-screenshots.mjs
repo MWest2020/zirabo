@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phone screenshots for Zirabo's Play listing (store/screenshots/), the pages as the app shows them
+// Phone screenshots for Zirabo's Play listing (the home's tiles, sudoku, woordzoeker, Honeybomb, the home in dark) (store/screenshots/), the pages as the app shows them
 // (tests/fake-play.mjs stands in for the app, so the home sells through Google Play, never the
 // website's code card). 1080×1920 (9:16), as Play asks for phone screenshots. Needs a running server
 // (npm run dev) or HB_URL.
@@ -28,8 +28,17 @@ const shot = async (name) => {
   await p.screenshot({ path: `${out}/${name}.png` });
 };
 
+// The home with today's sudoku done and the woordzoeker started, so the tiles show both states.
+const day = '2027-01-14';
+await p.addInitScript((d) => {
+  const k = 'honeybomb:v1:klassiek:';
+  if (localStorage.getItem(k + 'done')) return;
+  localStorage.setItem(k + 'done', JSON.stringify({ [`sudoku:normaal:${d}`]: { ms: 312000, at: d } }));
+  localStorage.setItem(k + `p:woordzoeker:middel:${d}`, JSON.stringify({ found: [], ms: 96000 }));
+}, day);
 await p.goto(`${base}/puzzels/`);
-await p.waitForSelector('#cardSudoku');
+await p.waitForSelector('#sdState[data-state="done"]');
+await p.evaluate(() => document.fonts.ready);
 await shot('1-puzzels');
 
 await p.goto(`${base}/klassiek/sudoku/`);
@@ -64,5 +73,12 @@ await p.mouse.down();
 for (const pt of pts.slice(1)) await p.mouse.move(pt.x, pt.y, { steps: 3 });
 await p.screenshot({ path: `${out}/4-honeybomb.png` });
 await p.mouse.up();
+
+// The home in dark (Instellingen › Weergave › Donker).
+await p.goto(`${base}/puzzels/`);
+await p.waitForSelector('#sdState[data-state="done"]');
+await p.locator('#themeSwitch [data-choice="donker"]').click();
+await p.evaluate(() => window.scrollTo(0, 0));
+await shot('5-puzzels-donker');
 await b.close();
 console.log(`screenshots in ${out}`);

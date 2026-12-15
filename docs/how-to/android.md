@@ -75,8 +75,11 @@ keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | g
 ```
 
 The SHA-256 must be the upload certificate below. `npm run app:icons` renders the launcher icons,
-launch screens, `store/play-icon-512.png` and `store/feature-graphic-1024x500.png` from
-`design/app/*.svg` (Honeybomb's own mark).
+launch screens, `store/play-icon-512.png` and the feature graphics (nl, en) from
+`design/app/*.svg`: Zirabo's own icon, variant A "Raster" (a 4x4 puzzle grid whose filled cells spell a
+Z). The three variants are in `design/app/variants/`; `node scripts/icon-sheet.mjs sheet.png` draws them
+side by side. To take another, copy its two files over `design/app/background.svg` and
+`foreground.svg` and run `npm run app:icons` again.
 
 **CI:** the workflow `android` builds the AAB on every pull request (unsigned: a pull request's code
 never sees the upload key) and the signed AAB on every push to main that touches the app (artifact
