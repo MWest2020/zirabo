@@ -8,3 +8,4 @@ playwright-report/
 app/www/
 *.jks
 keystore.properties
+__pycache__/

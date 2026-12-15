@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The Android app's icons and launch screens, and the Play listing's icon and feature graphic, rendered
-// from Honeybomb's own drawings in design/app/ (background.svg, foreground.svg: the mark of
-// public/img/logo.svg). Run after changing a drawing, then commit the PNGs:
+// from the drawings in design/app/ (background.svg, foreground.svg: Honeybomb's mark of public/img/logo.svg,
+// Zirabo's icon until it has its own). Run after changing a drawing, then commit the PNGs:
 //
 //   npm run app:icons        (Playwright's Chromium renders; npx playwright install chromium first)
 //
 // Writes android/app/src/main/res/mipmap-*/ic_launcher{,_round,_foreground}.png, the splash.png files
 // in drawable*/ (the sizes Capacitor's template uses), store/play-icon-512.png and
-// store/feature-graphic-1024x500.png.
+// store/feature-graphic-1024x500.png (Dutch) and store/feature-graphic-en-1024x500.png (English).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,13 +45,13 @@ const splash = (w, h) => {
   return `<div style="width:${w}px;height:${h}px;background:${CREAM};display:flex;align-items:center;justify-content:center">
     <img src="${FG}" style="width:${mark}px;height:${mark}px"></div>`;
 };
-const feature = () => `<div style="width:1024px;height:500px;position:relative;overflow:hidden;font-family:'DejaVu Sans',sans-serif">
+const feature = (line = 'Elke dag een gratis puzzel', games = 'Honeybomb · woordzoeker · sudoku') => `<div style="width:1024px;height:500px;position:relative;overflow:hidden;font-family:'DejaVu Sans',sans-serif">
   <img src="${BG}" style="position:absolute;left:0;top:-262px;width:1024px;height:1024px">
   <img src="${FG}" style="position:absolute;left:10px;top:20px;width:460px;height:460px">
   <div style="position:absolute;left:420px;top:150px;color:#2b1a07">
-    <div style="font-size:78px;font-weight:800;letter-spacing:-1px">Honeybomb</div>
-    <div style="font-size:34px;margin-top:14px;color:#6b4a1c">Elke dag een gratis puzzel</div>
-    <div style="font-size:28px;margin-top:10px;color:#8f5600">woordzoeker · sudoku · Honeybomb</div>
+    <div style="font-size:78px;font-weight:800;letter-spacing:-1px">Zirabo</div>
+    <div style="font-size:34px;margin-top:14px;color:#6b4a1c">${line}</div>
+    <div style="font-size:28px;margin-top:10px;color:#8f5600">${games}</div>
   </div></div>`;
 
 async function shoot(page, html, w, h, file) {
@@ -75,5 +75,6 @@ for (const [d, k] of Object.entries(DENSITIES)) {
 for (const [dir, [w, h]] of Object.entries(SPLASH)) await shoot(page, splash(w, h), w, h, join(RES, `${dir}/splash.png`));
 await shoot(page, icon(512, 'full').replace(/border-radius:[^;]+;/, ''), 512, 512, join(ROOT, 'store/play-icon-512.png'));
 await shoot(page, feature(), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
+await shoot(page, feature('A free puzzle every day', 'Honeybomb · word search · sudoku'), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
 await browser.close();
 console.log('icons, launch screens, Play icon and feature graphic written');

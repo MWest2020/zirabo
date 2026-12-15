@@ -1,4 +1,8 @@
-# Honeybomb design note
+# Zirabo design note
+
+Zirabo is the puzzle platform (Mark, 15 Dec 2026: "honeybomb mag Zirabo gaan heten"); Honeybomb is
+its honeycomb word game and keeps its name. Most of this note is about Honeybomb; the platform starts at
+[Puzzle platform: Klassiek](#puzzle-platform-klassiek-14-dec-2026).
 
 Short notes on how the puzzles are made, the choices taken, and where the words come from.
 
@@ -218,7 +222,8 @@ player's device. The share link holds only counts, an average, colours and the l
 Mark, 10 Dec: more puzzles than Honeybomb alone, at least a kruiswoordraadsel and woordzoekers in a
 section "Klassiek", then sudoku and more, with a €1 unlock. Proposal (issue #10, mail of 14 Dec):
 one app, a free puzzle of the day per game, €1 once for the rest. Built first, as a private
-preview: woordzoeker and sudoku. Next: the kruiswoordraadsel with our own Dutch clues.
+preview: woordzoeker and sudoku. The platform's name is **Zirabo** (Mark, 15 Dec 2026); the home is
+"Zirabo · Puzzels" (`/puzzels/`), Honeybomb is one of its games. Next: the kruiswoordraadsel with our own Dutch clues.
 
 **Pages.** `/puzzels/` is the home: Honeybomb, the Klassiek cards (woordzoeker, sudoku,
 kruiswoordraadsel "binnenkort") and the full-version card. `/klassiek/woordzoeker/` and
@@ -351,7 +356,8 @@ who edits the page can open it without paying. The code keeps honest people hone
 ## Android app (15 Dec 2026)
 
 Mark, 15 Dec: "top, dan richting een app gaan, en kan ik die bij de store gaan aanmelden". The puzzle
-platform as an Android app, `work.westerweel.honeybomb`, built as Bazibo builds its app: Capacitor
+platform as an Android app, **Zirabo** (`work.westerweel.zirabo`; until the rename of 15 Dec 2026
+`work.westerweel.honeybomb`, never uploaded), built as Bazibo builds its app: Capacitor
 around the same pages, no server, offline from the first start. How to build and release:
 [docs/how-to/android.md](how-to/android.md).
 
@@ -366,6 +372,10 @@ around the same pages, no server, offline from the first start. How to build and
 - **Folder pages.** Capacitor serves the root `index.html` for any path without a file name;
   `MainActivity` maps folder paths to their own `index.html`, so links stay as on the site.
 - **Own art.** The icon is Honeybomb's mark (the hex bomb of `public/img/logo.svg`) on a cream
-  honeycomb, drawn for this app (`design/app/`).
+  honeycomb, drawn for this app (`design/app/`); Zirabo's icon until it has a mark of its own. The
+  feature graphic says "Zirabo".
+- **Privacy page.** `/privacy/` (Dutch and English, no script), the privacy policy Play asks for;
+  the app ships it too, so it names no way to pay outside Google Play (`tests/unit/pages.test.mjs`).
+  `PRIVACY.md` is the same text for GitHub, the address to use until the site is live.
 - **No device count, as on the site** (open question 21): a code in the app is checked offline only.
 

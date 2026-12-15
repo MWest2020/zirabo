@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "work.westerweel.honeybomb"
+    namespace = "work.westerweel.zirabo"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "work.westerweel.honeybomb"
+        applicationId "work.westerweel.zirabo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // scripts/play-internal.py and the workflow android pass the next code Play expects
@@ -20,12 +20,12 @@ android {
     }
     // Play's upload key (docs/how-to/android.md; never in the repo). A properties file names storeFile,
     // storePassword, keyAlias and keyPassword; a relative storeFile is taken relative to that file:
-    // $HONEYBOMB_KEYSTORE_PROPERTIES, else ~/.config/honeybomb/keystore.properties. With neither the
+    // $ZIRABO_KEYSTORE_PROPERTIES, else ~/.config/zirabo/keystore.properties. With neither the
     // release is unsigned; a variable that points nowhere, a missing key or keystore stops the build.
     def keyFile = { ->
-        def env = System.getenv('HONEYBOMB_KEYSTORE_PROPERTIES')
-        def file = new File(env ?: "${System.getProperty('user.home')}/.config/honeybomb/keystore.properties")
-        if (env && !file.exists()) throw new GradleException("HONEYBOMB_KEYSTORE_PROPERTIES points to a file that does not exist: ${env}")
+        def env = System.getenv('ZIRABO_KEYSTORE_PROPERTIES')
+        def file = new File(env ?: "${System.getProperty('user.home')}/.config/zirabo/keystore.properties")
+        if (env && !file.exists()) throw new GradleException("ZIRABO_KEYSTORE_PROPERTIES points to a file that does not exist: ${env}")
         if (!file.exists()) return null
         def ks = new Properties()
         file.withInputStream { ks.load(it) }

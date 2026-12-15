@@ -1,10 +1,10 @@
-"""Honeybomb's Android app to Google Play's INTERNAL testing track, through the Play Developer API
+"""Zirabo's Android app to Google Play's INTERNAL testing track, through the Play Developer API
 (docs/how-to/android.md). Never another track: no closed or open testing, no production, no review.
 
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check
       Is the app in Play Console and can this key reach it? Prints the tracks and the highest
       version code. Exit 3 when Play answers "Package not found" (no app yet, no first upload by
-      hand yet, or the service account has no access to this app).
+      hand yet) or "no permission" (the service account has no access to this app yet).
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --next-code
       Prints the next version code (the highest Play knows + 1), for -PhbVersionCode.
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <file> --version-code <n> [--notes <file>] [--commit]
@@ -13,7 +13,7 @@
       edit is validated and deleted (a dry run). The commit asks for
       changesInReviewBehavior=ERROR_IF_IN_REVIEW: it fails instead of cancelling a review.
 
-The key: $HONEYBOMB_PLAY_KEY, else ~/.config/honeybomb/play-service-account.json, else Bazibo's
+The key: $ZIRABO_PLAY_KEY, else ~/.config/zirabo/play-service-account.json, else Bazibo's
 ~/.config/bubbels/play-service-account.json (the same Play developer account). Never printed.
 """
 import json
@@ -24,7 +24,7 @@ from pathlib import Path
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
-PACKAGE = "work.westerweel.honeybomb"
+PACKAGE = "work.westerweel.zirabo"
 TRACK = "internal"  # the only track this script ever writes
 API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}"
 UPLOAD = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PACKAGE}"
@@ -33,13 +33,13 @@ NOT_FOUND = 3
 
 
 def key_file():
-    env = os.environ.get("HONEYBOMB_PLAY_KEY")
+    env = os.environ.get("ZIRABO_PLAY_KEY")
     if env:
         return Path(env)
-    for p in (Path.home() / ".config/honeybomb/play-service-account.json", Path.home() / ".config/bubbels/play-service-account.json"):
+    for p in (Path.home() / ".config/zirabo/play-service-account.json", Path.home() / ".config/bubbels/play-service-account.json"):
         if p.exists():
             return p
-    sys.exit("no Play key: set HONEYBOMB_PLAY_KEY or put it in ~/.config/honeybomb/play-service-account.json")
+    sys.exit("no Play key: set ZIRABO_PLAY_KEY or put it in ~/.config/zirabo/play-service-account.json")
 
 
 def session():
@@ -57,6 +57,14 @@ def ok(r):
 
 def open_edit(s):
     r = s.post(f"{API}/edits", json={}, timeout=120)
+    if r.status_code == 403:
+        print(
+            f"Play: no access to {PACKAGE}. The app is in Play Console, but this service account may not\n"
+            "reach it yet: Play Console > Users and permissions > the service account > App permissions.\n"
+            "See docs/how-to/android.md.",
+            file=sys.stderr,
+        )
+        sys.exit(NOT_FOUND)
     if r.status_code == 404:
         print(
             f"Play: package {PACKAGE} not found. Either the app is not in Play Console yet, it has no first\n"

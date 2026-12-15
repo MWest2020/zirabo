@@ -1,15 +1,15 @@
-# Honeybomb's Android app (docs/how-to/android.md): the signed release AAB for Google Play, and the
+# Zirabo's Android app (docs/how-to/android.md): the signed release AAB for Google Play, and the
 # app tried on an emulator.
 #
 #   - pull request: the AAB, unsigned (a pull request's code never sees the upload key), and the debug
 #     APK started on an emulator (scripts/android-emulator.mjs).
-#   - push to main (app files changed): the AAB signed with the upload key, kept as a private artifact
+#   - push to main (app files changed): the AAB signed with the upload key, kept as an artifact
 #     for 14 days; and the emulator check.
 #   - workflow_dispatch, from main only: the signed AAB with the version code and name given; with
 #     `upload` it then goes to Google Play's INTERNAL testing track as a draft (scripts/play-internal.py;
 #     never another track). A dispatch never builds an unsigned release.
 #
-# Secrets (repository): HONEYBOMB_UPLOAD_KEYSTORE_B64 (the keystore, base64), HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD
+# Secrets (repository): ZIRABO_UPLOAD_KEYSTORE_B64 (the keystore, base64), ZIRABO_UPLOAD_KEYSTORE_PASSWORD
 # (store and key password, letters and digits); for `upload` also PLAY_SERVICE_ACCOUNT_JSON.
 name: android
 run-name: "${{ github.event_name == 'workflow_dispatch' && format('Android {0} ({1}){2}', inputs.version_name, inputs.version_code, inputs.upload && ' to internal testing' || '') || 'Android app' }}"
@@ -82,8 +82,8 @@ jobs:
         id: build
         env:
           # the key only for main (a push, or a dispatch from main): never for a pull request's code
-          KEYSTORE_B64: ${{ github.ref == 'refs/heads/main' && secrets.HONEYBOMB_UPLOAD_KEYSTORE_B64 || '' }}
-          KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD || '' }}
+          KEYSTORE_B64: ${{ github.ref == 'refs/heads/main' && secrets.ZIRABO_UPLOAD_KEYSTORE_B64 || '' }}
+          KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ZIRABO_UPLOAD_KEYSTORE_PASSWORD || '' }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           CODE: ${{ inputs.version_code || github.run_number }}
@@ -102,10 +102,10 @@ jobs:
             mkdir -p "$key"
             echo "$KEYSTORE_B64" | base64 -d > "$key/upload-keystore.jks"
             printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$key/keystore.properties"
-            export HONEYBOMB_KEYSTORE_PROPERTIES="$key/keystore.properties"
+            export ZIRABO_KEYSTORE_PROPERTIES="$key/keystore.properties"
             signed=true
           elif [ "$EVENT" != pull_request ]; then
-            echo "::error::no upload key in the repository secrets (HONEYBOMB_UPLOAD_KEYSTORE_B64, HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD): main never builds an unsigned release"; exit 1
+            echo "::error::no upload key in the repository secrets (ZIRABO_UPLOAD_KEYSTORE_B64, ZIRABO_UPLOAD_KEYSTORE_PASSWORD): main never builds an unsigned release"; exit 1
           else
             echo "::notice::a pull request builds the AAB unsigned; main signs it (docs/how-to/android.md)"
           fi
@@ -120,8 +120,8 @@ jobs:
             got=$(sed -n 's/^\s*SHA256: //p' <<< "$certs" | sed -n 1p)
             [ "$got" = "$UPLOAD_CERT" ] || { echo "::error::the AAB is signed with $got, not the upload key $UPLOAD_CERT"; exit 1; }
           fi
-          file="honeybomb-$NAME-$CODE.aab"
-          [ "$signed" = true ] || file="honeybomb-$NAME-$CODE-unsigned.aab"
+          file="zirabo-$NAME-$CODE.aab"
+          [ "$signed" = true ] || file="zirabo-$NAME-$CODE-unsigned.aab"
           mkdir -p out && cp "$aab" "out/$file"
           (cd out && sha256sum "$file" > SHA256SUMS)
           echo "file=$file" >> "$GITHUB_OUTPUT"
@@ -131,7 +131,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: honeybomb-aab
+          name: zirabo-aab
           path: out/
           retention-days: 14
       # Google Play, internal testing only (a draft release), from main only
@@ -149,7 +149,7 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/play.json"' EXIT
           (cd out && sha256sum -c SHA256SUMS)
           printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
-          HONEYBOMB_PLAY_KEY="$RUNNER_TEMP/play.json" uv run -q --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab "out/$FILE" --version-code "$CODE" --commit
+          ZIRABO_PLAY_KEY="$RUNNER_TEMP/play.json" uv run -q --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab "out/$FILE" --version-code "$CODE" --commit
 
   emulator:
     name: Debug APK on an emulator

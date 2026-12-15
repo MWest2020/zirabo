@@ -1,7 +1,9 @@
 # The Android app: build and release
 
-Honeybomb's puzzle platform as an Android app (Mark, 15 Dec 2026: "dan richting een app gaan, en kan
-ik die bij de store gaan aanmelden"). Package `work.westerweel.honeybomb`, name "Honeybomb". Built
+Zirabo, the puzzle platform, as an Android app (Mark, 15 Dec 2026: "dan richting een app gaan, en kan
+ik die bij de store gaan aanmelden"). Package `work.westerweel.zirabo`, name "Zirabo" (the app Mark
+made in Play Console on 15 Dec 2026; built first as `work.westerweel.honeybomb`, which was never
+uploaded to Play). Built
 the way Bazibo builds its app (MWest2020/bazibo `docs/release.md`): Capacitor around the same pages,
 Google Play Billing through `cordova-plugin-purchase`, a code entry for a code the player already has.
 
@@ -78,25 +80,26 @@ launch screens, `store/play-icon-512.png` and `store/feature-graphic-1024x500.pn
 
 **CI:** the workflow `android` builds the AAB on every pull request (unsigned: a pull request's code
 never sees the upload key) and the signed AAB on every push to main that touches the app (artifact
-`honeybomb-aab`, private, 14 days; signature and upload certificate checked), and starts the debug APK on an emulator
+`zirabo-aab`, 14 days; signature and upload certificate checked; the repository is public, so a run's artifact can be
+downloaded by anyone signed in to GitHub, which is harmless for an AAB), and starts the debug APK on an emulator
 (`scripts/android-emulator.mjs`: the home, a tap on Sudoku opens its page, back returns, no crash, none
 of the website's selling words). Run it by hand for a release (from main only):
 
 ```sh
-gh workflow run android.yml -R MWest2020/honeybomb -f version_code=<n> -f version_name=<x.y.z> [-f upload=true]
+gh workflow run android.yml -R MWest2020/zirabo -f version_code=<n> -f version_name=<x.y.z> [-f upload=true]
 ```
 
 ## The upload key
 
 Play App Signing: Google keeps the app signing key; we hold only the upload key (made 15 Dec 2026).
 
-- keystore `~/.config/honeybomb/upload-keystore.jks` (PKCS12, alias `upload`, RSA 4096, valid to 2054)
-  and `~/.config/honeybomb/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`,
-  `keyPassword`), both 0600; `android/app/build.gradle` reads `$HONEYBOMB_KEYSTORE_PROPERTIES`, else
+- keystore `~/.config/zirabo/upload-keystore.jks` (PKCS12, alias `upload`, RSA 4096, valid to 2054)
+  and `~/.config/zirabo/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`,
+  `keyPassword`), both 0600; `android/app/build.gradle` reads `$ZIRABO_KEYSTORE_PROPERTIES`, else
   that file; without either the release is unsigned.
-- repository secrets `HONEYBOMB_UPLOAD_KEYSTORE_B64` and `HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD` (the
+- repository secrets `ZIRABO_UPLOAD_KEYSTORE_B64` and `ZIRABO_UPLOAD_KEYSTORE_PASSWORD` (the
   workflow `android`).
-- backup: OpenBao KV v2 `kv/honeybomb/play-upload` (fields `keystore_b64`, `store_password`,
+- backup: OpenBao KV v2 `kv/honeybomb/play-upload` (path from before the rename) (fields `keystore_b64`, `store_password`,
   `key_alias`, `key_password`, `cert_sha256`), as Bazibo's `kv/bubbels/play-upload`.
 - upload certificate SHA-256:
   `71:79:D0:E7:FB:37:C3:EF:06:CC:E0:96:D3:4D:D1:41:78:D2:21:DE:34:A0:A1:7D:03:85:ED:18:FF:1C:F5:AE`
@@ -107,11 +110,11 @@ certificate. Never commit a keystore (`*.jks`, `keystore.properties` are ignored
 ## Release to internal testing
 
 `scripts/play-internal.py` writes only the **internal** track, as a draft release; never another
-track, never a review. The key: `$HONEYBOMB_PLAY_KEY`, else `~/.config/honeybomb/play-service-account.json`,
+track, never a review. The key: `$ZIRABO_PLAY_KEY`, else `~/.config/zirabo/play-service-account.json`,
 else Bazibo's service account (`~/.config/bubbels/play-service-account.json`, the same Play account).
 
 ```sh
-uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check       # exit 3: not in Play yet
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check       # exit 3: not in Play yet, or no access
 uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --next-code
 uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <aab> --version-code <n> [--commit]
 ```
@@ -120,29 +123,23 @@ Play keeps a draft app's releases as drafts: roll it out to the testers in Play 
 release › Testing › Internal testing. Every commit asks for `changesInReviewBehavior=ERROR_IF_IN_REVIEW`.
 For the workflow's `upload`, the repository also needs the secret `PLAY_SERVICE_ACCOUNT_JSON`.
 
-### One-time steps in Play Console (Mark)
+### Store listing through the API
 
-The Play API cannot create an app or make its first release, and Play only lets you create an in-app
-product after a build with the BILLING permission is uploaded. So, in this order:
+`scripts/play-listing.py` writes the store listing (nl-NL and en-US texts from `store/listing-*.md`),
+the contact e-mail and the graphics (icon, feature graphic, phone screenshots from `store/`); never a
+release or a track. Dry run without `--commit`; `--not-for-review` keeps the changes out of Play's
+review (a published app would otherwise send them by itself). Exit 3 while the service account has no
+access.
 
-1. Create the app: name `Honeybomb`, default language Dutch (nl-NL), Game, Free; the package name
-   `work.westerweel.honeybomb` is fixed by the first upload.
-2. Test and release › Testing › Internal testing › Create new release: upload the AAB
-   `honeybomb-1.0.0-1.aab` (the private draft release `android-1.0.0` in this repository, or the
-   artifact `honeybomb-aab` of a workflow run; the artifact can be missing when the account's Actions
-   storage is full), release name `1.0.0`, Save and roll out to the testers.
-3. Users and permissions: give the service account Bazibo uses access to this app (Release to
-   testing tracks, Manage testing tracks), so `scripts/play-internal.py` can reach it.
-4. Monetise with Play › Products › One-time products › Create: product ID `full_unlock`, name
-   `Volledige versie`, description `Alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel
-   en op elk niveau.`, one purchase option "Buy" (backwards compatible), price EUR 1,00, Activate.
-5. Testers: Internal testing › Testers: a list with Mark's Google account; Setup › License testing:
-   the same account (test purchases, no money moves).
-6. On the phone, from the testing link: buy, restart (also offline), "Aankoop herstellen" after a
-   reinstall, a Bazibo code through "Al een code?", Sudoku and Woordzoeker archive open.
+```sh
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit [--not-for-review]]
+```
 
-Production (store listing, privacy policy URL, Data safety, content rating, target audience, review)
-waits on Mark's word; texts and answers are in `store/listing-nl.md`.
+### Mark's steps in Play Console
+
+In order, with the literal values: [store/forms.md](../../store/forms.md). The Play API cannot
+create an app, the first upload may have to be by hand, and Play only lets you create an in-app
+product after a build with the BILLING permission is uploaded. Production waits on Mark's word.
 
 ## Not checked on this host
 
