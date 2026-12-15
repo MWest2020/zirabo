@@ -3,9 +3,11 @@
 //
 // Free: today's puzzle of every game at every level. The full version (€1 once) adds the archive
 // (the puzzles of earlier days) and endless new puzzles. Nothing leaves the device: progress
-// and the unlock live in localStorage only.
+// and the unlock (a preview flag or the kept code) live in localStorage only.
 
 import { zonedDate } from '../daily.js';
+import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
+import { REVOKED } from './revoked.js';
 
 const PREFIX = 'honeybomb:v1:klassiek:';
 const DAY_MS = 86400000;
@@ -127,18 +129,73 @@ export const savePref = (name, value) => write(`pref:${name}`, value);
 //   "off"   nothing for sale yet: locked puzzles say "binnenkort".
 //   "stub"  PREVIEW ONLY: a button unlocks this device without paying, to try the locked parts.
 //           Only on local and preview hosts (isPreviewHost); anywhere else it behaves as "off".
-//   "code"  later: a signed code like Bazibo's (Ed25519, checked offline). Not built yet.
-// No payment runs anywhere in this version.
+//   "code"  one code for everything (Mark, 15 Dec 2026): the signed €1 web code of Bazibo, checked
+//           offline (unlock-code.js). On local and preview hosts only, until `unlock.codePublic` is
+//           true; anywhere else, before that, it behaves as "off".
+// No payment runs on this site: the code is bought through Bazibo's Stripe Payment Link.
 
 export function unlockMode(cfg, hostname) {
-  const mode = cfg.platform?.unlock?.mode ?? 'off';
-  // The stub only ever works on local and preview hosts: an allowlist, so any other domain is "off".
+  const unlock = cfg.platform?.unlock ?? {};
+  const mode = unlock.mode ?? 'off';
+  // Allowlists: any other domain is "off" unless the config says otherwise for the code.
   if (mode === 'stub' && isPreviewHost(hostname)) return 'stub';
+  if (mode === 'code' && (isPreviewHost(hostname) || unlock.codePublic === true)) return 'code';
   return 'off';
 }
 
+/** Localhost only (never a preview or public host): the e2e tests sign codes with a key of their own. */
+const isLocalHost = (hostname) => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(normHost(hostname));
+
+function codeOptions(hostname) {
+  const w = typeof window === 'undefined' ? {} : window;
+  const testKey = isLocalHost(hostname) && typeof w.__hbUnlockTestKey === 'string' ? w.__hbUnlockTestKey : null;
+  const testRevoked = isLocalHost(hostname) && Array.isArray(w.__hbUnlockTestRevoked) ? w.__hbUnlockTestRevoked : [];
+  return { publicKey: testKey ?? UNLOCK_PUBLIC_KEY, revoked: [...REVOKED, ...testRevoked] };
+}
+
+/** Whether the kept code checked out at this page's start (loadUnlock); code mode only. */
+let codeOwned = false;
+
+/**
+ * At every page start, before anything asks isUnlocked: the kept code is checked offline again.
+ * A code that no longer verifies (tampered, revoked, another key) is removed and opens nothing;
+ * one that this browser cannot check ('unsupported') is kept for a newer browser.
+ * Resolves { owned, reason }.
+ */
+export async function loadUnlock(cfg, hostname) {
+  codeOwned = false;
+  if (unlockMode(cfg, hostname) !== 'code') return { owned: false };
+  const kept = read('unlock', null);
+  if (kept?.kind !== 'code' || typeof kept.code !== 'string') return { owned: false };
+  const r = await verifyCode(kept.code, codeOptions(hostname));
+  if (r.ok) {
+    codeOwned = true;
+    return { owned: true };
+  }
+  if (r.reason !== 'unsupported') write('unlock', undefined);
+  return { owned: false, reason: r.reason };
+}
+
 export function isUnlocked(cfg, hostname) {
-  return unlockMode(cfg, hostname) === 'stub' && read('unlock', null)?.kind === 'preview';
+  const mode = unlockMode(cfg, hostname);
+  if (mode === 'stub') return read('unlock', null)?.kind === 'preview';
+  if (mode === 'code') return codeOwned;
+  return false;
+}
+
+/**
+ * A code that was typed, pasted or opened from a link. Resolves the verifyCode result, plus
+ * `already: true` when this device was open already (its own code stays) and reason 'storage' when
+ * the browser will not keep it. Code mode only ('off' otherwise).
+ */
+export async function redeemCode(cfg, hostname, input) {
+  if (unlockMode(cfg, hostname) !== 'code') return { ok: false, reason: 'off' };
+  const r = await verifyCode(input, codeOptions(hostname));
+  if (!r.ok) return r;
+  if (codeOwned) return { ok: true, already: true };
+  if (!write('unlock', { kind: 'code', code: r.code, at: new Date().toISOString().slice(0, 10) })) return { ok: false, reason: 'storage' };
+  codeOwned = true;
+  return { ok: true };
 }
 
 export function previewUnlock(cfg, hostname) {
@@ -146,7 +203,11 @@ export function previewUnlock(cfg, hostname) {
   return write('unlock', { kind: 'preview', at: new Date().toISOString().slice(0, 10) });
 }
 
-export const previewLock = () => write('unlock', undefined);
+/** Locks this device again: the preview flag or the kept code. */
+export function previewLock() {
+  codeOwned = false;
+  return write('unlock', undefined);
+}
 
 // ---------- offline ----------
 

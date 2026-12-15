@@ -2,9 +2,11 @@
 // the "Meer puzzels" bar (archive and new puzzles, behind the full version) and the unlock card.
 import {
   klassiekOpen, unlockMode, isUnlocked, previewUnlock, archiveDates, dateLabel, pickPuzzle, needsUnlock,
-  today, doneEntry, formatTime, registerOffline, loadPref, savePref,
+  today, doneEntry, formatTime, registerOffline, loadPref, savePref, loadUnlock, redeemCode,
 } from './platform.js';
 import { randomSeed } from './rng.js';
+import { takeUnlockParam } from './unlock-code.js';
+import { makeQuestion, isAnswer, MAX_TRIES } from './gate.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -45,6 +47,7 @@ export async function startPage({ game, levels, defaultLevel }) {
     return null;
   }
   registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site
+  const linked = await startUnlock(cfg, host);
   const params = new URLSearchParams(location.search);
   const saved = loadPref(`level:${game}`, null);
   const level = levels.includes(params.get('niveau')) ? params.get('niveau')
@@ -52,11 +55,140 @@ export async function startPage({ game, levels, defaultLevel }) {
   const date = today(cfg);
   const pick = pickPuzzle(params, date, cfg.platform?.archiveDays ?? 30);
   const ctx = { cfg, host, game, level, levels, date, pick };
+  watchUnlockLink(ctx);
   if (needsUnlock(pick) && !isUnlocked(cfg, host)) {
     showLockedPage(ctx);
+    if (linked) showLinkResult(ctx, linked);
     return null;
   }
+  if (linked) setTimeout(() => showLinkResult(ctx, linked), 0);
   return ctx;
+}
+
+// ---------- the code: the link from the mail, the adult question, the code card ----------
+
+/**
+ * Every Klassiek page start: the `#unlock=` link taken from the address first (before anything else
+ * reads it), then the kept code checked offline, then the linked code redeemed. The link needs no
+ * adult question: whoever opens it took it from the buyer's mail or the claim page. Resolves the
+ * linked code's result, or null when the address had none.
+ */
+export async function startUnlock(cfg, host) {
+  const linked = takeUnlockParam(window);
+  await loadUnlock(cfg, host);
+  if (linked === null) return null;
+  return redeemCode(cfg, host, linked);
+}
+
+/** A link opened in a tab that already shows a Klassiek page (only the fragment changes). */
+export function watchUnlockLink(ctx, after) {
+  window.addEventListener('hashchange', async () => {
+    const code = takeUnlockParam(window);
+    if (code === null) return;
+    showLinkResult(ctx, await redeemCode(ctx.cfg, ctx.host, code), after);
+  });
+}
+
+const CODE_PROBLEM = {
+  off: 'Een code invullen kan hier nog niet.',
+  revoked: 'Deze code is ingetrokken. Klopt dat niet? Mail mark@westerweel.work.',
+  unsupported: 'Deze browser is te oud voor codes; probeer Chrome, Firefox of Safari (bijgewerkt).',
+  storage: 'Je browser blokkeert opslag hier, dus de code kan niet onthouden worden.',
+};
+const codeProblem = (reason) => CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
+
+function showDialog(dlg) {
+  if (dlg.open) return;
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
+
+/** What a code from a link did, in the unlock dialog. Closing it reloads (or calls `after`) when it opened something. */
+export function showLinkResult(ctx, r, after) {
+  const dlg = $('unlockDialog');
+  dlg.textContent = '';
+  const ok = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeDone' }, 'Verder');
+  const opened = r.ok && !r.already;
+  ok.addEventListener('click', () => {
+    dlg.close();
+    if (opened) { if (after) after(); else location.reload(); }
+  });
+  const text = r.ok
+    ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
+    : codeProblem(r.reason);
+  dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, text), h('div', { class: 'kl-actions' }, ok));
+  showDialog(dlg);
+}
+
+/**
+ * The adult question, in the unlock dialog: a multiplication in words, typed in digits. Passing
+ * calls `onPass`; after MAX_TRIES wrong answers the dialog closes.
+ */
+export function openGate(onPass) {
+  const dlg = $('unlockDialog');
+  let tries = 0;
+  let q = makeQuestion();
+  dlg.textContent = '';
+  const ask = h('p', { id: 'gateQuestion' }, q.text);
+  const input = h('input', { id: 'gateAnswer', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'aria-labelledby': 'gateQuestion' });
+  const note = h('p', { class: 'kl-hint', id: 'gateStatus', role: 'status' });
+  const cancel = h('button', { type: 'button', class: 'kl-btn' }, 'Annuleren');
+  cancel.addEventListener('click', () => dlg.close());
+  const form = h('form', { class: 'kl-gate' },
+    h('h2', {}, 'Voor volwassenen'), h('p', {}, 'Beantwoord eerst deze vraag, in cijfers.'), ask, input, note,
+    h('div', { class: 'kl-actions' }, h('button', { type: 'submit', class: 'kl-btn kl-primary', id: 'gateOk' }, 'Verder'), cancel));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (isAnswer(q, input.value)) { onPass(); return; }
+    tries += 1;
+    if (tries >= MAX_TRIES) { dlg.close(); return; }
+    q = makeQuestion();
+    ask.textContent = q.text;
+    input.value = '';
+    note.textContent = 'Dat klopt niet. Hier is een nieuwe vraag.';
+    input.focus();
+  });
+  dlg.append(form);
+  showDialog(dlg);
+  input.focus();
+}
+
+/** The code card (after the adult question): how to buy, and the field for a code or its link. */
+export function openCodeCard(ctx, { after } = {}) {
+  const dlg = $('unlockDialog');
+  const unlock = ctx.cfg.platform?.unlock ?? {};
+  const price = unlock.price ?? '€1';
+  const payUrl = typeof unlock.payUrl === 'string' && /^https:\/\/buy\.stripe\.com\//.test(unlock.payUrl) ? unlock.payUrl : '';
+  dlg.textContent = '';
+  const body = [h('h2', {}, 'Code invullen')];
+  if (payUrl) {
+    body.push(
+      h('ol', { class: 'kl-steps' },
+        h('li', {}, `Tik op "Naar betalen (${price})": je gaat naar Stripe.`),
+        h('li', {}, `Betaal ${price} (bijvoorbeeld iDEAL of kaart) en vul je e-mailadres in.`),
+        h('li', {}, 'Na het betalen zie je je code meteen op het scherm. Je krijgt hem ook per mail.'),
+        h('li', {}, 'Kopieer de code (of de link uit de mail) en plak hem hieronder.')),
+      h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, `Naar betalen (${price})`),
+    );
+  }
+  body.push(h('p', { class: 'kl-hint' }, 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
+  const input = h('textarea', { id: 'codeInput', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Je code of de link uit de mail', placeholder: 'BZB1.…' });
+  const note = h('p', { class: 'kl-hint', id: 'codeStatus', role: 'status' });
+  const go = h('button', { type: 'submit', class: 'kl-btn kl-primary', id: 'codeSubmit' }, 'Ontgrendel');
+  const cancel = h('button', { type: 'button', class: 'kl-btn' }, 'Annuleren');
+  cancel.addEventListener('click', () => dlg.close());
+  const form = h('form', { class: 'kl-code' }, h('label', { for: 'codeInput' }, 'Je code'), input, note, h('div', { class: 'kl-actions' }, go, cancel));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    go.disabled = true;
+    note.textContent = 'Even controleren…';
+    const r = await redeemCode(ctx.cfg, ctx.host, input.value);
+    go.disabled = false;
+    if (!r.ok) { note.textContent = codeProblem(r.reason); return; }
+    showLinkResult(ctx, r, after);
+  });
+  dlg.append(...body, form);
+  showDialog(dlg);
+  input.focus();
 }
 
 function fatal(text, href) {
@@ -147,7 +279,12 @@ export function openUnlock(ctx, { after } = {}) {
     h('p', {}, `Eén keer ${price}, voor altijd: alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel en op elk niveau. Geen account, geen reclame.`),
   ];
   const actions = h('div', { class: 'kl-actions' });
-  if (mode === 'stub') {
+  if (mode === 'code') {
+    body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
+    const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeStart' }, 'Kopen of code invullen');
+    go.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
+    actions.append(go);
+  } else if (mode === 'stub') {
     body.push(h('p', { class: 'kl-preview-note' }, 'Preview: betalen is nog niet ingebouwd. Deze knop opent alles op dit apparaat, zonder te betalen.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'previewUnlock' }, 'Open alles (preview)');
     go.addEventListener('click', () => {
@@ -165,7 +302,7 @@ export function openUnlock(ctx, { after } = {}) {
   }
   actions.append(close);
   dlg.append(...body, actions);
-  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  showDialog(dlg);
 }
 
 function hideOutsideMain() {

@@ -18,13 +18,19 @@ test('Klassiek is open on previews, closed on the public domain until klassiekPu
   assert.ok(klassiekOpen({ ...cfg, platform: { ...cfg.platform, klassiekPublic: true } }, 'honeybomb.westerweel.work'));
 });
 
-test('the preview unlock never works on the public domain; no other mode exists yet', () => {
-  assert.equal(unlockMode(cfg, 'localhost'), cfg.platform.unlock.mode);
-  assert.equal(unlockMode(cfg, 'honeybomb.westerweel.work'), 'off');
-  for (const h of ['honeybomb.westerweel.work.', 'www.honeybomb.westerweel.work', 'westerweel.work', '']) assert.equal(unlockMode(cfg, h), 'off', h);
-  assert.equal(unlockMode(cfg, 'feat-klassiek.honeybomb.pages.dev'), 'stub');
-  const code = { ...cfg, platform: { ...cfg.platform, unlock: { mode: 'code' } } };
-  assert.equal(unlockMode(code, 'localhost'), 'off');
+test('the code unlock works on previews only until codePublic; the stub never on the public domain', () => {
+  assert.equal(cfg.platform.unlock.mode, 'code');
+  assert.equal(cfg.platform.unlock.codePublic, false, 'stays false until Mark says live');
+  assert.match(cfg.platform.unlock.payUrl, /^https:\/\/buy\.stripe\.com\//, 'the live link, never a test-mode one');
+  assert.equal(unlockMode(cfg, 'localhost'), 'code');
+  assert.equal(unlockMode(cfg, 'feat-een-code.honeybomb.pages.dev'), 'code');
+  for (const h of ['honeybomb.westerweel.work', 'honeybomb.westerweel.work.', 'www.honeybomb.westerweel.work', 'westerweel.work', '']) assert.equal(unlockMode(cfg, h), 'off', h);
+  const pub = { ...cfg, platform: { ...cfg.platform, unlock: { ...cfg.platform.unlock, codePublic: true } } };
+  assert.equal(unlockMode(pub, 'honeybomb.westerweel.work'), 'code');
+  const stub = { ...cfg, platform: { ...cfg.platform, unlock: { mode: 'stub', codePublic: true } } };
+  assert.equal(unlockMode(stub, 'localhost'), 'stub');
+  assert.equal(unlockMode(stub, 'honeybomb.westerweel.work'), 'off', 'codePublic never opens the stub');
+  assert.equal(unlockMode({ ...cfg, platform: { ...cfg.platform, unlock: { mode: 'nope' } } }, 'localhost'), 'off');
 });
 
 test('dates', () => {

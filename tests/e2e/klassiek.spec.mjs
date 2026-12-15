@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { generateWordSearch, WS_SIZES, themeForDate, cellsOf } from '../../public/js/klassiek/wordsearch.js';
 import { generateSudoku } from '../../public/js/klassiek/sudoku.js';
+import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
 
 const { themes } = JSON.parse(readFileSync(new URL('../../public/klassiek/woordzoeker/thema-nl.json', import.meta.url)));
 const START = new Date('2026-12-20T09:00:00+01:00');
@@ -13,8 +14,37 @@ const START = new Date('2026-12-20T09:00:00+01:00');
 test.use({ serviceWorkers: 'block' });
 const DATE = '2026-12-20';
 
+// Codes signed with a key made here; the page takes it as the issuer's key on localhost only.
+const ED = { name: 'Ed25519' };
+const keys = await crypto.subtle.generateKey(ED, true, ['sign', 'verify']);
+const TEST_KEY = b64urlEncode(new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey)));
+async function signCode(id = 7) {
+  const payload = new Uint8Array(16);
+  payload.set([1, 1, 0, 0, 0x4f, 0xd5]); // version 1, product 1 (the full version), day 20437
+  payload.fill(id, 6);
+  const context = new TextEncoder().encode('bazibo-unlock-v1');
+  const data = new Uint8Array([...context, ...payload]);
+  const sig = new Uint8Array(await crypto.subtle.sign(ED, keys.privateKey, data));
+  return `BZB1.${b64urlEncode(payload)}.${b64urlEncode(sig)}`;
+}
+
+const NUMBERS = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
+/** Answers the adult question ("Hoeveel is zeven keer acht?"), first wrongly when `wrongFirst`. */
+async function passGate(page, wrongFirst = false) {
+  if (wrongFirst) {
+    await page.locator('#gateAnswer').fill('1');
+    await page.locator('#gateOk').click();
+    await expect(page.locator('#gateStatus')).toContainText('klopt niet');
+  }
+  const text = await page.locator('#gateQuestion').textContent();
+  const [, a, b] = /Hoeveel is (\S+) keer (\S+)\?/.exec(text);
+  await page.locator('#gateAnswer').fill(String(NUMBERS.indexOf(a) * NUMBERS.indexOf(b)));
+  await page.locator('#gateOk').click();
+}
+
 async function open(page, path) {
   await page.clock.install({ time: START });
+  await page.addInitScript((key) => { window.__hbUnlockTestKey = key; }, TEST_KEY);
   await page.goto(path);
 }
 
@@ -24,10 +54,61 @@ test('home: Honeybomb, Klassiek and the full-version card', async ({ page }) => 
   await expect(page.locator('#cardWoordzoeker')).toContainText(themeForDate(themes, DATE).title);
   await expect(page.locator('#cardSudoku')).toContainText('nog niet gespeeld');
   await expect(page.locator('.card.soon')).toContainText('Kruiswoordraadsel');
+  await expect(page.locator('#full')).toContainText('Eén code voor alles');
   await page.locator('#fullBtn').click();
-  await expect(page.locator('#unlockDialog')).toContainText('betalen is nog niet ingebouwd');
-  await page.locator('#previewUnlock').click();
-  await expect(page.locator('#full')).toContainText('Alles is open op dit apparaat');
+  await expect(page.locator('#unlockDialog')).toContainText('opent ook de volledige versie van Bazibo');
+  await page.locator('#codeStart').click();
+  await passGate(page, true);
+  await expect(page.locator('#payLink')).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//);
+  await expect(page.locator('#payLink')).toHaveAttribute('target', '_blank');
+  await page.locator('#codeInput').fill('BZB1.dit-is-geen-code');
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeStatus')).toContainText('geen geldige code');
+  const code = await signCode();
+  // pasted the way a mail client may wrap it
+  await page.locator('#codeInput').fill(`${code.slice(0, 50)}\n${code.slice(50)}`);
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toContainText('Gelukt');
+  await page.locator('#codeDone').click();
+  await expect(page.locator('#full')).toContainText('Alles is open op dit apparaat, met je code');
+  // every start checks the kept code again
+  await page.reload();
+  await expect(page.locator('#full')).toContainText('Alles is open op dit apparaat, met je code');
+  await page.locator('#forgetCode').click();
+  await expect(page.locator('#codeBtn')).toBeVisible();
+});
+
+test('home: "Ik heb al een code" asks the adult question first; three wrong answers close it', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await page.locator('#codeBtn').click();
+  await expect(page.locator('#unlockDialog')).toContainText('Voor volwassenen');
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#gateAnswer').fill('1');
+    await page.locator('#gateOk').click();
+  }
+  await expect(page.locator('#unlockDialog')).not.toBeVisible();
+  await expect(page.locator('#codeInput')).toHaveCount(0);
+});
+
+test('the #unlock= link opens a locked puzzle without the question and leaves the address clean', async ({ page }) => {
+  const code = await signCode(9);
+  await open(page, `/klassiek/sudoku/?datum=2026-12-18#unlock=${code}`);
+  await expect(page.locator('#codeResult')).toContainText('Gelukt');
+  await expect(page).toHaveURL(/\/klassiek\/sudoku\/\?datum=2026-12-18$/);
+  await page.locator('#codeDone').click();
+  await expect(page.locator('#meta')).toContainText('Archief');
+  await expect(page.locator('.sd-cell')).toHaveCount(81);
+  await page.goto('/puzzels/');
+  await expect(page.locator('#full')).toContainText('met je code');
+});
+
+test('a link with a forged code opens nothing', async ({ page }) => {
+  const code = await signCode(3);
+  const forged = code.slice(0, 40) + (code[40] === 'A' ? 'B' : 'A') + code.slice(41);
+  await open(page, `/puzzels/#unlock=${forged}`);
+  await expect(page.locator('#codeResult')).toContainText('geen geldige code');
+  await page.locator('#codeDone').click();
+  await expect(page.locator('#fullBtn')).toBeVisible();
 });
 
 test('Honeybomb links to the puzzles on a preview host', async ({ page }) => {
@@ -117,7 +198,11 @@ test('woordzoeker: the archive and new puzzles wait for the full version', async
   await open(page, '/klassiek/woordzoeker/?datum=2026-12-18');
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
   await page.getByRole('button', { name: 'Volledige versie' }).click();
-  await page.locator('#previewUnlock').click();
+  await page.locator('#codeStart').click();
+  await passGate(page);
+  await page.locator('#codeInput').fill(await signCode(5));
+  await page.locator('#codeSubmit').click();
+  await page.locator('#codeDone').click();
   await expect(page.locator('#meta')).toContainText('Archief');
   await page.locator('#newPuzzle').click();
   await expect(page).toHaveURL(/nr=[a-z0-9]+/);
