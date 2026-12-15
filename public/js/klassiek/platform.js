@@ -68,6 +68,32 @@ export function formatTime(ms) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
+/** "Maandag 15 december" for a date string. */
+export function longDate(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  const s = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(y, m - 1, d)));
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * Today's puzzle of one game, for its tile on the home: done (at any level, the remembered level
+ * first), busy (started, the remembered level first) or todo. `labels` maps a level id to its name.
+ * Returns { state, text, level }: a short text for the tile and the level's name.
+ */
+export function todayState(game, labels, level, date) {
+  const levels = [level, ...Object.keys(labels).filter((l) => l !== level)];
+  for (const l of levels) {
+    const done = doneEntry(game, l, date);
+    if (done) return { state: 'done', text: `Klaar in ${formatTime(done.ms)}`, level: labels[l] ?? l };
+  }
+  for (const l of levels) {
+    const p = loadProgress(game, l, date);
+    if (p) return { state: 'busy', text: `Bezig · ${formatTime(p.ms ?? 0)}`, level: labels[l] ?? l };
+  }
+  return { state: 'todo', text: 'Nog niet gespeeld' };
+}
+
 // ---------- which puzzle: ?datum=YYYY-MM-DD (daily) or ?nr=<seed> (extra) ----------
 
 /**

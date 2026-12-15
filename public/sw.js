@@ -4,7 +4,7 @@
 // Never touched: the share pages and images (/r/, /og/, made per result) and Cloudflare's own
 // paths (/cdn-cgi/, e.g. the Access login). Only plain 200 answers from this site are cached, never
 // a redirect (an expired Access session) or an HTML page in place of a script or data file.
-const CACHE = 'honeybomb-v1';
+const CACHE = 'honeybomb-v2';
 const PRECACHE = [
   '/puzzels/',
   '/klassiek/woordzoeker/',
@@ -12,7 +12,12 @@ const PRECACHE = [
   '/config.json',
   '/manifest.webmanifest',
   '/css/tokens.css',
+  '/css/fonts.css',
+  '/css/zirabo.css',
   '/css/klassiek.css',
+  '/fonts/zirabo-sans.woff2',
+  '/fonts/zirabo-serif.woff2',
+  '/js/theme.js',
   '/klassiek/woordzoeker/thema-nl.json',
   '/js/daily.js',
   '/js/storage.js',
@@ -30,9 +35,8 @@ const PRECACHE = [
   '/js/klassiek/sudoku-app.js',
   '/img/logo.svg',
   '/img/favicon.svg',
-  '/img/woordzoeker.svg',
-  '/img/sudoku.svg',
-  '/img/kruiswoord.svg',
+  '/img/zirabo.svg',
+  '/img/marks.svg',
 ];
 
 const isPage = (path) => path.endsWith('/') || path.endsWith('.html');

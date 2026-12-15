@@ -1,5 +1,8 @@
-/* Honeybomb colour and font tokens, shared by the game (style.css) and the puzzle pages
-   (klassiek.css). Light by default, dark when the system asks for it. */
+/* Honeybomb's colour tokens and Zirabo's fonts, for the game (style.css). Light by default, dark
+   when the system asks for it, unless Zirabo's Instellingen chose one (data-theme, js/theme.js).
+   The puzzle home and the Klassiek games use zirabo.css. */
+
+@import url('fonts.css');
 
 :root {
   --bg: #fff4d6;
@@ -27,12 +30,13 @@
   --card: #fffaf0;
   --shadow: 0 2px 0 rgba(90, 58, 6, .25);
   --radius: 14px;
-  --font: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Zirabo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Zirabo Serif", Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #1b1309;
     --bg-2: #2a1d0c;
     --ink: #fcefd2;
@@ -50,4 +54,24 @@
     --good-text: #6fd48f;
     color-scheme: dark;
   }
+}
+
+/* the same dark set, chosen under Instellingen (kept in line with the block above) */
+:root[data-theme="dark"] {
+  --bg: #1b1309;
+  --bg-2: #2a1d0c;
+  --ink: #fcefd2;
+  --ink-soft: #d8be8c;
+  --comb: #4a3513;
+  --comb-edge: #8a5a00;
+  --comb-found: #9a6a0e;
+  --comb-found-2: #b67a0a;
+  --comb-found-3: #d18f10;
+  --cell-text: #fff4d6;
+  --card: #261a0b;
+  --miss: #8a7f72;
+  --bad: #f27266;
+  --link: #f5b428;
+  --good-text: #6fd48f;
+  color-scheme: dark;
 }

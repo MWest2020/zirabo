@@ -28,12 +28,12 @@ IMAGES = {
     "nl-NL": {
         "icon": ["play-icon-512.png"],
         "featureGraphic": ["feature-graphic-1024x500.png"],
-        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png")],
+        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png", "5-puzzels-donker.png")],
     },
     "en-US": {
         "icon": ["play-icon-512.png"],
         "featureGraphic": ["feature-graphic-en-1024x500.png"],
-        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png")],
+        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png", "5-puzzels-donker.png")],
     },
 }
 LIMITS = {"title": 30, "shortDescription": 80, "fullDescription": 4000}

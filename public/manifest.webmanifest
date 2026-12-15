@@ -5,9 +5,9 @@
   "start_url": "/puzzels/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fff4d6",
-  "theme_color": "#f5b428",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1c2130",
   "icons": [
-    { "src": "/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/img/zirabo.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

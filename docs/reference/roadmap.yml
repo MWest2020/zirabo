@@ -65,6 +65,10 @@ items:
     title: "The platform renamed Zirabo: app name and package work.westerweel.zirabo, titles, store texts (nl-NL, en-US), feature graphics, privacy page /privacy/, repository MWest2020/zirabo public"
     status: done
     evidence: "PR \"Zirabo\" (unit tests, Playwright smoke, workflow android: signed AAB zirabo-1.0.0-1.aab with the upload certificate); history scan with gitleaks: no leaks"
+  - id: zirabo-face
+    title: "Zirabo's own face: home in tiles (one per puzzle, colour, mark, today's state), full-version card and Instellingen (light/dark), calm puzzle-page styling with Newsreader + Public Sans (OFL), one header/button set for all puzzles, own icon (3 variants, A chosen), Play icon, feature graphics nl/en, new store screenshots"
+    status: done
+    evidence: "PR feat/zirabo-tiles: tests/unit/zirabo-style.test.mjs (AA contrast both themes, fonts, tiles), e2e Instellingen + fonts under the CSP + tile states, workflow android (AAB with the new icon)"
   - id: play-production
     title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
     status: todo

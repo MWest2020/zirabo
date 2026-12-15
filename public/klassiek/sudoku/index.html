@@ -6,17 +6,21 @@
   <title>Sudoku · Zirabo</title>
   <meta name="description" content="Elke dag een sudoku op drie niveaus, met één oplossing.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f5b428">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/css/tokens.css">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
   <link rel="stylesheet" href="/css/klassiek.css">
   <script type="module" src="/js/klassiek/sudoku-app.js"></script>
 </head>
 <body>
-  <div class="kl" id="app">
+  <div class="kl" id="app" data-game="sudoku">
     <header class="kl-top">
       <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#sudoku"/></svg>
       <h1>Sudoku</h1>
       <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
     </header>

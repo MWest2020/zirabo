@@ -1,0 +1,45 @@
+// Light or dark, as chosen under Instellingen on the puzzle home (platform.js savePref('theme')):
+// "licht" or "donker" sets data-theme on <html>; "auto" (or nothing kept) follows the system.
+// A plain script, loaded in <head> before the styles paint, so a page never flashes the other theme.
+// Also: the browser bar's colour (<meta name="theme-color">) follows a chosen theme; a page brought
+// back from the back/forward cache takes a theme changed meanwhile; window.ziraboTheme(choice)
+// applies a new choice at once (the home's Instellingen).
+(function () {
+  var KEY = 'honeybomb:v1:klassiek:pref:theme';
+  var BAR = { light: '#f4f1ea', dark: '#13161d' };
+
+  function kept() {
+    try {
+      return JSON.parse(window.localStorage.getItem(KEY)) || 'auto';
+    } catch (e) {
+      return 'auto'; // storage blocked: follow the system
+    }
+  }
+
+  function apply(choice) {
+    var root = document.documentElement;
+    var forced = choice === 'licht' ? 'light' : choice === 'donker' ? 'dark' : null;
+    if (root.getAttribute('data-theme') === forced) return;
+    if (forced) root.setAttribute('data-theme', forced);
+    else root.removeAttribute('data-theme');
+    // Zirabo's pages have a light and a dark bar colour (media); Honeybomb keeps its honey bar
+    var metas = document.querySelectorAll('meta[name="theme-color"][media]');
+    for (var i = 0; i < metas.length; i++) {
+      var m = metas[i];
+      if (!m.hasAttribute('data-content')) m.setAttribute('data-content', m.getAttribute('content') || '');
+      if (forced) m.setAttribute('content', BAR[forced]);
+      else m.setAttribute('content', m.getAttribute('data-content'));
+    }
+    // WebKit may keep the old colours in <use> copies of the marks until they are drawn again
+    var uses = document.querySelectorAll('use[href]');
+    for (var j = 0; j < uses.length; j++) {
+      var href = uses[j].getAttribute('href');
+      uses[j].removeAttribute('href'); // setting the same value again would be a no-op
+      uses[j].setAttribute('href', href);
+    }
+  }
+
+  apply(kept());
+  window.ziraboTheme = apply;
+  window.addEventListener('pageshow', function (e) { if (e.persisted) apply(kept()); });
+}());

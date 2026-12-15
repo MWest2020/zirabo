@@ -1,0 +1,119 @@
+// Zirabo's look (public/css/zirabo.css): every text colour pair keeps WCAG AA (4.5:1), lines and
+// marks 3:1, in light and in dark; the chosen dark set equals the system's dark set; the fonts are
+// served from this site with their licences.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+const css = read('public/css/zirabo.css');
+
+function tokens(block) {
+  const out = {};
+  for (const m of block.matchAll(/--(z-[a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)) out[m[1]] = m[2].toLowerCase();
+  return out;
+}
+const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf('@media (prefers-color-scheme: dark)')));
+const darkMedia = tokens(css.slice(css.indexOf('@media (prefers-color-scheme: dark)'), css.indexOf(':root[data-theme="dark"]')));
+const darkChosen = tokens(css.slice(css.indexOf(':root[data-theme="dark"]'), css.indexOf('[data-game]')));
+const dark = { ...light, ...darkMedia };
+
+function lum(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const mix = (a, b, w) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
+export const contrast = (a, b) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+const GAMES = ['honey', 'words', 'sudoku', 'cross'];
+const TEXT = [
+  ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
+  ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
+  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
+  // a tile: name, line and state on the puzzle's soft colour; the sudoku's own digits on the board
+  ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
+];
+const LINES = [['z-line-strong', 'z-bg'], ['z-line-strong', 'z-surface'], ['z-focus', 'z-bg'], ['z-focus', 'z-surface'],
+  ...GAMES.flatMap((g) => [[`z-${g}`, `z-${g}-soft`], [`z-${g}`, 'z-bg']])];
+
+for (const [name, set] of [['light', light], ['dark', dark]]) {
+  test(`zirabo.css ${name}: text AA (4.5:1), lines and marks 3:1`, () => {
+    for (const [fg, bg] of TEXT) {
+      assert.ok(set[fg] && set[bg], `${name}: --${fg} or --${bg} missing`);
+      const c = contrast(set[fg], set[bg]);
+      assert.ok(c >= 4.5, `${name}: --${fg} on --${bg} is ${c.toFixed(2)}:1`);
+    }
+    for (const [fg, bg] of LINES) {
+      const c = contrast(set[fg], set[bg]);
+      assert.ok(c >= 3, `${name}: --${fg} on --${bg} is ${c.toFixed(2)}:1`);
+    }
+    // --accent-mark (found words, same digits): 35% of the puzzle's colour on the board
+    for (const g of ['words', 'sudoku']) {
+      const m = mix(set[`z-${g}`], set['z-surface'], 0.35);
+      assert.ok(contrast(m, set['z-surface']) >= 1.5, `${name}: ${g} mark hardly differs from the board`);
+      assert.ok(contrast(set['z-ink'], m) >= 4.5, `${name}: letters on the ${g} mark`);
+      assert.ok(contrast(set[`z-${g}-ink`], m) >= 4.5, `${name}: the ${g} ink on its mark`);
+    }
+  });
+}
+
+test('zirabo.css: the dark set chosen under Instellingen is the system\'s dark set', () => {
+  assert.ok(Object.keys(darkMedia).length > 20);
+  assert.deepEqual(darkChosen, darkMedia);
+});
+
+test('tokens.css (Honeybomb): the chosen dark set is the system\'s dark set', () => {
+  const t = read('public/css/tokens.css');
+  const all = (block) => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const media = all(t.slice(t.indexOf('@media (prefers-color-scheme: dark)'), t.indexOf(':root[data-theme="dark"]')));
+  const chosen = all(t.slice(t.indexOf(':root[data-theme="dark"]')));
+  assert.ok(Object.keys(media).length > 10);
+  assert.deepEqual(chosen, media);
+});
+
+test('fonts: served from this site, OFL licences beside them and in /licenses.txt, allowed by the CSP', () => {
+  for (const f of ['zirabo-serif.woff2', 'zirabo-sans.woff2', 'OFL-Newsreader.txt', 'OFL-PublicSans.txt']) {
+    assert.ok(existsSync(new URL(`../../public/fonts/${f}`, import.meta.url)), f);
+  }
+  const lic = read('public/licenses.txt');
+  assert.match(lic, /Newsreader/);
+  assert.match(lic, /Public Sans/);
+  assert.match(lic, /SIL Open Font License/);
+  for (const f of ['public/_headers', 'functions/_lib/headers.js', 'scripts/build-app.mjs']) {
+    assert.match(read(f), /font-src 'self'/, f);
+    assert.doesNotMatch(read(f), /font-src 'none'/, f);
+  }
+  // a clashing digit keeps the plain board under its red (z-bad on z-surface is checked above)
+  assert.match(read('public/css/klassiek.css'), /\.sd-cell\.same\.conflict, \.sd-cell\.peer\.conflict \{ background: var\(--z-surface\); \}/);
+  assert.match(css, /--accent-mark: color-mix\(in srgb, var\(--accent\) 35%, var\(--z-surface\)\)/);
+});
+
+test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
+  for (const p of ['puzzels/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
+    const html = read(`public/${p}`);
+    const theme = html.indexOf('<script src="/js/theme.js"></script>');
+    assert.ok(theme > 0, `${p}: no theme.js`);
+    assert.ok(theme < html.indexOf('/css/zirabo.css'), `${p}: theme.js after the styles`);
+    assert.doesNotMatch(html, /tokens\.css/, `${p}: Honeybomb's tokens`);
+  }
+  for (const p of ['index.html', 'embed/index.html', 'about/index.html']) {
+    assert.match(read(`public/${p}`), /<script src="\/js\/theme\.js"><\/script>\n {2}<link rel="stylesheet" href="\/css\/style\.css">/, p);
+  }
+});
+
+test('the home: one tile per puzzle, each in its own colour and with its own mark', () => {
+  const html = read('public/puzzels/index.html');
+  const marks = read('public/img/marks.svg');
+  for (const g of ['honeybomb', 'woordzoeker', 'sudoku', 'kruiswoord']) {
+    assert.match(html, new RegExp(`class="z-tile[^"]*" data-game="${g}"`), g);
+    assert.match(html, new RegExp(`<use href="/img/marks\\.svg#${g}"/>`), g);
+    assert.match(marks, new RegExp(`<symbol id="${g}" viewBox="0 0 48 48">`), g);
+    assert.match(css, new RegExp(`\\[data-game="${g}"\\]`), g);
+  }
+  assert.match(html, /id="instellingen"/);
+  assert.match(html, /id="full"/);
+});

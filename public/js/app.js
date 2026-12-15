@@ -171,6 +171,10 @@ function applyTexts() {
     $('moreFoot').hidden = !klassiekOpen(state.cfg, location.hostname);
     $('moreLink').textContent = t(L, 'morePuzzles');
   }
+  if ($('backLink')) {
+    $('backLink').hidden = embed || !klassiekOpen(state.cfg, location.hostname);
+    $('backLink').setAttribute('aria-label', t(L, 'backToPuzzles'));
+  }
   for (const b of document.querySelectorAll('#langSwitch button')) {
     b.setAttribute('aria-pressed', String(b.dataset.lang === L));
   }

@@ -1,0 +1,18 @@
+/* Zirabo's two fonts, served from this site (scripts/subset-fonts.sh; SIL OFL 1.1, /licenses.txt):
+   Newsreader for headings ("Zirabo Serif"), Public Sans for text and the puzzles ("Zirabo Sans"). */
+
+@font-face {
+  font-family: "Zirabo Serif";
+  src: url("../fonts/zirabo-serif.woff2") format("woff2");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zirabo Sans";
+  src: url("../fonts/zirabo-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}

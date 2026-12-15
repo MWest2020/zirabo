@@ -84,6 +84,6 @@ answer is a single "No", so the Console is quicker).
     `store/listing-nl.md` (Dutch, default) and `store/listing-en.md` (English); graphics:
     `store/play-icon-512.png`, `store/feature-graphic-1024x500.png` (Dutch),
     `store/feature-graphic-en-1024x500.png` (English), phone screenshots `store/screenshots/1-puzzels.png`,
-    `2-sudoku.png`, `3-woordzoeker.png`, `4-honeybomb.png`.
+    `2-sudoku.png`, `3-woordzoeker.png`, `4-honeybomb.png`, `5-puzzels-donker.png`.
 15. **Production** waits on your word (open question 22, issue #15). Trader status (EU DSA) is set for
     the developer account (as for Bazibo: trader).
