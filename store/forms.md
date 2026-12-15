@@ -41,8 +41,12 @@ answer is a single "No", so the Console is quicker).
    reinstall, a Bazibo code through `Al een code?`, the Sudoku and Woordzoeker archive open.
 6. **Privacy policy.** Policy › App content › Privacy policy › URL:
    `https://github.com/MWest2020/zirabo/blob/main/PRIVACY.md`
-   (works now; once the site is live, change it to `https://zirabo.westerweel.work/privacy/`).
+   (works now; once the site is live, change it to `https://zirabo.westerweel.work/privacy/`). For
+   production use the site's address: Play asks for a plain, non-editable page, and a GitHub file view
+   is not always accepted by review.
 7. **App access.** App content › App access › `All functionality in my app is available without any access restrictions`.
+   (No login. The full version is a Google Play purchase that a reviewer can make like any player;
+   Bazibo is approved with the same answer.)
 8. **Ads.** App content › Ads › `No, my app does not contain ads`.
 9. **Content rating.** App content › Content rating › Start questionnaire:
    - E-mail: `mark@westerweel.work`

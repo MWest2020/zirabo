@@ -127,10 +127,12 @@ For the workflow's `upload`, the repository also needs the secret `PLAY_SERVICE_
 
 `scripts/play-listing.py` writes the store listing (nl-NL and en-US texts from `store/listing-*.md`),
 the contact e-mail and the graphics (icon, feature graphic, phone screenshots from `store/`); never a
-release or a review. Dry run without `--commit`. Exit 3 while the service account has no access.
+release or a track. Dry run without `--commit`; `--not-for-review` keeps the changes out of Play's
+review (a published app would otherwise send them by itself). Exit 3 while the service account has no
+access.
 
 ```sh
-uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit]
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit [--not-for-review]]
 ```
 
 ### Mark's steps in Play Console

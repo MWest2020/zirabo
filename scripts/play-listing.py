@@ -1,11 +1,14 @@
 """Zirabo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL and
 en-US (store/listing-*.md), the contact details, and the graphics (icon, feature graphic, phone
-screenshots). Never a release, a track or a review.
+screenshots). Never a release or a track.
 
-  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit]
+  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit [--not-for-review]]
 
 Without --commit the edit is made, validated and deleted (a dry run). The commit asks for
-changesInReviewBehavior=ERROR_IF_IN_REVIEW. Exit 3 when Play does not let this key reach the app
+changesInReviewBehavior=ERROR_IF_IN_REVIEW (it never cancels a review). On a published app Play sends
+listing changes to review by itself; --not-for-review (changesNotSentForReview=true) keeps them in
+Play Console until Mark sends them, and is what Play asks for when it answers "Changes cannot be sent
+for review automatically". Exit 3 when Play does not let this key reach the app
 (no access in Play Console > Users and permissions, or no app). The key: as scripts/play-internal.py.
 """
 import re
@@ -72,7 +75,13 @@ def main():
             print(f"{lang}: texts, {', '.join(f'{k} {len(v)}' for k, v in IMAGES[lang].items())}")
         ok(s.post(f"{api}:validate", timeout=120))
         if commit:
-            ok(s.post(f"{api}:commit", params=play.COMMIT_PARAMS, timeout=300))
+            params = dict(play.COMMIT_PARAMS)
+            if "--not-for-review" in sys.argv:
+                params["changesNotSentForReview"] = "true"
+            r = s.post(f"{api}:commit", params=params, timeout=300)
+            if r.status_code == 400 and "changesNotSentForReview" in r.text:
+                print("Play cannot send these changes for review by itself: run again with --commit --not-for-review", file=sys.stderr)
+            ok(r)
             done = True
             print("committed: the store listing, contact details and graphics are in Play Console")
         else:
