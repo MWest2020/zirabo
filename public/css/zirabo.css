@@ -81,8 +81,10 @@
   color-scheme: dark;
 }
 
-/* a page or a tile in one puzzle's colour */
+/* a page or a tile in one puzzle's colour; --accent-mark: found words and same digits on a board,
+   clearly apart from the board in both themes, the letters on it still AA (zirabo-style.test.mjs) */
 [data-game] { --accent: var(--z-ink); --accent-soft: var(--z-surface-2); --accent-ink: var(--z-ink); --accent-on: var(--z-on-primary); }
+[data-game] { --accent-mark: color-mix(in srgb, var(--accent) 35%, var(--z-surface)); }
 [data-game="honeybomb"] { --accent: var(--z-honey); --accent-soft: var(--z-honey-soft); --accent-ink: var(--z-honey-ink); }
 [data-game="woordzoeker"] { --accent: var(--z-words); --accent-soft: var(--z-words-soft); --accent-ink: var(--z-words-ink); --accent-on: var(--z-words-on); }
 [data-game="sudoku"] { --accent: var(--z-sudoku); --accent-soft: var(--z-sudoku-soft); --accent-ink: var(--z-sudoku-ink); --accent-on: var(--z-sudoku-on); }

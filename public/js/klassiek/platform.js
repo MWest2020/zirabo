@@ -78,17 +78,19 @@ export function longDate(date) {
 
 /**
  * Today's puzzle of one game, for its tile on the home: done (at any level, the remembered level
- * first), busy (started at the remembered level) or todo. `labels` maps a level id to its name.
- * Resolves { state, text, title }: a short text for the tile, the level in the title.
+ * first), busy (started, the remembered level first) or todo. `labels` maps a level id to its name.
+ * Returns { state, text, level }: a short text for the tile and the level's name.
  */
 export function todayState(game, labels, level, date) {
   const levels = [level, ...Object.keys(labels).filter((l) => l !== level)];
   for (const l of levels) {
     const done = doneEntry(game, l, date);
-    if (done) return { state: 'done', text: `Klaar in ${formatTime(done.ms)}`, title: labels[l] ?? l };
+    if (done) return { state: 'done', text: `Klaar in ${formatTime(done.ms)}`, level: labels[l] ?? l };
   }
-  const p = loadProgress(game, level, date);
-  if (p) return { state: 'busy', text: `Bezig · ${formatTime(p.ms ?? 0)}`, title: labels[level] ?? level };
+  for (const l of levels) {
+    const p = loadProgress(game, l, date);
+    if (p) return { state: 'busy', text: `Bezig · ${formatTime(p.ms ?? 0)}`, level: labels[l] ?? l };
+  }
   return { state: 'todo', text: 'Nog niet gespeeld' };
 }
 

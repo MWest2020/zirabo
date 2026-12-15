@@ -260,7 +260,7 @@ test('sudoku: pencil marks, a clash, undo, and solving the puzzle of the day', a
   await page.goto('/puzzels/');
   await expect(page.locator('#sdState')).toContainText('Klaar in');
   await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'done');
-  await expect(page.locator('#sdState')).toHaveAttribute('title', 'Makkelijk');
+  await expect(page.locator('#sdState')).toContainText('Vandaag · Makkelijk');
 });
 
 test('Instellingen: light or dark on every puzzle page, kept on this device', async ({ page }) => {
@@ -282,6 +282,33 @@ test('Instellingen: light or dark on every puzzle page, kept on this device', as
   await page.locator('#themeSwitch [data-choice="auto"]').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
   expect(await bg()).toBe(lightBg);
+});
+
+test('Instellingen: Licht wins over a dark system, the browser bar follows; the embed has no way back', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(page, '/puzzels/');
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const darkBg = await bg();
+  await page.locator('#themeSwitch [data-choice="licht"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await bg()).not.toBe(darkBg);
+  await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#f4f1ea');
+  await page.goto('/klassiek/woordzoeker/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#f4f1ea');
+  await page.goto('/embed/?lang=nl');
+  await page.locator('.tile').first().waitFor();
+  await expect(page.locator('#backLink')).toBeHidden();
+});
+
+test('home: a puzzle started at another level shows as busy', async ({ page }) => {
+  await page.addInitScript((d) => {
+    localStorage.setItem(`honeybomb:v1:klassiek:p:sudoku:moeilijk:${d}`, JSON.stringify({ ms: 65000 }));
+  }, DATE);
+  await open(page, '/puzzels/');
+  await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'busy');
+  await expect(page.locator('#sdState')).toContainText('Bezig · 1:05');
+  await expect(page.locator('#sdState')).toContainText('Moeilijk');
 });
 
 test('the fonts load from this site under the CSP', async ({ page }) => {

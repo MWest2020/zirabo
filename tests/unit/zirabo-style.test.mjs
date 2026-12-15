@@ -23,6 +23,7 @@ function lum(hex) {
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+const mix = (a, b, w) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
 export const contrast = (a, b) => {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
@@ -32,7 +33,7 @@ const GAMES = ['honey', 'words', 'sudoku', 'cross'];
 const TEXT = [
   ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
   ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
-  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'],
+  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
   // a tile: name, line and state on the puzzle's soft colour; the sudoku's own digits on the board
   ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
 ];
@@ -49,6 +50,13 @@ for (const [name, set] of [['light', light], ['dark', dark]]) {
     for (const [fg, bg] of LINES) {
       const c = contrast(set[fg], set[bg]);
       assert.ok(c >= 3, `${name}: --${fg} on --${bg} is ${c.toFixed(2)}:1`);
+    }
+    // --accent-mark (found words, same digits): 35% of the puzzle's colour on the board
+    for (const g of ['words', 'sudoku']) {
+      const m = mix(set[`z-${g}`], set['z-surface'], 0.35);
+      assert.ok(contrast(m, set['z-surface']) >= 1.5, `${name}: ${g} mark hardly differs from the board`);
+      assert.ok(contrast(set['z-ink'], m) >= 4.5, `${name}: letters on the ${g} mark`);
+      assert.ok(contrast(set[`z-${g}-ink`], m) >= 4.5, `${name}: the ${g} ink on its mark`);
     }
   });
 }
@@ -75,8 +83,11 @@ test('fonts: served from this site, OFL licences beside them and in /licenses.tx
   assert.match(lic, /Newsreader/);
   assert.match(lic, /Public Sans/);
   assert.match(lic, /SIL Open Font License/);
-  assert.match(read('public/_headers'), /font-src 'self'/);
-  assert.doesNotMatch(read('public/_headers'), /font-src 'none'/);
+  for (const f of ['public/_headers', 'functions/_lib/headers.js', 'scripts/build-app.mjs']) {
+    assert.match(read(f), /font-src 'self'/, f);
+    assert.doesNotMatch(read(f), /font-src 'none'/, f);
+  }
+  assert.match(css, /--accent-mark: color-mix\(in srgb, var\(--accent\) 35%, var\(--z-surface\)\)/);
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {

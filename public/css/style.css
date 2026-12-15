@@ -15,9 +15,7 @@ html, body {
 
 body { min-height: 100vh; min-height: 100dvh; }
 
-a { color: var(--link); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) a { color: var(--honey); } }
-:root[data-theme="dark"] a { color: var(--honey); }
+a { color: var(--link); } /* --link is honey in dark (tokens.css) */
 
 button { font: inherit; }
 
@@ -246,10 +244,11 @@ button { font: inherit; }
 .tile[data-hits="2"] polygon { fill: var(--comb-found-2); }
 .tile[data-hits="3"] polygon { fill: var(--comb-found-3); }
 .tile[data-hits="2"] text, .tile[data-hits="3"] text { fill: #fffaf0; }
+/* :where() keeps the theme out of the specificity, so .tile.active text still wins */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tile[data-hits="3"] text { fill: #2b1a07; }
+  :where(:root:not([data-theme="light"])) .tile[data-hits="3"] text { fill: #2b1a07; }
 }
-:root[data-theme="dark"] .tile[data-hits="3"] text { fill: #2b1a07; }
+:where(:root[data-theme="dark"]) .tile[data-hits="3"] text { fill: #2b1a07; }
 
 .tile.active polygon { fill: var(--active); stroke: #a8341a; }
 .tile.active text { fill: var(--active-text); }

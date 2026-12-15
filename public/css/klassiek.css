@@ -157,6 +157,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   outline: 3px solid var(--z-focus);
   outline-offset: 2px;
 }
+/* the switch clips its corners: its buttons show the ring inside */
+.kl-levels button:focus-visible { outline-offset: -4px; }
 
 .kl-more {
   display: flex;
@@ -287,6 +289,7 @@ a.z-tile:active { transform: translateY(1px); }
 .z-state[data-state="busy"] .z-state-val::before { background: linear-gradient(90deg, var(--accent-ink) 50%, transparent 50%); }
 .z-state[data-state="done"] .z-state-val::before {
   content: "✓";
+  content: "✓" / "";
   display: grid;
   place-items: center;
   width: 18px;
@@ -375,7 +378,7 @@ a.z-tile:active { transform: translateY(1px); }
 }
 
 .ws-marks line { stroke-linecap: round; stroke-width: .78; }
-.ws-found { stroke: var(--accent-soft); }
+.ws-found { stroke: var(--accent-mark); }
 .ws-sel { stroke: var(--accent); opacity: .35; }
 
 .ws-words {
@@ -427,7 +430,7 @@ a.z-tile:active { transform: translateY(1px); }
 
 .sd-cell.given { color: var(--z-ink); font-weight: 700; }
 .sd-cell.peer { background: color-mix(in srgb, var(--z-surface-2) 75%, transparent); }
-.sd-cell.same { background: var(--accent-soft); }
+.sd-cell.same { background: var(--accent-mark); }
 .sd-cell.sel { background: var(--accent); color: var(--accent-on); }
 .sd-cell.conflict { color: var(--z-bad); }
 .sd-cell.sel.conflict { background: var(--z-bad); color: var(--z-surface); }

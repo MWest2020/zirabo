@@ -54,10 +54,10 @@ async function boot() {
   if (linked) showLinkResult({ cfg, host }, linked, again);
 }
 
-function setState(id, label, { state, text, title }) {
+function setState(id, label, { state, text, level }) {
   const el = $(id);
   el.dataset.state = state;
-  if (title) el.title = title; else el.removeAttribute('title');
+  if (level) label = `${label} · ${level}`;
   el.replaceChildren(h('span', { class: 'z-state-label' }, label), h('span', { class: 'z-state-val' }, text));
 }
 
@@ -65,7 +65,9 @@ function setState(id, label, { state, text, title }) {
 
 const THEMES = ['auto', 'licht', 'donker'];
 
+/** js/theme.js applies it (data-theme, the browser bar); the same rule if that script did not run. */
 function applyTheme(choice, root = document.documentElement) {
+  if (typeof window.ziraboTheme === 'function') { window.ziraboTheme(choice); return; }
   if (choice === 'licht') root.setAttribute('data-theme', 'light');
   else if (choice === 'donker') root.setAttribute('data-theme', 'dark');
   else root.removeAttribute('data-theme');
