@@ -42,6 +42,8 @@ takes a minute or two.
 | `public/puzzels/`, `public/klassiek/` | The puzzle home and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` (colours shared with the game in `public/css/tokens.css`) |
 | `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
+| `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
+| `design/app/`, `store/` | The app icon's drawings; the Play icon, feature graphic and listing texts |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
 | `docs/open-questions.md` | Open questions with their defaults |
@@ -116,6 +118,16 @@ belong to the full version (€1 once). Design and rules: [docs/design.md](docs/
   `"stub"` mode (a button that opens everything without paying) still exists for previews.
 - **Preview:** `scripts/deploy.sh preview` on the branch, then
   `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview).
+
+## Android app
+
+The puzzle platform as an Android app, `work.westerweel.honeybomb` (Capacitor, like Bazibo): the same
+pages from inside the app, offline, starting on `/puzzels/`; the full version as the Google Play
+in-app product `full_unlock` with restore, and a code the player already has. `npm run app:sync`
+builds the app's copy of the site (`app/www/`) and the native project; the workflow `android` builds
+the signed AAB and tries the app on an emulator; `scripts/play-internal.py` uploads to the internal
+testing track only. Everything, including the upload key and Mark's steps in Play Console:
+[docs/how-to/android.md](docs/how-to/android.md).
 
 ## Embed on westerweel.work
 

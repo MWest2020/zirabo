@@ -3,7 +3,8 @@
 //
 // Free: today's puzzle of every game at every level. The full version (€1 once) adds the archive
 // (the puzzles of earlier days) and endless new puzzles. Nothing leaves the device: progress
-// and the unlock (a preview flag or the kept code) live in localStorage only.
+// and the unlock (a preview flag, the kept code, or the Android app's last Google Play answer) live
+// in localStorage only.
 
 import { zonedDate } from '../daily.js';
 import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
@@ -16,15 +17,23 @@ const DAY_MS = 86400000;
 
 const normHost = (h) => String(h ?? '').toLowerCase().replace(/\.$/, '');
 
+/**
+ * The Android app (Capacitor, docs/how-to/android.md): the same pages, served from inside the app
+ * at https://localhost. Its bridge says so before any module runs.
+ */
+export function isNativeApp(win = globalThis.window) {
+  return !!win?.Capacitor?.isNativePlatform?.() && win.Capacitor.getPlatform?.() === 'android';
+}
+
 /** Local and preview hosts (Cloudflare Pages previews sit behind Access). Everything else counts as public. */
 export function isPreviewHost(hostname) {
   const h = normHost(hostname);
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.pages.dev');
 }
 
-/** True when the Klassiek pages may show: on previews always, elsewhere only once klassiekPublic is true. */
+/** True when the Klassiek pages may show: on previews and in the Android app always, elsewhere only once klassiekPublic is true. */
 export function klassiekOpen(cfg, hostname) {
-  return cfg.platform?.klassiekPublic === true || isPreviewHost(hostname);
+  return cfg.platform?.klassiekPublic === true || isPreviewHost(hostname) || isNativeApp();
 }
 
 // ---------- dates ----------
@@ -133,9 +142,14 @@ export const savePref = (name, value) => write(`pref:${name}`, value);
 //           offline (unlock-code.js). On local and preview hosts only, until `unlock.codePublic` is
 //           true; anywhere else, before that, it behaves as "off".
 // No payment runs on this site: the code is bought through Bazibo's Stripe Payment Link.
+//
+// The Android app is always "store" (unless `unlock.app` is "off"): the Google Play in-app product
+// (billing-native.js), plus a code the player already has, checked offline as on the site. Never the
+// stub, never the site's payment link (Google Play's Payments policy, docs/how-to/android.md).
 
 export function unlockMode(cfg, hostname) {
   const unlock = cfg.platform?.unlock ?? {};
+  if (isNativeApp()) return unlock.app === 'off' ? 'off' : 'store';
   const mode = unlock.mode ?? 'off';
   // Allowlists: any other domain is "off" unless the config says otherwise for the code.
   if (mode === 'stub' && isPreviewHost(hostname)) return 'stub';
@@ -143,8 +157,10 @@ export function unlockMode(cfg, hostname) {
   return 'off';
 }
 
-/** Localhost only (never a preview or public host): the e2e tests sign codes with a key of their own. */
-const isLocalHost = (hostname) => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(normHost(hostname));
+/** Localhost only (never a preview or public host, never the real app, which is https://localhost
+ *  without a port): the e2e tests sign codes with a key of their own. */
+const isLocalHost = (hostname) => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(normHost(hostname))
+  && !(isNativeApp() && !globalThis.location?.port);
 
 function codeOptions(hostname) {
   const w = typeof window === 'undefined' ? {} : window;
@@ -153,8 +169,34 @@ function codeOptions(hostname) {
   return { publicKey: testKey ?? UNLOCK_PUBLIC_KEY, revoked: [...REVOKED, ...testRevoked] };
 }
 
-/** Whether the kept code checked out at this page's start (loadUnlock); code mode only. */
+/** Whether the kept code checked out at this page's start (loadUnlock); code and store mode. */
 let codeOwned = false;
+/** The Android app: Google Play's last answer for the in-app product (kept for offline starts). */
+let storeOwned = false;
+/** The Android app's billing adapter (billing-native.js), once startStore ran. */
+let billing = null;
+const unlockListeners = new Set();
+const takesCode = (mode) => mode === 'code' || mode === 'store';
+
+/** Called with the new state whenever Google Play's answer changes it after the page started. */
+export function onUnlockChange(fn) {
+  unlockListeners.add(fn);
+  return () => unlockListeners.delete(fn);
+}
+
+/**
+ * Google Play's answer. "Owned" only ever comes from the store; it is kept so the full version
+ * stays open offline. A "not owned" answer (a refund, a restore that finds nothing) clears it. A
+ * valid code is not touched by it, and the store never relocks a code.
+ */
+function setStoreOwned(value) {
+  const next = !!value;
+  write('store', next ? { owned: true, at: new Date().toISOString().slice(0, 10) } : undefined);
+  if (next === storeOwned) return;
+  const before = codeOwned || storeOwned;
+  storeOwned = next;
+  if (before !== (codeOwned || storeOwned)) for (const fn of unlockListeners) fn(codeOwned || storeOwned);
+}
 
 /**
  * At every page start, before anything asks isUnlocked: the kept code is checked offline again.
@@ -164,35 +206,47 @@ let codeOwned = false;
  */
 export async function loadUnlock(cfg, hostname) {
   codeOwned = false;
-  if (unlockMode(cfg, hostname) !== 'code') return { owned: false };
+  storeOwned = false;
+  const mode = unlockMode(cfg, hostname);
+  if (mode === 'store') storeOwned = read('store', null)?.owned === true;
+  if (!takesCode(mode)) return { owned: false };
   const kept = read('unlock', null);
-  if (kept?.kind !== 'code' || typeof kept.code !== 'string') return { owned: false };
+  if (kept?.kind !== 'code' || typeof kept.code !== 'string') return { owned: storeOwned };
   const r = await verifyCode(kept.code, codeOptions(hostname));
   if (r.ok) {
     codeOwned = true;
     return { owned: true };
   }
   if (r.reason !== 'unsupported') write('unlock', undefined);
-  return { owned: false, reason: r.reason };
+  return { owned: storeOwned, reason: r.reason };
 }
 
 export function isUnlocked(cfg, hostname) {
   const mode = unlockMode(cfg, hostname);
   if (mode === 'stub') return read('unlock', null)?.kind === 'preview';
   if (mode === 'code') return codeOwned;
+  if (mode === 'store') return codeOwned || storeOwned;
   return false;
+}
+
+/** What keeps the full version open: 'code', 'store' or null (the stub's preview flag counts as null). */
+export function unlockSource(cfg, hostname) {
+  const mode = unlockMode(cfg, hostname);
+  if (takesCode(mode) && codeOwned) return 'code';
+  if (mode === 'store' && storeOwned) return 'store';
+  return null;
 }
 
 /**
  * A code that was typed, pasted or opened from a link. Resolves the verifyCode result, plus
- * `already: true` when this device was open already (its own code stays) and reason 'storage' when
- * the browser will not keep it. Code mode only ('off' otherwise).
+ * `already: true` when this device was open already (its own code or purchase stays) and reason
+ * 'storage' when the browser will not keep it. Code and store mode only ('off' otherwise).
  */
 export async function redeemCode(cfg, hostname, input) {
-  if (unlockMode(cfg, hostname) !== 'code') return { ok: false, reason: 'off' };
+  if (!takesCode(unlockMode(cfg, hostname))) return { ok: false, reason: 'off' };
   const r = await verifyCode(input, codeOptions(hostname));
   if (!r.ok) return r;
-  if (codeOwned) return { ok: true, already: true };
+  if (codeOwned || storeOwned) return { ok: true, already: true };
   if (!write('unlock', { kind: 'code', code: r.code, at: new Date().toISOString().slice(0, 10) })) return { ok: false, reason: 'storage' };
   codeOwned = true;
   return { ok: true };
@@ -209,10 +263,49 @@ export function previewLock() {
   return write('unlock', undefined);
 }
 
+// ---------- the Android app: Google Play ----------
+
+/**
+ * Starts the billing adapter (billing-native.js) after loadUnlock, in store mode only. The page does
+ * not wait for it: the kept answer and the kept code open things at once, and a later answer from
+ * Google Play reaches onUnlockChange. Resolves the adapter's start answer.
+ */
+export async function startStore(cfg, hostname, adapter) {
+  if (unlockMode(cfg, hostname) !== 'store' || !adapter) return { ok: false, reason: 'off' };
+  if (billing) return { ok: true, owned: storeOwned };
+  billing = adapter;
+  adapter.onOwnedChange(setStoreOwned);
+  const r = await adapter.start().catch(() => ({ ok: false, reason: 'error' }));
+  // no store (offline, a profile without Google Play): the kept answer stays as it is
+  if (r.ok) setStoreOwned(r.owned);
+  return r;
+}
+
+/** Buy the in-app product through Google Play. Resolves { ok, owned?, pending?, reason? }. */
+export async function buyStore() {
+  if (!billing) return { ok: false, reason: 'no-plugin' };
+  const r = await billing.buy().catch(() => ({ ok: false, reason: 'error' }));
+  if (r.ok && r.owned) setStoreOwned(true);
+  return r;
+}
+
+/** Ask Google Play again what this account owns. Resolves { ok, owned?, reason? }; owned counts a code too. */
+export async function restoreStore() {
+  if (!billing) return { ok: false, reason: 'no-plugin' };
+  const r = await billing.restore().catch(() => ({ ok: false, reason: 'error' }));
+  if (!r.ok) return r;
+  setStoreOwned(r.owned);
+  return { ...r, owned: storeOwned || codeOwned, store: storeOwned };
+}
+
+/** Google Play's price for the product, in the player's currency ('' until the store answered). */
+export const storePrice = () => billing?.price?.() || '';
+
 // ---------- offline ----------
 
 /** Registers the service worker (network first, cache as fallback). Silently skipped when blocked. */
 export function registerOffline() {
-  if (!('serviceWorker' in navigator)) return;
+  // the app has every file inside it already
+  if (isNativeApp() || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
 }

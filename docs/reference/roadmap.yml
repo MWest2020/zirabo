@@ -52,6 +52,19 @@ items:
     title: "€1 unlock public: unlock.codePublic true at Klassiek live, device count and the issuer's mail/claim page naming the puzzles (open question 21)"
     status: todo
     blocked_by: live
+  - id: android-app
+    title: "Android app (work.westerweel.honeybomb, Capacitor like Bazibo): the puzzle platform offline, the Play in-app product full_unlock with restore, a code the player has, own icon; signed AAB in CI"
+    status: done
+    evidence: "PR feat/android-app: unit tests (tests/unit/app.test.mjs), e2e with a stand-in app (tests/e2e/app.spec.mjs), the workflow android (signed AAB with the upload certificate 71:79:D0:…:F5:AE, debug APK on an emulator)"
+  - id: play-internal
+    title: "The app on Google Play's internal testing track, the product full_unlock active, Mark tests buy/restore/code on his phone"
+    status: waiting-on-mark
+    blocked_by: android-app
+    evidence: "Play API 15 Dec 2026: Package not found (no app in Play Console yet); Mark's steps in docs/how-to/android.md"
+  - id: play-production
+    title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
+    status: todo
+    blocked_by: live
   - id: about-approval
     title: Mark approves the /about text
     status: waiting-on-mark
@@ -59,4 +72,4 @@ items:
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
     blocked_by: about-approval
-gap: Mark's answers on #10 (name, Klassiek live) and the kruiswoordraadsel; for Honeybomb itself Mark's approval of the /about text and his "live"; then the custom domain, the real link-preview checks and merging the westerweel.work page.
+gap: "The Android app is built; Google Play needs Mark first: create the app in Play Console, upload the first AAB by hand, make the product full_unlock, then internal testing (docs/how-to/android.md). Also Mark's answers on #10 (name, Klassiek live) and the kruiswoordraadsel; for Honeybomb itself his approval of the /about text and his \"live\"; then the custom domain, the link-preview checks and the westerweel.work page."

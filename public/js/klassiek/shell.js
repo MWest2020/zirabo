@@ -3,7 +3,9 @@
 import {
   klassiekOpen, unlockMode, isUnlocked, previewUnlock, archiveDates, dateLabel, pickPuzzle, needsUnlock,
   today, doneEntry, formatTime, registerOffline, loadPref, savePref, loadUnlock, redeemCode,
+  startStore, buyStore, restoreStore, storePrice, onUnlockChange, isNativeApp,
 } from './platform.js';
+import { createNativeBilling } from './billing-native.js';
 import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
 import { makeQuestion, isAnswer, MAX_TRIES } from './gate.js';
@@ -59,8 +61,15 @@ export async function startPage({ game, levels, defaultLevel }) {
   if (needsUnlock(pick) && !isUnlocked(cfg, host)) {
     showLockedPage(ctx);
     if (linked) showLinkResult(ctx, linked);
+    // the app: Google Play's answer came in after the start and opens this puzzle
+    onUnlockChange((open) => { if (open && !$('unlockDialog')?.open) location.reload(); });
     return null;
   }
+  onUnlockChange((open) => {
+    // Google Play said "not owned" after the page opened (a refund): a paid puzzle closes again
+    if (!open && needsUnlock(pick)) { location.reload(); return; }
+    if ($('more')?.childElementCount) renderMore(ctx);
+  });
   // the page is drawn open already: closing the result needs no reload
   if (linked) setTimeout(() => showLinkResult(ctx, linked, () => {}), 0);
   return ctx;
@@ -74,9 +83,11 @@ export async function startPage({ game, levels, defaultLevel }) {
  * adult question: whoever opens it took it from the buyer's mail or the claim page. Resolves the
  * linked code's result, or null when the address had none.
  */
-export async function startUnlock(cfg, host) {
+export async function startUnlock(cfg, host, { onStore } = {}) {
   const linked = takeUnlockParam(window);
   await loadUnlock(cfg, host);
+  // the app: Google Play answers in the background (the kept answer and a kept code open at once)
+  if (unlockMode(cfg, host) === 'store') startStore(cfg, host, createNativeBilling()).then((r) => onStore?.(r));
   if (linked === null) return null;
   return redeemCode(cfg, host, linked);
 }
@@ -96,7 +107,13 @@ const CODE_PROBLEM = {
   unsupported: 'Deze browser is te oud voor codes; probeer Chrome, Firefox of Safari (bijgewerkt).',
   storage: 'Je browser blokkeert opslag hier, dus de code kan niet onthouden worden.',
 };
-const codeProblem = (reason) => CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
+// The Android app has no browser to switch to: the WebView itself is updated through Google Play.
+const APP_CODE_PROBLEM = {
+  unsupported: 'Deze versie van Android System WebView is te oud voor codes. Werk "Android System WebView" bij via Google Play.',
+  storage: 'De app kan de code nu niet bewaren. Probeer het nog eens.',
+};
+const codeProblem = (reason) => (isNativeApp() ? APP_CODE_PROBLEM[reason] : null)
+  ?? CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
 
 function showDialog(dlg) {
   if (dlg.open) return;
@@ -104,7 +121,7 @@ function showDialog(dlg) {
 }
 
 /** What a code from a link did, in the unlock dialog. Closing it reloads (or calls `after`) when it opened something. */
-export function showLinkResult(ctx, r, after) {
+export function showLinkResult(ctx, r, after, okText) {
   const dlg = $('unlockDialog');
   dlg.textContent = '';
   const ok = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeDone' }, 'Verder');
@@ -117,7 +134,7 @@ export function showLinkResult(ctx, r, after) {
     if (native) dlg.close();
     else { dlg.removeAttribute('open'); finish(); }
   });
-  const text = r.ok
+  const text = r.ok && okText ? okText : r.ok
     ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
     : codeProblem(r.reason);
   dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, text), h('div', { class: 'kl-actions' }, ok));
@@ -157,12 +174,17 @@ export function openGate(onPass) {
   input.focus();
 }
 
-/** The code card (after the adult question): how to buy, and the field for a code or its link. */
+/**
+ * The code card (after the adult question): how to buy, and the field for a code or its link. In the
+ * Android app (store mode) only the field: no price, no steps, no payment link, no website (Google
+ * Play's Payments policy: the app never leads to buying outside Google Play).
+ */
 export function openCodeCard(ctx, { after } = {}) {
   const dlg = $('unlockDialog');
   const unlock = ctx.cfg.platform?.unlock ?? {};
   const price = unlock.price ?? '€1';
-  const payUrl = typeof unlock.payUrl === 'string' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(unlock.payUrl) ? unlock.payUrl : '';
+  const app = unlockMode(ctx.cfg, ctx.host) === 'store';
+  const payUrl = !app && typeof unlock.payUrl === 'string' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(unlock.payUrl) ? unlock.payUrl : '';
   dlg.textContent = '';
   const body = [h('h2', {}, 'Code invullen')];
   if (payUrl) {
@@ -175,8 +197,10 @@ export function openCodeCard(ctx, { after } = {}) {
       h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, `Naar betalen (${price})`),
     );
   }
-  body.push(h('p', { class: 'kl-hint' }, 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
-  const input = h('textarea', { id: 'codeInput', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Je code of de link uit de mail', placeholder: 'BZB1.…' });
+  body.push(h('p', { class: 'kl-hint' }, app
+    ? 'Heb je al een code voor de volledige versie, ook een Bazibo-code? Vul hem hier in.'
+    : 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
+  const input = h('textarea', { id: 'codeInput', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': app ? 'Je code' : 'Je code of de link uit de mail', placeholder: 'BZB1.…' });
   const note = h('p', { class: 'kl-hint', id: 'codeStatus', role: 'status' });
   const go = h('button', { type: 'submit', class: 'kl-btn kl-primary', id: 'codeSubmit' }, 'Ontgrendel');
   const cancel = h('button', { type: 'button', class: 'kl-btn' }, 'Annuleren');
@@ -275,16 +299,26 @@ export function renderMore(ctx, container = $('more')) {
 export function openUnlock(ctx, { after } = {}) {
   const dlg = $('unlockDialog');
   const mode = unlockMode(ctx.cfg, ctx.host);
-  const price = ctx.cfg.platform?.unlock?.price ?? '€1';
+  // the app shows Google Play's price only (none when it has not answered), never the website's
+  const price = mode === 'store' || isNativeApp() ? storePrice() : ctx.cfg.platform?.unlock?.price ?? '€1';
   dlg.textContent = '';
   const close = h('button', { type: 'button', class: 'kl-btn' }, 'Later');
   close.addEventListener('click', () => dlg.close());
   const body = [
     h('h2', {}, 'Volledige versie'),
-    h('p', {}, `Eén keer ${price}, voor altijd: alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel en op elk niveau. Geen account, geen reclame.`),
+    h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel en op elk niveau. Geen account, geen reclame.`),
   ];
   const actions = h('div', { class: 'kl-actions' });
-  if (mode === 'code') {
+  if (mode === 'store') {
+    const buy = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'storeBuy' }, 'Kopen via Google Play');
+    buy.addEventListener('click', () => openGate(() => runStore(ctx, 'buy', { after })));
+    const restore = h('button', { type: 'button', class: 'kl-btn', id: 'storeRestore' }, 'Aankoop herstellen');
+    restore.addEventListener('click', () => openGate(() => runStore(ctx, 'restore', { after })));
+    actions.append(buy, restore);
+    const code = h('button', { type: 'button', class: 'kl-link', id: 'appCodeBtn' }, 'Al een code? Vul hem hier in');
+    code.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
+    body.push(h('p', {}, code));
+  } else if (mode === 'code') {
     body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeStart' }, 'Kopen of code invullen');
     go.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
@@ -308,6 +342,49 @@ export function openUnlock(ctx, { after } = {}) {
   actions.append(close);
   dlg.append(...body, actions);
   showDialog(dlg);
+}
+
+/**
+ * The app: buy or restore through Google Play (after the adult question), with what happened in the
+ * unlock dialog. Never a way to buy outside Google Play; a store that cannot be reached offers the
+ * code field for a code the player already has.
+ */
+export async function runStore(ctx, action, { after } = {}) {
+  const dlg = $('unlockDialog');
+  dlg.textContent = '';
+  dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'storeStatus', role: 'status' }, 'Even geduld…'));
+  showDialog(dlg);
+  const r = action === 'buy' ? await buyStore() : await restoreStore();
+  if (r.ok && r.owned) {
+    showLinkResult(ctx, { ok: true }, after, 'Gelukt: alle puzzels zijn open op dit apparaat.');
+    return r;
+  }
+  if (!r.ok && r.reason === 'cancelled') {
+    if (dlg.open) dlg.close();
+    return r;
+  }
+  let text;
+  if (r.ok && r.pending) {
+    text = 'De betaling wacht nog op Google Play. Zodra die rond is, gaat alles vanzelf open.';
+    // the purchase arrives later: say so in this dialog when it does (closing it then reloads or calls `after`)
+    const stop = onUnlockChange((open) => {
+      if (!open) return;
+      stop();
+      if (dlg.open) showLinkResult(ctx, { ok: true }, after, 'Gelukt: alle puzzels zijn open op dit apparaat.');
+    });
+  }
+  else if (r.ok) text = 'Er is geen aankoop gevonden bij dit Google-account. Heb je al een code? Vul hem hier in.';
+  else if (r.reason === 'failed') text = 'Kopen via Google Play lukte nu niet. Probeer het later nog eens.';
+  else text = 'Google Play is nu niet bereikbaar op dit apparaat (geen internet, of een profiel zonder Google Play). Heb je al een code? Die kun je hier invullen.';
+  dlg.textContent = '';
+  const code = h('button', { type: 'button', class: 'kl-btn', id: 'storeCode' }, 'Code invullen');
+  code.addEventListener('click', () => openCodeCard(ctx, { after }));
+  const close = h('button', { type: 'button', class: 'kl-btn', id: 'storeClose' }, 'Sluiten');
+  close.addEventListener('click', () => dlg.close());
+  dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'storeStatus', role: 'status' }, text),
+    h('div', { class: 'kl-actions' }, ...(r.ok && r.pending ? [] : [code]), close));
+  showDialog(dlg);
+  return r;
 }
 
 function hideOutsideMain() {

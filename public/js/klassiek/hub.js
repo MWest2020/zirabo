@@ -1,11 +1,14 @@
 // The puzzle home (/puzzels/): Honeybomb and the Klassiek section, with today's state per game.
-import { klassiekOpen, today, doneEntry, loadProgress, formatTime, isUnlocked, unlockMode, previewLock, registerOffline, loadPref } from './platform.js';
+import {
+  klassiekOpen, today, doneEntry, loadProgress, formatTime, isUnlocked, unlockMode, previewLock, registerOffline, loadPref,
+  unlockSource, storePrice, onUnlockChange, isNativeApp,
+} from './platform.js';
 import { WS_SIZES, themeForDate } from './wordsearch.js';
 import { SUDOKU_LABELS } from './sudoku.js';
 import { puzzleNumber } from '../daily.js';
 import { loadStats, playedEntry } from '../storage.js';
 import { difficultyLabel, DIFFICULTIES } from '../difficulty.js';
-import { $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openGate, openCodeCard } from './shell.js';
+import { $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openGate, openCodeCard, runStore } from './shell.js';
 
 async function boot() {
   let cfg;
@@ -21,7 +24,9 @@ async function boot() {
     return;
   }
   registerOffline();
-  const linked = await startUnlock(cfg, host);
+  // the app: Google Play's answer (the price, a purchase made elsewhere) redraws the card
+  const linked = await startUnlock(cfg, host, { onStore: () => renderFull(cfg, host) });
+  onUnlockChange(() => renderFull(cfg, host));
   const date = today(cfg);
 
   // Honeybomb: which levels were played today (Dutch stats).
@@ -56,11 +61,16 @@ function stateLine(game, level, date, labels, busy) {
 function renderFull(cfg, host) {
   const box = $('full');
   box.textContent = '';
-  const price = cfg.platform?.unlock?.price ?? '€1';
   const mode = unlockMode(cfg, host);
+  // the app shows Google Play's price only (none when it has not answered), never the website's
+  const price = mode === 'store' || isNativeApp() ? storePrice() : cfg.platform?.unlock?.price ?? '€1';
   const again = () => renderFull(cfg, host);
   if (isUnlocked(cfg, host)) {
-    if (mode === 'code') {
+    if (mode === 'store' && unlockSource(cfg, host) === 'store') {
+      box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat, gekocht via Google Play.'));
+      return;
+    }
+    if (mode === 'code' || mode === 'store') {
       const forget = h('button', { type: 'button', class: 'kl-btn', id: 'forgetCode' }, 'Code van dit apparaat verwijderen');
       forget.addEventListener('click', () => { previewLock(); again(); });
       box.append(h('h2', {}, 'Volledige versie'),
@@ -72,14 +82,23 @@ function renderFull(cfg, host) {
     box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat (preview, zonder betaling).'), lock);
     return;
   }
-  const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, `Alles open voor ${price}`);
+  const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, price ? `Alles open voor ${price}` : 'Alles open');
   btn.addEventListener('click', () => openUnlock({ cfg, host }, { after: again }));
   box.append(
     h('h2', {}, 'Volledige versie'),
-    h('p', {}, `Elke dag is er per spel een gratis puzzel. Eén keer ${price} opent het archief en onbeperkt nieuwe puzzels.`),
+    h('p', {}, `Elke dag is er per spel een gratis puzzel. ${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent het archief en onbeperkt nieuwe puzzels.`),
   );
   if (mode === 'off') {
     box.append(h('p', { class: 'kl-hint' }, 'Binnenkort te koop.'));
+    return;
+  }
+  if (mode === 'store') {
+    // the app: Google Play first; a code the player already has as a quiet way in (never a price or a link for it)
+    const restore = h('button', { type: 'button', class: 'kl-btn', id: 'restoreBtn' }, 'Aankoop herstellen');
+    restore.addEventListener('click', () => openGate(() => runStore({ cfg, host }, 'restore', { after: again })));
+    const has = h('button', { type: 'button', class: 'kl-link', id: 'codeBtn' }, 'Al een code? Vul hem hier in');
+    has.addEventListener('click', () => openGate(() => openCodeCard({ cfg, host }, { after: again })));
+    box.append(h('div', { class: 'kl-actions' }, btn, restore), h('p', {}, has));
     return;
   }
   if (mode === 'code') {

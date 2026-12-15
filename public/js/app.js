@@ -12,7 +12,7 @@ import {
 import {
   storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
 } from './storage.js';
-import { klassiekOpen } from './klassiek/platform.js';
+import { klassiekOpen, isNativeApp } from './klassiek/platform.js';
 
 const SIZE = 50; // hex circumradius in SVG units
 const $ = (id) => document.getElementById(id);
@@ -785,11 +785,23 @@ function showResult(entry, stats, revisit) {
 async function doShare(entry) {
   const L = state.lang;
   const text = shareText(state.n, entry, L, state.level);
-  const url = shareUrl(location.origin, state.n, entry, L, state.level);
+  // the Android app runs at https://localhost: its links point to the public site
+  const url = shareUrl(isNativeApp() ? state.cfg.site.canonicalOrigin : location.origin, state.n, entry, L, state.level);
   const full = `${text}\n${url}`;
   window.__honeybombLastShare = { text, url };
   const out = $('shareOut');
   out.textContent = '';
+  // the app: Android's own share sheet (@capacitor/share); the WebView has no Web Share API
+  const nativeShare = isNativeApp() ? window.Capacitor?.Plugins?.Share : null;
+  if (nativeShare?.share) {
+    try {
+      await nativeShare.share({ text: full, dialogTitle: t(L, 'share') });
+      return;
+    } catch (e) {
+      if (/cancel/i.test(String(e?.message ?? e))) return;
+      /* no share target: fall through to the clipboard */
+    }
+  }
   const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   if (navigator.share && coarse) {
     try {

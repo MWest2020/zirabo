@@ -1,0 +1,191 @@
+# Honeybomb's Android app (docs/how-to/android.md): the signed release AAB for Google Play, and the
+# app tried on an emulator.
+#
+#   - pull request: the AAB, unsigned (a pull request's code never sees the upload key), and the debug
+#     APK started on an emulator (scripts/android-emulator.mjs).
+#   - push to main (app files changed): the AAB signed with the upload key, kept as a private artifact
+#     for 14 days; and the emulator check.
+#   - workflow_dispatch, from main only: the signed AAB with the version code and name given; with
+#     `upload` it then goes to Google Play's INTERNAL testing track as a draft (scripts/play-internal.py;
+#     never another track). A dispatch never builds an unsigned release.
+#
+# Secrets (repository): HONEYBOMB_UPLOAD_KEYSTORE_B64 (the keystore, base64), HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD
+# (store and key password, letters and digits); for `upload` also PLAY_SERVICE_ACCOUNT_JSON.
+name: android
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('Android {0} ({1}){2}', inputs.version_name, inputs.version_code, inputs.upload && ' to internal testing' || '') || 'Android app' }}"
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'public/**'
+      - 'scripts/build-app.mjs'
+      - 'scripts/android-emulator.mjs'
+      - 'scripts/play-internal.py'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'public/**'
+      - 'scripts/build-app.mjs'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Version code (above every code Play has: scripts/play-internal.py --next-code)"
+        required: true
+      version_name:
+        description: "Version name, x.y.z"
+        required: true
+        default: '1.0.0'
+      upload:
+        description: "Upload to Google Play's internal testing track (a draft release)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # the upload key's certificate (docs/how-to/android.md); a public fact, not a secret
+  UPLOAD_CERT: 71:79:D0:E7:FB:37:C3:EF:06:CC:E0:96:D3:4D:D1:41:78:D2:21:DE:34:A0:A1:7D:03:85:ED:18:FF:1C:F5:AE
+jobs:
+  aab:
+    name: Signed release AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - run: npm ci
+      - name: The app's pages and the native project
+        run: |
+          node scripts/build-app.mjs
+          npx cap sync android
+      - name: Build
+        id: build
+        env:
+          # the key only for main (a push, or a dispatch from main): never for a pull request's code
+          KEYSTORE_B64: ${{ github.ref == 'refs/heads/main' && secrets.HONEYBOMB_UPLOAD_KEYSTORE_B64 || '' }}
+          KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD || '' }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          CODE: ${{ inputs.version_code || github.run_number }}
+          NAME: ${{ inputs.version_name || '0.0.0' }}
+        run: |
+          [[ "$CODE" =~ ^[1-9][0-9]{0,8}$ ]] || { echo "::error::version code: a whole number from 1"; exit 1; }
+          [[ "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version name: x.y.z"; exit 1; }
+          if [ "$EVENT" = workflow_dispatch ] && [ "$REF" != refs/heads/main ]; then
+            echo "::error::a release is built from main only (this is $REF)"; exit 1
+          fi
+          umask 077
+          key="$RUNNER_TEMP/key"
+          trap 'rm -rf "$key"' EXIT
+          signed=false
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            mkdir -p "$key"
+            echo "$KEYSTORE_B64" | base64 -d > "$key/upload-keystore.jks"
+            printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$key/keystore.properties"
+            export HONEYBOMB_KEYSTORE_PROPERTIES="$key/keystore.properties"
+            signed=true
+          elif [ "$EVENT" != pull_request ]; then
+            echo "::error::no upload key in the repository secrets (HONEYBOMB_UPLOAD_KEYSTORE_B64, HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD): main never builds an unsigned release"; exit 1
+          else
+            echo "::notice::a pull request builds the AAB unsigned; main signs it (docs/how-to/android.md)"
+          fi
+          (cd android && ./gradlew --no-daemon -q bundleRelease -PhbVersionCode="$CODE" -PhbVersionName="$NAME")
+          rm -rf "$key"
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          if [ "$signed" = true ]; then
+            # the signature holds (every entry), and it is the upload key's
+            verify=$(jarsigner -verify "$aab")
+            grep -q '^jar verified' <<< "$verify" || { echo "::error::the AAB's signature does not verify"; exit 1; }
+            certs=$(keytool -printcert -jarfile "$aab")
+            got=$(sed -n 's/^\s*SHA256: //p' <<< "$certs" | sed -n 1p)
+            [ "$got" = "$UPLOAD_CERT" ] || { echo "::error::the AAB is signed with $got, not the upload key $UPLOAD_CERT"; exit 1; }
+          fi
+          file="honeybomb-$NAME-$CODE.aab"
+          [ "$signed" = true ] || file="honeybomb-$NAME-$CODE-unsigned.aab"
+          mkdir -p out && cp "$aab" "out/$file"
+          (cd out && sha256sum "$file" > SHA256SUMS)
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "AAB: \`$file\` ($(du -h "out/$file" | cut -f1)), signed: $signed, version $NAME ($CODE)" >> "$GITHUB_STEP_SUMMARY"
+      # a convenience: the account's artifact storage can be full (then the AAB is still built and checked)
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: honeybomb-aab
+          path: out/
+          retention-days: 14
+      # Google Play, internal testing only (a draft release), from main only
+      - uses: astral-sh/setup-uv@v6
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main' }}
+      - name: Upload to Google Play's internal testing track
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main' }}
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          FILE: ${{ steps.build.outputs.file }}
+          CODE: ${{ steps.build.outputs.code }}
+        run: |
+          [ -n "$PLAY_JSON" ] || { echo "::error::no PLAY_SERVICE_ACCOUNT_JSON secret"; exit 1; }
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/play.json"' EXIT
+          (cd out && sha256sum -c SHA256SUMS)
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          HONEYBOMB_PLAY_KEY="$RUNNER_TEMP/play.json" uv run -q --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab "out/$FILE" --version-code "$CODE" --commit
+
+  emulator:
+    name: Debug APK on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - run: npm ci
+      - name: Debug APK
+        run: |
+          node scripts/build-app.mjs
+          npx cap sync android
+          (cd android && ./gradlew --no-daemon -q assembleDebug)
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: The app on an emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          ram-size: 4096M
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -memory 4096
+          script: node scripts/android-emulator.mjs --apk android/app/build/outputs/apk/debug/app-debug.apk

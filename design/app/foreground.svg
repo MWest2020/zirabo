@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Honeybomb app icon, foreground layer (108×108; the mark stays inside the 66×66 safe zone).
+       The Honeybomb mark (public/img/logo.svg): a honeycomb cell shaped like a bomb, with its fuse
+       and spark. Drawn for Honeybomb. -->
+  <g transform="translate(27.65 25.95) scale(0.85)">
+    <path d="M30 13.5 C 33 6, 41 4.5, 45 9" fill="none" stroke="#5a3a06" stroke-width="3.2" stroke-linecap="round"/>
+    <g transform="translate(47 8)">
+      <path d="M0 -7 L1.9 -1.9 L7 0 L1.9 1.9 L0 7 L-1.9 1.9 L-7 0 L-1.9 -1.9 Z" fill="#ff7a00"/>
+      <circle r="2" fill="#ffe08a"/>
+    </g>
+    <rect x="25" y="12" width="10" height="7" rx="2" fill="#5a3a06"/>
+    <path d="M30 17 L50.8 29 L50.8 53 L30 65 L9.2 53 L9.2 29 Z" transform="translate(0 -3)" fill="#f5b428" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 23.5 L45 32.2 L45 49.8 L30 58.5 L15 49.8 L15 32.2 Z" transform="translate(0 -3)" fill="none" stroke="#fbd679" stroke-width="2" stroke-linejoin="round" opacity="0.9"/>
+    <path d="M17.5 34 Q 19 30.5 23 28.6" fill="none" stroke="#fff4d6" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,146 @@
+// The Google Play purchase in the Android app (docs/how-to/android.md). It wraps the open-source
+// cordova-plugin-purchase (MIT), which talks to Google Play Billing; the same adapter as Bazibo's
+// (MWest2020/bazibo web/js/billing-native.js), Android only, for Honeybomb's own product. There is no
+// receipt server: Google Play's purchase record on the device is the truth. Nothing here makes a
+// network request of its own; the plugin's JS is injected by the app, so on the website this file
+// finds no plugin (and is never started: platform.js only starts it in store mode, which is the app).
+
+/** The non-consumable in-app product in Play Console (Monetise › Products › In-app products). */
+export const PRODUCT_ID = 'full_unlock';
+
+/** How long a start may take before it counts as "no store" (the plugin waits 8 s for itself). */
+export const START_TIMEOUT_MS = 15000;
+
+function pluginReady(win, timeoutMs = 8000) {
+  return new Promise((resolve) => {
+    if (win.CdvPurchase?.store) return resolve(true);
+    const timer = setTimeout(() => resolve(!!win.CdvPurchase?.store), timeoutMs);
+    win.document?.addEventListener(
+      'deviceready',
+      () => {
+        clearTimeout(timer);
+        resolve(!!win.CdvPurchase?.store);
+      },
+      { once: true },
+    );
+  });
+}
+
+/**
+ * The adapter: { start(), buy(), restore(), price(), onOwnedChange(fn) }.
+ *   start/restore resolve { ok, owned?, reason? }; buy resolves { ok, owned?, pending?, reason? }.
+ *   reason: 'no-plugin' | 'error' | 'no-product' | 'timeout' (no store to buy from here: a profile
+ *   without Google Play, offline), 'cancelled', 'failed' (the store refused this order).
+ */
+/** After Google Play took an order, how long to wait for the purchase to arrive before calling it pending. */
+export const ORDER_WAIT_MS = 8000;
+
+export function createNativeBilling(win = globalThis.window, { timeoutMs = START_TIMEOUT_MS, pluginWaitMs = 8000, orderWaitMs = ORDER_WAIT_MS } = {}) {
+  const listeners = [];
+  let C = null;
+  let store = null;
+  let platform = null;
+  let ready = false;
+  let starting = null;
+  let initialized = false;
+
+  const owned = () => !!store?.owned({ id: PRODUCT_ID, platform });
+  const product = () => store?.get(PRODUCT_ID, platform);
+  // only after initialize() finished, so a half-loaded store never relocks a paid device
+  const emit = () => {
+    if (!ready) return;
+    const o = owned();
+    for (const fn of listeners) fn(o);
+  };
+  // a start that never answers must not leave the player on "Even geduld" forever
+  const settle = (p) => {
+    let timer;
+    const late = new Promise((done) => (timer = setTimeout(() => done({ ok: false, reason: 'timeout' }), timeoutMs)));
+    return Promise.race([p, late]).finally(() => clearTimeout(timer));
+  };
+
+  function start() {
+    if (starting) return starting;
+    starting = (async () => {
+      if (!(await pluginReady(win, pluginWaitMs))) {
+        starting = null;
+        return { ok: false, reason: 'no-plugin' };
+      }
+      let errors = [];
+      if (!initialized) {
+        C = win.CdvPurchase;
+        store = C.store;
+        store.verbosity = C.LogLevel.WARNING;
+        platform = C.Platform.GOOGLE_PLAY;
+        store.register([{ id: PRODUCT_ID, type: C.ProductType.NON_CONSUMABLE, platform }]);
+        store
+          .when()
+          // No receipt server: deliver on the device, then finish (on Google Play this acknowledges
+          // the purchase, which must happen within three days or Google refunds it).
+          .approved((t) => t.finish())
+          .finished(emit)
+          .receiptUpdated(emit);
+        // the plugin sets up once only; a later try asks the store again with update()
+        initialized = true;
+        try {
+          errors = await store.initialize([platform]);
+        } catch {
+          errors = [{ code: 'threw' }];
+        }
+      } else {
+        try {
+          await store.update?.();
+        } catch {
+          /* still no store: answered below */
+        }
+      }
+      // no product and nothing owned: no store to buy from here; ask again on the next buy or restore
+      if (!product() && !owned()) {
+        starting = null;
+        return { ok: false, reason: errors?.length ? 'error' : 'no-product' };
+      }
+      ready = true;
+      // also when this start answers after a caller gave up waiting (settle): the listeners hear it
+      emit();
+      return { ok: true, owned: owned() };
+    })();
+    return starting;
+  }
+
+  // the order's answer comes before the purchase itself (approved, then finished): wait for it a moment
+  async function arrived() {
+    for (let waited = 0; waited < orderWaitMs && !owned(); waited += 250) await new Promise((r) => setTimeout(r, 250));
+    return owned();
+  }
+
+  return {
+    start: () => settle(start()),
+    async buy() {
+      const s = await settle(start());
+      if (!s.ok) return s;
+      // what Google Play says now, not what it said at the start (a refund since then)
+      if (owned()) return { ok: true, owned: true };
+      const offer = product()?.getOffer();
+      if (!offer) return { ok: false, reason: 'no-product' };
+      const err = await store.order(offer);
+      if (err) return { ok: false, reason: err.code === C.ErrorCode.PAYMENT_CANCELLED ? 'cancelled' : 'failed' };
+      const o = await arrived();
+      // a payment that is still on its way (a slow payment method): open once Google Play says so
+      // (onOwnedChange; the shell shows it in the open dialog)
+      return { ok: true, owned: o, pending: !o };
+    },
+    async restore() {
+      const s = await settle(start());
+      if (!s.ok) return s;
+      const err = await store.restorePurchases();
+      if (err) return { ok: false, reason: 'failed' };
+      return { ok: true, owned: owned() };
+    },
+    price() {
+      return product()?.pricing?.price || '';
+    },
+    onOwnedChange(fn) {
+      listeners.push(fn);
+    },
+  };
+}

@@ -12,13 +12,24 @@
     "test": "node --test tests/unit/",
     "test:e2e": "playwright test",
     "dev": "wrangler pages dev public --port 8788",
-    "deploy": "scripts/deploy.sh"
+    "deploy": "scripts/deploy.sh",
+    "app:build": "node scripts/build-app.mjs",
+    "app:sync": "node scripts/build-app.mjs && cap sync android",
+    "app:icons": "node scripts/app-icons.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.0",
     "@playwright/test": "1.65.2",
     "wrangler": "4.86.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/share": "8.0.3",
+    "cordova-plugin-purchase": "13.20.0"
   }
 }

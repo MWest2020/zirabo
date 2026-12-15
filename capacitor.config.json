@@ -1,0 +1,13 @@
+{
+  "appId": "work.westerweel.honeybomb",
+  "appName": "Honeybomb",
+  "webDir": "app/www",
+  "server": {
+    "appStartPath": "/puzzels/index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

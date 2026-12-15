@@ -348,3 +348,24 @@ preview or the public domain.
 **Honest limits.** Like Bazibo's website: everything runs in the visitor's own browser, so someone
 who edits the page can open it without paying. The code keeps honest people honest.
 
+## Android app (15 Dec 2026)
+
+Mark, 15 Dec: "top, dan richting een app gaan, en kan ik die bij de store gaan aanmelden". The puzzle
+platform as an Android app, `work.westerweel.honeybomb`, built as Bazibo builds its app: Capacitor
+around the same pages, no server, offline from the first start. How to build and release:
+[docs/how-to/android.md](how-to/android.md).
+
+- **Same pages, one switch.** `isNativeApp()` (Capacitor's bridge, Android) makes `klassiekOpen` true
+  and `unlockMode` `store`. Nothing else in the pages knows about the app, except sharing (Android's
+  share sheet, links to `site.canonicalOrigin`) and the service worker (not registered in the app).
+- **Store mode.** The Google Play in-app product `full_unlock` (non-consumable, restore) through
+  `cordova-plugin-purchase`, Bazibo's adapter; plus a code the player already has, checked offline as
+  on the site. Owned when either says so; a store answer never relocks a code, a code never relocks a
+  purchase. The site's code card, its steps, price and Stripe link never show in the app (Google
+  Play's Payments policy, as Bazibo applies it), and the build removes the link from the app's files.
+- **Folder pages.** Capacitor serves the root `index.html` for any path without a file name;
+  `MainActivity` maps folder paths to their own `index.html`, so links stay as on the site.
+- **Own art.** The icon is Honeybomb's mark (the hex bomb of `public/img/logo.svg`) on a cream
+  honeycomb, drawn for this app (`design/app/`).
+- **No device count, as on the site** (open question 21): a code in the app is checked offline only.
+
