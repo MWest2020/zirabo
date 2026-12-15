@@ -1,8 +1,8 @@
-# Honeybomb roadmap: read by the overview at westerweel.work/nu/.
+# Zirabo roadmap (the puzzle platform; Honeybomb is its word game): read by the overview at westerweel.work/nu/.
 # An item is done only with evidence.
-project: honeybomb
+project: zirabo
 phase: private-preview
-goal: Daily honeycomb word game live on https://honeybomb.westerweel.work, embedded on westerweel.work; then a puzzle platform (Honeybomb + Klassiek) with a free puzzle of the day and a €1 unlock
+goal: Zirabo, a puzzle platform (Honeybomb, the daily honeycomb word game, plus Klassiek) with a free puzzle of the day and a €1 unlock, as an Android app on Google Play and on the web; Honeybomb live on https://honeybomb.westerweel.work, embedded on westerweel.work
 items:
   - id: generator
     title: Puzzle generator + validator, 400 puzzles per language (EN, NL)
@@ -53,14 +53,18 @@ items:
     status: todo
     blocked_by: live
   - id: android-app
-    title: "Android app (work.westerweel.honeybomb, Capacitor like Bazibo): the puzzle platform offline, the Play in-app product full_unlock with restore, a code the player has, own icon; signed AAB in CI"
+    title: "Android app (Capacitor like Bazibo; built as work.westerweel.honeybomb, renamed Zirabo, work.westerweel.zirabo): the puzzle platform offline, the Play in-app product full_unlock with restore, a code the player has, own icon; signed AAB in CI"
     status: done
     evidence: "PR feat/android-app: unit tests (tests/unit/app.test.mjs), e2e with a stand-in app (tests/e2e/app.spec.mjs), the workflow android (signed AAB with the upload certificate 71:79:D0:…:F5:AE, debug APK on an emulator)"
   - id: play-internal
     title: "The app on Google Play's internal testing track, the product full_unlock active, Mark tests buy/restore/code on his phone"
     status: waiting-on-mark
     blocked_by: android-app
-    evidence: "Play API 15 Dec 2026: Package not found (no app in Play Console yet); Mark's steps in docs/how-to/android.md"
+    evidence: "Play API 15 Dec 2026: Mark made the app Zirabo (work.westerweel.zirabo answers 403: it exists, the service account has no access yet); Mark's steps in store/forms.md"
+  - id: zirabo-rename
+    title: "The platform renamed Zirabo: app name and package work.westerweel.zirabo, titles, store texts (nl-NL, en-US), feature graphics, privacy page /privacy/, repository MWest2020/zirabo public"
+    status: done
+    evidence: "PR \"Zirabo\" (unit tests, Playwright smoke, workflow android: signed AAB zirabo-1.0.0-1.aab with the upload certificate); history scan with gitleaks: no leaks"
   - id: play-production
     title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
     status: todo
@@ -72,4 +76,4 @@ items:
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
     blocked_by: about-approval
-gap: "The Android app is built; Google Play needs Mark first: create the app in Play Console, upload the first AAB by hand, make the product full_unlock, then internal testing (docs/how-to/android.md). Also Mark's answers on #10 (name, Klassiek live) and the kruiswoordraadsel; for Honeybomb itself his approval of the /about text and his \"live\"; then the custom domain, the link-preview checks and the westerweel.work page."
+gap: "The app is Zirabo (work.westerweel.zirabo) and the signed AAB 1.0.0 is ready; Google Play needs Mark first: give the service account access to Zirabo, upload the first AAB (by API once it has access, else by hand), make the product full_unlock, then internal testing and the forms (store/forms.md). Also Mark's answers on #10 (Klassiek live) and the kruiswoordraadsel; for Honeybomb itself his approval of the /about text and his \"live\"; then the custom domain, the link-preview checks and the westerweel.work page."

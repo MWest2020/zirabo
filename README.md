@@ -1,4 +1,12 @@
-# Honeybomb
+# Zirabo
+
+Daily puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klassiek**
+(woordzoeker, sudoku, the kruiswoordraadsel next), with a free puzzle of the day per game and a €1
+full version. On the web and as the Android app Zirabo (`work.westerweel.zirabo`). Privacy:
+[PRIVACY.md](PRIVACY.md) (the site's `/privacy/`). This repository was `MWest2020/honeybomb` until
+15 Dec 2026.
+
+## Honeybomb
 
 A daily honeycomb word game. *Sniff out the words before it blows.*
 
@@ -8,8 +16,8 @@ fast as you can. Each word relights the fuse; when the fuse burns out, the bomb 
 takes a minute or two.
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
-- Puzzle platform (private preview): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
-  and `/klassiek/sudoku/`. See [Klassiek](#klassiek-the-puzzle-platform) below.
+- Zirabo, the puzzle platform (private preview on the web): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
+  and `/klassiek/sudoku/`. See [Zirabo](#zirabo-the-puzzle-platform-klassiek) below.
 - English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.
 - Three levels, picked on the start screen (default Normal, remembered on the device):
 
@@ -43,7 +51,8 @@ takes a minute or two.
 | `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
-| `design/app/`, `store/` | The app icon's drawings; the Play icon, feature graphic and listing texts |
+| `design/app/`, `store/` | The app icon's drawings; the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
+| `public/privacy/`, `PRIVACY.md` | Zirabo's privacy policy (the page, and the same text on GitHub until the site is live) |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
 | `docs/open-questions.md` | Open questions with their defaults |
@@ -81,24 +90,26 @@ The script reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (or
 `~/.config/cloudflare/worldofnines.env`). Before it uploads, it runs the validator and the unit tests.
 
 **Now (preview, private):** `honeybomb.pages.dev` and `*.honeybomb.pages.dev` sit behind a
-Cloudflare Access application ("honeybomb preview (private)"). It lets in only
-mark@westerweel.work and markwesterweel@gmail.com, with an emailed one-time code. Anonymous requests
-get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
+Cloudflare Access application ("honeybomb preview (private)"). It lets in only Mark's own
+addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
 
 **Going live on https://honeybomb.westerweel.work** (only after Mark says "live"):
 
-1. In the Pages project, add the custom domain `honeybomb.westerweel.work`. Cloudflare creates the
-   `CNAME honeybomb → honeybomb.pages.dev` record in the westerweel.work zone (same account)
-   and issues the certificate. No other DNS record changes.
+1. In the Pages project, add the custom domains `honeybomb.westerweel.work` and
+   `zirabo.westerweel.work` (Zirabo's address: its privacy page `https://zirabo.westerweel.work/privacy/`
+   goes into Play Console then). Cloudflare creates the `CNAME honeybomb → honeybomb.pages.dev` and
+   `CNAME zirabo → honeybomb.pages.dev` records in the westerweel.work zone (same account) and issues
+   the certificates. No other DNS record changes. (The Pages project keeps its name `honeybomb`: a
+   Pages project cannot be renamed.)
 2. Leave the Access application on `*.pages.dev` as it is, so previews stay private. The custom
    domain is not covered by it and is public.
 3. Set `daily.launchDate` in `public/config.json` to the launch day (puzzle #1), deploy, and check
    `https://honeybomb.westerweel.work/`, `/r/1?s=5-6-31-ggygyx&d=normal` (the preview tools of LinkedIn and
    WhatsApp) and the embed on westerweel.work.
 
-## Klassiek: the puzzle platform
+## Zirabo: the puzzle platform (Klassiek)
 
-A home (`/puzzels/`) with Honeybomb and a section Klassiek: woordzoeker and sudoku, the
+A home (`/puzzels/`, "Zirabo · Puzzels") with Honeybomb and a section Klassiek: woordzoeker and sudoku, the
 kruiswoordraadsel next. Every game has a free puzzle of the day per level, made on the device from
 the date (Europe/Amsterdam), so it works offline. The archive (30 days) and endless new puzzles
 belong to the full version (€1 once). Design and rules: [docs/design.md](docs/design.md#puzzle-platform-klassiek-14-dec-2026).
@@ -121,13 +132,14 @@ belong to the full version (€1 once). Design and rules: [docs/design.md](docs/
 
 ## Android app
 
-The puzzle platform as an Android app, `work.westerweel.honeybomb` (Capacitor, like Bazibo): the same
+The puzzle platform as the Android app **Zirabo**, `work.westerweel.zirabo` (Capacitor, like Bazibo): the same
 pages from inside the app, offline, starting on `/puzzels/`; the full version as the Google Play
 in-app product `full_unlock` with restore, and a code the player already has. `npm run app:sync`
 builds the app's copy of the site (`app/www/`) and the native project; the workflow `android` builds
 the signed AAB and tries the app on an emulator; `scripts/play-internal.py` uploads to the internal
-testing track only. Everything, including the upload key and Mark's steps in Play Console:
-[docs/how-to/android.md](docs/how-to/android.md).
+testing track only; `scripts/play-listing.py` writes the store listing and graphics. Everything, including
+the upload key: [docs/how-to/android.md](docs/how-to/android.md). Listing texts, graphics and Mark's
+steps in Play Console with the form answers: [store/forms.md](store/forms.md).
 
 ## Embed on westerweel.work
 

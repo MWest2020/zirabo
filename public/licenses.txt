@@ -1,7 +1,7 @@
-Honeybomb: third-party notices
-===============================
+Zirabo (Honeybomb, Woordzoeker, Sudoku): third-party notices
+============================================================
 
-Honeybomb's code, puzzles, artwork and texts: (c) Westerweel Works. The hidden words come from
+Zirabo's code, puzzles, artwork and texts, Honeybomb included: (c) Westerweel Works. The hidden words come from
 the word lists below; every one of them allows commercial use. Only words are used: no sentence,
 definition or other text from these sources is shipped.
 

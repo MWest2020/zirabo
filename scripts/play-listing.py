@@ -1,0 +1,86 @@
+"""Zirabo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL and
+en-US (store/listing-*.md), the contact details, and the graphics (icon, feature graphic, phone
+screenshots). Never a release, a track or a review.
+
+  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit]
+
+Without --commit the edit is made, validated and deleted (a dry run). The commit asks for
+changesInReviewBehavior=ERROR_IF_IN_REVIEW. Exit 3 when Play does not let this key reach the app
+(no access in Play Console > Users and permissions, or no app). The key: as scripts/play-internal.py.
+"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from importlib import import_module
+
+play = import_module("play-internal")
+
+ROOT = Path(__file__).resolve().parent.parent
+STORE = ROOT / "store"
+CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work"}
+LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
+IMAGES = {
+    "nl-NL": {
+        "icon": ["play-icon-512.png"],
+        "featureGraphic": ["feature-graphic-1024x500.png"],
+        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png")],
+    },
+    "en-US": {
+        "icon": ["play-icon-512.png"],
+        "featureGraphic": ["feature-graphic-en-1024x500.png"],
+        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png")],
+    },
+}
+LIMITS = {"title": 30, "shortDescription": 80, "fullDescription": 4000}
+
+
+def listing(lang):
+    """The texts of store/listing-<lang>.md: a paragraph's wrapped lines joined, paragraphs kept."""
+    text = (STORE / LANGS[lang]).read_text()
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    sec = {parts[i].strip(): parts[i + 1].strip() for i in range(1, len(parts), 2)}
+    para = lambda s: "\n\n".join(" ".join(p.split("\n")) for p in s.split("\n\n"))
+    out = {"language": lang, "title": sec["Title"], "shortDescription": sec["Short description"], "fullDescription": para(sec["Full description"])}
+    for k, n in LIMITS.items():
+        if len(out[k]) > n:
+            sys.exit(f"{LANGS[lang]}: {k} is {len(out[k])} characters, Play allows {n}")
+    return out
+
+
+def main():
+    commit = "--commit" in sys.argv
+    texts = {lang: listing(lang) for lang in LANGS}
+    for lang, files in IMAGES.items():
+        for f in (f for fs in files.values() for f in fs):
+            if not (STORE / f).exists():
+                sys.exit(f"missing store/{f}")
+    s = play.session()
+    edit = play.open_edit(s)
+    api, upload, ok = f"{play.API}/edits/{edit}", f"{play.UPLOAD}/edits/{edit}", play.ok
+    done = False
+    try:
+        ok(s.patch(f"{api}/details", json=CONTACT, timeout=120))
+        for lang, body in texts.items():
+            ok(s.put(f"{api}/listings/{lang}", json=body, timeout=120))
+            for kind, files in IMAGES[lang].items():
+                ok(s.delete(f"{api}/listings/{lang}/{kind}", timeout=120))
+                for f in files:
+                    with (STORE / f).open("rb") as fh:
+                        ok(s.post(f"{upload}/listings/{lang}/{kind}", params={"uploadType": "media"}, headers={"Content-Type": "image/png"}, data=fh, timeout=300))
+            print(f"{lang}: texts, {', '.join(f'{k} {len(v)}' for k, v in IMAGES[lang].items())}")
+        ok(s.post(f"{api}:validate", timeout=120))
+        if commit:
+            ok(s.post(f"{api}:commit", params=play.COMMIT_PARAMS, timeout=300))
+            done = True
+            print("committed: the store listing, contact details and graphics are in Play Console")
+        else:
+            print("dry run: made, validated and deleted (--commit to keep it)")
+    finally:
+        if not done:
+            s.delete(api, timeout=120)
+
+
+if __name__ == "__main__":
+    main()

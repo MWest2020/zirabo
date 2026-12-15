@@ -1,5 +1,5 @@
 {
-  "_comment": "Honeybomb's single config file. The game, the puzzle generator, the validator and the OG function all read it. Times are in milliseconds. Change a value, rebuild nothing: the game reads this file at runtime. Puzzle and generator values only take effect when puzzles are (re)generated.",
+  "_comment": "Zirabo's single config file (Honeybomb and the puzzle platform). The game, the puzzle generator, the validator and the OG function all read it. Times are in milliseconds. Change a value, rebuild nothing: the game reads this file at runtime. Puzzle and generator values only take effect when puzzles are (re)generated.",
   "game": {
     "previewReadyMs": 2000,
     "previewSetMs": 1500,
@@ -70,7 +70,7 @@
     }
   },
   "platform": {
-    "_comment": "The puzzle platform around Honeybomb (/puzzels/, /klassiek/...). klassiekPublic: false keeps the Klassiek pages and the 'Meer puzzels' link off the public domain (site.canonicalOrigin) until Mark says live; previews (*.pages.dev, localhost) always show them. archiveDays: how many earlier days the archive offers. unlock.mode: 'off' (nothing for sale), 'stub' (preview only: a button opens everything on this device without paying), 'code' (one code for everything: Bazibo's signed €1 web code, checked offline; on previews and localhost only until unlock.codePublic is true, elsewhere 'off'). unlock.payUrl: Bazibo's live Stripe Payment Link, which sells that same code (only https://buy.stripe.com/ links are shown). No payment runs on this site. unlock.app: the Android app (docs/how-to/android.md) is 'store' (the Google Play in-app product full_unlock, plus a code the player already has; never payUrl, which scripts/build-app.mjs removes from the app) unless this says 'off'.",
+    "_comment": "The puzzle platform Zirabo around Honeybomb (/puzzels/, /klassiek/...). klassiekPublic: false keeps the Klassiek pages and the 'Meer puzzels' link off the public domain (site.canonicalOrigin) until Mark says live; previews (*.pages.dev, localhost) always show them. archiveDays: how many earlier days the archive offers. unlock.mode: 'off' (nothing for sale), 'stub' (preview only: a button opens everything on this device without paying), 'code' (one code for everything: Bazibo's signed €1 web code, checked offline; on previews and localhost only until unlock.codePublic is true, elsewhere 'off'). unlock.payUrl: Bazibo's live Stripe Payment Link, which sells that same code (only https://buy.stripe.com/ links are shown). No payment runs on this site. unlock.app: the Android app (docs/how-to/android.md) is 'store' (the Google Play in-app product full_unlock, plus a code the player already has; never payUrl, which scripts/build-app.mjs removes from the app) unless this says 'off'.",
     "klassiekPublic": false,
     "archiveDays": 30,
     "unlock": { "mode": "code", "codePublic": false, "app": "store", "price": "€1", "payUrl": "https://buy.stripe.com/7sY9AT9N0cZ26zn5Rv48000" }

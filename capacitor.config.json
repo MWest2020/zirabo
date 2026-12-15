@@ -1,6 +1,6 @@
 {
-  "appId": "work.westerweel.honeybomb",
-  "appName": "Honeybomb",
+  "appId": "work.westerweel.zirabo",
+  "appName": "Zirabo",
   "webDir": "app/www",
   "server": {
     "appStartPath": "/puzzels/index.html"

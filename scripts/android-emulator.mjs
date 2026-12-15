@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Honeybomb's Android app on an emulator (CI, the workflow android; docs/how-to/android.md). Needs
+// Zirabo's Android app on an emulator (CI, the workflow android; docs/how-to/android.md). Needs
 // `adb` with one emulator attached. Node 22, no other dependency.
 //
 //   node scripts/android-emulator.mjs --apk <apk>
@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const APK = args.includes('--apk') ? args[args.indexOf('--apk') + 1] : '';
-const PKG = 'work.westerweel.honeybomb';
+const PKG = 'work.westerweel.zirabo';
 if (!APK) {
   console.error('usage: node scripts/android-emulator.mjs --apk <apk>');
   process.exit(2);
@@ -135,7 +135,7 @@ try {
 } catch (e) {
   problems.push(`no log (${String(e.message || e).split('\n')[0]})`);
 }
-const fatal = log.split('\n').filter((l) => /FATAL EXCEPTION|AndroidRuntime: Process: work\.westerweel\.honeybomb/.test(l));
+const fatal = log.split('\n').filter((l) => /FATAL EXCEPTION|AndroidRuntime: Process: work\.westerweel\.zirabo/.test(l));
 if (fatal.length) problems.push(`a crash in the log: ${fatal.slice(0, 3).join(' / ')}`);
 const pageErrors = log.split('\n').filter((l) => /^E\/Capacitor\/Console/.test(l));
 for (const l of pageErrors.slice(0, 10)) say(`page error: ${l}`);

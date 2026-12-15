@@ -1,11 +1,11 @@
-# Play store listing (Dutch, the default language)
+# Play store listing: Dutch (nl-NL, the default language)
 
-For when Mark sends the app to production; internal testing needs none of it. Limits: title 30,
-short description 80, full description 4000 characters.
+Zirabo, package `work.westerweel.zirabo`. Limits: title 30, short description 80, full description
+4000 characters. English: [listing-en.md](listing-en.md). The forms: [forms.md](forms.md).
 
 ## Title
 
-Honeybomb: dagelijkse puzzels
+Zirabo: dagelijkse puzzels
 
 ## Short description
 
@@ -30,22 +30,17 @@ ook zonder internet.
 
 Gemaakt door Westerweel Works.
 
+## Graphics
+
+- App icon: `store/play-icon-512.png`
+- Feature graphic: `store/feature-graphic-1024x500.png`
+- Phone screenshots (1080×1920): `store/screenshots/1-puzzels.png`, `2-sudoku.png`,
+  `3-woordzoeker.png`, `4-honeybomb.png` (`node scripts/store-screenshots.mjs` with `npm run dev`
+  running)
+
 ## Store settings
 
-- Category: Games › Word. Tags: Puzzle, Word, Sudoku.
-- Contact e-mail: mark@westerweel.work. Website: https://honeybomb.westerweel.work (once live).
-- Privacy policy URL: needs a public page (default: https://honeybomb.westerweel.work/about at
-  live, with its privacy part).
-- Graphics: `store/play-icon-512.png`, `store/feature-graphic-1024x500.png`; phone screenshots still
-  to make (at least 2).
-
-## App content answers
-
-- Ads: no ads.
-- App access: all functionality without special access (no login).
-- Target audience: 13 and over (13-15, 16-17, 18+); the app does not appeal mainly to children.
-- Content rating (IARC): a puzzle and word game; no violence, no user content, no sharing between
-  users, digital purchases: yes.
-- Data safety: no data collected, no data shared. (Purchases go through Google Play Billing, which
-  Google handles; the app sends nothing anywhere.)
-- Government, financial, health: no. News app: no.
+- App category: Games › Word. Tags: Puzzle, Word, Sudoku (up to five; pick what Play offers).
+- Contact e-mail: mark@westerweel.work. Website: none until the site is live (then the site's address).
+- Privacy policy URL: `https://zirabo.westerweel.work/privacy/` (the page `public/privacy/`;
+  reachable once the site is live, see [forms.md](forms.md)).

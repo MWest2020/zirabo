@@ -1,0 +1,85 @@
+# Zirabo in Play Console: Mark's steps and the form answers
+
+The app: **Zirabo**, package `work.westerweel.zirabo` (Mark made it in Play Console on 15 Dec 2026).
+These answers match what the app does: no ads, no account, no tracking, nothing sent over the
+internet by the app, one non-consumable purchase (`full_unlock`) through Google Play behind an adult
+question, a code the player already has checked on the device. If the app changes, check these again.
+The Console's wording changes now and then; the answers below are the facts to map onto it.
+
+What the Play API can fill (`scripts/play-listing.py`, `scripts/play-internal.py`) once the service
+account has access: the store listing texts (nl-NL, en-US), the contact e-mail, the icon, feature
+graphics and screenshots, and uploads to the internal testing track. Everything under "App content"
+below is Console-only (Data safety has an API, but it takes the CSV that Play Console exports; the
+answer is a single "No", so the Console is quicker).
+
+## The steps, in order
+
+1. **API access.** Users and permissions › `bazibo-release@bazibo-release.iam.gserviceaccount.com`
+   › App permissions › Add app › `Zirabo` › tick:
+   - `View app information (read-only)`
+   - `Manage store presence`
+   - `Release apps to testing tracks`
+   - `Manage testing tracks and edit tester lists`
+
+   Apply, Save. Then the agent fills the store listing and graphics by API, and tries the first upload
+   by API (step 2).
+2. **First upload** (only if the agent reports the API could not do it). Test and release › Testing ›
+   Internal testing › Create new release › upload `zirabo-1.0.0-1.aab` (draft release `android-1.0.0`
+   in MWest2020/zirabo, "Zirabo Android 1.0.0") › Release name `1.0.0` › Next › Save. Play App
+   Signing: accept "Google manages the app signing key".
+3. **Product.** Monetise with Play › Products › One-time products › Create one-time product:
+   - Product ID: `full_unlock`
+   - Name: `Volledige versie`
+   - Description: `Alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel en op elk niveau.`
+   - Purchase option: `Buy`, backwards compatible
+   - Price: `EUR 1,00` (let Play convert the other countries)
+   - Activate.
+4. **Testers.** Internal testing › Testers › Create email list `Zirabo testers` with your own Google
+   account › Save. Settings (of the developer account) › License testing: the same account (test
+   purchases, no money moves). Then Internal testing › the 1.0.0 release › Roll out to internal testing.
+5. **On the phone**, from the testing link: buy, restart (also offline), `Aankoop herstellen` after a
+   reinstall, a Bazibo code through `Al een code?`, the Sudoku and Woordzoeker archive open.
+6. **Privacy policy.** Policy › App content › Privacy policy › URL:
+   `https://github.com/MWest2020/zirabo/blob/main/PRIVACY.md`
+   (works now; once the site is live, change it to `https://zirabo.westerweel.work/privacy/`).
+7. **App access.** App content › App access › `All functionality in my app is available without any access restrictions`.
+8. **Ads.** App content › Ads › `No, my app does not contain ads`.
+9. **Content rating.** App content › Content rating › Start questionnaire:
+   - E-mail: `mark@westerweel.work`
+   - Category: `Game` (puzzle and word game)
+   - Violence, blood, fear, sexuality, nudity, bad language, controlled substances, crude humour:
+     `No` to every one. (Honeybomb's cartoon bomb goes off when the fuse burns out; nobody and nothing
+     is hurt, it is a timer, not violence.)
+   - Gambling, simulated gambling, real-money gambling: `No`.
+   - Users can interact or exchange content with each other: `No` (sharing a score through Android's
+     share sheet is the player's own message, not an exchange in the app).
+   - Shares the user's current physical location: `No`.
+   - Lets users buy digital goods: `Yes`.
+   - Web browser or search engine: `No`. Unrestricted internet access: `No`.
+   - Expected result: PEGI 3 / ESRB Everyone / USK 0, with "In-app purchases".
+10. **Target audience and content.** App content › Target audience:
+    - Age groups: `13-15`, `16-17`, `18 and over` (not under 13)
+    - Could the store listing unintentionally appeal to children: `No`
+11. **Data safety.** App content › Data safety:
+    - Does your app collect or share any of the required user data types? `No`
+    - That ends the form (no account, so no deletion URL). Why `No`: progress, settings and the
+      purchase state stay on the device (localStorage in the app's WebView); Android's own backup to
+      the user's Google account is not collection by us; Google Play Billing's payment is Google's;
+      a code is checked on the device and never sent.
+12. **Other declarations** (App content):
+    - Advertising ID: `No` (the app does not use it; no AD_ID permission)
+    - Government app: `No`
+    - Financial features: `My app doesn't provide any financial features`
+    - Health: `My app does not have any health features`
+    - News app: `No`
+13. **Store settings.** Grow users › Store presence › Store settings:
+    - App or game: `Game`; Category: `Word`
+    - Tags: `Puzzle`, `Word`, `Sudoku` (as far as Play offers them)
+    - E-mail: `mark@westerweel.work`; Website: leave empty until the site is live
+14. **Store listing** (only if the agent reports the API could not do it): the texts in
+    `store/listing-nl.md` (Dutch, default) and `store/listing-en.md` (English); graphics:
+    `store/play-icon-512.png`, `store/feature-graphic-1024x500.png` (Dutch),
+    `store/feature-graphic-en-1024x500.png` (English), phone screenshots `store/screenshots/1-puzzels.png`,
+    `2-sudoku.png`, `3-woordzoeker.png`, `4-honeybomb.png`.
+15. **Production** waits on your word (open question 22, issue #15). Trader status (EU DSA) is set for
+    the developer account (as for Bazibo: trader).

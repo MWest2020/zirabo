@@ -1,4 +1,4 @@
-package work.westerweel.honeybomb;
+package work.westerweel.zirabo;
 
 import android.net.Uri;
 import android.os.Bundle;
@@ -15,7 +15,7 @@ import java.io.InputStream;
 import java.util.Map;
 
 /**
- * Honeybomb's Android app (docs/how-to/android.md): the puzzle pages from inside the app.
+ * Zirabo's Android app (docs/how-to/android.md): the puzzle pages from inside the app.
  *
  * The site has several pages in folders (/puzzels/, /klassiek/sudoku/, /about), as Cloudflare Pages
  * serves them. Capacitor's own server answers every path without a file extension with the root

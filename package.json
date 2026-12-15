@@ -1,9 +1,9 @@
 {
-  "name": "honeybomb",
+  "name": "zirabo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Honeybomb: a daily honeycomb word minigame",
+  "description": "Zirabo: daily puzzles (Honeybomb, woordzoeker, sudoku)",
   "scripts": {
     "words": "node generator/wordlists.mjs",
     "generate": "node generator/generate.mjs",
