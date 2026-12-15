@@ -1,12 +1,13 @@
 # Honeybomb's Android app (docs/how-to/android.md): the signed release AAB for Google Play, and the
 # app tried on an emulator.
 #
-#   - pull request and push to main (app files changed): the AAB, signed with the upload key when the
-#     repository has it (unsigned otherwise, with a warning), kept as a private artifact for 14 days;
-#     and the debug APK started on an emulator (scripts/android-emulator.mjs).
-#   - workflow_dispatch: the same with the version code and name given; with `upload` the AAB then goes
-#     to Google Play's INTERNAL testing track as a draft (scripts/play-internal.py; never another track).
-#     A dispatch needs the upload key: it never builds an unsigned release.
+#   - pull request: the AAB, unsigned (a pull request's code never sees the upload key), and the debug
+#     APK started on an emulator (scripts/android-emulator.mjs).
+#   - push to main (app files changed): the AAB signed with the upload key, kept as a private artifact
+#     for 14 days; and the emulator check.
+#   - workflow_dispatch, from main only: the signed AAB with the version code and name given; with
+#     `upload` it then goes to Google Play's INTERNAL testing track as a draft (scripts/play-internal.py;
+#     never another track). A dispatch never builds an unsigned release.
 #
 # Secrets (repository): HONEYBOMB_UPLOAD_KEYSTORE_B64 (the keystore, base64), HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD
 # (store and key password, letters and digits); for `upload` also PLAY_SERVICE_ACCOUNT_JSON.
@@ -60,9 +61,6 @@ jobs:
     name: Signed release AAB
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    outputs:
-      file: ${{ steps.build.outputs.file }}
-      code: ${{ steps.build.outputs.code }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -83,32 +81,43 @@ jobs:
       - name: Build
         id: build
         env:
-          KEYSTORE_B64: ${{ secrets.HONEYBOMB_UPLOAD_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD }}
+          # the key only for main (a push, or a dispatch from main): never for a pull request's code
+          KEYSTORE_B64: ${{ github.ref == 'refs/heads/main' && secrets.HONEYBOMB_UPLOAD_KEYSTORE_B64 || '' }}
+          KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD || '' }}
           EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
           CODE: ${{ inputs.version_code || github.run_number }}
           NAME: ${{ inputs.version_name || '0.0.0' }}
         run: |
           [[ "$CODE" =~ ^[1-9][0-9]{0,8}$ ]] || { echo "::error::version code: a whole number from 1"; exit 1; }
           [[ "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version name: x.y.z"; exit 1; }
+          if [ "$EVENT" = workflow_dispatch ] && [ "$REF" != refs/heads/main ]; then
+            echo "::error::a release is built from main only (this is $REF)"; exit 1
+          fi
           umask 077
+          key="$RUNNER_TEMP/key"
+          trap 'rm -rf "$key"' EXIT
           signed=false
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            key="$RUNNER_TEMP/key"; mkdir -p "$key"
+            mkdir -p "$key"
             echo "$KEYSTORE_B64" | base64 -d > "$key/upload-keystore.jks"
             printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$key/keystore.properties"
             export HONEYBOMB_KEYSTORE_PROPERTIES="$key/keystore.properties"
             signed=true
-          elif [ "$EVENT" = workflow_dispatch ]; then
-            echo "::error::no upload key in the repository secrets (HONEYBOMB_UPLOAD_KEYSTORE_B64, HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD): a release is never built unsigned"; exit 1
+          elif [ "$EVENT" != pull_request ]; then
+            echo "::error::no upload key in the repository secrets (HONEYBOMB_UPLOAD_KEYSTORE_B64, HONEYBOMB_UPLOAD_KEYSTORE_PASSWORD): main never builds an unsigned release"; exit 1
           else
-            echo "::warning::no upload key in the repository secrets: the AAB is built unsigned (docs/how-to/android.md)"
+            echo "::notice::a pull request builds the AAB unsigned; main signs it (docs/how-to/android.md)"
           fi
           (cd android && ./gradlew --no-daemon -q bundleRelease -PhbVersionCode="$CODE" -PhbVersionName="$NAME")
-          rm -rf "$RUNNER_TEMP/key"
+          rm -rf "$key"
           aab=android/app/build/outputs/bundle/release/app-release.aab
           if [ "$signed" = true ]; then
-            got=$(keytool -printcert -jarfile "$aab" | sed -n 's/^\s*SHA256: //p' | head -1)
+            # the signature holds (every entry), and it is the upload key's
+            verify=$(jarsigner -verify "$aab")
+            grep -q '^jar verified' <<< "$verify" || { echo "::error::the AAB's signature does not verify"; exit 1; }
+            certs=$(keytool -printcert -jarfile "$aab")
+            got=$(sed -n 's/^\s*SHA256: //p' <<< "$certs" | sed -n 1p)
             [ "$got" = "$UPLOAD_CERT" ] || { echo "::error::the AAB is signed with $got, not the upload key $UPLOAD_CERT"; exit 1; }
           fi
           file="honeybomb-$NAME-$CODE.aab"
@@ -118,11 +127,29 @@ jobs:
           echo "file=$file" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "AAB: \`$file\` ($(du -h "out/$file" | cut -f1)), signed: $signed, version $NAME ($CODE)" >> "$GITHUB_STEP_SUMMARY"
+      # a convenience: the account's artifact storage can be full (then the AAB is still built and checked)
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: honeybomb-aab
           path: out/
           retention-days: 14
+      # Google Play, internal testing only (a draft release), from main only
+      - uses: astral-sh/setup-uv@v6
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main' }}
+      - name: Upload to Google Play's internal testing track
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main' }}
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          FILE: ${{ steps.build.outputs.file }}
+          CODE: ${{ steps.build.outputs.code }}
+        run: |
+          [ -n "$PLAY_JSON" ] || { echo "::error::no PLAY_SERVICE_ACCOUNT_JSON secret"; exit 1; }
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/play.json"' EXIT
+          (cd out && sha256sum -c SHA256SUMS)
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          HONEYBOMB_PLAY_KEY="$RUNNER_TEMP/play.json" uv run -q --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab "out/$FILE" --version-code "$CODE" --commit
 
   emulator:
     name: Debug APK on an emulator
@@ -162,29 +189,3 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -memory 4096
           script: node scripts/android-emulator.mjs --apk android/app/build/outputs/apk/debug/app-debug.apk
-
-  upload:
-    name: Google Play, internal testing
-    needs: aab
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: honeybomb-aab
-          path: out
-      - uses: astral-sh/setup-uv@v6
-      - name: Upload (a draft release on the internal track)
-        env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          FILE: ${{ needs.aab.outputs.file }}
-          CODE: ${{ needs.aab.outputs.code }}
-        run: |
-          [ -n "$PLAY_JSON" ] || { echo "::error::no PLAY_SERVICE_ACCOUNT_JSON secret"; exit 1; }
-          umask 077
-          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
-          (cd out && sha256sum -c SHA256SUMS)
-          HONEYBOMB_PLAY_KEY="$RUNNER_TEMP/play.json" uv run -q --with google-auth --with requests python -I scripts/play-internal.py --aab "out/$FILE" --version-code "$CODE" --commit
-          rm -f "$RUNNER_TEMP/play.json"

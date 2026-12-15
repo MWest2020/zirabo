@@ -65,7 +65,11 @@ export async function startPage({ game, levels, defaultLevel }) {
     onUnlockChange((open) => { if (open && !$('unlockDialog')?.open) location.reload(); });
     return null;
   }
-  onUnlockChange(() => { if ($('more')?.childElementCount) renderMore(ctx); });
+  onUnlockChange((open) => {
+    // Google Play said "not owned" after the page opened (a refund): a paid puzzle closes again
+    if (!open && needsUnlock(pick)) { location.reload(); return; }
+    if ($('more')?.childElementCount) renderMore(ctx);
+  });
   // the page is drawn open already: closing the result needs no reload
   if (linked) setTimeout(() => showLinkResult(ctx, linked, () => {}), 0);
   return ctx;
@@ -295,7 +299,8 @@ export function renderMore(ctx, container = $('more')) {
 export function openUnlock(ctx, { after } = {}) {
   const dlg = $('unlockDialog');
   const mode = unlockMode(ctx.cfg, ctx.host);
-  const price = mode === 'store' ? storePrice() : ctx.cfg.platform?.unlock?.price ?? '€1';
+  // the app shows Google Play's price only (none when it has not answered), never the website's
+  const price = mode === 'store' || isNativeApp() ? storePrice() : ctx.cfg.platform?.unlock?.price ?? '€1';
   dlg.textContent = '';
   const close = h('button', { type: 'button', class: 'kl-btn' }, 'Later');
   close.addEventListener('click', () => dlg.close());
@@ -359,7 +364,15 @@ export async function runStore(ctx, action, { after } = {}) {
     return r;
   }
   let text;
-  if (r.ok && r.pending) text = 'De betaling wacht nog op Google Play. Zodra die rond is, gaat alles vanzelf open.';
+  if (r.ok && r.pending) {
+    text = 'De betaling wacht nog op Google Play. Zodra die rond is, gaat alles vanzelf open.';
+    // the purchase arrives later: say so in this dialog when it does (closing it then reloads or calls `after`)
+    const stop = onUnlockChange((open) => {
+      if (!open) return;
+      stop();
+      if (dlg.open) showLinkResult(ctx, { ok: true }, after, 'Gelukt: alle puzzels zijn open op dit apparaat.');
+    });
+  }
   else if (r.ok) text = 'Er is geen aankoop gevonden bij dit Google-account. Heb je al een code? Vul hem hier in.';
   else if (r.reason === 'failed') text = 'Kopen via Google Play lukte nu niet. Probeer het later nog eens.';
   else text = 'Google Play is nu niet bereikbaar op dit apparaat (geen internet, of een profiel zonder Google Play). Heb je al een code? Die kun je hier invullen.';

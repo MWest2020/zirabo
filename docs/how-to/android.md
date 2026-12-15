@@ -76,10 +76,11 @@ The SHA-256 must be the upload certificate below. `npm run app:icons` renders th
 launch screens, `store/play-icon-512.png` and `store/feature-graphic-1024x500.png` from
 `design/app/*.svg` (Honeybomb's own mark).
 
-**CI:** the workflow `android` builds the signed AAB on every pull request and push to main that
-touches the app (artifact `honeybomb-aab`, private, 14 days) and starts the debug APK on an emulator
+**CI:** the workflow `android` builds the AAB on every pull request (unsigned: a pull request's code
+never sees the upload key) and the signed AAB on every push to main that touches the app (artifact
+`honeybomb-aab`, private, 14 days; signature and upload certificate checked), and starts the debug APK on an emulator
 (`scripts/android-emulator.mjs`: the home, a tap on Sudoku opens its page, back returns, no crash, none
-of the website's selling words). Run it by hand for a release:
+of the website's selling words). Run it by hand for a release (from main only):
 
 ```sh
 gh workflow run android.yml -R MWest2020/honeybomb -f version_code=<n> -f version_name=<x.y.z> [-f upload=true]
@@ -110,9 +111,9 @@ track, never a review. The key: `$HONEYBOMB_PLAY_KEY`, else `~/.config/honeybomb
 else Bazibo's service account (`~/.config/bubbels/play-service-account.json`, the same Play account).
 
 ```sh
-uv run --with google-auth --with requests python -I scripts/play-internal.py --check       # exit 3: not in Play yet
-uv run --with google-auth --with requests python -I scripts/play-internal.py --next-code
-uv run --with google-auth --with requests python -I scripts/play-internal.py --aab <aab> --version-code <n> [--commit]
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check       # exit 3: not in Play yet
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --next-code
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <aab> --version-code <n> [--commit]
 ```
 
 Play keeps a draft app's releases as drafts: roll it out to the testers in Play Console › Test and
@@ -126,8 +127,10 @@ product after a build with the BILLING permission is uploaded. So, in this order
 
 1. Create the app: name `Honeybomb`, default language Dutch (nl-NL), Game, Free; the package name
    `work.westerweel.honeybomb` is fixed by the first upload.
-2. Test and release › Testing › Internal testing › Create new release: upload the AAB from the
-   workflow run (artifact `honeybomb-aab`), release name `1.0.0`, Save and roll out to the testers.
+2. Test and release › Testing › Internal testing › Create new release: upload the AAB
+   `honeybomb-1.0.0-1.aab` (the private draft release `android-1.0.0` in this repository, or the
+   artifact `honeybomb-aab` of a workflow run; the artifact can be missing when the account's Actions
+   storage is full), release name `1.0.0`, Save and roll out to the testers.
 3. Users and permissions: give the service account Bazibo uses access to this app (Release to
    testing tracks, Manage testing tracks), so `scripts/play-internal.py` can reach it.
 4. Monetise with Play › Products › One-time products › Create: product ID `full_unlock`, name

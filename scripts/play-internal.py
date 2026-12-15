@@ -1,13 +1,13 @@
 """Honeybomb's Android app to Google Play's INTERNAL testing track, through the Play Developer API
 (docs/how-to/android.md). Never another track: no closed or open testing, no production, no review.
 
-  uv run --with google-auth --with requests python -I scripts/play-internal.py --check
+  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check
       Is the app in Play Console and can this key reach it? Prints the tracks and the highest
       version code. Exit 3 when Play answers "Package not found" (no app yet, no first upload by
       hand yet, or the service account has no access to this app).
-  uv run --with google-auth --with requests python -I scripts/play-internal.py --next-code
+  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --next-code
       Prints the next version code (the highest Play knows + 1), for -PhbVersionCode.
-  uv run --with google-auth --with requests python -I scripts/play-internal.py --aab <file> --version-code <n> [--notes <file>] [--commit]
+  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <file> --version-code <n> [--notes <file>] [--commit]
       Uploads the AAB and puts it on the internal track as a draft release (Play only allows drafts
       until the app is published; roll it out to the testers in Play Console). Without --commit the
       edit is validated and deleted (a dry run). The commit asks for
@@ -131,7 +131,11 @@ def main():
         if notes_file:
             notes = json.loads(Path(notes_file).read_text())
             release["releaseNotes"] = [{"language": k, "text": v} for k, v in notes.items()]
-        ok(s.put(f"{API}/edits/{edit}/tracks/{TRACK}", json={"track": TRACK, "releases": [release]}, timeout=120))
+        # the track's live release (completed, in progress, halted) stays for the testers next to the new
+        # draft; an older draft is replaced by this one
+        current = ok(s.get(f"{API}/edits/{edit}/tracks/{TRACK}", timeout=120))
+        kept = [r for r in current.get("releases", []) if r.get("status") != "draft"]
+        ok(s.put(f"{API}/edits/{edit}/tracks/{TRACK}", json={"track": TRACK, "releases": [*kept, release]}, timeout=120))
         ok(s.post(f"{API}/edits/{edit}:validate", timeout=120))
         if commit:
             ok(s.post(f"{API}/edits/{edit}:commit", params=COMMIT_PARAMS, timeout=300))

@@ -1,7 +1,7 @@
 // The puzzle home (/puzzels/): Honeybomb and the Klassiek section, with today's state per game.
 import {
   klassiekOpen, today, doneEntry, loadProgress, formatTime, isUnlocked, unlockMode, previewLock, registerOffline, loadPref,
-  unlockSource, storePrice, onUnlockChange,
+  unlockSource, storePrice, onUnlockChange, isNativeApp,
 } from './platform.js';
 import { WS_SIZES, themeForDate } from './wordsearch.js';
 import { SUDOKU_LABELS } from './sudoku.js';
@@ -62,7 +62,8 @@ function renderFull(cfg, host) {
   const box = $('full');
   box.textContent = '';
   const mode = unlockMode(cfg, host);
-  const price = mode === 'store' ? storePrice() : cfg.platform?.unlock?.price ?? '€1';
+  // the app shows Google Play's price only (none when it has not answered), never the website's
+  const price = mode === 'store' || isNativeApp() ? storePrice() : cfg.platform?.unlock?.price ?? '€1';
   const again = () => renderFull(cfg, host);
   if (isUnlocked(cfg, host)) {
     if (mode === 'store' && unlockSource(cfg, host) === 'store') {

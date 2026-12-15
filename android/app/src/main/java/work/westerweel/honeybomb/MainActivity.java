@@ -63,7 +63,8 @@ public class MainActivity extends BridgeActivity {
 
         /** The index.html for a folder path of the app's own host, or null (then Capacitor answers as usual). */
         private Uri folderPage(Uri url) {
-            if (url == null || !bridge.getHost().equals(url.getHost())) return null;
+            // only the app's own origin (https://localhost, no port), never another site or scheme
+            if (url == null || !bridge.getScheme().equals(url.getScheme()) || url.getPort() != -1 || !bridge.getHost().equals(url.getHost())) return null;
             String path = url.getPath();
             if (path == null || path.equals("/") || path.isEmpty()) return null;
             String last = url.getLastPathSegment();

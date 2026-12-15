@@ -32,7 +32,10 @@ function pluginReady(win, timeoutMs = 8000) {
  *   reason: 'no-plugin' | 'error' | 'no-product' | 'timeout' (no store to buy from here: a profile
  *   without Google Play, offline), 'cancelled', 'failed' (the store refused this order).
  */
-export function createNativeBilling(win = globalThis.window, { timeoutMs = START_TIMEOUT_MS, pluginWaitMs = 8000 } = {}) {
+/** After Google Play took an order, how long to wait for the purchase to arrive before calling it pending. */
+export const ORDER_WAIT_MS = 8000;
+
+export function createNativeBilling(win = globalThis.window, { timeoutMs = START_TIMEOUT_MS, pluginWaitMs = 8000, orderWaitMs = ORDER_WAIT_MS } = {}) {
   const listeners = [];
   let C = null;
   let store = null;
@@ -97,9 +100,17 @@ export function createNativeBilling(win = globalThis.window, { timeoutMs = START
         return { ok: false, reason: errors?.length ? 'error' : 'no-product' };
       }
       ready = true;
+      // also when this start answers after a caller gave up waiting (settle): the listeners hear it
+      emit();
       return { ok: true, owned: owned() };
     })();
     return starting;
+  }
+
+  // the order's answer comes before the purchase itself (approved, then finished): wait for it a moment
+  async function arrived() {
+    for (let waited = 0; waited < orderWaitMs && !owned(); waited += 250) await new Promise((r) => setTimeout(r, 250));
+    return owned();
   }
 
   return {
@@ -107,13 +118,15 @@ export function createNativeBilling(win = globalThis.window, { timeoutMs = START
     async buy() {
       const s = await settle(start());
       if (!s.ok) return s;
-      if (s.owned) return { ok: true, owned: true };
+      // what Google Play says now, not what it said at the start (a refund since then)
+      if (owned()) return { ok: true, owned: true };
       const offer = product()?.getOffer();
       if (!offer) return { ok: false, reason: 'no-product' };
       const err = await store.order(offer);
       if (err) return { ok: false, reason: err.code === C.ErrorCode.PAYMENT_CANCELLED ? 'cancelled' : 'failed' };
-      const o = owned();
+      const o = await arrived();
       // a payment that is still on its way (a slow payment method): open once Google Play says so
+      // (onOwnedChange; the shell shows it in the open dialog)
       return { ok: true, owned: o, pending: !o };
     },
     async restore() {

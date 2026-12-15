@@ -5,7 +5,7 @@
 // options: { play: false } no store at all (a profile without Google Play);
 //          { product: false } the store answers but has no product (offline);
 //          { owned: true } the account owns the product; { order: 'ok' | 'cancel' | 'fail' | 'pending' };
-//          { price: '€ 1,00' }.
+//          { price: '€ 1,00' }; { arriveMs: 300 } how long after the order the purchase arrives.
 export function installFakeApp(options = {}, win = globalThis.window) {
   const o = { play: true, product: true, owned: false, order: 'ok', price: '€ 1,00', ...options };
   // what the account owns survives a reload (sessionStorage), as it would at Google Play
@@ -72,9 +72,12 @@ export function installFakeApp(options = {}, win = globalThis.window) {
       if (o.order === 'cancel') return { code: 6777006 };
       if (o.order === 'fail') return { code: 6777001 };
       if (o.order === 'pending') return undefined;
-      shared.owned = true;
-      save();
-      fire('approved', { finish: () => fire('finished', {}) });
+      // like Google Play: the order answers first, the purchase arrives a moment later
+      setTimeout(() => {
+        shared.owned = true;
+        save();
+        fire('approved', { finish: () => fire('finished', {}) });
+      }, o.arriveMs ?? 300);
       return undefined;
     },
     async restorePurchases() {

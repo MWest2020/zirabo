@@ -186,6 +186,25 @@ test('the Google Play adapter: cancel, refusal, restore, and no store at all', a
   b = createNativeBilling(win);
   assert.deepEqual(await b.restore(), { ok: true, owned: true });
   assert.equal(win.__fakePlay.restores, 1);
+  // a refund since the start: buying asks Google Play again instead of trusting the start's answer
+  win = app({ owned: true, order: 'cancel' });
+  b = createNativeBilling(win);
+  assert.deepEqual(await b.start(), { ok: true, owned: true });
+  win.__fakePlay.owned = false;
+  assert.deepEqual(await b.buy(), { ok: false, reason: 'cancelled' });
+  assert.equal(win.__fakePlay.orders, 1);
+  // the order answers before the purchase arrives: buy waits for it
+  win = app({ arriveMs: 600 });
+  b = createNativeBilling(win);
+  assert.deepEqual(await b.buy(), { ok: true, owned: true, pending: false });
+  // a purchase that does not arrive in time is pending, and the listeners hear it when it does
+  win = app({ arriveMs: 400 });
+  b = createNativeBilling(win, { orderWaitMs: 100 });
+  const heard = [];
+  b.onOwnedChange((o) => heard.push(o));
+  assert.deepEqual(await b.buy(), { ok: true, owned: false, pending: true });
+  await new Promise((r) => setTimeout(r, 500));
+  assert.ok(heard.includes(true));
   win = app({ product: false });
   b = createNativeBilling(win);
   assert.deepEqual(await b.start(), { ok: false, reason: 'no-product' });

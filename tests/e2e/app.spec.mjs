@@ -86,3 +86,14 @@ test('app: a locked archive day opens by itself when Google Play says the accoun
   await expect(page.locator('#meta')).toContainText('Archief', { timeout: 15_000 });
   await expect(page.locator('.kl-locked')).toHaveCount(0);
 });
+
+test('app: a purchase that arrives late says it waits, then opens in the same dialog', async ({ page }) => {
+  await openApp(page, '/puzzels/', { arriveMs: 10_000 });
+  await page.locator('#fullBtn').click();
+  await page.locator('#storeBuy').click();
+  await passGate(page);
+  await expect(page.locator('#storeStatus')).toContainText('wacht nog op Google Play', { timeout: 20_000 });
+  await expect(page.locator('#codeResult')).toHaveText('Gelukt: alle puzzels zijn open op dit apparaat.', { timeout: 20_000 });
+  await page.locator('#codeDone').click();
+  await expect(page.locator('#full')).toContainText('gekocht via Google Play');
+});
