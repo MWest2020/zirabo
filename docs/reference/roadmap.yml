@@ -72,7 +72,7 @@ items:
   - id: public-site
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done
-    evidence: "PR #18 (4808da4; tests/unit/site.test.mjs, agy review fixed); 16 Dec 2026 ~02:00 CET: Pages project zirabo + CNAME zirabo.westerweel.work (proxied), curl: / and /privacy/ 200 over HTTPS, /puzzels/ /klassiek/sudoku/ /r/1 /js/theme.js 404, CSP script-src 'none'; honeybomb.pages.dev and *.honeybomb.pages.dev still 302 to cloudflareaccess.com"
+    evidence: "PR #18 (4808da4; tests/unit/site.test.mjs, agy review fixed; store/forms.md step 6 and 13, store/listing-nl.md and scripts/play-listing.py contactWebsite use the new addresses, Play Console itself still Mark's step); 16 Dec 2026 ~02:00 CET: Pages project zirabo + CNAME zirabo.westerweel.work (proxied), curl: / and /privacy/ 200 over HTTPS, /puzzels/ /klassiek/sudoku/ /r/1 /js/theme.js 404, CSP script-src 'none'; honeybomb.pages.dev and *.honeybomb.pages.dev still 302 to cloudflareaccess.com"
   - id: play-production
     title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
     status: todo
