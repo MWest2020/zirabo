@@ -18,13 +18,22 @@ fi
 : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN}"
 : "${CLOUDFLARE_ACCOUNT_ID:?set CLOUDFLARE_ACCOUNT_ID}"
 
-node --test tests/unit/site.test.mjs tests/unit/pages.test.mjs > /dev/null
-node scripts/build-site.mjs
+case "${1:-}" in
+  "") branch=main ;;
+  preview)
+    branch="$(git rev-parse --abbrev-ref HEAD)"
+    if [[ "$branch" == main || "$branch" == HEAD ]]; then
+      echo "a preview needs a branch other than main (this is ${branch}); production is scripts/deploy-site.sh without arguments" >&2
+      exit 1
+    fi
+    ;;
+  *) echo "usage: $0 [preview]" >&2; exit 2 ;;
+esac
 
-branch=main
-if [[ "${1:-}" == "preview" ]]; then
-  branch="$(git rev-parse --abbrev-ref HEAD)"
+if ! out="$(node --test tests/unit/site.test.mjs tests/unit/pages.test.mjs 2>&1)"; then
+  echo "$out" >&2; exit 1
 fi
+node scripts/build-site.mjs
 commit="$(git rev-parse --short HEAD)"
 dirty=""
 git diff --quiet HEAD -- site public scripts/build-site.mjs || dirty=" (uncommitted changes)"
@@ -32,8 +41,9 @@ git diff --quiet HEAD -- site public scripts/build-site.mjs || dirty=" (uncommit
 # wrangler run from an empty directory outside the repository: it would otherwise pick up ./functions
 # (Honeybomb's share pages) and the honeybomb project's wrangler.toml
 root="$PWD"
-stage="$(mktemp -d)"
+stage="$(TMPDIR=/tmp mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
+[[ "$stage" != "$root"/* ]] || { echo "staging directory $stage is inside the repository" >&2; exit 1; }
 cp -r dist/site "$stage/site"
 
 echo "Deploying ${commit}${dirty} to Pages project zirabo, branch ${branch}"

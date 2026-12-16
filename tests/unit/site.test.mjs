@@ -11,7 +11,8 @@ const built = () => mkdtempSync(join(tmpdir(), 'zirabo-site-'));
 const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 
 test('the public site carries the allowlist and nothing else: no puzzle, no script, no Function', () => {
-  const dir = buildSite(join(built(), 'site'));
+  const tmp = built();
+  const dir = buildSite(join(tmp, 'site'));
   try {
     const files = walk(dir).map((f) => relative(dir, f)).sort();
     assert.deepEqual(files, FILES.map(([, to]) => to).sort());
@@ -21,12 +22,13 @@ test('the public site carries the allowlist and nothing else: no puzzle, no scri
     }
     assert.deepEqual(problems(dir), []);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(tmp, { recursive: true, force: true });
   }
 });
 
 test('the build refuses a stray file, a script or a link to the puzzles', () => {
-  const dir = buildSite(join(built(), 'site'));
+  const tmp = built();
+  const dir = buildSite(join(tmp, 'site'));
   try {
     writeFileSync(join(dir, 'extra.js'), '');
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
@@ -37,7 +39,7 @@ test('the build refuses a stray file, a script or a link to the puzzles', () => 
     assert.match(bad, /index\.html: <script>/);
     assert.match(bad, /index\.html: links to a puzzle page/);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(tmp, { recursive: true, force: true });
   }
 });
 

@@ -78,7 +78,7 @@ Same shell as above. Each step is instant and loses no data; the repository is n
 
 1. **Take the address down** (the kill switch; `zirabo.westerweel.work` stops resolving within a minute):
    ```sh
-   id=$(curl -sf -H "$H" "$CF/zones/$Z/dns_records?type=CNAME&name=zirabo.westerweel.work" | jq -r '.result[0].id')
+   id=$(curl -sf -H "$H" "$CF/zones/$Z/dns_records?type=CNAME&name=zirabo.westerweel.work" | jq -er '.result[0].id') &&
    curl -sf -X DELETE -H "$H" "$CF/zones/$Z/dns_records/$id" | jq '.success'
    ```
 2. **Remove the custom domain** from the project:
