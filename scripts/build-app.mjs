@@ -12,10 +12,15 @@
 //   - config.json without the website's payment link: the app sells through Google Play only, and
 //     nothing in it may lead to buying elsewhere (Google Play's Payments policy). The build stops if a
 //     payment link is left anywhere in the app's files (the website's texts about it stay in the
-//     shared code, never shown in the app: tests/unit/app.test.mjs).
+//     shared code, never shown in the app: tests/unit/app.test.mjs);
+//   - the code's flags (`platform.flags`) decided at build time: a 'preview' flag is 'off' in the app,
+//     unless it is built with ZIRABO_TEST_FLAGS=1 (a test build for the internal testing track, never
+//     for production); then 'on'. The policy allows exactly the issuer's address of every flag that is
+//     on in the app (devices.js FLAG_URLS), and nothing else outside the app.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FLAG_URLS } from '../public/js/klassiek/devices.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'public');
@@ -27,17 +32,26 @@ export const LEFT_OUT = ['_headers', '_routes.json', 'embed', 'sw.js'];
 /** The site's policy (public/_headers) minus what only matters for frames: a <meta> cannot set frame-ancestors. */
 export const APP_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'";
 
+/** The app's policy for its (resolved) config: APP_CSP plus the issuer's address of each flag that is on. */
+export function appCsp(cfg) {
+  const urls = Object.entries(FLAG_URLS).filter(([name]) => cfg?.platform?.flags?.[name] === 'on').map(([, url]) => url);
+  return urls.length ? APP_CSP.replace("connect-src 'self'", `connect-src 'self' ${urls.join(' ')}`) : APP_CSP;
+}
+
 /** A page as the app serves it: the policy and the native script right after <meta charset>. */
-export function appPage(html, file = 'page') {
+export function appPage(html, file = 'page', csp = APP_CSP) {
   const at = html.search(/<meta charset="utf-8">/i);
   if (at < 0) throw new Error(`${file}: no <meta charset="utf-8"> to put the app's policy after`);
   const end = at + '<meta charset="utf-8">'.length;
-  const add = `\n  <meta http-equiv="Content-Security-Policy" content="${APP_CSP}">\n  <script type="module" src="/js/native.js"></script>`;
+  const add = `\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <script type="module" src="/js/native.js"></script>`;
   return html.slice(0, end) + add + html.slice(end);
 }
 
-/** The app's config: the website's payment link and the comments (which name it) removed. */
-export function appConfig(cfg) {
+/**
+ * The app's config: the website's payment link and the comments (which name it) removed, and every
+ * 'preview' flag decided: 'on' in a test build (`testFlags`), else 'off'. 'on' and 'off' stay.
+ */
+export function appConfig(cfg, { testFlags = false } = {}) {
   const strip = (v) => {
     if (Array.isArray(v)) return v.map(strip);
     if (!v || typeof v !== 'object') return v;
@@ -45,8 +59,16 @@ export function appConfig(cfg) {
   };
   const out = strip(cfg);
   if (out.platform?.unlock) delete out.platform.unlock.payUrl;
+  if (out.platform?.flags) {
+    for (const [name, v] of Object.entries(out.platform.flags)) {
+      out.platform.flags[name] = v === 'on' || (v === 'preview' && testFlags) ? 'on' : 'off';
+    }
+  }
   return out;
 }
+
+/** ZIRABO_TEST_FLAGS=1: a test build, whose 'preview' flags are on (the internal testing track only). */
+export const testFlagsFromEnv = (env = process.env) => env.ZIRABO_TEST_FLAGS === '1';
 
 /** Text that must never be in the app (a way to buy outside Google Play). */
 export const FORBIDDEN = [/buy\.stripe\.com/i];
@@ -59,7 +81,9 @@ function* files(dir) {
   }
 }
 
-export function build({ src = SRC, out = OUT } = {}) {
+export function build({ src = SRC, out = OUT, testFlags = testFlagsFromEnv() } = {}) {
+  const cfg = appConfig(JSON.parse(readFileSync(join(src, 'config.json'), 'utf8')), { testFlags });
+  const csp = appCsp(cfg);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   cpSync(src, out, {
@@ -70,10 +94,10 @@ export function build({ src = SRC, out = OUT } = {}) {
   for (const f of files(out)) {
     const rel = relative(out, f);
     if (f.endsWith('.html')) {
-      writeFileSync(f, appPage(readFileSync(f, 'utf8'), rel));
+      writeFileSync(f, appPage(readFileSync(f, 'utf8'), rel, csp));
       pages += 1;
     } else if (rel === 'config.json') {
-      writeFileSync(f, `${JSON.stringify(appConfig(JSON.parse(readFileSync(f, 'utf8'))), null, 2)}\n`);
+      writeFileSync(f, `${JSON.stringify(cfg, null, 2)}\n`);
     }
   }
   const problems = [];
@@ -84,10 +108,11 @@ export function build({ src = SRC, out = OUT } = {}) {
   }
   for (const gone of LEFT_OUT) if (existsSync(join(out, gone))) problems.push(`${gone} should not be in the app`);
   if (problems.length) throw new Error(`the app's files are not right:\n  ${problems.join('\n  ')}`);
-  return { pages };
+  return { pages, flags: cfg.platform?.flags ?? {} };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { pages } = build();
-  console.log(`app/www: ${pages} pages`);
+  const { pages, flags } = build();
+  const on = Object.entries(flags).filter(([, v]) => v === 'on').map(([k]) => k);
+  console.log(`app/www: ${pages} pages; flags on: ${on.length ? on.join(', ') : 'none'}${testFlagsFromEnv() ? ' (test build: never for production)' : ''}`);
 }

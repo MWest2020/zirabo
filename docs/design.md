@@ -334,14 +334,12 @@ al"). "Code van dit apparaat verwijderen" on `/puzzels/` locks the device again.
 
 **Revoking.** `public/js/klassiek/revoked.js` is this site's copy of Bazibo's `web/js/revoked.js`:
 a code revoked there is added here in the same week (a PR in this repo), with the date and why.
-`bazibo-mint --revoke <code_id>` revokes it at the issuer too (that only stops new activations on
-Bazibo; this site does not call the issuer).
+`bazibo-mint --revoke <code_id>` revokes it at the issuer too (that stops new activations, in Bazibo
+and, with the flag `code-tellen`, here; a device counted before keeps its code until this list has it).
 
-**No activation call (yet).** Bazibo counts devices per code (`POST /bazibo/activate`, at most
-10). This site sends nothing: the CSP stays `connect-src 'self'`. So a code works on any number of
-puzzle devices. When the puzzles go public: add the public origin to the issuer's allowed origins
-(internetnl-cli, its own PR and deploy) and send the same one call (a puzzle device then counts as
-one of the 10), or keep it offline only; see open question 21.
+**Activation (since 16 Dec 2026, behind a flag).** See [The code's devices](#the-codes-devices-16-dec-2026):
+with the flag `code-tellen` on, a code that passes the offline check is counted once at the issuer.
+Until the flag is `"on"`, the public domain sends nothing (CSP `connect-src 'self'`).
 
 **Flag.** `unlock.mode: "code"` works on previews and localhost only until
 `unlock.codePublic: true`; the public domain shows "binnenkort" until then. Rollback: `mode: "stub"`
@@ -380,7 +378,8 @@ around the same pages, no server, offline from the first start. How to build and
   `PRIVACY.md` is the same text for GitHub. Its public address is https://zirabo.westerweel.work/privacy/,
   on Zirabo's public site (a separate Pages project with only the landing page and this page,
   docs/how-to/public-site.md).
-- **No device count, as on the site** (open question 21): a code in the app is checked offline only.
+- **The code's devices** ([below](#the-codes-devices-16-dec-2026)): in the app the flags are decided at
+  build time; a normal build has them off (a code is checked offline only, CSP `connect-src 'self'`).
 
 
 ## Zirabo's own face (15 Dec 2026)
@@ -466,4 +465,82 @@ page with "Nieuwe puzzel (gratis)" for a stale link. Rules: `needsUnlock(pick, l
 `freeLevel(levels)` in `public/js/klassiek/platform.js`; Honeybomb's own in `public/js/app.js`
 (`practiceOpen`). Alternatives if Mark wants another split: everything free except the archive
 (new puzzles at every level free), or new puzzles free a few times a day.
+
+## The code's devices (16 Dec 2026)
+
+Mark, 16 Dec (issue #13): "Ja bouwen. Straks moet een aankoop overal onze apps kunnen vrijgeven,
+zolang het niet in strijd is met de T&C van de stores. En we moeten een mechanisme hebben dat een code
+niet x keer gebruikt wordt, en daar moeten we duidelijk over zijn." Later the same day: a code has a
+home app, where it was bought; 10 devices there, 3 in each of our other apps.
+
+- **One code, every app.** The same `BZB1.` code (from the website's Stripe link, a Google Play
+  purchase or, later, the App Store) opens Bazibo and Zirabo. The format does not change: the home app
+  is kept by the issuer, not in the code, so the offline check stays as it is. A Bazibo code (every
+  code sold so far) works on 10 Bazibo devices and 3 Zirabo devices; a code from a Zirabo store
+  purchase on 10 Zirabo devices and 3 in each other app. The issuer revokes a code by itself at 50
+  activations in all.
+- **Three calls, three flags** (`platform.flags` in `public/config.json`;
+  `public/js/klassiek/devices.js`, ported from Bazibo's `web/js/unlock-code.js` `activate`/`deviceId`,
+  not imported):
+
+  | Flag | Call | Body |
+  |---|---|---|
+  | `code-tellen` | `POST https://api.westerweel.work/bazibo/activate` | `{"code","device","app":"zirabo"}` |
+  | `apparaten-vergeten` | `POST …/bazibo/devices/forget` | `{"code","device","app":"zirabo","scope":"others"\|"this"}` |
+  | `code-ophalen` | `POST …/bazibo/store-claim` (the app only) | `{"store":"play","package":"work.westerweel.zirabo","product":"full_unlock","token"}` |
+
+  `device` is a random 128-bit id made once and kept in localStorage under `zirabo:v1:device`
+  (never derived from the device, never Bazibo's key). Nothing about the player is sent; for the claim
+  only Google Play's purchase token (a Play transaction's `purchaseId`, `billing-native.js`
+  `purchaseProof`). The Apple path is ready but unused: `{"store":"apple","bundle","product","transaction"}`
+  with the original transaction id, sent only once `APPLE` in `devices.js` names a bundle and product
+  (there is no Zirabo iOS app yet).
+- **Flag values.** `"off"`; `"preview"`: on the website's previews and localhost only, and in the app
+  only in a test build (`ZIRABO_TEST_FLAGS=1 node scripts/build-app.mjs`, or the workflow `android`'s
+  input `test_flags`: `scripts/build-app.mjs` writes `"on"` or `"off"` for every `"preview"` into the
+  app's config); `"on"`: everywhere. All three are `"preview"`. Going live: Play Data safety first
+  (store/forms.md step 11), then `"on"`, the main CSP in `public/_headers` (a unit test fails until it
+  allows the addresses of the flags that are on) and the privacy page's "testversies" sentences.
+- **Never in the way.** Only 409 `limit`, 403 `revoked` and 400 `invalid` refuse a code at entry.
+  Anything else (no network, 5 s without an answer, 429, 5xx, 503 `off`, 403 `origin`) opens it and
+  marks it `pending`; the next start counts it once more in the background, and a `limit` or `revoked`
+  then removes the code (a Google Play purchase is never touched) and Instellingen says why. A code
+  kept before counting was on has no `pending` mark and is never sent.
+- **Clear about it** (Mark: "daar moeten we duidelijk over zijn"). Wherever a code is entered or
+  shown, once counting is on: with a Bazibo code (also when the issuer does not say the home) "Deze
+  Bazibo-code werkt op 3 apparaten in Zirabo. Je kunt oude apparaten zelf weghalen."; with a Zirabo
+  code "Werkt op 10 apparaten in Zirabo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je
+  kunt oude apparaten zelf weghalen." (English in `devices.js` `wording` and on the privacy page).
+  Without the forget flag the last sentence is left out. When the answer carries counts: "Dit apparaat
+  is 1 van N (max M)", M being this app's limit from the answer.
+- **Forgetting devices** (Instellingen, behind the adult question): "Andere apparaten vergeten"
+  (scope `others`: this device stays) and, for a code kept here, "Dit apparaat vergeten" (scope `this`:
+  the code is also removed from this device, since it no longer counts). On the 409 message:
+  "Andere apparaten vergeten", after which this device is counted again at once. "Dit apparaat
+  vergeten" is not offered there: a refused device was never counted (the issuer would answer 404).
+- **A store buyer's code** (the app, a Google Play purchase, Instellingen, behind the adult question):
+  "Mijn code voor de website en andere apparaten" shows the code as plain, copyable text with the
+  wording line. Store rules (Google Play Payments policy; Apple 3.1.1 and 3.1.3(b) for a later iOS
+  app; Bazibo's compliance note:
+  [store-compliance.md](https://github.com/MWest2020/bazibo/blob/main/docs/reference/store-compliance.md)):
+  no link, no price, nothing about buying anywhere else; the word "website" appears only in that
+  button, for someone who bought through Google Play already, as a place to use the code. The answer
+  is checked offline like any code before it is shown, and kept, so the next look needs no network. A
+  refund clears it. The issuer's labels (`not-paid`, `refunded`, `store`, …) become plain sentences.
+- **CSP.** The website: `public/_headers` gives the previews (`https://honeybomb.pages.dev/*`,
+  `https://:branch.honeybomb.pages.dev/*`) `connect-src 'self'` plus exactly the activate and forget
+  addresses; the public domain keeps `connect-src 'self'`. The app: `scripts/build-app.mjs` adds the
+  address of each flag that is on in the built app, and nothing else.
+- **Origins at the issuer.** The app runs at `https://localhost` (Capacitor, Android). The website
+  runs on the acceptance site `https://honeybomb.pages.dev` and its previews
+  `https://<branch>.honeybomb.pages.dev` (behind Cloudflare Access), later the public
+  `https://honeybomb.westerweel.work`. The public site `https://zirabo.westerweel.work` has no script
+  and never calls the issuer. An origin the issuer does not know answers 403 `origin`, which opens the
+  code without counting it.
+- **Tests.** `tests/unit/devices.test.mjs` (exact request bodies, every reply, flags off = no call and
+  no device id, the retry, forgetting, the claim, the app build's flags and CSP, `_headers`);
+  `tests/e2e/devices.spec.mjs` (the issuer mocked with `page.route`, the CSP bypassed: count and
+  "1 van N", the 409 with "Andere apparaten vergeten", "Dit apparaat vergeten", the store buyer's code
+  without link or price, flags off: no call, no button). `window.__zbTestFlags` forces a flag on
+  localhost with a port only (never the real app, never a preview).
 

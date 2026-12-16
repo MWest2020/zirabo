@@ -4,13 +4,15 @@
 // Free (Mark, 16 Dec 2026: "mensen moeten zo vaak kunnen spelen als ze willen"): today's puzzle of
 // every game at every level, and as many new puzzles as anyone likes at each game's easiest level.
 // The full version (€1 once) adds new puzzles at every level and the archive (the puzzles of earlier
-// days). Nothing leaves the device: progress
-// and the unlock (a preview flag, the kept code, or the Android app's last Google Play answer) live
-// in localStorage only.
+// days). Progress and the unlock (a preview flag, the kept code, or the Android app's last Google Play
+// answer) live in localStorage only. The only requests outside the site are the code's own, each
+// behind a flag (`platform.flags`, flagOn below; devices.js): counting a device for a code, forgetting
+// devices, and the code that belongs to a Google Play purchase.
 
 import { zonedDate } from '../daily.js';
 import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
 import { REVOKED } from './revoked.js';
+import { activate, deviceId, forgetDevices, storeClaim, HOMES } from './devices.js';
 
 const PREFIX = 'honeybomb:v1:klassiek:';
 const DAY_MS = 86400000;
@@ -36,6 +38,28 @@ export function isPreviewHost(hostname) {
 /** True when the Klassiek pages may show: on previews and in the Android app always, elsewhere only once klassiekPublic is true. */
 export function klassiekOpen(cfg, hostname) {
   return cfg.platform?.klassiekPublic === true || isPreviewHost(hostname) || isNativeApp();
+}
+
+// ---------- flags: the code's calls to the issuer (devices.js) ----------
+//
+// `platform.flags` in config.json, one per call:
+//   "off"      never.
+//   "preview"  on the website's previews and localhost only (isPreviewHost); never on the public
+//              domain, and in the Android app only when the app was built with test flags
+//              (scripts/build-app.mjs writes "on" or "off" into the app's config for every "preview").
+//   "on"       everywhere: only after Mark's "live" and the store forms (store/forms.md).
+
+export const FLAGS = Object.freeze(['code-tellen', 'code-ophalen', 'apparaten-vergeten']);
+
+export function flagOn(cfg, name, hostname) {
+  // the e2e tests (localhost with a port only, never the real app): force a flag on or off
+  const w = typeof window === 'undefined' ? {} : window;
+  const forced = isLocalHost(hostname) && w.__zbTestFlags && typeof w.__zbTestFlags === 'object' ? w.__zbTestFlags[name] : undefined;
+  if (typeof forced === 'boolean') return forced;
+  const v = cfg?.platform?.flags?.[name];
+  if (v === 'on') return true;
+  if (v === 'preview') return !isNativeApp() && isPreviewHost(hostname);
+  return false;
 }
 
 // ---------- dates ----------
@@ -245,6 +269,7 @@ export function onUnlockChange(fn) {
 function setStoreOwned(value) {
   const next = !!value;
   write('store', next ? { owned: true, at: new Date().toISOString().slice(0, 10) } : undefined);
+  if (!next) write('claim', undefined); // a refund: the claimed code is not shown again
   if (next === storeOwned) return;
   const before = codeOwned || storeOwned;
   storeOwned = next;
@@ -257,7 +282,7 @@ function setStoreOwned(value) {
  * one that this browser cannot check ('unsupported') is kept for a newer browser.
  * Resolves { owned, reason }.
  */
-export async function loadUnlock(cfg, hostname) {
+export async function loadUnlock(cfg, hostname, { fetchFn } = {}) {
   codeOwned = false;
   storeOwned = false;
   const mode = unlockMode(cfg, hostname);
@@ -268,6 +293,11 @@ export async function loadUnlock(cfg, hostname) {
   const r = await verifyCode(kept.code, codeOptions(hostname));
   if (r.ok) {
     codeOwned = true;
+    // only a code this version marked as not yet counted: never one kept before counting was on
+    const online = globalThis.navigator?.onLine !== false;
+    if (flagOn(cfg, 'code-tellen', hostname) && kept.pending === true && kept.retried !== true && online) {
+      retrying = new Promise((done) => setTimeout(done, 0)).then(() => retryCount(r.code, fetchFn)).catch(() => {});
+    }
     return { owned: true };
   }
   if (r.reason !== 'unsupported') write('unlock', undefined);
@@ -294,15 +324,118 @@ export function unlockSource(cfg, hostname) {
  * A code that was typed, pasted or opened from a link. Resolves the verifyCode result, plus
  * `already: true` when this device was open already (its own code or purchase stays) and reason
  * 'storage' when the browser will not keep it. Code and store mode only ('off' otherwise).
+ * With the flag `code-tellen`: one POST to the issuer counts this device; only reason 'limit' (with
+ * `code`, `devices`, `limit`), 'revoked' or 'invalid' refuses, anything else opens (devices.js).
  */
-export async function redeemCode(cfg, hostname, input) {
+export async function redeemCode(cfg, hostname, input, { fetchFn } = {}) {
   if (!takesCode(unlockMode(cfg, hostname))) return { ok: false, reason: 'off' };
   const r = await verifyCode(input, codeOptions(hostname));
   if (!r.ok) return r;
   if (codeOwned || storeOwned) return { ok: true, already: true };
-  if (!write('unlock', { kind: 'code', code: r.code, at: new Date().toISOString().slice(0, 10) })) return { ok: false, reason: 'storage' };
+  const entry = { kind: 'code', code: r.code, at: new Date().toISOString().slice(0, 10) };
+  let counted = null;
+  if (flagOn(cfg, 'code-tellen', hostname)) {
+    counted = await activate(r.code, deviceId(), { fetchFn });
+    const { result, ...n } = counted;
+    if (result === 'limit' || result === 'revoked' || result === 'invalid') return { ok: false, reason: result, code: r.code, ...n };
+    // not reached (offline, our server away): open now, counted once more on a later start
+    Object.assign(entry, { activated: result === 'ok', ...(result === 'ok' ? {} : { pending: true }), ...n });
+  }
+  if (!write('unlock', entry)) return { ok: false, reason: 'storage' };
+  write('refused', undefined);
   codeOwned = true;
-  return { ok: true };
+  return { ok: true, ...(counted ? { activated: counted.result === 'ok', ...countsOf(entry) } : {}) };
+}
+
+const countsOf = (e) => ({
+  ...(Number.isInteger(e?.devices) ? { devices: e.devices } : {}),
+  ...(Number.isInteger(e?.limit) ? { limit: e.limit } : {}),
+  ...(HOMES.includes(e?.home) ? { home: e.home } : {}),
+});
+
+/** The code kept on this device and the counts the issuer last gave for it, or null. */
+export function keptCode() {
+  const kept = read('unlock', null);
+  return codeOwned && kept?.kind === 'code' && typeof kept.code === 'string' ? { code: kept.code, ...countsOf(kept) } : null;
+}
+
+/** A kept code the issuer refused on the later count (the code was removed): 'limit' | 'revoked', until a code opens again. */
+export function codeRefusal() {
+  const why = read('refused', null);
+  return why === 'limit' || why === 'revoked' ? why : null;
+}
+
+let retrying = Promise.resolve();
+/** Resolves when the background count of loadUnlock has finished (for the tests). */
+export const countRetry = () => retrying;
+
+/**
+ * A code opened while the issuer could not be reached (`pending`) is counted once more, in the
+ * background, at a later start. 'limit' or 'revoked' then removes it (a purchase from Google Play
+ * stays); anything else marks it as tried, so it is never sent again by itself.
+ */
+async function retryCount(code, fetchFn) {
+  const a = await activate(code, deviceId(), { fetchFn });
+  const kept = read('unlock', null);
+  if (kept?.code !== code) return; // another code meanwhile
+  const { result, ...n } = a;
+  if (result === 'limit' || result === 'revoked') {
+    write('unlock', undefined);
+    write('refused', result);
+    const before = codeOwned || storeOwned;
+    codeOwned = false;
+    if (before !== storeOwned) for (const fn of unlockListeners) fn(storeOwned);
+    return;
+  }
+  const { pending, ...rest } = kept;
+  write('unlock', { ...rest, activated: result === 'ok' || kept.activated === true, retried: true, ...n });
+}
+
+/**
+ * Forgets devices of the code at the issuer (flag `apparaten-vergeten`): scope 'others' (this
+ * device stays) or 'this'. `code` defaults to the kept one (a code refused at entry passes its own).
+ * Forgetting this device also removes the code from it (it no longer counts, so it no longer opens).
+ * Resolves devices.js forgetDevices' answer, or { result: 'off' }.
+ */
+export async function forgetCodeDevices(cfg, hostname, scope, { code, fetchFn } = {}) {
+  if (!flagOn(cfg, 'apparaten-vergeten', hostname) || !takesCode(unlockMode(cfg, hostname))) return { result: 'off' };
+  const c = code ?? keptCode()?.code;
+  if (!c) return { result: 'off' };
+  const r = await forgetDevices(c, deviceId(), scope, { fetchFn });
+  const kept = read('unlock', null);
+  if (kept?.kind === 'code' && kept.code === c) {
+    if (scope === 'this' && (r.result === 'ok' || r.result === 'unknown')) {
+      const before = codeOwned || storeOwned;
+      previewLock();
+      if (before !== storeOwned) for (const fn of unlockListeners) fn(storeOwned);
+    } else if (r.result === 'ok') {
+      write('unlock', { ...kept, ...countsOf(r) });
+    }
+  }
+  return r;
+}
+
+/**
+ * The code that belongs to this device's Google Play purchase (flag `code-ophalen`, the app only, a
+ * purchase only): the store's purchase proof to the issuer, the answer checked offline like any code
+ * before it is shown, and kept so the next look needs no network. Resolves { result: 'ok', code } or
+ * { result } (devices.js storeClaim, plus 'off' and 'no-proof').
+ */
+export async function claimStoreCode(cfg, hostname, { fetchFn } = {}) {
+  if (!flagOn(cfg, 'code-ophalen', hostname) || unlockMode(cfg, hostname) !== 'store' || !storeOwned) return { result: 'off' };
+  const had = read('claim', null);
+  if (typeof had?.code === 'string' && (await verifyCode(had.code, codeOptions(hostname))).ok) {
+    return { result: 'ok', code: had.code, ...(HOMES.includes(had.home) ? { home: had.home } : {}) };
+  }
+  const proof = billing?.proof ? await billing.proof().catch(() => null) : null;
+  if (!proof) return { result: 'no-proof' };
+  const r = await storeClaim(proof, { fetchFn });
+  if (r.result !== 'ok') return r;
+  const v = await verifyCode(r.code, codeOptions(hostname));
+  if (!v.ok) return { result: v.reason === 'unsupported' ? 'unsupported' : 'offline' };
+  const home = r.home ? { home: r.home } : {};
+  write('claim', { code: v.code, ...home });
+  return { result: 'ok', code: v.code, ...home };
 }
 
 export function previewUnlock(cfg, hostname) {

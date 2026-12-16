@@ -4,7 +4,7 @@ The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.
 
 ## Privacybeleid van Zirabo
 
-Laatst bijgewerkt: 15 december 2026.
+Laatst bijgewerkt: 16 december 2026.
 
 Zirabo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android
 en op de site. Zirabo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
@@ -15,7 +15,7 @@ Kort gezegd: **Zirabo verzamelt geen gegevens over jou.**
 - Geen account, geen inloggen, geen naam of e-mailadres nodig.
 - Geen reclame, geen analytics, geen trackers, geen cookies.
 - De puzzels sturen niets over internet: geen gegevens naar ons en niet naar anderen. Ze laden niets
-  van andere servers en werken ook zonder internet.
+  van andere servers en werken ook zonder internet. Alleen in testversies gaat een code naar onze server (zie "Een code op meer apparaten").
 
 ### Wat op je apparaat blijft
 
@@ -29,7 +29,28 @@ je de sitegegevens in je browser), dan is het weg.
 
 In de Android-app koop je de volledige versie via Google Play. De betaling regelt Google onder het
 eigen privacybeleid van Google; de app hoort alleen of de aankoop van jou is. Een code die je al hebt,
-controleert de app of de site op je apparaat zelf: de code gaat niet over internet.
+controleert de app of de site op je apparaat zelf: in de gewone app en op de site gaat de code niet over
+internet.
+
+### Een code op meer apparaten (nu alleen in testversies)
+
+In testversies van de app en de site, nog niet in de gewone app of op de openbare site, telt Zirabo
+op hoeveel apparaten een code wordt gebruikt. Een code werkt op 10 apparaten in de app waar hij
+gekocht is en op 3 apparaten in elk van onze andere apps; een Bazibo-code dus op 3 apparaten in
+Zirabo. Je kunt oude apparaten zelf weghalen.
+
+Daarvoor stuurt de app of de site één keer de code, een willekeurig apparaatnummer en de naam van de
+app ("zirabo") naar onze server, api.westerweel.work. Het apparaatnummer maakt de app zelf met
+toeval; het zegt niets over je apparaat of over jou. Haal je apparaten weg ("Andere apparaten
+vergeten" of "Dit apparaat vergeten"), dan gaan dezelfde gegevens mee met wat je wilt weghalen. Is
+de volledige versie via Google Play gekocht, dan kun je in de app onder Instellingen de code bij die
+aankoop opvragen: de app stuurt dan het aankoopbewijs van Google Play (een purchase token) naar onze
+server, die bij Google navraagt of de aankoop betaald is.
+
+We sturen geen naam, geen e-mailadres en niets over hoe je speelt. Onze server gebruikt deze
+gegevens alleen om de code te laten werken en om te voorkomen dat een code eindeloos gedeeld wordt
+(een code die op heel veel apparaten opduikt, wordt ingetrokken); ze zijn niet aan jou als persoon
+gekoppeld en we geven ze aan niemand.
 
 ### Delen
 
@@ -55,7 +76,7 @@ browsergegevens te wissen. Verandert dit beleid, dan staat de nieuwe versie hier
 
 ## Zirabo privacy policy
 
-Last updated: 15 December 2026.
+Last updated: 16 December 2026.
 
 Zirabo is a set of daily puzzles (Honeybomb, word search, sudoku), as an Android app and on the
 site. Zirabo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
@@ -66,7 +87,7 @@ site. Zirabo is made by Mark Westerweel, [Westerweel Works](https://westerweel.w
 - No account, no sign-in, no name or email address needed.
 - No ads, no analytics, no trackers, no cookies.
 - The puzzles send nothing over the internet: no data to us and none to anyone else. They load
-  nothing from other servers and also work offline.
+  nothing from other servers and also work offline. Only in test versions does a code go to our server (see "A code on more devices").
 
 ### What stays on your device
 
@@ -80,7 +101,27 @@ your own Google account; Google handles that under your account and we cannot se
 
 In the Android app you buy the full version through Google Play. Google handles the payment under
 Google's own privacy policy; the app only learns whether you own the purchase. A code you already
-have is checked by the app or the site on your device itself: the code is not sent over the internet.
+have is checked by the app or the site on your device itself: in the regular app and on the site the
+code is not sent over the internet.
+
+### A code on more devices (only in test versions for now)
+
+In test versions of the app and the site, not yet in the regular app or on the public site, Zirabo
+counts on how many devices a code is used. A code works on 10 devices in the app where it was bought
+and on 3 devices in each of our other apps; so a Bazibo code works on 3 devices in Zirabo. You can
+remove old devices yourself.
+
+For this the app or the site sends, once, the code, a random device number and the app's name
+("zirabo") to our server, api.westerweel.work. The app makes the device number itself, at random; it
+says nothing about your device or about you. When you remove devices ("Andere apparaten vergeten" or
+"Dit apparaat vergeten"), the same data goes along with what you want removed. If the full version
+was bought through Google Play, you can ask for the code that belongs to that purchase under
+Instellingen in the app: the app then sends Google Play's proof of purchase (a purchase token) to
+our server, which asks Google whether the purchase was paid.
+
+We send no name, no email address and nothing about how you play. Our server uses this data only to
+make the code work and to stop a code from being shared without end (a code that turns up on very
+many devices is revoked); it is not linked to you as a person and we give it to no one.
 
 ### Sharing
 

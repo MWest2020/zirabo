@@ -13,6 +13,8 @@ Google Play Billing through `cordova-plugin-purchase`, a code entry for a code t
   home `/puzzels/` (the app starts there), Honeybomb `/`, Klassiek (`/klassiek/woordzoeker/`,
   `/klassiek/sudoku/`) and `/about`. Offline from the first start; no tracking, no ads, no account,
   nothing sent anywhere (CSP `connect-src 'self'`; Google Play's own billing library talks to Play).
+  Only the code's own calls to the issuer, behind the flags `code-tellen`, `code-ophalen`,
+  `apparaten-vergeten`, which a normal build has off (below).
 - **Klassiek is always open in the app** (`klassiekOpen`): the app is the platform. Publishing the app
   to production is Mark's decision (open question 19).
 - **`scripts/build-app.mjs`** writes the app's copy of the site to `app/www/` (gitignored), which
@@ -61,6 +63,27 @@ code in the Android app", checked 3 Dec 2026). The same reading here:
   restore that finds nothing, "Heb je al een code? Vul hem hier in." The build removes the payment
   link from the app's config; `tests/e2e/app.spec.mjs` checks that none of those words show in the app,
   and the emulator check looks for them on the real screen.
+- One exception, behind the flag `code-ophalen`: someone who bought through Google Play sees
+  "Mijn code voor de website en andere apparaten" in Instellingen, which shows their code as plain
+  text. It names a place to *use* the code, never a place or a price to buy; no link
+  (`tests/e2e/devices.spec.mjs`). Bazibo's note on the store rules:
+  [store-compliance.md](https://github.com/MWest2020/bazibo/blob/main/docs/reference/store-compliance.md).
+
+### The code's flags in the app (16 Dec 2026)
+
+`platform.flags` (`code-tellen`, `code-ophalen`, `apparaten-vergeten`; docs/design.md "The code's
+devices") are decided when the app is built: `scripts/build-app.mjs` writes `"off"` for every
+`"preview"` flag, and the app's CSP stays `connect-src 'self'`. A **test build** turns them on and
+lets the app reach exactly their addresses at `https://api.westerweel.work`:
+
+```sh
+ZIRABO_TEST_FLAGS=1 npm run app:sync
+gh workflow run android.yml -R MWest2020/zirabo -f version_code=<n> -f version_name=<x.y.z> -f test_flags=true [-f upload=true]
+```
+
+A test build is for the internal testing track only: never promote it to production. For production
+the flags become `"on"` in `public/config.json`, after the Play Data safety form is changed
+(store/forms.md step 11).
 
 ## Build
 

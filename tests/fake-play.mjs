@@ -5,7 +5,8 @@
 // options: { play: false } no store at all (a profile without Google Play);
 //          { product: false } the store answers but has no product (offline);
 //          { owned: true } the account owns the product; { order: 'ok' | 'cancel' | 'fail' | 'pending' };
-//          { price: '€ 1,00' }; { arriveMs: 300 } how long after the order the purchase arrives.
+//          { price: '€ 1,00' }; { arriveMs: 300 } how long after the order the purchase arrives;
+//          { token: '…' } the purchase token the store-claim sends.
 export function installFakeApp(options = {}, win = globalThis.window) {
   const o = { play: true, product: true, owned: false, order: 'ok', price: '€ 1,00', ...options };
   // what the account owns survives a reload (sessionStorage), as it would at Google Play
@@ -80,6 +81,11 @@ export function installFakeApp(options = {}, win = globalThis.window) {
       }, o.arriveMs ?? 300);
       return undefined;
     },
+    // the purchase on this device, as the plugin's local receipts give it (a Google Play
+    // transaction's purchaseId is its purchaseToken): the store-claim's proof
+    localReceipts: [],
+    findInLocalReceipts: (p) => (ready && shared.owned === true && p?.id === 'full_unlock'
+      ? { purchaseId: o.token ?? 'fake-purchase-token', products: [{ id: 'full_unlock' }] } : undefined),
     async restorePurchases() {
       shared.restores += 1;
       save();

@@ -27,7 +27,43 @@ function pluginReady(win, timeoutMs = 8000) {
 }
 
 /**
- * The adapter: { start(), buy(), restore(), price(), onOwnedChange(fn) }.
+ * The store's own proof of the purchase, for the issuer's store-claim (devices.js claimBody), from the
+ * plugin's local receipts: on Google Play the purchase token (a Google Play transaction's purchaseId
+ * is its purchaseToken), on the App Store the original transaction id (ready for an iOS app; this
+ * adapter registers Google Play only today). Null when the store has no such purchase here.
+ */
+export function purchaseProof(store, C, platform, productId = PRODUCT_ID) {
+  const product = store?.get?.(productId, platform);
+  let tx = null;
+  try {
+    tx = product ? store.findInLocalReceipts?.(product) : null;
+  } catch {
+    tx = null;
+  }
+  if (!tx) {
+    // older receipts: look through them for this product
+    for (const receipt of store?.localReceipts ?? []) {
+      if (receipt?.platform && receipt.platform !== platform) continue;
+      tx = (receipt?.transactions ?? []).find((t) => (t?.products ?? []).some((p) => p?.id === productId)) ?? null;
+      if (tx) break;
+    }
+  }
+  if (!tx) return null;
+  const s = (v) => (typeof v === 'string' && v ? v : null);
+  if (platform === C?.Platform?.GOOGLE_PLAY) {
+    const token = s(tx.purchaseId) ?? s(tx.nativePurchase?.purchaseToken) ?? s(tx.parentReceipt?.purchaseToken);
+    return token ? { store: 'play', token } : null;
+  }
+  if (platform === C?.Platform?.APPLE_APPSTORE) {
+    const id = s(tx.originalTransactionId) ?? s(tx.transactionId);
+    return id ? { store: 'apple', transaction: id } : null;
+  }
+  return null;
+}
+
+/**
+ * The adapter: { start(), buy(), restore(), price(), proof(), onOwnedChange(fn) }.
+ *   proof resolves purchaseProof's answer once the store has started, or null.
  *   start/restore resolve { ok, owned?, reason? }; buy resolves { ok, owned?, pending?, reason? }.
  *   reason: 'no-plugin' | 'error' | 'no-product' | 'timeout' (no store to buy from here: a profile
  *   without Google Play, offline), 'cancelled', 'failed' (the store refused this order).
@@ -138,6 +174,11 @@ export function createNativeBilling(win = globalThis.window, { timeoutMs = START
     },
     price() {
       return product()?.pricing?.price || '';
+    },
+    async proof() {
+      const s = await settle(start());
+      if (!s.ok || !owned()) return null;
+      return purchaseProof(store, C, platform);
     },
     onOwnedChange(fn) {
       listeners.push(fn);

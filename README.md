@@ -137,6 +137,11 @@ belong to the full version (€1 once). Design and rules: [docs/design.md](docs/
   localhost only until `unlock.codePublic` is `true`; on the public domain it acts as `"off"`.
   Details: [docs/design.md](docs/design.md#one-code-for-everything-15-dec-2026). The old
   `"stub"` mode (a button that opens everything without paying) still exists for previews.
+- **The code's devices** (Mark, 16 Dec 2026, issue #13): a code counts its devices per app (10 in
+  the app where it was bought, 3 in each other app), the player can forget devices, and a Google Play
+  buyer can see their own code in the app. Three calls to the issuer, each behind a flag in
+  `platform.flags` (`code-tellen`, `apparaten-vergeten`, `code-ophalen`), all `"preview"`: previews and
+  app test builds only. Details: [docs/design.md](docs/design.md#the-codes-devices-16-dec-2026).
 - **Preview:** `scripts/deploy.sh preview` on the branch, then
   `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview).
 
