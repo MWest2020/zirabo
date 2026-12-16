@@ -265,7 +265,7 @@ dialog p { margin: 0 0 10px; }
    in the display face with a quiet rule, then its tiles. A section without a tile that is open
    here is hidden (hub.js). Flag home-secties off: one grid of tiles as before (data-flat). */
 .z-sections { max-width: 480px; margin: 0 auto; }
-.z-section + .z-section { margin-top: 26px; }
+.z-section:not([hidden]) ~ .z-section:not([hidden]) { margin-top: 26px; }
 .z-section[hidden] { display: none; }
 .z-section-title {
   display: flex;
@@ -294,10 +294,10 @@ dialog p { margin: 0 0 10px; }
 
 /* flag home-secties off: the tiles of every section in one grid, no headings */
 .z-home[data-flat] .z-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
-.z-home[data-flat] :is(.z-section, .z-tiles) { display: contents; }
+.z-home[data-flat] :is(.z-section:not([hidden]), .z-tiles) { display: contents; }
 .z-home[data-flat] .z-section-title { display: none; }
 @media (min-width: 760px) {
-  .z-home[data-flat] .z-sections { grid-template-columns: repeat(4, minmax(0, 210px)); justify-content: center; gap: 22px; max-width: none; }
+  .z-home[data-flat] .z-sections { grid-template-columns: repeat(auto-fit, 210px); justify-content: center; gap: 22px; max-width: none; }
 }
 
 /* a tile: white card, the puzzle's picture, its name; a pressed edge in the puzzle's colour */

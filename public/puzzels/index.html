@@ -28,10 +28,10 @@
     </header>
 
     <main>
-      <div class="z-sections" id="sections">
-        <section class="z-section" data-section="woorden" aria-labelledby="secWoorden">
+      <nav class="z-sections" id="sections" aria-label="Puzzels">
+        <section class="z-section" data-section="woorden">
           <h2 class="z-section-title" id="secWoorden">Woorden</h2>
-          <nav class="z-tiles" aria-labelledby="secWoorden">
+          <div class="z-tiles">
             <div class="z-tile" data-game="honeybomb">
               <a class="z-play" id="tileHoneybomb" href="/?lang=nl&amp;nieuw=1">
                 <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
@@ -70,12 +70,12 @@
               </a>
               <a class="z-daily" id="dailyWoordzoeker" href="/klassiek/woordzoeker/" aria-label="Dagpuzzel Woordzoeker">Dagpuzzel</a>
             </div>
-          </nav>
+          </div>
         </section>
 
-        <section class="z-section" data-section="logica" aria-labelledby="secLogica">
+        <section class="z-section" data-section="logica">
           <h2 class="z-section-title" id="secLogica">Logica</h2>
-          <nav class="z-tiles" aria-labelledby="secLogica">
+          <div class="z-tiles">
             <div class="z-tile" data-game="sudoku">
               <a class="z-play" id="tileSudoku" href="/klassiek/sudoku/?nieuw=1">
                 <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
@@ -93,9 +93,9 @@
               </a>
               <a class="z-daily" id="dailySudoku" href="/klassiek/sudoku/" aria-label="Dagpuzzel Sudoku">Dagpuzzel</a>
             </div>
-          </nav>
+          </div>
         </section>
-      </div>
+      </nav>
     </main>
     <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
   </div>
