@@ -754,6 +754,11 @@ dialog p { margin: 0 0 10px; }
 .wr-tile.elsewhere, .kw-key.elsewhere { background: var(--accent-soft); border: 3px solid var(--accent); color: var(--accent-ink); border-radius: 50%; }
 .wr-tile.absent, .kw-key.absent { background: var(--z-surface-2); border-color: var(--z-surface-2); color: var(--z-ink-soft); text-decoration: line-through; text-decoration-thickness: 2px; }
 .wr-keys .kw-key.kw-wide { font-size: .9rem; }
+/* on the keys: a pill instead of a circle, the same border width as the other keys */
+.kw-key.elsewhere { border-radius: 999px; border-width: 1.5px; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.kw-key:disabled { cursor: default; }
+/* a short screen: smaller tiles, so the board and the keyboard fit together */
+@media (max-height: 760px) { .wr-board { max-width: 280px; } .wr-legend { font-size: .8rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

@@ -26,6 +26,9 @@ test('keyMarks: the best mark a letter has had', () => {
   assert.equal(k.O, 'elsewhere');
   assert.equal(k.K, 'absent');
   assert.equal(keyMarks(['OXXXX', 'XXOXX'], 'XXOXX').O, 'right');
+  // never down again: a right O stays right after a later guess with the O elsewhere or twice
+  assert.equal(keyMarks(['XXOXX', 'OXXXX'], 'XXOXX').O, 'right');
+  assert.equal(keyMarks(['OOXXX'], 'XOXXX').O, 'right', 'one O right, the other absent in the same guess');
 });
 
 test('answerFor: one word per day from the launch date, no word again before the list is used up; a seed picks a new one', () => {

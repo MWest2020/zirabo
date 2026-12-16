@@ -29,6 +29,11 @@ async function boot() {
   const want = loadPref('woordraden:taal', 'nl');
   st.lang = WR_LANGS.includes(want) ? want : 'nl';
   st.n = Number(ctx.level);
+  $('meta').textContent = puzzleTitle(ctx.pick);
+  // the switches first: a list that cannot load still leaves the way to another
+  bindLevels(ctx, WR_LABELS);
+  renderMore(ctx);
+  bindLangs();
   let list;
   try {
     list = await loadJson(`/klassiek/woordraden/${st.lang}-${st.n}.json`);
@@ -38,16 +43,13 @@ async function boot() {
   }
   st.allowed = new Set(list.allowed);
   st.answer = answerFor(list.answers, ctx.pick, ctx.cfg.daily.launchDate);
-  $('meta').textContent = puzzleTitle(ctx.pick);
-  bindLevels(ctx, WR_LABELS);
-  renderMore(ctx);
-  bindLangs();
 
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id)?.[st.lang];
   const ok = (g) => typeof g === 'string' && g.length === st.n && st.allowed.has(g);
   // a list from an older build may not hold this word any more: then start afresh
-  if (saved?.answer === st.answer && Array.isArray(saved.guesses)) st.guesses = saved.guesses.filter(ok).slice(0, TRIES);
-  st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
+  const same = saved?.answer === st.answer;
+  if (same && Array.isArray(saved.guesses)) st.guesses = saved.guesses.filter(ok).slice(0, TRIES);
+  st.watch = stopwatch(same ? Number(saved?.ms) || 0 : 0, (ms) => { $('timer').textContent = formatTime(ms); });
   buildBoard();
   buildKeys();
   bindKeys();
@@ -55,10 +57,12 @@ async function boot() {
   const won = st.guesses.includes(st.answer);
   if (won || st.guesses.length >= TRIES) {
     const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
-    finish(won, done?.ms ?? (Number(saved?.ms) || 0), false);
+    // this language's own time first (each language is played on its own)
+    finish(won, (same && Number(saved?.ms)) || (won ? done?.ms : 0) || 0, false);
   } else {
     st.watch.start();
-    status(st.guesses.length ? `Nog ${TRIES - st.guesses.length} pogingen.` : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
+    const left = TRIES - st.guesses.length;
+    status(st.guesses.length ? `Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.` : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
   }
   window.addEventListener('pagehide', persist);
 }
@@ -71,7 +75,7 @@ function buildBoard() {
   board.dataset.n = String(st.n);
   for (let r = 0; r < TRIES; r++) {
     const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': `Poging ${r + 1}` });
-    for (let i = 0; i < st.n; i++) row.append(h('span', { class: 'wr-tile', role: 'gridcell' }));
+    for (let i = 0; i < st.n; i++) row.append(h('span', { class: 'wr-tile', role: 'cell' }));
     board.append(row);
   }
 }
@@ -107,8 +111,9 @@ function bindKeys() {
     const k = e.key;
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
-    // Enter on a focused button (a key, a level) does that button's own work
-    if (k === 'Enter' && !e.target?.closest?.('button, a')) { e.preventDefault(); submit(); }
+    // Enter guesses, also right after a tap on the page's keyboard; on another button or link
+    // (a level, the language, Meer puzzels) it does that button's own work
+    if (k === 'Enter' && !e.target?.closest?.('button:not(.kw-key), a')) { e.preventDefault(); submit(); }
   });
 }
 
@@ -168,6 +173,7 @@ function render() {
     b.classList.remove('right', 'elsewhere', 'absent');
     if (m) b.classList.add(m);
     if (b.dataset.key.length === 1) b.setAttribute('aria-label', m ? `${b.dataset.key}, ${SAID[m]}` : b.dataset.key);
+    b.disabled = !!st.done;
   }
 }
 
@@ -188,7 +194,12 @@ function finish(won, ms, fresh) {
   renderMore(ctx);
 }
 
-function status(text) { $('status').textContent = text; }
+function status(text) {
+  const el = $('status');
+  // the same line twice (the same refused word) is still read out again
+  if (el.textContent === text) { el.textContent = ''; requestAnimationFrame(() => { el.textContent = text; }); return; }
+  el.textContent = text;
+}
 
 function persist() {
   const { ctx } = st;

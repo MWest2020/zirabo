@@ -24,7 +24,11 @@ async function enter(page, word, touch) {
 }
 
 /** A word from the list that is not the answer and shares a letter with it somewhere. */
-const other = (l, answer) => l.answers.find((w) => w !== answer && score(w, answer).includes('right') && score(w, answer).includes('absent'));
+const other = (l, answer) => {
+  const has = (w, ...m) => m.every((x) => score(w, answer).includes(x));
+  return l.answers.find((w) => w !== answer && has(w, 'right', 'elsewhere', 'absent'))
+    ?? l.answers.find((w) => w !== answer && has(w, 'right', 'absent'));
+};
 
 test('woordraden: the tile sits in Woorden; not a word; marks by shape; today\'s word guessed', async ({ page }, info) => {
   const touch = !!info.project.use.hasTouch;
@@ -39,6 +43,7 @@ test('woordraden: the tile sits in Woorden; not a word; marks by shape; today\'s
 
   await enter(page, 'QQQQQ', touch);
   await expect(page.locator('#status')).toContainText('staat niet in de woordenlijst');
+  await expect(page.locator('.wr-row').first()).toHaveAttribute('data-bad', 'true');
   for (let k = 0; k < 5; k++) {
     if (touch) await page.locator('.kw-key[data-key="back"]').click(); else await page.keyboard.press('Backspace');
   }
@@ -53,11 +58,17 @@ test('woordraden: the tile sits in Woorden; not a word; marks by shape; today\'s
   expect(await tiles.nth(right).evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBeLessThan(6);
   expect(await tiles.nth(absent).evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain('line-through');
   await expect(tiles.nth(right)).toHaveAttribute('aria-label', /goede plek/);
+  const elsewhere = marks.indexOf('elsewhere');
+  if (elsewhere >= 0) {
+    expect(await tiles.nth(elsewhere).evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('50%');
+    await expect(tiles.nth(elsewhere)).toHaveAttribute('aria-label', /andere plek/);
+  }
   await expect(page.locator(`.kw-key[data-key="${g[right]}"]`)).toHaveClass(/right/);
 
   await enter(page, answer, touch);
   await expect(page.locator('#status')).toContainText('Geraden in 2 pogingen');
   await expect(page.locator('#app')).toHaveAttribute('data-done', 'won');
+  await expect(page.locator('.kw-key[data-key="A"]')).toBeDisabled();
   await page.reload();
   await expect(page.locator('#status')).toContainText('Geraden in 2 pogingen');
 });
