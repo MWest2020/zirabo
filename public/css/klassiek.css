@@ -557,6 +557,7 @@ dialog p { margin: 0 0 10px; }
   border-radius: 10px;
   overflow: hidden;
   background: var(--z-surface);
+  grid-auto-rows: 1fr;
 }
 .st-grid[data-n="6"] { grid-template-columns: repeat(6, 1fr); }
 .st-grid[data-n="7"] { grid-template-columns: repeat(7, 1fr); }
@@ -569,6 +570,7 @@ dialog p { margin: 0 0 10px; }
   display: grid;
   place-items: center;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   /* thin lines inside a colour, thick (the ink) where the colour changes */
@@ -581,11 +583,7 @@ dialog p { margin: 0 0 10px; }
 }
 .st-grid[data-n="9"] .st-cell, .st-grid[data-n="10"] .st-cell { font-size: min(5.4vw, 1.6rem); }
 .st-cell.et { border-top: 3px solid var(--z-ink); }
-.st-cell.eb { border-bottom: 3px solid var(--z-ink); }
 .st-cell.el { border-left: 3px solid var(--z-ink); }
-.st-cell.er { border-right: 3px solid var(--z-ink); }
-.st-cell[data-r="0"] { border-top: 0; }
-.st-cell[data-c="0"] { border-left: 0; }
 
 .st-cell.cross { font-weight: 400; }
 .st-cell.auto { font-weight: 700; }
@@ -599,7 +597,8 @@ dialog p { margin: 0 0 10px; }
   border: 2.5px solid var(--z-bad);
   border-radius: 50%;
 }
-.st-cell.sel { outline: 3px solid var(--z-focus); outline-offset: -4px; }
+/* inside the square: the board clips anything outside it */
+.st-grid .st-cell.sel, .st-grid .st-cell:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -4px; }
 [data-done="true"] .st-cell.star { color: var(--accent-ink); }
 
 /* ten colours: soft, apart from each other, the ink AA on every one (zirabo-style.test.mjs) */

@@ -34,7 +34,7 @@ async function boot() {
   renderMore(ctx);
   status('Even een puzzel maken…');
   // a 10×10 board can take a moment on a phone: let the page paint first
-  await new Promise((done) => setTimeout(done, 0));
+  await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
   st.p = generateSterren(ctx.pick.seed, ctx.level);
   const { n } = st.p;
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
@@ -54,7 +54,8 @@ async function boot() {
     finish(done?.ms ?? (Number(saved?.ms) || 0), false);
   } else {
     st.watch.start();
-    status(`${n} sterren te plaatsen.`);
+    const left = n - stars().length;
+    status(left === n ? `${n} sterren te plaatsen.` : progressLine());
   }
   window.addEventListener('pagehide', persist);
 }
@@ -78,11 +79,10 @@ function buildGrid() {
     const r = Math.floor(i / n);
     const c = i % n;
     const g = regions[r][c];
-    // thick lines where the colour changes (the regions read without colour too)
+    // thick lines where the colour changes (the regions read without colour too): drawn once, on
+    // the top or left side of the square below or right of the change
     const edge = [
       r > 0 && regions[r - 1][c] !== g ? 'et' : '',
-      c < n - 1 && regions[r][c + 1] !== g ? 'er' : '',
-      r < n - 1 && regions[r + 1][c] !== g ? 'eb' : '',
       c > 0 && regions[r][c - 1] !== g ? 'el' : '',
     ].filter(Boolean).join(' ');
     const cell = h('button', { type: 'button', class: `st-cell rg${hue[g]} ${edge}`.trim(), 'data-i': i, 'data-r': r, 'data-c': c, tabindex: '-1' });
@@ -100,10 +100,11 @@ function bindTools() {
 
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog')) return;
+    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog, input, textarea')) return;
     const k = e.key;
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || !st.p) return;
+    // the board's keys only while a square has the focus: elsewhere the arrows scroll and move as usual
+    if (e.ctrlKey || e.metaKey || e.altKey || !st.p || !e.target?.classList?.contains('st-cell')) return;
     const { n } = st.p;
     const r = Math.floor(st.sel / n);
     const c = st.sel % n;
@@ -115,7 +116,6 @@ function bindKeys() {
       $('grid').children[st.sel]?.focus();
       return;
     }
-    if (!e.target?.classList?.contains('st-cell')) return;
     if (k === ' ' || k === 'Enter') { e.preventDefault(); cycle(st.sel); return; }
     if (k === 'x' || k === 'X') { e.preventDefault(); setMark(st.sel, st.marks[st.sel] === CROSS ? EMPTY : CROSS); return; }
     if (k === 's' || k === 'S' || k === '*') { e.preventDefault(); setMark(st.sel, st.marks[st.sel] === STAR ? EMPTY : STAR); return; }
@@ -149,6 +149,7 @@ function hint() {
   st.sel = next.i;
   st.hints += 1;
   changed();
+  if (st.done) return; // the hint placed the last star: the result line stays
   const { n } = st.p;
   const where = `rij ${Math.floor(next.i / n) + 1}, kolom ${(next.i % n) + 1}`;
   status(next.why === 'wrong-star' ? `Hint: op ${where} hoort geen ster.`
@@ -175,15 +176,19 @@ function clearAll() {
 function changed() {
   render();
   persist();
-  const s = stars();
-  const { n } = st.p;
-  if (isSolved(st.p, s) && s.every(([r, c]) => st.p.solution[r] === c)) {
+  if (isSolved(st.p, stars())) {
     finish(st.watch.stop(), true);
     return;
   }
-  const bad = conflicts(st.p, s).size;
-  if (bad) status('Twee sterren zitten elkaar in de weg (rood).');
-  else status(s.length === n ? 'Alle sterren staan, maar niet goed.' : `Nog ${n - s.length} ${n - s.length === 1 ? 'ster' : 'sterren'}.`);
+  status(progressLine());
+}
+
+function progressLine() {
+  const s = stars();
+  const left = st.p.n - s.length;
+  if (conflicts(st.p, s).size) return 'Twee sterren zitten elkaar in de weg (rood).';
+  if (left < 0) return `${-left} ${left === -1 ? 'ster' : 'sterren'} te veel.`;
+  return `Nog ${left} ${left === 1 ? 'ster' : 'sterren'}.`;
 }
 
 // ---------- drawing ----------
@@ -213,7 +218,7 @@ function render() {
   $('autoBtn').setAttribute('aria-pressed', String(st.auto));
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('hintBtn').disabled = st.done;
-  $('clearBtn').disabled = st.done;
+  $('clearBtn').disabled = st.done || !st.marks.some(Boolean);
 }
 
 function finish(ms, fresh) {

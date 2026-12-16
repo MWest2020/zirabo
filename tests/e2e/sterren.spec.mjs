@@ -46,14 +46,29 @@ test('sterren: the tile sits in Logica; a clash shows, a hint and undo work; the
   await page.locator('#hintBtn').click();
   await expect(page.locator('#status')).toContainText('Hint');
 
-  // place the remaining stars from the solution
-  for (let r = 0; r < n; r++) {
+  // Hulpkruisjes off: no dots; on again
+  await page.locator('#autoBtn').click();
+  await expect(page.locator('#autoBtn')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.st-cell.auto')).toHaveCount(0);
+  await page.locator('#autoBtn').click();
+  // Leeg empties the board, undo brings it back
+  const before = await page.locator('.st-cell.star').count();
+  await page.locator('#clearBtn').click();
+  await expect(page.locator('.st-cell.star')).toHaveCount(0);
+  await expect(page.locator('#clearBtn')).toBeDisabled();
+  await page.locator('#undoBtn').click();
+  await expect(page.locator('.st-cell.star')).toHaveCount(before);
+
+  // place the remaining stars from the solution but one; the last by a hint
+  for (let r = 0; r < n - 1; r++) {
     const i = r * n + p.solution[r];
     if (await sq(page, i).evaluate((el) => el.classList.contains('star'))) continue;
     while (!(await sq(page, i).evaluate((el) => el.classList.contains('star')))) await sq(page, i).click();
   }
+  // the remaining square may hold a cross from a hint: hints clear it first, then place the star
+  for (let k = 0; k < 3 && !(await page.locator('#app').getAttribute('data-done')); k++) await page.locator('#hintBtn').click();
   await expect(page.locator('#status')).toContainText('Opgelost in');
-  await expect(page.locator('#status')).toContainText('1 hint');
+  await expect(page.locator('#status')).toContainText(/\d hints?\)/);
   await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
   await page.reload();
   await expect(page.locator('#status')).toContainText('Opgelost in');
@@ -70,11 +85,23 @@ test('sterren: the keyboard moves and places; a new puzzle is free at 6×6, lock
   await expect(sq(page, 1)).toHaveText('★');
   await page.keyboard.press('Backspace');
   await expect(sq(page, 1)).toHaveText(/^[·]?$/);
+  await page.keyboard.press(' ');
+  await expect(sq(page, 1)).toHaveClass(/cross/);
+  await page.keyboard.press('Control+z');
+  await expect(sq(page, 1)).not.toHaveClass(/cross/);
   await page.locator('#newPuzzle').click();
   await expect(page).toHaveURL(/niveau=6&nr=/);
   await expect(page.locator('.st-cell')).toHaveCount(36);
   await page.goto('/klassiek/sterren/?niveau=10&nr=abcd1234');
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
+});
+
+test('sterren: the tile plays a new board at once, free at 6×6', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await page.locator('#tileSterren').click();
+  await expect(page).toHaveURL(/\/klassiek\/sterren\/\?niveau=6&nr=[a-z0-9]+/);
+  await expect(page.locator('.st-cell')).toHaveCount(36);
+  await expect(page.locator('#meta')).toContainText('Nieuwe puzzel');
 });
 
 test('sterren: with the flag off the tile is gone and the page goes home', async ({ page }) => {

@@ -174,7 +174,9 @@ export function generateSterren(seed, level) {
     if (sizes.filter((s) => s === 1).length > 1) continue;
     const check = solve(n, grid, 2);
     if (check.count !== 1) continue;
-    return { n, regions: grid, solution: check.solution };
+    // region numbers in a random order: the number of a region says nothing about its star's row
+    const ids = rng.shuffle([...Array(n).keys()]);
+    return { n, regions: grid.map((row) => row.map((g) => ids[g])), solution: check.solution };
   }
   throw new Error(`no ${n}×${n} star puzzle for ${seed}`);
 }

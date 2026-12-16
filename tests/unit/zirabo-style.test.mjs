@@ -33,7 +33,7 @@ const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars'];
 const TEXT = [
   ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
   ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
-  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
+  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
   // a tile: name, line and state on the puzzle's soft colour; the sudoku's own digits on the board
   ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
 ];

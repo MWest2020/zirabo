@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Zirabo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/>  <symbol id="sterren" viewBox="0 0 48 48">
-    <rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/>
-    <path d="M5 24 H24 V43 M24 15 H43" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M14.5 9.6 L16.6 13.9 L21.3 14.5 L17.9 17.8 L18.7 22.5 L14.5 20.3 L10.3 22.5 L11.1 17.8 L7.7 14.5 L12.4 13.9 Z" fill="currentColor"/>
-    <path d="M33.5 26.6 L35.6 30.9 L40.3 31.5 L36.9 34.8 L37.7 39.5 L33.5 37.3 L29.3 39.5 L30.1 34.8 L26.7 31.5 L31.4 30.9 Z" fill="currentColor" opacity=".45"/>
-  </symbol>
-</svg>.
+  <!-- Zirabo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/></svg>.
        Two tones from the page: the strong lines take `color` (currentColor), the filled parts
        inherit `fill`. Drawn for Zirabo. -->
   <symbol id="honeybomb" viewBox="0 0 48 48">

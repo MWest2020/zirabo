@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  generateSterren, solve, conflicts, isSolved, ruledOut, nextHint, STERREN_LEVELS, STERREN_LABELS,
+  generateSterren, solve, conflicts, isSolved, ruledOut, nextHint, regionColours, STERREN_LEVELS, STERREN_LABELS,
 } from '../../public/js/klassiek/sterren.js';
 
 /** Independent count: every permutation of columns, checked against all four rules. */
@@ -81,6 +81,49 @@ for (const level of STERREN_LEVELS) {
   });
 }
 
+test('a region\'s number says nothing about the row of its star', () => {
+  let same = 0;
+  let total = 0;
+  for (const seed of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']) {
+    const p = generateSterren(seed, '8');
+    p.solution.forEach((c, r) => { total++; if (p.regions[r][c] === r) same++; });
+  }
+  assert.ok(same < total / 2, `${same} of ${total} stars sit in the region with their row's number`);
+});
+
+test('regionColours: one of the ten hues per region, all different, neighbours apart', () => {
+  for (const level of STERREN_LEVELS) {
+    const p = generateSterren('2026-12-20', level);
+    const hue = regionColours(p.n, p.regions);
+    assert.equal(hue.length, p.n);
+    assert.equal(new Set(hue).size, p.n, 'every region its own hue');
+    assert.ok(hue.every((k) => Number.isInteger(k) && k >= 0 && k < 10));
+    // regions side by side are never next to each other on the colour wheel when there is room
+    if (p.n <= 6) {
+      for (let r = 0; r < p.n; r++) for (let c = 0; c + 1 < p.n; c++) {
+        const [a, b] = [p.regions[r][c], p.regions[r][c + 1]];
+        if (a !== b) assert.ok(Math.min(Math.abs(hue[a] - hue[b]), 10 - Math.abs(hue[a] - hue[b])) >= 2, `${a}/${b}`);
+      }
+    }
+  }
+});
+
+test('solve(): counts several solutions and none, like the brute force', () => {
+  // one region per column: every placement without touching is a solution (many)
+  const cols = Array.from({ length: 6 }, () => [0, 1, 2, 3, 4, 5]);
+  assert.equal(solve(6, cols, 1000).count, bruteCount(6, cols, 1000));
+  assert.ok(solve(6, cols, 1000).count > 2);
+  // one region per row: one star per row is free anyway; the same count
+  const rows = Array.from({ length: 6 }, (_, r) => new Array(6).fill(r));
+  assert.equal(solve(6, rows, 1000).count, bruteCount(6, rows, 1000));
+  // a region only in the first row and another only in the first row too: no solution
+  const none = rows.map((row) => row.slice());
+  none[0] = [0, 0, 0, 1, 1, 1];
+  for (let r = 1; r < 6; r++) none[r] = new Array(6).fill(r === 1 ? 2 : r);
+  assert.equal(solve(6, none, 10).count, 0);
+  assert.equal(bruteCount(6, none, 10), 0);
+});
+
 test('the same seed gives the same board, another seed another; levels differ', () => {
   assert.deepEqual(generateSterren('2026-12-20', '8'), generateSterren('2026-12-20', '8'));
   assert.notDeepEqual(generateSterren('2026-12-20', '8').regions, generateSterren('2026-12-21', '8').regions);
@@ -113,6 +156,18 @@ test('conflicts: same row, column, colour or touching; ruledOut and isSolved', (
   assert.deepEqual([...conflicts(p, [[r0, c0], touch])].sort(), [`${r0},${c0}`, `${touch[0]},${touch[1]}`].sort());
   assert.ok(conflicts(p, [[r0, c0], [r0, (c0 + 3) % 6]]).size === 2, 'same row');
   assert.ok(ruledOut(p, [[r0, c0]], 5, c0), 'same column');
+  assert.ok(!ruledOut(p, [[r0, c0]], r0, c0), 'the star\'s own square');
+  assert.equal(conflicts(p, [[r0, c0], [5, c0]]).size, 2, 'same column');
+  // another square of the star's own region, away from its row, column and neighbours
+  const g = p.regions[r0][c0];
+  const other = [];
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    if (p.regions[r][c] === g && r !== r0 && c !== c0 && !(Math.abs(r - r0) <= 1 && Math.abs(c - c0) <= 1)) other.push([r, c]);
+  }
+  if (other.length) {
+    assert.equal(conflicts(p, [[r0, c0], other[0]]).size, 2, 'same region');
+    assert.ok(ruledOut(p, [[r0, c0]], ...other[0]));
+  }
   assert.ok(!isSolved(p, [[r0, c0]]));
 });
 
@@ -127,9 +182,10 @@ test('nextHint: a wrong star first, then a wrong cross, then a star from the sol
   marks[wrong] = 1;
   assert.deepEqual(nextHint(p, marks), { i: 1 * n + p.solution[1], to: 0, why: 'wrong-cross' });
   marks[1 * n + p.solution[1]] = 0;
+  // the row with the fewest open squares comes first: fill row 4 with crosses but its star's square
+  for (let c = 0; c < n; c++) if (c !== p.solution[4]) marks[4 * n + c] = 1;
   const h = nextHint(p, marks);
-  assert.equal(h.to, 2);
-  assert.equal(p.solution[Math.floor(h.i / n)], h.i % n);
+  assert.deepEqual(h, { i: 4 * n + p.solution[4], to: 2, why: 'place' });
   // following the hints solves the board
   const m = new Array(n * n).fill(0);
   for (let k = 0; k < 40; k++) {
