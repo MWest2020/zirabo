@@ -12,7 +12,9 @@ import {
 import {
   storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
 } from './storage.js';
-import { klassiekOpen, isNativeApp, loadUnlock, isUnlocked } from './klassiek/platform.js';
+import {
+  klassiekOpen, isNativeApp, loadUnlock, isUnlocked, unlockMode, startStore, onUnlockChange,
+} from './klassiek/platform.js';
 
 const SIZE = 50; // hex circumradius in SVG units
 const $ = (id) => document.getElementById(id);
@@ -89,9 +91,53 @@ async function boot() {
     } catch { /* no code check here: the free level */ }
     state.unlocked = isUnlocked(state.cfg, location.hostname);
     if (!state.unlocked) state.level = FREE_LEVEL;
+    watchUnlock();
   }
   bindStatic();
   await loadPuzzle();
+}
+
+/**
+ * Vrij spel follows the full version as it changes: Google Play's answer in the app (a purchase on
+ * another device opens the levels, a refund closes them), and a code or purchase made in
+ * Instellingen when this page comes back from the back/forward cache.
+ */
+function watchUnlock() {
+  const host = location.hostname;
+  const sync = () => {
+    state.unlocked = isUnlocked(state.cfg, host);
+    $('practiceNote').textContent = '';
+    if (!practiceOpen(state.level) && !['ready', 'set', 'go'].includes(state.round?.phase)) {
+      state.level = FREE_LEVEL;
+      if (state.puzzle) loadPuzzle();
+      return;
+    }
+    syncLevelButtons($('levelSwitch'));
+  };
+  onUnlockChange(sync);
+  if (unlockMode(state.cfg, host) === 'store') {
+    // the app: ask Google Play in the background (the kept answer already counts)
+    import('./klassiek/billing-native.js')
+      .then(({ createNativeBilling }) => startStore(state.cfg, host, createNativeBilling()))
+      .catch(() => {});
+  }
+  window.addEventListener('pageshow', async (e) => {
+    if (!e.persisted) return;
+    try {
+      await loadUnlock(state.cfg, host);
+    } catch { /* keep what we had */ }
+    sync();
+  });
+}
+
+/** A link to another Honeybomb puzzle that takes this page's place in the history (back goes home). */
+function replacing(a) {
+  a.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    location.replace(a.href);
+  });
+  return a;
 }
 
 /** True when Vrij spel may play `level` here: the free level, or every level with the full version. */
@@ -154,7 +200,7 @@ async function loadPuzzle() {
   const stats = loadStats(state.lang);
   const played = state.practice ? null : playedEntry(stats, state.n, state.level);
   $('result').hidden = true;
-  $('practiceNote').hidden = true;
+  $('practiceNote').textContent = '';
   if (played) {
     // Already played today: show the stored result, an empty fuse and the stored score.
     state.round.phase = 'over';
@@ -305,13 +351,12 @@ async function switchLevel(level) {
 /** Vrij spel without the full version: a level above the easiest says where it opens. */
 function showPracticeNote(level) {
   const L = state.lang;
+  // a live region that is always there (empty hides it), right under the levels
   const note = $('practiceNote');
-  note.textContent = `${t(L, 'lockedLevel', { level: difficultyLabel(L, level), free: difficultyLabel(L, FREE_LEVEL) })} `;
   const a = document.createElement('a');
   a.href = '/puzzels/instellingen/';
   a.textContent = t(L, 'fullVersion');
-  note.append(a);
-  note.hidden = false;
+  note.replaceChildren(`${t(L, 'lockedLevel', { level: difficultyLabel(L, level), free: difficultyLabel(L, FREE_LEVEL) })} `, a);
 }
 
 // ---------- grid drawing ----------
@@ -833,7 +878,7 @@ function showResult(entry, stats, revisit) {
     again.id = 'practiceBtn';
     again.href = `/?lang=${L}&nieuw=1`;
     again.textContent = t(L, 'newPuzzle');
-    box.appendChild(again);
+    box.appendChild(replacing(again));
   }
 
   const cd = document.createElement('p');
@@ -884,7 +929,7 @@ function showPracticeActions(box) {
   daily.id = 'dailyLink';
   daily.href = `/?lang=${L}`;
   daily.textContent = t(L, 'dailyPuzzle');
-  row.append(again, daily);
+  row.append(again, replacing(daily));
   box.appendChild(row);
   clearInterval(state.countdownTimer);
   box.hidden = false;

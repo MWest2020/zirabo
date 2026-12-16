@@ -100,3 +100,30 @@ test('app: a purchase that arrives late says it waits, then opens in the same di
   await page.locator('#codeDone').click();
   await expect(page.locator('#full')).toContainText('gekocht via Google Play');
 });
+
+test('app: the gear leads to Instellingen; Honeybomb\'s Vrij spel opens every level once Google Play says owned', async ({ page }) => {
+  await openApp(page, '/puzzels/', { owned: true });
+  await page.locator('#gear').click();
+  await expect(page.locator('#full')).toContainText('gekocht via Google Play', { timeout: 15_000 });
+  await noWebsiteSelling(page);
+  await page.goBack();
+  await page.locator('#tileHoneybomb').click();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true');
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('app: Vrij spel without the full version keeps the easiest level, and opens when Google Play answers late', async ({ page }) => {
+  await openApp(page, '/?lang=nl&nieuw=1');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#practiceNote')).toContainText('horen bij de volledige versie');
+  // bought on another device: the page starts with the kept answer (not owned), then Google Play says owned
+  await page.evaluate(() => {
+    window.__fakePlay.owned = true;
+    sessionStorage.setItem('__fakePlay', JSON.stringify(window.__fakePlay));
+  });
+  await page.reload();
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true', { timeout: 15_000 });
+});

@@ -343,6 +343,27 @@ test('a tile plays at once: a new puzzle at the easiest level, continued until f
   await expect(page.locator('.sd-cell')).toHaveCount(81);
 });
 
+test('a finished new puzzle is done with: the tile starts a fresh one', async ({ page }) => {
+  const seed = 'abcd1234';
+  const p = generateSudoku(seed, 'makkelijk');
+  const empty = [...p.puzzle.keys()].filter((i) => !p.puzzle[i]);
+  const last = empty.at(-1);
+  // everything filled in but one cell
+  await page.addInitScript(({ seed, values }) => {
+    const k = `honeybomb:v1:klassiek:p:sudoku:makkelijk:x-${seed}`;
+    if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ values, notes: new Array(81).fill(0), ms: 60000 }));
+  }, { seed, values: p.solution.map((d, i) => (i === last ? 0 : d)) });
+  await open(page, `/klassiek/sudoku/?niveau=makkelijk&nr=${seed}`);
+  await cell(page, last).click();
+  await page.locator(`.sd-num[data-d="${p.solution[last]}"]`).click();
+  await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+  await page.goto('/puzzels/');
+  await page.locator('#tileSudoku').click();
+  await expect(page).toHaveURL(/niveau=makkelijk&nr=[a-z0-9]+$/);
+  expect(page.url()).not.toContain(seed);
+  await expect(page.locator('#app')).not.toHaveAttribute('data-done', 'true');
+});
+
 test('a new puzzle above the easiest level is locked without the full version, open with it', async ({ page }) => {
   await open(page, '/klassiek/woordzoeker/?niveau=groot&nr=abcd1234');
   await expect(page.locator('.kl-locked')).toContainText('Op het makkelijkste niveau zijn ze gratis');
@@ -393,6 +414,21 @@ test('Honeybomb from the tile: Vrij spel at the easiest level, not counted, anot
   await page.clock.runFor(120_000);
   await expect(page.locator('#shareBtn')).toBeVisible();
   await expect(page.locator('#practiceBtn')).toHaveAttribute('href', '/?lang=nl&nieuw=1');
+});
+
+test('Honeybomb Vrij spel: today\'s puzzle and back go home; never in the embed', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await page.locator('#tileHoneybomb').click();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await page.locator('#playBtn').click();
+  await page.clock.runFor(120_000);
+  await page.locator('#dailyLink').click();
+  await expect(page.locator('#puzzleNo')).toHaveText(/^#\d+$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/puzzels\/$/);
+  await page.goto('/embed/?lang=nl&nieuw=1');
+  await page.locator('.tile').first().waitFor();
+  await expect(page.locator('#puzzleNo')).toHaveText(/^#\d+$/);
 });
 
 test('the fonts load from this site under the CSP', async ({ page }) => {

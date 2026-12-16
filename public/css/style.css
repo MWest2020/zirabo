@@ -427,7 +427,8 @@ button { font: inherit; }
 .btn-share.btn-again { margin: 10px 0 0; color: #2b1a07; }
 .practice-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 10px; }
 .practice-actions .btn-again { margin: 0; min-height: 44px; display: inline-flex; align-items: center; }
-#practiceNote { margin-top: 6px; }
+#practiceNote { margin: 0 0 8px; }
+#practiceNote:empty { display: none; }
 .countdown { color: var(--ink-soft); }
 
 .note {

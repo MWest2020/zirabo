@@ -101,6 +101,16 @@ export function puzzleFinished(ctx) {
 /** Another puzzle on this page's place in the history: the back button still goes to the home. */
 const go = (url) => location.replace(url);
 
+/** A link to another puzzle that takes this page's place (a plain click; a new tab stays a new tab). */
+function replacing(a) {
+  a.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(a.href);
+  });
+  return a;
+}
+
 // ---------- the code: the link from the mail, the adult question, the code card ----------
 
 /**
@@ -288,7 +298,17 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
       shut ? h('span', { class: 'sr-only' }, ' (volledige versie)') : null);
     b.addEventListener('click', () => {
       if (lvl === ctx.level) return;
-      if (shut) { openUnlock(ctx, { after: () => location.reload() }); return; }
+      if (shut) {
+        // once open, straight to the level that was tapped
+        openUnlock(ctx, {
+          after: () => {
+            if (!isUnlocked(ctx.cfg, ctx.host)) { location.reload(); return; }
+            savePref(`level:${ctx.game}`, lvl);
+            go(puzzleUrl(ctx.game, lvl, { seed: ctx.pick.seed }));
+          },
+        });
+        return;
+      }
       savePref(`level:${ctx.game}`, lvl);
       const p = ctx.pick;
       // A new puzzle has no fixed counterpart at another level: the same seed makes a fresh one there.
@@ -317,9 +337,7 @@ export function renderMore(ctx, container = $('more')) {
   extra.addEventListener('click', () => go(puzzleUrl(ctx.game, newLevel, { seed: randomSeed() })));
   container.append(extra);
   if (ctx.pick.kind !== 'daily') {
-    const daily = h('a', { class: 'kl-btn', id: 'dailyPuzzle', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag');
-    daily.addEventListener('click', (e) => { e.preventDefault(); go(daily.href); });
-    container.append(daily);
+    container.append(replacing(h('a', { class: 'kl-btn', id: 'dailyPuzzle', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag')));
   }
   const days = ctx.cfg.platform?.archiveDays ?? 30;
   const select = h('select', { id: 'archive', 'aria-label': 'Archief: kies een dag' },
@@ -447,10 +465,9 @@ function showLockedPage(ctx) {
   const text = ctx.pick.kind === 'extra'
     ? `${LOCK} Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.`
     : `${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`;
-  const fresh = h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)');
-  main.append(h('div', { class: 'kl-locked' },
-    h('p', {}, text),
-    h('div', { class: 'kl-actions' }, fresh, h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'), open)));
+  const fresh = replacing(h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)'));
+  const daily = replacing(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'));
+  main.append(h('div', { class: 'kl-locked' }, h('p', {}, text), h('div', { class: 'kl-actions' }, fresh, daily, open)));
 }
 
 /**
