@@ -34,7 +34,8 @@ export function checkClues(list, known) {
     if (seen.has(w)) problems.push(`"${w}" twice`);
     seen.add(w);
     if (!known(w)) problems.push(`"${w}" is not in the word list`);
-    if (new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(clue.toLowerCase())) problems.push(`"${w}": the clue holds the word`);
+    // the word itself, or the start of a longer word (a compound such as "grasveld" for "gras")
+    if (/^[a-z]+$/.test(w) && new RegExp(`(^|[^a-z])${w}`).test(clue.toLowerCase())) problems.push(`"${w}": the clue holds the word`);
     if (clue.length < 3 || clue.length > 70) problems.push(`"${w}": clue of ${clue.length} characters`);
   }
   if (list.length < 150) problems.push(`only ${list.length} words`);

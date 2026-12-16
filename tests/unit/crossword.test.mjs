@@ -25,6 +25,7 @@ test('checkClues catches the mistakes', () => {
   const known = () => true;
   assert.match(checkClues([['kat', 'Huisdier']], known).join(), /4-10 letters/);
   assert.match(checkClues([['huis', 'Een huis om in te wonen']], known).join(), /holds the word/);
+  assert.match(checkClues([['gras', 'Groen tapijt van het grasveld']], known).join(), /holds the word/, 'a compound gives it away too');
   assert.deepEqual(checkClues([['huis', 'Thuis is waar je woont']], known).filter((p) => /holds/.test(p)), [], 'inside another word is fine');
   assert.match(checkClues([['huis', 'Gebouw'], ['huis', 'Woning']], known).join(), /twice/);
   assert.match(checkClues([['huis', 'Gebouw']], () => false).join(), /not in the word list/);
@@ -49,7 +50,9 @@ for (const lang of LANGS) {
     test(`${lang} ${level}: words in range, in the box, every run of letters is one word with a clue, all connected`, () => {
       const rule = KW_RULES[level];
       const clueOf = new Map(site[lang].words);
-      for (const seed of ['2026-12-20', '2026-12-21', '2026-12-22', 'abcd1234', 'q1w2e3r4', 'zzzz0000']) {
+      // a month of days and a few new-puzzle seeds (the English list is the smaller one: the tightest case)
+      const seeds = [...Array.from({ length: 31 }, (_, k) => `2026-12-${String(k + 1).padStart(2, '0')}`), 'abcd1234', 'q1w2e3r4', 'zzzz0000'];
+      for (const seed of seeds) {
         const p = generateCrossword(site[lang].words, seed, level, lang);
         assert.ok(p.entries.length >= rule.words[0] && p.entries.length <= rule.words[1], `${seed}: ${p.entries.length} words`);
         assert.ok(p.rows <= rule.size && p.cols <= rule.size, `${seed}: ${p.rows}×${p.cols}`);

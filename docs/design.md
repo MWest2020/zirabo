@@ -634,7 +634,7 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
   language has its own crossword for the day and its own progress; finishing either counts the day
   as done. The page's own words (buttons, the clue bar) stay Dutch, like the rest of the platform.
 - **Play:** tap a square (again: the other direction); type on the page's keyboard (QWERTY, ⌫) or a
-  real one (letters, Backspace, arrows, space for the direction, Tab for the next clue). The clue
+  real one (letters, Backspace, arrows, space for the direction). The clue
   bar above the keyboard shows the current clue with ‹ › to step; both clue lists sit below (tap to
   go there; filled words greyed). **Controleer** marks wrong letters red with a stripe through the
   square (shape, not only colour); **Hint: letter** fills one square of the current word

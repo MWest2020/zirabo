@@ -63,7 +63,8 @@ async function boot() {
   render();
   if (solved()) {
     const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
-    finish(done?.ms ?? (Number(saved?.ms) || 0), false);
+    // this language's own time first (each language is played on its own)
+    finish(Number(saved?.ms) || done?.ms || 0, false);
   } else {
     st.watch.start();
     status(`${st.p.entries.length} woorden. Tik een vakje en typ.`);
@@ -125,7 +126,7 @@ function buildClues() {
     const list = h('ol', { class: 'kw-list' });
     for (const e of st.p.entries.filter((x) => x.dir === dir)) {
       const li = h('li', { 'data-num': e.num, 'data-dir': dir },
-        h('button', { type: 'button', class: 'kw-li', onclick: () => { st.dir = dir; st.sel = e.row * st.p.cols + e.col; firstOpen(); render(); } },
+        h('button', { type: 'button', class: 'kw-li', onclick: () => { st.dir = dir; st.sel = e.row * st.p.cols + e.col; firstOpen(); render(); $('grid').scrollIntoView({ block: 'nearest' }); } },
           h('b', {}, String(e.num)), ' ', e.clue, h('span', { class: 'kw-len' }, ` (${e.word.length})`)));
       list.append(li);
     }
@@ -163,8 +164,7 @@ function bindKeys() {
     if (!e.target?.classList?.contains('kw-cell')) return;
     const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
     if (k in moves) { e.preventDefault(); move(...moves[k]); return; }
-    if (k === ' ') { e.preventDefault(); toggleDir(); return; }
-    if (k === 'Tab') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+    if (k === ' ') { e.preventDefault(); toggleDir(); }
   });
 }
 
@@ -195,6 +195,7 @@ function move(dr, dc) {
       st.sel = r * cols + c;
       const want = dr ? 'down' : 'across';
       if (entryAt(st.sel, want)) st.dir = want;
+      else if (!entryAt(st.sel, st.dir)) st.dir = st.dir === 'across' ? 'down' : 'across';
       render();
       focusSel();
       return;
@@ -223,11 +224,15 @@ function firstOpen() {
 
 function type(ch) {
   if (st.done || st.sel < 0) return;
-  if (!st.revealed.has(st.sel)) {
-    st.letters[st.sel] = ch;
-    st.wrong.delete(st.sel);
-  }
   const cells = cellsOfEntry(current()).map(idx);
+  // a hint letter stays: type into the next square of the word that is not one
+  if (st.revealed.has(st.sel)) {
+    const free = cells.slice(cells.indexOf(st.sel) + 1).find((i) => !st.revealed.has(i));
+    if (free === undefined) return;
+    st.sel = free;
+  }
+  st.letters[st.sel] = ch;
+  st.wrong.delete(st.sel);
   const at = cells.indexOf(st.sel);
   // on to the next square of the word that is still open, else simply the next one
   const next = cells.slice(at + 1).find((i) => !st.letters[i]) ?? cells[at + 1];
@@ -268,7 +273,8 @@ function hint() {
   st.revealed.add(i);
   st.wrong.delete(i);
   st.hints += 1;
-  st.sel = i;
+  // on to the next square of the word that still needs a letter (or stay)
+  st.sel = cells.find((x) => !st.letters[x]) ?? i;
   changed();
 }
 
@@ -276,8 +282,9 @@ function changed() {
   render();
   persist();
   if (solved()) { finish(st.watch.stop(), true); return; }
+  // the status line is read aloud: only when there is news, never on every letter
   const left = st.letters.filter((ch, i) => isLetter(i) && !ch).length;
-  status(left ? `Nog ${left} ${left === 1 ? 'letter' : 'letters'}.` : 'Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.');
+  if (!left) status('Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.');
 }
 
 // ---------- drawing ----------
@@ -306,6 +313,11 @@ function render() {
     li.classList.toggle('full', full);
   }
   $('app').dataset.lang = st.lang;
+  // English clues are read as English
+  $('clue').lang = st.lang;
+  $('clues').lang = st.lang;
+  // the focus follows the selected square when it was on the grid
+  if (document.activeElement?.classList?.contains('kw-cell') && Number(document.activeElement.dataset.i) !== st.sel) focusSel();
   $('checkBtn').disabled = st.done;
   $('hintBtn').disabled = st.done;
 }
