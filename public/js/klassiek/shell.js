@@ -41,7 +41,7 @@ export async function loadJson(url) {
  * a fresh one, at the remembered level with the full version, else at the easiest level (free).
  * The address becomes that puzzle's own (`?niveau=…&nr=…`), so a reload keeps it.
  */
-export async function startPage({ game, levels, defaultLevel }) {
+export async function startPage({ game, levels, defaultLevel, flag }) {
   let cfg;
   try {
     cfg = await loadJson('/config.json');
@@ -52,6 +52,11 @@ export async function startPage({ game, levels, defaultLevel }) {
   const host = location.hostname;
   if (!klassiekOpen(cfg, host)) {
     fatal('Klassiek is nog niet open. Speel zolang Honeybomb.', '/');
+    return null;
+  }
+  // a new game behind its flag (platform.flags): where it is off, the page sends the player home
+  if (flag && !flagOn(cfg, flag, host)) {
+    location.replace('/puzzels/');
     return null;
   }
   registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site

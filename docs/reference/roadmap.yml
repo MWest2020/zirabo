@@ -77,6 +77,10 @@ items:
     title: "Play as often as you like (Mark 16 Dec): home like Bazibo's (big tiles with a picture and the name, gear for Instellingen, no state lines, a Dagpuzzel badge), a tap plays a new puzzle at once (continued until finished), Honeybomb Vrij spel; free = daily at every level + endless new puzzles at the easiest level, €1 = every level + archive (open question 23); new store screenshots and feature graphics; AAB 1.0.1 (2)"
     status: done
     evidence: "PR feat/zirabo-play-often: unit tests (needsUnlock, practiceIndex, rememberExtra, home/settings pages, contrast incl. the pictures), e2e tile flow, locked levels, Honeybomb Vrij spel, Instellingen; store screenshots and feature graphics regenerated"
+  - id: home-sections
+    title: "The home in sections (Mark 16 Dec: \"Aparte secties\"): Woorden, Logica, Bordspellen; no tile for a game that is not built; every new game behind its own flag ('preview': previews and app test builds only); the sections behind home-secties"
+    status: done
+    evidence: "PR feat/home-sections: tests/unit/zirabo-style.test.mjs (sections, every tile in one, flagged tiles start hidden), tests/e2e/klassiek.spec.mjs (sections on, one grid with home-secties off, no sideways scroll)"
   - id: public-site
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done

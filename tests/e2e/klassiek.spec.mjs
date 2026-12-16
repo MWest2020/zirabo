@@ -50,10 +50,14 @@ async function open(page, path) {
 
 test('home: one tile per puzzle, no state lines; the gear leads to Instellingen with the full version', async ({ page }) => {
   await open(page, '/puzzels/');
-  await expect(page.locator('.z-tile')).toHaveCount(4);
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
-  await expect(page.locator('#tileKruiswoord')).toContainText('Binnenkort');
-  await expect(page.locator('.z-daily')).toHaveCount(3);
+  // sections (flag home-secties is 'preview': on here): Woorden, then Logica; no tile for a game not built
+  await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica']);
+  await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(2);
+  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(1);
+  await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
+  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('.z-tile:visible').count());
   const text = await page.locator('body').innerText();
   for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /Volledige versie/]) expect(text).not.toMatch(w);
   // two tiles a row on a phone, never sideways scroll
@@ -83,6 +87,15 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('#full')).toContainText('Alles is open op dit apparaat, met je code');
   await page.locator('#forgetCode').click();
   await expect(page.locator('#codeBtn')).toBeVisible();
+});
+
+test('home: with the flag home-secties off, one grid of tiles without headings', async ({ page }) => {
+  await page.addInitScript(() => { window.__zbTestFlags = { 'home-secties': false }; });
+  await open(page, '/puzzels/');
+  await expect(page.locator('#app')).toHaveAttribute('data-flat', '');
+  await expect(page.locator('.z-section-title:visible')).toHaveCount(0);
+  await expect(page.locator('.z-tile:visible')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test('Instellingen: "Ik heb al een code" asks the adult question first; three wrong answers close it', async ({ page }) => {
