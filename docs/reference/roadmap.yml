@@ -90,6 +90,42 @@ items:
     title: "Woordraden: guess the word in six tries, 4, 5 or 6 letters, Dutch and English, from Zirabo's own word lists; marks by shape as well as colour (square, round, struck through); behind the flag woordraden ('preview')"
     status: done
     evidence: "PR feat/woordraden: tests/unit/guess.test.mjs (double letters, keyboard marks, word of the day without repeats, built lists), tests/e2e/woordraden.spec.mjs (refused word, marks and shapes, guess today's word on desktop and touch, six misses, English, locked 6 letters, flag off)"
+  - id: woordladder
+    title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: letterrooster
+    title: "Letterrooster: find words in a square grid of letters by joining neighbours, against the clock (Honeybomb's path finder and lists on a square grid); behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: kamertje
+    title: "Kamertje verhuren against the computer, adult sizes, reusing Bazibo's own kamertje rules and computer (opens the section Bordspellen); behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: dammen
+    title: "Dammen (10×10 international and 8×8) against the computer, reusing Bazibo's own dammen engine with a stronger top level; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: schaak
+    title: "Schaak against the computer, reusing Bazibo's own chess engine (FIDE rules, alpha-beta in a worker), three adult levels; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: beeldpuzzel
+    title: "Beeldpuzzel: numbered rows and columns reveal a picture, 5×5 to 15×15, one solution reachable by logic alone; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: rekenpuzzel
+    title: "Rekenpuzzel: sums in a crossword grid, digits 1-9 without repeats in a run, one solution; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: patronen
+    title: "Patronen: pattern recognition, number sequences and 3×3 picture matrices from seeded rules; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
+  - id: letterbord
+    title: "Letterbord: letter tiles on an own board with bonus squares; first the daily solo puzzle (best move with seven letters), later a game against the computer; behind its own flag ('preview')"
+    status: todo
+    evidence: "plan: docs/plans/more-games.md"
   - id: public-site
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done
@@ -105,4 +141,4 @@ items:
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
     blocked_by: about-approval
-gap: "The app is Zirabo (work.westerweel.zirabo) and the signed AAB 1.0.0 is ready; Google Play needs Mark first: give the service account access to Zirabo, upload the first AAB (by API once it has access, else by hand), make the product full_unlock, then internal testing and the forms (store/forms.md). Also Mark's answers on #10 (Klassiek live) and the kruiswoordraadsel; for Honeybomb itself his approval of the /about text and his \"live\"; then the custom domain, the link-preview checks and the westerweel.work page."
+gap: "The app is Zirabo (work.westerweel.zirabo) and the signed AAB 1.0.0 is ready; Google Play needs Mark first: give the service account access to Zirabo, upload the first AAB (by API once it has access, else by hand), make the product full_unlock, then internal testing and the forms (store/forms.md). Also Mark's answer on #10 (Klassiek live); the new games (Sterren, Kruiswoord, Woordraden) are in preview behind their flags, the rest is planned in docs/plans/more-games.md; for Honeybomb itself his approval of the /about text and his \"live\"; then the custom domain, the link-preview checks and the westerweel.work page."
