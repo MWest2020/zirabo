@@ -92,6 +92,52 @@ test('fonts: served from this site, OFL licences beside them and in /licenses.tx
   assert.match(css, /--accent-mark: color-mix\(in srgb, var\(--accent\) 35%, var\(--z-surface\)\)/);
 });
 
+test('the home in sections: Woorden and Logica, each tile in its own; a tile behind a flag starts hidden', () => {
+  const html = read('public/puzzels/index.html');
+  const sections = [...html.matchAll(/<section class="z-section" data-section="([a-z-]+)"[^>]*>\s*<h2 class="z-section-title" id="\w+">([^<]+)<\/h2>([\s\S]*?)<\/section>/g)]
+    .map((m) => ({ id: m[1], title: m[2], games: [...m[3].matchAll(/data-game="([a-z-]+)"/g)].map((g) => g[1]) }));
+  const of = (id) => sections.find((s) => s.id === id)?.games ?? [];
+  assert.equal(sections.find((s) => s.id === 'woorden')?.title, 'Woorden');
+  assert.equal(sections.find((s) => s.id === 'logica')?.title, 'Logica');
+  for (const g of ['honeybomb', 'woordzoeker']) assert.ok(of('woorden').includes(g), g);
+  assert.ok(of('logica').includes('sudoku'));
+  // every tile is in exactly one section
+  const all = sections.flatMap((s) => s.games);
+  assert.equal(new Set(all).size, all.length);
+  assert.equal(all.length, (html.match(/<div class="z-tile(?: [^"]*)?"/g) ?? []).length);
+  for (const t of html.match(/<div class="z-tile[^>]*data-flag="[^"]+"[^>]*>/g) ?? []) assert.match(t, /\shidden[\s>]/, t);
+  // one navigation landmark for the puzzles; the sections are plain groups with a heading
+  assert.equal(html.match(/<nav\b/g)?.length, 1);
+  assert.match(html, /<nav class="z-sections" id="sections" aria-label="Puzzels">/);
+  const cfg = JSON.parse(read('public/config.json'));
+  assert.equal(cfg.platform.flags['home-secties'], 'preview');
+  const k = read('public/css/klassiek.css');
+  assert.match(k, /\.z-section-title \{[^}]*font-family: var\(--font-display\)/);
+  assert.match(k, /\.z-home\[data-flat\] :is\(\.z-section:not\(\[hidden\]\), \.z-tiles\) \{ display: contents; \}/);
+  assert.match(read('public/js/klassiek/hub.js'), /layoutHome\(\$\('app'\), cfg, host\)/);
+  assert.match(read('public/sw.js'), /'\/js\/klassiek\/home\.js'/);
+});
+
+test('layoutHome: a flagged tile shows only where its flag is on, an empty section hides, home-secties picks the layout', async () => {
+  const { layoutHome } = await import('../../public/js/klassiek/home.js');
+  // a stand-in page: two sections, one with a plain tile, one with only a flagged tile
+  const el = (attrs = {}) => ({ hidden: false, dataset: {}, attrs: new Set(), ...attrs,
+    toggleAttribute(n, on) { if (on) this.attrs.add(n); else this.attrs.delete(n); } });
+  const plain = el();
+  const flagged = el({ hidden: true, dataset: { flag: 'spel-x' } });
+  const sec = (tiles) => ({ ...el(), querySelector: () => tiles.find((t) => !t.hidden) ?? null });
+  const a = sec([plain]);
+  const b = sec([flagged]);
+  const root = { ...el(), querySelectorAll: (q) => (q === '.z-section' ? [a, b] : [flagged]) };
+  const cfg = (flags) => ({ platform: { flags } });
+  layoutHome(root, cfg({ 'spel-x': 'preview', 'home-secties': 'preview' }), 'feat-x.honeybomb.pages.dev');
+  assert.deepEqual([flagged.hidden, a.hidden, b.hidden, root.attrs.has('data-flat')], [false, false, false, false]);
+  layoutHome(root, cfg({ 'spel-x': 'preview', 'home-secties': 'preview' }), 'honeybomb.westerweel.work');
+  assert.deepEqual([flagged.hidden, a.hidden, b.hidden, root.attrs.has('data-flat')], [true, false, true, true]);
+  layoutHome(root, cfg({ 'spel-x': 'on', 'home-secties': 'off' }), 'feat-x.honeybomb.pages.dev');
+  assert.deepEqual([flagged.hidden, b.hidden, root.attrs.has('data-flat')], [false, false, true]);
+});
+
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
   for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
@@ -108,18 +154,21 @@ test('every Zirabo page sets the theme before it paints and uses Zirabo\'s style
 test('the home: one big tile per puzzle with its own picture, no state lines, the gear to Instellingen', () => {
   const html = read('public/puzzels/index.html');
   const k = read('public/css/klassiek.css');
-  for (const g of ['honeybomb', 'woordzoeker', 'sudoku', 'kruiswoord']) {
+  for (const g of ['honeybomb', 'woordzoeker', 'sudoku']) {
     assert.match(html, new RegExp(`class="z-tile[^"]*" data-game="${g}"`), g);
     assert.match(css, new RegExp(`\\[data-game="${g}"\\]`), g);
   }
   // the picture is drawn inline, in the theme's colours (classes only: the CSP blocks style="")
-  assert.equal(html.match(/<svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">/g)?.length, 4);
-  for (const c of ['a-plate', 'a-paper', 'a-frame', 'a-hex', 'a-found', 'a-pick', 'a-block']) assert.match(k, new RegExp(`\\.z-art \\.${c}`), c);
+  const tiles = html.match(/<div class="z-tile(?: [^"]*)?"[^>]*>/g) ?? [];
+  assert.equal(html.match(/<svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">/g)?.length, tiles.length);
+  for (const c of ['a-plate', 'a-paper', 'a-frame', 'a-hex', 'a-found', 'a-pick']) assert.match(k, new RegExp(`\\.z-art \\.${c}`), c);
+  // a game that is not built yet has no tile at all (no "Binnenkort")
+  assert.doesNotMatch(html, /Binnenkort|class="z-tile soon"/);
   // a tap plays at once (a new puzzle); the badge opens today's puzzle
   assert.match(html, /id="tileHoneybomb" href="\/\?lang=nl&amp;nieuw=1"/);
   assert.match(html, /id="tileWoordzoeker" href="\/klassiek\/woordzoeker\/\?nieuw=1"/);
   assert.match(html, /id="tileSudoku" href="\/klassiek\/sudoku\/\?nieuw=1"/);
-  assert.equal(html.match(/class="z-daily"/g)?.length, 3);
+  assert.equal(html.match(/class="z-daily"/g)?.length, tiles.length);
   for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /id="full"/, /themeSwitch/]) assert.doesNotMatch(html, w);
   assert.match(html, /class="z-gear" id="gear" href="\/puzzels\/instellingen\/" aria-label="Instellingen"/);
   const settings = read('public/puzzels/instellingen/index.html');

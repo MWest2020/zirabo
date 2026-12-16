@@ -2,7 +2,13 @@
 // once (a new puzzle, or the new one left unfinished); the small "Dagpuzzel" on it opens today's
 // puzzle. No state lines on the tiles. Instellingen (theme, the full version, privacy) sit behind the
 // gear: /puzzels/instellingen/ (settings.js).
+//
+// The tiles stand in sections (Mark, 16 Dec 2026: "Aparte secties"): Woorden, Logica, Bordspellen.
+// A game that is still behind a flag (`platform.flags`, its tile carries data-flag and starts
+// hidden) shows only where its flag is on; a section without an open tile is not shown at all.
+// With the flag home-secties off the tiles stand in one grid, as before.
 import { klassiekOpen, registerOffline } from './platform.js';
+import { layoutHome } from './home.js';
 import { $, loadJson, startUnlock, watchUnlockLink, showLinkResult } from './shell.js';
 
 async function boot() {
@@ -17,6 +23,7 @@ async function boot() {
     location.replace('/');
     return;
   }
+  layoutHome($('app'), cfg, host);
   registerOffline();
   // the code from the buyer's mail (#unlock=) may land here: say what it did
   const linked = await startUnlock(cfg, host);

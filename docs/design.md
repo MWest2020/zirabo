@@ -427,7 +427,8 @@ gespeeld'-zooi. Kan een daily op de tile, maar mensen moeten zo vaak kunnen spel
 **The home** (`/puzzels/`), laid out like Bazibo's home in Zirabo's calm colours: a gear top right
 (a raised square, as in Bazibo), the icon, the name and one line in the middle, then one big white
 tile per puzzle with a picture and the name, a pressed edge in the puzzle's colour (two a row on a
-phone, four on a tablet or desktop). No sections: four puzzles fit in one group. No state lines
+phone, four on a tablet or desktop). No sections: four puzzles fit in one group (sections came with
+more games, see [the home in sections](#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)). No state lines
 ("Nog niet gespeeld", "Bezig", "Klaar in"). The pictures are inline SVG in the page (classes only,
 coloured by `klassiek.css` from the theme's tokens, so they follow light and dark): a honeycomb
 with a lit fuse, a letter grid with two found words, a sudoku box with the picked cell, a crossword
@@ -548,3 +549,29 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   without link or price, flags off: no call, no button). `window.__zbTestFlags` forces a flag on
   localhost with a port only (never the real app, never a preview).
 
+
+## The home in sections, and new games behind flags (16 Dec 2026)
+
+Mark, 16 Dec (mail): "Ja, bouw alles met preview, zoals we voor Bazibo doen. [...] Aparte secties."
+More games are coming (a crossword with our own clues, a star puzzle, a word-guessing game, a
+picture-logic grid, word ladders, sum puzzles, number patterns and board games), so the home groups
+its tiles under headings:
+
+| Section | Games (as they are built) |
+|---|---|
+| **Woorden** | Honeybomb, Woordzoeker, then Kruiswoord, Woordraden, Letterrooster, Woordladder, Letterbord |
+| **Logica** | Sudoku, then Sterren, Beeldpuzzel, Rekenpuzzel, Patronen |
+| **Bordspellen** | Kamertje verhuren, Dammen, Schaak |
+
+- A heading is the display face (Newsreader) with a quiet rule to the right; under it the same tiles
+  as before, two a row on a phone, four on desktop.
+- **A game that is not built has no tile** (no "Binnenkort" any more). A section shows only when it
+  has at least one tile that is open here; Bordspellen therefore is not on the page yet.
+- **Every new game is behind a flag** in `platform.flags` (the same `off` / `preview` / `on` as the
+  code's flags): its tile carries `data-flag="<flag>"` and starts `hidden`; `hub.js` shows it only
+  where the flag is on, and the game's own page sends the player home when it is off. `preview` is
+  on in the website's previews and on localhost, and in the app only in a test build
+  (`ZIRABO_TEST_FLAGS=1`); the app for production turns every `preview` flag off
+  (`scripts/build-app.mjs`).
+- The sections themselves are behind `home-secties` (`preview`): off, the tiles stand in one grid
+  without headings, as before.
