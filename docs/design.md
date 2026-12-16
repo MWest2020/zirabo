@@ -644,3 +644,32 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
   determinism, speed); `tests/e2e/kruiswoord.spec.mjs` (tile in Woorden, wrong letter + Controleer,
   hint, solving today's crossword on desktop and touch, English, Backspace, free Klein / locked
   Groot, flag off).
+
+## Woordraden (16 Dec 2026)
+
+Guess the hidden word in six tries; Zirabo's own game and look. Flag `woordraden` ('preview'); tile
+in **Woorden**; page `/klassiek/woordraden/`.
+
+- **Levels by length:** 4 letters (free for new puzzles), 5 letters (the default), 6 letters. Six
+  tries at every length. NL/EN switch next to the date (kept on the device); each language its own
+  word of the day and its own progress.
+- **Words** (`node generator/woordraden.mjs` -> `public/klassiek/woordraden/<lang>-<n>.json`): the
+  word to guess comes from Zirabo's own common-word lists (`data/<lang>/targets.txt`: frequent in
+  Tatoeba, no names, no offensive words; NL 610/815/1078, EN 791/1074/1160 for 4/5/6 letters), in a
+  fixed shuffled order: one per day from the launch date, so no word comes back before the whole
+  list was used. A guess must be a real word of that length (`data/<lang>/dictionary.txt`, offensive
+  words already out). A new puzzle picks a word by its seed.
+- **Marks by shape as well as colour** (colour-blind safe): **square** tile in the game's colour =
+  right letter, right place; **round** tile with a ring = in the word, another place; **flat, struck
+  through** = not in the word. The legend above the board says it in words; every tile and key
+  carries it in its label for a screen reader. A letter that occurs twice is marked only as often as
+  the word has it (right places first). The keyboard keeps each letter's best mark.
+- **Play:** type on the page's keyboard (Raad, ⌫) or a real one (letters, Enter, Backspace). A word
+  that is not in the list is refused with a line and a red row, and costs no try. Winning counts the
+  day as done; losing shows the word.
+- **Tests:** `tests/unit/guess.test.mjs` (marks with double letters, keyboard marks, the word of the
+  day and its order, the built lists); `tests/e2e/woordraden.spec.mjs` (tile in Woorden, a refused
+  word, marks and their shapes, guessing today's word on desktop and touch, six misses, English,
+  locked 6 letters, flag off).
+- **Known limit:** the Dutch common-word list holds verb forms (WOONT, KREEG) as well as base words;
+  a hand-picked answer list would be nicer and can replace it without code changes.

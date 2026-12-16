@@ -54,7 +54,7 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
   // sections (flag home-secties is 'preview': on here): Woorden, then Logica; no tile for a game not built
   await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica']);
-  await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(3); // + kruiswoord (flag 'preview')
+  await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(4); // + kruiswoord, woordraden (flags 'preview')
   await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(2); // sudoku, sterren (flag 'preview')
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
   await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('.z-tile:visible').count());
@@ -94,7 +94,7 @@ test('home: with the flag home-secties off, one grid of tiles without headings',
   await open(page, '/puzzels/');
   await expect(page.locator('#app')).toHaveAttribute('data-flat', '');
   await expect(page.locator('.z-section-title:visible')).toHaveCount(0);
-  await expect(page.locator('.z-tile:visible')).toHaveCount(5);
+  await expect(page.locator('.z-tile:visible')).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
