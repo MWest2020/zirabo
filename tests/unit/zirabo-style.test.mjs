@@ -157,7 +157,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
-  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'privacy/index.html']) {
+  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');
     assert.ok(theme > 0, `${p}: no theme.js`);

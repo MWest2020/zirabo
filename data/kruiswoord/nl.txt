@@ -1,0 +1,255 @@
+# Kruiswoord: Dutch words with our own clues (Westerweel Works), written for Zirabo.
+# Format: "woord | omschrijving", one per line; words lowercase a-z only, 4 to 10 letters.
+# Every word is checked against the OpenTaal list (data/nl/dictionary.txt) by
+# tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs
+# Clues: short, plain, never copied from another puzzle; a clue never contains its own word.
+
+appel | Ronde vrucht van de boomgaard, rood of groen
+auto | Vervoermiddel op vier wielen met een motor
+avond | Deel van de dag tussen middag en nacht
+bakker | Hij staat vroeg op voor het brood
+bank | Zitmeubel in de woonkamer, of de plek voor je geld
+beer | Groot harig dier dat de winter verslaapt
+berg | Hoge bult in het landschap, soms met sneeuw op de top
+beker | Drinkgerei met een oor, voor thee of melk
+bever | Knaagdier dat dammen bouwt van takken
+bier | Schuimende drank uit gerst en hop
+blad | Groeit aan een boom en valt in de herfst
+bloem | Kleurrijk deel van een plant, vaak in een vaas
+boek | Gebundelde bladzijden met een verhaal
+boer | Werkt op het land en houdt koeien
+boom | Plant met een stam, takken en een kroon
+boot | Varend vervoermiddel
+bord | Daar ligt je eten op
+boter | Gele smeersel uit room
+brief | Geschreven bericht in een envelop
+bril | Twee glazen op je neus om beter te zien
+brood | Gebakken uit meel, water en gist
+brug | Verbindt de twee oevers van een rivier
+buik | Daar komt je eten terecht
+dans | Bewegen op de maat van muziek
+deur | Daar loop je door een kamer in
+dief | Iemand die steelt
+dier | Levend wezen dat geen plant is
+dijk | Wal die het water tegenhoudt
+dokter | Hij of zij maakt zieken beter
+dorp | Kleine woonplaats, kleiner dan een stad
+draak | Vuurspuwend fabeldier met vleugels
+duif | Grijze vogel die koert op het plein
+duin | Zandheuvel langs de kust
+eend | Watervogel die kwaakt
+eiland | Stuk land met overal water omheen
+emmer | Bak met een hengsel om water te dragen
+fiets | Tweewieler die je met je benen aandrijft
+film | Bewegende beelden in de bioscoop
+fles | Glazen houder met een smalle hals
+fluit | Blaasinstrument, of het geluid van de scheidsrechter
+fruit | Verzamelnaam voor appels, peren en bananen
+gans | Grote watervogel die in een V vliegt
+garage | Daar staat de auto binnen
+geit | Dier met hoorns en een sik
+geld | Munten en briefjes om mee te betalen
+glas | Doorzichtig materiaal, ook om uit te drinken
+goud | Geel edelmetaal
+gras | Groen tapijt van het grasveld
+groente | Wortel, prei of spinazie
+haai | Roofvis met scherpe tanden
+haan | Kraait bij het opgaan van de zon
+haar | Groeit op je hoofd
+hagel | IJsballetjes die uit de lucht vallen
+hand | Vijf vingers en een duim aan je arm
+haven | Plek waar schepen aanleggen
+hemel | Lucht boven ons, blauw of bewolkt
+hert | Bosdier met een gewei
+hond | Huisdier dat blaft en kwispelt
+honing | Zoet goedje van de bij
+hoofd | Bovenste deel van je lichaam
+hoed | Hoofddeksel met een rand
+huis | Gebouw om in te wonen
+jurk | Kledingstuk uit één stuk, met een rok
+kaas | Gemaakt van melk, jong of belegen
+kaars | Brandt met een vlammetje en geeft licht
+kamer | Ruimte in een huis met muren en een deur
+kast | Meubel om spullen in op te bergen
+keuken | Ruimte waar gekookt wordt
+kerk | Gebouw met een toren en een klok
+kers | Klein rood vruchtje met een pit
+kist | Grote houten doos met een deksel
+klok | Wijst de tijd aan
+knie | Gewricht midden in je been
+koek | Zoet gebak bij de koffie
+koffie | Donkere drank om wakker te worden
+konijn | Knaagdier met lange oren
+koning | Draagt een kroon en regeert
+kool | Groente in koppen, rood of wit
+kraan | Daar komt water uit, of een hijstoestel
+kroon | Gouden hoofdtooi van de vorst
+laars | Hoge schoen voor in de regen
+lamp | Geeft licht als het donker is
+land | Grond, of een staat met eigen grenzen
+lepel | Bestek voor soep en pap
+leeuw | Koning van de dieren, met manen
+lente | Seizoen waarin alles weer gaat bloeien
+letter | Teken uit het alfabet
+licht | Het tegenovergestelde van donker
+lied | Muziekstuk om te zingen
+lijn | Een streep, of een vaste route van de bus
+lucht | Wat je inademt
+maan | Hemellichaam dat 's nachts schijnt
+markt | Plein met kramen en verkopers
+melk | Witte drank van de koe
+meer | Groot stilstaand water, of: niet minder
+mier | Klein insect dat in een kolonie leeft
+molen | Wieken draaien in de wind
+mond | Daar eet en praat je mee
+munt | Rond geldstuk, of een frisse plant
+muis | Klein knaagdier, of een computerding
+muur | Gemetselde wand
+naald | Daar naai je mee
+nacht | Donker deel van het etmaal
+neus | Daar ruik je mee
+noot | Zit in een dop, of staat op de notenbalk
+ochtend | Begin van de dag
+oven | Daar bak je brood of taart in
+paard | Dier om op te rijden, met hoeven
+papier | Daar schrijf je op
+park | Groen gebied in de stad om te wandelen
+peer | Vrucht die smal is aan de bovenkant
+piano | Instrument met witte en zwarte toetsen
+pijl | Wordt met een boog afgeschoten, of wijst de weg
+plant | Groeit in de grond of in een pot
+plein | Open plek midden in de stad
+poes | Vrouwtjeskat, of lieve naam voor de kat
+post | Brieven en pakjes van de bezorger
+regen | Druppels uit de wolken
+reis | Tocht naar een verre bestemming
+ring | Sieraad om je vinger
+rivier | Stromend water naar zee
+rook | Grijze wolk boven een vuur
+roos | Bloem met doornen
+schaap | Wolleverancier in de wei
+schip | Groot vaartuig op zee
+school | Gebouw waar kinderen leren
+schoen | Draag je aan je voet
+sleutel | Maakt een slot open
+slot | Zit op de deur, of het einde van een verhaal
+sneeuw | Witte vlokken in de winter
+soep | Warm gerecht dat je met een lepel eet
+spiegel | Daarin zie je jezelf
+stad | Grote woonplaats met veel straten
+ster | Twinkelt 's nachts aan de hemel
+stoel | Meubel om op te zitten
+storm | Heel harde wind
+straat | Weg tussen de huizen
+strand | Zand langs de zee
+suiker | Zoete witte korrels
+taart | Feestelijk gebak voor een verjaardag
+tafel | Meubel met een blad en vier poten
+tand | Daar bijt je mee
+tent | Slaapplek op de camping
+thee | Warme drank van gedroogde blaadjes
+tijger | Grote gestreepte katachtige
+toren | Hoog smal bouwwerk
+trein | Rijdt over het spoor
+trui | Warm kledingstuk met mouwen
+tuin | Groen stuk grond bij een huis
+vaas | Daar zet je bloemen in
+vader | Je pa, de man van moeder
+vlag | Wappert aan een mast
+vlinder | Insect met kleurrijke vleugels
+vliegtuig | Vervoermiddel door de lucht
+voet | Daar sta je op
+vogel | Dier met veren en een snavel
+vork | Bestek met tanden
+vriend | Iemand met wie je graag optrekt
+vuur | Vlammen die branden
+wolf | Wild dier dat in een roedel jaagt
+wolk | Witte of grijze plek in de lucht
+water | Wat uit de kraan komt
+wiel | Rond onderdeel van een fiets of auto
+wind | Bewegende lucht
+winter | Koudste seizoen
+woord | Groepje letters met een betekenis
+worst | Vleeswaar in een darm
+wortel | Oranje groente, of het ondergrondse deel van een plant
+zand | Korrels op het strand
+zeep | Daar was je je handen mee
+zolder | Ruimte onder het dak
+zomer | Warmste seizoen
+zout | Witte korrels die eten op smaak brengen
+zwaan | Witte watervogel met een lange hals
+aarde | Onze planeet, of grond in de tuin
+adres | Straat, nummer en woonplaats
+anker | Houdt een schip op zijn plek
+balkon | Buitenplaatsje aan een flat
+bezem | Daarmee veeg je de vloer
+blik | Een snelle kijk, of een conservenbus
+bocht | Kromming in de weg
+bodem | Onderkant van een zee of een pan
+borstel | Haalt het stof weg of maakt haar glad
+brand | Vuur dat uit de hand loopt
+deken | Warme dek op je bed
+doos | Kartonnen bak
+draad | Dun touwtje om mee te naaien
+drop | Zwart snoepgoed
+feest | Partij met taart en muziek
+gang | Smalle ruimte in een huis tussen de kamers
+gebak | Taartjes en koekjes
+gitaar | Snaarinstrument met zes snaren
+grap | Daar moet je om lachen
+hamer | Gereedschap voor spijkers
+held | Iemand die iets dappers doet
+hoek | Plek waar twee muren samenkomen
+jacht | Snel luxe schip, of het opjagen van wild
+kaart | Laat zien waar je bent, of zit in een spel
+kanaal | Gegraven waterweg
+klei | Kneedbare aarde voor potten
+knoop | Zit aan je jas, of in een touw
+koord | Dik touw
+kruk | Zitje zonder leuning, of een steun bij het lopen
+kussen | Zacht steunsel voor je hoofd
+ladder | Daarmee klim je naar boven
+lift | Brengt je naar een andere verdieping
+mand | Gevlochten draagbak
+mantel | Lange jas
+mast | Paal waar het zeil aan hangt
+matras | Zachte laag op je bed
+moeras | Drassig land
+nest | Huisje van een vogel
+oever | Rand van een rivier
+oogst | Wat de boer van het land haalt
+paleis | Woonhuis van de koning
+plank | Lange platte lat
+pleister | Plakt op een wondje
+plas | Waterpoel na een regenbui
+pomp | Daarmee blaas je je band op
+raam | Daar kijk je door naar buiten
+regenboog | Zeven kleuren in de lucht
+riet | Hoog gras langs de sloot
+rots | Grote harde steen
+schaar | Knipt papier
+schaduw | Donkere vlek die met je meeloopt in de zon
+schelp | Huisje van een weekdier op het strand
+schilder | Hij maakt schilderijen of verft huizen
+sloot | Smal watertje tussen de weilanden
+spin | Achtpotig diertje met een web
+spoor | Rails voor de trein, of een voetafdruk
+stam | Dikke onderkant van een boom
+steen | Harde brok uit de grond
+stoep | Rand van de straat voor voetgangers
+stro | Gedroogde halmen in de stal
+tegel | Plaatje op de vloer of de muur
+teen | Vinger aan je voet
+touw | Daar bind je iets mee vast
+trap | Treden naar boven, of een schop
+tunnel | Gang onder de grond of door een berg
+vijver | Klein meertje in de tuin
+vinger | Een van de vijf aan je hand
+vloer | Daar loop je op in huis
+wagen | Kar of auto
+wang | Kant van je gezicht
+weide | Grasland voor de koeien
+wieg | Bedje voor een baby
+zadel | Daar zit je op op een fiets of paard
+zeil | Vangt de wind op een boot
+zwaard | Lang scherp wapen van een ridder

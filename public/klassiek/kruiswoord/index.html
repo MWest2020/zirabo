@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kruiswoord · Zirabo</title>
+  <meta name="description" content="Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <script type="module" src="/js/klassiek/kruiswoord-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="kruiswoord">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#kruiswoord"/></svg>
+      <h1>Kruiswoord</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau" id="levels"></div>
+    <div class="kw-meta">
+      <p class="kl-meta" id="meta"></p>
+      <div class="kw-lang" role="group" aria-label="Taal van de puzzel" id="langs">
+        <button type="button" data-lang="nl" aria-pressed="true">NL</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <main>
+      <div class="kw-grid" id="grid" role="group" aria-label="Kruiswoordpuzzel. Pijltjes verplaatsen, letters vullen in, spatie wisselt horizontaal en verticaal."></div>
+    </main>
+    <div class="kw-clue" id="clueBar">
+      <button type="button" class="kw-step" id="prevClue" aria-label="Vorige omschrijving">‹</button>
+      <p id="clue" aria-live="polite"></p>
+      <button type="button" class="kw-step" id="nextClue" aria-label="Volgende omschrijving">›</button>
+    </div>
+    <div class="kw-keys" id="keys" role="group" aria-label="Toetsenbord"></div>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="checkBtn">Controleer</button>
+      <button type="button" class="kl-btn" id="hintBtn">Hint: letter</button>
+    </div>
+    <section class="kw-clues" id="clues" aria-label="Omschrijvingen"></section>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Kruiswoord heeft JavaScript nodig.</p></noscript>
+</body>
+</html>
