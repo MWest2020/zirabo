@@ -67,7 +67,8 @@ async function boot() {
     finish(Number(saved?.ms) || done?.ms || 0, false);
   } else {
     st.watch.start();
-    status(`${st.p.entries.length} woorden. Tik een vakje en typ.`);
+    // KISS: how to play is on the card; nothing to say yet
+    status(st.ctx.kiss ? '' : `${st.p.entries.length} woorden. Tik een vakje en typ.`);
   }
   window.addEventListener('pagehide', persist);
 }
@@ -120,8 +121,17 @@ function buildKeys() {
 }
 
 function buildClues() {
-  const box = $('clues');
+  let box = $('clues');
   box.textContent = '';
+  if (st.ctx.kiss) {
+    // KISS: the bar above shows the clue being played; the whole list waits behind one tap
+    const all = h('details', { class: 'kw-all' }, h('summary', {}, 'Alle omschrijvingen'));
+    const parts = h('div', { class: 'kw-clues' });
+    all.append(parts);
+    box.append(all);
+    box.classList.add('kw-folded');
+    box = parts;
+  }
   for (const dir of ['across', 'down']) {
     const list = h('ol', { class: 'kw-list' });
     for (const e of st.p.entries.filter((x) => x.dir === dir)) {
@@ -305,7 +315,7 @@ function render() {
     cell.setAttribute('aria-label', `${where}: ${st.letters[i] || 'leeg'}${st.wrong.has(i) ? ', klopt niet' : ''}${st.revealed.has(i) ? ', hint' : ''}`);
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
-  if (e) $('clue').textContent = `${e.num} ${DIR[e.dir]}: ${e.clue} (${e.word.length})`;
+  if (e) $('clue').textContent = `${e.num} ${DIR[e.dir]}: ${e.clue}\u00a0(${e.word.length})`; // the length never alone on a line
   for (const li of $('clues').querySelectorAll('li')) {
     const x = st.p.entries.find((y) => y.dir === li.dataset.dir && y.num === Number(li.dataset.num));
     const full = cellsOfEntry(x).every((p) => st.letters[idx(p)]);

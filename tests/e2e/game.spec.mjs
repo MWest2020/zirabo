@@ -328,6 +328,8 @@ test.describe('Honeybomb', () => {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
     });
     await open(page);
+    // nothing can be kept: the how-to card (flag kiss, on here) comes every time
+    await page.locator('#howOk').click();
     await expect(page.locator('#storageNote')).toBeVisible();
     await toGo(page);
     await page.clock.runFor(G.perWordTimerMs + G.endRevealDelayMs + 200);

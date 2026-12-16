@@ -1,0 +1,16 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:8788",
+      "localStorage": [
+        { "name": "honeybomb:v1:klassiek:how:honeybomb", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:woordzoeker", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:sudoku", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:sterren", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:kruiswoord", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:woordraden", "value": "1" }
+      ]
+    }
+  ]
+}

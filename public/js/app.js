@@ -13,8 +13,9 @@ import {
   storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
 } from './storage.js';
 import {
-  klassiekOpen, isNativeApp, loadUnlock, isUnlocked, unlockMode, startStore, onUnlockChange,
+  klassiekOpen, isNativeApp, loadUnlock, isUnlocked, unlockMode, startStore, onUnlockChange, flagOn,
 } from './klassiek/platform.js';
+import { showHowTo, howSeen, helpLabel, initTips } from './klassiek/howto.js';
 
 const SIZE = 50; // hex circumradius in SVG units
 const $ = (id) => document.getElementById(id);
@@ -45,6 +46,9 @@ const state = {
   // stats or the streak, no share. Free at the easiest level; the other levels with the full version.
   practice: false,
   unlocked: false,
+  // KISS (flag 'kiss', klassiek/howto.js): the "?" opens a short how-to card (once by itself), the
+  // level details sit in the level buttons' popover; never in the embed
+  kiss: false,
 };
 
 /** The level whose new puzzles are free (platform.js freeLevel: the easiest). */
@@ -92,8 +96,14 @@ async function boot() {
     state.unlocked = isUnlocked(state.cfg, location.hostname);
     if (!state.unlocked) state.level = FREE_LEVEL;
   }
+  state.kiss = !embed && flagOn(state.cfg, 'kiss', location.hostname);
+  if (state.kiss) {
+    $('app').setAttribute('data-kiss', '');
+    initTips();
+  }
   bindStatic();
   await loadPuzzle();
+  if (state.kiss && !howSeen('honeybomb')) openHowTo();
   if (state.practice) watchUnlock(); // after the first puzzle: an answer never races its load
 }
 
@@ -242,7 +252,8 @@ function applyTexts() {
   $('playBtn').textContent = t(L, 'play');
   $('scoreLabel').textContent = t(L, 'score');
   $('storageNote').textContent = t(L, 'noStorage');
-  $('aboutLink').setAttribute('aria-label', t(L, 'about'));
+  $('aboutLink').setAttribute('aria-label', state.kiss ? helpLabel(L) : t(L, 'about'));
+  if (state.kiss) $('aboutLink').dataset.tip = helpLabel(L);
   $('aboutLink').href = `/about?lang=${L}`;
   if ($('madeBy')) $('madeBy').textContent = t(L, 'madeBy');
   if ($('aboutFoot')) {
@@ -275,6 +286,14 @@ function bindStatic() {
     }
   }
   $('playBtn').addEventListener('click', startRound);
+  if (state.kiss) {
+    // the "?" opens the how-to card; the card links to About
+    $('aboutLink').addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openHowTo();
+    });
+  }
   bindLevelButtons($('levelSwitch'));
   for (const b of document.querySelectorAll('#langSwitch button')) {
     b.addEventListener('click', () => {
@@ -327,8 +346,17 @@ function syncLevelButtons(group, stats = loadStats(state.lang)) {
     }
     b.dataset.played = String(done);
     if (shut) b.dataset.locked = 'true'; else delete b.dataset.locked;
-    b.title = done ? t(state.lang, 'levelPlayed') : '';
+    if (state.kiss) {
+      // the line under the switch, per level, in the popover
+      b.title = '';
+      b.dataset.tip = levelInfo(state.lang, lvl) + (done ? ` · ${t(state.lang, 'levelPlayed')}` : '');
+    } else b.title = done ? t(state.lang, 'levelPlayed') : '';
   }
+}
+
+function openHowTo() {
+  // Honeybomb's own start card has Spelen already: this card's button is OK
+  showHowTo('honeybomb', { lang: state.lang, okLabel: 'gotIt' });
 }
 
 function bindLevelButtons(group) {
@@ -692,6 +720,7 @@ function onKey(evt) {
   const r = state.round;
   if (!r) return;
   const key = evt.key;
+  if ($('howDialog')?.open) return; // the how-to card is on top: its keys are its own
   const onControl = document.activeElement?.closest?.('a, button, input, textarea, select, [tabindex]');
   if (r.phase === 'idle' && key === 'Enter' && !$('intro').hidden && !onControl) {
     evt.preventDefault();

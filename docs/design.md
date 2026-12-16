@@ -673,3 +673,32 @@ in **Woorden**; page `/klassiek/woordraden/`.
   locked 6 letters, flag off).
 - **Known limit:** the Dutch common-word list holds verb forms (WOONT, KREEG) as well as base words;
   a hand-picked answer list would be nicer and can replace it without code changes.
+
+## KISS (17 Dec 2026)
+
+Mark, 16 Dec: "too much info in kleine letters overal ... Wat een tooltip kan zijn, of een enkele
+modal voor het spelen is goed. KISS-principe." Like Bazibo's "Zo werkt het" card. Flag `kiss`
+('preview': previews and localhost; off on the public domain and in the app), so the live Honeybomb,
+Woordzoeker and Sudoku do not change for players until Mark says live. Only presentation and text;
+every game plays as before.
+
+- **One how-to card per game** (`public/js/klassiek/howto.js`, `public/css/kiss.css`): the game's
+  mark, "Zo werkt het", at most three short lines (Woordraden: one line plus its three marks as
+  tiles), one button. Shown once before the first play (kept on the device per game; with storage
+  blocked every time), again from the round "?" in the header. The stopwatch waits while it is open.
+  Dutch, or English when Honeybomb's EN/NL switch says English (Honeybomb: its own language).
+  Honeybomb's "?" opens the card instead of About (About stays in the footer); its button is "OK",
+  because Honeybomb's start card has Spelen.
+- **No small print on the pages:** the rules line (Sterren), the legend (Woordraden), "Gratis: ..."
+  under the puzzles, Honeybomb's how-to sentence and level details, the theme note in Instellingen
+  are hidden the sr-only way (screen readers still read them). The first status line only counts
+  ("Nog 51 vakjes.") or says nothing; Kruiswoord's clue list folds behind "Alle omschrijvingen" (the
+  bar above shows the clue being played). The unlock and code cards are one line and three short
+  steps. Anything visible is at least 15px.
+- **Icon buttons with a popover:** Notities, Wissen, Ongedaan (Sudoku); Hulpkruisjes, Hint,
+  Ongedaan, Alles leeg (Sterren); Controleer, Hint (Kruiswoord). The caption becomes the button's
+  aria-label and its popover (hover after 0.35 s, keyboard focus, or a long press, which never also
+  presses the button). Honeybomb's level buttons carry their details in the popover; the gear says
+  Instellingen.
+- **Tests:** `tests/unit/kiss.test.mjs`, `tests/e2e/kiss.spec.mjs` (the other specs start with the
+  cards seen: `tests/e2e/how-seen.json`).

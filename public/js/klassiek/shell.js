@@ -11,8 +11,21 @@ import { createNativeBilling } from './billing-native.js';
 import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
 import { makeQuestion, isAnswer, MAX_TRIES } from './gate.js';
+import { showHowTo, howSeen, helpButton, iconize, initTips } from './howto.js';
 
 export const $ = (id) => document.getElementById(id);
+
+/**
+ * KISS (flag 'kiss', howto.js): no small print on the pages; a how-to card per game, a "?" to open
+ * it again, icon buttons with a popover. Off: every page as it was.
+ */
+export const kissOn = (cfg, host) => flagOn(cfg, 'kiss', host);
+
+/** Marks a page KISS (the CSS hides the small print for the eye, not for screen readers) and starts the popovers. */
+export function markKiss(root = $('app')) {
+  root?.setAttribute('data-kiss', '');
+  initTips();
+}
 
 export function h(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -60,6 +73,8 @@ export async function startPage({ game, levels, defaultLevel, flag }) {
     return null;
   }
   registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site
+  const kiss = kissOn(cfg, host);
+  if (kiss) markKiss();
   const linked = await startUnlock(cfg, host);
   let params = new URLSearchParams(location.search);
   const saved = loadPref(`level:${game}`, null);
@@ -77,7 +92,7 @@ export async function startPage({ game, levels, defaultLevel, flag }) {
     : levels.includes(saved) ? saved : defaultLevel;
   const date = today(cfg);
   const pick = pickPuzzle(params, date, cfg.platform?.archiveDays ?? 30);
-  const ctx = { cfg, host, game, level, levels, date, pick };
+  const ctx = { cfg, host, game, level, levels, date, pick, kiss };
   watchUnlockLink(ctx);
   const locked = () => needsUnlock(pick, level, levels);
   if (locked() && !isUnlocked(cfg, host)) {
@@ -88,6 +103,12 @@ export async function startPage({ game, levels, defaultLevel, flag }) {
     return null;
   }
   if (pick.kind === 'extra') rememberExtra(game, level, pick.seed);
+  if (kiss) {
+    iconize();
+    helpButton(game, { into: document.querySelector('.kl-top') });
+    // once, before the first play; never on top of what a code from a link did
+    if (!linked && !howSeen(game)) showHowTo(game);
+  }
   onUnlockChange((open) => {
     // Google Play said "not owned" after the page opened (a refund): a paid puzzle closes again
     if (!open && locked()) { location.reload(); return; }
@@ -303,8 +324,17 @@ export function openCodeCard(ctx, { after } = {}) {
   const app = unlockMode(ctx.cfg, ctx.host) === 'store';
   const payUrl = !app && typeof unlock.payUrl === 'string' && /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(unlock.payUrl) ? unlock.payUrl : '';
   dlg.textContent = '';
+  const kiss = kissOn(ctx.cfg, ctx.host);
   const body = [h('h2', {}, 'Code invullen')];
-  if (payUrl) {
+  if (payUrl && kiss) {
+    body.push(
+      h('ol', { class: 'kl-steps' },
+        h('li', {}, `Betaal ${price} bij Stripe.`),
+        h('li', {}, 'Je code staat op het scherm en in je mail.'),
+        h('li', {}, 'Plak hem hieronder.')),
+      h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, `Naar betalen (${price})`),
+    );
+  } else if (payUrl) {
     body.push(
       h('ol', { class: 'kl-steps' },
         h('li', {}, `Tik op "Naar betalen (${price})": je gaat naar Stripe.`),
@@ -314,7 +344,8 @@ export function openCodeCard(ctx, { after } = {}) {
       h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, `Naar betalen (${price})`),
     );
   }
-  body.push(h('p', { class: 'kl-hint' }, app
+  if (kiss && !app) body.push(h('p', {}, 'Een Bazibo-code werkt ook.'));
+  else body.push(h('p', { class: 'kl-hint' }, app
     ? 'Heb je al een code voor de volledige versie? Vul hem hier in.' // no other app named before a code is accepted (store-compliance.md)
     : 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
   const line = entryLine(ctx);
@@ -451,9 +482,12 @@ export function openUnlock(ctx, { after } = {}) {
   dlg.textContent = '';
   const close = h('button', { type: 'button', class: 'kl-btn' }, 'Later');
   close.addEventListener('click', () => dlg.close());
+  const kiss = kissOn(ctx.cfg, ctx.host);
   const body = [
     h('h2', {}, 'Volledige versie'),
-    h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.`),
+    h('p', {}, kiss
+      ? `${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`
+      : `${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.`),
   ];
   const actions = h('div', { class: 'kl-actions' });
   if (mode === 'store') {
@@ -466,7 +500,7 @@ export function openUnlock(ctx, { after } = {}) {
     code.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
     body.push(h('p', {}, code));
   } else if (mode === 'code') {
-    body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
+    if (!kiss) body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeStart' }, 'Kopen of code invullen');
     go.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
     actions.append(go);
@@ -582,7 +616,15 @@ export function stopwatch(startMs, onTick) {
   });
   let stopped = false;
   return {
-    start: () => { if (!document.hidden) run(); },
+    start: () => {
+      // KISS: the clock waits while the how-to card is open before the first play
+      const how = document.getElementById('howDialog');
+      if (how?.open) {
+        how.addEventListener('close', () => { if (!stopped && !document.hidden) run(); }, { once: true });
+        return;
+      }
+      if (!document.hidden) run();
+    },
     stop: () => { stopped = true; pause(); return base; },
     pause,
     value,

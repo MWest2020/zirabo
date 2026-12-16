@@ -62,7 +62,7 @@ async function boot() {
   } else {
     st.watch.start();
     const left = TRIES - st.guesses.length;
-    status(st.guesses.length ? `Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.` : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
+    status(st.guesses.length ? `Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.` : st.ctx.kiss ? '' : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
   }
   window.addEventListener('pagehide', persist);
 }

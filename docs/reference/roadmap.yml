@@ -90,6 +90,10 @@ items:
     title: "Woordraden: guess the word in six tries, 4, 5 or 6 letters, Dutch and English, from Zirabo's own word lists; marks by shape as well as colour (square, round, struck through); behind the flag woordraden ('preview')"
     status: done
     evidence: "PR feat/woordraden: tests/unit/guess.test.mjs (double letters, keyboard marks, word of the day without repeats, built lists), tests/e2e/woordraden.spec.mjs (refused word, marks and shapes, guess today's word on desktop and touch, six misses, English, locked 6 letters, flag off)"
+  - id: kiss
+    title: "KISS (Mark 16 Dec: \"too much info in kleine letters overal ... KISS-principe\"): no small print on any Zirabo page; one short how-to card per game (NL + EN) before the first play and from a \"?\", icon buttons with a popover, at least 15px; behind the flag kiss ('preview')"
+    status: done
+    evidence: "PR feat/kiss: tests/unit/kiss.test.mjs (flag preview and off in the app, every card NL + EN at most three short lines, hidden small print stays for screen readers, 15px floor, icons), tests/e2e/kiss.spec.mjs (card once and from ?, clock waits, icon buttons keep their names, hover and long-press popover, Honeybomb ?, folded clue list, short unlock card, flag off unchanged); before/after shots"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo

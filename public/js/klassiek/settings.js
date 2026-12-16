@@ -7,7 +7,7 @@ import {
 } from './platform.js';
 import {
   $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openGate, openCodeCard, runStore,
-  wordingLine, forgetText,
+  wordingLine, forgetText, kissOn, markKiss,
 } from './shell.js';
 import { countLine } from './devices.js';
 
@@ -26,6 +26,12 @@ async function boot() {
     return;
   }
   registerOffline();
+  if (kissOn(cfg, host)) {
+    markKiss();
+    // the line under the switch becomes the popover of "Automatisch"
+    const auto = document.querySelector('#themeSwitch [data-choice="auto"]');
+    if (auto) auto.dataset.tip = 'Volgt je telefoon of computer';
+  }
   // the app: Google Play's answer (the price, a purchase made elsewhere) redraws the card
   const linked = await startUnlock(cfg, host, { onStore: () => renderFull(cfg, host) });
   onUnlockChange(() => renderFull(cfg, host));
@@ -190,11 +196,15 @@ function renderFull(cfg, host) {
   }
   const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, price ? `Alles open voor ${price}` : 'Alles open');
   btn.addEventListener('click', () => openUnlock({ cfg, host }, { after: again }));
+  const kiss = kissOn(cfg, host);
   box.append(
     h('h2', {}, 'Volledige versie'),
     ...(refused ? [h('p', { id: 'codeRefused', role: 'status' }, REFUSED[refused])] : []),
-    h('p', {}, FREE),
-    h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`),
+    // KISS: one line; what is free shows on the games themselves (the locks)
+    ...(kiss ? [h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`)] : [
+      h('p', {}, FREE),
+      h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`),
+    ]),
   );
   if (mode === 'off') {
     box.append(h('p', { class: 'kl-hint' }, 'Binnenkort te koop.'));
@@ -210,8 +220,8 @@ function renderFull(cfg, host) {
     return;
   }
   if (mode === 'code') {
-    box.append(h('p', { class: 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
-    const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn' }, 'Ik heb al een code');
+    if (!kiss) box.append(h('p', { class: 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
+    const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? 'Ook een Bazibo-code' : null }, 'Ik heb al een code');
     has.addEventListener('click', () => openGate(() => openCodeCard({ cfg, host }, { after: again })));
     box.append(h('div', { class: 'kl-actions' }, btn, has));
     return;

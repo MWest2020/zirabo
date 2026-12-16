@@ -1,0 +1,137 @@
+/* KISS (flag 'kiss', js/klassiek/howto.js; Mark, 16 Dec 2026: "too much info in kleine letters"):
+   no small print on the pages. A page under the flag carries data-kiss on #app. The explanations
+   move to one how-to card per game (the "?" in the header) and to popovers on icon buttons; what
+   they replace stays for screen readers. Anything visible is at least 15px. Without the flag this
+   file changes nothing but the card and the popover, which only exist under it. */
+
+/* ---------- the small print: gone for the eye, kept for screen readers ---------- */
+
+[data-kiss] :is(.kl-more .kl-hint, #rules, .wr-legend, #levelInfo, #howto, #themeHint) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- at least 15px for anything visible ---------- */
+
+[data-kiss] :is(.kl-meta, .kl-levels button, .kw-lang button, .kw-li, .kl-hint, .kl-preview-note, .z-tagline, .z-daily, .kl-code textarea) {
+  font-size: 15px;
+}
+/* Honeybomb */
+[data-kiss] :is(.lang button, .level-badge, .score small, .note, .foot, .levels button) { font-size: 15px; }
+
+/* ---------- icon buttons (the tools under a board) ---------- */
+
+[data-icons] { justify-content: center; }
+[data-icons] .kl-btn {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 48px;
+  padding: 0;
+}
+.kl-ico {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-tip] { -webkit-touch-callout: none; }
+
+/* the "?" in a game's header, next to the clock */
+.kl-help { font-size: 1.2rem; cursor: pointer; padding: 0; }
+.kl-help:focus-visible { outline: 3px solid var(--z-focus, #2563eb); outline-offset: 2px; }
+
+/* ---------- the popover ---------- */
+
+.z-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--z-ink, var(--ink, #1b1f2a));
+  color: var(--z-bg, var(--bg, #fff));
+  font: 600 15px/1.3 var(--font, system-ui, sans-serif);
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(10, 12, 20, .25);
+}
+
+/* ---------- the how-to card ---------- */
+
+dialog.how {
+  width: min(360px, calc(100vw - 32px));
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 22px 22px 20px;
+  border: 1px solid var(--z-line, var(--comb-edge, #ccc));
+  border-radius: 20px;
+  background: var(--z-surface, var(--card, #fff));
+  color: var(--z-ink, var(--ink, #111));
+  font-family: var(--font, system-ui, sans-serif);
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(10, 12, 20, .35);
+}
+dialog.how::backdrop { background: rgba(12, 14, 20, .5); }
+.how-art {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 10px;
+  border-radius: 22px;
+  background: var(--accent-soft, var(--bg-2, #eee));
+}
+.how-art .how-mark { width: 46px; height: 46px; color: var(--accent, #333); fill: var(--accent-soft, #eee); }
+.how-art img { display: block; }
+dialog.how h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+.how-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.how-mark-line { display: flex; align-items: center; gap: 10px; justify-content: flex-start; text-align: left; }
+.how-mark-line .wr-tile { width: 32px; height: 32px; flex: none; font-size: 1rem; }
+.how-lines:has(.how-mark-line) { justify-items: start; text-align: left; }
+.how-lines:has(.how-mark-line) > li:first-child { justify-self: center; text-align: center; margin-bottom: 4px; }
+.how-ok {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--z-primary, var(--honey, #222));
+  color: var(--z-on-primary, #2b1a07);
+  font: 700 1.1rem var(--font, system-ui, sans-serif);
+  cursor: pointer;
+}
+.how-ok:focus-visible { outline: 3px solid var(--z-focus, var(--active, #2563eb)); outline-offset: 2px; }
+
+/* ---------- Kruiswoord: the clue list folded (the bar shows the clue being played) ---------- */
+
+.kw-folded { display: block; }
+.kw-all summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 2px;
+  font-weight: 650;
+  color: var(--z-link, inherit);
+  cursor: pointer;
+}
+.kw-all summary:focus-visible { outline: 3px solid var(--z-focus, #2563eb); outline-offset: 2px; }
+.how-lines li { text-wrap: balance; }
+
+/* Instellingen: the full version's two buttons side by side, as wide as the card */
+[data-kiss] .full-box .kl-actions .kl-btn { flex: 1 1 12em; }

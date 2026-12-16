@@ -9,7 +9,7 @@
 // With the flag home-secties off the tiles stand in one grid, as before.
 import { klassiekOpen, registerOffline } from './platform.js';
 import { layoutHome } from './home.js';
-import { $, loadJson, startUnlock, watchUnlockLink, showLinkResult } from './shell.js';
+import { $, loadJson, startUnlock, watchUnlockLink, showLinkResult, kissOn, markKiss } from './shell.js';
 
 async function boot() {
   let cfg;
@@ -24,6 +24,10 @@ async function boot() {
     return;
   }
   layoutHome($('app'), cfg, host);
+  if (kissOn(cfg, host)) {
+    markKiss();
+    $('gear').dataset.tip = 'Instellingen';
+  }
   registerOffline();
   // the code from the buyer's mail (#unlock=) may land here: say what it did
   const linked = await startUnlock(cfg, host);
