@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zirabo · Dagelijkse puzzels</title>
+  <meta name="description" content="Zirabo: elke dag gratis Honeybomb, woordzoeker en sudoku. Binnenkort als app in Google Play. Geen reclame, geen account, geen tracking.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://zirabo.westerweel.work/">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+</head>
+<body>
+  <div class="kl hub" id="app">
+    <header class="kl-top">
+      <a class="brand" href="/" aria-label="Zirabo">
+        <img src="/img/zirabo.svg" alt="" width="36" height="36">
+        <span class="wordmark">Zirabo</span>
+      </a>
+    </header>
+
+    <main>
+      <h1 class="z-today"><span class="z-kicker">Dagelijkse puzzels</span> Elke dag een nieuwe puzzel, gratis</h1>
+      <p class="lede">Zirabo is een verzameling dagelijkse puzzels van Westerweel Works. Elke dag per spel
+        een nieuwe puzzel, voor iedereen dezelfde. Geen reclame, geen account, geen tracking.
+        <a href="#en" lang="en">In English</a></p>
+
+      <div class="z-tiles">
+        <div class="z-tile" data-game="honeybomb">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#honeybomb"/></svg>
+          <span class="z-name">Honeybomb</span>
+          <span class="z-sub">Veeg woorden op de honingraat voordat de lont op is.</span>
+        </div>
+        <div class="z-tile" data-game="woordzoeker">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#woordzoeker"/></svg>
+          <span class="z-name">Woordzoeker</span>
+          <span class="z-sub">Een thema per dag, woorden in acht richtingen.</span>
+        </div>
+        <div class="z-tile" data-game="sudoku">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#sudoku"/></svg>
+          <span class="z-name">Sudoku</span>
+          <span class="z-sub">Eén oplossing, zonder gokken.</span>
+        </div>
+        <div class="z-tile soon" data-game="kruiswoord">
+          <svg class="z-mark" aria-hidden="true"><use href="/img/marks.svg#kruiswoord"/></svg>
+          <span class="z-name">Kruiswoord</span>
+          <span class="z-sub">Met eigen Nederlandse omschrijvingen.</span>
+          <span class="z-state" data-state="soon"><span class="z-state-val">Later</span></span>
+        </div>
+      </div>
+
+      <section class="z-card" id="play" aria-labelledby="playHead">
+        <h2 id="playHead">Binnenkort in Google Play</h2>
+        <p>Zirabo komt binnenkort als app voor Android. De puzzel van de dag is gratis; de volledige
+          versie (het archief en onbeperkt nieuwe puzzels, in elk spel) betaal je één keer.</p>
+        <p>Je voortgang blijft op je telefoon en de puzzels werken ook zonder internet.</p>
+      </section>
+
+      <section class="z-card" aria-labelledby="privHead">
+        <h2 id="privHead">Privacy</h2>
+        <p>Zirabo verzamelt geen gegevens over jou: geen account, geen analytics, geen cookies.</p>
+        <p><a href="/privacy/">Privacybeleid van Zirabo</a></p>
+      </section>
+
+      <section class="z-card" lang="en" id="en" aria-labelledby="enHead">
+        <h2 id="enHead">Zirabo in English</h2>
+        <p>Zirabo is a set of daily puzzles by Westerweel Works: Honeybomb (the honeycomb word game, in
+          English and Dutch), word search and sudoku. A new puzzle every day for each game, free, the
+          same for everyone. No ads, no account, no tracking.</p>
+        <p><b>Coming soon to Google Play</b> as an Android app. The full version (the archive and endless
+          new puzzles) is a one-time purchase.</p>
+        <p><a href="/privacy/#en">Zirabo privacy policy</a></p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      Gemaakt door <a href="https://westerweel.work">Westerweel Works</a> · <a href="/privacy/">Privacy</a> · <a href="/licenses.txt">Licenties</a> · <a href="mailto:mark@westerweel.work">mark@westerweel.work</a>
+    </footer>
+  </div>
+</body>
+</html>

@@ -376,7 +376,9 @@ around the same pages, no server, offline from the first start. How to build and
   feature graphic says "Zirabo".
 - **Privacy page.** `/privacy/` (Dutch and English, no script), the privacy policy Play asks for;
   the app ships it too, so it names no way to pay outside Google Play (`tests/unit/pages.test.mjs`).
-  `PRIVACY.md` is the same text for GitHub, the address to use until the site is live.
+  `PRIVACY.md` is the same text for GitHub. Its public address is https://zirabo.westerweel.work/privacy/,
+  on Zirabo's public site (a separate Pages project with only the landing page and this page,
+  docs/how-to/public-site.md).
 - **No device count, as on the site** (open question 21): a code in the app is checked offline only.
 
 

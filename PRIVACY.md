@@ -1,7 +1,6 @@
 # Privacy policy of Zirabo / Privacybeleid van Zirabo
 
-The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.html`), for as long
-as that site is not live. [Nederlands](#privacybeleid-van-zirabo) · [English](#zirabo-privacy-policy)
+The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.html`). [Nederlands](#privacybeleid-van-zirabo) · [English](#zirabo-privacy-policy)
 
 ## Privacybeleid van Zirabo
 

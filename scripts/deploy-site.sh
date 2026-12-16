@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Deploys Zirabo's PUBLIC site (the landing page and the privacy policy, scripts/build-site.mjs) to the
+# Cloudflare Pages project "zirabo": https://zirabo.westerweel.work (docs/how-to/public-site.md).
+# The puzzles never go here: they stay on the acceptance site (project "honeybomb", behind Access,
+# scripts/deploy.sh).
+#
+#   scripts/deploy-site.sh            production (branch main)  -> zirabo.westerweel.work, zirabo.pages.dev
+#   scripts/deploy-site.sh preview    a preview of the current branch -> <branch>.zirabo.pages.dev
+#
+# Needs CLOUDFLARE_API_TOKEN (Pages edit) and CLOUDFLARE_ACCOUNT_ID in the environment, or in
+# ~/.config/cloudflare/worldofnines.env.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [[ -z "${CLOUDFLARE_API_TOKEN:-}" && -f "$HOME/.config/cloudflare/worldofnines.env" ]]; then
+  set -a; . "$HOME/.config/cloudflare/worldofnines.env"; set +a
+fi
+: "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN}"
+: "${CLOUDFLARE_ACCOUNT_ID:?set CLOUDFLARE_ACCOUNT_ID}"
+
+node --test tests/unit/site.test.mjs tests/unit/pages.test.mjs > /dev/null
+node scripts/build-site.mjs
+
+branch=main
+if [[ "${1:-}" == "preview" ]]; then
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+fi
+commit="$(git rev-parse --short HEAD)"
+dirty=""
+git diff --quiet HEAD -- site public scripts/build-site.mjs || dirty=" (uncommitted changes)"
+
+# wrangler run from an empty directory outside the repository: it would otherwise pick up ./functions
+# (Honeybomb's share pages) and the honeybomb project's wrangler.toml
+root="$PWD"
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+cp -r dist/site "$stage/site"
+
+echo "Deploying ${commit}${dirty} to Pages project zirabo, branch ${branch}"
+cd "$stage"
+"$root/node_modules/.bin/wrangler" pages deploy site \
+  --project-name zirabo \
+  --branch "$branch" \
+  --commit-hash "$(git -C "$root" rev-parse HEAD)" \
+  --commit-message "public site ${commit}${dirty}" \
+  --commit-dirty="$([[ -n "$dirty" ]] && echo true || echo false)"

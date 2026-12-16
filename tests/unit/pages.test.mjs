@@ -44,7 +44,7 @@ test('/privacy/: the Play privacy policy, linked from the puzzle home, nothing t
   assert.match(read('puzzels/index.html'), /<a href="\/privacy\/">Privacy<\/a>/);
 });
 
-test('PRIVACY.md (the address until the site is live) carries the same dates as /privacy/', () => {
+test('PRIVACY.md (the same text on GitHub) carries the same dates as /privacy/', () => {
   const md = readFileSync(new URL('../../PRIVACY.md', import.meta.url), 'utf8');
   const html = read('privacy/index.html');
   for (const re of [/Laatst bijgewerkt: [^.<]+\./, /Last updated: [^.<]+\./]) assert.equal(md.match(re)?.[0], html.match(re)?.[0], String(re));
