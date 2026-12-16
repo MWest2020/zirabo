@@ -75,12 +75,13 @@
     "archiveDays": 30,
     "unlock": { "mode": "code", "codePublic": false, "app": "store", "price": "€1", "payUrl": "https://buy.stripe.com/7sY9AT9N0cZ26zn5Rv48000" },
     "flags": {
-      "_comment": "The code's calls to the issuer at api.westerweel.work (public/js/klassiek/devices.js; Mark, 16 Dec 2026: one code for every app, at most 10 devices per app, devices removable by the player). code-tellen: one POST /bazibo/activate when a code opens a device. code-ophalen: in the app, a Google Play buyer's own code (POST /bazibo/store-claim). apparaten-vergeten: forget the other devices or this one (POST /bazibo/devices/forget). 'off' never; 'preview' on the website's previews and localhost only, and in the app only when it is built with ZIRABO_TEST_FLAGS=1 (scripts/build-app.mjs); 'on' everywhere, only after Mark's word and the Play Data safety form (store/forms.md). public/_headers allows each address on the previews; for 'on' the main CSP must allow it too (tests/unit/devices.test.mjs). The other flags open parts of the platform itself, with the same 'off'/'preview'/'on' (they call nothing outside the site): home-secties, the home in sections (Woorden, Logica, Bordspellen; off: one grid of tiles); one flag per new game (its tile and its page): sterren.",
+      "_comment": "The code's calls to the issuer at api.westerweel.work (public/js/klassiek/devices.js; Mark, 16 Dec 2026: one code for every app, at most 10 devices per app, devices removable by the player). code-tellen: one POST /bazibo/activate when a code opens a device. code-ophalen: in the app, a Google Play buyer's own code (POST /bazibo/store-claim). apparaten-vergeten: forget the other devices or this one (POST /bazibo/devices/forget). 'off' never; 'preview' on the website's previews and localhost only, and in the app only when it is built with ZIRABO_TEST_FLAGS=1 (scripts/build-app.mjs); 'on' everywhere, only after Mark's word and the Play Data safety form (store/forms.md). public/_headers allows each address on the previews; for 'on' the main CSP must allow it too (tests/unit/devices.test.mjs). The other flags open parts of the platform itself, with the same 'off'/'preview'/'on' (they call nothing outside the site): home-secties, the home in sections (Woorden, Logica, Bordspellen; off: one grid of tiles); one flag per new game (its tile and its page): sterren, kruiswoord.",
       "code-tellen": "preview",
       "code-ophalen": "preview",
       "apparaten-vergeten": "preview",
       "home-secties": "preview",
-      "sterren": "preview"
+      "sterren": "preview",
+      "kruiswoord": "preview"
     }
   },
   "site": {

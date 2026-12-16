@@ -1,0 +1,226 @@
+# Kruiswoord: English words with our own clues (Westerweel Works), written for Zirabo.
+# Format: "word | clue", one per line; words lowercase a-z only, 4 to 10 letters.
+# Every word is checked against the English list (data/en/dictionary.txt) by
+# tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs
+# Clues: short, plain, never copied from another puzzle; a clue never contains its own word.
+
+apple | Round fruit from an orchard, red or green
+baker | Up before dawn to make the bread
+ball | Round toy to throw, kick or bounce
+bank | Place that keeps your money, or the side of a river
+bear | Big furry animal that sleeps through winter
+bell | It rings at the door or on a bike
+bird | Animal with feathers and a beak
+boat | It floats and carries you across water
+book | Bound pages that tell a story
+boot | Tall shoe for mud and rain
+bread | Baked from flour, water and yeast
+bridge | It crosses a river from bank to bank
+brush | Tool for paint, hair or sweeping
+butter | Yellow spread churned from cream
+cake | Sweet bake for a birthday
+candle | Wax stick with a small flame
+castle | Stone fortress with towers and a moat
+chair | Seat with a back and four legs
+cheese | Made from milk, mild or mature
+cherry | Small red fruit with a stone
+chess | Board game with kings, queens and knights
+city | Large town with many streets
+clock | It shows the time
+cloud | White or grey shape in the sky
+coat | Warm layer to wear outdoors
+coffee | Dark morning drink
+crown | Gold headwear for a monarch
+dance | Move in time to music
+desk | Table for working or studying
+door | You open it to enter a room
+dragon | Winged, fire-breathing creature of legend
+dream | Story your mind tells while you sleep
+drum | Instrument you beat with sticks
+duck | Water bird that quacks
+eagle | Large bird of prey with sharp eyes
+earth | Our planet, or soil in the garden
+engine | Machine that makes a car go
+farm | Land with crops and animals
+farmer | Works the land and keeps cows
+feather | One of many on a bird
+field | Open land with grass or crops
+film | Moving pictures at the cinema
+fire | Flames that burn and give heat
+fish | Swims with fins and gills
+flag | Flies from a pole
+flower | Colourful part of a plant, often in a vase
+fork | Pronged piece of cutlery
+friend | Someone you like spending time with
+frog | Green jumper that croaks by the pond
+fruit | Apples, pears and bananas, for example
+garden | Green patch of land by a house
+gate | Opening in a fence or wall
+ghost | Spooky spirit in an old house
+gift | Present wrapped in paper
+glass | Clear material, also something to drink from
+goat | Horned animal with a beard
+gold | Yellow precious metal
+grass | Green carpet of the lawn
+guitar | Instrument with six strings
+hair | It grows on your head
+hammer | Tool for driving nails
+hand | Five fingers at the end of your arm
+harbour | Where ships come in
+heart | It beats in your chest
+hill | Small mountain
+honey | Sweet golden food from the hive
+horse | Animal you can ride, with hooves
+house | Building to live in
+island | Land with water all around it
+jacket | Short coat
+king | Monarch who wears a crown
+kitchen | Room where meals are cooked
+kite | Flies on a string in the wind
+knife | Cutlery for cutting
+ladder | Rungs to climb up
+lake | Large body of still water
+lamp | It gives light when it is dark
+leaf | Grows on a tree and falls in autumn
+lemon | Sour yellow fruit
+letter | Character of the alphabet, or a written message
+light | The opposite of dark
+lion | Big cat with a mane
+lock | It keeps a door shut
+market | Square with stalls and sellers
+milk | White drink from the cow
+mirror | You see yourself in it
+money | Coins and notes to pay with
+moon | Shines in the night sky
+mountain | Very high hill, sometimes with snow on top
+mouse | Small rodent, or a computer gadget
+mouth | You eat and speak with it
+music | Sound made by instruments and voices
+nest | A bird's home
+night | Dark part of the day
+nose | You smell with it
+ocean | Vast body of salt water
+onion | Vegetable that makes you cry
+orange | Citrus fruit, or a colour
+paint | Colour you put on with a brush
+palace | Home of a king or queen
+paper | You write on it
+park | Green space in a town for walking
+pear | Fruit narrow at the top
+pencil | Writing tool with a lead
+piano | Instrument with black and white keys
+pillow | Soft rest for your head
+pirate | Sea robber with a flag
+plant | It grows in soil or a pot
+plate | Your food lies on it
+pocket | Small pouch sewn into clothes
+queen | Female monarch
+rabbit | Long-eared animal that hops
+rain | Drops from the clouds
+rainbow | Seven colours in the sky
+ring | Jewel for your finger
+river | Flowing water on its way to the sea
+road | Cars drive along it
+rock | Big hard stone
+roof | Top of a house
+room | Space in a house with walls and a door
+rose | Flower with thorns
+salt | White grains that season food
+sand | Grains on the beach
+school | Where children learn
+sheep | Gives us wool
+shell | Hard home of a sea creature, found on the beach
+ship | Large vessel at sea
+shoe | You wear it on your foot
+shop | Place where you buy things
+silver | Shiny grey precious metal
+snail | Slow creature that carries its house
+snake | Long reptile without legs
+snow | White flakes in winter
+soap | You wash your hands with it
+sock | You wear it inside a shoe
+soup | Hot dish eaten with a spoon
+spider | Eight legs and a web
+spoon | Cutlery for soup
+spring | Season when everything blooms again
+star | Twinkles in the night sky
+stone | Hard lump from the ground
+storm | Very strong wind and rain
+street | Road between the houses
+sugar | Sweet white grains
+summer | Warmest season
+table | Furniture with a top and four legs
+tent | Shelter for camping
+tiger | Large striped cat
+tooth | You bite with it
+tower | Tall narrow building
+town | Place bigger than a village
+train | It runs on rails
+tree | Plant with a trunk and branches
+tunnel | Passage under the ground or through a hill
+umbrella | Keeps the rain off your head
+valley | Low land between hills
+village | Small place where people live
+violin | String instrument played with a bow
+wall | Brick side of a room
+watch | Clock on your wrist, or to look at
+water | It comes out of the tap
+wave | It rolls onto the beach
+wheel | Round part of a bike or car
+wind | Moving air
+window | You look through it to the outside
+winter | Coldest season
+wolf | Wild animal that hunts in a pack
+wood | What trees are made of, or a small forest
+word | Group of letters with a meaning
+year | Twelve months
+zebra | Striped horse of Africa
+anchor | Holds a ship in place
+answer | Reply to a question
+autumn | Season when leaves fall
+beach | Sandy strip by the sea
+blanket | Warm cover on your bed
+bottle | Container with a narrow neck
+button | Fastens your coat
+cave | Hollow in a rock or a hill
+chalk | You write with it on a board
+cloak | Long cape
+coin | Round piece of money
+corner | Where two walls meet
+desert | Dry land of sand and heat
+dinner | Evening meal
+dust | Fine dirt on a shelf
+feast | Big festive meal
+fence | Barrier round a garden or field
+forest | Large area full of trees
+glove | Covers your hand in the cold
+hammock | Hanging bed between two trees
+hero | Someone who does something brave
+hole | Empty gap, also in your sock
+jewel | Precious stone
+journey | Long trip
+kettle | Boils water for tea
+knee | Joint in the middle of your leg
+lamb | Young sheep
+lighthouse | Tower that guides ships at night
+marble | Glass ball for a game, or polished stone
+meadow | Grassy field with flowers
+needle | You sew with it
+paddle | Oar for a canoe
+parrot | Colourful bird that can talk
+puzzle | Brain teaser like this one
+riddle | Question with a clever answer
+rope | Thick cord for tying
+sail | Catches the wind on a boat
+saddle | Seat on a horse or a bike
+scarf | Keeps your neck warm
+shadow | Dark shape that follows you in the sun
+shovel | Tool for digging
+smile | Happy look on your face
+sword | Long sharp weapon of a knight
+thread | Thin strand for sewing
+thunder | Rumble after lightning
+torch | Light you carry in your hand
+tulip | Spring flower from a bulb
+wagon | Cart pulled by a horse
+whale | Largest animal in the sea

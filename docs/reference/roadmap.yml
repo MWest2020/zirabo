@@ -42,8 +42,9 @@ items:
     status: done
     evidence: "PR feat/klassiek: tests/unit/sudoku.test.mjs (uniqueness re-checked by an independent solver), e2e solves the puzzle of the day"
   - id: kruiswoord
-    title: Kruiswoordraadsel with our own Dutch clues
-    status: todo
+    title: "Kruiswoord: a crossword with our own clues in Dutch and English (249 + 220 words, checked against OpenTaal and 12dicts), built on the device, three levels, Controleer and a hint letter; behind the flag kruiswoord ('preview')"
+    status: done
+    evidence: "PR feat/kruiswoord: tests/unit/crossword.test.mjs (lists checked, built files match the sources, every level in both languages: no run of letters without a clue, one connected grid, numbering, determinism), tests/e2e/kruiswoord.spec.mjs (solve today's crossword by typing on desktop and touch, Controleer, hint, English, locked Groot, flag off)"
   - id: one-code
     title: "One code for everything: Bazibo's €1 web code opens the puzzles (archive, new puzzles, every level), existing Bazibo codes included; entry behind an adult question and the #unlock= link; previews only (unlock.codePublic: false)"
     status: done

@@ -609,3 +609,38 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
   independent brute force, n connected regions, determinism, timing, clashes, hints);
   `tests/e2e/sterren.spec.mjs` (tile in Logica, clash and ring, hint, undo, solving today's board by
   tapping, keyboard, the free 6×6 and the locked 10×10, flag off = no tile and the page goes home).
+
+## Kruiswoord (16 Dec 2026)
+
+A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('preview'); tile in
+**Woorden**; page `/klassiek/kruiswoord/`.
+
+- **Words and clues** (`data/kruiswoord/nl.txt`, `en.txt`, "woord | omschrijving"): written for
+  Zirabo, never taken from another puzzle. 249 Dutch and 220 English words of 4 to 10 letters;
+  `node generator/kruiswoord.mjs` checks every word against the language's full list
+  (`data/<lang>/dictionary.txt`: OpenTaal, 12dicts), refuses a clue that holds its own word, and
+  writes `public/klassiek/kruiswoord/woorden-<lang>.json`. The unit test runs the same checks and
+  compares the built files with the sources. Short words (2-3 letters) are left out: the full lists
+  start at 4 letters, so they could not be checked.
+- **The grid** (`public/js/klassiek/crossword.js`) is open (free-form), built on the device from the
+  date or a seed: a first word across the middle, then, in a seeded random order, each word at the
+  spot with the most crossings. A new letter may never touch another word's letter unless they
+  cross, and the squares before and after a word stay empty, so every run of letters in the grid is
+  a word with a clue (tested on every level and both languages). Levels: **Klein** (7-9 words in a
+  9×9 box, free for new puzzles), **Normaal** (11-13 in 11×11, the default), **Groot** (15-18 in
+  13×13). Numbers in reading order, shared when an across and a down word start on one square.
+  About 1 ms per crossword.
+- **Language:** the NL/EN switch next to the date picks the word list (kept on the device). Each
+  language has its own crossword for the day and its own progress; finishing either counts the day
+  as done. The page's own words (buttons, the clue bar) stay Dutch, like the rest of the platform.
+- **Play:** tap a square (again: the other direction); type on the page's keyboard (QWERTY, ⌫) or a
+  real one (letters, Backspace, arrows, space for the direction). The clue
+  bar above the keyboard shows the current clue with ‹ › to step; both clue lists sit below (tap to
+  go there; filled words greyed). **Controleer** marks wrong letters red with a stripe through the
+  square (shape, not only colour); **Hint: letter** fills one square of the current word
+  (underlined, counted in the result line).
+- **Tests:** `tests/unit/crossword.test.mjs` (lists, built files, every level in both languages on
+  several seeds: word count, box, no run without a clue, one connected grid, numbering,
+  determinism, speed); `tests/e2e/kruiswoord.spec.mjs` (tile in Woorden, wrong letter + Controleer,
+  hint, solving today's crossword on desktop and touch, English, Backspace, free Klein / locked
+  Groot, flag off).
