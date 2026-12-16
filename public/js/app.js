@@ -3,7 +3,7 @@
 // site's own files; no analytics.
 import { layout, tileCenter, hexCorners, areAdjacent, findPath, tileCount } from './hex.js';
 import { Round } from './game.js';
-import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown } from './daily.js';
+import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown, practiceIndex } from './daily.js';
 import { shareText, shareUrl, emojiRow, formatAvg } from './share.js';
 import { t, pickLanguage } from './i18n.js';
 import {
@@ -12,7 +12,7 @@ import {
 import {
   storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
 } from './storage.js';
-import { klassiekOpen, isNativeApp } from './klassiek/platform.js';
+import { klassiekOpen, isNativeApp, loadUnlock, isUnlocked } from './klassiek/platform.js';
 
 const SIZE = 50; // hex circumradius in SVG units
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,17 @@ const state = {
   revealTimer: 0,
   loadSeq: 0,
   loading: false, // a puzzle file is being fetched: Play waits for it
+  // Vrij spel (`?nieuw`, the puzzle home's tile; only where the platform is open, never in the embed):
+  // a random puzzle from the backlog instead of today's, as often as you like. Not counted in the
+  // stats or the streak, no share. Free at the easiest level; the other levels with the full version.
+  practice: false,
+  unlocked: false,
 };
+
+/** The level whose new puzzles are free (platform.js freeLevel: the easiest). */
+const FREE_LEVEL = DIFFICULTIES[0];
+/** Vrij spel remembers this many puzzles per language and level, so none comes back soon. */
+const SEEN_MAX = 60;
 
 /** UI timings from the config, with defaults for older config files. */
 const ui = (key, fallback) => state.cfg?.game?.[key] ?? fallback;
@@ -72,8 +82,32 @@ async function boot() {
     saved: loadPref('level'),
     fallback: state.cfg.difficulties.default,
   });
+  state.practice = params.has('nieuw') && !embed && klassiekOpen(state.cfg, location.hostname);
+  if (state.practice) {
+    try {
+      await loadUnlock(state.cfg, location.hostname);
+    } catch { /* no code check here: the free level */ }
+    state.unlocked = isUnlocked(state.cfg, location.hostname);
+    if (!state.unlocked) state.level = FREE_LEVEL;
+  }
   bindStatic();
   await loadPuzzle();
+}
+
+/** True when Vrij spel may play `level` here: the free level, or every level with the full version. */
+const practiceOpen = (level) => state.unlocked || level === FREE_LEVEL;
+
+function nextPracticeIndex(count, todayIndex) {
+  const key = `seen:${state.lang}:${state.level}`;
+  const kept = loadPref(key);
+  const seen = Array.isArray(kept) ? kept.filter((i) => Number.isInteger(i)) : [];
+  const rand = () => {
+    const c = globalThis.crypto;
+    return c?.getRandomValues ? c.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 : Math.random();
+  };
+  const i = practiceIndex(count, todayIndex, seen, rand);
+  savePref(key, [...seen, i].slice(-SEEN_MAX));
+  return i;
 }
 
 /** Loads today's puzzle for state.lang and state.level. Resolves true when it is shown. */
@@ -106,7 +140,8 @@ async function loadPuzzle() {
   state.loading = false;
   $('playBtn').disabled = false;
   state.n = puzzleNumber(Date.now(), state.cfg.daily);
-  state.puzzle = data.puzzles[backlogIndex(state.n, data.count)];
+  const todayIndex = backlogIndex(state.n, data.count);
+  state.puzzle = data.puzzles[state.practice ? nextPracticeIndex(data.count, todayIndex) : todayIndex];
   state.lay = layout(state.puzzle.rings);
   state.round = new Round(state.puzzle, gameConfig(state.cfg, state.level));
   state.path = [];
@@ -117,8 +152,9 @@ async function loadPuzzle() {
   drawGrid();
   drawSlots();
   const stats = loadStats(state.lang);
-  const played = playedEntry(stats, state.n, state.level);
+  const played = state.practice ? null : playedEntry(stats, state.n, state.level);
   $('result').hidden = true;
+  $('practiceNote').hidden = true;
   if (played) {
     // Already played today: show the stored result, an empty fuse and the stored score.
     state.round.phase = 'over';
@@ -148,7 +184,7 @@ function showFatal(lang) {
 
 function applyTexts() {
   const L = state.lang;
-  $('puzzleNo').textContent = `#${state.n}`;
+  $('puzzleNo').textContent = state.practice ? t(L, 'freePlay') : `#${state.n}`;
   $('levelBadge').textContent = difficultyLabel(L, state.level);
   $('levelSwitch').setAttribute('aria-label', t(L, 'level'));
   syncLevelButtons($('levelSwitch'));
@@ -229,9 +265,20 @@ function syncLevelButtons(group, stats = loadStats(state.lang)) {
   for (const b of group.querySelectorAll('button[data-level]')) {
     const lvl = b.dataset.level;
     b.setAttribute('aria-pressed', String(lvl === state.level));
-    const done = !!playedEntry(stats, state.n, lvl);
+    const done = !state.practice && !!playedEntry(stats, state.n, lvl);
+    const shut = state.practice && !practiceOpen(lvl);
     b.textContent = difficultyLabel(state.lang, lvl);
+    if (shut) {
+      const lock = document.createElement('span');
+      lock.setAttribute('aria-hidden', 'true');
+      lock.textContent = ' 🔒';
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = ` (${t(state.lang, 'fullVersion')})`;
+      b.append(lock, sr);
+    }
     b.dataset.played = String(done);
+    if (shut) b.dataset.locked = 'true'; else delete b.dataset.locked;
     b.title = done ? t(state.lang, 'levelPlayed') : '';
   }
 }
@@ -247,8 +294,24 @@ async function switchLevel(level) {
   // After a failed load any level may be tried again, also the current one.
   if (level === state.level && $('app').dataset.phase !== 'error') return;
   if (['ready', 'set', 'go'].includes(state.round?.phase)) return; // no switching mid-round
+  if (state.practice && !practiceOpen(level)) {
+    showPracticeNote(level);
+    return;
+  }
   state.level = level;
   if (await loadPuzzle()) savePref('level', level); // remembered only once it loaded
+}
+
+/** Vrij spel without the full version: a level above the easiest says where it opens. */
+function showPracticeNote(level) {
+  const L = state.lang;
+  const note = $('practiceNote');
+  note.textContent = `${t(L, 'lockedLevel', { level: difficultyLabel(L, level), free: difficultyLabel(L, FREE_LEVEL) })} `;
+  const a = document.createElement('a');
+  a.href = '/puzzels/instellingen/';
+  a.textContent = t(L, 'fullVersion');
+  note.append(a);
+  note.hidden = false;
 }
 
 // ---------- grid drawing ----------
@@ -644,7 +707,8 @@ function finish() {
     found: res.found, total: res.total, avgMs: Math.round(res.avgMs), statuses: res.statuses,
     score: res.score, reason: res.reason, missed: res.missed, bonus: res.bonus, falseStart: res.falseStart,
   };
-  const stats = recordPlay(state.lang, state.n, state.level, entry);
+  // Vrij spel counts nowhere: not in the stats, not in the streak
+  const stats = state.practice ? null : recordPlay(state.lang, state.n, state.level, entry);
   clearTimeout(state.revealTimer);
   state.revealTimer = setTimeout(() => {
     revealSolution(res.missed);
@@ -654,7 +718,7 @@ function finish() {
 
 function revealSolution(missed = null) {
   const r = state.round;
-  const played = playedEntry(loadStats(state.lang), state.n, state.level);
+  const played = state.practice ? null : playedEntry(loadStats(state.lang), state.n, state.level);
   const miss = missed ?? played?.missed ?? [];
   // Mark every hidden word's tiles as found so the board shows the whole solution.
   state.foundHits = new Array(state.lay.size).fill(0);
@@ -712,6 +776,11 @@ function showResult(entry, stats, revisit) {
     box.appendChild(p);
   }
 
+  if (state.practice) {
+    showPracticeActions(box);
+    return;
+  }
+
   const shareBtn = document.createElement('button');
   shareBtn.type = 'button';
   shareBtn.className = 'btn-share';
@@ -757,6 +826,16 @@ function showResult(entry, stats, revisit) {
     box.appendChild(s);
   }
 
+  // Where the platform is open: play on, as often as you like (Vrij spel)
+  if (!embed && klassiekOpen(state.cfg, location.hostname)) {
+    const again = document.createElement('a');
+    again.className = 'btn-share btn-again';
+    again.id = 'practiceBtn';
+    again.href = `/?lang=${L}&nieuw=1`;
+    again.textContent = t(L, 'newPuzzle');
+    box.appendChild(again);
+  }
+
   const cd = document.createElement('p');
   cd.className = 'countdown';
   cd.id = 'countdown';
@@ -783,6 +862,36 @@ function showResult(entry, stats, revisit) {
       const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       document.scrollingElement.scrollTo({ top: window.scrollY + rect.top - 8, behavior });
     }
+  }
+}
+
+/** The end of a Vrij spel round: another one at once, or today's puzzle. */
+function showPracticeActions(box) {
+  const L = state.lang;
+  const row = document.createElement('div');
+  row.className = 'practice-actions';
+  const again = document.createElement('button');
+  again.type = 'button';
+  again.className = 'btn-share';
+  again.id = 'againBtn';
+  again.textContent = t(L, 'another');
+  again.addEventListener('click', () => {
+    if (['ready', 'set', 'go'].includes(state.round?.phase)) return;
+    loadPuzzle();
+  });
+  const daily = document.createElement('a');
+  daily.className = 'btn-again';
+  daily.id = 'dailyLink';
+  daily.href = `/?lang=${L}`;
+  daily.textContent = t(L, 'dailyPuzzle');
+  row.append(again, daily);
+  box.appendChild(row);
+  clearInterval(state.countdownTimer);
+  box.hidden = false;
+  const rect = box.getBoundingClientRect();
+  if (rect.bottom > window.innerHeight) {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    document.scrollingElement.scrollTo({ top: window.scrollY + rect.top - 8, behavior });
   }
 }
 

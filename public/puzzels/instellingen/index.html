@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Instellingen · Zirabo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <script type="module" src="/js/klassiek/settings.js"></script>
+</head>
+<body>
+  <div class="kl z-settings" id="app">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <h1>Instellingen</h1>
+    </header>
+
+    <main>
+      <section class="z-card" aria-labelledby="themeHead">
+        <h2 id="themeHead">Weergave</h2>
+        <div class="kl-levels" role="group" aria-labelledby="themeHead" id="themeSwitch">
+          <button type="button" data-choice="auto" aria-pressed="true">Automatisch</button>
+          <button type="button" data-choice="licht" aria-pressed="false">Licht</button>
+          <button type="button" data-choice="donker" aria-pressed="false">Donker</button>
+        </div>
+        <p class="kl-hint">Automatisch volgt je telefoon of computer. Geldt voor alle puzzels op dit apparaat.</p>
+      </section>
+
+      <section class="z-card full-box" id="full" aria-live="polite"></section>
+
+      <section class="z-card" aria-labelledby="aboutHead">
+        <h2 id="aboutHead">Over Zirabo</h2>
+        <p>Puzzels van <a href="https://westerweel.work">Westerweel Works</a>. Geen reclame, geen account: je voortgang blijft op dit apparaat.</p>
+        <ul class="z-links">
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/about?lang=nl">Over Honeybomb</a></li>
+          <li><a href="/licenses.txt">Licenties</a></li>
+        </ul>
+      </section>
+    </main>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>De instellingen hebben JavaScript nodig.</p></noscript>
+</body>
+</html>

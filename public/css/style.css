@@ -71,6 +71,7 @@ button { font: inherit; }
   font-weight: 700;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .top-actions {
@@ -420,6 +421,13 @@ button { font: inherit; }
 .share-out { margin-top: 8px; font-weight: 700; color: var(--good-text); }
 .share-out textarea { width: 100%; font: inherit; font-size: .9rem; }
 .streak, .countdown { margin: 8px 0 0; font-variant-numeric: tabular-nums; }
+
+/* Vrij spel (the puzzle home's tile): another puzzle at once, or today's */
+.btn-again { display: inline-block; margin: 10px 0 0 8px; font-weight: 800; color: var(--ink); text-underline-offset: 3px; }
+.btn-share.btn-again { margin: 10px 0 0; color: #2b1a07; }
+.practice-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 10px; }
+.practice-actions .btn-again { margin: 0; min-height: 44px; display: inline-flex; align-items: center; }
+#practiceNote { margin-top: 6px; }
 .countdown { color: var(--ink-soft); }
 
 .note {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  klassiekOpen, unlockMode, addDays, isDate, archiveDates, pickPuzzle, needsUnlock, formatTime, today,
+  klassiekOpen, unlockMode, addDays, isDate, archiveDates, pickPuzzle, needsUnlock, freeLevel, lastExtra, rememberExtra, forgetExtra, formatTime, today,
 } from '../../public/js/klassiek/platform.js';
 
 const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
@@ -46,7 +46,7 @@ test('dates', () => {
   assert.equal(formatTime(NaN), '0:00');
 });
 
-test('which puzzle: today is free, the archive and extra puzzles need the full version', () => {
+test('which puzzle: today is free at every level, new puzzles at the easiest level; the rest needs the full version', () => {
   const p = (q) => pickPuzzle(new URLSearchParams(q), '2026-12-14');
   assert.deepEqual(p(''), { kind: 'daily', date: '2026-12-14', seed: '2026-12-14', id: '2026-12-14' });
   assert.equal(p('datum=2026-12-10').kind, 'archive');
@@ -58,7 +58,44 @@ test('which puzzle: today is free, the archive and extra puzzles need the full v
   assert.equal(p('datum=rubbish').kind, 'daily');
   assert.equal(p('nr=abc12345').kind, 'extra');
   assert.equal(p('nr=<script>').kind, 'daily');
-  assert.ok(!needsUnlock(p('')));
-  assert.ok(needsUnlock(p('datum=2026-12-10')));
-  assert.ok(needsUnlock(p('nr=abc12345')));
+  const L = ['makkelijk', 'normaal', 'moeilijk'];
+  for (const l of L) assert.ok(!needsUnlock(p(''), l, L), `today at ${l}`);
+  for (const l of L) assert.ok(needsUnlock(p('datum=2026-12-10'), l, L), `archive at ${l}`);
+  assert.ok(!needsUnlock(p('nr=abc12345'), 'makkelijk', L), 'a new puzzle at the easiest level is free');
+  assert.ok(needsUnlock(p('nr=abc12345'), 'normaal', L));
+  assert.ok(needsUnlock(p('nr=abc12345'), 'moeilijk', L));
+  assert.equal(freeLevel(['klein', 'middel', 'groot']), 'klein');
+});
+
+test('new puzzles: the unfinished one is remembered, the others\' progress does not pile up', () => {
+  const data = new Map();
+  const store = {
+    get length() { return data.size; },
+    key: (i) => [...data.keys()][i] ?? null,
+    getItem: (k) => (data.has(k) ? data.get(k) : null),
+    setItem: (k, v) => data.set(k, String(v)),
+    removeItem: (k) => data.delete(k),
+  };
+  const before = globalThis.window;
+  globalThis.window = { localStorage: store };
+  try {
+    const P = 'honeybomb:v1:klassiek:';
+    store.setItem(`${P}p:sudoku:makkelijk:x-old1`, '{}');
+    store.setItem(`${P}p:sudoku:normaal:x-old2`, '{}');
+    store.setItem(`${P}p:sudoku:makkelijk:2026-12-14`, '{}'); // a day's puzzle stays
+    store.setItem(`${P}p:woordzoeker:klein:x-other`, '{}'); // another game stays
+    store.setItem(`${P}p:sudoku:makkelijk:x-new123`, '{}');
+    assert.equal(lastExtra('sudoku'), null);
+    rememberExtra('sudoku', 'makkelijk', 'new123', store);
+    assert.deepEqual(lastExtra('sudoku'), { level: 'makkelijk', seed: 'new123' });
+    assert.deepEqual([...data.keys()].filter((k) => k.includes(':p:')).sort(), [
+      `${P}p:sudoku:makkelijk:2026-12-14`, `${P}p:sudoku:makkelijk:x-new123`, `${P}p:woordzoeker:klein:x-other`,
+    ]);
+    forgetExtra('sudoku');
+    assert.equal(lastExtra('sudoku'), null);
+    store.setItem(`${P}pref:extra:sudoku`, JSON.stringify({ level: 'makkelijk', seed: '<script>' }));
+    assert.equal(lastExtra('sudoku'), null, 'a broken seed is ignored');
+  } finally {
+    globalThis.window = before;
+  }
 });

@@ -38,7 +38,7 @@ const TEXT = [
   ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
 ];
 const LINES = [['z-line-strong', 'z-bg'], ['z-line-strong', 'z-surface'], ['z-focus', 'z-bg'], ['z-focus', 'z-surface'],
-  ...GAMES.flatMap((g) => [[`z-${g}`, `z-${g}-soft`], [`z-${g}`, 'z-bg']])];
+  ...GAMES.flatMap((g) => [[`z-${g}`, `z-${g}-soft`], [`z-${g}`, 'z-bg'], [`z-${g}`, 'z-surface']])];
 
 for (const [name, set] of [['light', light], ['dark', dark]]) {
   test(`zirabo.css ${name}: text AA (4.5:1), lines and marks 3:1`, () => {
@@ -52,7 +52,7 @@ for (const [name, set] of [['light', light], ['dark', dark]]) {
       assert.ok(c >= 3, `${name}: --${fg} on --${bg} is ${c.toFixed(2)}:1`);
     }
     // --accent-mark (found words, same digits): 35% of the puzzle's colour on the board
-    for (const g of ['words', 'sudoku']) {
+    for (const g of GAMES) {
       const m = mix(set[`z-${g}`], set['z-surface'], 0.35);
       assert.ok(contrast(m, set['z-surface']) >= 1.5, `${name}: ${g} mark hardly differs from the board`);
       assert.ok(contrast(set['z-ink'], m) >= 4.5, `${name}: letters on the ${g} mark`);
@@ -93,7 +93,7 @@ test('fonts: served from this site, OFL licences beside them and in /licenses.tx
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
-  for (const p of ['puzzels/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
+  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');
     assert.ok(theme > 0, `${p}: no theme.js`);
@@ -105,15 +105,23 @@ test('every Zirabo page sets the theme before it paints and uses Zirabo\'s style
   }
 });
 
-test('the home: one tile per puzzle, each in its own colour and with its own mark', () => {
+test('the home: one big tile per puzzle with its own picture, no state lines, the gear to Instellingen', () => {
   const html = read('public/puzzels/index.html');
-  const marks = read('public/img/marks.svg');
+  const k = read('public/css/klassiek.css');
   for (const g of ['honeybomb', 'woordzoeker', 'sudoku', 'kruiswoord']) {
     assert.match(html, new RegExp(`class="z-tile[^"]*" data-game="${g}"`), g);
-    assert.match(html, new RegExp(`<use href="/img/marks\\.svg#${g}"/>`), g);
-    assert.match(marks, new RegExp(`<symbol id="${g}" viewBox="0 0 48 48">`), g);
     assert.match(css, new RegExp(`\\[data-game="${g}"\\]`), g);
   }
-  assert.match(html, /id="instellingen"/);
-  assert.match(html, /id="full"/);
+  // the picture is drawn inline, in the theme's colours (classes only: the CSP blocks style="")
+  assert.equal(html.match(/<svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">/g)?.length, 4);
+  for (const c of ['a-plate', 'a-paper', 'a-frame', 'a-hex', 'a-found', 'a-pick', 'a-block']) assert.match(k, new RegExp(`\\.z-art \\.${c}`), c);
+  // a tap plays at once (a new puzzle); the badge opens today's puzzle
+  assert.match(html, /id="tileHoneybomb" href="\/\?lang=nl&amp;nieuw=1"/);
+  assert.match(html, /id="tileWoordzoeker" href="\/klassiek\/woordzoeker\/\?nieuw=1"/);
+  assert.match(html, /id="tileSudoku" href="\/klassiek\/sudoku\/\?nieuw=1"/);
+  assert.equal(html.match(/class="z-daily"/g)?.length, 3);
+  for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /id="full"/, /themeSwitch/]) assert.doesNotMatch(html, w);
+  assert.match(html, /class="z-gear" id="gear" href="\/puzzels\/instellingen\/" aria-label="Instellingen"/);
+  const settings = read('public/puzzels/instellingen/index.html');
+  for (const w of [/id="themeSwitch"/, /id="full"/, /href="\/privacy\/"/, /href="\/licenses\.txt"/, /href="\/about\?lang=nl"/]) assert.match(settings, w);
 });

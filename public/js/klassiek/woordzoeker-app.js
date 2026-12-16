@@ -4,7 +4,7 @@ import { generateWordSearch, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, c
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
 import { makeRng } from './rng.js';
 import {
-  $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch,
+  $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished,
 } from './shell.js';
 
 const GAME = 'woordzoeker';
@@ -239,6 +239,7 @@ function finish(ms, fresh) {
   $('timer').textContent = formatTime(ms);
   const { ctx } = st;
   if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
   status(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`);

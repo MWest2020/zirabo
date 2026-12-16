@@ -1,9 +1,10 @@
 // Shared page parts for the Klassiek games: config, the private-preview gate, the level switch,
-// the "Meer puzzels" bar (archive and new puzzles, behind the full version) and the unlock card.
+// the "Meer puzzels" bar (new puzzles, today's puzzle, the archive) and the unlock card.
 import {
   klassiekOpen, unlockMode, isUnlocked, previewUnlock, archiveDates, dateLabel, pickPuzzle, needsUnlock,
   today, doneEntry, formatTime, registerOffline, loadPref, savePref, loadUnlock, redeemCode,
-  startStore, buyStore, restoreStore, storePrice, onUnlockChange, isNativeApp,
+  startStore, buyStore, restoreStore, storePrice, onUnlockChange, isNativeApp, freeLevel, lastExtra,
+  rememberExtra, forgetExtra,
 } from './platform.js';
 import { createNativeBilling } from './billing-native.js';
 import { randomSeed } from './rng.js';
@@ -34,6 +35,10 @@ export async function loadJson(url) {
  * Starts a Klassiek page: loads the config, applies the gate, works out which puzzle and level to
  * show. Returns null when the page must not show (gate closed, or a locked puzzle without the
  * full version: then the unlock card is shown instead).
+ *
+ * `?nieuw` (the home's tile): play at once. The new puzzle left unfinished is continued; otherwise
+ * a fresh one, at the remembered level with the full version, else at the easiest level (free).
+ * The address becomes that puzzle's own (`?niveau=…&nr=…`), so a reload keeps it.
  */
 export async function startPage({ game, levels, defaultLevel }) {
   let cfg;
@@ -50,30 +55,51 @@ export async function startPage({ game, levels, defaultLevel }) {
   }
   registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site
   const linked = await startUnlock(cfg, host);
-  const params = new URLSearchParams(location.search);
+  let params = new URLSearchParams(location.search);
   const saved = loadPref(`level:${game}`, null);
+  if (params.has('nieuw')) {
+    const open = isUnlocked(cfg, host);
+    const last = lastExtra(game);
+    const want = levels.includes(saved) ? saved : defaultLevel;
+    const next = last && levels.includes(last.level) && (open || last.level === freeLevel(levels))
+      ? last
+      : { level: open ? want : freeLevel(levels), seed: randomSeed() };
+    history.replaceState(history.state, '', puzzleUrl(game, next.level, { seed: next.seed }) + location.hash);
+    params = new URLSearchParams(location.search);
+  }
   const level = levels.includes(params.get('niveau')) ? params.get('niveau')
     : levels.includes(saved) ? saved : defaultLevel;
   const date = today(cfg);
   const pick = pickPuzzle(params, date, cfg.platform?.archiveDays ?? 30);
   const ctx = { cfg, host, game, level, levels, date, pick };
   watchUnlockLink(ctx);
-  if (needsUnlock(pick) && !isUnlocked(cfg, host)) {
+  const locked = () => needsUnlock(pick, level, levels);
+  if (locked() && !isUnlocked(cfg, host)) {
     showLockedPage(ctx);
     if (linked) showLinkResult(ctx, linked);
     // the app: Google Play's answer came in after the start and opens this puzzle
     onUnlockChange((open) => { if (open && !$('unlockDialog')?.open) location.reload(); });
     return null;
   }
+  if (pick.kind === 'extra') rememberExtra(game, level, pick.seed);
   onUnlockChange((open) => {
     // Google Play said "not owned" after the page opened (a refund): a paid puzzle closes again
-    if (!open && needsUnlock(pick)) { location.reload(); return; }
+    if (!open && locked()) { location.reload(); return; }
     if ($('more')?.childElementCount) renderMore(ctx);
+    if ($('levels')?.childElementCount) bindLevels(ctx, ctx.labels ?? {});
   });
   // the page is drawn open already: closing the result needs no reload
   if (linked) setTimeout(() => showLinkResult(ctx, linked, () => {}), 0);
   return ctx;
 }
+
+/** A finished puzzle: a new puzzle is done with, so the tile starts a fresh one next time. */
+export function puzzleFinished(ctx) {
+  if (ctx.pick.kind === 'extra') forgetExtra(ctx.game);
+}
+
+/** Another puzzle on this page's place in the history: the back button still goes to the home. */
+const go = (url) => location.replace(url);
 
 // ---------- the code: the link from the mail, the adult question, the code card ----------
 
@@ -235,28 +261,38 @@ export function puzzleUrl(game, level, { date, seed } = {}) {
   return `/klassiek/${game}/?${q}`;
 }
 
-/** "Puzzel van vandaag · ma 14 dec", "Archief · …" or "Extra puzzel". */
+/** "Puzzel van vandaag · ma 14 dec", "Archief · …" or "Nieuwe puzzel". */
 export function puzzleTitle(pick) {
   if (pick.kind === 'daily') return `Puzzel van vandaag · ${dateLabel(pick.date)}`;
   if (pick.kind === 'archive') return `Archief · ${dateLabel(pick.date)}`;
-  return 'Extra puzzel';
+  return 'Nieuwe puzzel';
 }
 
-/** Fills the level switch (buttons with data-level) and navigates on a change. */
+/**
+ * Fills the level switch (buttons with data-level) and goes to that level's puzzle on a change. On a
+ * new puzzle without the full version, the levels above the easiest carry a lock and open the
+ * unlock card instead (today's puzzle is free at every level).
+ */
 export function bindLevels(ctx, labels, groupId = 'levels') {
+  ctx.labels = labels;
   const group = $(groupId);
   group.textContent = '';
+  const open = isUnlocked(ctx.cfg, ctx.host);
   for (const lvl of ctx.levels) {
     const done = ctx.pick.kind !== 'extra' && doneEntry(ctx.game, lvl, ctx.pick.id);
-    const b = h('button', { type: 'button', 'data-level': lvl, 'aria-pressed': String(lvl === ctx.level) },
+    const shut = !open && ctx.pick.kind === 'extra' && lvl !== freeLevel(ctx.levels);
+    const b = h('button', { type: 'button', 'data-level': lvl, 'aria-pressed': String(lvl === ctx.level), 'data-locked': shut ? 'true' : null },
       labels[lvl], done ? h('span', { class: 'kl-tick', 'aria-hidden': 'true' }, ' ✓') : null,
-      done ? h('span', { class: 'sr-only' }, ' (klaar)') : null);
+      done ? h('span', { class: 'sr-only' }, ' (klaar)') : null,
+      shut ? h('span', { 'aria-hidden': 'true' }, ` ${LOCK}`) : null,
+      shut ? h('span', { class: 'sr-only' }, ' (volledige versie)') : null);
     b.addEventListener('click', () => {
       if (lvl === ctx.level) return;
+      if (shut) { openUnlock(ctx, { after: () => location.reload() }); return; }
       savePref(`level:${ctx.game}`, lvl);
       const p = ctx.pick;
-      // Extra puzzles have no fixed counterpart at another level: switch to a fresh one.
-      location.href = puzzleUrl(ctx.game, lvl, p.kind === 'archive' ? { date: p.date } : p.kind === 'extra' ? { seed: p.seed } : {});
+      // A new puzzle has no fixed counterpart at another level: the same seed makes a fresh one there.
+      go(puzzleUrl(ctx.game, lvl, p.kind === 'archive' ? { date: p.date } : p.kind === 'extra' ? { seed: p.seed } : {}));
     });
     group.append(b);
   }
@@ -265,11 +301,26 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
 
 const LOCK = '🔒';
 
-/** The bar under a game: today's puzzle, the archive and "Nieuwe puzzel". */
+/**
+ * The bar under a game: "Nieuwe puzzel" first (free at the easiest level, every level with the full
+ * version), today's puzzle when this is another one, and the archive.
+ */
 export function renderMore(ctx, container = $('more')) {
   const unlocked = isUnlocked(ctx.cfg, ctx.host);
+  const free = freeLevel(ctx.levels);
   const lock = unlocked ? '' : ` ${LOCK}`;
   container.textContent = '';
+  // without the full version a new puzzle at a higher level is one at the easiest level
+  const newLevel = unlocked || ctx.level === free ? ctx.level : free;
+  const label = newLevel === ctx.level ? 'Nieuwe puzzel' : `Nieuwe puzzel · ${ctx.labels?.[free] ?? free}`;
+  const extra = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'newPuzzle' }, label);
+  extra.addEventListener('click', () => go(puzzleUrl(ctx.game, newLevel, { seed: randomSeed() })));
+  container.append(extra);
+  if (ctx.pick.kind !== 'daily') {
+    const daily = h('a', { class: 'kl-btn', id: 'dailyPuzzle', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag');
+    daily.addEventListener('click', (e) => { e.preventDefault(); go(daily.href); });
+    container.append(daily);
+  }
   const days = ctx.cfg.platform?.archiveDays ?? 30;
   const select = h('select', { id: 'archive', 'aria-label': 'Archief: kies een dag' },
     h('option', { value: '' }, `Archief${lock}`),
@@ -281,17 +332,12 @@ export function renderMore(ctx, container = $('more')) {
   select.addEventListener('change', () => {
     if (!select.value) return;
     if (!unlocked) { select.value = ''; openUnlock(ctx); return; }
-    location.href = puzzleUrl(ctx.game, ctx.level, { date: select.value });
+    go(puzzleUrl(ctx.game, ctx.level, { date: select.value }));
   });
-  const extra = h('button', { type: 'button', class: 'kl-btn', id: 'newPuzzle' }, `Nieuwe puzzel${lock}`);
-  extra.addEventListener('click', () => {
-    if (!unlocked) { openUnlock(ctx); return; }
-    location.href = puzzleUrl(ctx.game, ctx.level, { seed: randomSeed() });
-  });
-  if (ctx.pick.kind !== 'daily') container.append(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Vandaag'));
-  container.append(select, extra);
+  container.append(select);
   if (!unlocked) {
-    container.append(h('p', { class: 'kl-hint' }, `De puzzel van vandaag is gratis. Archief en nieuwe puzzels horen bij de volledige versie.`));
+    container.append(h('p', { class: 'kl-hint' },
+      `Gratis: elke dag de puzzel van vandaag, en zo vaak je wilt een nieuwe puzzel op ${(ctx.labels?.[free] ?? free).toLowerCase()}. Andere niveaus en het archief horen bij de volledige versie.`));
   }
 }
 
@@ -306,7 +352,7 @@ export function openUnlock(ctx, { after } = {}) {
   close.addEventListener('click', () => dlg.close());
   const body = [
     h('h2', {}, 'Volledige versie'),
-    h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel en op elk niveau. Geen account, geen reclame.`),
+    h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.`),
   ];
   const actions = h('div', { class: 'kl-actions' });
   if (mode === 'store') {
@@ -397,9 +443,14 @@ function showLockedPage(ctx) {
   main.textContent = '';
   const open = h('button', { type: 'button', class: 'kl-btn kl-primary' }, 'Volledige versie');
   open.addEventListener('click', () => openUnlock(ctx));
+  const free = freeLevel(ctx.levels);
+  const text = ctx.pick.kind === 'extra'
+    ? `${LOCK} Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.`
+    : `${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`;
+  const fresh = h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)');
   main.append(h('div', { class: 'kl-locked' },
-    h('p', {}, `${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`),
-    h('div', { class: 'kl-actions' }, h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'), open)));
+    h('p', {}, text),
+    h('div', { class: 'kl-actions' }, fresh, h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'), open)));
 }
 
 /**

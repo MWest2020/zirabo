@@ -214,96 +214,138 @@ dialog p { margin: 0 0 10px; }
 :is(.kl-code textarea, .kl-gate input):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
 .kl-preview-note { font-size: .87rem; color: var(--z-ink-soft); border-left: 3px solid var(--z-line-strong); padding-left: 10px; }
 
-/* ---------- home: one tile per puzzle ---------- */
+/* ---------- home: one big tile per puzzle (the feel of Bazibo's home, Zirabo's calm colours) ---------- */
 
-.z-today { margin: 6px 0 0; font-size: 1.6rem; line-height: 1.15; }
-.z-kicker {
-  display: block;
-  font-family: var(--font);
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--z-ink-soft);
+.z-home {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 16px 32px;
+  padding-top: max(12px, env(safe-area-inset-top));
 }
-.hub .lede { margin: 0; color: var(--z-ink-soft); max-width: 46em; }
-.hub main { display: flex; flex-direction: column; gap: 12px; }
+
+/* the gear: top right, a raised square like the tiles */
+.z-gear {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--z-surface);
+  color: var(--z-ink);
+  box-shadow: 0 4px 0 var(--z-line), var(--z-shadow);
+}
+.z-gear svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.z-gear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--z-line); }
+
+.z-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 0 16px;
+  text-align: center;
+}
+.z-hero img { border-radius: 15px; box-shadow: 0 0 0 1px var(--z-line), var(--z-shadow); }
+.z-wordmark { margin: 4px 0 0; font-size: 2.2rem; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+.z-tagline {
+  margin: 6px 0 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--z-surface);
+  color: var(--z-ink-soft);
+  font-weight: 600;
+  font-size: .92rem;
+}
 
 .z-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 6px 0 4px;
+  gap: 18px 14px;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 @media (min-width: 760px) {
-  .z-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .z-tiles { grid-template-columns: repeat(4, minmax(0, 210px)); justify-content: center; gap: 22px; max-width: none; }
 }
 
+/* a tile: white card, the puzzle's picture, its name; a pressed edge in the puzzle's colour */
 .z-tile {
+  --edge: color-mix(in srgb, var(--accent) 55%, var(--z-surface));
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-height: 180px;
-  padding: 12px 14px 12px;
-  border-radius: var(--z-radius);
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--z-ink);
-  text-decoration: none;
-  box-shadow: var(--z-shadow);
-  overflow: hidden;
-  transition: transform .12s ease, box-shadow .12s ease;
+  border-radius: 26px;
+  background: var(--z-surface);
+  box-shadow: 0 5px 0 var(--edge), 0 12px 24px -16px rgba(28, 33, 48, .55);
+  transition: transform .1s ease, box-shadow .1s ease;
 }
+.z-tile:has(.z-play:active) { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge), 0 4px 10px -8px rgba(28, 33, 48, .5); }
 
-/* the puzzle's colour as a band along the top */
-.z-tile::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--accent); }
-a.z-tile:hover { transform: translateY(-2px); }
-a.z-tile:active { transform: translateY(1px); }
-
-.z-mark { width: 40px; height: 40px; color: var(--accent); fill: var(--z-surface); margin: 6px 0 2px; flex: none; }
-.z-name { font-family: var(--font-display); font-weight: 600; font-size: 1.32rem; line-height: 1.15; overflow-wrap: anywhere; }
-.z-sub { font-size: .86rem; line-height: 1.35; color: var(--z-ink-soft); }
-
-/* "puzzel van vandaag": done or not, at the foot of the tile */
-.z-state {
-  margin-top: auto;
-  padding-top: 8px;
+.z-play {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  font-size: .84rem;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 10px 8px;
+  border-radius: 26px 26px 10px 10px;
+  color: var(--z-ink);
+  text-decoration: none;
 }
-.z-state-label { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
-.z-state-val { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--z-ink); }
-.z-state-val::before {
-  content: "";
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--accent-ink);
-  box-sizing: border-box;
-}
-.z-state[data-state="busy"] .z-state-val::before { background: linear-gradient(90deg, var(--accent-ink) 50%, transparent 50%); }
-.z-state[data-state="done"] .z-state-val::before {
-  content: "✓";
-  content: "✓" / "";
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  background: var(--accent-ink);
-  color: var(--accent-soft);
-  font-size: .72rem;
-  line-height: 1;
-}
-.z-state[data-state="soon"] .z-state-val::before { border-style: dashed; }
+.z-art { display: block; width: min(100%, 104px); height: auto; aspect-ratio: 1; }
+.z-name { font-family: var(--font-display); font-weight: 650; font-size: 1.28rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 
-.z-tile.soon { box-shadow: none; border-style: dashed; border-color: var(--z-line-strong); background: var(--z-surface); }
-.z-tile.soon::before { opacity: .45; }
+/* "Dagpuzzel": today's puzzle, a small badge at the foot of the tile */
+.z-daily {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  margin: 2px 0 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--z-surface);
+  color: var(--accent-ink);
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: none;
+  position: relative;
+}
+.z-daily::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+/* a bigger finger target than it looks */
+.z-daily::after { content: ""; position: absolute; inset: -6px -8px; }
+
+.z-tile.soon { box-shadow: none; background: transparent; border: 2px dashed var(--z-line-strong); }
+.z-soon { margin: 2px 0 10px; color: var(--z-ink-soft); font-size: .84rem; font-weight: 700; }
+
+:is(.z-play, .z-daily, .z-gear):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 3px; }
+
+/* the pictures (inline, so they follow the theme): the puzzle's colours on its own plate */
+.z-art .a-plate { fill: var(--accent-soft); }
+.z-art .a-paper { fill: var(--z-surface); }
+.z-art .a-frame { fill: none; stroke: var(--accent); stroke-width: 3; }
+.z-art .a-thin { fill: none; stroke: var(--z-line-strong); stroke-width: 1.2; }
+.z-art .a-pick { fill: var(--accent-mark); }
+.z-art .a-block { fill: var(--accent); }
+.z-art .a-found { fill: var(--accent-mark); stroke: var(--accent); stroke-width: 2; }
+.z-art .a-hex path { fill: var(--z-surface); stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+.z-art .a-hex .a-hex-hot { fill: var(--accent-mark); }
+.z-art .a-trail { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.z-art .a-cord { fill: none; stroke: var(--z-ink-soft); stroke-width: 2.4; stroke-linecap: round; }
+.z-art .a-spark { fill: var(--accent); }
+.z-art text { fill: var(--z-ink); font-family: var(--font); font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+.z-art .a-small text { font-size: 12.5px; }
+.z-art .a-hot { fill: var(--accent-ink); }
+.z-art .a-num { font-size: 7px; text-anchor: start; dominant-baseline: auto; fill: var(--z-ink-soft); }
+
+/* ---------- Instellingen (/puzzels/instellingen/) ---------- */
 
 .z-card {
   padding: 16px;
@@ -312,19 +354,13 @@ a.z-tile:active { transform: translateY(1px); }
   border: 1px solid var(--z-line);
 }
 
-.z-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.z-card h2 { margin: 0 0 10px; font-size: 1.3rem; }
 .z-card p { margin: 0 0 10px; }
 .z-card p:last-child { margin-bottom: 0; }
-
-@media (min-width: 760px) {
-  .hub main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
-  .hub main > :not(.z-card) { grid-column: 1 / -1; }
-}
-
-.z-setting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
-.z-setting-name { font-weight: 700; min-width: 6em; }
-
-.foot { margin-top: 12px; text-align: center; font-size: .87rem; color: var(--z-ink-soft); }
+.z-card .kl-levels { margin-bottom: 8px; }
+.z-settings main { display: flex; flex-direction: column; gap: 14px; }
+.z-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.z-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
 /* ---------- woordzoeker ---------- */
 

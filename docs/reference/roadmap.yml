@@ -69,6 +69,10 @@ items:
     title: "Zirabo's own face: home in tiles (one per puzzle, colour, mark, today's state), full-version card and Instellingen (light/dark), calm puzzle-page styling with Newsreader + Public Sans (OFL), one header/button set for all puzzles, own icon (3 variants, A chosen), Play icon, feature graphics nl/en, new store screenshots"
     status: done
     evidence: "PR feat/zirabo-tiles: tests/unit/zirabo-style.test.mjs (AA contrast both themes, fonts, tiles), e2e Instellingen + fonts under the CSP + tile states, workflow android (AAB with the new icon)"
+  - id: zirabo-play-often
+    title: "Play as often as you like (Mark 16 Dec): home like Bazibo's (big tiles with a picture and the name, gear for Instellingen, no state lines, a Dagpuzzel badge), a tap plays a new puzzle at once (continued until finished), Honeybomb Vrij spel; free = daily at every level + endless new puzzles at the easiest level, €1 = every level + archive (open question 23); new store screenshots and feature graphics; AAB 1.0.1 (2)"
+    status: done
+    evidence: "PR feat/zirabo-play-often: unit tests (needsUnlock, practiceIndex, rememberExtra, home/settings pages, contrast incl. the pictures), e2e tile flow, locked levels, Honeybomb Vrij spel, Instellingen; store screenshots and feature graphics regenerated"
   - id: public-site
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done

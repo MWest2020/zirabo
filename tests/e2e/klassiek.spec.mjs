@@ -48,17 +48,19 @@ async function open(page, path) {
   await page.goto(path);
 }
 
-test('home: Honeybomb, Klassiek and the full-version card', async ({ page }) => {
+test('home: one tile per puzzle, no state lines; the gear leads to Instellingen with the full version', async ({ page }) => {
   await open(page, '/puzzels/');
-  await expect(page.locator('#cardHoneybomb')).toBeVisible();
-  await expect(page.locator('#cardWoordzoeker')).toContainText(themeForDate(themes, DATE).title);
-  await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'todo');
-  await expect(page.locator('#cardSudoku')).toContainText('Nog niet gespeeld');
-  await expect(page.locator('#hbState')).toContainText('Nog niet gespeeld');
-  await expect(page.locator('#cardKruiswoord')).toContainText('Binnenkort');
-  await expect(page.locator('#hubDate')).toHaveText('Zondag 20 december');
-  // one tile per puzzle, two a row on a phone
   await expect(page.locator('.z-tile')).toHaveCount(4);
+  await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
+  await expect(page.locator('#tileKruiswoord')).toContainText('Binnenkort');
+  await expect(page.locator('.z-daily')).toHaveCount(3);
+  const text = await page.locator('body').innerText();
+  for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /Volledige versie/]) expect(text).not.toMatch(w);
+  // two tiles a row on a phone, never sideways scroll
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.locator('#gear').click();
+  await expect(page).toHaveURL(/\/puzzels\/instellingen\/$/);
+  await expect(page.locator('#full')).toContainText('zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau');
   await expect(page.locator('#full')).toContainText('Eén code voor alles');
   await page.locator('#fullBtn').click();
   await expect(page.locator('#unlockDialog')).toContainText('opent ook de volledige versie van Bazibo');
@@ -83,8 +85,8 @@ test('home: Honeybomb, Klassiek and the full-version card', async ({ page }) => 
   await expect(page.locator('#codeBtn')).toBeVisible();
 });
 
-test('home: "Ik heb al een code" asks the adult question first; three wrong answers close it', async ({ page }) => {
-  await open(page, '/puzzels/');
+test('Instellingen: "Ik heb al een code" asks the adult question first; three wrong answers close it', async ({ page }) => {
+  await open(page, '/puzzels/instellingen/');
   await page.locator('#codeBtn').click();
   await expect(page.locator('#unlockDialog')).toContainText('Voor volwassenen');
   for (let i = 0; i < 3; i++) {
@@ -103,7 +105,7 @@ test('the #unlock= link opens a locked puzzle without the question and leaves th
   await page.locator('#codeDone').click();
   await expect(page.locator('#meta')).toContainText('Archief');
   await expect(page.locator('.sd-cell')).toHaveCount(81);
-  await page.goto('/puzzels/');
+  await page.goto('/puzzels/instellingen/');
   await expect(page.locator('#full')).toContainText('met je code');
 });
 
@@ -113,6 +115,7 @@ test('a link with a forged code opens nothing', async ({ page }) => {
   await open(page, `/puzzels/#unlock=${forged}`);
   await expect(page.locator('#codeResult')).toContainText('geen geldige code');
   await page.locator('#codeDone').click();
+  await page.goto('/puzzels/instellingen/');
   await expect(page.locator('#fullBtn')).toBeVisible();
 });
 
@@ -211,7 +214,7 @@ test('woordzoeker: the archive and new puzzles wait for the full version', async
   await expect(page.locator('#meta')).toContainText('Archief');
   await page.locator('#newPuzzle').click();
   await expect(page).toHaveURL(/nr=[a-z0-9]+/);
-  await expect(page.locator('#meta')).toContainText('Extra puzzel');
+  await expect(page.locator('#meta')).toContainText('Nieuwe puzzel');
 });
 
 const cell = (page, i) => page.locator(`.sd-cell[data-i="${i}"]`);
@@ -257,15 +260,17 @@ test('sudoku: pencil marks, a clash, undo, and solving the puzzle of the day', a
 
   await page.reload();
   await expect(page.locator('#status')).toContainText('Opgelost');
-  await page.goto('/puzzels/');
-  await expect(page.locator('#sdState')).toContainText('Klaar in');
-  await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'done');
-  await expect(page.locator('#sdState')).toContainText('Vandaag · Makkelijk');
+  await expect(page.locator('#levels button[data-level="makkelijk"]')).toContainText('✓');
+  // and then on: a new puzzle at once
+  await page.locator('#newPuzzle').click();
+  await expect(page).toHaveURL(/niveau=makkelijk&nr=[a-z0-9]+/);
+  await expect(page.locator('#meta')).toHaveText('Nieuwe puzzel');
+  await expect(page.locator('#app')).not.toHaveAttribute('data-done', 'true');
 });
 
 test('Instellingen: light or dark on every puzzle page, kept on this device', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await open(page, '/puzzels/');
+  await open(page, '/puzzels/instellingen/');
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await expect(page.locator('#themeSwitch [data-choice="auto"]')).toHaveAttribute('aria-pressed', 'true');
   const lightBg = await bg();
@@ -278,6 +283,8 @@ test('Instellingen: light or dark on every puzzle page, kept on this device', as
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#backLink')).toBeVisible();
   await page.goto('/puzzels/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/puzzels/instellingen/');
   await expect(page.locator('#themeSwitch [data-choice="donker"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#themeSwitch [data-choice="auto"]').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
@@ -286,7 +293,7 @@ test('Instellingen: light or dark on every puzzle page, kept on this device', as
 
 test('Instellingen: Licht wins over a dark system, the browser bar follows; the embed has no way back', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await open(page, '/puzzels/');
+  await open(page, '/puzzels/instellingen/');
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const darkBg = await bg();
   await page.locator('#themeSwitch [data-choice="licht"]').click();
@@ -296,7 +303,7 @@ test('Instellingen: Licht wins over a dark system, the browser bar follows; the 
   await page.goto('/klassiek/woordzoeker/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#f4f1ea');
-  await page.goto('/puzzels/');
+  await page.goto('/puzzels/instellingen/');
   await page.locator('#themeSwitch [data-choice="auto"]').click();
   await expect(page.locator('meta[name="theme-color"][media*="dark"]')).toHaveAttribute('content', '#13161d');
   await expect(page.locator('meta[name="theme-color"][media*="light"]')).toHaveAttribute('content', '#f4f1ea');
@@ -305,14 +312,87 @@ test('Instellingen: Licht wins over a dark system, the browser bar follows; the 
   await expect(page.locator('#backLink')).toBeHidden();
 });
 
-test('home: a puzzle started at another level shows as busy', async ({ page }) => {
-  await page.addInitScript((d) => {
-    localStorage.setItem(`honeybomb:v1:klassiek:p:sudoku:moeilijk:${d}`, JSON.stringify({ ms: 65000 }));
-  }, DATE);
+test('a tile plays at once: a new puzzle at the easiest level, continued until finished; the badge is today\'s', async ({ page }) => {
   await open(page, '/puzzels/');
-  await expect(page.locator('#sdState')).toHaveAttribute('data-state', 'busy');
-  await expect(page.locator('#sdState')).toContainText('Bezig · 1:05');
-  await expect(page.locator('#sdState')).toContainText('Moeilijk');
+  await page.locator('#tileSudoku').click();
+  await expect(page).toHaveURL(/\/klassiek\/sudoku\/\?niveau=makkelijk&nr=[a-z0-9]+$/);
+  await expect(page.locator('#meta')).toHaveText('Nieuwe puzzel');
+  await expect(page.locator('.sd-cell')).toHaveCount(81);
+  const first = page.url();
+  // without the full version the other levels of a new puzzle carry a lock and open the offer
+  await expect(page.locator('#levels [data-level="normaal"]')).toHaveAttribute('data-locked', 'true');
+  await page.locator('#levels [data-level="normaal"]').click();
+  await expect(page.locator('#unlockDialog')).toContainText('onbeperkt nieuwe puzzels op elk niveau');
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(first);
+  // the tile continues the unfinished one
+  await page.locator('.kl-back').click();
+  await page.locator('#tileSudoku').click();
+  await expect(page).toHaveURL(first);
+  // "Nieuwe puzzel" takes this page's place: back goes to the home
+  await page.locator('#newPuzzle').click();
+  await expect(page).toHaveURL(/nr=[a-z0-9]+$/);
+  expect(page.url()).not.toBe(first);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/puzzels\/$/);
+  // the badge: today's puzzle, free at every level
+  await page.locator('#dailySudoku').click();
+  await expect(page.locator('#meta')).toContainText('Puzzel van vandaag');
+  await page.locator('#levels [data-level="moeilijk"]').click();
+  await expect(page).toHaveURL(/niveau=moeilijk$/);
+  await expect(page.locator('.sd-cell')).toHaveCount(81);
+});
+
+test('a new puzzle above the easiest level is locked without the full version, open with it', async ({ page }) => {
+  await open(page, '/klassiek/woordzoeker/?niveau=groot&nr=abcd1234');
+  await expect(page.locator('.kl-locked')).toContainText('Op het makkelijkste niveau zijn ze gratis');
+  await page.locator('#freePuzzle').click();
+  await expect(page).toHaveURL(/niveau=klein&nr=[a-z0-9]+$/);
+  await expect(page.locator('.ws-cell')).toHaveCount(WS_SIZES.klein.size ** 2);
+  // with a code: the tile plays at the remembered level
+  await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:pref:extra:woordzoeker', 'null'));
+  await page.goto('/puzzels/instellingen/');
+  await page.locator('#codeBtn').click();
+  await passGate(page);
+  await page.locator('#codeInput').fill(await signCode(11));
+  await page.locator('#codeSubmit').click();
+  await page.locator('#codeDone').click();
+  await page.goto('/klassiek/woordzoeker/?niveau=groot');
+  await expect(page.locator('#meta')).toContainText('Puzzel van vandaag');
+  await page.goto('/puzzels/');
+  await page.locator('#tileWoordzoeker').click();
+  await expect(page).toHaveURL(/niveau=groot&nr=[a-z0-9]+$/);
+  await expect(page.locator('.ws-cell')).toHaveCount(WS_SIZES.groot.size ** 2);
+  await expect(page.locator('#levels [data-locked]')).toHaveCount(0);
+});
+
+test('Honeybomb from the tile: Vrij spel at the easiest level, not counted, another puzzle at once', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await page.locator('#tileHoneybomb').click();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await expect(page.locator('#levelSwitch [data-level="easy"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#practiceNote')).toContainText('Nieuwe puzzels op Moeilijk horen bij de volledige versie');
+  await expect(page.locator('#levelSwitch [data-level="easy"]')).toHaveAttribute('aria-pressed', 'true');
+  // a round that runs out
+  await page.locator('#playBtn').click();
+  await page.clock.runFor(120_000);
+  await expect(page.locator('#againBtn')).toBeVisible();
+  await expect(page.locator('#shareBtn')).toHaveCount(0);
+  await expect(page.locator('#streak')).toHaveCount(0);
+  // nothing recorded: no stats, no streak
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /stats/.test(k)))).toEqual([]);
+  await page.locator('#againBtn').click();
+  await expect(page.locator('#result')).toBeHidden();
+  await expect(page.locator('#playBtn')).toBeVisible();
+  await expect(page.locator('#dailyLink')).toBeHidden();
+  // the day's own puzzle: its result offers Vrij spel
+  await page.goto('/?lang=nl&d=easy');
+  await page.locator('#playBtn').click();
+  await page.clock.runFor(120_000);
+  await expect(page.locator('#shareBtn')).toBeVisible();
+  await expect(page.locator('#practiceBtn')).toHaveAttribute('href', '/?lang=nl&nieuw=1');
 });
 
 test('the fonts load from this site under the CSP', async ({ page }) => {
@@ -339,7 +419,7 @@ test.describe('offline', () => {
     await page.goto('/klassiek/woordzoeker/');
     await expect(page.locator('.ws-words li').first()).toBeVisible();
     await page.goto('/puzzels/');
-    await expect(page.locator('#cardSudoku')).toBeVisible();
+    await expect(page.locator('#tileSudoku')).toBeVisible();
     await context.setOffline(false);
   });
 });

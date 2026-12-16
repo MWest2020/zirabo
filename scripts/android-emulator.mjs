@@ -6,10 +6,12 @@
 //
 // Installs and starts the app, then reads the screen through uiautomator (the WebView's text, by
 // --force-renderer-accessibility on the emulator's debuggable system image) and taps:
-//   - the app starts on the puzzle home: the Klassiek cards and the full version as the app sells it
-//     (Google Play and "Al een code?"), never the website's code card or payment link;
-//   - a tap on Sudoku opens /klassiek/sudoku/ (a folder page: MainActivity maps it to its index.html),
-//     not the Honeybomb game that Capacitor would serve for a path without a file name;
+//   - the app starts on the puzzle home (the tiles); the gear opens Instellingen with the full version
+//     as the app sells it (Google Play and "Al een code?"), never the website's code card or payment
+//     link; the back button returns to the home;
+//   - a tap on the Sudoku tile opens a new sudoku (/klassiek/sudoku/?nieuw=1, a folder page:
+//     MainActivity maps it to its index.html), not the Honeybomb game that Capacitor would serve for
+//     a path without a file name;
 //   - the back button returns to the home; the app is still running and did not crash.
 // The emulator image has no Google Play, so the store answers "not reachable": that is expected here.
 import { execFileSync } from 'node:child_process';
@@ -99,27 +101,33 @@ for (let i = 0; i < 30 && !started; i++) {
 if (!started) problems.push('the app did not start');
 
 async function check() {
-  // 1. the puzzle home, as the app has it
+  // 1. the puzzle home, as the app has it: the tiles
   const home = await seek(/Woordzoeker/, 0);
   if (!home) throw new Error('the app did not start on the puzzle home (no "Woordzoeker")');
+  say(`home: ${words(await screen()).join(' | ').slice(0, 300)}`);
+  // 2. the gear: Instellingen with the full version as the app sells it
+  const gear = await seek(/^Instellingen$/, 0);
+  if (!gear) throw new Error('no gear (Instellingen) on the home');
+  adb('shell', 'input', 'tap', ...centre(gear).map(String));
+  await sleep(4000);
   const full = await seek(/Al een code\? Vul hem hier in/);
-  if (!full) problems.push('the home has no "Al een code? Vul hem hier in" (the app\'s full version card)');
+  if (!full) problems.push('Instellingen has no "Al een code? Vul hem hier in" (the app\'s full version card)');
   const seen = words(await screen()).join(' | ');
-  say(`home: ${seen.slice(0, 300)}`);
+  say(`instellingen: ${seen.slice(0, 300)}`);
   for (const w of [/Ik heb al een code/, /Naar betalen/, /Stripe/, /website/i, /preview/i]) {
-    if (w.test(seen)) problems.push(`the home shows ${w} (website-only)`);
+    if (w.test(seen)) problems.push(`Instellingen shows ${w} (website-only)`);
   }
-  // 2. a folder page: /klassiek/sudoku/
-  adb('shell', 'input', 'swipe', '540', '600', '540', '1800', '300'); // back to the top
-  await sleep(1000);
+  adb('shell', 'input', 'keyevent', '4');
+  await sleep(3000);
+  // 3. a folder page: the Sudoku tile opens a new sudoku
   const sudoku = await seek(/^Sudoku$/);
-  if (!sudoku) throw new Error('no Sudoku card on the home');
+  if (!sudoku) throw new Error('no Sudoku tile on the home');
   adb('shell', 'input', 'tap', ...centre(sudoku).map(String));
   await sleep(4000);
-  const page = await seek(/Puzzel van vandaag/, 2);
-  if (!page) problems.push(`a tap on Sudoku did not open the sudoku page: ${words(await screen()).slice(0, 20).join(' | ')}`);
+  const page = await seek(/Nieuwe puzzel/, 2);
+  if (!page) problems.push(`a tap on Sudoku did not open a new sudoku: ${words(await screen()).slice(0, 20).join(' | ')}`);
   else say('sudoku page open');
-  // 3. back to the home
+  // 4. back to the home
   adb('shell', 'input', 'keyevent', '4');
   await sleep(3000);
   if (!(await seek(/Woordzoeker/, 2))) problems.push('the back button did not return to the home');
