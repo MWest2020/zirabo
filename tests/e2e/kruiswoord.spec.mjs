@@ -39,9 +39,25 @@ test('kruiswoord: the tile sits in Woorden; type, check, a hint letter, and solv
   await expect(sq(page, r0, c0)).toHaveClass(/wrong/);
   await expect(page.locator('#status')).toContainText('klopt niet');
 
-  // a hint fills the first wrong or empty square of the word
-  await sq(page, r0, c0).click(); // the same square again: the other direction if there is one
+  // a hint fills the first wrong or empty square of the word, underlined, and can not be typed over
+  await sq(page, r0, c0).click();
+  // (the first square starts the first clue; a square that starts two words may show either)
+  const here = p.entries.filter((e) => e.row === r0 && e.col === c0).map((e) => e.clue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  await expect(page.locator('#clue')).toContainText(new RegExp(here.join('|')));
   await page.locator('#hintBtn').click();
+  await expect(sq(page, r0, c0)).toHaveClass(/given/);
+  await expect(sq(page, r0, c0)).toHaveText(new RegExp(first.word[0]));
+  // a square where an across and a down word cross: a second tap switches to the other clue
+  const cross = p.entries.find((e) => e.dir === 'down' && p.entries.some((a) => a.dir === 'across'
+    && a.row >= e.row && a.row < e.row + e.word.length && e.col >= a.col && e.col < a.col + a.word.length));
+  if (cross) {
+    const across = p.entries.find((a) => a.dir === 'across' && a.row >= cross.row && a.row < cross.row + cross.word.length && cross.col >= a.col && cross.col < a.col + a.word.length);
+    await sq(page, across.row, cross.col).click();
+    const before = await page.locator('#clue').textContent();
+    await sq(page, across.row, cross.col).click();
+    await expect(page.locator('#clue')).not.toHaveText(before);
+    await expect(page.locator('#clue')).toContainText(/horizontaal|verticaal/);
+  }
 
   // fill every square from the answer, one click and one letter each
   for (let r = 0; r < p.rows; r++) {
@@ -69,9 +85,16 @@ test('kruiswoord: English clues with EN; the choice is kept; a new puzzle is fre
   await sq(page, p.entries[0].row, p.entries[0].col).click();
   await page.locator(`.kw-key[data-key="${p.entries[0].word[0]}"]`).click();
   await expect(sq(page, p.entries[0].row, p.entries[0].col)).toHaveText(new RegExp(p.entries[0].word[0]));
-  await sq(page, p.entries[0].row, p.entries[0].col).click();
+  // the page's ⌫ and a real Backspace both clear a letter
   await sq(page, p.entries[0].row, p.entries[0].col).click();
   await page.locator('.kw-key[data-key="back"]').click();
+  await expect(sq(page, p.entries[0].row, p.entries[0].col).locator('.kw-ch')).toHaveText('');
+  await page.keyboard.press(p.entries[0].word[0].toLowerCase());
+  await sq(page, p.entries[0].row, p.entries[0].col).click();
+  await sq(page, p.entries[0].row, p.entries[0].col).click();
+  await page.keyboard.press('Backspace');
+  await expect(sq(page, p.entries[0].row, p.entries[0].col).locator('.kw-ch')).toHaveText('');
+  await expect(page.locator('#clue')).toHaveAttribute('lang', 'en');
   await page.reload();
   await expect(page.locator('#langs button[data-lang="en"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#newPuzzle').click();

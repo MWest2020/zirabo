@@ -628,8 +628,8 @@ dialog p { margin: 0 0 10px; }
 
 .kw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .kw-meta .kl-meta { margin: 0; }
-.kw-lang { display: inline-flex; border: 1.5px solid var(--z-line-strong); border-radius: 999px; overflow: hidden; }
-.kw-lang button { min-width: 44px; min-height: 36px; padding: 2px 12px; border: 0; background: var(--z-surface); font-weight: 700; font-size: .85rem; cursor: pointer; }
+.kw-lang { display: inline-flex; padding: 2px; border: 1.5px solid var(--z-line-strong); border-radius: 999px; background: var(--z-surface); }
+.kw-lang button { min-width: 44px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 999px; background: var(--z-surface); color: var(--z-ink); font-weight: 700; font-size: .85rem; cursor: pointer; }
 .kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); }
 
 .kw-grid {
@@ -639,16 +639,16 @@ dialog p { margin: 0 0 10px; }
   max-width: 520px;
   margin: 0 auto;
 }
-.kw-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }
-.kw-grid[data-cols="5"] { grid-template-columns: repeat(5, 1fr); }
-.kw-grid[data-cols="6"] { grid-template-columns: repeat(6, 1fr); }
-.kw-grid[data-cols="7"] { grid-template-columns: repeat(7, 1fr); }
-.kw-grid[data-cols="8"] { grid-template-columns: repeat(8, 1fr); }
-.kw-grid[data-cols="9"] { grid-template-columns: repeat(9, 1fr); }
-.kw-grid[data-cols="10"] { grid-template-columns: repeat(10, 1fr); }
-.kw-grid[data-cols="11"] { grid-template-columns: repeat(11, 1fr); }
-.kw-grid[data-cols="12"] { grid-template-columns: repeat(12, 1fr); }
-.kw-grid[data-cols="13"] { grid-template-columns: repeat(13, 1fr); }
+.kw-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); max-width: 192px; }
+.kw-grid[data-cols="5"] { grid-template-columns: repeat(5, 1fr); max-width: 240px; }
+.kw-grid[data-cols="6"] { grid-template-columns: repeat(6, 1fr); max-width: 288px; }
+.kw-grid[data-cols="7"] { grid-template-columns: repeat(7, 1fr); max-width: 336px; }
+.kw-grid[data-cols="8"] { grid-template-columns: repeat(8, 1fr); max-width: 384px; }
+.kw-grid[data-cols="9"] { grid-template-columns: repeat(9, 1fr); max-width: 432px; }
+.kw-grid[data-cols="10"] { grid-template-columns: repeat(10, 1fr); max-width: 480px; }
+.kw-grid[data-cols="11"] { grid-template-columns: repeat(11, 1fr); max-width: 528px; }
+.kw-grid[data-cols="12"] { grid-template-columns: repeat(12, 1fr); max-width: 576px; }
+.kw-grid[data-cols="13"] { grid-template-columns: repeat(13, 1fr); max-width: 624px; }
 
 .kw-block { aspect-ratio: 1; }
 .kw-cell {
@@ -677,6 +677,7 @@ dialog p { margin: 0 0 10px; }
 .kw-cell.wrong { color: var(--z-bad); border-color: var(--z-bad); }
 .kw-cell.wrong::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--z-bad) calc(50% - 1.5px), var(--z-bad) calc(50% + 1.5px), transparent calc(50% + 1.5px)); border-radius: 4px; opacity: .8; }
 .kw-cell.sel.wrong { color: var(--accent-on); }
+.kw-cell.sel.wrong::after { background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--accent-on) calc(50% - 1.5px), var(--accent-on) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
 [data-done="true"] .kw-cell { border-color: var(--accent); }
 
 .kw-clue {
@@ -703,6 +704,7 @@ dialog p { margin: 0 0 10px; }
   border: 1.5px solid var(--z-line-strong);
   border-radius: 8px;
   background: var(--z-surface);
+  color: var(--z-ink);
   font-weight: 700;
   font-size: 1.05rem;
   cursor: pointer;
@@ -713,7 +715,7 @@ dialog p { margin: 0 0 10px; }
 @media (min-width: 640px) { .kw-clues { grid-template-columns: 1fr 1fr; } }
 .kw-part h2 { margin: 8px 0 4px; font-size: 1.1rem; }
 .kw-list { list-style: none; margin: 0; padding: 0; }
-.kw-li { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: .93rem; cursor: pointer; }
+.kw-li { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--z-ink); text-align: left; font-size: .93rem; cursor: pointer; }
 .kw-li b { display: inline-block; min-width: 1.6em; }
 .kw-len { color: var(--z-ink-soft); }
 .kw-list li.on .kw-li { background: var(--accent-soft); }

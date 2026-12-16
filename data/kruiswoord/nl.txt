@@ -11,7 +11,7 @@ bakker | Hij staat vroeg op voor het brood
 bank | Zitmeubel in de woonkamer, of de plek voor je geld
 beer | Groot harig dier dat de winter verslaapt
 berg | Hoge bult in het landschap, soms met sneeuw op de top
-beker | Drinkgerei met een oor, voor thee of melk
+beker | Drinkgerei voor melk of limonade
 bever | Knaagdier dat dammen bouwt van takken
 bier | Schuimende drank uit gerst en hop
 blad | Groeit aan een boom en valt in de herfst
@@ -21,14 +21,14 @@ boer | Werkt op het land en houdt koeien
 boom | Plant met een stam, takken en een kroon
 boot | Varend vervoermiddel
 bord | Daar ligt je eten op
-boter | Gele smeersel uit room
+boter | Geel smeersel uit room
 brief | Geschreven bericht in een envelop
 bril | Twee glazen op je neus om beter te zien
 brood | Gebakken uit meel, water en gist
 brug | Verbindt de twee oevers van een rivier
 buik | Daar komt je eten terecht
 dans | Bewegen op de maat van muziek
-deur | Daar loop je door een kamer in
+deur | Daardoor loop je een kamer in
 dief | Iemand die steelt
 dier | Levend wezen dat geen plant is
 dijk | Wal die het water tegenhoudt
@@ -51,13 +51,13 @@ geit | Dier met hoorns en een sik
 geld | Munten en briefjes om mee te betalen
 glas | Doorzichtig materiaal, ook om uit te drinken
 goud | Geel edelmetaal
-gras | Groen tapijt van het grasveld
+gras | Groene sprieten op het gazon
 groente | Wortel, prei of spinazie
 haai | Roofvis met scherpe tanden
 haan | Kraait bij het opgaan van de zon
 haar | Groeit op je hoofd
 hagel | IJsballetjes die uit de lucht vallen
-hand | Vijf vingers en een duim aan je arm
+hand | Vier vingers en een duim aan het eind van je arm
 haven | Plek waar schepen aanleggen
 hemel | Lucht boven ons, blauw of bewolkt
 hert | Bosdier met een gewei
@@ -230,7 +230,7 @@ rots | Grote harde steen
 schaar | Knipt papier
 schaduw | Donkere vlek die met je meeloopt in de zon
 schelp | Huisje van een weekdier op het strand
-schilder | Hij maakt schilderijen of verft huizen
+schilder | Hij verft huizen of maakt kunst met een kwast
 sloot | Smal watertje tussen de weilanden
 spin | Achtpotig diertje met een web
 spoor | Rails voor de trein, of een voetafdruk
