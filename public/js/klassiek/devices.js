@@ -49,16 +49,19 @@ export const APPLE = Object.freeze({ bundle: null, product: null });
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** A random 128-bit device id, made once and kept in localStorage. Never derived from the device. */
-export function deviceId(ls = globalThis.localStorage, rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))) {
+export function deviceId(ls, rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))) {
+  let store = ls;
   try {
-    const had = ls?.getItem(DEVICE_KEY);
+    // reading localStorage itself can throw where storage is blocked
+    if (store === undefined) store = globalThis.localStorage;
+    const had = store?.getItem(DEVICE_KEY);
     if (typeof had === 'string' && /^[0-9a-f]{32}$/.test(had)) return had;
   } catch {
-    /* blocked storage: a fresh id for this call */
+    store = null; // blocked storage: a fresh id for this call
   }
   const id = hex(rand(16));
   try {
-    ls?.setItem(DEVICE_KEY, id);
+    store?.setItem(DEVICE_KEY, id);
   } catch {
     /* not kept: the next call sends another random id */
   }

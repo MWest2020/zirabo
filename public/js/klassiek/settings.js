@@ -90,8 +90,9 @@ function forgetButtons(cfg, host, { code, thisDevice }, again) {
     const status = h('p', { id: 'forgetResult', role: 'status' }, 'Even bezig…');
     dialogWith(scope === 'this' ? 'Dit apparaat vergeten' : 'Andere apparaten vergeten', status);
     const r = await forgetCodeDevices(cfg, host, scope, { code });
-    status.textContent = forgetText(scope, r);
     again();
+    if (!status.isConnected) return;
+    status.textContent = forgetText(scope, r);
   });
   const others = h('button', { type: 'button', class: 'kl-btn', id: 'forgetOthers' }, 'Andere apparaten vergeten');
   others.addEventListener('click', () => run('others'));
@@ -116,6 +117,7 @@ function claimButton(cfg, host, again) {
     const status = h('p', { id: 'claimStatus', role: 'status' }, 'Even ophalen…');
     const dlg = dialogWith('Je code', status);
     const r = await claimStoreCode(cfg, host);
+    if (!status.isConnected) return; // the dialog was closed or replaced meanwhile
     if (r.result !== 'ok') { status.textContent = CLAIM_PROBLEM[r.result] ?? CLAIM_PROBLEM.offline; return; }
     status.textContent = 'Dit is de code bij je aankoop. Vul hem in op een ander apparaat.';
     const field = h('textarea', { id: 'claimCode', rows: '3', readonly: true, autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Je code' });

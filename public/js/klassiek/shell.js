@@ -232,7 +232,8 @@ export function showLinkResult(ctx, r, after, okText) {
     ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
     : codeProblem(r.reason);
   const extra = [];
-  if (opened) {
+  // a code that was counted (or tried): never under a Google Play purchase or restore
+  if (opened && 'activated' in r) {
     const count = countLine(r);
     if (count) extra.push(h('p', { id: 'codeCount' }, count));
     const line = wordingLine(ctx, r.home);

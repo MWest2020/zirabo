@@ -12,7 +12,7 @@
 import { zonedDate } from '../daily.js';
 import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
 import { REVOKED } from './revoked.js';
-import { activate, deviceId, forgetDevices, storeClaim, HOMES } from './devices.js';
+import { activate, deviceId, forgetDevices, storeClaim, HOMES, APP } from './devices.js';
 
 const PREFIX = 'honeybomb:v1:klassiek:';
 const DAY_MS = 86400000;
@@ -335,6 +335,8 @@ export async function redeemCode(cfg, hostname, input, { fetchFn } = {}) {
   const entry = { kind: 'code', code: r.code, at: new Date().toISOString().slice(0, 10) };
   let counted = null;
   if (flagOn(cfg, 'code-tellen', hostname)) {
+    // a device that cannot keep the code (or its id) must not use up a place at the issuer
+    if (!write('probe', 1) || !write('probe', undefined)) return { ok: false, reason: 'storage' };
     counted = await activate(r.code, deviceId(), { fetchFn });
     const { result, ...n } = counted;
     if (result === 'limit' || result === 'revoked' || result === 'invalid') return { ok: false, reason: result, code: r.code, ...n };
@@ -425,7 +427,7 @@ export async function claimStoreCode(cfg, hostname, { fetchFn } = {}) {
   if (!flagOn(cfg, 'code-ophalen', hostname) || unlockMode(cfg, hostname) !== 'store' || !storeOwned) return { result: 'off' };
   const had = read('claim', null);
   if (typeof had?.code === 'string' && (await verifyCode(had.code, codeOptions(hostname))).ok) {
-    return { result: 'ok', code: had.code, ...(HOMES.includes(had.home) ? { home: had.home } : {}) };
+    return { result: 'ok', code: had.code, home: HOMES.includes(had.home) ? had.home : APP };
   }
   const proof = billing?.proof ? await billing.proof().catch(() => null) : null;
   if (!proof) return { result: 'no-proof' };
@@ -433,7 +435,8 @@ export async function claimStoreCode(cfg, hostname, { fetchFn } = {}) {
   if (r.result !== 'ok') return r;
   const v = await verifyCode(r.code, codeOptions(hostname));
   if (!v.ok) return { result: v.reason === 'unsupported' ? 'unsupported' : 'offline' };
-  const home = r.home ? { home: r.home } : {};
+  // a Zirabo purchase's code is at home here, also when an older issuer does not say so
+  const home = { home: HOMES.includes(r.home) ? r.home : APP };
   write('claim', { code: v.code, ...home });
   return { result: 'ok', code: v.code, ...home };
 }

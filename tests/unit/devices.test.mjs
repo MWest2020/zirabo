@@ -151,6 +151,13 @@ test('the device id: random 128 bits, kept under Zirabo\'s own key, never derive
   assert.match(deviceId(ls), /^[0-9a-f]{32}$/);
   const blocked = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
   assert.match(deviceId(blocked), /^[0-9a-f]{32}$/);
+  // where reading localStorage itself throws (blocked storage): still an id, never a throw
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
+  try {
+    assert.match(deviceId(), /^[0-9a-f]{32}$/);
+  } finally {
+    delete globalThis.localStorage;
+  }
 });
 
 test('the wording: a Bazibo code works on 3 devices here, a Zirabo code on 10 (Mark, 16 Dec 2026)', () => {
@@ -212,15 +219,15 @@ test('_headers: the previews allow exactly the website\'s two addresses; the pub
     assert.ok(m, block);
     return /connect-src ([^;]*)/.exec(m[1])[1];
   };
-  const web = [FLAG_URLS['code-tellen'], FLAG_URLS['apparaten-vergeten']];
+  // the website's flags only (the store-claim is the app's): exactly the addresses of those that are on there
+  const WEB = ['code-tellen', 'apparaten-vergeten'];
+  const allowed = (values) => ["'self'", ...WEB.filter((n) => values.includes(cfg.platform.flags[n])).map((n) => FLAG_URLS[n])].join(' ');
   for (const block of ['https://honeybomb.pages.dev/*', 'https://:branch.honeybomb.pages.dev/*']) {
-    assert.equal(csp(block), `'self' ${web.join(' ')}`, block);
+    assert.equal(csp(block), allowed(['on', 'preview']), block);
   }
+  assert.equal(csp('/*'), allowed(['on']), 'the public domain: only the addresses of flags that are "on"');
+  assert.equal(csp('/*'), "'self'", 'nothing is on yet');
   assert.doesNotMatch(h, /api\.westerweel\.work\/bazibo\/store-claim/, 'the store-claim is the app\'s only');
-  const anyOn = FLAGS.some((n) => cfg.platform.flags[n] === 'on');
-  const main = csp('/*');
-  if (anyOn) for (const n of ['code-tellen', 'apparaten-vergeten']) assert.ok(cfg.platform.flags[n] !== 'on' || main.includes(FLAG_URLS[n]), `${n} is on: the main CSP must allow it`);
-  else assert.equal(main, "'self'", 'nothing is on: the public domain reaches nothing outside the site');
 });
 
 // ---------- platform.js: the calls behind the flags ----------
@@ -280,6 +287,13 @@ test('code-tellen: one call at entry; 409 refuses and keeps nothing; offline ope
     assert.deepEqual(full.calls[0].body, { code, device: ls.getItem(DEVICE_KEY), app: 'zirabo' });
     assert.equal(ls.getItem(UNLOCK), null);
     assert.equal(P.isUnlocked(cfg, 'localhost'), false);
+    // storage that will not keep the code: refused before the issuer is asked (no place used up there)
+    const failing = fakeFetch([200, { status: 'ok' }]);
+    const set = ls.setItem;
+    ls.setItem = () => { throw new Error('quota'); };
+    assert.deepEqual(await P.redeemCode(cfg, 'localhost', code, { fetchFn: failing }), { ok: false, reason: 'storage' });
+    ls.setItem = set;
+    assert.equal(failing.calls.length, 0);
     for (const [status, reason] of [[403, 'revoked'], [400, 'invalid']]) {
       assert.equal((await P.redeemCode(cfg, 'localhost', code, { fetchFn: fakeFetch([status, { error: reason }]) })).reason, reason);
     }
@@ -390,6 +404,9 @@ test('code-ophalen: only in the app, only for a Google Play purchase; the answer
     assert.deepEqual(f.calls[0].body, { store: 'play', package: 'work.westerweel.zirabo', product: 'full_unlock', token: 'tok-1' });
     assert.deepEqual(await P.claimStoreCode(cfg, 'localhost', { fetchFn: f }), r, 'kept: no second call');
     assert.equal(f.calls.length, 1);
+    ls.removeItem('honeybomb:v1:klassiek:claim');
+    const older = fakeFetch([200, { code: await signCode(9) }]);
+    assert.equal((await P.claimStoreCode(cfg, 'localhost', { fetchFn: older })).home, 'zirabo', 'an older issuer without home: a Zirabo purchase is at home here');
     ls.removeItem('honeybomb:v1:klassiek:claim');
     const forged = fakeFetch([200, { code: 'BZB1.AQEAAE_VAQIDBAUGBwgJCg.' + 'A'.repeat(86) }]);
     assert.equal((await P.claimStoreCode(cfg, 'localhost', { fetchFn: forged })).result, 'offline', 'an answer that does not verify is not shown');
