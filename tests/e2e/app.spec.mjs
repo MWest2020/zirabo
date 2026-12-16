@@ -125,5 +125,8 @@ test('app: Vrij spel without the full version keeps the easiest level, and opens
     sessionStorage.setItem('__fakePlay', JSON.stringify(window.__fakePlay));
   });
   await page.reload();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
   await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true', { timeout: 15_000 });
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('aria-pressed', 'true');
 });

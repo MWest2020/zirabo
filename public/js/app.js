@@ -91,10 +91,10 @@ async function boot() {
     } catch { /* no code check here: the free level */ }
     state.unlocked = isUnlocked(state.cfg, location.hostname);
     if (!state.unlocked) state.level = FREE_LEVEL;
-    watchUnlock();
   }
   bindStatic();
   await loadPuzzle();
+  if (state.practice) watchUnlock(); // after the first puzzle: an answer never races its load
 }
 
 /**
@@ -109,7 +109,7 @@ function watchUnlock() {
     $('practiceNote').textContent = '';
     if (!practiceOpen(state.level) && !['ready', 'set', 'go'].includes(state.round?.phase)) {
       state.level = FREE_LEVEL;
-      if (state.puzzle) loadPuzzle();
+      loadPuzzle();
       return;
     }
     syncLevelButtons($('levelSwitch'));
@@ -159,6 +159,8 @@ function nextPracticeIndex(count, todayIndex) {
 /** Loads today's puzzle for state.lang and state.level. Resolves true when it is shown. */
 async function loadPuzzle() {
   const seq = ++state.loadSeq;
+  // Vrij spel never loads a level it may not play (the full version closed during a round)
+  if (state.practice && !practiceOpen(state.level)) state.level = FREE_LEVEL;
   state.loading = true;
   $('playBtn').disabled = true;
   cancelAnimationFrame(state.raf);
