@@ -619,6 +619,10 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-rg8 { fill: var(--z-rg8); }
 .z-art .a-edge { fill: none; stroke: var(--z-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .z-art .a-star { fill: var(--accent); }
+.z-art .a-ring { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.z-art .a-dim { fill: var(--z-surface-2); }
+.z-art .a-empty { fill: none; stroke: var(--z-line-strong); stroke-width: 1.6; }
+.z-art .a-on { fill: var(--accent-on); }
 
 /* ---------- kruiswoord ---------- */
 
@@ -714,6 +718,40 @@ dialog p { margin: 0 0 10px; }
 .kw-len { color: var(--z-ink-soft); }
 .kw-list li.on .kw-li { background: var(--accent-soft); }
 .kw-list li.full .kw-li { color: var(--z-ink-soft); }
+
+/* ---------- woordraden ---------- */
+
+.wr-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: .85rem; color: var(--z-ink-soft); }
+.wr-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.wr-legend .wr-tile { width: 26px; height: 26px; font-size: .8rem; }
+.wr-shape { color: var(--z-ink-soft); }
+
+.wr-board { display: grid; gap: 6px; width: 100%; max-width: 360px; margin: 0 auto; }
+.wr-row { display: grid; gap: 6px; }
+.wr-board[data-n="4"] .wr-row { grid-template-columns: repeat(4, 1fr); padding: 0 9%; }
+.wr-board[data-n="5"] .wr-row { grid-template-columns: repeat(5, 1fr); }
+.wr-board[data-n="6"] .wr-row { grid-template-columns: repeat(6, 1fr); }
+.wr-row[data-bad="true"] .wr-tile { border-color: var(--z-bad); }
+
+.wr-tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--z-line);
+  border-radius: 8px;
+  background: var(--z-surface);
+  color: var(--z-ink);
+  font-weight: 750;
+  font-size: min(7vw, 1.7rem);
+  line-height: 1;
+}
+.wr-tile.typed { border-color: var(--z-line-strong); }
+/* the marks by shape as well as colour: square = right place, round = elsewhere, struck = absent */
+.wr-tile.right, .kw-key.right { background: var(--accent); border-color: var(--accent); color: var(--accent-on); border-radius: 3px; }
+.wr-tile.elsewhere, .kw-key.elsewhere { background: var(--accent-soft); border: 3px solid var(--accent); color: var(--accent-ink); border-radius: 50%; }
+.wr-tile.absent, .kw-key.absent { background: var(--z-surface-2); border-color: var(--z-surface-2); color: var(--z-ink-soft); text-decoration: line-through; text-decoration-thickness: 2px; }
+.wr-keys .kw-key.kw-wide { font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
