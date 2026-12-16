@@ -102,8 +102,17 @@ Play App Signing: Google keeps the app signing key; we hold only the upload key 
   that file; without either the release is unsigned.
 - repository secrets `ZIRABO_UPLOAD_KEYSTORE_B64` and `ZIRABO_UPLOAD_KEYSTORE_PASSWORD` (the
   workflow `android`).
-- backup: OpenBao KV v2 `kv/honeybomb/play-upload` (path from before the rename) (fields `keystore_b64`, `store_password`,
-  `key_alias`, `key_password`, `cert_sha256`), as Bazibo's `kv/bubbels/play-upload`.
+- backup: OpenBao KV v2 `kv/zirabo/play-upload` (written 16 Dec 2026, version 1; fields `keystore_b64`,
+  `store_password`, `key_alias`, `key_password`, `cert_sha256`), as Bazibo's `kv/bubbels/play-upload`. Checked
+  after writing: `cert_sha256` read back equals the certificate below, and the keystore decoded from
+  `keystore_b64` has the same SHA-256 as the local file. Read a field from jumpy (homelab runbook
+  "Key backups", section "Other secrets in OpenBao KV"):
+
+  ```sh
+  R=$(kubectl -n openbao get secret openbao-keys -o jsonpath='{.data.root_token}' | base64 -d)
+  kubectl -n openbao exec -i openbao-0 -- env BAO_ADDR=http://127.0.0.1:8200 BAO_TOKEN=$R \
+    bao kv get -field=cert_sha256 kv/zirabo/play-upload </dev/null
+  ```
 - upload certificate SHA-256:
   `71:79:D0:E7:FB:37:C3:EF:06:CC:E0:96:D3:4D:D1:41:78:D2:21:DE:34:A0:A1:7D:03:85:ED:18:FF:1C:F5:AE`
 
