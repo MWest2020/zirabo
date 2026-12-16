@@ -8,7 +8,7 @@ The Console's wording changes now and then; the answers below are the facts to m
 
 What the Play API can fill (`scripts/play-listing.py`, `scripts/play-internal.py`) once the service
 account has access: the store listing texts (nl-NL, en-US), the contact e-mail, the icon, feature
-graphics and screenshots, and uploads to the internal testing track. Everything under "App content"
+graphics and screenshots, the website, and uploads to the internal testing track. Everything under "App content"
 below is Console-only (Data safety has an API, but it takes the CSV that Play Console exports; the
 answer is a single "No", so the Console is quicker).
 
@@ -40,10 +40,10 @@ answer is a single "No", so the Console is quicker).
 5. **On the phone**, from the testing link: buy, restart (also offline), `Aankoop herstellen` after a
    reinstall, a Bazibo code through `Al een code?`, the Sudoku and Woordzoeker archive open.
 6. **Privacy policy.** Policy › App content › Privacy policy › URL:
-   `https://github.com/MWest2020/zirabo/blob/main/PRIVACY.md`
-   (works now; once the site is live, change it to `https://zirabo.westerweel.work/privacy/`). For
-   production use the site's address: Play asks for a plain, non-editable page, and a GitHub file view
-   is not always accepted by review.
+   `https://zirabo.westerweel.work/privacy/`
+   (Zirabo's public site, live since 16 Dec 2026: the page `public/privacy/`, Dutch and English;
+   docs/how-to/public-site.md). If you already entered the GitHub address, replace it with this one:
+   Play asks for a plain, non-editable page, and a GitHub file view is not always accepted by review.
 7. **App access.** App content › App access › `All functionality in my app is available without any access restrictions`.
    (No login. The full version is a Google Play purchase that a reviewer can make like any player;
    Bazibo is approved with the same answer.)
@@ -79,7 +79,8 @@ answer is a single "No", so the Console is quicker).
 13. **Store settings.** Grow users › Store presence › Store settings:
     - App or game: `Game`; Category: `Word`
     - Tags: `Puzzle`, `Word`, `Sudoku` (as far as Play offers them)
-    - E-mail: `mark@westerweel.work`; Website: leave empty until the site is live
+    - E-mail: `mark@westerweel.work`; Website: `https://zirabo.westerweel.work/` (`scripts/play-listing.py`
+      sets it too)
 14. **Store listing** (only if the agent reports the API could not do it): the texts in
     `store/listing-nl.md` (Dutch, default) and `store/listing-en.md` (English); graphics:
     `store/play-icon-512.png`, `store/feature-graphic-1024x500.png` (Dutch),

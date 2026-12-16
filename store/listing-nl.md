@@ -41,6 +41,6 @@ Gemaakt door Westerweel Works.
 ## Store settings
 
 - App category: Games › Word. Tags: Puzzle, Word, Sudoku (up to five; pick what Play offers).
-- Contact e-mail: mark@westerweel.work. Website: none until the site is live (then the site's address).
-- Privacy policy URL: `https://zirabo.westerweel.work/privacy/` (the page `public/privacy/`;
-  reachable once the site is live, see [forms.md](forms.md)).
+- Contact e-mail: mark@westerweel.work. Website: `https://zirabo.westerweel.work/`.
+- Privacy policy URL: `https://zirabo.westerweel.work/privacy/` (the page `public/privacy/` on Zirabo's
+  public site, see [forms.md](forms.md)).

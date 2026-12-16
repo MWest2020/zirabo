@@ -9,3 +9,4 @@ app/www/
 *.jks
 keystore.properties
 __pycache__/
+dist/

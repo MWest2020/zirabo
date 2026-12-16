@@ -2,8 +2,9 @@
 
 Daily puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klassiek**
 (woordzoeker, sudoku, the kruiswoordraadsel next), with a free puzzle of the day per game and a €1
-full version. On the web and as the Android app Zirabo (`work.westerweel.zirabo`). Privacy:
-[PRIVACY.md](PRIVACY.md) (the site's `/privacy/`). This repository was `MWest2020/honeybomb` until
+full version. On the web and as the Android app Zirabo (`work.westerweel.zirabo`). Public site:
+https://zirabo.westerweel.work (landing page and the privacy policy
+[/privacy/](https://zirabo.westerweel.work/privacy/), also [PRIVACY.md](PRIVACY.md)). This repository was `MWest2020/honeybomb` until
 15 Dec 2026.
 
 ## Honeybomb
@@ -55,7 +56,8 @@ takes a minute or two.
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
 | `design/app/`, `store/` | The app icon's drawings (the three variants in `design/app/variants/`, contact sheet: `node scripts/icon-sheet.mjs`); the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
-| `public/privacy/`, `PRIVACY.md` | Zirabo's privacy policy (the page, and the same text on GitHub until the site is live) |
+| `public/privacy/`, `PRIVACY.md` | Zirabo's privacy policy (the page, and the same text on GitHub) |
+| `site/`, `scripts/build-site.mjs`, `scripts/deploy-site.sh` | Zirabo's public site on https://zirabo.westerweel.work: the landing page plus `/privacy/`, an allowlist without any puzzle or script ([docs/how-to/public-site.md](docs/how-to/public-site.md)) |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
 | `docs/open-questions.md` | Open questions with their defaults |
@@ -82,7 +84,12 @@ On a host without root, WebKit's system libraries can be missing; CI installs th
 
 ## Deploy
 
-Hosting is a Cloudflare Pages project named `honeybomb` (direct upload).
+Two Cloudflare Pages projects (direct upload), details and rollback in
+[docs/how-to/public-site.md](docs/how-to/public-site.md):
+
+- **`zirabo`, public:** https://zirabo.westerweel.work, the landing page and the privacy policy only
+  (`scripts/deploy-site.sh`). No puzzle goes there.
+- **`honeybomb`, the acceptance site (private):** the whole platform, below.
 
 ```sh
 scripts/deploy.sh            # production branch (main): https://honeybomb.pages.dev
@@ -98,12 +105,11 @@ addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy
 
 **Going live on https://honeybomb.westerweel.work** (only after Mark says "live"):
 
-1. In the Pages project, add the custom domains `honeybomb.westerweel.work` and
-   `zirabo.westerweel.work` (Zirabo's address: its privacy page `https://zirabo.westerweel.work/privacy/`
-   goes into Play Console then). Cloudflare creates the `CNAME honeybomb → honeybomb.pages.dev` and
-   `CNAME zirabo → honeybomb.pages.dev` records in the westerweel.work zone (same account) and issues
-   the certificates. No other DNS record changes. (The Pages project keeps its name `honeybomb`: a
-   Pages project cannot be renamed.)
+1. In the Pages project, add the custom domain `honeybomb.westerweel.work`. Cloudflare creates the
+   `CNAME honeybomb → honeybomb.pages.dev` record in the westerweel.work zone (same account) and issues
+   the certificate. No other DNS record changes. (The Pages project keeps its name `honeybomb`: a
+   Pages project cannot be renamed. `zirabo.westerweel.work` is not this project's: it is the public
+   site's, project `zirabo`.)
 2. Leave the Access application on `*.pages.dev` as it is, so previews stay private. The custom
    domain is not covered by it and is public.
 3. Set `daily.launchDate` in `public/config.json` to the launch day (puzzle #1), deploy, and check

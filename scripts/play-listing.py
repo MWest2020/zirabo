@@ -1,5 +1,6 @@
 """Zirabo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL and
-en-US (store/listing-*.md), the contact details, and the graphics (icon, feature graphic, phone
+en-US (store/listing-*.md), the contact details (e-mail and the website https://zirabo.westerweel.work/,
+which must answer 200 first, as must its /privacy/), and the graphics (icon, feature graphic, phone
 screenshots). Never a release or a track.
 
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit [--not-for-review]]
@@ -15,6 +16,8 @@ import re
 import sys
 from pathlib import Path
 
+import requests
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from importlib import import_module
 
@@ -22,7 +25,11 @@ play = import_module("play-internal")
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "store"
-CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work"}
+SITE = "https://zirabo.westerweel.work/"
+# Zirabo's public site (docs/how-to/public-site.md). The privacy policy URL, SITE + "privacy/", is set
+# in Play Console under App content (store/forms.md step 6): the Play API has no field for it.
+PRIVACY = SITE + "privacy/"
+CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work", "contactWebsite": SITE}
 LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
 IMAGES = {
     "nl-NL": {
@@ -59,6 +66,10 @@ def main():
         for f in (f for fs in files.values() for f in fs):
             if not (STORE / f).exists():
                 sys.exit(f"missing store/{f}")
+    for url in (SITE, PRIVACY):
+        r = requests.get(url, timeout=30, allow_redirects=False)
+        if r.status_code != 200:
+            sys.exit(f"{url} answers {r.status_code}, not 200: the listing would point at a page that is not there")
     s = play.session()
     edit = play.open_edit(s)
     api, upload, ok = f"{play.API}/edits/{edit}", f"{play.UPLOAD}/edits/{edit}", play.ok
