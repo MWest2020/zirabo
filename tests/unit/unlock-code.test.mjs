@@ -130,7 +130,8 @@ test('platform: redeem keeps the code, every start checks it again, a bad kept c
   const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
   const store = new Map();
   const ls = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-  globalThis.window = { localStorage: ls, __hbUnlockTestKey: PUB };
+  // the offline check only: the code's calls to the issuer are tested in devices.test.mjs
+  globalThis.window = { localStorage: ls, __hbUnlockTestKey: PUB, __zbTestFlags: { 'code-tellen': false, 'apparaten-vergeten': false, 'code-ophalen': false } };
   const KEY = 'honeybomb:v1:klassiek:unlock';
   try {
     const code = await sign(payloadBytes());

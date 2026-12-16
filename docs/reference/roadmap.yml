@@ -48,8 +48,12 @@ items:
     title: "One code for everything: Bazibo's €1 web code opens the puzzles (archive, new puzzles, every level), existing Bazibo codes included; entry behind an adult question and the #unlock= link; previews only (unlock.codePublic: false)"
     status: done
     evidence: "PR feat/een-code: tests/unit/unlock-code.test.mjs (incl. a code from the issuer's own mint()), e2e code flow on Chromium/Firefox/WebKit, a real minted code checked against the deployed build, then revoked"
+  - id: code-devices
+    title: "The code's devices (Mark 16 Dec, issue #13): a code counts per app (10 in its home app, 3 in each other app), the store buyer's own code in the app (Google Play purchase token to the issuer's store-claim), forget other devices or this one, the wording wherever a code shows; behind the flags code-tellen, code-ophalen, apparaten-vergeten ('preview': previews and app test builds only)"
+    status: done
+    evidence: "PR code-ophalen: tests/unit/devices.test.mjs (request bodies, replies, flags off = no call, app build and CSP per flag), tests/e2e/devices.spec.mjs (issuer mocked: count, 409 + forget others, forget this, store-claim without link or price, flags off). The issuer's endpoints (internetnl-cli) are not deployed yet: not tried against the real server"
   - id: unlock
-    title: "€1 unlock public: unlock.codePublic true at Klassiek live, device count and the issuer's mail/claim page naming the puzzles (open question 21)"
+    title: "€1 unlock public: unlock.codePublic true at Klassiek live, the code flags 'on' after the Play Data safety form (store/forms.md step 11), the issuer's mail/claim page naming the puzzles (open question 21)"
     status: todo
     blocked_by: live
   - id: android-app

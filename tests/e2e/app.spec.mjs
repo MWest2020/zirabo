@@ -63,7 +63,8 @@ test('app: without Google Play the offer says so and leads to the code field, ne
   await expect(page.locator('#storeStatus')).toContainText('Google Play is nu niet bereikbaar', { timeout: 30_000 });
   await page.locator('#storeCode').click();
   await expect(page.locator('#codeInput')).toBeVisible();
-  await expect(page.locator('#unlockDialog')).toContainText('ook een Bazibo-code');
+  await expect(page.locator('#unlockDialog')).toContainText('Heb je al een code voor de volledige versie? Vul hem hier in.');
+  await expect(page.locator('#unlockDialog')).not.toContainText('Bazibo'); // no other app named on the empty field (store-compliance.md)
   await noWebsiteSelling(page);
   await page.locator('#codeInput').fill('BZB1.dit-is-geen-code');
   await page.locator('#codeSubmit').click();

@@ -7,6 +7,18 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+# The previews (behind Cloudflare Access), where the 'preview' flags of platform.flags in config.json
+# are on: the same policy plus exactly the two addresses the website uses at the issuer (devices.js:
+# counting and forgetting devices; the store-claim is the app's only). The public domain keeps
+# connect-src 'self' until a flag is 'on' (tests/unit/devices.test.mjs checks both).
+https://honeybomb.pages.dev/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.westerweel.work/bazibo/activate https://api.westerweel.work/bazibo/devices/forget; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
+https://:branch.honeybomb.pages.dev/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.westerweel.work/bazibo/activate https://api.westerweel.work/bazibo/devices/forget; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
 /embed
   ! Content-Security-Policy
   ! X-Frame-Options

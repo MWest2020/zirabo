@@ -4,8 +4,9 @@ import {
   klassiekOpen, unlockMode, isUnlocked, previewUnlock, archiveDates, dateLabel, pickPuzzle, needsUnlock,
   today, doneEntry, formatTime, registerOffline, loadPref, savePref, loadUnlock, redeemCode,
   startStore, buyStore, restoreStore, storePrice, onUnlockChange, isNativeApp, freeLevel, lastExtra,
-  rememberExtra, forgetExtra,
+  rememberExtra, forgetExtra, flagOn, forgetCodeDevices,
 } from './platform.js';
+import { countLine, wording } from './devices.js';
 import { createNativeBilling } from './billing-native.js';
 import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
@@ -139,6 +140,8 @@ export function watchUnlockLink(ctx, after) {
 
 const CODE_PROBLEM = {
   off: 'Een code invullen kan hier nog niet.',
+  limit: 'Deze code staat al op het hoogste aantal apparaten met Zirabo.',
+  invalid: 'Deze code wordt nu niet geaccepteerd. Probeer het later nog eens.',
   revoked: 'Deze code is ingetrokken. Klopt dat niet? Mail mark@westerweel.work.',
   unsupported: 'Deze browser is te oud voor codes; probeer Chrome, Firefox of Safari (bijgewerkt).',
   storage: 'Je browser blokkeert opslag hier, dus de code kan niet onthouden worden.',
@@ -151,6 +154,70 @@ const APP_CODE_PROBLEM = {
 const codeProblem = (reason) => (isNativeApp() ? APP_CODE_PROBLEM[reason] : null)
   ?? CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
 
+/** The line about the device limits for a code's home app, wherever a code is entered or shown; '' while codes are not counted. */
+export function wordingLine(ctx, home) {
+  if (!flagOn(ctx.cfg, 'code-tellen', ctx.host)) return '';
+  return wording(home, { forget: flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) });
+}
+
+/**
+ * The line on the empty code field. In the app other apps are named only after a code was accepted
+ * or claimed (Bazibo docs/reference/store-compliance.md): there only the neutral sentence, if any.
+ */
+function entryLine(ctx) {
+  if (!flagOn(ctx.cfg, 'code-tellen', ctx.host)) return '';
+  if (!isNativeApp()) return wordingLine(ctx);
+  return flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) ? 'Je kunt oude apparaten zelf weghalen.' : '';
+}
+
+const FORGET_PROBLEM = {
+  unknown: 'Dit apparaat telde nog niet mee voor deze code.',
+  revoked: CODE_PROBLEM.revoked,
+  off: 'Dat kan hier nog niet.',
+};
+/** What a forget call did, in words. */
+export function forgetText(scope, r) {
+  if (r.result === 'ok') {
+    const gone = scope === 'this' ? 'Dit apparaat is vergeten; de code is van dit apparaat gehaald.'
+      : r.forgotten === 1 ? '1 ander apparaat is vergeten.' : `${Number.isInteger(r.forgotten) ? r.forgotten : 'De'} andere apparaten zijn vergeten.`;
+    return scope === 'this' ? gone : [gone, countLine(r)].filter(Boolean).join(' ');
+  }
+  if (scope === 'this' && r.result === 'unknown') return 'Dit apparaat telde nog niet mee; de code is van dit apparaat gehaald.';
+  return FORGET_PROBLEM[r.result] ?? 'Dat lukt nu niet. Probeer het later nog eens.';
+}
+
+/**
+ * A code refused because it is on 10 devices already (409): say so, and (flag apparaten-vergeten)
+ * offer to forget the other devices of that code, then try this one again.
+ */
+function showLimit(ctx, r, after) {
+  const dlg = $('unlockDialog');
+  dlg.textContent = '';
+  const close = h('button', { type: 'button', class: 'kl-btn', id: 'codeDone' }, 'Sluiten');
+  close.addEventListener('click', () => dlg.close());
+  const note = h('p', { class: 'kl-hint', id: 'forgetResult', role: 'status' });
+  const full = Number.isInteger(r.limit) ? `Deze code staat al op ${r.limit} apparaten met Zirabo.` : codeProblem('limit');
+  const body = [h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, full)];
+  const line = wordingLine(ctx, r.home);
+  if (line) body.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
+  const actions = h('div', { class: 'kl-actions' });
+  if (flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) && r.code) {
+    body.push(h('p', {}, 'Gebruik je de code niet meer op een ander apparaat? Vergeet de andere apparaten; dit apparaat gaat dan open.'));
+    const others = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'forgetOthers' }, 'Andere apparaten vergeten');
+    others.addEventListener('click', async () => {
+      others.disabled = true;
+      note.textContent = 'Even bezig…';
+      const f = await forgetCodeDevices(ctx.cfg, ctx.host, 'others', { code: r.code });
+      if (f.result !== 'ok') { others.disabled = false; note.textContent = forgetText('others', f); return; }
+      showLinkResult(ctx, await redeemCode(ctx.cfg, ctx.host, r.code), after);
+    });
+    actions.append(others);
+  }
+  actions.append(close);
+  dlg.append(...body, note, actions);
+  showDialog(dlg);
+}
+
 function showDialog(dlg) {
   if (dlg.open) return;
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
@@ -158,6 +225,7 @@ function showDialog(dlg) {
 
 /** What a code from a link did, in the unlock dialog. Closing it reloads (or calls `after`) when it opened something. */
 export function showLinkResult(ctx, r, after, okText) {
+  if (!r.ok && r.reason === 'limit') { showLimit(ctx, r, after); return; }
   const dlg = $('unlockDialog');
   dlg.textContent = '';
   const ok = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeDone' }, 'Verder');
@@ -173,7 +241,15 @@ export function showLinkResult(ctx, r, after, okText) {
   const text = r.ok && okText ? okText : r.ok
     ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
     : codeProblem(r.reason);
-  dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, text), h('div', { class: 'kl-actions' }, ok));
+  const extra = [];
+  // a code that was counted (or tried): never under a Google Play purchase or restore
+  if (opened && 'activated' in r) {
+    const count = countLine(r);
+    if (count) extra.push(h('p', { id: 'codeCount' }, count));
+    const line = wordingLine(ctx, r.home);
+    if (line) extra.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
+  }
+  dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, text), ...extra, h('div', { class: 'kl-actions' }, ok));
   showDialog(dlg);
 }
 
@@ -234,8 +310,10 @@ export function openCodeCard(ctx, { after } = {}) {
     );
   }
   body.push(h('p', { class: 'kl-hint' }, app
-    ? 'Heb je al een code voor de volledige versie, ook een Bazibo-code? Vul hem hier in.'
+    ? 'Heb je al een code voor de volledige versie? Vul hem hier in.' // no other app named before a code is accepted (store-compliance.md)
     : 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
+  const line = entryLine(ctx);
+  if (line) body.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
   const input = h('textarea', { id: 'codeInput', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': app ? 'Je code' : 'Je code of de link uit de mail', placeholder: 'BZB1.…' });
   const note = h('p', { class: 'kl-hint', id: 'codeStatus', role: 'status' });
   const go = h('button', { type: 'submit', class: 'kl-btn kl-primary', id: 'codeSubmit' }, 'Ontgrendel');
@@ -248,7 +326,7 @@ export function openCodeCard(ctx, { after } = {}) {
     note.textContent = 'Even controleren…';
     const r = await redeemCode(ctx.cfg, ctx.host, input.value);
     go.disabled = false;
-    if (!r.ok) { note.textContent = codeProblem(r.reason); return; }
+    if (!r.ok && r.reason !== 'limit') { note.textContent = codeProblem(r.reason); return; }
     showLinkResult(ctx, r, after);
   });
   dlg.append(...body, form);

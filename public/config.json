@@ -73,7 +73,13 @@
     "_comment": "The puzzle platform Zirabo around Honeybomb (/puzzels/, /klassiek/...). klassiekPublic: false keeps the Klassiek pages and the 'Meer puzzels' link off the public domain (site.canonicalOrigin) until Mark says live; previews (*.pages.dev, localhost) always show them. archiveDays: how many earlier days the archive offers. unlock.mode: 'off' (nothing for sale), 'stub' (preview only: a button opens everything on this device without paying), 'code' (one code for everything: Bazibo's signed €1 web code, checked offline; on previews and localhost only until unlock.codePublic is true, elsewhere 'off'). unlock.payUrl: Bazibo's live Stripe Payment Link, which sells that same code (only https://buy.stripe.com/ links are shown). No payment runs on this site. unlock.app: the Android app (docs/how-to/android.md) is 'store' (the Google Play in-app product full_unlock, plus a code the player already has; never payUrl, which scripts/build-app.mjs removes from the app) unless this says 'off'.",
     "klassiekPublic": false,
     "archiveDays": 30,
-    "unlock": { "mode": "code", "codePublic": false, "app": "store", "price": "€1", "payUrl": "https://buy.stripe.com/7sY9AT9N0cZ26zn5Rv48000" }
+    "unlock": { "mode": "code", "codePublic": false, "app": "store", "price": "€1", "payUrl": "https://buy.stripe.com/7sY9AT9N0cZ26zn5Rv48000" },
+    "flags": {
+      "_comment": "The code's calls to the issuer at api.westerweel.work (public/js/klassiek/devices.js; Mark, 16 Dec 2026: one code for every app, at most 10 devices per app, devices removable by the player). code-tellen: one POST /bazibo/activate when a code opens a device. code-ophalen: in the app, a Google Play buyer's own code (POST /bazibo/store-claim). apparaten-vergeten: forget the other devices or this one (POST /bazibo/devices/forget). 'off' never; 'preview' on the website's previews and localhost only, and in the app only when it is built with ZIRABO_TEST_FLAGS=1 (scripts/build-app.mjs); 'on' everywhere, only after Mark's word and the Play Data safety form (store/forms.md). public/_headers allows each address on the previews; for 'on' the main CSP must allow it too (tests/unit/devices.test.mjs).",
+      "code-tellen": "preview",
+      "code-ophalen": "preview",
+      "apparaten-vergeten": "preview"
+    }
   },
   "site": {
     "canonicalOrigin": "https://honeybomb.westerweel.work",

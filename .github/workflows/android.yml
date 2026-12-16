@@ -48,6 +48,10 @@ on:
         description: "Upload to Google Play's internal testing track (a draft release)"
         type: boolean
         default: false
+      test_flags:
+        description: "Test build: the code's 'preview' flags on (internal testing only, never production; docs/how-to/android.md)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -75,9 +79,12 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - run: npm ci
       - name: The app's pages and the native project
+        env:
+          ZIRABO_TEST_FLAGS: ${{ inputs.test_flags && '1' || '' }}
         run: |
           node scripts/build-app.mjs
           npx cap sync android
+          if [ "$ZIRABO_TEST_FLAGS" = 1 ]; then echo "Test build: the code's preview flags are on (internal testing only)" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Build
         id: build
         env:

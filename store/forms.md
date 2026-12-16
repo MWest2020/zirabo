@@ -70,6 +70,26 @@ answer is a single "No", so the Console is quicker).
       purchase state stay on the device (localStorage in the app's WebView); Android's own backup to
       the user's Google account is not collection by us; Google Play Billing's payment is Google's;
       a code is checked on the device and never sent.
+    - **Before the code flags go live in the app** (`platform.flags` in `public/config.json`:
+      `code-tellen`, `code-ophalen`, `apparaten-vergeten` set to `"on"`, or a build made with
+      `ZIRABO_TEST_FLAGS=1` promoted to production): the answer above is no longer true. Change the form
+      first, then switch the flags. Since 16 Dec 2026 the app can send, only when those flags are on: the
+      code and a random device id made by the app (counting and forgetting devices), and Google Play's
+      purchase token (to show a Play buyer their own code). Purpose: unlock the full version; not linked
+      to a person. The answers then:
+      1. Does your app collect or share any of the required user data types? `Yes`
+      2. Is all of the user data collected by your app encrypted in transit? `Yes`
+      3. Which of the following methods of account creation does your app support? `My app does not allow users to create an account`
+      4. Data types: **Device or other IDs** › `Device or other IDs` (the random device id) and
+         **Financial info** › `Purchase history` (the Google Play purchase token).
+      5. For both: Collected `Yes`, Shared `No`; Processed ephemerally `No`; Required or optional
+         `Users can choose whether this data is collected` (only when a code is entered or the code is
+         asked for); Why collected: `App functionality` and `Fraud prevention, security, and compliance`.
+      6. Data deletion: users remove their devices themselves in the app ("Dit apparaat vergeten",
+         "Andere apparaten vergeten"); other requests by mail to `mark@westerweel.work`.
+      The privacy page (`/privacy/`, `PRIVACY.md`) describes this under "Een code op meer apparaten";
+      when the flags go live, drop its "(nu alleen in testversies)" and the test-version sentences in the
+      same PR.
 12. **Other declarations** (App content):
     - Advertising ID: `No` (the app does not use it; no AD_ID permission)
     - Government app: `No`

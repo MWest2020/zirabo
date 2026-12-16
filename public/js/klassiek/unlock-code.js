@@ -14,7 +14,8 @@
 // product value: every Bazibo app and page in the field accepts product 1 only, so a new value would
 // be refused by them; product 1 is the one code every buyer already has (docs/design.md).
 //
-// Nothing is sent anywhere: no activation call (yet), no logging of the code. A browser without
+// Nothing is sent from here and the code is never logged; counting a device for the code is
+// devices.js, behind the flag code-tellen. A browser without
 // Ed25519 in WebCrypto gets a kind "too old" message (Chrome/Edge 137+, Firefox 129+, Safari 17+).
 
 export const CODE_PREFIX = 'BZB1.';

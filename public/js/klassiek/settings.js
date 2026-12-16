@@ -2,9 +2,14 @@
 // system's), the full version (buy, restore, a code, what is free) and Over Zirabo (privacy, licences).
 import {
   klassiekOpen, isUnlocked, unlockMode, previewLock, registerOffline, loadPref, savePref,
-  unlockSource, storePrice, onUnlockChange, isNativeApp,
+  unlockSource, storePrice, onUnlockChange, isNativeApp, flagOn, keptCode, codeRefusal, forgetCodeDevices,
+  claimStoreCode,
 } from './platform.js';
-import { $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openGate, openCodeCard, runStore } from './shell.js';
+import {
+  $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openGate, openCodeCard, runStore,
+  wordingLine, forgetText,
+} from './shell.js';
+import { countLine } from './devices.js';
 
 async function boot() {
   bindSettings();
@@ -59,6 +64,95 @@ function bindSettings() {
 
 const FREE = 'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.';
 
+const REFUSED = {
+  limit: 'Je code is van dit apparaat gehaald: hij stond al op het hoogste aantal apparaten met Zirabo.',
+  revoked: 'Je code is van dit apparaat gehaald: hij is ingetrokken.',
+};
+
+/** The dialog, with a title, a status line and a close button; returns the status line. */
+function dialogWith(title, ...content) {
+  const dlg = $('unlockDialog');
+  dlg.textContent = '';
+  const close = h('button', { type: 'button', class: 'kl-btn', id: 'dialogClose' }, 'Sluiten');
+  close.addEventListener('click', () => dlg.close());
+  dlg.append(h('h2', {}, title), ...content, h('div', { class: 'kl-actions' }, close));
+  if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+  return dlg;
+}
+
+/**
+ * Forget devices (flag apparaten-vergeten), behind the adult question: "Andere apparaten vergeten"
+ * (this device stays) and, for a code kept on this device, "Dit apparaat vergeten".
+ */
+function forgetButtons(cfg, host, { code, thisDevice }, again) {
+  if (!flagOn(cfg, 'apparaten-vergeten', host)) return null;
+  const run = (scope) => openGate(async () => {
+    const status = h('p', { id: 'forgetResult', role: 'status' }, 'Even bezig…');
+    dialogWith(scope === 'this' ? 'Dit apparaat vergeten' : 'Andere apparaten vergeten', status);
+    const r = await forgetCodeDevices(cfg, host, scope, { code });
+    again();
+    if (!status.isConnected) return;
+    status.textContent = forgetText(scope, r);
+  });
+  const others = h('button', { type: 'button', class: 'kl-btn', id: 'forgetOthers' }, 'Andere apparaten vergeten');
+  others.addEventListener('click', () => run('others'));
+  const row = h('div', { class: 'kl-actions' }, others);
+  if (thisDevice) {
+    const mine = h('button', { type: 'button', class: 'kl-btn', id: 'forgetThis' }, 'Dit apparaat vergeten');
+    mine.addEventListener('click', () => run('this'));
+    row.append(mine);
+  }
+  return row;
+}
+
+/**
+ * The app, a Google Play purchase (flag code-ophalen): the code that belongs to it, to use on other
+ * devices. Plain text only: no link, no price, nothing about buying anywhere else (Google Play's
+ * Payments policy; Apple 3.1.1 and 3.1.3(b) when there is an iOS app). Other apps and the website are
+ * named only once the code is shown, never on the button (Bazibo docs/reference/store-compliance.md).
+ */
+function claimButton(cfg, host, again) {
+  if (!flagOn(cfg, 'code-ophalen', host)) return null;
+  const btn = h('button', { type: 'button', class: 'kl-btn', id: 'claimBtn' }, 'Mijn code voor andere apparaten');
+  btn.addEventListener('click', () => openGate(async () => {
+    const status = h('p', { id: 'claimStatus', role: 'status' }, 'Even ophalen…');
+    const dlg = dialogWith('Je code', status);
+    const r = await claimStoreCode(cfg, host);
+    if (!status.isConnected) return; // the dialog was closed or replaced meanwhile
+    if (r.result !== 'ok') { status.textContent = CLAIM_PROBLEM[r.result] ?? CLAIM_PROBLEM.offline; return; }
+    status.textContent = 'Dit is de code bij je aankoop. Vul hem in op een ander apparaat.';
+    const field = h('textarea', { id: 'claimCode', rows: '3', readonly: true, autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Je code' });
+    field.value = r.code;
+    const copied = h('p', { class: 'kl-hint', id: 'claimCopied', role: 'status' });
+    const copy = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'claimCopy' }, 'Kopieer');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(r.code);
+        copied.textContent = 'Gekopieerd.';
+      } catch {
+        field.select();
+        copied.textContent = 'Selecteer de code en kopieer hem.';
+      }
+    });
+    const line = wordingLine({ cfg, host }, r.home);
+    status.after(field, h('div', { class: 'kl-actions' }, copy), copied, ...(line ? [h('p', { class: 'kl-hint', id: 'claimWording' }, line)] : []));
+    const forget = forgetButtons(cfg, host, { code: r.code, thisDevice: false }, again);
+    if (forget) dlg.querySelector('.kl-actions:last-child').before(forget);
+  }));
+  return btn;
+}
+
+const CLAIM_PROBLEM = {
+  'not-paid': 'Google Play heeft de aankoop nog niet helemaal afgerond. Probeer het over een minuut nog eens.',
+  refunded: 'Deze aankoop is terugbetaald; er hoort geen code meer bij.',
+  invalid: 'Deze aankoop kon niet worden gecontroleerd. Probeer "Aankoop herstellen" en daarna nog eens.',
+  product: 'Deze aankoop kon niet worden gecontroleerd. Probeer "Aankoop herstellen" en daarna nog eens.',
+  'no-proof': 'Google Play is nu niet bereikbaar. Probeer het later nog eens.',
+  unsupported: 'Deze versie van Android System WebView is te oud voor codes. Werk "Android System WebView" bij via Google Play.',
+  off: 'Dat kan hier nog niet.',
+  offline: 'Dat lukt nu niet. Probeer het later nog eens.',
+};
+
 function renderFull(cfg, host) {
   const box = $('full');
   box.textContent = '';
@@ -66,16 +160,27 @@ function renderFull(cfg, host) {
   // the app shows Google Play's price only (none when it has not answered), never the website's
   const price = mode === 'store' || isNativeApp() ? storePrice() : cfg.platform?.unlock?.price ?? '€1';
   const again = () => renderFull(cfg, host);
+  const refused = codeRefusal();
   if (isUnlocked(cfg, host)) {
     if (mode === 'store' && unlockSource(cfg, host) === 'store') {
       box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat, gekocht via Google Play.'));
+      const claim = claimButton(cfg, host, again);
+      if (claim) box.append(h('div', { class: 'kl-actions' }, claim));
       return;
     }
     if (mode === 'code' || mode === 'store') {
       const forget = h('button', { type: 'button', class: 'kl-btn', id: 'forgetCode' }, 'Code van dit apparaat verwijderen');
       forget.addEventListener('click', () => { previewLock(); again(); });
       box.append(h('h2', {}, 'Volledige versie'),
-        h('p', {}, 'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.'), forget);
+        h('p', {}, 'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.'));
+      const kept = keptCode();
+      const count = countLine(kept ?? {});
+      if (count) box.append(h('p', { id: 'fullCount' }, count));
+      const line = wordingLine({ cfg, host }, kept?.home);
+      if (line) box.append(h('p', { class: 'kl-hint', id: 'fullWording' }, line));
+      const devices = kept ? forgetButtons(cfg, host, { code: kept.code, thisDevice: true }, again) : null;
+      if (devices) box.append(devices);
+      box.append(forget);
       return;
     }
     const lock = h('button', { type: 'button', class: 'kl-btn' }, 'Preview: weer op slot');
@@ -87,6 +192,7 @@ function renderFull(cfg, host) {
   btn.addEventListener('click', () => openUnlock({ cfg, host }, { after: again }));
   box.append(
     h('h2', {}, 'Volledige versie'),
+    ...(refused ? [h('p', { id: 'codeRefused', role: 'status' }, REFUSED[refused])] : []),
     h('p', {}, FREE),
     h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`),
   );
