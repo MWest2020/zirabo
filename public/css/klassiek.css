@@ -153,7 +153,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   cursor: pointer;
 }
 
-:is(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, select, .z-tile):focus-visible {
+:is(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, select, .z-tile):focus-visible {
   outline: 3px solid var(--z-focus);
   outline-offset: 2px;
 }
@@ -544,6 +544,81 @@ dialog p { margin: 0 0 10px; }
 
 .sd-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .sd-tools .kl-btn { flex: 1 1 0; white-space: nowrap; padding: 6px 8px; }
+
+/* ---------- sterren ---------- */
+
+.st-rules { margin: 0; color: var(--z-ink-soft); font-size: .92rem; }
+
+.st-grid {
+  display: grid;
+  aspect-ratio: 1;
+  width: 100%;
+  border: 3px solid var(--z-ink);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--z-surface);
+  grid-auto-rows: 1fr;
+}
+.st-grid[data-n="6"] { grid-template-columns: repeat(6, 1fr); }
+.st-grid[data-n="7"] { grid-template-columns: repeat(7, 1fr); }
+.st-grid[data-n="8"] { grid-template-columns: repeat(8, 1fr); }
+.st-grid[data-n="9"] { grid-template-columns: repeat(9, 1fr); }
+.st-grid[data-n="10"] { grid-template-columns: repeat(10, 1fr); }
+
+.st-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  /* thin lines inside a colour, thick (the ink) where the colour changes */
+  box-shadow: inset -1px -1px 0 var(--z-st-line);
+  color: var(--z-ink);
+  font-size: min(6.4vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.st-grid[data-n="9"] .st-cell, .st-grid[data-n="10"] .st-cell { font-size: min(5.4vw, 1.6rem); }
+.st-cell.et { border-top: 3px solid var(--z-ink); }
+.st-cell.el { border-left: 3px solid var(--z-ink); }
+
+.st-cell.cross { font-weight: 400; }
+.st-cell.auto { font-weight: 700; }
+.st-cell.star { color: var(--z-ink); }
+/* a clash: red star and a ring (the shape tells it without colour) */
+.st-cell.conflict { color: var(--z-bad); }
+.st-cell.conflict::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 2.5px solid var(--z-bad);
+  border-radius: 50%;
+}
+/* inside the square: the board clips anything outside it */
+.st-grid .st-cell.sel, .st-grid .st-cell:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -4px; }
+[data-done="true"] .st-cell.star { color: var(--accent-ink); }
+
+/* ten colours: soft, apart from each other, the ink AA on every one (zirabo-style.test.mjs) */
+.st-cell.rg0 { background: var(--z-rg0); }
+.st-cell.rg1 { background: var(--z-rg1); }
+.st-cell.rg2 { background: var(--z-rg2); }
+.st-cell.rg3 { background: var(--z-rg3); }
+.st-cell.rg4 { background: var(--z-rg4); }
+.st-cell.rg5 { background: var(--z-rg5); }
+.st-cell.rg6 { background: var(--z-rg6); }
+.st-cell.rg7 { background: var(--z-rg7); }
+.st-cell.rg8 { background: var(--z-rg8); }
+.st-cell.rg9 { background: var(--z-rg9); }
+
+.z-art .a-rg1 { fill: var(--z-rg1); }
+.z-art .a-rg4 { fill: var(--z-rg4); }
+.z-art .a-rg5 { fill: var(--z-rg5); }
+.z-art .a-rg8 { fill: var(--z-rg8); }
+.z-art .a-edge { fill: none; stroke: var(--z-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.z-art .a-star { fill: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

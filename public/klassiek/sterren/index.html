@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sterren · Zirabo</title>
+  <meta name="description" content="Elke dag een sterrenpuzzel: één ster per rij, kolom en kleur, en sterren raken elkaar nooit.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <script type="module" src="/js/klassiek/sterren-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="sterren">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#sterren"/></svg>
+      <h1>Sterren</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Formaat" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <p class="st-rules" id="rules">Eén ster in elke rij, elke kolom en elke kleur. Sterren raken elkaar nooit, ook niet schuin. Tik: kruisje, nog eens: ster.</p>
+    <main>
+      <div class="st-grid" id="grid" role="group" aria-label="Sterren. Pijltjes verplaatsen, spatie wisselt leeg, kruisje en ster."></div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="autoBtn" aria-pressed="true">× Hulpkruisjes</button>
+      <button type="button" class="kl-btn" id="hintBtn">Hint</button>
+      <button type="button" class="kl-btn" id="undoBtn">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="clearBtn">Leeg</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Sterren heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

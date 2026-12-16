@@ -26,6 +26,11 @@
   --z-words: #2e7d5b;       --z-words-soft: #dcefe4;  --z-words-ink: #1b5239;  --z-words-on: #ffffff;
   --z-sudoku: #4054b2;      --z-sudoku-soft: #e2e6f8; --z-sudoku-ink: #2b3a8a; --z-sudoku-on: #ffffff;
   --z-cross: #b3563f;       --z-cross-soft: #f6e2da;  --z-cross-ink: #7f3524;
+  --z-stars: #7b4fa3;       --z-stars-soft: #ece3f5;  --z-stars-ink: #573382;  --z-stars-on: #ffffff;
+  /* Sterren's ten region colours and the thin line inside a region */
+  --z-rg0: #f1c5c5; --z-rg1: #f1e0c5; --z-rg2: #e9f1c5; --z-rg3: #cef1c5; --z-rg4: #c5f1d7;
+  --z-rg5: #c5f1f1; --z-rg6: #c5d7f1; --z-rg7: #cec5f1; --z-rg8: #e9c5f1; --z-rg9: #f1c5e0;
+  --z-st-line: rgba(28, 33, 48, .16);
 
   --z-radius: 16px;
   --z-radius-s: 12px;
@@ -54,6 +59,10 @@
     --z-words: #6fc89e;  --z-words-soft: #1b3329;  --z-words-ink: #a3e2c3;  --z-words-on: #13161d;
     --z-sudoku: #97a6f2; --z-sudoku-soft: #242b4a; --z-sudoku-ink: #c3ccff; --z-sudoku-on: #13161d;
     --z-cross: #ec9680;  --z-cross-soft: #3b2520;  --z-cross-ink: #f6bcad;
+    --z-stars: #c7a2ec;  --z-stars-soft: #2f2540;  --z-stars-ink: #dcc6f5;  --z-stars-on: #13161d;
+    --z-rg0: #5f2b2b; --z-rg1: #5f4a2b; --z-rg2: #555f2b; --z-rg3: #355f2b; --z-rg4: #2b5f40;
+    --z-rg5: #2b5f5f; --z-rg6: #2b405f; --z-rg7: #352b5f; --z-rg8: #552b5f; --z-rg9: #5f2b4a;
+    --z-st-line: rgba(236, 232, 223, .14);
     color-scheme: dark;
   }
 }
@@ -78,6 +87,10 @@
   --z-words: #6fc89e;  --z-words-soft: #1b3329;  --z-words-ink: #a3e2c3;  --z-words-on: #13161d;
   --z-sudoku: #97a6f2; --z-sudoku-soft: #242b4a; --z-sudoku-ink: #c3ccff; --z-sudoku-on: #13161d;
   --z-cross: #ec9680;  --z-cross-soft: #3b2520;  --z-cross-ink: #f6bcad;
+  --z-stars: #c7a2ec;  --z-stars-soft: #2f2540;  --z-stars-ink: #dcc6f5;  --z-stars-on: #13161d;
+  --z-rg0: #5f2b2b; --z-rg1: #5f4a2b; --z-rg2: #555f2b; --z-rg3: #355f2b; --z-rg4: #2b5f40;
+  --z-rg5: #2b5f5f; --z-rg6: #2b405f; --z-rg7: #352b5f; --z-rg8: #552b5f; --z-rg9: #5f2b4a;
+  --z-st-line: rgba(236, 232, 223, .14);
   color-scheme: dark;
 }
 
@@ -89,3 +102,4 @@
 [data-game="woordzoeker"] { --accent: var(--z-words); --accent-soft: var(--z-words-soft); --accent-ink: var(--z-words-ink); --accent-on: var(--z-words-on); }
 [data-game="sudoku"] { --accent: var(--z-sudoku); --accent-soft: var(--z-sudoku-soft); --accent-ink: var(--z-sudoku-ink); --accent-on: var(--z-sudoku-on); }
 [data-game="kruiswoord"] { --accent: var(--z-cross); --accent-soft: var(--z-cross-soft); --accent-ink: var(--z-cross-ink); }
+[data-game="sterren"] { --accent: var(--z-stars); --accent-soft: var(--z-stars-soft); --accent-ink: var(--z-stars-ink); --accent-on: var(--z-stars-on); }
