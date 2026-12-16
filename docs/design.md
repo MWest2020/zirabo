@@ -242,9 +242,10 @@ in Europe/Amsterdam (`?datum=` for the archive, `?nr=<seed>` for an extra puzzle
 The same date and level give the same puzzle in every browser (32-bit integer PRNG, no
 `Math.random`). Nothing is fetched besides the word list, so both games work offline.
 
-**Free and full.** Today's puzzle at every level is free. The full version adds the archive (the
-30 days before today, `platform.archiveDays`) and endless new puzzles, in every game at every
-level. `platform.unlock.mode` decides how it opens:
+**Free and full.** Since 16 Dec 2026: see [Play as often as you like](#play-as-often-as-you-like-16-dec-2026).
+Today's puzzle at every level is free, and so are endless new puzzles at each game's easiest level.
+The full version adds new puzzles at every level and the archive (the 30 days before today,
+`platform.archiveDays`). `platform.unlock.mode` decides how it opens:
 
 - `off`: nothing for sale; the locked parts say "binnenkort".
 - `stub`: preview only; a button opens everything on this device without paying, so Mark
@@ -387,6 +388,8 @@ around the same pages, no server, offline from the first start. How to build and
 Mark, 15 Dec: "Heeft het ook al een beetje tiles? Styling? Screens?" Zirabo now looks like itself,
 not like Honeybomb and not like Bazibo (no characters, no cut paper).
 
+- *(Replaced on 16 Dec 2026 by [Play as often as you like](#play-as-often-as-you-like-16-dec-2026): no
+  state lines, Instellingen behind a gear.)*
 - **Home in tiles** (`/puzzels/`): one big tile per puzzle (Honeybomb, Woordzoeker, Sudoku,
   Kruiswoord "binnenkort"), two a row on a phone, four on a tablet in landscape and on desktop. Each
   tile has its puzzle's colour (a band on top, a soft fill), a drawn mark (`public/img/marks.svg`, two
@@ -415,3 +418,52 @@ not like Honeybomb and not like Bazibo (no characters, no cut paper).
   stays readable at launcher size and is unlike Bazibo's. `node scripts/icon-sheet.mjs` draws the
   contact sheet; `npm run app:icons` renders the launcher icons, launch screens, Play icon and the
   feature graphics (nl, en) from the chosen one.
+
+## Play as often as you like (16 Dec 2026)
+
+Mark, 16 Dec, after trying the preview: "De app heeft nog wat liefde nodig. Ik wil een soortgelijke
+easy-to-see stijl als Bazibo. Tiles for games, settings tandwiel. Niet een 'vandaag nog niet
+gespeeld'-zooi. Kan een daily op de tile, maar mensen moeten zo vaak kunnen spelen als ze willen."
+
+**The home** (`/puzzels/`), laid out like Bazibo's home in Zirabo's calm colours: a gear top right
+(a raised square, as in Bazibo), the icon, the name and one line in the middle, then one big white
+tile per puzzle with a picture and the name, a pressed edge in the puzzle's colour (two a row on a
+phone, four on a tablet or desktop). No sections: four puzzles fit in one group. No state lines
+("Nog niet gespeeld", "Bezig", "Klaar in"). The pictures are inline SVG in the page (classes only,
+coloured by `klassiek.css` from the theme's tokens, so they follow light and dark): a honeycomb
+with a lit fuse, a letter grid with two found words, a sudoku box with the picked cell, a crossword
+corner. Kruiswoord is a dashed tile with "Binnenkort".
+
+- **A tap on a tile plays at once.** Woordzoeker and sudoku open `?nieuw`: the new puzzle left
+  unfinished is continued, otherwise a fresh one (a random seed); the address becomes
+  `?niveau=…&nr=…`, so a reload keeps it. Finishing it forgets it (`pref:extra:<game>`), and opening
+  a new one removes the saved progress of the older new puzzles of that game, so they never pile up.
+  Honeybomb opens `/?lang=nl&nieuw=1`: **Vrij spel**, a random puzzle from the backlog (never today's,
+  none of the last 60 played at that level), not counted in the stats or the streak, no share; at
+  the end "Nog een puzzel" or "Dagpuzzel". Vrij spel exists only where the platform is open (the
+  previews, the app), never on the public Honeybomb site and never in the embed.
+- **"Dagpuzzel"**, a small badge at the foot of each tile, opens today's puzzle. Inside a game
+  "Nieuwe puzzel" comes first, then "Puzzel van vandaag" and the archive; a finished daily
+  Honeybomb offers "Nieuwe puzzel" (Vrij spel). Moving between puzzles inside a game replaces the
+  page in the history, so the back button (the Android app's too) goes to the home.
+- **Instellingen** (`/puzzels/instellingen/`, behind the gear): Weergave (Automatisch, Licht,
+  Donker), the full version (what is free, buy or restore through Google Play in the app, a code,
+  remove the code) and Over Zirabo (privacy, Over Honeybomb, licences). The home still takes a code
+  link (`#unlock=`) and says what it did.
+
+**Free and paid (proposal, Mark decides; the default until he does):**
+
+| | Free | Full version (€1 once) |
+|---|---|---|
+| Today's puzzle (Dagpuzzel) | every game, every level | the same |
+| New puzzles, as often as you like | at each game's easiest level: Honeybomb Makkelijk, Woordzoeker Klein, Sudoku Makkelijk | at every level |
+| Archive (the 30 days before today) | no | yes |
+
+Why: the free part must let people play again and again (Mark's words), and the easiest level is
+enough for that; the full version keeps something worth €1 for those who like the harder ones. A new
+puzzle above the easiest level shows a lock on its level button (that opens the offer) and a locked
+page with "Nieuwe puzzel (gratis)" for a stale link. Rules: `needsUnlock(pick, level, levels)` and
+`freeLevel(levels)` in `public/js/klassiek/platform.js`; Honeybomb's own in `public/js/app.js`
+(`practiceOpen`). Alternatives if Mark wants another split: everything free except the archive
+(new puzzles at every level free), or new puzzles free a few times a day.
+

@@ -31,6 +31,19 @@ export function backlogIndex(n, count) {
 }
 
 /** Milliseconds until the date changes in `timeZone` (handles DST days). */
+/**
+ * A backlog index for Honeybomb's Vrij spel (a random puzzle, as often as you like): never today's
+ * (`todayIndex`), none of `seen` (the last ones played) while others are left. `rand` in [0, 1).
+ */
+export function practiceIndex(count, todayIndex, seen = [], rand = Math.random) {
+  const skip = new Set([todayIndex, ...seen]);
+  let pool = [];
+  for (let i = 0; i < count; i++) if (!skip.has(i)) pool.push(i);
+  if (!pool.length) pool = [...Array(count).keys()].filter((i) => i !== todayIndex);
+  if (!pool.length) return 0;
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+}
+
 export function msUntilNextPuzzle(ms, timeZone) {
   const today = zonedDate(ms, timeZone);
   let lo = ms;

@@ -45,6 +45,12 @@ export const STRINGS = {
     otherLevels: 'Each level has its own puzzle today:',
     morePuzzles: 'More puzzles',
     backToPuzzles: 'Back to the puzzles',
+    freePlay: 'Free play',
+    newPuzzle: 'New puzzle',
+    another: 'Another puzzle',
+    dailyPuzzle: 'Today’s puzzle',
+    fullVersion: 'Full version',
+    lockedLevel: 'New puzzles at {level} come with the full version. {free} is free, as often as you like.',
   },
   nl: {
     tagline: 'Snuffel de woorden op voor hij ontploft.',
@@ -90,6 +96,12 @@ export const STRINGS = {
     otherLevels: 'Elk niveau heeft vandaag een eigen puzzel:',
     morePuzzles: 'Meer puzzels',
     backToPuzzles: 'Terug naar de puzzels',
+    freePlay: 'Vrij spel',
+    newPuzzle: 'Nieuwe puzzel',
+    another: 'Nog een puzzel',
+    dailyPuzzle: 'Dagpuzzel',
+    fullVersion: 'Volledige versie',
+    lockedLevel: 'Nieuwe puzzels op {level} horen bij de volledige versie. {free} is gratis, zo vaak je wilt.',
   },
 };
 

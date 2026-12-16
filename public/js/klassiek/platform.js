@@ -1,8 +1,10 @@
 // The puzzle platform around Honeybomb: the "Klassiek" section (woordzoeker, sudoku, later the
 // kruiswoordraadsel), the puzzle of the day per game, local progress and the full-version unlock.
 //
-// Free: today's puzzle of every game at every level. The full version (€1 once) adds the archive
-// (the puzzles of earlier days) and endless new puzzles. Nothing leaves the device: progress
+// Free (Mark, 16 Dec 2026: "mensen moeten zo vaak kunnen spelen als ze willen"): today's puzzle of
+// every game at every level, and as many new puzzles as anyone likes at each game's easiest level.
+// The full version (€1 once) adds new puzzles at every level and the archive (the puzzles of earlier
+// days). Nothing leaves the device: progress
 // and the unlock (a preview flag, the kept code, or the Android app's last Google Play answer) live
 // in localStorage only.
 
@@ -76,24 +78,6 @@ export function longDate(date) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/**
- * Today's puzzle of one game, for its tile on the home: done (at any level, the remembered level
- * first), busy (started, the remembered level first) or todo. `labels` maps a level id to its name.
- * Returns { state, text, level }: a short text for the tile and the level's name.
- */
-export function todayState(game, labels, level, date) {
-  const levels = [level, ...Object.keys(labels).filter((l) => l !== level)];
-  for (const l of levels) {
-    const done = doneEntry(game, l, date);
-    if (done) return { state: 'done', text: `Klaar in ${formatTime(done.ms)}`, level: labels[l] ?? l };
-  }
-  for (const l of levels) {
-    const p = loadProgress(game, l, date);
-    if (p) return { state: 'busy', text: `Bezig · ${formatTime(p.ms ?? 0)}`, level: labels[l] ?? l };
-  }
-  return { state: 'todo', text: 'Nog niet gespeeld' };
-}
-
 // ---------- which puzzle: ?datum=YYYY-MM-DD (daily) or ?nr=<seed> (extra) ----------
 
 /**
@@ -109,8 +93,18 @@ export function pickPuzzle(params, todayDate, archiveDays = 30) {
   return { kind: 'daily', date: todayDate, seed: todayDate, id: todayDate };
 }
 
-/** Archive and extra puzzles need the full version; today's puzzle never does. */
-export const needsUnlock = (pick) => pick.kind !== 'daily';
+/** The level whose new puzzles are free: the first (easiest) of a game's levels. */
+export const freeLevel = (levels) => levels[0];
+
+/**
+ * Whether a puzzle needs the full version: today's puzzle never does (any level), a new puzzle only
+ * above the easiest level (`levels`: the game's levels, easiest first), the archive always.
+ */
+export function needsUnlock(pick, level, levels) {
+  if (pick.kind === 'daily') return false;
+  if (pick.kind === 'extra') return level !== freeLevel(levels);
+  return true;
+}
 
 // ---------- local storage ----------
 
@@ -157,6 +151,39 @@ export const doneEntry = (game, level, id) => loadDone()[`${game}:${level}:${id}
 
 export const loadPref = (name, fallback) => read(`pref:${name}`, fallback);
 export const savePref = (name, value) => write(`pref:${name}`, value);
+
+// ---------- new puzzles: the one a player left unfinished ----------
+
+const SEED = /^[a-z0-9]{4,16}$/;
+
+/** The new puzzle of `game` that is still unfinished ({ level, seed }), or null. */
+export function lastExtra(game) {
+  const v = read(`pref:extra:${game}`, null);
+  return v && typeof v.level === 'string' && SEED.test(v.seed ?? '') ? { level: v.level, seed: v.seed } : null;
+}
+
+/**
+ * A new puzzle was opened: it is the one the tile continues until it is finished. The saved
+ * progress of every other new puzzle of this game goes, so they never pile up on the device.
+ */
+export function rememberExtra(game, level, seed, store = globalThis.localStorage) {
+  write(`pref:extra:${game}`, { level, seed });
+  const keep = `${PREFIX}p:${game}:${level}:x-${seed}`;
+  const mine = `${PREFIX}p:${game}:`;
+  try {
+    const old = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && k.startsWith(mine) && k.includes(':x-') && k !== keep) old.push(k);
+    }
+    for (const k of old) store.removeItem(k);
+  } catch { /* storage blocked: nothing kept anyway */ }
+}
+
+/** The new puzzle is finished: the tile starts a fresh one next time. */
+export function forgetExtra(game) {
+  write(`pref:extra:${game}`, undefined);
+}
 
 // ---------- the full version ----------
 //

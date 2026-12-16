@@ -28,16 +28,9 @@ const shot = async (name) => {
   await p.screenshot({ path: `${out}/${name}.png` });
 };
 
-// The home with today's sudoku done and the woordzoeker started, so the tiles show both states.
-const day = '2027-01-14';
-await p.addInitScript((d) => {
-  const k = 'honeybomb:v1:klassiek:';
-  if (localStorage.getItem(k + 'done')) return;
-  localStorage.setItem(k + 'done', JSON.stringify({ [`sudoku:normaal:${d}`]: { ms: 312000, at: d } }));
-  localStorage.setItem(k + `p:woordzoeker:middel:${d}`, JSON.stringify({ found: [], ms: 96000 }));
-}, day);
+// The home: one big tile per puzzle, the gear for Instellingen.
 await p.goto(`${base}/puzzels/`);
-await p.waitForSelector('#sdState[data-state="done"]');
+await p.waitForSelector('#app[data-ready="true"]');
 await p.evaluate(() => document.fonts.ready);
 await shot('1-puzzels');
 
@@ -75,10 +68,11 @@ await p.screenshot({ path: `${out}/4-honeybomb.png` });
 await p.mouse.up();
 
 // The home in dark (Instellingen › Weergave › Donker).
-await p.goto(`${base}/puzzels/`);
-await p.waitForSelector('#sdState[data-state="done"]');
+await p.goto(`${base}/puzzels/instellingen/`);
 await p.locator('#themeSwitch [data-choice="donker"]').click();
-await p.evaluate(() => window.scrollTo(0, 0));
+await p.goto(`${base}/puzzels/`);
+await p.waitForSelector('#app[data-ready="true"]');
+await p.evaluate(() => document.fonts.ready);
 await shot('5-puzzels-donker');
 await b.close();
 console.log(`screenshots in ${out}`);

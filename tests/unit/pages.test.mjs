@@ -14,7 +14,7 @@ test('/embed/ is the game page without the footer (kept in sync with index.html)
 });
 
 test('no page loads anything from another origin', () => {
-  for (const p of ['index.html', 'embed/index.html', 'about/index.html', 'puzzels/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
+  for (const p of ['index.html', 'embed/index.html', 'about/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
     const html = read(p);
     const srcs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
     for (const s of srcs) {
@@ -33,7 +33,7 @@ test('frame-ancestors: only /embed may be framed by Mark\'s site', () => {
   assert.match(h, /\/embed\n[\s\S]*?frame-ancestors 'self' https:\/\/westerweel\.work https:\/\/www\.westerweel\.work https:\/\/honeybomb\.westerweel\.work/);
 });
 
-test('/privacy/: the Play privacy policy, linked from the puzzle home, nothing the app may not show', () => {
+test('/privacy/: the Play privacy policy, linked from Instellingen, nothing the app may not show', () => {
   const html = read('privacy/index.html');
   assert.match(html, /<title>Privacy · Zirabo<\/title>/);
   assert.match(html, /lang="nl" id="nl"/);
@@ -41,7 +41,7 @@ test('/privacy/: the Play privacy policy, linked from the puzzle home, nothing t
   assert.match(html, /mailto:mark@westerweel\.work/);
   // the app ships this page too: never a way to pay outside Google Play (docs/how-to/android.md)
   for (const w of [/Stripe/, /Naar betalen/, /website/i, /preview/i, /iDEAL/, /buy\.stripe\.com/]) assert.doesNotMatch(html, w);
-  assert.match(read('puzzels/index.html'), /<a href="\/privacy\/">Privacy<\/a>/);
+  assert.match(read('puzzels/instellingen/index.html'), /<a href="\/privacy\/">Privacy<\/a>/);
 });
 
 test('PRIVACY.md (the same text on GitHub) carries the same dates as /privacy/', () => {

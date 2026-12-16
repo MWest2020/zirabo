@@ -4,7 +4,7 @@ import {
   generateSudoku, SUDOKU_LEVELS, SUDOKU_LABELS, conflicts, isSolved, PEERS, rowOf, colOf, boxOf,
 } from './sudoku.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
-import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch } from './shell.js';
+import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 
 const GAME = 'sudoku';
 const MAX_UNDO = 500;
@@ -215,6 +215,7 @@ function finish(ms, fresh) {
   $('timer').textContent = formatTime(ms);
   const { ctx } = st;
   if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
   status(`Opgelost in ${formatTime(ms)}.`);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { zonedDate, puzzleNumber, puzzleNumberForDate, backlogIndex, msUntilNextPuzzle, formatCountdown } from '../../public/js/daily.js';
+import { zonedDate, puzzleNumber, puzzleNumberForDate, backlogIndex, msUntilNextPuzzle, formatCountdown, practiceIndex } from '../../public/js/daily.js';
 
 const daily = { timeZone: 'Europe/Amsterdam', launchDate: '2026-12-05' };
 
@@ -39,4 +39,15 @@ test('the backlog repeats after its end', () => {
   assert.equal(backlogIndex(1, 400), 0);
   assert.equal(backlogIndex(400, 400), 399);
   assert.equal(backlogIndex(401, 400), 0);
+});
+
+test('Vrij spel: a random backlog puzzle, never today\'s, none of the recent ones while others are left', () => {
+  for (let k = 0; k < 50; k++) {
+    const i = practiceIndex(10, 3, [0, 1, 2], () => k / 50);
+    assert.ok(i >= 4 && i <= 9, String(i));
+  }
+  assert.equal(practiceIndex(10, 3, [], () => 0.999999), 9);
+  // everything seen: anything but today's
+  for (let k = 0; k < 20; k++) assert.notEqual(practiceIndex(4, 2, [0, 1, 2, 3], () => k / 20), 2);
+  assert.equal(practiceIndex(1, 0, []), 0);
 });

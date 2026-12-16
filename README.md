@@ -1,7 +1,8 @@
 # Zirabo
 
-Daily puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klassiek**
-(woordzoeker, sudoku, the kruiswoordraadsel next), with a free puzzle of the day per game and a €1
+Puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klassiek**
+(woordzoeker, sudoku, the kruiswoordraadsel next), as often as you like: a puzzle of the day per
+game and endless new puzzles at the easiest level for free, every level and the archive with the €1
 full version. On the web and as the Android app Zirabo (`work.westerweel.zirabo`). Public site:
 https://zirabo.westerweel.work (landing page and the privacy policy
 [/privacy/](https://zirabo.westerweel.work/privacy/), also [PRIVACY.md](PRIVACY.md)). This repository was `MWest2020/honeybomb` until
@@ -49,7 +50,7 @@ takes a minute or two.
 | `generator/` | Word lists, puzzle generator and validator ([generator/README.md](generator/README.md)) |
 | `data/` | Derived word lists (`targets.txt` common words, `dictionary.txt` every real word that counts) and their licences ([data/LICENSES.md](data/LICENSES.md)) |
 | `reports/validation-report.md` | Latest validator report (no words in it) |
-| `public/puzzels/`, `public/klassiek/` | The puzzle home (one tile per puzzle, Instellingen) and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` with Zirabo's colours in `public/css/zirabo.css` (Honeybomb's own in `public/css/tokens.css`); look and choices: [docs/design.md](docs/design.md#zirabos-own-face-15-dec-2026) |
+| `public/puzzels/`, `public/klassiek/` | The puzzle home (one big tile per puzzle: a tap plays a new puzzle, the badge today's; Instellingen behind the gear in `puzzels/instellingen/`) and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` with Zirabo's colours in `public/css/zirabo.css` (Honeybomb's own in `public/css/tokens.css`); look and choices: [docs/design.md](docs/design.md#zirabos-own-face-15-dec-2026) |
 | `public/fonts/`, `public/css/fonts.css` | Zirabo's fonts, Newsreader and Public Sans (SIL OFL 1.1, licences beside them and in `/licenses.txt`), cut by `scripts/subset-fonts.sh` |
 | `public/js/theme.js` | Light/dark as chosen under Instellingen, applied on every page before it paints |
 | `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |

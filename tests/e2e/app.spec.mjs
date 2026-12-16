@@ -28,7 +28,7 @@ async function noWebsiteSelling(page) {
 }
 
 test('app: the home sells through Google Play, with restore and "Al een code?"', async ({ page }) => {
-  await openApp(page, '/puzzels/');
+  await openApp(page, '/puzzels/instellingen/');
   await expect(page.locator('#full')).toContainText('Alles open voor € 1,00');
   await expect(page.locator('#restoreBtn')).toBeVisible();
   await expect(page.locator('#codeBtn')).toHaveText('Al een code? Vul hem hier in');
@@ -46,13 +46,16 @@ test('app: the home sells through Google Play, with restore and "Al een code?"',
   // the next start: open at once, and Google Play still says so
   await page.reload();
   await expect(page.locator('#full')).toContainText('gekocht via Google Play');
+  // a new puzzle at the hardest level opens now
+  await page.goto('/klassiek/sudoku/?niveau=moeilijk&nr=abcd1234');
+  await expect(page.locator('#meta')).toHaveText('Nieuwe puzzel');
   // an archive day opens now
   await page.goto('/klassiek/sudoku/?datum=2026-12-18');
   await expect(page.locator('#meta')).toContainText('Archief');
 });
 
 test('app: without Google Play the offer says so and leads to the code field, never to a payment', async ({ page }) => {
-  await openApp(page, '/puzzels/', { play: false });
+  await openApp(page, '/puzzels/instellingen/', { play: false });
   await expect(page.locator('#full')).toContainText('Alles open');
   await page.locator('#fullBtn').click();
   await page.locator('#storeBuy').click();
@@ -68,7 +71,7 @@ test('app: without Google Play the offer says so and leads to the code field, ne
 });
 
 test('app: restore that finds nothing offers the code; a cancelled purchase just closes', async ({ page }) => {
-  await openApp(page, '/puzzels/', { order: 'cancel' });
+  await openApp(page, '/puzzels/instellingen/', { order: 'cancel' });
   await page.locator('#restoreBtn').click();
   await passGate(page);
   await expect(page.locator('#storeStatus')).toContainText('Er is geen aankoop gevonden');
@@ -88,7 +91,7 @@ test('app: a locked archive day opens by itself when Google Play says the accoun
 });
 
 test('app: a purchase that arrives late says it waits, then opens in the same dialog', async ({ page }) => {
-  await openApp(page, '/puzzels/', { arriveMs: 10_000 });
+  await openApp(page, '/puzzels/instellingen/', { arriveMs: 10_000 });
   await page.locator('#fullBtn').click();
   await page.locator('#storeBuy').click();
   await passGate(page);
@@ -96,4 +99,34 @@ test('app: a purchase that arrives late says it waits, then opens in the same di
   await expect(page.locator('#codeResult')).toHaveText('Gelukt: alle puzzels zijn open op dit apparaat.', { timeout: 20_000 });
   await page.locator('#codeDone').click();
   await expect(page.locator('#full')).toContainText('gekocht via Google Play');
+});
+
+test('app: the gear leads to Instellingen; Honeybomb\'s Vrij spel opens every level once Google Play says owned', async ({ page }) => {
+  await openApp(page, '/puzzels/', { owned: true });
+  await page.locator('#gear').click();
+  await expect(page.locator('#full')).toContainText('gekocht via Google Play', { timeout: 15_000 });
+  await noWebsiteSelling(page);
+  await page.goBack();
+  await page.locator('#tileHoneybomb').click();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true');
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('app: Vrij spel without the full version keeps the easiest level, and opens when Google Play answers late', async ({ page }) => {
+  await openApp(page, '/?lang=nl&nieuw=1');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#practiceNote')).toContainText('horen bij de volledige versie');
+  // bought on another device: the page starts with the kept answer (not owned), then Google Play says owned
+  await page.evaluate(() => {
+    window.__fakePlay.owned = true;
+    sessionStorage.setItem('__fakePlay', JSON.stringify(window.__fakePlay));
+  });
+  await page.reload();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true', { timeout: 15_000 });
+  await page.locator('#levelSwitch [data-level="hard"]').click();
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -2,9 +2,11 @@
 // The Android app's icons and launch screens, and the Play listing's icon and feature graphics, rendered
 // from the drawings in design/app/ (background.svg, foreground.svg: Zirabo's icon, variant A "Raster"
 // of design/app/variants/, chosen from scripts/icon-sheet.mjs). The feature graphics use Zirabo's fonts
-// (public/fonts/) and the puzzle marks (public/img/marks.svg). Run after changing a drawing, then commit the PNGs:
+// (public/fonts/) and the home's tiles with their pictures (public/puzzels/index.html, the colours of
+// public/css/zirabo.css and the picture rules of public/css/klassiek.css). Run after changing a drawing, then commit the PNGs:
 //
 //   npm run app:icons        (Playwright's Chromium renders; npx playwright install chromium first)
+//   node scripts/app-icons.mjs --feature   (only the two feature graphics, e.g. after the home's tiles changed)
 //
 // Writes android/app/src/main/res/mipmap-*/ic_launcher{,_round,_foreground}.png, the splash.png files
 // in drawable*/ (the sizes Capacitor's template uses), store/play-icon-512.png and
@@ -26,7 +28,6 @@ const FONTS = `<style>
   @font-face { font-family: "Zirabo Serif"; src: url(${font('zirabo-serif.woff2')}) format("woff2"); font-weight: 500 700; }
   @font-face { font-family: "Zirabo Sans"; src: url(${font('zirabo-sans.woff2')}) format("woff2"); font-weight: 400 800; }
 </style>`;
-const MARKS = readFileSync(join(ROOT, 'public/img/marks.svg'), 'utf8').replace('<svg ', '<svg style="display:none" ');
 
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 const SPLASH = {
@@ -52,19 +53,25 @@ const splash = (w, h) => {
   return `<div style="width:${w}px;height:${h}px;background:${PAPER};display:flex;align-items:center;justify-content:center">
     ${icon(Math.round(mark * 0.62), 'splash')}</div>`;
 };
-// The feature graphic (1024x500): the icon, the name and line, and the four puzzle tiles as on the home.
-const TILES = [['honeybomb', '#fbecc8', '#a86b08'], ['woordzoeker', '#dcefe4', '#2e7d5b'], ['sudoku', '#e2e6f8', '#4054b2'], ['kruiswoord', '#f6e2da', '#b3563f']];
-const feature = (line, names) => `${FONTS}${MARKS}<div style="width:1024px;height:500px;position:relative;overflow:hidden;background:${PAPER};color:#1c2130">
-  <div style="position:absolute;left:64px;top:70px">${icon(150, 'square')}</div>
-  <div style="position:absolute;left:250px;top:74px">
-    <div style="font-family:'Zirabo Serif';font-weight:700;font-size:96px;line-height:1;letter-spacing:-1px">Zirabo</div>
-    <div style="font-family:'Zirabo Sans';font-size:34px;font-weight:600;margin-top:16px;color:#4d5363">${line}</div>
+// The feature graphic (1024x500): the icon, the name and line, and the home's four tiles with their
+// pictures, drawn by the site's own rules (light theme).
+const HOME = readFileSync(join(ROOT, 'public/puzzels/index.html'), 'utf8');
+const ART = Object.fromEntries([...HOME.matchAll(/data-game="([a-z]+)"[\s\S]*?(<svg class="z-art"[\s\S]*?<\/svg>)/g)].map((m) => [m[1], m[2]]));
+const KL = readFileSync(join(ROOT, 'public/css/klassiek.css'), 'utf8');
+const ART_CSS = KL.slice(KL.indexOf('/* the pictures (inline'), KL.indexOf('/* ---------- Instellingen'));
+const ZCSS = readFileSync(join(ROOT, 'public/css/zirabo.css'), 'utf8').replace(/@import[^;]+;/, '').replace(/@media \(prefers-color-scheme: dark\)[\s\S]*?\n\}\n/, '').replace(/:root\[data-theme="dark"\][\s\S]*?\n\}\n/, '');
+const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'kruiswoord'];
+const EDGE = { honeybomb: '#d2ad6b', woordzoeker: '#8cbca4', sudoku: '#9aa4d7', kruiswoord: '#d8a594' };
+const feature = (line, names) => `${FONTS}<style>${ZCSS}${ART_CSS}</style><div style="width:1024px;height:500px;position:relative;overflow:hidden;background:${PAPER};color:#1c2130">
+  <div style="position:absolute;left:64px;top:56px">${icon(128, 'square')}</div>
+  <div style="position:absolute;left:220px;top:58px">
+    <div style="font-family:'Zirabo Serif';font-weight:700;font-size:88px;line-height:1;letter-spacing:-1px">Zirabo</div>
+    <div style="font-family:'Zirabo Sans';font-size:32px;font-weight:600;margin-top:14px;color:#4d5363">${line}</div>
   </div>
-  <div style="position:absolute;left:64px;right:64px;top:278px;display:flex;gap:20px">
-    ${TILES.map(([id, soft, strong], i) => `<div style="flex:1;height:160px;border-radius:20px;background:${soft};position:relative;overflow:hidden;padding:22px 20px;box-sizing:border-box">
-      <div style="position:absolute;left:0;right:0;top:0;height:7px;background:${strong}"></div>
-      <svg style="width:52px;height:52px;color:${strong};fill:#fffdf8"><use href="#${id}"/></svg>
-      <div style="font-family:'Zirabo Serif';font-weight:600;font-size:30px;margin-top:10px">${names[i]}</div></div>`).join('')}
+  <div style="position:absolute;left:64px;right:64px;top:232px;display:flex;gap:24px">
+    ${GAMES.map((id, i) => `<div data-game="${id}" style="flex:1;height:214px;border-radius:28px;background:#fffdf8;box-shadow:0 6px 0 ${EDGE[id]},0 14px 26px -16px rgba(28,33,48,.55);display:flex;flex-direction:column;align-items:center;padding-top:18px;box-sizing:border-box">
+      <div style="width:128px;height:128px">${ART[id].replace('<svg class="z-art"', '<svg class="z-art" style="width:128px;height:128px"')}</div>
+      <div style="font-family:'Zirabo Serif';font-weight:650;font-size:30px;margin-top:10px">${names[i]}</div></div>`).join('')}
   </div></div>`;
 
 async function shoot(page, html, w, h, file) {
@@ -78,6 +85,8 @@ async function shoot(page, html, w, h, file) {
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
+const featureOnly = process.argv.includes('--feature');
+if (!featureOnly) {
 for (const [d, k] of Object.entries(DENSITIES)) {
   const s = Math.round(48 * k);
   await shoot(page, icon(s, 'square'), s, s, join(RES, `mipmap-${d}/ic_launcher.png`));
@@ -88,7 +97,8 @@ for (const [d, k] of Object.entries(DENSITIES)) {
 }
 for (const [dir, [w, h]] of Object.entries(SPLASH)) await shoot(page, splash(w, h), w, h, join(RES, `${dir}/splash.png`));
 await shoot(page, icon(512, 'full').replace(/border-radius:[^;]+;/, ''), 512, 512, join(ROOT, 'store/play-icon-512.png'));
-await shoot(page, feature('Elke dag een gratis puzzel', ['Honeybomb', 'Woordzoeker', 'Sudoku', 'Kruiswoord']), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
-await shoot(page, feature('A free puzzle every day', ['Honeybomb', 'Word search', 'Sudoku', 'Crossword']), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
+}
+await shoot(page, feature('Puzzels zo vaak je wilt, zonder reclame', ['Honeybomb', 'Woordzoeker', 'Sudoku', 'Kruiswoord']), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
+await shoot(page, feature('Puzzles as often as you like, no ads', ['Honeybomb', 'Word search', 'Sudoku', 'Crossword']), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
 await browser.close();
 console.log('icons, launch screens, Play icon and feature graphic written');
