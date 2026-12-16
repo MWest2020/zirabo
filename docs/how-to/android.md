@@ -63,10 +63,10 @@ code in the Android app", checked 3 Dec 2026). The same reading here:
   restore that finds nothing, "Heb je al een code? Vul hem hier in." The build removes the payment
   link from the app's config; `tests/e2e/app.spec.mjs` checks that none of those words show in the app,
   and the emulator check looks for them on the real screen.
-- One exception, behind the flag `code-ophalen`: someone who bought through Google Play sees
-  "Mijn code voor de website en andere apparaten" in Instellingen, which shows their code as plain
-  text. It names a place to *use* the code, never a place or a price to buy; no link
-  (`tests/e2e/devices.spec.mjs`). Bazibo's note on the store rules:
+- Behind the flag `code-ophalen`: someone who bought through Google Play sees "Mijn code voor andere
+  apparaten" in Instellingen, which shows their code as plain text. Other apps are named only after a
+  code was accepted or claimed (never on the paywall or the empty code field), never a place or a
+  price to buy; no link (`tests/e2e/devices.spec.mjs`). Bazibo's note on the store rules:
   [store-compliance.md](https://github.com/MWest2020/bazibo/blob/main/docs/reference/store-compliance.md).
 
 ### The code's flags in the app (16 Dec 2026)

@@ -160,6 +160,16 @@ export function wordingLine(ctx, home) {
   return wording(home, { forget: flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) });
 }
 
+/**
+ * The line on the empty code field. In the app other apps are named only after a code was accepted
+ * or claimed (Bazibo docs/reference/store-compliance.md): there only the neutral sentence, if any.
+ */
+function entryLine(ctx) {
+  if (!flagOn(ctx.cfg, 'code-tellen', ctx.host)) return '';
+  if (!isNativeApp()) return wordingLine(ctx);
+  return flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) ? 'Je kunt oude apparaten zelf weghalen.' : '';
+}
+
 const FORGET_PROBLEM = {
   unknown: 'Dit apparaat telde nog niet mee voor deze code.',
   revoked: CODE_PROBLEM.revoked,
@@ -300,9 +310,9 @@ export function openCodeCard(ctx, { after } = {}) {
     );
   }
   body.push(h('p', { class: 'kl-hint' }, app
-    ? 'Heb je al een code voor de volledige versie, ook een Bazibo-code? Vul hem hier in.'
+    ? 'Heb je al een code voor de volledige versie? Vul hem hier in.' // no other app named before a code is accepted (store-compliance.md)
     : 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
-  const line = wordingLine(ctx);
+  const line = entryLine(ctx);
   if (line) body.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
   const input = h('textarea', { id: 'codeInput', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': app ? 'Je code' : 'Je code of de link uit de mail', placeholder: 'BZB1.…' });
   const note = h('p', { class: 'kl-hint', id: 'codeStatus', role: 'status' });

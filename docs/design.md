@@ -519,12 +519,16 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   "Andere apparaten vergeten", after which this device is counted again at once. "Dit apparaat
   vergeten" is not offered there: a refused device was never counted (the issuer would answer 404).
 - **A store buyer's code** (the app, a Google Play purchase, Instellingen, behind the adult question):
-  "Mijn code voor de website en andere apparaten" shows the code as plain, copyable text with the
+  "Mijn code voor andere apparaten" shows the code as plain, copyable text with the
   wording line. Store rules (Google Play Payments policy; Apple 3.1.1 and 3.1.3(b) for a later iOS
   app; Bazibo's compliance note:
   [store-compliance.md](https://github.com/MWest2020/bazibo/blob/main/docs/reference/store-compliance.md)):
-  no link, no price, nothing about buying anywhere else; the word "website" appears only in that
-  button, for someone who bought through Google Play already, as a place to use the code. The answer
+  no link, no price, nothing about buying anywhere else. Other apps (and the website) are named only
+  after a code was accepted or claimed: the code card's result, the 409 message, the claim's result.
+  On the empty code field in the app only "Je kunt oude apparaten zelf weghalen."; the paywall never
+  says it. Device limits are for codes only: a Google Play purchase or restore is never counted or
+  blocked. A 402 `not-paid` (a purchase Google Play has not acknowledged yet) says to try again in a
+  minute. The answer
   is checked offline like any code before it is shown, and kept, so the next look needs no network. A
   refund clears it. The issuer's labels (`not-paid`, `refunded`, `store`, …) become plain sentences.
 - **CSP.** The website: `public/_headers` gives the previews (`https://honeybomb.pages.dev/*`,

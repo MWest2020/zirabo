@@ -164,7 +164,7 @@ test('app, code-ophalen: a Google Play buyer gets the code as plain text; no lin
   const calls = await mockIssuer(page, { 'store-claim': [[200, { code, home: 'zirabo' }]] });
   await openApp(page, '/puzzels/instellingen/', ON, { owned: true, token: 'tok-play-1' });
   await expect(page.locator('#full')).toContainText('gekocht via Google Play', { timeout: 15_000 });
-  await expect(page.locator('#claimBtn')).toHaveText('Mijn code voor de website en andere apparaten');
+  await expect(page.locator('#claimBtn')).toHaveText('Mijn code voor andere apparaten');
   await page.locator('#claimBtn').click();
   await passGate(page);
   await expect(page.locator('#claimCode')).toHaveValue(code);
@@ -190,6 +190,19 @@ test('app, code-ophalen: a refunded purchase gets a plain sentence, never the is
   await page.locator('#claimBtn').click({ timeout: 15_000 });
   await passGate(page);
   await expect(page.locator('#claimStatus')).toHaveText('Deze aankoop is terugbetaald; er hoort geen code meer bij.');
+});
+
+test('app: the empty code field names no other app, only the neutral line; the accepted code does', async ({ page }) => {
+  await mockIssuer(page, { activate: [[200, { status: 'ok', devices: 1, limit: 3, home: 'bazibo' }]] });
+  await openApp(page, '/puzzels/instellingen/', ON);
+  await page.locator('#codeBtn').click({ timeout: 15_000 });
+  await passGate(page);
+  await expect(page.locator('#codeWording')).toHaveText('Je kunt oude apparaten zelf weghalen.');
+  await expect(page.locator('#unlockDialog')).not.toContainText('Bazibo');
+  await page.locator('#codeInput').fill(await signCode(32));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toContainText('Gelukt');
+  await expect(page.locator('#codeWording')).toHaveText(BAZIBO_LINE);
 });
 
 test('app, flags off (as the app is built): no code button and no call', async ({ page }) => {

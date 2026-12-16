@@ -108,11 +108,12 @@ function forgetButtons(cfg, host, { code, thisDevice }, again) {
 /**
  * The app, a Google Play purchase (flag code-ophalen): the code that belongs to it, to use on other
  * devices. Plain text only: no link, no price, nothing about buying anywhere else (Google Play's
- * Payments policy; Apple 3.1.1 and 3.1.3(b) when there is an iOS app).
+ * Payments policy; Apple 3.1.1 and 3.1.3(b) when there is an iOS app). Other apps and the website are
+ * named only once the code is shown, never on the button (Bazibo docs/reference/store-compliance.md).
  */
 function claimButton(cfg, host, again) {
   if (!flagOn(cfg, 'code-ophalen', host)) return null;
-  const btn = h('button', { type: 'button', class: 'kl-btn', id: 'claimBtn' }, 'Mijn code voor de website en andere apparaten');
+  const btn = h('button', { type: 'button', class: 'kl-btn', id: 'claimBtn' }, 'Mijn code voor andere apparaten');
   btn.addEventListener('click', () => openGate(async () => {
     const status = h('p', { id: 'claimStatus', role: 'status' }, 'Even ophalen…');
     const dlg = dialogWith('Je code', status);
@@ -142,7 +143,7 @@ function claimButton(cfg, host, again) {
 }
 
 const CLAIM_PROBLEM = {
-  'not-paid': 'Google Play heeft de betaling nog niet bevestigd. Probeer het later nog eens.',
+  'not-paid': 'Google Play heeft de aankoop nog niet helemaal afgerond. Probeer het over een minuut nog eens.',
   refunded: 'Deze aankoop is terugbetaald; er hoort geen code meer bij.',
   invalid: 'Deze aankoop kon niet worden gecontroleerd. Probeer "Aankoop herstellen" en daarna nog eens.',
   product: 'Deze aankoop kon niet worden gecontroleerd. Probeer "Aankoop herstellen" en daarna nog eens.',
