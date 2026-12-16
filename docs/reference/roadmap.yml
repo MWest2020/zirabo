@@ -81,6 +81,10 @@ items:
     title: "The home in sections (Mark 16 Dec: \"Aparte secties\"): Woorden, Logica, Bordspellen; no tile for a game that is not built; every new game behind its own flag ('preview': previews and app test builds only); the sections behind home-secties"
     status: done
     evidence: "PR feat/home-sections: tests/unit/zirabo-style.test.mjs (sections, every tile in one, flagged tiles start hidden), tests/e2e/klassiek.spec.mjs (sections on, one grid with home-secties off, no sideways scroll)"
+  - id: sterren
+    title: "Sterren: a star puzzle for adults (one star per row, column and colour region, stars never touch), 6×6 to 10×10, one solution each, made on the device from Bazibo's Dogudoku rules and generator; hint, undo, helper dots; behind the flag sterren ('preview')"
+    status: done
+    evidence: "PR feat/sterren: tests/unit/sterren.test.mjs (every size: one solution by an independent brute force, connected regions, determinism, 10×10 under 1.5 s), tests/unit/zirabo-style.test.mjs (ten region colours, AA ink in both themes), tests/e2e/sterren.spec.mjs (solve today's board by tapping, clash, hint, undo, keyboard, locked sizes, flag off)"
   - id: public-site
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done

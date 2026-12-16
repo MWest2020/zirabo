@@ -575,3 +575,37 @@ its tiles under headings:
   (`scripts/build-app.mjs`).
 - The sections themselves are behind `home-secties` (`preview`): off, the tiles stand in one grid
   without headings, as before.
+
+## Sterren (16 Dec 2026)
+
+A star puzzle for adults, Zirabo's own: an n×n board split into n coloured regions. **Put one star
+in every row, every column and every colour; two stars never touch, not even corner to corner.**
+Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
+
+- **Sizes as levels:** 6×6, 7×7, 8×8 (the default), 9×9, 10×10. Free: today's puzzle at every size
+  and endless new puzzles at 6×6; the full version adds new puzzles at the other sizes and the
+  archive (the same rule as every game, `needsUnlock`).
+- **Generator** (`public/js/klassiek/sterren.js`): the rules, solver and region growth follow
+  Bazibo's Dogudoku (`MWest2020/bazibo`, `web/games/dogudoku/rules.js` and `generate.js`, MIT, the
+  same maker), grown up: no bushes, boards to 10×10, seeded with Zirabo's `rng.js` (a date or a seed
+  gives the same board everywhere). A random solution (stars never touching), n regions grown from
+  the stars (the smaller of two random regions grows, so fewer giant regions), then a hill-climb
+  moves border squares between regions until exactly one solution is left. The solver works row by
+  row with bit masks and drops a branch as soon as a region whose last row is passed has no star;
+  a 10×10 board takes about 0.1 s on a laptop (worst seen 0.7 s), so the phone makes it on the spot
+  (the page paints "Even een puzzel maken…" first). At most one region of a single square.
+- **Play:** a tap cycles a square: empty, cross (×), star (★); keys: arrows, space/Enter, X, S,
+  Backspace. **Hulpkruisjes** (on by default, kept on the device) puts a dot on every square a star
+  rules out; the dots are drawn, never saved. Two stars in each other's way turn red with a ring
+  (the shape tells it without colour). **Hint**: a wrong star first, then a wrong cross, then a star
+  from the solution; the result line counts the hints. Undo, and Leeg (empties the board; undo
+  brings it back). Progress, time and hints are kept per puzzle like the other games.
+- **Colours:** ten soft hues round the colour wheel (`--z-rg0..9`, light and dark), handed out so
+  that regions side by side get hues far apart (`regionColours`). Thick lines in the ink mark every
+  border between regions, so the board reads without colour too. The ink stays AA on every hue in
+  both themes (stars, crosses and dots are all in the ink); the red of a clash, the solved stars and
+  the focus ring keep 3:1 (`tests/unit/zirabo-style.test.mjs`).
+- **Tests:** `tests/unit/sterren.test.mjs` (every size, several seeds: exactly one solution by an
+  independent brute force, n connected regions, determinism, timing, clashes, hints);
+  `tests/e2e/sterren.spec.mjs` (tile in Logica, clash and ring, hint, undo, solving today's board by
+  tapping, keyboard, the free 6×6 and the locked 10×10, flag off = no tile and the page goes home).
