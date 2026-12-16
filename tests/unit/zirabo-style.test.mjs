@@ -29,7 +29,7 @@ export const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-const GAMES = ['honey', 'words', 'sudoku', 'cross'];
+const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars'];
 const TEXT = [
   ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
   ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
@@ -57,6 +57,24 @@ for (const [name, set] of [['light', light], ['dark', dark]]) {
       assert.ok(contrast(m, set['z-surface']) >= 1.5, `${name}: ${g} mark hardly differs from the board`);
       assert.ok(contrast(set['z-ink'], m) >= 4.5, `${name}: letters on the ${g} mark`);
       assert.ok(contrast(set[`z-${g}-ink`], m) >= 4.5, `${name}: the ${g} ink on its mark`);
+    }
+  });
+}
+
+for (const [name, set] of [['light', light], ['dark', dark]]) {
+  test(`zirabo.css ${name}: Sterren's ten colours carry the stars, crosses, clashes and the region lines`, () => {
+    const k = read('public/css/klassiek.css');
+    assert.doesNotMatch(k.slice(k.indexOf('/* ---------- sterren')), /\.st-cell\.(cross|auto) \{[^}]*ink-soft/);
+    const rg = [...Array(10).keys()].map((k) => set[`z-rg${k}`]);
+    assert.ok(rg.every(Boolean), 'ten region colours');
+    assert.equal(new Set(rg).size, 10);
+    for (const [k, bg] of rg.entries()) {
+      // stars, crosses and the dots all in the ink (the ink's soft tone is too faint on the dark colours)
+      assert.ok(contrast(set['z-ink'], bg) >= 4.5, `${name}: star, cross and dot on rg${k}`);
+      assert.ok(contrast(set['z-bad'], bg) >= 3, `${name}: a clash (red ring) on rg${k}`);
+      assert.ok(contrast(set['z-ink'], bg) >= 3, `${name}: the thick region line on rg${k}`);
+      assert.ok(contrast(set['z-focus'], bg) >= 3, `${name}: the selected square on rg${k}`);
+      assert.ok(contrast(set['z-stars-ink'], bg) >= 3, `${name}: a solved star on rg${k}`);
     }
   });
 }
@@ -139,7 +157,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
-  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'privacy/index.html']) {
+  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');
     assert.ok(theme > 0, `${p}: no theme.js`);

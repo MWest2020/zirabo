@@ -1,0 +1,86 @@
+// Sterren (flag 'sterren', 'preview': on at localhost): the tile in Logica, a clash, a hint, undo,
+// solving the puzzle of the day by tapping; the page sends the player home with the flag off.
+import { test, expect } from '@playwright/test';
+import { generateSterren } from '../../public/js/klassiek/sterren.js';
+
+const START = new Date('2026-12-20T09:00:00+01:00');
+const DATE = '2026-12-20';
+test.use({ serviceWorkers: 'block' });
+
+async function open(page, path, flags) {
+  await page.clock.install({ time: START });
+  if (flags) await page.addInitScript((f) => { window.__zbTestFlags = f; }, flags);
+  await page.goto(path);
+}
+
+const sq = (page, i) => page.locator(`.st-cell[data-i="${i}"]`);
+
+test('sterren: the tile sits in Logica; a clash shows, a hint and undo work; the puzzle of the day is solved', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await expect(page.locator('[data-section="logica"] #tileSterren')).toBeVisible();
+  await page.locator('#dailySterren').click();
+  await expect(page).toHaveURL(/\/klassiek\/sterren\/$/);
+  const p = generateSterren(DATE, '8');
+  const n = 8;
+  await expect(page.locator('.st-cell')).toHaveCount(n * n);
+  await expect(page.locator('#levels button[aria-pressed="true"]')).toHaveText(/8×8/);
+
+  // two touching stars clash (red, with a ring), undo takes the second back
+  const a = 0 * n + p.solution[0];
+  const b = 1 * n + (p.solution[0] === 0 ? 1 : p.solution[0] - 1);
+  await sq(page, a).click();
+  await expect(sq(page, a)).toHaveClass(/cross/);
+  await sq(page, a).click();
+  await expect(sq(page, a)).toHaveText('★');
+  // the squares that star rules out get a dot (Hulpkruisjes)
+  await expect(sq(page, 7 * n + p.solution[0])).toHaveClass(/auto/);
+  await sq(page, b).click();
+  await sq(page, b).click();
+  await expect(sq(page, b)).toHaveClass(/conflict/);
+  await expect(page.locator('#status')).toContainText('in de weg');
+  await page.locator('#undoBtn').click();
+  await page.locator('#undoBtn').click();
+  await expect(sq(page, b)).not.toHaveClass(/star|cross/);
+
+  // a hint places a star from the solution
+  await page.locator('#hintBtn').click();
+  await expect(page.locator('#status')).toContainText('Hint');
+
+  // place the remaining stars from the solution
+  for (let r = 0; r < n; r++) {
+    const i = r * n + p.solution[r];
+    if (await sq(page, i).evaluate((el) => el.classList.contains('star'))) continue;
+    while (!(await sq(page, i).evaluate((el) => el.classList.contains('star')))) await sq(page, i).click();
+  }
+  await expect(page.locator('#status')).toContainText('Opgelost in');
+  await expect(page.locator('#status')).toContainText('1 hint');
+  await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+  await page.reload();
+  await expect(page.locator('#status')).toContainText('Opgelost in');
+  await expect(page.locator('#levels button[aria-pressed="true"]')).toContainText('✓');
+});
+
+test('sterren: the keyboard moves and places; a new puzzle is free at 6×6, locked at 10×10', async ({ page }) => {
+  await open(page, '/klassiek/sterren/?niveau=6');
+  await expect(page.locator('.st-cell')).toHaveCount(36);
+  await sq(page, 0).click();
+  await expect(sq(page, 0)).toHaveClass(/cross/);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('s');
+  await expect(sq(page, 1)).toHaveText('★');
+  await page.keyboard.press('Backspace');
+  await expect(sq(page, 1)).toHaveText(/^[·]?$/);
+  await page.locator('#newPuzzle').click();
+  await expect(page).toHaveURL(/niveau=6&nr=/);
+  await expect(page.locator('.st-cell')).toHaveCount(36);
+  await page.goto('/klassiek/sterren/?niveau=10&nr=abcd1234');
+  await expect(page.locator('.kl-locked')).toContainText('volledige versie');
+});
+
+test('sterren: with the flag off the tile is gone and the page goes home', async ({ page }) => {
+  await open(page, '/puzzels/', { sterren: false });
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('#tileSterren')).toBeHidden();
+  await page.goto('/klassiek/sterren/');
+  await expect(page).toHaveURL(/\/puzzels\/$/);
+});
