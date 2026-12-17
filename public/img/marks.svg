@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Zirabo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/></svg>.
+  <!-- Zirabo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/>  <symbol id="tweeling" viewBox="0 0 48 48">
+    <rect x="5" y="14" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2.6" opacity=".55"/>
+    <rect x="11" y="14" width="16" height="16" rx="4" fill="currentColor" opacity=".3"/>
+    <path d="M27 22 H31" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="31" y="11" width="13" height="22" rx="4" fill="currentColor"/>
+    <path d="M6 39 H42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
+  </symbol>
+</svg>.
        Two tones from the page: the strong lines take `color` (currentColor), the filled parts
        inherit `fill`. Drawn for Zirabo. -->
   <symbol id="honeybomb" viewBox="0 0 48 48">
@@ -40,5 +47,12 @@
     <rect x="32" y="16" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2.2" opacity=".55"/>
     <path d="M34 22 H42" stroke="currentColor" stroke-width="2" opacity=".55"/>
     <path d="M6 36 H42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
+  </symbol>
+  <symbol id="tweeling" viewBox="0 0 48 48">
+    <rect x="5" y="14" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2.6" opacity=".55"/>
+    <rect x="11" y="14" width="16" height="16" rx="4" fill="currentColor" opacity=".3"/>
+    <path d="M27 22 H31" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="31" y="11" width="13" height="22" rx="4" fill="currentColor"/>
+    <path d="M6 39 H42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
   </symbol>
 </svg>

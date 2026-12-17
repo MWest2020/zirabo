@@ -29,6 +29,10 @@ export const HOWTO = {
     nl: ['Tik een vakje en typ het woord.', 'Nog eens tikken: de andere richting.', 'Vinkje: controleren. Lampje: een letter.'],
     en: ['Tap a square and type the word.', 'Tap again: the other direction.', 'Tick: check. Bulb: one letter.'],
   },
+  tweeling: {
+    nl: ['Veeg of gebruik de pijltjes.', 'Alle tegels schuiven mee.', 'Twee gelijke worden er één: dubbel.'],
+    en: ['Swipe or use the arrow keys.', 'All tiles slide along.', 'Two equal tiles become one: double.'],
+  },
   woordraden: {
     nl: ['Raad het woord in zes beurten.', ['right', 'Goede plek'], ['elsewhere', 'Zit erin, andere plek'], ['absent', 'Zit er niet in']],
     en: ['Guess the word in six tries.', ['right', 'Right place'], ['elsewhere', 'In the word, elsewhere'], ['absent', 'Not in the word']],

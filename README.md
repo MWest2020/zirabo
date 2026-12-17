@@ -121,7 +121,7 @@ addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy
 ## Zirabo: the puzzle platform (Klassiek)
 
 A home (`/puzzels/`, "Zirabo · Puzzels") in sections: **Woorden** (Honeybomb, woordzoeker, Kruiswoord, Woordraden),
-**Logica** (sudoku, Sterren), later **Bordspellen**. Every new game is behind its own flag in
+**Logica** (sudoku, Sterren), **Klassiekers** (Tweeling, the sliding number game), later **Bordspellen**. Every new game is behind its own flag in
 `platform.flags` (`preview`: previews and app test builds only) and has no tile until it is built
 ([design](docs/design.md#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)). Every game has a free puzzle of the day per level, made on the device from
 the date (Europe/Amsterdam), so it works offline. The archive (30 days) and endless new puzzles
