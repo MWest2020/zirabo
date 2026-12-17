@@ -832,7 +832,9 @@ button { font: inherit; }
   .app[data-kiss] > .hud { grid-row: 2; }
   .app[data-kiss] > .slots { grid-row: 3; }
   .app[data-kiss] > .board { grid-row: 4; align-self: center; margin: 0; }
-  .app[data-kiss] > .result { grid-row: 4; align-self: center; z-index: 2; margin: 0 12px; background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  /* the card covers the comb's panel whole (as the other games' end cards do), its content in the middle */
+  .app[data-kiss] > .result:not([hidden]) { display: flex; flex-direction: column; justify-content: center; }
+  .app[data-kiss] > .result { grid-row: 4; align-self: stretch; z-index: 2; margin: 0; background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
   .app[data-kiss] > .word-line { grid-row: 5; }
   .app[data-kiss] > .toast { grid-row: 6; }
   .app[data-kiss] > #storageNote { grid-row: 7; }
