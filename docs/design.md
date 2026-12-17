@@ -702,7 +702,8 @@ tiles that meet become one tile of twice the value ("tweeling": two become one).
   the dark theme the other way round. Numbers in Zirabo Serif. Above the eleventh tone a tile keeps the
   top colour with a ring. A new tile fades in and two that joined grow a little, once; nothing moves
   with reduced motion. Every number is AA (4.5:1) on its tile in both themes
-  (`tests/unit/zirabo-style.test.mjs`).
+  (`tests/unit/zirabo-style.test.mjs`). The game's own colour (its tile, mark and end card) is moss green
+  (`--z-twin`), apart from Schenken's rose next to it in Klassiekers.
 - **The end card** is calm, on the page under the board (no pop-up): "Geen zet meer", the score, the
   best on this device for this size (`pref:tweeling:best:<n>`), the biggest tile and "Nieuw spel".
   Undo still works after the end. The game in progress is saved per size on the device, so a reload
@@ -712,6 +713,40 @@ tiles that meet become one tile of twice the value ("tweeling": two become one).
   the end, saved games checked, levels and flag); `tests/e2e/tweeling.spec.mjs` (tile in Klassiekers,
   arrow keys, swipe on touch, undo once, the same new tile after undo, the end card and the best after
   a reload, Nieuw spel, locked 5×5, flag off).
+
+## Schenken (17 Dec 2026)
+
+Mark, 17 Dec: classic casual games are welcome in Zirabo, as our own design with our own name. Schenken
+("pouring") is a colour sort puzzle: tubes hold up to four coloured layers; tap a tube, then another,
+and the top layers of one colour pour over, onto an empty tube or onto the same colour, as many as fit.
+Done when every tube is empty or holds four of one colour. Behind the flag `schenken` ('preview'), in a
+new section **Klassiekers** on the home.
+
+- **Rules, generator, solver** (`public/js/klassiek/schenken.js`, pure): a puzzle has n colours in n
+  full tubes plus two empty ones. The layers are dealt from the seed (`rng.js`); a deal is kept only
+  when no tube starts with three of a colour together and the solver finishes it. The solver is a
+  depth-first search over positions (tubes in any order count as one), skipping pours that cannot
+  help (a single-colour tube into an empty one; a choice between empty tubes), best pours first. A
+  10-colour puzzle is made and checked in a few milliseconds.
+- **Levels:** 4, 6, 8 and 10 colours. An endless game: no puzzle of the day and no archive
+  (`startPage({ archive: false })`). Free: 4 colours, as often as you like; the full version (€1)
+  opens 6, 8 and 10.
+- **Colour-blind safe:** ten colours of our own (`--z-pr0..9` in `zirabo.css`, light and dark, the ink
+  AA on every one), and every colour also has its own shape in the ink on each layer (rondje,
+  driehoek, vierkant, ruit, ster, plus, ring, streep, zeshoek, maan). A tube's accessible name reads
+  its layers bottom up as colour and shape ("Buis 2: van onder naar boven rood rondje, geel vierkant").
+- **Playing:** tap or click; the picked tube rises and takes the game's colour. Keyboard: 1-9 and 0
+  pick a tube anywhere on the page, the arrows move between tubes, Enter or space picks and pours,
+  Escape drops the pick, Ctrl+Z undoes. A pour that does not fit does nothing ("Dat past daar niet.").
+  Undo (up to 300 steps) and Opnieuw (itself undoable); a move counter and the clock; a calm card
+  when solved with the moves, the time and "Nieuwe puzzel". With no pour left the status line says so.
+- **Look:** own tubes (rounded bottoms, no glass, no liquid effects), flat layers with a shape each,
+  the game's own berry colour (`--z-pour`), its own mark and tile art.
+- **Tests:** `tests/unit/schenken.test.mjs` (pour rules, determinism, 280 seeds over all levels fair
+  and solved by a replay of the solver's pours, stuck positions, speed, colours and shapes with
+  contrast, wiring); `tests/e2e/schenken.spec.mjs` (tile in Klassiekers, shapes and names, a refused
+  pour, undo and Opnieuw, solving by tapping on desktop and touch, keyboard and reload, locked levels,
+  flag off).
 
 ## KISS (17 Dec 2026)
 

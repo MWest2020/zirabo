@@ -10,7 +10,8 @@
         { "name": "honeybomb:v1:klassiek:how:sterren", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:kruiswoord", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:woordraden", "value": "1" },
-        { "name": "honeybomb:v1:klassiek:how:tweeling", "value": "1" }
+        { "name": "honeybomb:v1:klassiek:how:tweeling", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:schenken", "value": "1" }
       ]
     }
   ]

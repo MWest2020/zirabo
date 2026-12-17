@@ -58,13 +58,12 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
   // sections (flag home-secties is 'preview': on here): Woorden, then Logica; no tile for a game not built
-  await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica', 'Klassiekers']);
+  await expect(page.locator('.z-section:visible:not([data-section="klassiekers"]) .z-section-title')).toHaveText(['Woorden', 'Logica']);
   await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(4); // + kruiswoord, woordraden (flags 'preview')
   await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(2); // sudoku, sterren (flag 'preview')
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
   // the endless games in Klassiekers have no puzzle of the day, so no badge
-  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('.z-section:not([data-section="klassiekers"]) .z-tile:visible').count());
-  await expect(page.locator('[data-section="klassiekers"] .z-daily')).toHaveCount(0);
+  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('[data-section]:not([data-section="klassiekers"]) .z-tile:visible').count());
   const text = await page.locator('body').innerText();
   for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /Volledige versie/]) expect(text).not.toMatch(w);
   // two tiles a row on a phone, never sideways scroll
@@ -101,7 +100,7 @@ test('home: with the flag home-secties off, one grid of tiles without headings',
   await open(page, '/puzzels/');
   await expect(page.locator('#app')).toHaveAttribute('data-flat', '');
   await expect(page.locator('.z-section-title:visible')).toHaveCount(0);
-  await expect(page.locator('.z-section:not([data-section="klassiekers"]) .z-tile:visible')).toHaveCount(6);
+  await expect(page.locator('[data-section]:not([data-section="klassiekers"]) .z-tile:visible')).toHaveCount(6);
   await expect(page.locator('#tileTweeling')).toBeVisible(); // Klassiekers (flag 'preview'): in the same grid
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

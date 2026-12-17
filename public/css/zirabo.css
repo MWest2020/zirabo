@@ -28,7 +28,8 @@
   --z-cross: #b3563f;       --z-cross-soft: #f6e2da;  --z-cross-ink: #7f3524;
   --z-stars: #7b4fa3;       --z-stars-soft: #ece3f5;  --z-stars-ink: #573382;  --z-stars-on: #ffffff;
   --z-guess: #1d6f80;       --z-guess-soft: #d7edf1;  --z-guess-ink: #134f5c;  --z-guess-on: #ffffff;
-  --z-twin: #a3436b;        --z-twin-soft: #f7e1ea;   --z-twin-ink: #7a2a4c;   --z-twin-on: #ffffff;
+  --z-pour: #9c3d6b;       --z-pour-soft: #f6e1ea;   --z-pour-ink: #74284d;   --z-pour-on: #ffffff;
+  --z-twin: #5d6a14;        --z-twin-soft: #ebeed6;   --z-twin-ink: #424c0b;   --z-twin-on: #ffffff;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
   --z-tw1: #f6eadb; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;
@@ -38,6 +39,9 @@
   --z-rg0: #f1c5c5; --z-rg1: #f1e0c5; --z-rg2: #e9f1c5; --z-rg3: #cef1c5; --z-rg4: #c5f1d7;
   --z-rg5: #c5f1f1; --z-rg6: #c5d7f1; --z-rg7: #cec5f1; --z-rg8: #e9c5f1; --z-rg9: #f1c5e0;
   --z-st-line: rgba(28, 33, 48, .16);
+  /* Schenken's ten layer colours (each also has its own shape), the ink AA on every one */
+  --z-pr0: #de7373; --z-pr1: #dea573; --z-pr2: #decc73; --z-pr3: #9fde73; --z-pr4: #73dea8;
+  --z-pr5: #73d5de; --z-pr6: #73a5de; --z-pr7: #9383e2; --z-pr8: #c373de; --z-pr9: #de73b1;
 
   --z-radius: 16px;
   --z-radius-s: 12px;
@@ -68,7 +72,8 @@
     --z-cross: #ec9680;  --z-cross-soft: #3b2520;  --z-cross-ink: #f6bcad;
     --z-stars: #c7a2ec;  --z-stars-soft: #2f2540;  --z-stars-ink: #dcc6f5;  --z-stars-on: #13161d;
     --z-guess: #6cc3d3;  --z-guess-soft: #183338;  --z-guess-ink: #a8e2eb;  --z-guess-on: #13161d;
-    --z-twin: #ec8fb5;  --z-twin-soft: #3a2230;  --z-twin-ink: #f5bfd4;  --z-twin-on: #13161d;
+    --z-pour: #ea8fb8;  --z-pour-soft: #3a2230;  --z-pour-ink: #f5bdd5;  --z-pour-on: #13161d;
+    --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
     --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
     --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
     --z-tw1-on: #ece8df; --z-tw2-on: #ece8df; --z-tw3-on: #ece8df; --z-tw4-on: #ece8df; --z-tw5-on: #ece8df; --z-tw6-on: #ece8df;
@@ -76,6 +81,8 @@
     --z-rg0: #5f2b2b; --z-rg1: #5f4a2b; --z-rg2: #555f2b; --z-rg3: #355f2b; --z-rg4: #2b5f40;
     --z-rg5: #2b5f5f; --z-rg6: #2b405f; --z-rg7: #352b5f; --z-rg8: #552b5f; --z-rg9: #5f2b4a;
     --z-st-line: rgba(236, 232, 223, .14);
+    --z-pr0: #853232; --z-pr1: #815731; --z-pr2: #6b6029; --z-pr3: #446b29; --z-pr4: #296b4a;
+    --z-pr5: #2a696f; --z-pr6: #325985; --z-pr7: #403285; --z-pr8: #703285; --z-pr9: #853263;
     color-scheme: dark;
   }
 }
@@ -102,7 +109,8 @@
   --z-cross: #ec9680;  --z-cross-soft: #3b2520;  --z-cross-ink: #f6bcad;
   --z-stars: #c7a2ec;  --z-stars-soft: #2f2540;  --z-stars-ink: #dcc6f5;  --z-stars-on: #13161d;
   --z-guess: #6cc3d3;  --z-guess-soft: #183338;  --z-guess-ink: #a8e2eb;  --z-guess-on: #13161d;
-  --z-twin: #ec8fb5;  --z-twin-soft: #3a2230;  --z-twin-ink: #f5bfd4;  --z-twin-on: #13161d;
+  --z-pour: #ea8fb8;  --z-pour-soft: #3a2230;  --z-pour-ink: #f5bdd5;  --z-pour-on: #13161d;
+  --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
   --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
   --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
   --z-tw1-on: #ece8df; --z-tw2-on: #ece8df; --z-tw3-on: #ece8df; --z-tw4-on: #ece8df; --z-tw5-on: #ece8df; --z-tw6-on: #ece8df;
@@ -110,6 +118,8 @@
   --z-rg0: #5f2b2b; --z-rg1: #5f4a2b; --z-rg2: #555f2b; --z-rg3: #355f2b; --z-rg4: #2b5f40;
   --z-rg5: #2b5f5f; --z-rg6: #2b405f; --z-rg7: #352b5f; --z-rg8: #552b5f; --z-rg9: #5f2b4a;
   --z-st-line: rgba(236, 232, 223, .14);
+  --z-pr0: #853232; --z-pr1: #815731; --z-pr2: #6b6029; --z-pr3: #446b29; --z-pr4: #296b4a;
+  --z-pr5: #2a696f; --z-pr6: #325985; --z-pr7: #403285; --z-pr8: #703285; --z-pr9: #853263;
   color-scheme: dark;
 }
 
@@ -123,4 +133,5 @@
 [data-game="kruiswoord"] { --accent: var(--z-cross); --accent-soft: var(--z-cross-soft); --accent-ink: var(--z-cross-ink); }
 [data-game="sterren"] { --accent: var(--z-stars); --accent-soft: var(--z-stars-soft); --accent-ink: var(--z-stars-ink); --accent-on: var(--z-stars-on); }
 [data-game="woordraden"] { --accent: var(--z-guess); --accent-soft: var(--z-guess-soft); --accent-ink: var(--z-guess-ink); --accent-on: var(--z-guess-on); }
+[data-game="schenken"] { --accent: var(--z-pour); --accent-soft: var(--z-pour-soft); --accent-ink: var(--z-pour-ink); --accent-on: var(--z-pour-on); }
 [data-game="tweeling"] { --accent: var(--z-twin); --accent-soft: var(--z-twin-soft); --accent-ink: var(--z-twin-ink); --accent-on: var(--z-twin-on); }
