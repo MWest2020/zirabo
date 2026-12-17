@@ -84,3 +84,35 @@ test('the tool buttons name an icon howto.js draws; the caption stays their labe
     }
   }
 });
+
+// KISS step 2 (Mark, 17 Dec 2026: "Dagpuzzel mag ook weg"): a tile tap just plays; Honeybomb's tile
+// opens today's honeycomb; the other games have no puzzle of the day.
+test('KISS step 2: simplifyTiles takes every Dagpuzzel badge off and points Honeybomb at today\'s puzzle', async () => {
+  const { simplifyTiles } = await import('../../public/js/klassiek/home.js');
+  const html = read('public/puzzels/index.html');
+  const badges = [...html.matchAll(/<a class="z-daily" id="(\w+)"/g)].map((m) => ({ id: m[1], removed: false, remove() { this.removed = true; } }));
+  assert.ok(badges.length >= 2);
+  const hb = { href: '/?lang=nl&nieuw=1', setAttribute(k, v) { this[k] = v; } };
+  const root = { querySelectorAll: (q) => (q === '.z-daily' ? badges : []), querySelector: (q) => (q === '#tileHoneybomb' ? hb : null) };
+  simplifyTiles(root);
+  assert.ok(badges.every((b) => b.removed));
+  assert.equal(hb.href, '/?lang=nl');
+  // the hub runs it only under the flag; without it the home is as before (the badges stay in the HTML)
+  assert.match(read('public/js/klassiek/hub.js'), /if \(kissOn\(cfg, host\)\) \{\n\s+simplifyTiles\(\$\('app'\)\);/);
+});
+
+test('KISS step 2: no "Puzzel van vandaag" in a game; a bare address plays a new puzzle; the free line reads right', async () => {
+  const { puzzleTitle } = await import('../../public/js/klassiek/shell.js');
+  assert.equal(puzzleTitle({ kind: 'extra' }, true), '');
+  assert.equal(puzzleTitle({ kind: 'extra' }, false), 'Nieuwe puzzel');
+  assert.match(puzzleTitle({ kind: 'archive', date: '2026-12-14' }, true), /^Archief · /);
+  const shell = read('public/js/klassiek/shell.js');
+  assert.match(shell, /const daily = !kiss && archive;\n\s+if \(params\.has\('nieuw'\) \|\| \(!daily && pickPuzzle\(params, today\(cfg\), days\)\.kind === 'daily'\)\)/);
+  assert.match(shell, /if \(ctx\.pick\.kind !== 'daily' && ctx\.daily !== false\) \{\n\s+container\.append\(replacing\(h\('a', \{ class: 'kl-btn', id: 'dailyPuzzle'/);
+  assert.match(shell, /const daily = ctx\.daily === false \? null : /);
+  assert.match(shell, /Gratis: zo vaak je wilt een nieuwe puzzel op \$\{easy\}\. Elk niveau en het archief horen bij de volledige versie\./);
+  // the unlock card's line still says what €1 adds: every level and the archive
+  assert.match(shell, /: elk niveau en het archief, in elk spel\.`/);
+  // Honeybomb: the end of a Vrij spel round has no Dagpuzzel under KISS
+  assert.match(read('public/js/app.js'), /if \(state\.kiss\) row\.append\(again\);\n\s+else row\.append\(again, replacing\(daily\)\);/);
+});

@@ -976,7 +976,9 @@ function showPracticeActions(box) {
   daily.id = 'dailyLink';
   daily.href = `/?lang=${L}`;
   daily.textContent = t(L, 'dailyPuzzle');
-  row.append(again, replacing(daily));
+  // KISS (Mark, 17 Dec 2026: "Dagpuzzel mag ook weg"): just another one; today's is the tile's
+  if (state.kiss) row.append(again);
+  else row.append(again, replacing(daily));
   box.appendChild(row);
   clearInterval(state.countdownTimer);
   box.hidden = false;
