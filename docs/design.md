@@ -869,44 +869,75 @@ keep the fuse until Mark says live.
 ## Kiezels (17 Dec 2026)
 
 Mark, 17 Dec: "Dat soort klassiekers wil je." A calm falling game for the new section
-**Klassiekers**, behind the flag `kiezels` ('preview'). Our own game with our own rules, name and
-look; only the broad idea (shapes fall, full rows go) is the genre's.
+**Klassiekers**, behind the flag `kiezels` ('preview'). The first version had its own small groups of
+one to three pebbles. Mark, 17 Dec (mail, 10:39), after playing it: "WAAROM EEN BLOKJE VAN 1??????
+Dit kan echt niet.", and it had to be the classic game (its name left out here on purpose). So the
+pieces are now the classic set: every group is four
+pebbles, in the seven ways four cells can join side by side, with the usual feel. Our look, name and
+pace stay.
 
-**Why it is our own game, not a copy:**
+**The rules** (`public/js/klassiek/kiezels.js`):
 
-- **Our own pieces.** Small groups of one to three pebbles only: a single pebble, a pair, a straight
-  three and a bent three (`SHAPES` in `public/js/klassiek/kiezels.js`). No group of four exists in the
-  game. A bag of eight (every group twice) from the seed keeps the mix fair.
-- **Colour matters.** Every group has one of four colours. A full row clears, and a full row in one
-  colour counts three times, so a player chooses between a quick row and a patient one-colour row.
-- **Pebbles roll.** After a clear every loose pebble rolls down its own column (cascade gravity), so
-  overhangs collapse and a clear can fill another row: a chain, each step counted once more (step 2
-  twice, step 3 three times).
-- **A fixed, calm pace.** Three levels are three speeds (Rustig 1 s, Gewoon 0.7 s, Vlot 0.45 s per row)
-  that never speed up during a game; the score is the only thing that grows.
-- **Our own look.** A narrow tray of 8 by 14 with rounded pebbles in Zirabo's soft colours on the
-  tray's paper tone, no landing shadow, no flashing: a full row fades out in a quarter of a second
-  (not at all with reduced motion). Every colour also carries its own mark (dot, ring, bar, cross),
-  so nobody needs to tell the colours apart.
+- **Seven groups of four** (`SHAPES`): a straight four, a square, and the five bent ones, each in its
+  own square box (4, 2 or 3 cells wide). No group of one, two or three exists any more.
+- **A bag of seven.** The groups come in bags of all seven, shuffled from the game's seed (`pieceAt`):
+  fair (never more than twelve others between two of the same group) and the same for the same seed,
+  so a saved game needs only its counter.
+- **Turning** a quarter at a time inside the group's box (four turns, the square looks the same in
+  each); arrow up and X turn clockwise, Z the other way. When the turned group does not fit, it tries a
+  few small shifts (`KICKS`: one column either way, one row up, two columns, one row down) and stays as
+  it was when none fits.
+- **Soft and hard drop.** Arrow down (or a slow drag down on the tray) moves one row and gives a
+  fresh row of time; space (or a quick swipe down) drops it all the way.
+- **Rows.** A full row clears and **every row above moves down as a whole**: the classic behaviour.
+  The first version's rolling pebbles (each pebble falling down its own column after a clear, with
+  chains) are gone: with groups of four they would break the shapes the player builds and make the
+  board hard to read.
+- **Score.** 1 point for every group that rests; 10, 30, 60 or 100 for one, two, three or four rows
+  at once. The first version's one-colour bonus is dropped: with one colour per group a full row of
+  11 in one colour can hardly happen, so the calm reward is clearing more rows at once.
+- **The end** comes when the next group has no room at the top.
+
+**Why the classic shapes are fine, and what keeps it ours.** The seven shapes of four cells, falling,
+turning and clearing full rows are a game mechanic: rules, not protectable expression. What a US court
+counted as protected in 2012 (the case about a close copy of the best-known game of this kind) was the
+look: its board of 10 by 20, square bevelled coloured blocks, the shadow piece showing where a piece
+lands, and so on. We keep all of that distinct:
+
+- **Round pebbles** in Zirabo's calm style (a soft rim, no bevel, no square blocks).
+- **A tray of 11 by 18**, not 10 by 20, with rounded corners on the tray's paper tone.
+- **No ghost or shadow piece**, no flashing: a full row fades out in a quarter of a second (not at all
+  with reduced motion).
+- **Our own colours and marks**: seven soft pebble colours, one per group (`--z-kz1` … `--z-kz7` in
+  `public/css/zirabo.css`), and every colour carries its own ink mark (dot, ring, bar, cross, triangle,
+  two dots, diamond), so nobody needs to tell the colours apart.
+- **Our own name**, Kiezels, and no other game's name anywhere in the code, the texts or the docs.
+- **Calm, fixed speeds**: Rustig 1 s, Gewoon 0.7 s, Vlot 0.45 s per row, never faster during a game.
 
 **Playing.** Touch: a tap on the tray turns the group, a sideways drag moves it column by column, a
-quick swipe down lets it fall; the buttons below (left, turn, right, drop, pause) are icon buttons with
-their name as label and popover. Keys: arrows left and right, arrow up or X to turn, arrow down one row,
-space to drop, P to pause. The game holds while the page is hidden, the how-to card or a dialog is open,
-or on pause, and keeps its place on the device (`saveProgress`: board, counter, score), so a reload or
-the tile goes on where the player was. The end (no room for the next group) is a quiet card in the
-page: points, rows, the best score on this pace (`pref kiezels:best:<level>`, on the device only) and
-"Nieuw spel".
+slow drag down moves it down row by row, a quick swipe down lets it fall; the buttons below (left,
+turn, right, drop, pause) are icon buttons with their name as label and popover. Keys: arrows left and
+right, arrow up or X to turn, Z to turn the other way, arrow down one row, space to drop, P to pause.
+"Hierna" shows the next group in a box of 4 by 2. The game holds while the page is hidden, the how-to
+card or a dialog is open, or on pause, and keeps its place on the device (`saveProgress`: board,
+counter, score, the falling group's turn and place). The save carries a format version (`v: 2`); a save
+of the first version (8 by 14, no version) is refused and the player starts a fresh game, never a broken
+one. The end is a quiet card in the page: points, rows, the best score on this pace
+(`pref kiezels:best:<level>`, on the device only) and "Nieuw spel".
 
 **Free and €1:** endless, so no puzzle of the day and no archive (`startPage({ archive: false })`):
 Rustig is free as often as you like; Gewoon and Vlot belong to the full version.
 
-**Tests:** `tests/unit/kiezels.test.mjs` (the four groups of one to three, turns and walls, landing, a
-full row and the one-colour bonus, the cascade and its chain, the seeded bag, the end, keeping a game);
-`tests/unit/zirabo-style.test.mjs` (the four pebble colours carry their marks in both themes);
-`tests/e2e/kiezels.spec.mjs` (tile in Klassiekers, keys and the pace on desktop, tap, drag, swipe and
-buttons on touch, a cleared row through a test hook on localhost only, pause on the card, P and the
-background, the end card and the best after a reload, a kept game, locked paces, flag off).
+**Tests:** `tests/unit/kiezels.test.mjs` (the tray of 11 by 18; seven groups of four connected cells,
+seven different shapes and 19 fixed turns; four turns, the other way back, small shifts at the walls,
+the floor and the top, boxed in no turn; the bag of seven, fair and the same per seed; entering in
+the middle; rows clear and the rows above move down whole; four rows at once; the end; a kept game,
+tampered and old-format saves refused); `tests/unit/zirabo-style.test.mjs` (seven different pebble
+colours, the ink mark AA on each in both themes, seven different marks); `tests/e2e/kiezels.spec.mjs`
+(tile in Klassiekers, keys including both turns and the fixed pace, touch tap, drag, slow drag down,
+swipe and buttons, one and four rows through a test hook on localhost only, the 4-by-2 preview, pause
+on the card, P and the background, the end card and the best after a reload, a kept game and an old
+save refused, locked paces, flag off); `tests/e2e/layout.spec.mjs` (the tray at four sizes).
 
 ## The layout grid (17 Dec 2026)
 

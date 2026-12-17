@@ -56,9 +56,13 @@
   </symbol>
   <symbol id="kiezels" viewBox="0 0 48 48">
     <path d="M8 6 V36 A7 7 0 0 0 15 43 H33 A7 7 0 0 0 40 36 V6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="17" cy="35" r="5.2" fill="currentColor"/>
-    <circle cx="28.5" cy="35" r="5.2" fill="currentColor" opacity=".45"/>
-    <circle cx="28.5" cy="24" r="5.2" fill="currentColor"/>
-    <circle cx="22.5" cy="10" r="5.2" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="15.5" cy="35.5" r="4.2" fill="currentColor"/>
+    <circle cx="24" cy="35.5" r="4.2" fill="currentColor"/>
+    <circle cx="32.5" cy="35.5" r="4.2" fill="currentColor"/>
+    <circle cx="32.5" cy="27" r="4.2" fill="currentColor"/>
+    <circle cx="16" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="24.5" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="24.5" cy="18.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="16" cy="18.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
   </symbol>
 </svg>

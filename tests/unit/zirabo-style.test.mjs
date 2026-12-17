@@ -198,19 +198,27 @@ test('the home: one big tile per puzzle with its own picture, no state lines, th
 });
 
 for (const [name, set] of [['light', light], ['dark', dark]]) {
-  test(`zirabo.css ${name}: Kiezels' four pebble colours carry their marks (dot, ring, bar, cross)`, () => {
-    const kz = [1, 2, 3, 4].map((k) => set[`z-kz${k}`]);
-    assert.ok(kz.every(Boolean), 'four pebble colours');
-    assert.equal(new Set(kz).size, 4);
+  test(`zirabo.css ${name}: Kiezels' seven pebble colours, one per group, each with its own mark`, () => {
+    const tones = [1, 2, 3, 4, 5, 6, 7];
+    const kz = tones.map((k) => set[`z-kz${k}`]);
+    assert.ok(kz.every(Boolean), 'seven pebble colours');
+    assert.equal(new Set(kz).size, 7, 'seven different colours');
     for (const [k, bg] of kz.entries()) {
       // the mark is drawn in the ink: never the only way to tell a colour, and clearly visible
       assert.ok(contrast(set['z-ink'], bg) >= 4.5, `${name}: the mark on kz${k + 1} is ${contrast(set['z-ink'], bg).toFixed(2)}:1`);
+      // a pebble stands off the empty tray
+      assert.ok(contrast(bg, set['z-surface-2']) >= 1.25, `${name}: kz${k + 1} on the tray is ${contrast(bg, set['z-surface-2']).toFixed(2)}:1`);
     }
     const k = read('public/css/klassiek.css');
-    for (const n of [1, 2, 3, 4]) {
+    const marks = [];
+    for (const n of tones) {
       assert.match(k, new RegExp(`\\.kz-cell\\.p${n} \\{ background: var\\(--z-kz${n}\\); \\}`));
-      assert.match(k, new RegExp(`\\.kz-cell\\.p${n}::after \\{[^}]*var\\(--z-ink\\)`));
+      const rule = k.match(new RegExp(`\\.kz-cell\\.p${n}::after \\{([^}]*)\\}`));
+      assert.ok(rule, `p${n} has a mark`);
+      assert.match(rule[1], /var\(--z-ink\)/, `p${n}: the mark is in the ink`);
+      marks.push(rule[1].replace(/\s+/g, ' ').trim());
     }
+    assert.equal(new Set(marks).size, 7, 'seven different marks (dot, ring, bar, cross, triangle, two dots, diamond)');
   });
 }
 
