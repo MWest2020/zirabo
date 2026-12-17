@@ -18,6 +18,7 @@ const PAGES = [
   ['home', '/puzzels/'],
   ['instellingen', '/puzzels/instellingen/'],
   ['honeybomb', '/?lang=nl'],
+  ['honeybomb-vrij', '/?lang=nl&nieuw=1'],
   ['woordzoeker', '/klassiek/woordzoeker/?niveau=klein&nr=layout01'],
   ['sudoku', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
   ['sterren', '/klassiek/sterren/?niveau=6&nr=layout01'],
@@ -159,11 +160,11 @@ for (const size of SIZES) {
             localStorage.setItem('honeybomb:v1:lang', JSON.stringify(l));
           }, size.lang);
         }
-        await p.goto(size.lang && page === 'honeybomb' ? `/?lang=${size.lang}` : path);
+        await p.goto(size.lang && page.startsWith('honeybomb') ? path.replace('lang=nl', `lang=${size.lang}`) : path);
         // wait until the page has drawn its board, not only its first button
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
-        else if (page === 'honeybomb') await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
+        else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
         else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
         if (page === 'unlock') {
           await p.locator('#levels [data-locked="true"]').first().click();
