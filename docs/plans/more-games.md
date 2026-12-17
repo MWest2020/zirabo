@@ -13,9 +13,11 @@ design with our own name and art; no other game's name, look or wording, here or
 - **One flag per game** in `platform.flags` (`preview` until Mark says "live"); a tile in its section
   with `data-flag` that starts `hidden`; `startPage({ flag })` sends the player home when it is off
   ([design](../design.md#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)).
-- **Free / €1** as for every game (`needsUnlock`): today's puzzle at every level, endless new puzzles
-  at the easiest level; the full version adds new puzzles at the other levels and the archive. For
-  the board games (no daily puzzle): the easiest computer level free, the others in the full version.
+- **Free / €1** as for every game (`needsUnlock`): endless new puzzles at the easiest level; the full
+  version adds new puzzles at the other levels and the archive. Since KISS step 2 (Mark, 17 Dec 2026:
+  "Dagpuzzel mag ook weg") there is no puzzle of the day outside Honeybomb (flag `kiss`; until it goes
+  live, today's puzzle is still free at every level). For the board games: the easiest computer level
+  free, the others in the full version.
 - **Made on the device** from the date or a seed (`rng.js`), offline (`sw.js`), zero tracking.
 - **NL + EN** for word content (a language switch, like Kruiswoord and Woordraden). The platform's
   own words (levels, the unlock card, Instellingen) are still Dutch only: see the gaps below.
@@ -47,9 +49,8 @@ design with our own name and art; no other game's name, look or wording, here or
 | **Dammen** | International draughts on 10×10 (flying kings, take the most) and the small 8×8 board, against the computer. | Bazibo's `web/games/dammen` (`rules.js`, `ai.js`, `ai-worker.js`, `think.js`): both boards and three levels (alpha-beta up to 8 plies, in a worker) exist; reuse, with a stronger top level for adults (a deeper budget). | S-M |
 | **Schaak** | Chess against the computer, three levels. | Bazibo has its own complete engine (`web/games/schaak/rules.js`: the FIDE laws incl. castling, en passant, promotion, automatic draws; `ai.js`: alpha-beta with quiescence up to 6 plies, in a worker). It is ours (MIT, same maker), small, and tested: reuse it rather than writing a third one; only the levels and the look change for adults. | M |
 
-The board games have no puzzle of the day; their tile plays a game at once (the free level), and
-"Dagpuzzel" becomes a daily position to solve (a draughts or chess problem made from the engine's
-own games) or is left out.
+The board games have no puzzle of the day; their tile plays a game at once (the free level). No
+"Dagpuzzel" (KISS step 2).
 
 ## Order
 
