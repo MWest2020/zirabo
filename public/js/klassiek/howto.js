@@ -29,6 +29,10 @@ export const HOWTO = {
     nl: ['Tik een vakje en typ het woord.', 'Nog eens tikken: de andere richting.', 'Vinkje: controleren. Lampje: een letter.'],
     en: ['Tap a square and type the word.', 'Tap again: the other direction.', 'Tick: check. Bulb: one letter.'],
   },
+  schenken: {
+    nl: ['Tik een buis en dan een andere.', 'De bovenste kleur giet erheen, als het past.', 'Klaar als elke buis één kleur heeft.'],
+    en: ['Tap a tube, then another.', 'The top colour pours over, if it fits.', 'Done when every tube holds one colour.'],
+  },
   woordraden: {
     nl: ['Raad het woord in zes beurten.', ['right', 'Goede plek'], ['elsewhere', 'Zit erin, andere plek'], ['absent', 'Zit er niet in']],
     en: ['Guess the word in six tries.', ['right', 'Right place'], ['elsewhere', 'In the word, elsewhere'], ['absent', 'Not in the word']],
@@ -162,6 +166,7 @@ const ICONS = {
   turn: '<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17.5 3.5v4h-4"/>',
   drop: '<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M6 20h12"/>',
   pause: '<path d="M9 6v12M15 6v12"/>',
+  restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/>',
 };
 
 /**

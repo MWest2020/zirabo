@@ -221,7 +221,8 @@ test('the other paces belong to the full version; the icon buttons keep their na
 });
 
 test('flag off: no tile, and the page sends the player home', async ({ page }) => {
-  await open(page, '/puzzels/', { flags: { kiezels: false } });
+  // Klassiekers hides only when none of its games is open
+  await open(page, '/puzzels/', { flags: { kiezels: false, schenken: false, tweeling: false } });
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#tileKiezels')).toBeHidden();
   await expect(page.locator('[data-section="klassiekers"]')).toBeHidden();

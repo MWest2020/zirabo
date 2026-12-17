@@ -63,7 +63,7 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(2); // sudoku, sterren (flag 'preview')
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
   // the endless games in Klassiekers have no puzzle of the day, so no badge
-  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('.z-section:not([data-section="klassiekers"]) .z-tile:visible').count());
+  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('[data-section]:not([data-section="klassiekers"]) .z-tile:visible').count());
   const text = await page.locator('body').innerText();
   for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /Volledige versie/]) expect(text).not.toMatch(w);
   // two tiles a row on a phone, never sideways scroll
