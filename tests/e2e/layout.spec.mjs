@@ -56,6 +56,23 @@ function layoutProblems({ rows, columnRows }) {
     if (!shown(el)) continue;
     if (el.scrollWidth > el.clientWidth + 1) out.push(`text spills: ${name(el)} "${el.textContent.trim().slice(0, 30)}" ${el.scrollWidth} > ${el.clientWidth}`);
   }
+  // nothing spills out of a board: every square inside the board's box
+  for (const board of document.querySelectorAll('.ws-board, .sd-grid, .st-grid, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tube')) {
+    if (!shown(board)) continue;
+    const b = board.getBoundingClientRect();
+    for (const cell of board.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-layer')) {
+      const r = cell.getBoundingClientRect();
+      if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) {
+        out.push(`spills out of its board: ${name(cell)} in ${name(board)}`);
+        break;
+      }
+    }
+  }
+  // the letters and digits stay inside their squares
+  for (const cell of document.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell')) {
+    if (!shown(cell) || !cell.textContent.trim()) continue;
+    if (cell.scrollHeight > cell.clientHeight + 2 || cell.scrollWidth > cell.clientWidth + 2) { out.push(`text too big for its square: ${name(cell)}`); break; }
+  }
   // a row of buttons: on each line one top and one height
   for (const sel of rows) {
     for (const row of document.querySelectorAll(sel)) {
@@ -146,17 +163,21 @@ for (const size of SIZES) {
   });
 }
 
-test('Schenken: the tubes stand in balanced rows that follow the count', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await fullVersion(page);
-  for (const [level, perRow] of [['4', [6]], ['6', [4, 4]], ['8', [5, 5]], ['10', [6, 6]]]) {
-    await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
-    await expect(page.locator('.sc-tube').first()).toBeVisible();
-    const rows = await page.locator('.sc-tube').evaluateAll((ts) => {
-      const tops = new Map();
-      for (const t of ts) { const y = Math.round(t.getBoundingClientRect().top); tops.set(y, (tops.get(y) ?? 0) + 1); }
-      return [...tops.values()];
-    });
-    expect(rows).toEqual(perRow);
-  }
+test.describe('Schenken rows', () => {
+  // the config is changed per test: no service worker in between
+  test.use({ serviceWorkers: 'block' });
+  test('Schenken: the tubes stand in balanced rows that follow the count', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fullVersion(page);
+    for (const [level, perRow] of [['4', [6]], ['6', [4, 4]], ['8', [5, 5]], ['10', [6, 6]]]) {
+      await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
+      await expect(page.locator('.sc-tube').first()).toBeVisible();
+      const rows = await page.locator('.sc-tube').evaluateAll((ts) => {
+        const tops = new Map();
+        for (const t of ts) { const y = Math.round(t.getBoundingClientRect().top); tops.set(y, (tops.get(y) ?? 0) + 1); }
+        return [...tops.values()];
+      });
+      expect(rows).toEqual(perRow);
+    }
+  });
 });

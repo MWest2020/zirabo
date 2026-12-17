@@ -879,10 +879,15 @@ with the counter, undo and "Nieuwe puzzel" each somewhere else. Bazibo is the ba
 - **Per game:** Schenken's tubes stand in one row up to seven, otherwise two equal rows (8: 4+4, 10:
   5+5, 12: 6+6), each tube as wide as its share of the column (at most 60px); the move counter is a
   quiet cell in the tool row. Tweeling's points, best and undo are one row above the board. Kiezels'
-  tray stands exactly in the middle with "Hierna" beside it. Woordraden's board follows the height, so
-  board and keyboard fit together. Woordzoeker's word list, every status line and the locked page are
-  centred. On the home a section's odd last tile stands in the middle on a phone (`aloneTile`).
-  Honeybomb's header keeps one row on a phone (the logo makes room for "Vrij spel" and the level).
+  tray stands in the middle with "Hierna" in a quiet row above it. Woordraden's board follows the
+  height, so board and keyboard fit together. Woordzoeker's word list, every status line and the locked
+  page are centred. The archive's select carries our own chevron, inset like the buttons' padding. The
+  home's gear lines up with the right edge of the tiles. Honeybomb's header keeps one row on a phone
+  (the logo makes room for "Vrij spel" and the level).
+- **Board text follows the column** (`cqw`), not the window, so a board narrowed to fit a laptop's
+  height keeps its letters inside its squares.
+- **The status line keeps its room** under the board even when empty, so the rows below never jump
+  when a message appears.
 - **Header:** the name takes the room between the round buttons and ends in "…" rather than pushing
   them out; on a phone the puzzle's mark makes room for the name.
 - **Tests:** `tests/e2e/layout.spec.mjs` opens every page (home, Instellingen, Honeybomb, every game,
