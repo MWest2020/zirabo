@@ -1098,12 +1098,18 @@ small boards stood in wide empty panels. This pass replaces the per-game height 
 - *Kruiswoord* fits 360×640 (lower keys, tighter rows); *Woordraden's* switch reads "4 letters · 5 · 6", so
   the language stands beside it on every phone.
 
-**Reviewed** by agy (Gemini) as a strict designer on the contact sheets: 5.5/10 and 6.5/10 in the first
-pass; the third round is in the PR of the second pass.
+**Reviewed** by agy (Gemini) as a strict designer on the contact sheets, five rounds: 5.5 and 6.5 in the
+first pass, then 7, 8 and 8 out of 10 against Bazibo in the second (the aim was 8.5: not reached). Taken
+from the last rounds: Honeybomb's result in the shape of the end card, missed words as quiet pills, links in
+the ink, the locked card with a title and its main button first, the clue list as a button, nothing doubled
+beside an open end card, one header place on a wide screen, softer board lines in the dark, Kruiswoord's
+squares apart from their ground.
 
-**Still short of Bazibo:** the pieces stay drawn rather than illustrated (no characters, no sound); the
-celebration is one small burst; a board on a tall phone is limited by the width, so room is left above and
-below it (most on Schenken and Tweeling); Kruiswoord's squares on a 360×640 phone are small.
+**Still short of Bazibo** (agy's last list, and ours): the pieces stay drawn rather than illustrated (no
+characters, no sound) and the celebration is one small burst; Sterren's five sizes sit tight in their
+switch; Kiezels' "Hierna" box is small; an end card in Woordraden's narrow four-letter panel is tight; a
+board on a tall phone is limited by the width, so room is left above and below it (most on Schenken and
+Tweeling, and above Honeybomb's start card); Kruiswoord's squares on a 360×640 phone are small.
 
 ## English for the whole platform (17 Dec 2026)
 

@@ -1600,3 +1600,13 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .sd-pad .sd-num { min-height: 46px; font-size: 1.35rem; }
   .kl[data-game] .kw-clue { min-height: 52px; }
 }
+
+/* Kruiswoord: the squares stand out from their ground (white squares on a tinted panel; in the dark,
+   lighter squares on the panel) */
+.kl[data-game="kruiswoord"] .kl-panel { background: color-mix(in srgb, var(--z-surface-2) 55%, var(--z-surface)); }
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) .kl[data-game="kruiswoord"] .kl-panel { background: var(--z-surface); }
+  :where(:root:not([data-theme="light"])) .kw-cell { background: var(--z-surface-2); }
+}
+:where(:root[data-theme="dark"]) .kl[data-game="kruiswoord"] .kl-panel { background: var(--z-surface); }
+:where(:root[data-theme="dark"]) .kw-cell { background: var(--z-surface-2); }

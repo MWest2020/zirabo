@@ -892,3 +892,8 @@ button { font: inherit; }
 .app[data-kiss] .result :is(.btn-share, .practice-actions) { align-self: center; }
 /* the field for the word being made shows only while there is one */
 .app[data-kiss] .word-line:empty { background: none; box-shadow: none; }
+/* one voice with the other games: labels with a capital, the result's title in honey's ink, and a missed
+   word as a quiet outlined pill (the dark one outweighed the button) */
+.app[data-kiss] :is(.clock, .score) small { text-transform: capitalize; }
+.app[data-kiss] .result h2 { color: var(--link); }
+.app[data-kiss] .slot.missed { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-soft); }
