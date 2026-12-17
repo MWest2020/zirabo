@@ -15,7 +15,9 @@ A daily honeycomb word game. *Sniff out the words before it blows.*
 Every day there is one puzzle per level (Easy, Normal, Hard), the same for everyone who picks
 that level. A handful of words hide in a hex grid, crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
 fast as you can. Each word relights the fuse; when the fuse burns out, the bomb goes off. A round
-takes a minute or two.
+takes a minute or two. Under the flag `kiss` (previews only) the clock stays open instead: no fuse,
+the time counts up, a fast word scores more, and the round ends when every word is found or the
+player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026)).
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
 - Zirabo, the puzzle platform (private preview on the web): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`

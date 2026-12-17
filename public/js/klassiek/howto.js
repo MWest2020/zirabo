@@ -10,8 +10,9 @@ const LANG_PREF = 'honeybomb:v1:lang'; // Honeybomb's EN/NL choice (js/storage.j
 // Every line short; at most three, plus a small picture.
 export const HOWTO = {
   honeybomb: {
-    nl: ['Veeg of typ woorden in de honingraat.', 'Elk woord zet de lont terug.', 'Vind ze allemaal voor hij ontploft.'],
-    en: ['Swipe or type words in the honeycomb.', 'Each word resets the fuse.', 'Find them all before it blows.'],
+    // the card only shows under the flag kiss, so it tells the open clock (Mark, 17 Dec 2026)
+    nl: ['Veeg of typ woorden in de honingraat.', 'De klok loopt: hoe sneller, hoe meer punten.', 'Vind ze allemaal, of tik Afronden.'],
+    en: ['Swipe or type words in the honeycomb.', 'The clock runs: the faster, the more points.', 'Find them all, or tap Finish.'],
   },
   woordzoeker: {
     nl: ['Zoek de woorden uit de lijst.', 'Veeg van eerste naar laatste letter.', 'Ze lopen alle kanten op, ook schuin.'],
