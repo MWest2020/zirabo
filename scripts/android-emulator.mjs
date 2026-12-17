@@ -77,7 +77,10 @@ async function seek(re, swipes = 6) {
   const [W, H] = size ? [Number(size[1]), Number(size[2])] : [1080, 2400];
   for (let i = 0; ; i++) {
     const nodes = await screen();
-    const hits = nodes.filter((n) => n.bounds && (re.test(n.text) || re.test(n.desc)));
+    // only what is on the screen: the WebView also reports nodes below the fold (the home in sections
+    // has Sudoku there), and a tap on those lands nowhere
+    const seen = (n) => n.bounds && n.bounds[3] > n.bounds[1] && n.bounds[1] >= 0 && n.bounds[3] <= H * 0.9;
+    const hits = nodes.filter((n) => seen(n) && (re.test(n.text) || re.test(n.desc)));
     const n = hits.find((x) => x.clickable) || hits[0];
     if (n || i === swipes) return n || null;
     adb('shell', 'input', 'swipe', String(W >> 1), String(Math.round(H * 0.75)), String(W >> 1), String(Math.round(H * 0.3)), '400');
