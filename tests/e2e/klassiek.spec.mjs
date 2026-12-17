@@ -101,6 +101,7 @@ test('home: with the flag home-secties off, one grid of tiles without headings',
   await expect(page.locator('#app')).toHaveAttribute('data-flat', '');
   await expect(page.locator('.z-section-title:visible')).toHaveCount(0);
   await expect(page.locator('[data-section]:not([data-section="klassiekers"]) .z-tile:visible')).toHaveCount(6);
+  await expect(page.locator('#tileTweeling')).toBeVisible(); // Klassiekers (flag 'preview'): in the same grid
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

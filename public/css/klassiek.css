@@ -370,6 +370,9 @@ dialog p { margin: 0 0 10px; }
 .z-art text { fill: var(--z-ink); font-family: var(--font); font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
 .z-art .a-small text { font-size: 12.5px; }
 .z-art .a-hot { fill: var(--accent-ink); }
+.z-art .a-tw { fill: var(--accent-mark); }
+.z-art .a-tw-hot { fill: var(--accent); }
+.z-art .a-tw-empty { fill: var(--z-surface-2); }
 .z-art .a-num { font-size: 7px; text-anchor: start; dominant-baseline: auto; fill: var(--z-ink-soft); }
 
 /* ---------- Instellingen (/puzzels/instellingen/) ---------- */
@@ -856,6 +859,98 @@ dialog p { margin: 0 0 10px; }
 .kw-len { color: var(--z-ink-soft); }
 .kw-list li.on .kw-li { background: var(--accent-soft); }
 .kw-list li.full .kw-li { color: var(--z-ink-soft); }
+
+/* ---------- tweeling (slide the tiles, two equal tiles become one) ---------- */
+
+[data-game="tweeling"] .kl-help { margin-left: auto; }
+.tw-scores { display: flex; gap: 10px; }
+.tw-score {
+  flex: 1 1 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: var(--z-radius-s);
+  background: var(--z-surface-2);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.tw-label { color: var(--z-ink-soft); font-weight: 600; font-size: 15px; }
+.tw-board {
+  display: grid;
+  gap: 8px;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--z-surface-2);
+  border: 1.5px solid var(--z-line);
+  grid-auto-rows: 1fr;
+  touch-action: none; /* a swipe moves the tiles, never the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tw-board[data-n="4"] { grid-template-columns: repeat(4, 1fr); }
+.tw-board[data-n="5"] { grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.tw-board[data-n="6"] { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tw-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 12px;
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-line);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: min(9vw, 2.4rem);
+  line-height: 1;
+  overflow: hidden;
+}
+.tw-board[data-n="5"] .tw-cell { font-size: min(7.2vw, 1.95rem); }
+.tw-board[data-n="6"] .tw-cell { font-size: min(6vw, 1.6rem); }
+.tw-cell.tw-long { font-size: min(6.6vw, 1.75rem); }
+.tw-board[data-n="5"] .tw-cell.tw-long { font-size: min(5.4vw, 1.45rem); }
+.tw-board[data-n="6"] .tw-cell.tw-long { font-size: min(4.4vw, 1.2rem); }
+.tw-cell.tw-longer { font-size: min(5.2vw, 1.4rem); letter-spacing: -.04em; }
+.tw-board[data-n="5"] .tw-cell.tw-longer { font-size: min(4.2vw, 1.15rem); }
+.tw-board[data-n="6"] .tw-cell.tw-longer { font-size: min(3.4vw, .95rem); }
+/* the tiles: a calm ramp, pale for the small values, deep for the big ones (zirabo.css --z-tw1..11) */
+.tw-t { box-shadow: none; }
+.tw1 { background: var(--z-tw1); color: var(--z-tw1-on); }
+.tw2 { background: var(--z-tw2); color: var(--z-tw2-on); }
+.tw3 { background: var(--z-tw3); color: var(--z-tw3-on); }
+.tw4 { background: var(--z-tw4); color: var(--z-tw4-on); }
+.tw5 { background: var(--z-tw5); color: var(--z-tw5-on); }
+.tw6 { background: var(--z-tw6); color: var(--z-tw6-on); }
+.tw7 { background: var(--z-tw7); color: var(--z-tw7-on); }
+.tw8 { background: var(--z-tw8); color: var(--z-tw8-on); }
+.tw9 { background: var(--z-tw9); color: var(--z-tw9-on); }
+.tw10 { background: var(--z-tw10); color: var(--z-tw10-on); }
+.tw11 { background: var(--z-tw11); color: var(--z-tw11-on); }
+.tw-top { box-shadow: inset 0 0 0 3px var(--z-tw11-on); }
+/* calm: a new tile fades in, two that became one grow a little, once */
+.tw-new { animation: tw-in .18s ease-out; }
+.tw-join { animation: tw-join .16s ease-out; }
+@keyframes tw-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes tw-join { 50% { transform: scale(1.07); } }
+.tw-end {
+  margin-top: 12px;
+  padding: 18px 18px 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--z-radius);
+  background: var(--accent-soft);
+  color: var(--z-ink);
+  text-align: center;
+}
+.tw-end h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.4rem; }
+.tw-end-line { display: flex; justify-content: space-between; max-width: 260px; margin: 0 auto 4px; font-size: 1.05rem; }
+.tw-end-line strong { font-variant-numeric: tabular-nums; }
+.tw-end .kl-btn { margin-top: 10px; min-width: 12em; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

@@ -10,7 +10,7 @@ import { appConfig } from '../../scripts/build-app.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const cfg = JSON.parse(read('public/config.json'));
-const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'schenken'];
+const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'schenken', 'tweeling'];
 const PAGES = ['index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html',
   ...GAMES.filter((g) => g !== 'honeybomb').map((g) => `klassiek/${g}/index.html`)];
 
