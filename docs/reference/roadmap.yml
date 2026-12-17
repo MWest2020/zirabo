@@ -97,7 +97,7 @@ items:
   - id: kiss-2
     title: "KISS step 2 (Mark 17 Dec: \"Dagpuzzel mag ook weg ... as simple as possible, not simpler\"): no Dagpuzzel badge or button; a tile tap just plays; Honeybomb's tile opens today's honeycomb (its puzzle of the day is the game); the other games have no puzzle of the day (free: the easiest level endless; €1: every level and the archive); behind the flag kiss ('preview')"
     status: done
-    evidence: "PR feat/kiss-2: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
+    evidence: "PR #29: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo
