@@ -1,5 +1,7 @@
 // Shared page parts for the Klassiek games: config, the private-preview gate, the level switch,
 // the "Meer puzzels" bar (new puzzles, today's puzzle, the archive) and the unlock card.
+// KISS step 2 (flag 'kiss'): no puzzle of the day in these games. A page plays a new puzzle; free at
+// the easiest level as often as you like, every level and the archive with the full version.
 import {
   klassiekOpen, unlockMode, isUnlocked, previewUnlock, archiveDates, dateLabel, pickPuzzle, needsUnlock,
   today, doneEntry, formatTime, registerOffline, loadPref, savePref, loadUnlock, redeemCode,
@@ -20,6 +22,8 @@ export const $ = (id) => document.getElementById(id);
  * it again, icon buttons with a popover. Off: every page as it was.
  */
 export const kissOn = (cfg, host) => flagOn(cfg, 'kiss', host);
+/** This page runs under KISS (set by startPage). */
+let kissPage = false;
 
 /** Marks a page KISS (the CSS hides the small print for the eye, not for screen readers) and starts the popovers. */
 export function markKiss(root = $('app')) {
@@ -54,7 +58,7 @@ export async function loadJson(url) {
  * a fresh one, at the remembered level with the full version, else at the easiest level (free).
  * The address becomes that puzzle's own (`?niveau=…&nr=…`), so a reload keeps it.
  */
-export async function startPage({ game, levels, defaultLevel, flag }) {
+export async function startPage({ game, levels, defaultLevel, flag, archive = true }) {
   let cfg;
   try {
     cfg = await loadJson('/config.json');
@@ -74,14 +78,23 @@ export async function startPage({ game, levels, defaultLevel, flag }) {
   }
   registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site
   const kiss = kissOn(cfg, host);
+  kissPage = kiss;
   if (kiss) markKiss();
   const linked = await startUnlock(cfg, host);
   let params = new URLSearchParams(location.search);
+  // a game without an archive (archive: false, an endless game) never opens a day from it
+  if (!archive) params.delete('datum');
   const saved = loadPref(`level:${game}`, null);
-  if (params.has('nieuw')) {
+  const days = cfg.platform?.archiveDays ?? 30;
+  // KISS step 2 (Mark, 17 Dec 2026: "Dagpuzzel mag ook weg"): no puzzle of the day in these games;
+  // an address without a puzzle of its own (no `nr`, no archive date) plays, like the tile
+  // An endless game (archive: false) never has one either.
+  const daily = !kiss && archive;
+  if (params.has('nieuw') || (!daily && pickPuzzle(params, today(cfg), days).kind === 'daily')) {
     const open = isUnlocked(cfg, host);
     const last = lastExtra(game);
-    const want = levels.includes(saved) ? saved : defaultLevel;
+    const asked = params.get('niveau');
+    const want = levels.includes(asked) ? asked : levels.includes(saved) ? saved : defaultLevel;
     const next = last && levels.includes(last.level) && (open || last.level === freeLevel(levels))
       ? last
       : { level: open ? want : freeLevel(levels), seed: randomSeed() };
@@ -91,8 +104,8 @@ export async function startPage({ game, levels, defaultLevel, flag }) {
   const level = levels.includes(params.get('niveau')) ? params.get('niveau')
     : levels.includes(saved) ? saved : defaultLevel;
   const date = today(cfg);
-  const pick = pickPuzzle(params, date, cfg.platform?.archiveDays ?? 30);
-  const ctx = { cfg, host, game, level, levels, date, pick, kiss };
+  const pick = pickPuzzle(params, date, days);
+  const ctx = { cfg, host, game, level, levels, date, pick, kiss, archive, daily };
   watchUnlockLink(ctx);
   const locked = () => needsUnlock(pick, level, levels);
   if (locked() && !isUnlocked(cfg, host)) {
@@ -385,11 +398,14 @@ export function puzzleUrl(game, level, { date, seed } = {}) {
   return `/klassiek/${game}/?${q}`;
 }
 
-/** "Puzzel van vandaag · ma 14 dec", "Archief · …" or "Nieuwe puzzel". */
-export function puzzleTitle(pick) {
+/**
+ * "Puzzel van vandaag · ma 14 dec", "Archief · …" or "Nieuwe puzzel". With KISS (`kiss`) a new
+ * puzzle has no line: it is simply what the page plays.
+ */
+export function puzzleTitle(pick, kiss = kissPage) {
   if (pick.kind === 'daily') return `Puzzel van vandaag · ${dateLabel(pick.date)}`;
   if (pick.kind === 'archive') return `Archief · ${dateLabel(pick.date)}`;
-  return 'Nieuwe puzzel';
+  return kiss ? '' : 'Nieuwe puzzel';
 }
 
 /**
@@ -437,7 +453,8 @@ const LOCK = '🔒';
 
 /**
  * The bar under a game: "Nieuwe puzzel" first (free at the easiest level, every level with the full
- * version), today's puzzle when this is another one, and the archive.
+ * version), today's puzzle when this is another one, and the archive (not for a game started with
+ * `archive: false`).
  */
 export function renderMore(ctx, container = $('more')) {
   const unlocked = isUnlocked(ctx.cfg, ctx.host);
@@ -450,8 +467,14 @@ export function renderMore(ctx, container = $('more')) {
   const extra = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'newPuzzle' }, label);
   extra.addEventListener('click', () => go(puzzleUrl(ctx.game, newLevel, { seed: randomSeed() })));
   container.append(extra);
-  if (ctx.pick.kind !== 'daily') {
+  // KISS, or an endless game: no puzzle of the day to go back to
+  if (ctx.pick.kind !== 'daily' && ctx.daily !== false) {
     container.append(replacing(h('a', { class: 'kl-btn', id: 'dailyPuzzle', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag')));
+  }
+  if (ctx.archive === false) {
+    // an endless game: new puzzles only
+    if (!unlocked) container.append(h('p', { class: 'kl-hint' }, `Gratis: zo vaak je wilt op ${(ctx.labels?.[free] ?? free).toLowerCase()}. De andere niveaus horen bij de volledige versie.`));
+    return;
   }
   const days = ctx.cfg.platform?.archiveDays ?? 30;
   const select = h('select', { id: 'archive', 'aria-label': 'Archief: kies een dag' },
@@ -468,8 +491,10 @@ export function renderMore(ctx, container = $('more')) {
   });
   container.append(select);
   if (!unlocked) {
-    container.append(h('p', { class: 'kl-hint' },
-      `Gratis: elke dag de puzzel van vandaag, en zo vaak je wilt een nieuwe puzzel op ${(ctx.labels?.[free] ?? free).toLowerCase()}. Andere niveaus en het archief horen bij de volledige versie.`));
+    const easy = (ctx.labels?.[free] ?? free).toLowerCase();
+    container.append(h('p', { class: 'kl-hint' }, ctx.kiss
+      ? `Gratis: zo vaak je wilt een nieuwe puzzel op ${easy}. Elk niveau en het archief horen bij de volledige versie.`
+      : `Gratis: elke dag de puzzel van vandaag, en zo vaak je wilt een nieuwe puzzel op ${easy}. Andere niveaus en het archief horen bij de volledige versie.`));
   }
 }
 
@@ -583,7 +608,7 @@ function showLockedPage(ctx) {
     ? `${LOCK} Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.`
     : `${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`;
   const fresh = replacing(h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)'));
-  const daily = replacing(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'));
+  const daily = ctx.daily === false ? null : replacing(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'));
   main.append(h('div', { class: 'kl-locked' }, h('p', {}, text), h('div', { class: 'kl-actions' }, fresh, daily, open)));
 }
 

@@ -168,8 +168,8 @@ test('home and Instellingen: no small print, the gear and Automatisch have a pop
   await open(page, '/puzzels/');
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#gear')).toHaveAttribute('data-tip', 'Instellingen');
-  const daily = await page.locator('.z-daily').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  expect(daily).toBeGreaterThanOrEqual(15);
+  const tagline = await page.locator('.z-tagline').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(tagline).toBeGreaterThanOrEqual(15);
   await page.goto('/puzzels/instellingen/');
   await expect(page.locator('#fullBtn')).toBeVisible();
   await expectSrOnly(page.locator('#themeHint'));
@@ -217,4 +217,56 @@ test('flag off: the pages as before (no card, no "?", captions and small print)'
   await expect(page.locator('#clues details')).toHaveCount(0);
   await page.goto('/puzzels/instellingen/');
   await expect(page.locator('#themeHint')).toBeVisible();
+});
+
+// ---------- KISS step 2 (Mark, 17 Dec 2026: "Dagpuzzel mag ook weg") ----------
+
+test('KISS step 2: no Dagpuzzel on the home; a tile tap plays; Honeybomb\'s tile opens today\'s honeycomb', async ({ page }) => {
+  await open(page, '/puzzels/');
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.z-daily')).toHaveCount(0);
+  await expect(page.getByText('Dagpuzzel')).toHaveCount(0);
+  await expect(page.locator('#tileHoneybomb')).toHaveAttribute('href', '/?lang=nl');
+  await page.locator('#tileSudoku').click();
+  await expect(page).toHaveURL(/\/klassiek\/sudoku\/\?niveau=makkelijk&nr=[a-z0-9]+$/);
+  await page.locator('#howOk').click();
+  await expect(page.locator('.sd-cell')).toHaveCount(81);
+  await expect(page.locator('#dailyPuzzle')).toHaveCount(0);
+  await expect(page.locator('#meta')).toHaveText('');
+  await expect(page.locator('#newPuzzle')).toBeVisible();
+  await expect(page.getByText('Puzzel van vandaag')).toHaveCount(0);
+  await page.goBack();
+  await page.locator('#tileHoneybomb').click();
+  await expect(page).toHaveURL(/\/\?lang=nl$/);
+  await expect(page.locator('#puzzleNo')).toHaveText(/^#\d+$/);
+});
+
+test('KISS step 2: a bare game address plays a new puzzle; a higher level stays locked without the full version', async ({ page }) => {
+  await open(page, '/klassiek/sterren/?niveau=10');
+  await expect(page).toHaveURL(/\/klassiek\/sterren\/\?niveau=6&nr=[a-z0-9]+$/);
+  await page.locator('#howOk').click();
+  await expect(page.locator('#grid .st-cell')).toHaveCount(36);
+  await expect(page.locator('#levels button[data-level="10"]')).toHaveAttribute('data-locked', 'true');
+  await expect(page.locator('#meta')).toHaveText('');
+  // the unfinished new puzzle is what the bare address continues
+  const first = page.url();
+  await page.goto('/klassiek/sterren/');
+  await expect(page).toHaveURL(first);
+  // the archive still belongs to the full version: its locked page has no "Puzzel van vandaag"
+  await page.goto('/klassiek/sterren/?niveau=6&datum=2026-12-18');
+  await expect(page.locator('.kl-locked')).toContainText('Archief');
+  await expect(page.locator('.kl-locked #freePuzzle')).toBeVisible();
+  await expect(page.locator('.kl-locked a', { hasText: 'Puzzel van vandaag' })).toHaveCount(0);
+  await page.locator('.kl-locked button', { hasText: 'Volledige versie' }).click();
+  await expect(page.locator('#unlockDialog')).toContainText('Eén keer €1: elk niveau en het archief, in elk spel.');
+});
+
+test('KISS step 2: the end of a Vrij spel round offers another puzzle only', async ({ page }) => {
+  await open(page, '/?lang=nl&nieuw=1');
+  await page.locator('#howOk').click();
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await page.locator('#playBtn').click();
+  await page.clock.runFor(120_000);
+  await expect(page.locator('#againBtn')).toBeVisible();
+  await expect(page.locator('#dailyLink')).toHaveCount(0);
 });
