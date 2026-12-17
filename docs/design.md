@@ -736,3 +736,45 @@ Mark, 17 Dec: "Dagpuzzel mag ook weg. Keep it as simple as possible, not simpler
   `tests/e2e/kiss.spec.mjs` (no badge on the home, Honeybomb's tile opens today's, a bare game
   address plays a new puzzle, locked levels, the end of Vrij spel). Specs that play a game's puzzle
   of the day force `kiss: false`: that is the live behaviour until Mark says live.
+
+## Kiezels (17 Dec 2026)
+
+Mark, 17 Dec: "Dat soort klassiekers wil je." A calm falling game for the new section
+**Klassiekers**, behind the flag `kiezels` ('preview'). Our own game with our own rules, name and
+look; only the broad idea (shapes fall, full rows go) is the genre's.
+
+**Why it is our own game, not a copy:**
+
+- **Our own pieces.** Small groups of one to three pebbles only: a single pebble, a pair, a straight
+  three and a bent three (`SHAPES` in `public/js/klassiek/kiezels.js`). No group of four exists in the
+  game. A bag of seven (the single once, the others twice) from the seed keeps the mix fair.
+- **Colour matters.** Every group has one of four colours. A full row clears, and a full row in one
+  colour counts three times, so a player chooses between a quick row and a patient one-colour row.
+- **Pebbles roll.** After a clear every loose pebble rolls down its own column (cascade gravity), so
+  overhangs collapse and a clear can fill another row: a chain, each step counted once more (step 2
+  twice, step 3 three times).
+- **A fixed, calm pace.** Three levels are three speeds (Rustig 1 s, Gewoon 0.7 s, Vlot 0.45 s per row)
+  that never speed up during a game; the score is the only thing that grows.
+- **Our own look.** A narrow tray of 8 by 14 with rounded pebbles in Zirabo's soft colours on the
+  tray's paper tone, no landing shadow, no flashing: a full row fades out in a quarter of a second
+  (not at all with reduced motion). Every colour also carries its own mark (dot, ring, bar, cross),
+  so nobody needs to tell the colours apart.
+
+**Playing.** Touch: a tap on the tray turns the group, a sideways drag moves it column by column, a
+quick swipe down lets it fall; the buttons below (left, turn, right, drop, pause) are icon buttons with
+their name as label and popover. Keys: arrows left and right, arrow up or X to turn, arrow down one row,
+space to drop, P to pause. The game holds while the page is hidden, the how-to card or a dialog is open,
+or on pause, and keeps its place on the device (`saveProgress`: board, counter, score), so a reload or
+the tile goes on where the player was. The end (no room for the next group) is a quiet card in the
+page: points, rows, the best score on this pace (`pref kiezels:best:<level>`, on the device only) and
+"Nieuw spel".
+
+**Free and €1:** endless, so no puzzle of the day and no archive (`startPage({ archive: false })`):
+Rustig is free as often as you like; Gewoon and Vlot belong to the full version.
+
+**Tests:** `tests/unit/kiezels.test.mjs` (the four groups of one to three, turns and walls, landing, a
+full row and the one-colour bonus, the cascade and its chain, the seeded bag, the end, keeping a game);
+`tests/unit/zirabo-style.test.mjs` (the four pebble colours carry their marks in both themes);
+`tests/e2e/kiezels.spec.mjs` (tile in Klassiekers, keys and the pace on desktop, tap, drag, swipe and
+buttons on touch, a cleared row through a test hook on localhost only, pause on the card, P and the
+background, the end card and the best after a reload, a kept game, locked paces, flag off).
