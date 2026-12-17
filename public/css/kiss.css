@@ -18,7 +18,7 @@
 }
 /* the bar under a game: "Nieuwe puzzel · Makkelijk" and Archief on one row on a phone */
 [data-kiss] .kl-more .kl-btn { padding-inline: 12px; }
-[data-kiss] .kl-more select { padding-inline: 8px; }
+[data-kiss] .kl-more select { padding-left: 8px; } /* the right keeps room for the chevron */
 /* Honeybomb */
 [data-kiss] .foot a { white-space: nowrap; }
 [data-kiss] .tagline { text-wrap: balance; }
