@@ -702,3 +702,37 @@ every game plays as before.
   Instellingen.
 - **Tests:** `tests/unit/kiss.test.mjs`, `tests/e2e/kiss.spec.mjs` (the other specs start with the
   cards seen: `tests/e2e/how-seen.json`).
+
+### KISS step 2: no Dagpuzzel (17 Dec 2026)
+
+Mark, 17 Dec: "Dagpuzzel mag ook weg. Keep it as simple as possible, not simpler." Under the same flag
+`kiss`, so nothing changes for players until Mark says live.
+
+- **The home:** no "Dagpuzzel" badge on any tile; a tap just plays (`simplifyTiles` in
+  `public/js/klassiek/home.js`). The Klassiek tiles open a new puzzle, or continue the new one left
+  unfinished, as before.
+- **Honeybomb keeps its puzzle of the day**, because the daily honeycomb (the same puzzle for
+  everyone, the streak, the share line) is the game itself. Its tile opens today's puzzle at the
+  remembered level (`/?lang=nl`); when today's is played, its result card offers "Nieuwe puzzel"
+  (Vrij spel), and the end of a Vrij spel round offers "Nog een puzzel" only.
+- **The other games have no puzzle of the day.** An address without a puzzle of its own (no `nr`, no
+  archive date: an old bookmark, the back button to `/klassiek/sudoku/`) plays like the tile: the
+  unfinished new puzzle, or a fresh one at the asked (`niveau`), remembered or default level when
+  the full version is open, else at the easiest level. "Puzzel van vandaag" is gone from the bar
+  under a game and from the locked page; the line above the board says nothing for a new puzzle
+  (only "Archief · ma 14 dec" for a day from the archive).
+- **Free and €1 under KISS:**
+
+| | Free | Full version (€1 once) |
+|---|---|---|
+| Honeybomb | today's puzzle at every level; new puzzles at Makkelijk, as often as you like | new puzzles at every level |
+| The other games | new puzzles at the easiest level, as often as you like | new puzzles at every level, and the archive (the puzzles of the 30 days before today) |
+
+  The unlock card already said "Eén keer €1: elk niveau en het archief, in elk spel." and still
+  matches; the screen-reader line under a game says "Gratis: zo vaak je wilt een nieuwe puzzel op
+  makkelijk. Elk niveau en het archief horen bij de volledige versie." `needsUnlock` is unchanged:
+  without a daily pick, every level above the easiest needs the full version.
+- **Tests:** `tests/unit/kiss.test.mjs` (`simplifyTiles`, the bar without "Puzzel van vandaag"),
+  `tests/e2e/kiss.spec.mjs` (no badge on the home, Honeybomb's tile opens today's, a bare game
+  address plays a new puzzle, locked levels, the end of Vrij spel). Specs that play a game's puzzle
+  of the day force `kiss: false`: that is the live behaviour until Mark says live.

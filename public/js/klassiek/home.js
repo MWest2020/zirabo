@@ -11,3 +11,14 @@ export function layoutHome(root, cfg, host) {
   for (const sec of root.querySelectorAll('.z-section')) sec.hidden = !sec.querySelector('.z-tile:not([hidden])');
   root.toggleAttribute('data-flat', !flagOn(cfg, 'home-secties', host));
 }
+
+/**
+ * KISS step 2 (flag 'kiss'; Mark, 17 Dec 2026: "Dagpuzzel mag ook weg"): no "Dagpuzzel" badge, a tap
+ * on a tile just plays. Honeybomb's puzzle of the day is the game itself: its tile opens today's
+ * puzzle (a new one follows from its result card).
+ */
+export function simplifyTiles(root) {
+  for (const badge of root.querySelectorAll('.z-daily')) badge.remove();
+  const hb = root.querySelector('#tileHoneybomb');
+  if (hb) hb.setAttribute('href', '/?lang=nl');
+}
