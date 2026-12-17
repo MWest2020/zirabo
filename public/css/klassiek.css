@@ -78,7 +78,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   padding: var(--pp);
   border-radius: var(--z-radius-l);
   background: var(--z-surface);
-  box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 32px -24px var(--z-shade);
+  /* the pressed edge in the puzzle's colour, like its tile on the home */
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 color-mix(in srgb, var(--accent) 55%, var(--z-surface)), 0 18px 32px -24px var(--z-shade);
 }
 /* a square board: as big as the stage allows; its letters and digits measure the board itself */
 .kl-panel > :is(.ws-board, .sd-grid, .st-grid, .tw-board) {
@@ -95,6 +96,13 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 /* Kruiswoord on a phone: the status line takes room only when it says something */
 @media (max-width: 959px) {
   .kl[data-game="kruiswoord"] > .kl-status:empty { display: none; }
+}
+/* a tall phone: Sudoku's digits in two rows (five and four), each key a real finger target */
+@media (min-height: 800px) and (max-width: 599px) {
+  .kl[data-game] > .sd-pad { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+  .kl[data-game] > .sd-pad .sd-num { grid-column: span 2; font-size: 1.45rem; border-radius: var(--z-radius); }
+  .kl[data-game] > .sd-pad .sd-num:nth-child(6) { grid-column: 2 / span 2; }
+  .kl[data-game="sudoku"] { --gap: 12px; }
 }
 /* a short phone: compact rows, so the board keeps its size and the page still fits */
 @media (max-height: 700px) and (max-width: 959px) {
@@ -237,6 +245,9 @@ a.kl-back::before {
 @media (hover: hover) { .kl-levels button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--z-surface) 60%, transparent); } }
 /* the lock on a level of the full version: a small drawn lock in the text colour */
 .kl-lock { flex: none; width: 13px; height: 13px; fill: currentColor; opacity: .8; }
+/* five options in one switch (Sterren): tighter, so the last label keeps its room on a narrow phone */
+.kl-levels:has(> :nth-child(5)) button { padding: 0 5px; gap: 2px; }
+.kl-levels:has(> :nth-child(5)) .kl-lock { width: 11px; height: 11px; }
 
 
 /* the level switch with the puzzle's language beside it (Kruiswoord, Woordraden); on a phone the
@@ -312,6 +323,12 @@ a.kl-back::before {
   padding-top: 4px;
 }
 .kl-more > :is(.kl-btn, select) { flex: 1 1 130px; min-width: 0; }
+/* "Nieuwe puzzel" under a game is a quiet raised button: the board leads, and the ink is kept for the
+   button that starts or ends something (a card's main button) */
+.kl[data-game] > .kl-more .kl-primary { background: var(--z-surface); color: var(--z-ink); box-shadow: var(--z-raised); }
+.kl[data-game] > .kl-more .kl-primary:active:not(:disabled) { box-shadow: var(--z-sunk); }
+/* Tweeling's end card has the one way on: no second button under it */
+.kl[data-game="tweeling"]:has(.tw-end:not([hidden])) > .kl-more { visibility: hidden; }
 
 .kl-more select {
   min-height: var(--z-btn-h, 48px);
@@ -727,7 +744,6 @@ dialog p { margin: 0 0 10px; }
 /* the board clips its corners: a cell's focus ring inside the cell */
 .sd-grid .sd-cell:focus-visible { outline-offset: -3px; }
 /* the cursor's cell is filled with the puzzle's colour (or red on a clash): its ring in the colour on it */
-.sd-grid .sd-cell.sel:focus-visible { outline-color: var(--accent-on); }
 .sd-grid .sd-cell.sel.conflict:focus-visible { outline-color: var(--z-surface); }
 .sd-cell[data-c="2"], .sd-cell[data-c="5"] { border-right: 2px solid var(--z-ink); }
 .sd-cell[data-r="2"], .sd-cell[data-r="5"] { border-bottom: 2px solid var(--z-ink); }
@@ -737,11 +753,12 @@ dialog p { margin: 0 0 10px; }
 .sd-cell.given { color: var(--z-ink); font-weight: 700; }
 .sd-cell.peer { background: color-mix(in srgb, var(--z-surface-2) 75%, transparent); }
 .sd-cell.same { background: var(--accent-mark); }
-.sd-cell.sel { background: var(--accent); color: var(--accent-on); }
+/* the cursor: a soft tint with a ring in the puzzle's colour (a filled block read as a masked square) */
+.sd-cell.sel { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); }
 .sd-cell.conflict { color: var(--z-bad); }
 /* a clash stays on the plain board, where its red keeps AA (zirabo-style.test.mjs) */
 .sd-cell.same.conflict, .sd-cell.peer.conflict { background: var(--z-surface); }
-.sd-cell.sel.conflict { background: var(--z-bad); color: var(--z-surface); }
+.sd-cell.sel.conflict { background: var(--z-bad); color: var(--z-surface); box-shadow: none; }
 .sd-cell.conflict::after {
   content: "";
   position: absolute;
@@ -763,7 +780,7 @@ dialog p { margin: 0 0 10px; }
 }
 
 .sd-notes span { display: grid; place-items: center; }
-.sd-cell.sel .sd-notes { color: var(--accent-on); }
+.sd-cell.sel .sd-notes { color: var(--accent-ink); }
 
 .sd-pad {
   display: grid;
@@ -918,7 +935,7 @@ dialog p { margin: 0 0 10px; }
   line-height: 1;
   cursor: pointer;
 }
-.kw-num { position: absolute; top: 2px; left: 4px; font-size: max(8px, calc(100cqw / var(--cols) * .22)); font-weight: 700; color: var(--z-ink-soft); }
+.kw-num { position: absolute; top: 2px; left: 4px; font-size: max(9px, calc(100cqw / var(--cols) * .22)); font-weight: 700; color: var(--z-ink-soft); }
 .kw-cell.word { background: var(--accent-soft); border-color: var(--accent); }
 .kw-cell.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
 .kw-cell.sel .kw-num { color: var(--accent-on); }
@@ -1035,7 +1052,7 @@ dialog p { margin: 0 0 10px; }
   place-items: center;
   min-width: 0;
   aspect-ratio: 1;
-  border: 2px solid var(--z-line);
+  border: 2px solid color-mix(in srgb, var(--z-line-strong) 50%, var(--z-line));
   border-radius: 8px;
   background: var(--z-surface);
   color: var(--z-ink);
@@ -1401,6 +1418,11 @@ dialog p { margin: 0 0 10px; }
 .tw-end-line strong { font-variant-numeric: tabular-nums; }
 :is(.tw-end, .kz-end, .sc-done) .kl-btn { flex: none; width: min(100%, 280px); margin-top: 10px; }
 
+/* a tablet: bigger glasses, letter tiles and tray where the stage has the room */
+@media (min-width: 600px) {
+  .kl[data-game] { --tw-max: 92px; --wr-tile-max: 96px; --kz-max: 440px; }
+}
+
 /* ---------- the wide layout (a laptop, a tablet on its side) ----------
    The stage on the left, as high as the window allows; everything else (the switch, the status line,
    the keys, the tools, the bar) in one rail on the right, in the middle of the board's height. The
@@ -1413,8 +1435,9 @@ dialog p { margin: 0 0 10px; }
     --z-switch-h: 50px;
     --z-key-h: 52px;
     --rail: clamp(320px, 30vw, 400px);
-    /* the stage's width: a square as high as the room under the header (--stage-ar: a narrower board) */
-    --stage: min(calc((100vh - 104px) * var(--stage-ar, 1)), calc(100vw - var(--rail) - 112px), 780px);
+    /* the stage's width: a square as high as the room under the header, the same for every game, so the
+       header and the rail stand in one place whatever the board's shape */
+    --stage: min(calc(100vh - 104px), calc(100vw - var(--rail) - 112px), 780px);
     max-width: none;
     padding-inline: 32px;
     display: grid;
@@ -1425,7 +1448,7 @@ dialog p { margin: 0 0 10px; }
     gap: 0 48px;
   }
   @supports (height: 100dvh) {
-    .kl[data-game] { --stage: min(calc((100dvh - 104px) * var(--stage-ar, 1)), calc(100vw - var(--rail) - 112px), 780px); }
+    .kl[data-game] { --stage: min(calc(100dvh - 104px), calc(100vw - var(--rail) - 112px), 780px); }
   }
   .kl[data-game] > .kl-top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
   .kl[data-game] > main { grid-column: 1; grid-row: 2 / -1; min-height: 300px; }
@@ -1450,10 +1473,6 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] .kw-all[open] > :not(summary) { max-height: 28vh; overflow-y: auto; }
   /* bigger squares where the window has the room */
   .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; }
-  .kl[data-game="kiezels"] { --stage-ar: .62; }
-  .kl[data-game="woordraden"] { --stage-ar: .9; }
-  .kl[data-game="woordraden"]:has(.wr-board[data-n="4"]) { --stage-ar: .64; }
-  .kl[data-game="woordraden"]:has(.wr-board[data-n="5"]) { --stage-ar: .78; }
   .sc-tubes[data-n="8"], .sc-tubes[data-n="10"], .sc-tubes[data-n="12"] { --gap: 28px; }
 }
 /* a wide but low window: the rail's rows compact, so it stays as high as the board */

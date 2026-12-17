@@ -694,6 +694,11 @@ button { font: inherit; }
 .app[data-kiss] :is(.lang, .levels) button:focus-visible { outline-offset: 1px; outline-color: var(--active); }
 .app[data-kiss] .lang button[aria-pressed="true"]:focus-visible { outline-color: var(--active); }
 
+/* Dutch first, as on Kruiswoord and Woordraden */
+.app[data-kiss] .lang [data-lang="nl"] { order: -1; }
+/* the platform's header leads back and "?" explains: no web page foot under the game */
+.app[data-kiss]:has(.hb-back:not([hidden])) > .foot { display: none; }
+
 /* the time and the points: two quiet cells (like Tweeling's), Afronden a raised button between them */
 .app[data-kiss] .hud { gap: 8px; min-height: 52px; }
 .app[data-kiss] :is(.clock, .score) {

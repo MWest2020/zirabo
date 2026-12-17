@@ -1044,6 +1044,46 @@ laptop), and every glass with its rim inside the panel, also a picked one. Evide
 `~/.local/state/experiments/shots-zirabo-parity/` (every page at 390x844 and 1280x800, light and dark, NL
 and EN; the Bazibo references; `parity.png` side by side).
 
+## The visual language: stage, rail and one family (17 Dec 2026)
+
+Mark, 17 Dec (mail): Zirabo still looked sloppy next to Bazibo. After #40 five gaps were left: Kruiswoord
+scrolled, a laptop showed one narrow column, Honeybomb looked like another product, the controls were plain,
+small boards stood in wide empty panels. This pass replaces the per-game height guesses (`--reserve`,
+`--play`) of the two sections above; the rest of them still holds.
+
+**The visual language in ten lines**
+
+1. *Calm paper, dark ink, one colour per puzzle.* Newsreader ("Zirabo Serif") for names, titles and end
+   cards; Public Sans ("Zirabo Sans") for everything you press or read while playing. Never an emoji as an icon.
+2. *Everything you can press is raised* (a hairline, a pressed edge, one soft shade) and sinks when pressed;
+   everything that only tells (time, points, moves) is a quiet sunk cell. No hard outlines.
+3. *The board is the page.* It stands in a framed panel (`.kl-panel`) that hugs it, in the middle of the
+   stage (the page's `<main>`); the stage takes all the room the rows around it leave and the board sizes
+   itself to it (container units), so a page fits its window by construction.
+4. *Three sizes of one rhythm:* a short phone is compact (44px controls, 8px gaps), a tall phone roomy (56px,
+   16px), a wide screen (960px and wider, landscape) puts the stage left and every control in a rail on the
+   right, in the middle of the board's height: Sudoku's digits become a three-by-three pad, the keyboard
+   and the clue stand beside the grid.
+5. *One spacing scale* (4, 8, 12, 16, 24, 32, 48), five radii (8, 12, 16, 22, 28), one height per kind of
+   control per size (`--z-btn-h`, `--z-switch-h`, `--z-key-h`, `--z-head-h`).
+6. *Type scale:* 15px is the floor (switch labels), 17px for buttons and lines you act on, 24–26px serif for
+   page names and card titles; a board's letters are a fixed share of its square (they grow with the board).
+7. *Pictures, drawn by us:* each puzzle has one illustration in its own colours (the home's tiles, bigger on
+   a wide screen) and one mark (headers, how-to cards); end cards carry a medal in the puzzle's colour.
+8. *End cards lie over the board* (Tweeling, Kiezels, Schenken): the board shows through, nothing on the
+   page moves when a game ends; a title in the serif, the numbers in one tidy list, one main button.
+9. *Honeybomb is family:* the same paper, header, raised controls, framed board and two-column layout; honey
+   stays where it means something (the comb, the chosen level, Play, the panel's pressed edge). Only under
+   the flag `kiss` (`<html data-family>`, `.app[data-kiss]`), so the public Honeybomb is untouched.
+10. *Tested, not eyeballed:* `tests/e2e/layout.spec.mjs` checks every page at four sizes for spilling, clipping
+    and alignment, that every game fits without scrolling (360×640 to 1920×1080; Kruiswoord from 390×844),
+    the rail beside the board on a wide screen, the panel hugging its board, and the end card inside its panel.
+
+**Still short of Bazibo:** Kruiswoord scrolls on a 360×640 phone (grid, clue, keyboard and tools do not fit);
+the home's tiles have pictures but the how-to cards only the small mark; Sudoku, Sterren, Woordzoeker,
+Kruiswoord and Woordraden end with a status line, not a card; nothing moves or celebrates (Bazibo has
+confetti and sound); a board on a tall phone is limited by the width, so room is left above and below it.
+
 ## English for the whole platform (17 Dec 2026)
 
 Mark's screenshot of 17 Dec showed Sudoku's tools as "✎ Notes / Knowledge / Undone": his browser had
