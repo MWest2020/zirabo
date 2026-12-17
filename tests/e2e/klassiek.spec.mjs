@@ -291,6 +291,26 @@ test('sudoku: pencil marks, a clash, undo, and solving the puzzle of the day', a
   await expect(page.locator('#app')).not.toHaveAttribute('data-done', 'true');
 });
 
+test('sudoku: a given square says so; the same digit again takes it out', async ({ page }) => {
+  await open(page, '/klassiek/sudoku/?niveau=makkelijk');
+  const p = generateSudoku(DATE, 'makkelijk');
+  const given = p.puzzle.findIndex(Boolean);
+  const i0 = p.puzzle.findIndex((d) => !d);
+  await cell(page, given).click();
+  const other = p.puzzle[given] === 1 ? 2 : 1;
+  await page.locator(`.sd-num[data-d="${other}"]`).click();
+  await expect(page.locator('#status')).toContainText('staat vast');
+  await expect(cell(page, given)).toHaveText(String(p.puzzle[given]));
+  await cell(page, i0).click();
+  await page.locator('.sd-num[data-d="5"]').click();
+  await expect(cell(page, i0)).toHaveText('5');
+  await page.locator('.sd-num[data-d="5"]').click();
+  await expect(cell(page, i0)).toHaveText('');
+  await expect(page.locator('#status')).toContainText('Nog');
+  await page.locator('#undoBtn').click();
+  await expect(cell(page, i0)).toHaveText('5');
+});
+
 test('Instellingen: light or dark on every puzzle page, kept on this device', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await open(page, '/puzzels/instellingen/');
