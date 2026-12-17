@@ -96,7 +96,7 @@ button { font: inherit; }
   font-weight: 700;
   font-size: .8rem;
   cursor: pointer;
-  min-height: 32px;
+  min-height: 36px; /* with its border as high as the round buttons (40px) */
 }
 
 .lang button[aria-pressed="true"] {
@@ -107,8 +107,8 @@ button { font: inherit; }
 .about-link {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 2px solid var(--comb-edge);
   text-decoration: none;
@@ -570,8 +570,11 @@ button { font: inherit; }
   40%, 100% { transform: translate(43px, 75px); opacity: 0; }
 }
 
-/* a phone with the back button (the platform): the logo makes room for the number or "Vrij spel", the
-   level and the switches; one row, never two lines */
+/* the platform (the back button shown): the round back button stands where the logo was, so the name,
+   the number or "Vrij spel", the level and the switches fit one row inside the column */
+.top:has(.hb-back:not([hidden])) { gap: 8px; }
+.top:has(.hb-back:not([hidden])) .brand img { display: none; }
+/* a phone: the name makes room too */
 @media (max-width: 420px) {
   .top:has(.hb-back:not([hidden])) .brand { display: none; }
   .top:has(.hb-back:not([hidden])) { gap: 8px; }

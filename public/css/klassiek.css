@@ -792,7 +792,7 @@ dialog p { margin: 0 0 10px; }
 .kw-row { display: flex; justify-content: center; gap: 5px; }
 .kw-key {
   flex: 1 1 0;
-  max-width: 48px;
+  /* every row of keys as wide as the column */
   min-width: 0;
   min-height: var(--z-btn-h, 48px);
   padding: 0;
@@ -804,7 +804,7 @@ dialog p { margin: 0 0 10px; }
   font-size: 1.05rem;
   cursor: pointer;
 }
-.kw-key.kw-wide { flex: 1.6 1 0; max-width: 76px; }
+.kw-key.kw-wide { flex: 1.6 1 0; }
 
 .kw-clues { display: grid; gap: 4px 20px; }
 @media (min-width: 640px) { .kw-clues { grid-template-columns: 1fr 1fr; } }
@@ -998,6 +998,10 @@ dialog p { margin: 0 0 10px; }
 .sc-tubes[data-n="10"] { --cols: 5; }
 .sc-tubes[data-n="12"] { --cols: 6; }
 .kl[data-game="schenken"] { --reserve: 280px; }
+/* the column as wide as a row of six tubes at their widest (6 × 60px + 5 × 12px) */
+.kl[data-game="schenken"] { max-width: min(calc(var(--play) + 32px), 452px); }
+/* Kiezels' tray is tall and narrow: the column no wider than a phone's */
+.kl[data-game="kiezels"] { max-width: min(calc(var(--play) + 32px), 432px); }
 
 
 .sc-tube {
