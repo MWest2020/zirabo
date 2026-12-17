@@ -163,7 +163,7 @@ function submit() {
   const g = st.typing;
   // an empty row: nothing to guess (also Enter right after the last letter already guessed)
   if (!g) return;
-  if (g.length < st.n) { status(tx(`Een woord van ${st.n} letters, graag.`, `A word of ${st.n} letters, please.`)); return; }
+  if (g.length < st.n) { status(tx(`Een woord van ${st.n} letters, graag.`, `A ${st.n}-letter word, please.`)); return; }
   if (!st.allowed.has(g)) { refuse(g); return; }
   st.guesses.push(g);
   st.typing = '';
@@ -217,7 +217,7 @@ function finish(won, ms, fresh) {
   status(won
     ? tx(`Geraden in ${st.guesses.length} ${st.guesses.length === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`,
       `Guessed in ${st.guesses.length} ${st.guesses.length === 1 ? 'try' : 'tries'}, in ${formatTime(ms)}.`)
-    : tx(`Helaas: het woord was ${st.answer}.`, `Too bad: the word was ${st.answer}.`));
+    : tx(`Helaas: het woord was ${st.answer}.`, `Bad luck: the word was ${st.answer}.`));
   render();
   bindLevels(ctx, WR_LABELS);
   renderMore(ctx);

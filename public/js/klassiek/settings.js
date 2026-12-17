@@ -230,7 +230,7 @@ function renderFull(cfg, host) {
       `${price ? `${price} once` : 'Pay once'}: every level and the archive, in every game.`))] : [
       h('p', {}, FREE),
       h('p', {}, tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`,
-        `${price ? `${price} once` : 'Paying once'} opens endless new puzzles at every level and the archive.`)),
+        `${price ? `Paying ${price} once` : 'Paying once'} unlocks unlimited new puzzles at every level and the archive.`)),
     ]),
   );
   if (mode === 'off') {

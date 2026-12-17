@@ -16,7 +16,7 @@ export const HOWTO = {
   },
   woordzoeker: {
     nl: ['Zoek de woorden uit de lijst.', 'Veeg van eerste naar laatste letter.', 'Ze lopen alle kanten op, ook schuin.'],
-    en: ['Find the words from the list.', 'Swipe from first to last letter.', 'They run every way, also diagonally.'],
+    en: ['Find the words from the list.', 'Swipe from first to last letter.', 'They run in any direction, even diagonally.'],
   },
   sudoku: {
     nl: ['Vul elk vakje met 1 tot 9.', '1–9 één keer per rij, kolom en blok.', 'Het potlood: notities aan of uit.'],
@@ -32,7 +32,7 @@ export const HOWTO = {
   },
   tweeling: {
     nl: ['Veeg of gebruik de pijltjes.', 'Alle tegels schuiven mee.', 'Twee gelijke worden er één: dubbel.'],
-    en: ['Swipe or use the arrow keys.', 'All tiles slide along.', 'Two equal tiles become one: double.'],
+    en: ['Swipe or use the arrow keys.', 'All tiles slide together.', 'Two matching tiles become one: double.'],
   },
   schenken: {
     nl: ['Tik een buis en dan een andere.', 'De bovenste kleur giet erheen, als het past.', 'Klaar als elke buis één kleur heeft.'],
@@ -44,7 +44,7 @@ export const HOWTO = {
   },
   kiezels: {
     nl: ['Vul rijen met groepjes van vier kiezels.', 'Meer rijen tegelijk tellen meer.', 'Tik: draai. Sleep: opzij. Veeg omlaag: val.'],
-    en: ['Fill rows with groups of four pebbles.', 'More rows at once count more.', 'Tap: turn. Drag: move. Swipe down: drop.'],
+    en: ['Fill rows with groups of four pebbles.', 'More rows at once score more.', 'Tap: turn. Drag: move. Swipe down: drop.'],
   },
 };
 
