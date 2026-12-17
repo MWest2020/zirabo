@@ -102,6 +102,10 @@ items:
     title: "Tweeling (Mark 17 Dec: \"Dat soort klassiekers wil je\"): slide the tiles, two equal tiles become one, 4×4 free, 5×5 and 6×6 with the full version; undo one move (never a different new tile), best score per size on the device, swipe and arrow keys, a calm end card; own name and tile look; new home section Klassiekers; behind the flag tweeling ('preview')"
     status: done
     evidence: "PR #31: tests/unit/tweeling.test.mjs (joins once per move, score, seeded new tiles, undo restores the generator, the end), tests/unit/zirabo-style.test.mjs (eleven tile tones AA in light and dark), tests/e2e/tweeling.spec.mjs (Klassiekers tile, arrow keys, swipe on touch, undo once, end card and best after reload, locked 5×5, flag off)"
+  - id: game-research
+    title: "Research note: the most played and loved casual games 2024-2026, what is trademark-risky, eight own variant ideas for Zirabo (Mark 17 Dec: \"zelfbedachte varianten beter\")"
+    status: done
+    evidence: "docs/plans/game-research.md (agy draft, every kept claim re-checked against its linked source; agy review worked in)"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo
