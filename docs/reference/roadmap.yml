@@ -98,6 +98,10 @@ items:
     title: "KISS step 2 (Mark 17 Dec: \"Dagpuzzel mag ook weg ... as simple as possible, not simpler\"): no Dagpuzzel badge or button; a tile tap just plays; Honeybomb's tile opens today's honeycomb (its puzzle of the day is the game); the other games have no puzzle of the day (free: the easiest level endless; €1: every level and the archive); behind the flag kiss ('preview')"
     status: done
     evidence: "PR #29: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
+  - id: game-research
+    title: "Research note: the most played and loved casual games 2024-2026, what is trademark-risky, eight own variant ideas for Zirabo (Mark 17 Dec: \"zelfbedachte varianten beter\")"
+    status: done
+    evidence: "docs/plans/game-research.md (agy draft, every kept claim re-checked against its linked source; agy review worked in)"
   - id: schenken
     title: "Schenken (Mark 17 Dec: classics welcome, own design and name): a colour sort puzzle, pour coloured layers until every tube holds one colour; 4 to 10 colours, every puzzle checked solvable by a solver; colour-blind safe (a shape per colour); undo and restart; new section Klassiekers; behind the flag schenken ('preview')"
     status: done
