@@ -1076,24 +1076,34 @@ small boards stood in wide empty panels. This pass replaces the per-game height 
    stays where it means something (the comb, the chosen level, Play, the panel's pressed edge). Only under
    the flag `kiss` (`<html data-family>`, `.app[data-kiss]`), so the public Honeybomb is untouched.
 10. *Tested, not eyeballed:* `tests/e2e/layout.spec.mjs` checks every page at four sizes for spilling, clipping
-    and alignment, that every game fits without scrolling (360×640 to 1920×1080; Kruiswoord from 390×844),
+    and alignment, that every game fits without scrolling (360×640 to 1920×1080),
     the rail beside the board on a wide screen, the panel hugging its board, and the end card inside its panel.
 
-**Reviewed** twice by agy (Gemini) as a strict designer on the contact sheets: 5.5/10, then 6.5/10 against
-Bazibo. Taken from it: the quiet "Nieuwe puzzel", Sudoku's cursor as a tint with a ring and its digits in
-two rows on a tall phone, the panel's edge in the puzzle's colour, one stage width on a wide screen, the
-locked card without emoji or clock, Kruiswoord's clue list as a button beside its tools on a phone,
-Honeybomb's mark and Dutch-first language switch, no web foot under Honeybomb on the platform.
+**Second pass (17 Dec, later):** the list of what was still short, worked off.
 
-**Still short of Bazibo** (agy's 6.5 is fair): Kruiswoord scrolls on a 360×640 phone (about 100px: grid,
-clue, keyboard and tools do not fit) and its grid stays small on any phone; Honeybomb's result card stands
-under the comb, so a phone scrolls after a round, and its missed words show twice; the pieces are plainer
-than Bazibo's (Schenken's layers are blocks, not liquid; Kiezels' pebbles are small); Sudoku, Sterren,
-Woordzoeker, Kruiswoord and Woordraden end with a status line, not a card, and the three end cards list
-their numbers in two ways; the how-to cards carry only the small mark; the unlock dialog is left-aligned
-where the how-to card is centred; nothing moves or celebrates; a board on a tall phone is limited by the
-width, so room is left above and below it (most on Schenken and Tweeling); narrow boards (Kiezels,
-Woordraden) stand in the middle of a wide stage on a laptop, far from their rail.
+- *One end card for every game* (`js/klassiek/endcard.js`, `.z-end`): Sudoku, Sterren, Woordzoeker,
+  Kruiswoord and Woordraden now end with the same card as Tweeling, Kiezels and Schenken: the medal (a tick,
+  or a flag when the game is over rather than won), the title in the serif, the numbers as one list of
+  label and value, one main button and, on a puzzle, "Bord bekijken". The medal pops and eight small dots
+  leave it once (0.8 s; nothing under reduced motion). The card takes the focus, not its button, so an Enter
+  typed out of habit never starts a new puzzle unseen. A puzzle opened again later shows its status line only.
+- *How-to cards carry the puzzle's own drawing* (`js/klassiek/art.js`, the home's tiles; a unit test keeps
+  them equal). The unlock card is built like the how-to card: a medal, centred, buttons one under the other.
+- *Schenken is liquid:* the layers lie wall to wall and on each other, equal colours run together, the top
+  one has a light meniscus; the shape per colour stays. *Narrow boards* (Kiezels, Woordraden) get a stage as
+  wide as their panel on a wide screen, so board and rail stand together in the middle.
+- *Honeybomb:* on a phone the result card lies over the comb (nothing scrolls after a round); the missed
+  words stand once, as the dark pills; on a wide screen the rail carries the words as a card with their
+  count, the word being made in its own field, and bigger numbers.
+- *Kruiswoord* fits 360×640 (lower keys, tighter rows); *Woordraden's* switch reads "4 letters · 5 · 6", so
+  the language stands beside it on every phone.
+
+**Reviewed** by agy (Gemini) as a strict designer on the contact sheets: 5.5/10 and 6.5/10 in the first
+pass; the third round is in the PR of the second pass.
+
+**Still short of Bazibo:** the pieces stay drawn rather than illustrated (no characters, no sound); the
+celebration is one small burst; a board on a tall phone is limited by the width, so room is left above and
+below it (most on Schenken and Tweeling); Kruiswoord's squares on a 360×640 phone are small.
 
 ## English for the whole platform (17 Dec 2026)
 

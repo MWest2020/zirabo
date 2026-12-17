@@ -386,8 +386,7 @@ test.describe('Schenken rows', () => {
 // nothing scrolls where the game should fit. Mark, 17 Dec 2026: Kruiswoord scrolled on a phone and on a laptop.
 test.describe('fits without scrolling', () => {
   const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock'].includes(name));
-  // on the smallest phone Kruiswoord's grid, clue, keyboard and tools cannot all fit: it scrolls there
-  const scrolls = (name, w, h) => name === 'kruiswoord' && h < 800 && w < 960;
+  const scrolls = () => false; // every game fits, Kruiswoord on the smallest phone too
   for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]]) {
     test(`every game at ${w}×${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
@@ -441,5 +440,44 @@ test.describe('fits without scrolling', () => {
       expect(btn.y + btn.height).toBeLessThanOrEqual(card.y + card.height);
       expect(btn.y).toBeGreaterThanOrEqual(card.y);
     }
+  });
+
+  test('a finished puzzle shows the end card over its board (Woordraden, really played); Enter out of habit does not start a new puzzle', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/klassiek/woordraden/?niveau=4&nr=layout01');
+    await expect(page.locator('.wr-board .wr-tile').first()).toBeVisible();
+    const { answer, other } = await page.evaluate(async () => {
+      const d = await (await fetch('/klassiek/woordraden/nl-4.json')).json();
+      const { answerFor } = await import('/js/klassiek/guess.js');
+      const answer = answerFor(d.answers, { kind: 'extra', seed: 'layout01' }, '2026-12-05');
+      return { answer, other: d.answers.find((w) => w !== answer) };
+    });
+    const before = await page.locator('.kl-panel').boundingBox();
+    await page.keyboard.type(other.toLowerCase());
+    await expect(page.locator('.wr-board .wr-row').first().locator('.wr-tile.right, .wr-tile.elsewhere, .wr-tile.absent')).toHaveCount(4);
+    await page.keyboard.type(answer.toLowerCase());
+    const card = page.locator('#endCard');
+    await expect(card).toBeVisible();
+    await expect(card.locator('h2')).toHaveText('Geraden');
+    await expect(card.locator('.z-end-line')).toHaveCount(2);
+    await expect(card.locator('.z-end-line').first()).toHaveText(/Pogingen\s*2 \/ 6/);
+    await expect(card.locator('.z-end-medal')).toBeVisible();
+    // the card lies inside the panel and the panel did not move
+    const after = await page.locator('.kl-panel').boundingBox();
+    for (const k of ['x', 'y', 'width', 'height']) expect(Math.abs(after[k] - before[k]), k).toBeLessThan(1);
+    const c = await card.boundingBox();
+    expect(c.y).toBeGreaterThanOrEqual(before.y - 1);
+    expect(c.y + c.height).toBeLessThanOrEqual(before.y + before.height + 1);
+    const btn = await card.locator('#endNew').boundingBox();
+    expect(btn.y + btn.height).toBeLessThanOrEqual(c.y + c.height);
+    // Enter does nothing here: the card has the focus, not its button
+    const url = page.url();
+    await page.keyboard.press('Enter');
+    await expect(card).toBeVisible();
+    expect(page.url()).toBe(url);
+    // "Bord bekijken" puts the card away; the status line still says it
+    await card.locator('#endPeek').click();
+    await expect(card).toHaveCount(0);
+    await expect(page.locator('#status')).toContainText('Geraden in 2 pogingen');
   });
 });
