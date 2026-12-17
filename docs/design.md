@@ -721,6 +721,9 @@ Mark, 17 Dec: "Dagpuzzel mag ook weg. Keep it as simple as possible, not simpler
   the full version is open, else at the easiest level. "Puzzel van vandaag" is gone from the bar
   under a game and from the locked page; the line above the board says nothing for a new puzzle
   (only "Archief · ma 14 dec" for a day from the archive).
+- **Endless games** (`startPage({ archive: false })`, the Klassiekers that follow) have no puzzle of
+  the day and no archive with the flag on or off: a bare address always plays a new puzzle, so a
+  level above the easiest is never free through a daily address.
 - **Free and €1 under KISS:**
 
 | | Free | Full version (€1 once) |

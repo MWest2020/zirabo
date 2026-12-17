@@ -107,9 +107,9 @@ test('KISS step 2: no "Puzzel van vandaag" in a game; a bare address plays a new
   assert.equal(puzzleTitle({ kind: 'extra' }, false), 'Nieuwe puzzel');
   assert.match(puzzleTitle({ kind: 'archive', date: '2026-12-14' }, true), /^Archief · /);
   const shell = read('public/js/klassiek/shell.js');
-  assert.match(shell, /if \(params\.has\('nieuw'\) \|\| \(kiss && pickPuzzle\(params, today\(cfg\), days\)\.kind === 'daily'\)\)/);
-  assert.match(shell, /if \(ctx\.pick\.kind !== 'daily' && !ctx\.kiss\) \{\n\s+container\.append\(replacing\(h\('a', \{ class: 'kl-btn', id: 'dailyPuzzle'/);
-  assert.match(shell, /const daily = ctx\.kiss \? null : /);
+  assert.match(shell, /const daily = !kiss && archive;\n\s+if \(params\.has\('nieuw'\) \|\| \(!daily && pickPuzzle\(params, today\(cfg\), days\)\.kind === 'daily'\)\)/);
+  assert.match(shell, /if \(ctx\.pick\.kind !== 'daily' && ctx\.daily !== false\) \{\n\s+container\.append\(replacing\(h\('a', \{ class: 'kl-btn', id: 'dailyPuzzle'/);
+  assert.match(shell, /const daily = ctx\.daily === false \? null : /);
   assert.match(shell, /Gratis: zo vaak je wilt een nieuwe puzzel op \$\{easy\}\. Elk niveau en het archief horen bij de volledige versie\./);
   // the unlock card's line still says what €1 adds: every level and the archive
   assert.match(shell, /: elk niveau en het archief, in elk spel\.`/);

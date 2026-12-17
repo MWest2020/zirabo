@@ -97,11 +97,11 @@ items:
   - id: kiss-2
     title: "KISS step 2 (Mark 17 Dec: \"Dagpuzzel mag ook weg ... as simple as possible, not simpler\"): no Dagpuzzel badge or button; a tile tap just plays; Honeybomb's tile opens today's honeycomb (its puzzle of the day is the game); the other games have no puzzle of the day (free: the easiest level endless; €1: every level and the archive); behind the flag kiss ('preview')"
     status: done
-    evidence: "PR feat/kiss-2: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
+    evidence: "PR #29: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
   - id: kiezels
     title: "Kiezels (Mark 17 Dec: \"Dat soort klassiekers wil je\"): Zirabo's own calm falling game in the new section Klassiekers: groups of one to three pebbles, a full row clears, a row in one colour counts three times, loose pebbles roll down after a clear; three fixed paces (Rustig free, endless); touch and keys; behind the flag kiezels ('preview')"
     status: done
-    evidence: "PR feat/kiezels: tests/unit/kiezels.test.mjs (pieces of one to three only, turns and walls, row clear, one-colour bonus, cascade chain, seeded bag, end, kept game), tests/unit/zirabo-style.test.mjs (pebble marks AA in both themes), tests/e2e/kiezels.spec.mjs (keys and fixed pace, touch tap/drag/swipe/buttons, clear, pause, end card and best, locked paces, flag off)"
+    evidence: "PR #33: tests/unit/kiezels.test.mjs (pieces of one to three only, turns and walls, row clear, one-colour bonus, cascade chain, seeded bag, end, kept game), tests/unit/zirabo-style.test.mjs (pebble marks AA in both themes), tests/e2e/kiezels.spec.mjs (keys and fixed pace, touch tap/drag/swipe/buttons, clear, pause, end card and best, locked paces, flag off)"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo
