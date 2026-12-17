@@ -277,7 +277,9 @@ exactly one solution (a bit-mask solver counts up to 2). A grader then solves it
 A puzzle that needs guessing is never used. The unit tests check uniqueness again with an
 independent naive solver. Play: pencil marks (a placed digit clears that mark from its row, column
 and box), undo (500 steps), clashes in red, the row, column, box and equal digits of the selected
-cell lightly marked, keyboard (arrows, 1-9, Backspace, N for notes, Ctrl+Z).
+cell lightly marked, keyboard (arrows, 1-9, Backspace, N for notes, Ctrl+Z). Since 17 Dec 2026 a
+digit or Wissen on a given square says "Dit cijfer staat vast. Kies een leeg vakje." instead of
+nothing, and the same digit again takes it out (like a pencil mark; undo brings it back).
 
 **Progress** lives in `localStorage` only (`honeybomb:v1:klassiek:…`): per puzzle the found words
 or the grid with notes and the time, and the finished puzzles with their time. No account, no
@@ -595,7 +597,10 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
   a 10×10 board takes about 0.1 s on a laptop (worst seen 0.7 s), so the phone makes it on the spot
   (the page paints "Even een puzzel maken…" first). At most one region of a single square.
 - **Play:** a tap cycles a square: empty, cross (×), star (★); keys: arrows, space/Enter, X, S,
-  Backspace. **Hulpkruisjes** (on by default, kept on the device) puts a dot on every square a star
+  Backspace. The keys play while a square has the focus or nothing has (a click on a square in
+  Safari does not focus it), and after a tap on a tool all but space and Enter, which stay the
+  tool's own (17 Dec 2026); a finished board leaves the keys to the page. **Hulpkruisjes** (on by
+  default, kept on the device) puts a dot on every square a star
   rules out; the dots are drawn, never saved. Two stars in each other's way turn red with a ring
   (the shape tells it without colour). **Hint**: a wrong star first, then a wrong cross, then a star
   from the solution; the result line counts the hints. Undo, and Leeg (empties the board; undo
@@ -608,7 +613,8 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
 - **Tests:** `tests/unit/sterren.test.mjs` (every size, several seeds: exactly one solution by an
   independent brute force, n connected regions, determinism, timing, clashes, hints);
   `tests/e2e/sterren.spec.mjs` (tile in Logica, clash and ring, hint, undo, solving today's board by
-  tapping, keyboard, the free 6×6 and the locked 10×10, flag off = no tile and the page goes home).
+  tapping, keyboard, the keys without a square in focus and after a tool, the free 6×6 and the
+  locked 10×10, flag off = no tile and the page goes home).
 
 ## Kruiswoord (16 Dec 2026)
 
@@ -634,7 +640,16 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
   language has its own crossword for the day and its own progress; finishing either counts the day
   as done. The page's own words (buttons, the clue bar) stay Dutch, like the rest of the platform.
 - **Play:** tap a square (again: the other direction); type on the page's keyboard (QWERTY, ⌫) or a
-  real one (letters, Backspace, arrows, space for the direction). The clue
+  real one (letters, Backspace, arrows, space for the direction). No Enter anywhere (17 Dec 2026):
+  a letter walks on to the next empty square of the word, past filled squares; after the word's
+  last one to the first empty square of the next word that has one, in clue order, wrapping round
+  (`nextSquare` in `crossword.js`). A hint letter is never typed over: typing on it goes to the next
+  empty square of the word; a hint that completes a word walks on like a letter. Backspace clears
+  the square, or on an empty one goes one square back in the
+  word and clears that (`prevSquare`). The arrows go to the next square that way and turn the
+  direction with them (left/right across, up/down down, when there is a word that way); they and
+  space work on a square or with nothing in focus, the arrows also after a tap on the page's keys,
+  the clue bar, a clue or a tool. The clue
   bar above the keyboard shows the current clue with ‹ › to step; both clue lists sit below (tap to
   go there; filled words greyed). **Controleer** marks wrong letters red with a stripe through the
   square (shape, not only colour); **Hint: letter** fills one square of the current word
@@ -642,8 +657,9 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
 - **Tests:** `tests/unit/crossword.test.mjs` (lists, built files, every level in both languages on
   several seeds: word count, box, no run without a clue, one connected grid, numbering,
   determinism, speed); `tests/e2e/kruiswoord.spec.mjs` (tile in Woorden, wrong letter + Controleer,
-  hint, solving today's crossword on desktop and touch, English, Backspace, free Klein / locked
-  Groot, flag off).
+  hint, solving today's crossword on desktop and touch, typing past filled squares and hint letters
+  to the next word, Backspace back, the arrows and space, English, Backspace, free Klein / locked
+  Groot, flag off); `nextSquare` and `prevSquare` in the unit test.
 
 ## Woordraden (16 Dec 2026)
 
@@ -664,12 +680,17 @@ in **Woorden**; page `/klassiek/woordraden/`.
   through** = not in the word. The legend above the board says it in words; every tile and key
   carries it in its label for a screen reader. A letter that occurs twice is marked only as often as
   the word has it (right places first). The keyboard keeps each letter's best mark.
-- **Play:** type on the page's keyboard (Raad, ⌫) or a real one (letters, Enter, Backspace). A word
-  that is not in the list is refused with a line and a red row, and costs no try. Winning counts the
-  day as done; losing shows the word.
+- **Play:** type on the page's keyboard (Raad, ⌫) or a real one (letters, Enter, Backspace). The
+  last letter of the row is the guess itself (Mark, 17 Dec 2026: "laatste letter intoetsen is gewoon
+  een poging, een extra Enter is irritant"); Enter and Raad still work, and on an empty row (right
+  after the last letter guessed) they do nothing, so a quick Enter never guesses twice. A word that
+  is not in the list is refused with a line, a red row and one gentle shake (none with reduced
+  motion); the row stays as typed, Backspace edits it, and it costs no try. Winning counts the day
+  as done; losing shows the word.
 - **Tests:** `tests/unit/guess.test.mjs` (marks with double letters, keyboard marks, the word of the
   day and its order, the built lists); `tests/e2e/woordraden.spec.mjs` (tile in Woorden, a refused
-  word, marks and their shapes, guessing today's word on desktop and touch, six misses, English,
+  word: the shake, still editable, no try used; Enter on a short row; no double guess; reduced
+  motion; marks and their shapes, guessing today's word on desktop and touch, six misses, English,
   locked 6 letters, flag off).
 - **Known limit:** the Dutch common-word list holds verb forms (WOONT, KREEG) as well as base words;
   a hand-picked answer list would be nicer and can replace it without code changes.
@@ -814,6 +835,37 @@ Mark, 17 Dec: "Dagpuzzel mag ook weg. Keep it as simple as possible, not simpler
   address plays a new puzzle, locked levels, the end of Vrij spel). Specs that play a game's puzzle
   of the day force `kiss: false`: that is the live behaviour until Mark says live.
 
+### Honeybomb: open clock (17 Dec 2026)
+
+Mark, 17 Dec: "Honeycomb: de tijd maar openhouden, dus score op snel oplossen in plaats van sluiten."
+Under the same flag `kiss` ('preview'), so the live Honeybomb and the embed (which never has `kiss`)
+keep the fuse until Mark says live.
+
+- **No fuse, no bomb.** The round no longer ends when time runs out. In the fuse's place the bar above
+  the grid shows a clock that counts up from Go (m:ss, `formatClock` in `public/js/game.js`), calm: no
+  flicker, no red, no wobble. The fuse stays in the page, hidden by `data-clock="open"` on `#app`.
+- **Score on speed.** Each hidden word scores `pointsPerLetter` × length plus a speed bonus that shrinks
+  with the seconds since the previous word (or Go): `speedBonus` = `speedBonusMax` × (1 − ms ÷ the
+  level's `perWordTimerMs`), full at once, nothing from 18 / 14 / 10 s on, never negative. Bonus words
+  score `bonusWordPoints` as before.
+- **The end.** The round ends when every hidden word is found ("Alle woorden gevonden!") or when the
+  player taps **Afronden** / **Finish** (beside the clock while a round runs; "Geef op" was too harsh,
+  and "Klaar" is already the Ready callout). Afronden shows the missed words, as the bomb did. The result
+  card shows the words, the round's whole time (instead of the average per word) and the points.
+- **The rest as before.** Ready… Set… Go! and the false start stay: the penalty goes on the clock (and
+  on the first word's time, so on its bonus), "Valse start! +2s op de klok". The share line and the
+  /r/ link keep their format (`s=found-total-avg-statuses`; 🟩 under `fastWordMs`, 🟨 slower, ⬛ only
+  for words missed when the player stopped; an average above 99.9 s, possible only now, reads 99.9 s in
+  the text as in the link). Streak and stats as before (the stored result also keeps `timeMs`, whole
+  milliseconds rounded down like the clock); Vrij spel plays the same way. The how-to card says it in one line: "De klok loopt: hoe
+  sneller, hoe meer punten." The level popover drops "s per woord".
+- **Tests:** `tests/unit/game.test.mjs` (the speed bonus never negative, points and total, no end by
+  the clock, stop, the false start on the clock, flag off still booms), `tests/unit/kiss.test.mjs`
+  (wired to `kiss`, never in the embed), `tests/e2e/honeybomb-open.spec.mjs` (far past the old fuse
+  the round runs on, all words found ends with time and points, Afronden shows the missed words,
+  Dutch, Vrij spel, flag off via the config: the fuse still ends the round). `tests/e2e/game.spec.mjs`
+  plays the live fuse with `kiss: false`.
+
 ## Kiezels (17 Dec 2026)
 
 Mark, 17 Dec: "Dat soort klassiekers wil je." A calm falling game for the new section
@@ -879,10 +931,15 @@ with the counter, undo and "Nieuwe puzzel" each somewhere else. Bazibo is the ba
 - **Per game:** Schenken's tubes stand in one row up to seven, otherwise two equal rows (8: 4+4, 10:
   5+5, 12: 6+6), each tube as wide as its share of the column (at most 60px); the move counter is a
   quiet cell in the tool row. Tweeling's points, best and undo are one row above the board. Kiezels'
-  tray stands exactly in the middle with "Hierna" beside it. Woordraden's board follows the height, so
-  board and keyboard fit together. Woordzoeker's word list, every status line and the locked page are
-  centred. On the home a section's odd last tile stands in the middle on a phone (`aloneTile`).
-  Honeybomb's header keeps one row on a phone (the logo makes room for "Vrij spel" and the level).
+  tray stands in the middle with "Hierna" in a quiet row above it. Woordraden's board follows the
+  height, so board and keyboard fit together. Woordzoeker's word list, every status line and the locked
+  page are centred. The archive's select carries our own chevron, inset like the buttons' padding. The
+  home's gear lines up with the right edge of the tiles. Honeybomb's header keeps one row on a phone
+  (the logo makes room for "Vrij spel" and the level).
+- **Board text follows the column** (`cqw`), not the window, so a board narrowed to fit a laptop's
+  height keeps its letters inside its squares.
+- **The status line keeps its room** under the board even when empty, so the rows below never jump
+  when a message appears.
 - **Header:** the name takes the room between the round buttons and ends in "…" rather than pushing
   them out; on a phone the puzzle's mark makes room for the name.
 - **Tests:** `tests/e2e/layout.spec.mjs` opens every page (home, Instellingen, Honeybomb, every game,

@@ -118,7 +118,10 @@ function snapshot() {
 }
 
 function editable() {
-  return !st.done && st.sel >= 0 && !st.gen.puzzle[st.sel];
+  if (st.done || st.sel < 0) return false;
+  // a given square: say so instead of doing nothing (the pad and the keys seemed dead)
+  if (st.gen.puzzle[st.sel]) { status('Dit cijfer staat vast. Kies een leeg vakje.'); return false; }
+  return true;
 }
 
 function input(d) {
@@ -128,8 +131,10 @@ function input(d) {
   if (st.noteMode) {
     if (st.values[i]) { st.undo.pop(); return; }
     st.notes[i] ^= 1 << (d - 1);
+  } else if (st.values[i] === d) {
+    // the same digit again takes it out, as a pencil mark does (undo brings it back)
+    st.values[i] = 0;
   } else {
-    if (st.values[i] === d) { st.undo.pop(); return; }
     st.values[i] = d;
     // A placed digit clears that pencil mark from the cell's row, column and box.
     for (const j of PEERS[i]) st.notes[j] &= ~(1 << (d - 1));

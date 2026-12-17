@@ -116,3 +116,11 @@ test('KISS step 2: no "Puzzel van vandaag" in a game; a bare address plays a new
   // Honeybomb: the end of a Vrij spel round has no Dagpuzzel under KISS
   assert.match(read('public/js/app.js'), /if \(state\.kiss\) row\.append\(again\);\n\s+else row\.append\(again, replacing\(daily\)\);/);
 });
+
+test('Honeybomb\'s open clock rides on the flag kiss; off: the fuse as before', () => {
+  const app = read('public/js/app.js');
+  assert.match(app, /state\.openClock = state\.kiss;\n\s+if \(state\.openClock\) buildClock\(\);/);
+  assert.match(app, /new Round\(state\.puzzle, gameConfig\(state\.cfg, state\.level\), \{ openClock: state\.openClock \}\)/);
+  // the embed never has kiss, so it keeps the fuse
+  assert.match(app, /state\.kiss = !embed && flagOn\(state\.cfg, 'kiss', location\.hostname\);/);
+});

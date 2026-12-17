@@ -56,19 +56,41 @@ function layoutProblems({ rows, columnRows }) {
     if (!shown(el)) continue;
     if (el.scrollWidth > el.clientWidth + 1) out.push(`text spills: ${name(el)} "${el.textContent.trim().slice(0, 30)}" ${el.scrollWidth} > ${el.clientWidth}`);
   }
+  // nothing spills out of a board: every square inside the board's box
+  for (const board of document.querySelectorAll('.ws-board, .sd-grid, .st-grid, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tube')) {
+    if (!shown(board)) continue;
+    const b = board.getBoundingClientRect();
+    for (const cell of board.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-layer')) {
+      const r = cell.getBoundingClientRect();
+      if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) {
+        out.push(`spills out of its board: ${name(cell)} in ${name(board)}`);
+        break;
+      }
+    }
+  }
+  // the letters and digits stay inside their squares
+  for (const cell of document.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell')) {
+    if (!shown(cell) || !cell.textContent.trim()) continue;
+    if (cell.scrollHeight > cell.clientHeight + 2 || cell.scrollWidth > cell.clientWidth + 2) { out.push(`text too big for its square: ${name(cell)}`); break; }
+  }
   // a row of buttons: on each line one top and one height
   for (const sel of rows) {
     for (const row of document.querySelectorAll(sel)) {
       if (!shown(row)) continue;
-      const kids = [...row.children].filter((k) => shown(k) && getComputedStyle(k).position !== 'absolute'
-        && k.matches('button, a, select, .kl-btn, .tw-score, .sc-moves, .kl-levels, .kw-lang, .tw-scores, p'));
-      const lines = new Map();
-      for (const k of kids.flatMap((k) => (getComputedStyle(k).display === 'contents' ? [...k.children] : [k]))) {
+      // a wrapper without a box of its own (display: contents) counts with its children
+      const kids = [...row.children]
+        .flatMap((k) => (getComputedStyle(k).display === 'contents' ? [...k.children] : [k]))
+        .filter((k) => shown(k) && getComputedStyle(k).position !== 'absolute'
+          && k.matches('button, a, select, .kl-btn, .tw-score, .sc-moves, .kl-levels, .kw-lang, p'));
+      // one line: boxes that overlap from top to bottom
+      const lines = [];
+      for (const k of kids) {
         const r = k.getBoundingClientRect();
-        const key = [...lines.keys()].find((t) => Math.abs(t - r.top) < r.height / 2) ?? r.top;
-        lines.set(key, [...(lines.get(key) ?? []), { k, r }]);
+        const line = lines.find((l) => r.top < l.bottom && r.bottom > l.top);
+        if (line) { line.items.push({ k, r }); line.top = Math.min(line.top, r.top); line.bottom = Math.max(line.bottom, r.bottom); }
+        else lines.push({ top: r.top, bottom: r.bottom, items: [{ k, r }] });
       }
-      for (const line of lines.values()) {
+      for (const { items: line } of lines) {
         const controls = line.filter(({ k }) => !k.matches('p') || k.matches('.tw-score'));
         if (controls.length < 2) continue;
         const [first] = controls;
@@ -129,10 +151,11 @@ for (const size of SIZES) {
         p.on('pageerror', (e) => errors.push(e.message));
         if (page.endsWith('-10')) await fullVersion(p);
         await p.goto(path);
+        // wait until the page has drawn its board, not only its first button
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
-        else if (page === 'honeybomb') await expect(p.locator('#playBtn')).toBeVisible();
-        else await expect(p.locator('#levels button').first()).toBeVisible();
+        else if (page === 'honeybomb') await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
         if (page === 'unlock') {
           await p.locator('#levels [data-locked="true"]').first().click();
           await expect(p.locator('#unlockDialog[open]')).toBeVisible();
@@ -146,17 +169,21 @@ for (const size of SIZES) {
   });
 }
 
-test('Schenken: the tubes stand in balanced rows that follow the count', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await fullVersion(page);
-  for (const [level, perRow] of [['4', [6]], ['6', [4, 4]], ['8', [5, 5]], ['10', [6, 6]]]) {
-    await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
-    await expect(page.locator('.sc-tube').first()).toBeVisible();
-    const rows = await page.locator('.sc-tube').evaluateAll((ts) => {
-      const tops = new Map();
-      for (const t of ts) { const y = Math.round(t.getBoundingClientRect().top); tops.set(y, (tops.get(y) ?? 0) + 1); }
-      return [...tops.values()];
-    });
-    expect(rows).toEqual(perRow);
-  }
+test.describe('Schenken rows', () => {
+  // the config is changed per test: no service worker in between
+  test.use({ serviceWorkers: 'block' });
+  test('Schenken: the tubes stand in balanced rows that follow the count', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fullVersion(page);
+    for (const [level, perRow] of [['4', [6]], ['6', [4, 4]], ['8', [5, 5]], ['10', [6, 6]]]) {
+      await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
+      await expect(page.locator('.sc-tube').first()).toBeVisible();
+      const rows = await page.locator('.sc-tube').evaluateAll((ts) => {
+        const tops = new Map();
+        for (const t of ts) { const y = Math.round(t.getBoundingClientRect().top); tops.set(y, (tops.get(y) ?? 0) + 1); }
+        return [...tops.values()];
+      });
+      expect(rows).toEqual(perRow);
+    }
+  });
 });

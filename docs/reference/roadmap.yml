@@ -90,6 +90,10 @@ items:
     title: "Woordraden: guess the word in six tries, 4, 5 or 6 letters, Dutch and English, from Zirabo's own word lists; marks by shape as well as colour (square, round, struck through); behind the flag woordraden ('preview')"
     status: done
     evidence: "PR feat/woordraden: tests/unit/guess.test.mjs (double letters, keyboard marks, word of the day without repeats, built lists), tests/e2e/woordraden.spec.mjs (refused word, marks and shapes, guess today's word on desktop and touch, six misses, English, locked 6 letters, flag off)"
+  - id: input-flow
+    title: "Input flow (Mark 17 Dec: \"laatste letter intoetsen is gewoon een poging, een extra Enter is irritant. Kruiswoord: soortgelijke problemen\"): Woordraden guesses on the last letter (a refused word shakes and stays editable, no try used); Kruiswoord typing walks on past filled squares and hint letters to the next word, Backspace goes back, the arrows move and turn; Sudoku says when a square is given and takes a digit out when typed again; Sterren's keys play without a square in focus"
+    status: done
+    evidence: "PR #34: tests/unit/crossword.test.mjs (nextSquare: skip filled, next word, wrap, current word last, all filled and hint letters; prevSquare), tests/e2e/woordraden.spec.mjs (guess on the last letter, keys and touch; refused word shakes, stays editable, no try used; Enter on a short and a refused row; no double guess; reduced motion), tests/e2e/kruiswoord.spec.mjs (skip filled, Backspace back, next word, hint letter not typed over, arrows and space), tests/e2e/klassiek.spec.mjs (Sudoku given, toggle off, undo), tests/e2e/sterren.spec.mjs (keys without focus and after a tool)"
   - id: kiss
     title: "KISS (Mark 16 Dec: \"too much info in kleine letters overal ... KISS-principe\"): no small print on any Zirabo page; one short how-to card per game (NL + EN) before the first play and from a \"?\", icon buttons with a popover, at least 15px; behind the flag kiss ('preview')"
     status: done
@@ -98,6 +102,10 @@ items:
     title: "KISS step 2 (Mark 17 Dec: \"Dagpuzzel mag ook weg ... as simple as possible, not simpler\"): no Dagpuzzel badge or button; a tile tap just plays; Honeybomb's tile opens today's honeycomb (its puzzle of the day is the game); the other games have no puzzle of the day (free: the easiest level endless; €1: every level and the archive); behind the flag kiss ('preview')"
     status: done
     evidence: "PR #29: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
+  - id: honeybomb-open-clock
+    title: "Honeybomb open clock (Mark 17 Dec: \"de tijd maar openhouden, dus score op snel oplossen in plaats van sluiten\"): no fuse ends the round; a clock counts up, each word scores its letters plus a speed bonus that shrinks with the seconds since the previous word; the round ends when every word is found or the player taps Afronden (the missed words show); share line, streak and Vrij spel as before; behind the flag kiss ('preview')"
+    status: done
+    evidence: "PR #36: tests/unit/game.test.mjs (speed bonus never negative, points and total, no end by the clock, stop, false start on the clock, flag off still booms), tests/unit/share.test.mjs (a slow average reads the same in text and link), tests/unit/kiss.test.mjs (wired to kiss, never in the embed), tests/e2e/honeybomb-open.spec.mjs (far past the old fuse the round runs on, all words found ends with time and points, Finish shows the missed words, Enter on Finish, Dutch, Vrij spel, flag off: the fuse still ends the round); branch preview feat-honeybomb-open-clock.honeybomb.pages.dev; before/after phone shots"
   - id: kiezels
     title: "Kiezels (Mark 17 Dec: \"Dat soort klassiekers wil je\"): Zirabo's own calm falling game in the new section Klassiekers: groups of one to three pebbles, a full row clears, a row in one colour counts three times, loose pebbles roll down after a clear; three fixed paces (Rustig free, endless); touch and keys; behind the flag kiezels ('preview')"
     status: done

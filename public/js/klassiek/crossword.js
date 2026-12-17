@@ -181,3 +181,39 @@ export function runsOf(grid) {
   }
   return runs;
 }
+
+/**
+ * Where typing goes after a letter in square `i` of entry `entry` (Mark, 17 Dec 2026: no Enter, no
+ * hunting for the next square). Squares are indexes `row * cols + col`; `filled(i)` says whether a
+ * square holds a letter, `given(i)` whether it is a hint letter that typing never overwrites.
+ * Returns { entry, i }:
+ * - the next empty square of the word after `i` (filled squares are skipped);
+ * - else the first empty square of the next entry in clue order that still has one, wrapping round
+ *   (the current word comes last, for an empty square before `i`);
+ * - else (every square filled) the next square of the word that is not given, or `i` itself.
+ */
+export function nextSquare({ cols, entries }, entry, i, filled, given = () => false) {
+  const at = (e) => cellsOfEntry(e).map(([r, c]) => r * cols + c);
+  const cells = at(entry);
+  const after = cells.slice(cells.indexOf(i) + 1);
+  const open = after.find((x) => !filled(x));
+  if (open !== undefined) return { entry, i: open };
+  const k = entries.indexOf(entry);
+  for (let d = 1; d <= entries.length; d++) {
+    const e = entries[(k + d) % entries.length];
+    const first = at(e).find((x) => !filled(x));
+    if (first !== undefined) return { entry: e, i: first };
+  }
+  const free = after.find((x) => !given(x));
+  return { entry, i: free ?? i };
+}
+
+/**
+ * Backspace on an empty square (or a hint letter): the square before `i` in the word that is not
+ * given, or null at the start of the word. `cells` are the word's square indexes.
+ */
+export function prevSquare(cells, i, given = () => false) {
+  const k = cells.indexOf(i);
+  for (let j = k - 1; j >= 0; j--) if (!given(cells[j])) return cells[j];
+  return null;
+}

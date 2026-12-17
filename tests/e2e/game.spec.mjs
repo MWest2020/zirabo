@@ -19,6 +19,8 @@ function puzzleFor(lang, when = START, level = 'normal') {
 
 async function open(page, lang = 'en', path = '/') {
   await page.clock.install({ time: START });
+  // the fuse is the live behaviour: flag kiss off (its open clock: honeybomb-open.spec.mjs). A test's own flags, set before, stay.
+  await page.addInitScript(() => { window.__zbTestFlags = { kiss: false, ...(window.__zbTestFlags ?? {}) }; });
   await page.goto(`${path}?lang=${lang}`);
   await page.locator('.tile').first().waitFor();
   await page.clock.pauseAt(PAUSE);
@@ -327,12 +329,14 @@ test.describe('Honeybomb', () => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
     });
+    await page.addInitScript(() => { window.__zbTestFlags = { kiss: true }; });
     await open(page);
-    // nothing can be kept: the how-to card (flag kiss, on here) comes every time
+    // nothing can be kept: the how-to card (flag kiss, forced on here) comes every time
     await page.locator('#howOk').click();
     await expect(page.locator('#storageNote')).toBeVisible();
     await toGo(page);
-    await page.clock.runFor(G.perWordTimerMs + G.endRevealDelayMs + 200);
+    await page.locator('#stopBtn').click(); // the open clock: the player ends the round
+    await page.clock.runFor(G.endRevealDelayMs + 200);
     await expect(page.locator('#result')).toBeVisible();
     await expect(page.locator('#resultLevels button[data-level="normal"]')).toHaveAttribute('data-played', 'true');
     await expect(page.locator('#streak')).toHaveCount(0);

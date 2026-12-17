@@ -18,7 +18,7 @@
 }
 /* the bar under a game: "Nieuwe puzzel · Makkelijk" and Archief on one row on a phone */
 [data-kiss] .kl-more .kl-btn { padding-inline: 12px; }
-[data-kiss] .kl-more select { padding-inline: 8px; }
+[data-kiss] .kl-more select { padding-left: 8px; } /* the right keeps room for the chevron */
 /* Honeybomb */
 [data-kiss] .foot a { white-space: nowrap; }
 [data-kiss] .tagline { text-wrap: balance; }
@@ -148,3 +148,16 @@ dialog.how h2 {
 
 /* Instellingen: the full version's two buttons side by side, as wide as the card */
 [data-kiss] .full-box .kl-actions .kl-btn { flex: 1 1 12em; }
+
+/* ---------- input flow (Mark, 17 Dec 2026) ---------- */
+
+/* Woordraden: a word that is not in the list shakes its row once, gently; it stays as typed */
+.wr-row.wr-shake { animation: wr-shake .36s ease-in-out; }
+@keyframes wr-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) { .wr-row.wr-shake { animation: none; } }
