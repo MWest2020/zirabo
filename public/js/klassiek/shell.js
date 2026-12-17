@@ -500,7 +500,8 @@ export function renderMore(ctx, container = $('more')) {
   }
   const days = ctx.cfg.platform?.archiveDays ?? 30;
   // the lock of the free version is drawn beside the chevron (klassiek.css), not an emoji in the text
-  const select = h('select', { id: 'archive', 'aria-label': 'Archief: kies een dag', 'data-locked': unlocked ? null : '' },
+  // locked: the drawn lock is for the eye; the name says it for a screen reader
+  const select = h('select', { id: 'archive', 'aria-label': unlocked ? 'Archief: kies een dag' : 'Archief (volledige versie): kies een dag', 'data-locked': unlocked ? null : '' },
     h('option', { value: '' }, tx('Archief', 'Archive')),
     archiveDates(ctx.date, days).map((d) => {
       const done = doneEntry(ctx.game, ctx.level, d);

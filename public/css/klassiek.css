@@ -34,9 +34,9 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 
    Bazibo's craft (Mark, 17 Dec 2026: "Kijk eens hoe we dit in Bazibo deden. Daar is alles stukken
    netter"): a game page is at least as tall as the window and its board sits in a framed panel
-   (the page's <main>, --pp its padding) that takes the height that is left, the board in its
-   middle; so a tall phone has no dead area under the game and the controls stay together under
-   the panel. --play is the board's width; the column is the board plus the panel's padding. */
+   (the page's <main>, --pp its padding) that hugs the board; the panel with the controls under it
+   stands as one group in the middle of the room under the header, so a tall phone has no dead area
+   under the game. --play is the board's width; the column is the board plus the panel's padding. */
 
 .kl {
   --reserve: 340px;
@@ -59,7 +59,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 /* a custom property is not checked at parse time: dvh only where the browser knows it */
 @supports (height: 100dvh) {
   .kl { --play: clamp(304px, calc(100dvh - var(--reserve) - 2 * var(--pp)), 560px); }
-  .kl[data-game="woordraden"] { --play: clamp(304px, calc((100dvh - 464px) * 1.05), 480px); }
 }
 .kl > main { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
 .kl > main > * { max-width: 100%; }
@@ -71,7 +70,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 .kl[data-game] > main { margin-top: auto; }
 /* a line that belongs to the board (Woordzoeker's theme, Tweeling's points) goes with the group */
 .kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) { margin-top: auto; }
-.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) ~ main { margin-top: 0; }
+.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) ~ :is(.tw-bar, main) { margin-top: 0; }
 .kl[data-game] > .kl-more { margin-bottom: auto; }
 .kl[data-game] > main {
   justify-content: center;
@@ -268,7 +267,8 @@ a.kl-back::before {
   cursor: pointer;
 }
 
-:is(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, .kw-cell, .kw-key, .kw-li, .kw-step, .kw-lang button, select, .z-tile):focus-visible {
+/* the base ring has no weight of its own (:where), so the rules below for a kind of control win */
+:where(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, .kw-cell, .kw-key, .kw-li, .kw-step, .kw-lang button, select, .z-tile):focus-visible {
   outline: 3px solid var(--z-focus);
   outline-offset: 2px;
 }
@@ -667,6 +667,9 @@ dialog p { margin: 0 0 10px; }
 
 /* the board clips its corners: a cell's focus ring inside the cell */
 .sd-grid .sd-cell:focus-visible { outline-offset: -3px; }
+/* the cursor's cell is filled with the puzzle's colour (or red on a clash): its ring in the colour on it */
+.sd-grid .sd-cell.sel:focus-visible { outline-color: var(--accent-on); }
+.sd-grid .sd-cell.sel.conflict:focus-visible { outline-color: var(--z-surface); }
 .sd-cell[data-c="2"], .sd-cell[data-c="5"] { border-right: 2px solid var(--z-ink); }
 .sd-cell[data-r="2"], .sd-cell[data-r="5"] { border-bottom: 2px solid var(--z-ink); }
 .sd-cell[data-c="8"] { border-right: 0; }
@@ -728,7 +731,8 @@ dialog p { margin: 0 0 10px; }
 
 .sd-num.used { opacity: .35; }
 /* notes: small grey digits in a dashed frame (the shape says it, not only the colour) */
-[data-notes="true"] .sd-num { font-size: .95rem; color: var(--z-ink-soft); outline: 1.5px dashed var(--z-line-strong); outline-offset: -5px; }
+[data-notes="true"] .sd-num { font-size: .95rem; color: var(--z-ink-soft); }
+[data-notes="true"] .sd-num:not(:focus-visible) { outline: 1.5px dashed var(--z-line-strong); outline-offset: -5px; }
 
 
 /* ---------- sterren ---------- */
@@ -959,7 +963,8 @@ dialog p { margin: 0 0 10px; }
 .wr-legend .wr-tile { width: 26px; height: 26px; font-size: .8rem; }
 .wr-shape { color: var(--z-ink-soft); }
 
-.kl[data-game="woordraden"] { --play: clamp(328px, calc((100vh - 440px) * 1.05), 480px); }
+.kl[data-game="woordraden"] { --play: clamp(304px, calc((100vh - 464px) * 1.05), 480px); }
+@supports (height: 100dvh) { .kl[data-game="woordraden"] { --play: clamp(304px, calc((100dvh - 464px) * 1.05), 480px); } }
 .wr-board {
   --rows: 6;
   display: grid;
@@ -998,7 +1003,7 @@ dialog p { margin: 0 0 10px; }
 .wr-tile.right, .kw-key.right { background: var(--accent); border-color: var(--accent); color: var(--accent-on); border-radius: 3px; }
 .wr-tile.elsewhere, .kw-key.elsewhere { background: var(--accent-soft); border: 3px solid var(--accent); color: var(--accent-ink); border-radius: 50%; }
 .wr-tile.absent, .kw-key.absent { background: var(--z-surface-2); border-color: var(--z-surface-2); color: var(--z-ink-soft); text-decoration: line-through; text-decoration-thickness: 2px; }
-.wr-keys .kw-key.kw-wide { font-size: .9rem; }
+.wr-keys .kw-key.kw-wide:not([data-key="back"]) { font-size: .9rem; }
 /* on the keys: a pill instead of a circle, the same border width as the other keys */
 .kw-key.elsewhere { border-radius: 999px; border-width: 1.5px; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .kw-key:disabled { cursor: default; }
@@ -1104,7 +1109,7 @@ dialog p { margin: 0 0 10px; }
 .tw-end .kl-btn { margin-top: 12px; width: 100%; max-width: 280px; }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 /* ---------- schenken ---------- */
@@ -1270,7 +1275,8 @@ dialog p { margin: 0 0 10px; }
   cursor: pointer;
 }
 .kz-cell { position: relative; aspect-ratio: 1; border-radius: 50%; }
-.kz-tray .kz-cell:not([class*=" p"]) { background: radial-gradient(circle, var(--z-st-line) 0 12%, transparent 13%); }
+/* an empty place: a small round dot of a fixed size (a gradient stop on a fractional cell aliased into dashes) */
+.kz-tray .kz-cell:not([class*=" p"])::before { content: ""; position: absolute; inset: 0; margin: auto; width: 3px; height: 3px; border-radius: 50%; background: var(--z-st-line); }
 /* a pebble: round, a soft rim; its colour and, for colour-blind players, its own mark in the ink */
 .kz-cell[class*=" p"] { border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%; box-shadow: inset 0 0 0 1.5px rgba(28, 33, 48, .28), inset 0 -3px 0 rgba(28, 33, 48, .1); transition: opacity .22s ease; }
 .kz-cell.p1 { background: var(--z-kz1); }

@@ -1013,13 +1013,15 @@ for every game page, so all games look like one product):
   a drawn chevron (the link keeps its label); no rule under the header. Honeybomb's own header buttons
   (style.css) take the same shape in its honey colours.
 - *The play panel:* a game page is at least as tall as the window (`.kl[data-game]`, `100dvh`) and its
-  `<main>` is a framed panel (surface, radius 22, hairline, pressed edge, one soft shade) that takes the
-  height left over, the board in its middle. A tall phone has no dead area under the game, the controls
-  stay one group under the panel, and the bar ("Nieuwe puzzel", Archief) sits in the thumb's reach. The
-  panel is a size container (`cqw`), so the board measures the panel's inside; `--pp` is its padding and
-  `--play` (the board's width) leaves room for it.
+  `<main>` is a framed panel (surface, radius 22, hairline, pressed edge, one soft shade) that hugs its
+  board. The panel with the controls under it (and a line that belongs to the board, like Woordzoeker's
+  theme or Tweeling's points) stands as one group in the middle of the room under the header: the room
+  above and below is shared, never one dead area under the game, and the panel is never a stretched
+  empty card. The panel is a size container (`cqw`), so the board measures the panel's inside; `--pp`
+  is its padding and `--play` (the board's width) leaves room for it. Every game page fits 390x844 and
+  1280x800 without scrolling, except Kruiswoord (grid, clue bar, keyboard and clue list).
 - *Buttons:* no outlines; raised (`--z-raised`), radius 16, 48px; the main one in the ink with its own
-  edge; pressed tools in the puzzle's soft colour with a 2px ring; disabled flat. The archive select,
+  edge; pressed tools in the puzzle's soft colour with a 2px ring; disabled faded (the shape stays). The archive select,
   Sudoku's number pad and the keyboards' keys are raised the same way.
 - *Switches:* a track in the quiet surface with the segments inside (radius 12); the chosen segment
   raised in the ink. Kruiswoord's and Woordraden's language switch is the same track.

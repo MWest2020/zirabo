@@ -142,7 +142,7 @@ function layoutProblems({ rows, columnRows }) {
  * its faint tail may fade into the edge) and, for anything that takes focus, by its focus ring, stays inside
  * the padding box of its nearest clipping ancestor. Runs in the page; focuses elements, so it goes last.
  */
-function clipProblems() {
+function clipProblems({ requireRings = true } = {}) {
   const out = [];
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
   const shown = (el) => {
@@ -153,17 +153,19 @@ function clipProblems() {
     return r.width > 1 && r.height > 1;
   };
   const clipsX = (cs) => /hidden|clip|auto|scroll/.test(cs.overflowX);
-  const clipsY = (cs) => /hidden|clip/.test(cs.overflowY);
-  /** the nearest ancestor that clips this element sideways or up and down (not the page itself) */
-  const clipper = (el) => {
+  // up and down: hidden or clip, or a scroller that does not scroll (a dialog's overflow: auto)
+  const clipsY = (cs, a) => /hidden|clip/.test(cs.overflowY) || (/auto|scroll/.test(cs.overflowY) && a.scrollHeight <= a.clientHeight + 1);
+  /** every ancestor that clips this element sideways or up and down (not the page itself) */
+  const clippers = (el) => {
+    const out = [];
     for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
       const cs = getComputedStyle(a);
-      if (cs.position === 'absolute' && a.getBoundingClientRect().width <= 1) return null; // an sr-only box
+      if (cs.position === 'absolute' && a.getBoundingClientRect().width <= 1) return []; // inside an sr-only box
       const x = clipsX(cs);
-      const y = clipsY(cs);
-      if (x || y) return { a, x, y };
+      const y = clipsY(cs, a);
+      if (x || y) out.push({ a, x, y });
     }
-    return null;
+    return out;
   };
   /** what an element paints outside its box: [top, right, bottom, left] from its outer shadows */
   const shadow = (cs) => {
@@ -182,38 +184,46 @@ function clipProblems() {
     return ext;
   };
   const inside = (el, grow, label) => {
-    const c = clipper(el);
-    if (!c) return;
     const r = el.getBoundingClientRect();
-    const a = c.a.getBoundingClientRect();
-    const acs = getComputedStyle(c.a);
-    // the padding box: the border box less the borders (a scroller's scrollbar is not drawn on a phone)
-    const box = {
-      top: a.top + parseFloat(acs.borderTopWidth), bottom: a.bottom - parseFloat(acs.borderBottomWidth),
-      left: a.left + parseFloat(acs.borderLeftWidth), right: a.right - parseFloat(acs.borderRightWidth),
-    };
     const [t, rt, b, l] = grow;
-    const miss = [];
-    if (c.y && r.top - t < box.top - 1) miss.push(`top ${Math.round(box.top - (r.top - t))}px`);
-    if (c.y && r.bottom + b > box.bottom + 1) miss.push(`bottom ${Math.round(r.bottom + b - box.bottom)}px`);
-    if (c.x && r.left - l < box.left - 1) miss.push(`left ${Math.round(box.left - (r.left - l))}px`);
-    if (c.x && r.right + rt > box.right + 1) miss.push(`right ${Math.round(r.right + rt - box.right)}px`);
-    if (miss.length) out.push(`${label} of ${name(el)} cut off by ${name(c.a)}: ${miss.join(', ')}`);
+    for (const c of clippers(el)) {
+      const a = c.a.getBoundingClientRect();
+      const acs = getComputedStyle(c.a);
+      // the padding box: the border box less the borders (a scroller's scrollbar is not drawn on a phone)
+      const box = {
+        top: a.top + parseFloat(acs.borderTopWidth), bottom: a.bottom - parseFloat(acs.borderBottomWidth),
+        left: a.left + parseFloat(acs.borderLeftWidth), right: a.right - parseFloat(acs.borderRightWidth),
+      };
+      const miss = [];
+      if (c.y && r.top - t < box.top - 1) miss.push(`top ${Math.round(box.top - (r.top - t))}px`);
+      if (c.y && r.bottom + b > box.bottom + 1) miss.push(`bottom ${Math.round(r.bottom + b - box.bottom)}px`);
+      if (c.x && r.left - l < box.left - 1) miss.push(`left ${Math.round(box.left - (r.left - l))}px`);
+      if (c.x && r.right + rt > box.right + 1) miss.push(`right ${Math.round(r.right + rt - box.right)}px`);
+      if (miss.length) out.push(`${label} of ${name(el)} cut off by ${name(c.a)}: ${miss.join(', ')}`);
+    }
   };
   const all = [...document.querySelectorAll('body *')].filter(shown);
   for (const el of all) inside(el, shadow(getComputedStyle(el)), 'box/shadow');
-  // focus rings: focus each control the keyboard can reach and measure its ring (the page was put in
-  // keyboard mode by the caller, so a focus here shows :focus-visible)
-  const focusable = all.filter((el) => el.matches('a[href], button:not(:disabled), select, input, textarea, [tabindex]:not([tabindex="-1"])'));
+  // focus rings: focus each control the keyboard can reach and measure its ring, an outline or a shadow
+  // (the page was put in keyboard mode by the caller, so a focus here shows :focus-visible)
+  const focusable = all.filter((el) => el.matches('a[href], button:not(:disabled), select, input, textarea, [tabindex]:not([tabindex="-1"]), .sd-cell, .st-cell, .kw-cell'));
+  let clipped = 0;
+  let rings = 0;
   for (const el of focusable) {
+    if (!clippers(el).length) continue;
     el.focus({ preventScroll: true });
     if (document.activeElement !== el) continue;
+    clipped += 1;
+    if (!el.matches(':focus-visible')) continue;
+    rings += 1;
     const cs = getComputedStyle(el);
-    if (cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0) continue;
-    const g = parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
-    if (g > 0) inside(el, [g, g, g, g], 'focus ring');
+    const o = cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
+    const sh = shadow(cs);
+    inside(el, sh.map((v) => Math.max(v, o)), 'focus ring');
   }
   document.activeElement?.blur();
+  // a page with controls inside a clipping box must really have shown their rings (else the check proved nothing)
+  if (requireRings && clipped && !rings) out.push(`focus rings not measured: ${clipped} controls in a clipping box, none showed :focus-visible`);
   // one line per kind of element and its clipper is enough to see the fault
   const seen = new Map();
   for (const l of out) {
@@ -238,7 +248,7 @@ for (const size of SIZES) {
   test.describe(`${size.width}×${size.height}${size.lang ? ` ${size.lang}` : ''}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
     for (const [page, path] of PAGES) {
-      test(`${page}: nothing off screen, spilling or cut off, rows aligned, centred`, async ({ page: p }) => {
+      test(`${page}: nothing off screen, spilling or cut off, rows aligned, centred`, async ({ page: p, browserName }) => {
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
         if (page.endsWith('-10')) await fullVersion(p);
@@ -263,7 +273,8 @@ for (const size of SIZES) {
         expect(problems).toEqual([]);
         // nothing cut off: boxes, shadows and focus rings inside whatever clips them (keyboard mode first)
         await p.keyboard.press('Tab');
-        expect(await p.evaluate(clipProblems)).toEqual([]);
+        // WebKit may not show :focus-visible on a scripted focus: there the rings are measured when shown
+        expect(await p.evaluate(clipProblems, { requireRings: browserName !== 'webkit' })).toEqual([]);
         expect(errors).toEqual([]);
       });
     }
@@ -299,20 +310,26 @@ test.describe('Schenken rows', () => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
       await expect(page.locator('.sc-tube').first()).toBeVisible();
-      // pick the first tube: it rises
+      // pick the first tube: it rises (wait until its move has ended)
       await page.locator('.sc-tube').first().click();
       await expect(page.locator('.sc-tube.picked')).toHaveCount(1);
-      await page.waitForTimeout(250);
+      await page.locator('.sc-tube.picked').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       const out = await page.evaluate(() => {
         const panel = document.querySelector('.kl > main').getBoundingClientRect();
         const bad = [];
         for (const t of document.querySelectorAll('.sc-tube')) {
           const r = t.getBoundingClientRect();
+          const cs = getComputedStyle(t);
           const rim = getComputedStyle(t, '::before');
-          // the rim: 3px above the tube, its shadows 7.5px out on each side
+          // the rim: a bar across the padding box, its shadows out to both sides
+          const xs = rim.boxShadow === 'none' ? [] : rim.boxShadow.split(/,(?![^(]*\))/).map((p) => parseFloat(p.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/)?.[0] ?? 'NaN'));
+          if (!xs.length || xs.some(Number.isNaN)) { bad.push(`no rim: ${rim.boxShadow}`); continue; }
+          const left = r.left + parseFloat(cs.borderLeftWidth) - Math.max(0, -Math.min(...xs));
+          const right = r.right - parseFloat(cs.borderRightWidth) + Math.max(0, Math.max(...xs));
           const top = r.top + parseFloat(rim.top);
-          const out = parseFloat(rim.boxShadow.match(/(-?[\d.]+)px/)?.[1] ?? 0);
-          if (top < panel.top || r.bottom > panel.bottom || r.left + out < panel.left || r.right - out > panel.right) bad.push(`${Math.round(top)}..${Math.round(r.bottom)} in ${Math.round(panel.top)}..${Math.round(panel.bottom)}`);
+          if (top < panel.top || r.bottom > panel.bottom || left < panel.left || right > panel.right) {
+            bad.push(`glass ${Math.round(left)}..${Math.round(right)} × ${Math.round(top)}..${Math.round(r.bottom)} in panel ${Math.round(panel.left)}..${Math.round(panel.right)} × ${Math.round(panel.top)}..${Math.round(panel.bottom)}`);
+          }
           // the layers inside their glass
           for (const l of t.children) {
             const lr = l.getBoundingClientRect();

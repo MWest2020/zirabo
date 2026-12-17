@@ -117,7 +117,7 @@ items:
   - id: design-parity
     title: "Bazibo's craft in Zirabo's colours (Mark 17 Dec: \"Kijk eens hoe we dit in Bazibo deden ... Dit soort slordigheden kunnen niet door naar productie\"): one shared design system for every game page: raised header squares with a drawn chevron, every board in a framed panel, panel and controls one group in the middle of the screen, raised buttons and keys, a track switch, glasses with a rim in Schenken (3+3 on a tall phone), one look for end cards and dialogs; nothing cut off"
     status: done
-    evidence: "PR (this branch, feat/design-parity): tests/e2e/layout.spec.mjs clipping check on every page at four sizes (boxes, shadows, focus rings inside their clipping box), Schenken rows per size and every glass with its rim inside the panel, also picked; agy design review rounds; shots and parity.png (Zirabo next to Bazibo) in ~/.local/state/experiments/shots-zirabo-parity/"
+    evidence: "PR #40: tests/e2e/layout.spec.mjs clipping check on every page at four sizes (boxes, shadows, focus rings inside their clipping box), Schenken rows per size and every glass with its rim inside the panel, also picked; agy design review rounds until no finding; branch preview feat-design-parity.honeybomb.pages.dev; shots and parity.png (Zirabo next to Bazibo) in ~/.local/state/experiments/shots-zirabo-parity/"
   - id: taal-en
     title: "The platform in English (Mark's browser had machine-translated a Dutch page into \"Notes / Knowledge / Undone\"): every Zirabo page, the unlock card and the adult question in Dutch or English, chosen in Instellingen › Taal, else Honeybomb's choice, else the browser; behind the flag taal-en ('preview')"
     status: done

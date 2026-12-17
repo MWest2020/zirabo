@@ -433,6 +433,8 @@ button { font: inherit; }
 .hb-lock { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; fill: currentColor; opacity: .8; }
 /* the language pill clips its round ends: its buttons show the ring inside */
 .lang button:focus-visible { outline-offset: -4px; }
+/* inside the chosen (honey) segment the ring in the ink: the red would be 2:1 on the honey */
+.lang button[aria-pressed="true"]:focus-visible { outline-color: #2b1a07; }
 
 .word-line {
   min-height: 1.3em;
