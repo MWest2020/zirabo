@@ -478,7 +478,6 @@ export function lockIcon() {
 export function renderMore(ctx, container = $('more')) {
   const unlocked = isUnlocked(ctx.cfg, ctx.host);
   const free = freeLevel(ctx.levels);
-  const lock = unlocked ? '' : ` ${LOCK}`;
   container.textContent = '';
   // without the full version a new puzzle at a higher level is one at the easiest level
   const newLevel = unlocked || ctx.level === free ? ctx.level : free;
@@ -500,8 +499,10 @@ export function renderMore(ctx, container = $('more')) {
     return;
   }
   const days = ctx.cfg.platform?.archiveDays ?? 30;
-  const select = h('select', { id: 'archive', 'aria-label': 'Archief: kies een dag' },
-    h('option', { value: '' }, `${tx('Archief', 'Archive')}${lock}`),
+  // the lock of the free version is drawn beside the chevron (klassiek.css), not an emoji in the text
+  // locked: the drawn lock is for the eye; the name says it for a screen reader
+  const select = h('select', { id: 'archive', 'aria-label': unlocked ? 'Archief: kies een dag' : 'Archief (volledige versie): kies een dag', 'data-locked': unlocked ? null : '' },
+    h('option', { value: '' }, tx('Archief', 'Archive')),
     archiveDates(ctx.date, days).map((d) => {
       const done = doneEntry(ctx.game, ctx.level, d);
       return h('option', { value: d, selected: ctx.pick.date === d && ctx.pick.kind === 'archive' },

@@ -103,6 +103,7 @@ export const EN = {
   'Nieuwe puzzel (gratis)': 'New puzzle (free)',
   'Puzzel van vandaag': "Today's puzzle",
   'Archief: kies een dag': 'Archive: pick a day',
+  'Archief (volledige versie): kies een dag': 'Archive (full version): pick a day',
   'Ongedaan': 'Undo',
   '↶ Ongedaan': '↶ Undo',
   'Opnieuw': 'Start over',

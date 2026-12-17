@@ -361,9 +361,14 @@ function syncLevelButtons(group, stats = loadStats(state.lang)) {
     const shut = state.practice && !practiceOpen(lvl);
     b.textContent = difficultyLabel(state.lang, lvl);
     if (shut) {
-      const lock = document.createElement('span');
+      // a small drawn lock (the emoji differs per phone and shouted in the calm picker)
+      const lock = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      lock.setAttribute('class', 'hb-lock');
+      lock.setAttribute('viewBox', '0 0 16 16');
       lock.setAttribute('aria-hidden', 'true');
-      lock.textContent = ' 🔒';
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z');
+      lock.append(path);
       const sr = document.createElement('span');
       sr.className = 'sr-only';
       sr.textContent = ` (${t(state.lang, 'fullVersion')})`;

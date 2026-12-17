@@ -28,6 +28,11 @@ button { font: inherit; }
   flex-direction: column;
   gap: 6px;
 }
+/* as tall as the window, the board in the middle of the room under the header and the foot at the
+   bottom: no dead area under the game on a tall phone (Mark, 17 Dec 2026) */
+.app { min-height: 100vh; min-height: 100dvh; }
+.app > .board { margin-top: auto; }
+.app > .foot { margin-top: auto; }
 
 /* ---------- header ---------- */
 
@@ -59,13 +64,30 @@ button { font: inherit; }
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--comb-edge);
+  border-radius: 13px;
+  border: 0;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--comb-edge) 45%, transparent), 0 3px 0 var(--comb-edge);
   text-decoration: none;
   color: var(--ink);
   font-weight: 800;
 }
 .hb-back[hidden] { display: none; }
+/* the same drawn chevron as Zirabo's pages (the link keeps its label) */
+.hb-back { position: relative; font-size: 0; }
+.hb-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Zirabo's header buttons (klassiek.css): raised squares that sink when pressed */
+:is(.hb-back, .about-link):active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--comb-edge) 45%, transparent), 0 1px 0 var(--comb-edge); }
 
 .puzzle-no {
   font-weight: 700;
@@ -84,8 +106,9 @@ button { font: inherit; }
 .lang {
   display: inline-flex;
   border: 2px solid var(--comb-edge);
-  border-radius: 999px;
+  border-radius: 13px;
   overflow: hidden;
+  background: var(--card);
 }
 
 .lang button {
@@ -109,8 +132,10 @@ button { font: inherit; }
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  border: 2px solid var(--comb-edge);
+  border-radius: 13px;
+  border: 0;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--comb-edge) 45%, transparent), 0 3px 0 var(--comb-edge);
   text-decoration: none;
   font-weight: 800;
   color: var(--ink);
@@ -404,6 +429,12 @@ button { font: inherit; }
 .btn-play:disabled { opacity: .6; cursor: progress; }
 .btn-play:active, .btn-share:active { transform: translateY(2px); box-shadow: none; }
 .btn-play:focus-visible, .btn-share:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
+/* the drawn lock on a level of the full version (the same as Zirabo's pages) */
+.hb-lock { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; fill: currentColor; opacity: .8; }
+/* the language pill clips its round ends: its buttons show the ring inside */
+.lang button:focus-visible { outline-offset: -4px; }
+/* inside the chosen (honey) segment the ring in the ink: the red would be 2:1 on the honey */
+.lang button[aria-pressed="true"]:focus-visible { outline-color: #2b1a07; }
 
 .word-line {
   min-height: 1.3em;
@@ -478,7 +509,8 @@ button { font: inherit; }
 
 /* ---------- embed ---------- */
 
-.embed .app { padding-top: 8px; padding-bottom: 12px; }
+.embed .app { padding-top: 8px; padding-bottom: 12px; min-height: 0; }
+.embed .app > .board { margin-top: 0; }
 .embed .grid { max-height: none; }
 
 /* Phones: the level badge needs the room of the wordmark; the logo stays. */

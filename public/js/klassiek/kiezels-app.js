@@ -182,6 +182,9 @@ function render() {
   const minC = Math.min(...cs) - Math.floor((NEXT_W - (Math.max(...cs) - Math.min(...cs) + 1)) / 2);
   const on = new Set(n.cells.map(([r, c]) => (r - minR) * NEXT_W + (c - minC)));
   [...$('next').children].forEach((cell, i) => { cell.className = on.has(i) ? `kz-cell p${n.colour}` : 'kz-cell'; });
+  // a group one cell narrower or lower than the box would sit off centre: half a cell over (klassiek.css)
+  $('next').dataset.dx = (NEXT_W - (Math.max(...cs) - Math.min(...cs) + 1)) % 2 ? '1' : '0';
+  $('next').dataset.dy = (NEXT_H - (Math.max(...rs) - Math.min(...rs) + 1)) % 2 ? '1' : '0';
   $('next').setAttribute('aria-label', tx(`Hierna: vier kiezels, ${MARKS[n.colour]}`, `Next: four pebbles, ${MARKS_EN[n.colour]}`));
   $('score').textContent = String(g.score);
 }

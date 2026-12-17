@@ -20,6 +20,15 @@
   --z-primary: #1c2130;
   --z-on-primary: #fbf8f1;
   --z-shadow: 0 1px 0 rgba(28, 33, 48, .06), 0 8px 20px -12px rgba(28, 33, 48, .45);
+  /* depth (Bazibo's craft in Zirabo's colours): a pressed edge under anything raised and one soft shade */
+  --z-edge: #dcd4c4;
+  --z-edge-primary: #000000;
+  --z-rim: rgba(28, 33, 48, .07);
+  --z-shade: rgba(28, 33, 48, .38);
+  /* raised (buttons, keys, cards): a hairline, the pressed edge, one soft shade; sunk: while pressed */
+  --z-raised: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 10px 18px -14px var(--z-shade);
+  --z-sunk: inset 0 0 0 1px var(--z-rim), 0 1px 0 var(--z-edge);
+  --z-glint: rgba(255, 255, 255, .75);
 
   /* one colour per puzzle: strong (marks, lines), soft (tile, highlight), ink (text on soft), on (text on strong) */
   --z-honey: #a86b08;       --z-honey-soft: #fbecc8;  --z-honey-ink: #6e4300;
@@ -48,8 +57,13 @@
   --z-pr0: #de7373; --z-pr1: #dea573; --z-pr2: #decc73; --z-pr3: #9fde73; --z-pr4: #73dea8;
   --z-pr5: #73d5de; --z-pr6: #73a5de; --z-pr7: #9383e2; --z-pr8: #c373de; --z-pr9: #de73b1;
 
-  --z-radius: 16px;
-  --z-radius-s: 12px;
+  /* five radii, a 4px spacing scale, one control height (docs/design.md, "Bazibo's craft") */
+  --z-radius-xs: 8px;       /* cells, keys */
+  --z-radius-s: 12px;       /* switch segments */
+  --z-radius: 16px;         /* buttons, icon buttons, inputs */
+  --z-radius-l: 22px;       /* the play panel, cards */
+  --z-radius-xl: 28px;      /* dialogs */
+  --z-space-1: 4px; --z-space-2: 8px; --z-space-3: 12px; --z-space-4: 16px; --z-space-5: 24px; --z-space-6: 32px;
   --font: "Zirabo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Zirabo Serif", Georgia, "Times New Roman", serif;
   color-scheme: light;
@@ -71,6 +85,11 @@
     --z-primary: #ece8df;
     --z-on-primary: #13161d;
     --z-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .8);
+    --z-edge: #07080c;
+    --z-edge-primary: #a39e93;
+    --z-rim: rgba(236, 232, 223, .13);
+    --z-shade: rgba(0, 0, 0, .75);
+    --z-glint: rgba(255, 255, 255, .16);
     --z-honey: #f0b54d;  --z-honey-soft: #3a2f18;  --z-honey-ink: #f6cf86;
     --z-words: #6fc89e;  --z-words-soft: #1b3329;  --z-words-ink: #a3e2c3;  --z-words-on: #13161d;
     --z-sudoku: #97a6f2; --z-sudoku-soft: #242b4a; --z-sudoku-ink: #c3ccff; --z-sudoku-on: #13161d;
@@ -111,6 +130,11 @@
   --z-primary: #ece8df;
   --z-on-primary: #13161d;
   --z-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .8);
+  --z-edge: #07080c;
+  --z-edge-primary: #a39e93;
+  --z-rim: rgba(236, 232, 223, .13);
+  --z-shade: rgba(0, 0, 0, .75);
+  --z-glint: rgba(255, 255, 255, .16);
   --z-honey: #f0b54d;  --z-honey-soft: #3a2f18;  --z-honey-ink: #f6cf86;
   --z-words: #6fc89e;  --z-words-soft: #1b3329;  --z-words-ink: #a3e2c3;  --z-words-on: #13161d;
   --z-sudoku: #97a6f2; --z-sudoku-soft: #242b4a; --z-sudoku-ink: #c3ccff; --z-sudoku-on: #13161d;

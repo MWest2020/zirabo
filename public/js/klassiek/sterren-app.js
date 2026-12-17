@@ -82,10 +82,13 @@ function buildGrid() {
     const g = regions[r][c];
     // thick lines where the colour changes (the regions read without colour too): drawn once, on
     // the top or left side of the square below or right of the change
-    const edge = [
-      r > 0 && regions[r - 1][c] !== g ? 'et' : '',
-      c > 0 && regions[r][c - 1] !== g ? 'el' : '',
-    ].filter(Boolean).join(' ');
+    const top = r > 0 && regions[r - 1][c] !== g;
+    const left = c > 0 && regions[r][c - 1] !== g;
+    // where two thick lines of other squares meet at this square's top-left corner, the corner itself
+    // is inked too (else a small notch shows at the step of a region)
+    const corner = !top && !left && r > 0 && c > 0
+      && (regions[r - 1][c - 1] !== regions[r - 1][c] || regions[r - 1][c - 1] !== regions[r][c - 1]);
+    const edge = [top ? 'et' : '', left ? 'el' : '', corner ? 'ec' : ''].filter(Boolean).join(' ');
     const cell = h('button', { type: 'button', class: `st-cell rg${hue[g]} ${edge}`.trim(), 'data-i': i, 'data-r': r, 'data-c': c, tabindex: '-1' });
     cell.addEventListener('click', () => { st.sel = i; cycle(i); });
     grid.append(cell);
