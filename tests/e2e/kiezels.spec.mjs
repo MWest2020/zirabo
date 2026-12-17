@@ -1,11 +1,13 @@
-// Kiezels (flag 'kiezels', 'preview': on at localhost): Zirabo's own falling-pebbles game. The clock
-// is Playwright's (page.clock), so every row falls when the test says so; a localhost-only hook
-// (window.__kzTest) sets a board for the clears and the end.
+// Kiezels (flag 'kiezels', 'preview': on at localhost): Zirabo's calm falling-pebbles game, groups of
+// four pebbles in a tray of 11 by 18. The clock is Playwright's (page.clock), so every row falls when
+// the test says so; a localhost-only hook (window.__kzTest) sets a board and a group for the clears
+// and the end.
 import { test, expect } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
 const START = new Date('2026-12-20T09:00:00+01:00');
-const H = 14;
+const W = 11;
+const H = 18;
 
 async function open(page, path, { flags } = {}) {
   await page.clock.install({ time: START });
@@ -15,7 +17,7 @@ async function open(page, path, { flags } = {}) {
 
 const state = (page) => page.evaluate(() => window.__kzTest.state());
 async function ready(page) {
-  await expect(page.locator('#tray .kz-cell')).toHaveCount(8 * H);
+  await expect(page.locator('#tray .kz-cell')).toHaveCount(W * H);
   await page.waitForFunction(() => !!window.__kzTest);
 }
 
@@ -42,15 +44,20 @@ test('the tile in Klassiekers plays at once; keys move, turn and drop; a row fal
   expect((await state(page)).piece.c).toBe(s0.piece.c + 1);
   await page.keyboard.press('ArrowDown');
   expect((await state(page)).piece.r).toBe(s0.piece.r + 2);
-  // turning: arrow up, or X (a single pebble has nothing to turn)
-  if (s0.shape !== 'een') {
-    await page.keyboard.press('ArrowUp');
-    expect((await state(page)).piece.cells).not.toEqual(s0.piece.cells);
-    await page.keyboard.press('x');
-    await page.keyboard.press('X');
-    await page.keyboard.press('ArrowUp');
-    expect((await state(page)).piece.cells).toEqual(s0.piece.cells);
-  }
+  // turning: arrow up or X a quarter clockwise, Z the other way; four turns are a full turn
+  expect(s0.piece.rot).toBe(0);
+  await expect(page.locator('#tray .kz-cell.live')).toHaveCount(4);
+  await page.keyboard.press('ArrowUp');
+  expect((await state(page)).piece.rot).toBe(1);
+  await page.keyboard.press('x');
+  await page.keyboard.press('X');
+  expect((await state(page)).piece.rot).toBe(3);
+  await page.keyboard.press('z');
+  expect((await state(page)).piece.rot).toBe(2);
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  expect((await state(page)).piece.rot).toBe(0);
+  await expect(page.locator('#tray .kz-cell.live')).toHaveCount(4);
   await page.keyboard.press('Space');
   const s1 = await state(page);
   expect(s1.i).toBe(1);
@@ -63,27 +70,45 @@ test('the tile in Klassiekers plays at once; keys move, turn and drop; a row fal
   expect((await state(page)).piece.r).toBe(r1 + 1);
 });
 
-test('a full row clears calmly; one colour counts three times; the next group is shown', async ({ page }) => {
+test('full rows clear calmly, the rows above move down whole, more rows count more; the next group of four is shown', async ({ page }) => {
   await open(page, '/klassiek/kiezels/?niveau=rustig&nr=rij12345');
   await ready(page);
-  await expect(page.locator('#next .kz-cell[class*=" p"]')).not.toHaveCount(0);
-  await page.evaluate(() => {
-    window.__kzTest.setBoard(['2222222.']);
-    window.__kzTest.setPiece([[0, 0]], 2, 0, 7);
-  });
+  // the preview: a box of 4 by 2 with four pebbles in it
+  await expect(page.locator('#next .kz-cell')).toHaveCount(8);
+  await expect(page.locator('#next .kz-cell[class*=" p"]')).toHaveCount(4);
+  await expect(page.locator('#next')).toHaveAttribute('aria-label', /^Hierna: vier kiezels, /);
+  // a straight four upright into a well one row deep: one row
+  await page.evaluate((w) => {
+    window.__kzTest.setBoard(['5..........', '1234567123.']);
+    window.__kzTest.setPiece('i', 1, 0, w - 3);
+  }, W);
   await page.keyboard.press('Space');
   // the row fades out first, then goes
-  await expect(page.locator('#tray .kz-cell.gone')).toHaveCount(8);
+  await expect(page.locator('#tray .kz-cell.gone')).toHaveCount(W);
   await page.clock.runFor(300);
   await expect(page.locator('#tray .kz-cell.gone')).toHaveCount(0);
-  const s = await state(page);
+  let s = await state(page);
   expect(s.rows).toBe(1);
-  expect(s.score).toBe(31);
+  expect(s.score).toBe(11);
+  // what stood above moved down one row as a whole: the lone pebble and the rest of the straight four
+  expect(s.board[(H - 1) * W]).toBe(5);
+  expect(s.board.filter(Boolean).length).toBe(4);
+  await expect(page.locator('#status')).toContainText('Een rij weg: +11.');
+  // four rows at once
+  await page.evaluate((w) => {
+    window.__kzTest.setBoard(Array.from({ length: 4 }, () => '7654321765.'));
+    window.__kzTest.setPiece('i', 1, 0, w - 3);
+  }, W);
+  await page.keyboard.press('Space');
+  await page.clock.runFor(300);
+  s = await state(page);
+  expect(s.rows).toBe(5);
+  expect(s.score).toBe(11 + 101);
   expect(s.board.filter(Boolean).length).toBe(0);
-  await expect(page.locator('#status')).toContainText('Een rij weg, in één kleur: +31.');
+  await expect(page.locator('#status')).toContainText('4 rijen tegelijk weg: +101.');
   // every pebble carries its colour's mark as well
-  await page.evaluate(() => window.__kzTest.setBoard(['1234....']));
-  for (const n of [1, 2, 3, 4]) {
+  await page.evaluate(() => window.__kzTest.setBoard(['1234567....']));
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
     const mark = await page.locator(`#tray .kz-cell.p${n}`).first().evaluate((el) => getComputedStyle(el, '::after').content);
     expect(mark).not.toBe('none');
   }
@@ -128,9 +153,10 @@ test('the game holds while the how-to card is open and on P; the pause button to
 test('a full tray ends calmly; the best score stays after a reload', async ({ page }) => {
   await open(page, '/klassiek/kiezels/?niveau=rustig&nr=einde123');
   await ready(page);
+  // pebbles up to the top in the middle; a square still fits in the top left corner, then nothing does
   const fill = () => page.evaluate((h) => {
-    window.__kzTest.setBoard(Array.from({ length: h }, (_, k) => (k % 2 ? '1.1.1.1.' : '.2.2.2.2')).map((row, k) => (k < 2 ? '........' : row)));
-    window.__kzTest.setPiece([[0, 0]], 3, 0, 0);
+    window.__kzTest.setBoard(Array.from({ length: h }, (_, k) => (k < 2 ? '..3333333..' : k % 2 ? '1.1.1.1.1.1' : '.2.2.2.2.2.')));
+    window.__kzTest.setPiece('o', 0, 0, 0);
   }, H);
   await fill();
   await page.keyboard.press('Space');
@@ -167,35 +193,66 @@ test('a game in progress is kept on the device and picked up again', async ({ pa
   const after = await state(page);
   expect(after.i).toBe(before.i);
   expect(after.board).toEqual(before.board);
+  expect(after.board.length).toBe(W * H);
   await expect(page.locator('#status')).toContainText('Verder waar je was.');
+  // a save of the old format (8 by 14, groups of one to three) is not picked up: a fresh game
+  // (written from another page of the site: the game page keeps its own game when it closes)
+  const url = page.url();
+  await page.goto('/config.json');
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) {
+      if (k.includes(':p:kiezels:')) {
+        localStorage.setItem(k, JSON.stringify({ seed: JSON.parse(localStorage.getItem(k)).seed, board: new Array(8 * 14).fill(1), i: 5, score: 50, rows: 3, piece: { cells: [[0, 0]], r: 0, c: 3 } }));
+      }
+    }
+  });
+  await page.goto(url);
+  await ready(page);
+  const fresh = await state(page);
+  expect(fresh.i).toBe(0);
+  expect(fresh.score).toBe(0);
+  expect(fresh.board.filter(Boolean).length).toBe(0);
+  await expect(page.locator('#status')).toContainText('Laat de kiezels vallen.');
 });
 
-test('touch: a tap turns, a drag moves column by column, a quick swipe down drops; the buttons work', async ({ page }, info) => {
+test('touch: a tap turns, a drag moves column by column, a slow drag down moves row by row, a quick swipe down drops; the buttons work', async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, 'touch only');
   await open(page, '/klassiek/kiezels/?niveau=rustig&nr=tik12345');
   await ready(page);
-  // a straight three in the middle, flat
-  await page.evaluate(() => window.__kzTest.setPiece([[0, -1], [0, 0], [0, 1]], 1, 3, 3));
+  // a straight four in the middle, flat
+  await page.evaluate(() => window.__kzTest.setPiece('i', 0, 3, 3));
   const tray = page.locator('#tray');
   const box = await tray.boundingBox();
-  const cw = (box.width - 12) / 8;
+  const cw = box.width / W;
+  const ch = box.height / H;
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const fire = (type, x, y) => tray.dispatchEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true });
   await fire('pointerdown', at.x, at.y);
   await fire('pointerup', at.x, at.y);
-  expect((await state(page)).piece.cells).toEqual([[-1, 0], [0, 0], [1, 0]]);
+  expect((await state(page)).piece.rot).toBe(1);
   await fire('pointerdown', at.x, at.y);
   await fire('pointermove', at.x - cw * 1.1, at.y);
   await fire('pointermove', at.x - cw * 2.2, at.y);
   await fire('pointerup', at.x - cw * 2.2, at.y);
   expect((await state(page)).piece.c).toBe(1);
-  expect((await state(page)).piece.cells).toEqual([[-1, 0], [0, 0], [1, 0]]);
+  expect((await state(page)).piece.rot).toBe(1);
   await page.locator('#rightBtn').click();
   expect((await state(page)).piece.c).toBe(2);
   await page.locator('#turnBtn').click();
-  expect((await state(page)).piece.cells).toEqual([[0, 1], [0, 0], [0, -1]]);
+  expect((await state(page)).piece.rot).toBe(2);
   await page.locator('#leftBtn').click();
   expect((await state(page)).piece.c).toBe(1);
+  // a slow drag straight down: two rows, no turn, not dropped (arrow down first: a fresh row of time)
+  await page.keyboard.press('ArrowDown');
+  const r0 = (await state(page)).piece.r;
+  await fire('pointerdown', at.x, at.y);
+  await page.clock.runFor(600);
+  await fire('pointermove', at.x, at.y + ch * 3.2);
+  await fire('pointerup', at.x, at.y + ch * 3.2);
+  const slow = await state(page);
+  expect(slow.piece.r).toBe(r0 + 2);
+  expect(slow.piece.rot).toBe(2);
+  expect(slow.i).toBe(0);
   // a quick swipe down: it falls and rests
   await fire('pointerdown', at.x, at.y - 40);
   await page.clock.runFor(80);

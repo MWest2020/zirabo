@@ -221,9 +221,9 @@ export const EN = {
   'Je beste tot nu toe.': 'Your best so far.',
   'Je eerste score op dit tempo.': 'Your first score at this pace.',
   'Kiezels heeft JavaScript nodig.': 'Pebbles needs JavaScript.',
-  'Kiezels: laat kleine groepjes kiezels vallen, maak rijen vol. In je eigen tempo.': 'Pebbles: drop small groups of pebbles, fill rows. At your own pace.',
-  'Een volle rij verdwijnt; een volle rij in één kleur telt drie keer. Daarna rollen losse kiezels omlaag. Tik: draaien, sleep: opzij, veeg omlaag: laten vallen.': 'A full row goes; a full row in one colour counts three times. Then loose pebbles roll down. Tap: turn, drag: move, swipe down: drop.',
-  'Het bakje met kiezels, 8 breed en 14 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze.': 'The tray of pebbles, 8 wide and 14 high. Left and right arrows: move, up arrow or X: turn, down arrow: one row down, space: drop, P: pause.',
+  'Kiezels: laat groepjes van vier kiezels vallen, maak rijen vol. In je eigen tempo.': 'Pebbles: drop groups of four pebbles, fill rows. At your own pace.',
+  'Groepjes van vier kiezels vallen. Een volle rij verdwijnt; meer rijen tegelijk tellen meer. Tik: draaien, sleep: opzij, veeg omlaag: laten vallen.': 'Groups of four pebbles fall. A full row goes; more rows at once count more. Tap: turn, drag: move, swipe down: drop.',
+  'Het bakje met kiezels, 11 breed en 18 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, Z: andersom draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze.': 'The tray of pebbles, 11 wide and 18 high. Left and right arrows: move, up arrow or X: turn, Z: turn the other way, down arrow: one row down, space: drop, P: pause.',
   // the unlock card, the adult question, the code (shell.js, settings.js)
   'Later': 'Later',
   'Sluiten': 'Close',

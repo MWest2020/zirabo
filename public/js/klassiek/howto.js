@@ -43,8 +43,8 @@ export const HOWTO = {
     en: ['Guess the word in six tries.', ['right', 'Right place'], ['elsewhere', 'In the word, elsewhere'], ['absent', 'Not in the word']],
   },
   kiezels: {
-    nl: ['Vul rijen met vallende kiezels.', 'Een rij in één kleur telt drie keer.', 'Tik: draai. Sleep: opzij. Veeg omlaag: val.'],
-    en: ['Fill rows with falling pebbles.', 'A row in one colour counts three times.', 'Tap: turn. Drag: move. Swipe down: drop.'],
+    nl: ['Vul rijen met groepjes van vier kiezels.', 'Meer rijen tegelijk tellen meer.', 'Tik: draai. Sleep: opzij. Veeg omlaag: val.'],
+    en: ['Fill rows with groups of four pebbles.', 'More rows at once count more.', 'Tap: turn. Drag: move. Swipe down: drop.'],
   },
 };
 

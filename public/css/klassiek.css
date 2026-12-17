@@ -1074,17 +1074,17 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-glyph { fill: var(--z-ink); }
 .z-art .a-hole { fill: none; stroke: var(--z-ink); stroke-width: 1.6; }
 
-/* ---------- kiezels (pebbles in a narrow tray: Zirabo's own falling game) ---------- */
+/* ---------- kiezels (groups of four pebbles in a tray of 11 by 18: Zirabo's calm falling game) ---------- */
 
 .kl > main.kz-main { gap: 8px; }
 .kz-main .kz-tray {
-  width: clamp(176px, calc((100vh - 390px) * 8 / 14), min(100%, 300px));
-  width: clamp(176px, calc((100dvh - 390px) * 8 / 14), min(100%, 300px));
+  width: clamp(176px, calc((100vh - 390px) * 11 / 18), min(100%, 300px));
+  width: clamp(176px, calc((100dvh - 390px) * 11 / 18), min(100%, 300px));
 }
 .kz-tray {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 2px;
   width: 100%;
   padding: 6px;
   border-radius: 18px;
@@ -1103,6 +1103,9 @@ dialog p { margin: 0 0 10px; }
 .kz-cell.p2 { background: var(--z-kz2); }
 .kz-cell.p3 { background: var(--z-kz3); }
 .kz-cell.p4 { background: var(--z-kz4); }
+.kz-cell.p5 { background: var(--z-kz5); }
+.kz-cell.p6 { background: var(--z-kz6); }
+.kz-cell.p7 { background: var(--z-kz7); }
 .kz-cell[class*=" p"]::after { content: ""; position: absolute; inset: 0; margin: auto; }
 .kz-cell.p1::after { width: 26%; height: 26%; border-radius: 50%; background: var(--z-ink); }
 .kz-cell.p2::after { width: 36%; height: 36%; border-radius: 50%; border: 2px solid var(--z-ink); box-sizing: border-box; }
@@ -1111,6 +1114,12 @@ dialog p { margin: 0 0 10px; }
   width: 44%; height: 44%;
   background: linear-gradient(45deg, transparent 42%, var(--z-ink) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--z-ink) 42% 58%, transparent 58%);
 }
+.kz-cell.p5::after { width: 42%; height: 36%; background: var(--z-ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.kz-cell.p6::after {
+  width: 56%; height: 24%;
+  background: radial-gradient(circle closest-side, var(--z-ink) 88%, transparent) 0 50% / 43% 100% no-repeat, radial-gradient(circle closest-side, var(--z-ink) 88%, transparent) 100% 50% / 43% 100% no-repeat;
+}
+.kz-cell.p7::after { width: 30%; height: 30%; border-radius: 2px; background: var(--z-ink); transform: rotate(45deg); }
 .kz-cell.live { box-shadow: inset 0 0 0 2.5px var(--z-ink); }
 .kz-cell.gone { opacity: .15; }
 @media (prefers-reduced-motion: reduce) { .kz-cell[class*=" p"] { transition: none; } }
@@ -1118,7 +1127,8 @@ dialog p { margin: 0 0 10px; }
 /* "Hierna": the label and the next group in one quiet row above the tray */
 .kz-side { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; min-height: 44px; }
 .kz-side-label { margin: 0; font-weight: 650; color: var(--z-ink-soft); font-size: .95rem; }
-.kz-next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 66px; padding: 6px; border-radius: 12px; background: var(--z-surface-2); }
+/* the next group in a box of 4 by 2: room for every group of four in its first turn */
+.kz-next { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: 84px; padding: 6px; border-radius: 12px; background: var(--z-surface-2); }
 
 .kz-end {
   width: 100%;
@@ -1137,6 +1147,9 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-kz2 { fill: var(--z-kz2); }
 .z-art .a-kz3 { fill: var(--z-kz3); }
 .z-art .a-kz4 { fill: var(--z-kz4); }
+.z-art .a-kz5 { fill: var(--z-kz5); }
+.z-art .a-kz6 { fill: var(--z-kz6); }
+.z-art .a-kz7 { fill: var(--z-kz7); }
 .z-art .a-pebble { stroke: rgba(28, 33, 48, .3); stroke-width: 1.2; }
 .z-art .a-inkmark { fill: var(--z-ink); }
 .z-art .a-inkring { fill: none; stroke: var(--z-ink); stroke-width: 1.6; }
