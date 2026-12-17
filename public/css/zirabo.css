@@ -45,7 +45,7 @@
   --z-pour: #9c3d6b;       --z-pour-soft: #f6e1ea;   --z-pour-ink: #74284d;   --z-pour-on: #ffffff;
   --z-twin: #5d6a14;        --z-twin-soft: #ebeed6;   --z-twin-ink: #424c0b;   --z-twin-on: #ffffff;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
-  --z-tw1: #f6eadb; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
+  --z-tw1: #f1dfc6; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;
   --z-tw1-on: #1c2130; --z-tw2-on: #1c2130; --z-tw3-on: #1c2130; --z-tw4-on: #1c2130; --z-tw5-on: #1c2130; --z-tw6-on: #1c2130;
   --z-tw7-on: #ffffff; --z-tw8-on: #ffffff; --z-tw9-on: #ffffff; --z-tw10-on: #ffffff; --z-tw11-on: #ffffff;

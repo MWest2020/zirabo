@@ -31,9 +31,10 @@ const PAGES = [
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
 ];
 
+// (Kruiswoord's tools share their row with the folded clue list on a phone, so they are half the column)
 // rows whose buttons must line up: one top and one height on a line, as wide as the column
 const ROWS = ['.kl-levels', '.kl-switches', '.sd-tools', '.sd-pad', '.kl-more', '.tw-bar', '.kw-clue', 'dialog[open] .kl-actions', '.z-card .kl-actions'];
-const COLUMN_ROWS = ['.kl-top', '.kl-switches', '.kl > .kl-levels', '.kl > .sd-tools', '.kl > .sd-pad', '.kl > .kl-more', '.tw-bar', '.kw-clue'];
+const COLUMN_ROWS = ['.kl-top', '.kl-switches', '.kl > .kl-levels', '.kl:not([data-game="kruiswoord"]) > .sd-tools', '.kl > .sd-pad', '.kl > .kl-more', '.tw-bar', '.kw-clue'];
 
 /** Everything wrong with the page's layout, as a list of lines (empty = fine). Runs in the page. */
 function layoutProblems({ rows, columnRows }) {

@@ -93,9 +93,24 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   /* Kruiswoord has the most rows (clue, keys, tools, clue list): tighter, so the grid keeps its room */
   .kl[data-game="kruiswoord"] { --gap: 12px; --z-btn-h: 48px; --z-key-h: 46px; --stage-min: 268px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
-/* Kruiswoord on a phone: the status line takes room only when it says something */
+/* Kruiswoord on a phone: the status line takes room only when it says something, and the folded clue
+   list stands as a button beside the two tools (one row instead of two, so the grid keeps the room);
+   opened, the list takes the full width under them */
 @media (max-width: 959px) {
   .kl[data-game="kruiswoord"] > .kl-status:empty { display: none; }
+  .kl[data-game="kruiswoord"] > .sd-tools:has(+ .kw-folded) { width: calc(50% - 4px); }
+  .kl[data-game="kruiswoord"] > .kw-folded:not(:has(.kw-all[open])) { margin-top: calc(-1 * (var(--z-btn-h) + var(--gap))); margin-left: calc(50% + 4px); }
+  .kl[data-game="kruiswoord"] > .kw-folded:not(:has(.kw-all[open])) summary {
+    display: flex;
+    justify-content: center;
+    min-height: var(--z-btn-h);
+    padding: 4px 10px;
+    border-radius: var(--z-radius);
+    background: var(--z-surface);
+    box-shadow: var(--z-raised);
+    font-size: 15px;
+    line-height: 1.15;
+  }
 }
 /* a tall phone: Sudoku's digits in two rows (five and four), each key a real finger target */
 @media (min-height: 800px) and (max-width: 599px) {
@@ -238,7 +253,8 @@ a.kl-back::before {
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
-  min-height: 36px;
+  /* the track is the switch's height: the segment is that less the track's padding */
+  min-height: calc(var(--z-switch-h, 44px) - 8px);
   border-radius: var(--z-radius-s);
   transition: background-color .12s ease;
 }
@@ -246,7 +262,7 @@ a.kl-back::before {
 /* the lock on a level of the full version: a small drawn lock in the text colour */
 .kl-lock { flex: none; width: 13px; height: 13px; fill: currentColor; opacity: .8; }
 /* five options in one switch (Sterren): tighter, so the last label keeps its room on a narrow phone */
-.kl-levels:has(> :nth-child(5)) button { padding: 0 5px; gap: 2px; }
+.kl-levels:has(> :nth-child(5)) button { padding: 0 4px; gap: 3px; font-size: 15px; letter-spacing: -.01em; }
 .kl-levels:has(> :nth-child(5)) .kl-lock { width: 11px; height: 11px; }
 
 
@@ -256,7 +272,8 @@ a.kl-back::before {
 .kl-switches .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; }
 .kl-switches .kw-lang { flex: none; }
 /* beside the language the segments share by label, so both fit one row on a phone */
-.kl-switches .kl-levels button { flex: 1 1 auto; min-width: 0; padding: 0 6px; }
+.kl-switches .kl-levels button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
+.kl-switches .kw-lang button { min-width: 40px; padding: 0 8px; }
 .kl-levels button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 .kl-tick { color: var(--z-good); }
 .kl-levels button[aria-pressed="true"] .kl-tick { color: inherit; }
@@ -369,6 +386,8 @@ a.kl-back::before {
 .kl-status { margin: 0; min-height: 1.4em; font-weight: 600; text-align: center; text-wrap: balance; }
 [data-done="true"] .kl-status { color: var(--z-good); }
 /* a page that cannot show its puzzle (not loaded, or of the full version): a card in the stage's middle */
+/* no clock on a page without a puzzle */
+.kl:has(.kl-locked, .kl-fatal) .kl-timer { display: none; }
 .kl-fatal, .kl-locked {
   width: min(100%, 420px);
   margin: 0;
@@ -1470,6 +1489,8 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .kl-meta { font-size: 1rem; }
   /* Kruiswoord's clues: one column in the rail, the list scrolls inside its own room */
   .kl[data-game] > .kw-clues { grid-template-columns: 1fr; }
+  /* the levels and the puzzle's language on one row of the rail */
+  .kl[data-game] > .kl-switches { flex-wrap: nowrap; }
   .kl[data-game] .kw-all[open] > :not(summary) { max-height: 28vh; overflow-y: auto; }
   /* bigger squares where the window has the room */
   .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; }

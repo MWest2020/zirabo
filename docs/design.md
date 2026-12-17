@@ -1079,10 +1079,21 @@ small boards stood in wide empty panels. This pass replaces the per-game height 
     and alignment, that every game fits without scrolling (360×640 to 1920×1080; Kruiswoord from 390×844),
     the rail beside the board on a wide screen, the panel hugging its board, and the end card inside its panel.
 
-**Still short of Bazibo:** Kruiswoord scrolls on a 360×640 phone (grid, clue, keyboard and tools do not fit);
-the home's tiles have pictures but the how-to cards only the small mark; Sudoku, Sterren, Woordzoeker,
-Kruiswoord and Woordraden end with a status line, not a card; nothing moves or celebrates (Bazibo has
-confetti and sound); a board on a tall phone is limited by the width, so room is left above and below it.
+**Reviewed** twice by agy (Gemini) as a strict designer on the contact sheets: 5.5/10, then 6.5/10 against
+Bazibo. Taken from it: the quiet "Nieuwe puzzel", Sudoku's cursor as a tint with a ring and its digits in
+two rows on a tall phone, the panel's edge in the puzzle's colour, one stage width on a wide screen, the
+locked card without emoji or clock, Kruiswoord's clue list as a button beside its tools on a phone,
+Honeybomb's mark and Dutch-first language switch, no web foot under Honeybomb on the platform.
+
+**Still short of Bazibo** (agy's 6.5 is fair): Kruiswoord scrolls on a 360×640 phone (about 100px: grid,
+clue, keyboard and tools do not fit) and its grid stays small on any phone; Honeybomb's result card stands
+under the comb, so a phone scrolls after a round, and its missed words show twice; the pieces are plainer
+than Bazibo's (Schenken's layers are blocks, not liquid; Kiezels' pebbles are small); Sudoku, Sterren,
+Woordzoeker, Kruiswoord and Woordraden end with a status line, not a card, and the three end cards list
+their numbers in two ways; the how-to cards carry only the small mark; the unlock dialog is left-aligned
+where the how-to card is centred; nothing moves or celebrates; a board on a tall phone is limited by the
+width, so room is left above and below it (most on Schenken and Tweeling); narrow boards (Kiezels,
+Woordraden) stand in the middle of a wide stage on a laptop, far from their rail.
 
 ## English for the whole platform (17 Dec 2026)
 
