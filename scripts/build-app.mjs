@@ -13,6 +13,8 @@
 //     nothing in it may lead to buying elsewhere (Google Play's Payments policy). The build stops if a
 //     payment link is left anywhere in the app's files (the website's texts about it stay in the
 //     shared code, never shown in the app: tests/unit/app.test.mjs);
+//   - never the test build (docs/how-to/test-build.md): the build stops when js/klassiek/test-build.js
+//     is not null or a file carries the test build (scripts/check-no-test-build.mjs);
 //   - the code's flags (`platform.flags`) decided at build time: a 'preview' flag is 'off' in the app,
 //     unless it is built with ZIRABO_TEST_FLAGS=1 (a test build for the internal testing track, never
 //     for production); then 'on'. The policy allows exactly the issuer's address of every flag that is
@@ -21,6 +23,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FLAG_URLS } from '../public/js/klassiek/devices.js';
+import { checkDir as testBuildProblems } from './check-no-test-build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'public');
@@ -107,6 +110,8 @@ export function build({ src = SRC, out = OUT, testFlags = testFlagsFromEnv() } =
     for (const re of FORBIDDEN) if (re.test(text)) problems.push(`${relative(out, f)}: ${re}`);
   }
   for (const gone of LEFT_OUT) if (existsSync(join(out, gone))) problems.push(`${gone} should not be in the app`);
+  // never the test build's unlock (docs/how-to/test-build.md): the flag file null, no marker or its texts
+  problems.push(...testBuildProblems(out));
   if (problems.length) throw new Error(`the app's files are not right:\n  ${problems.join('\n  ')}`);
   return { pages, flags: cfg.platform?.flags ?? {} };
 }

@@ -19,6 +19,8 @@ on:
       - 'android/**'
       - 'public/**'
       - 'scripts/build-app.mjs'
+      - 'scripts/check-no-test-build.mjs'
+      - 'scripts/test-build.on.js'
       - 'scripts/android-emulator.mjs'
       - 'scripts/play-internal.py'
       - 'capacitor.config.json'
@@ -31,6 +33,8 @@ on:
       - 'android/**'
       - 'public/**'
       - 'scripts/build-app.mjs'
+      - 'scripts/check-no-test-build.mjs'
+      - 'scripts/test-build.on.js'
       - 'capacitor.config.json'
       - 'package.json'
       - 'package-lock.json'
@@ -84,6 +88,8 @@ jobs:
         run: |
           node scripts/build-app.mjs
           npx cap sync android
+          # never the website's test build in the app (docs/how-to/test-build.md)
+          node scripts/check-no-test-build.mjs app/www android/app/src/main/assets/public
           if [ "$ZIRABO_TEST_FLAGS" = 1 ]; then echo "Test build: the code's preview flags are on (internal testing only)" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Build
         id: build
@@ -127,6 +133,9 @@ jobs:
             got=$(sed -n 's/^\s*SHA256: //p' <<< "$certs" | sed -n 1p)
             [ "$got" = "$UPLOAD_CERT" ] || { echo "::error::the AAB is signed with $got, not the upload key $UPLOAD_CERT"; exit 1; }
           fi
+          # what Google Play gets: the pages inside the AAB itself carry no test build
+          rm -rf "$RUNNER_TEMP/aab" && unzip -q "$aab" 'base/assets/public/*' -d "$RUNNER_TEMP/aab"
+          node scripts/check-no-test-build.mjs "$RUNNER_TEMP/aab/base/assets/public"
           file="zirabo-$NAME-$CODE.aab"
           [ "$signed" = true ] || file="zirabo-$NAME-$CODE-unsigned.aab"
           mkdir -p out && cp "$aab" "out/$file"

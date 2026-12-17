@@ -40,6 +40,8 @@ const PRECACHE = [
   '/js/difficulty.js',
   '/js/klassiek/rng.js',
   '/js/klassiek/platform.js',
+  '/js/klassiek/test-build.js',
+  '/js/klassiek/test-unlock.js',
   '/js/klassiek/unlock-code.js',
   '/js/klassiek/revoked.js',
   '/js/klassiek/gate.js',

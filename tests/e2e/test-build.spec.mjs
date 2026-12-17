@@ -1,0 +1,110 @@
+// The test build (docs/how-to/test-build.md) on the hosts it is about. The browser asks for
+// https://<host>/…; every request is answered from the local server (wrangler pages dev), so the page
+// runs with the real hostname. `on` serves scripts/test-build.on.js as js/klassiek/test-build.js, as
+// scripts/stage-preview.sh does for a branch preview. Nothing leaves the machine (other hosts: aborted).
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const ON = readFileSync(new URL('../../scripts/test-build.on.js', import.meta.url), 'utf8');
+const LOCAL = 'http://localhost:8788';
+const START = new Date('2026-12-20T09:00:00+01:00');
+const PREVIEW = 'https://feat-test-unlock.honeybomb.pages.dev';
+// every game, with its highest level (never free: the first level is)
+const GAMES = {
+  woordzoeker: 'groot', sudoku: 'moeilijk', sterren: '10', kruiswoord: 'groot',
+  woordraden: '6', schenken: '10', tweeling: '6', kiezels: 'vlot',
+};
+
+test.use({ serviceWorkers: 'block' });
+
+/** The page as served on `origin`, with the test build when `on`. */
+async function as(page, origin, { on }) {
+  await page.clock.install({ time: START });
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (on && url.pathname === '/js/klassiek/test-build.js') {
+      return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: ON });
+    }
+    const response = await route.fetch({ url: `${LOCAL}${url.pathname}${url.search}` }).catch(() => null);
+    // a request still running when the test ends (a prefetch, a font) just goes
+    return response ? route.fulfill({ response }).catch(() => {}) : route.abort().catch(() => {});
+  });
+}
+
+test.afterEach(async ({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
+const badge = (page) => page.locator('#zbTestBadge');
+
+test('a branch preview with the test build: the badge, every game at every level, the archive, Honeybomb', async ({ page }) => {
+  await as(page, PREVIEW, { on: true });
+  await page.goto(`${PREVIEW}/puzzels/`);
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(badge(page)).toHaveText('Testversie');
+  await expect(badge(page)).toBeVisible();
+  // Instellingen: the test build's own words, nothing to buy
+  await page.goto(`${PREVIEW}/puzzels/instellingen/`);
+  await expect(page.locator('#testBuildNote')).toBeVisible();
+  await expect(page.locator('#fullBtn')).toHaveCount(0);
+  await expect(page.locator('#codeBtn')).toHaveCount(0);
+  await expect(badge(page)).toBeVisible();
+  // every game plays a new puzzle at its highest level (without the full version: the easiest), no level locked
+  for (const [game, level] of Object.entries(GAMES)) {
+    await page.goto(`${PREVIEW}/klassiek/${game}/?niveau=${level}`);
+    await expect(page, game).toHaveURL(new RegExp(`niveau=${level}&nr=[a-z0-9]+`));
+    await expect(page.locator('#levels button').first(), game).toBeVisible();
+    await expect(page.locator('#levels [data-locked]'), game).toHaveCount(0);
+    await expect(page.locator('.kl-locked'), game).toHaveCount(0);
+    await expect(badge(page), game).toBeVisible();
+  }
+  // a new puzzle at the highest level, and the archive
+  await page.goto(`${PREVIEW}/klassiek/woordzoeker/?niveau=groot&nr=abcd1234`);
+  await expect(page.locator('.ws-cell').first()).toBeVisible();
+  await expect(page.locator('.kl-locked')).toHaveCount(0);
+  await page.goto(`${PREVIEW}/klassiek/woordzoeker/?datum=2026-12-18`);
+  await expect(page.locator('.ws-cell').first()).toBeVisible();
+  await expect(page.locator('.kl-locked')).toHaveCount(0);
+  await page.goto(`${PREVIEW}/klassiek/sudoku/?niveau=moeilijk&datum=2026-12-01`);
+  await expect(page.locator('#levels button').first()).toBeVisible();
+  await expect(page.locator('.kl-locked')).toHaveCount(0);
+  // Honeybomb's Vrij spel: every level
+  await page.goto(`${PREVIEW}/?lang=nl&nieuw=1`);
+  await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
+  await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true');
+  await expect(badge(page)).toBeVisible();
+});
+
+for (const [name, origin] of [['honeybomb.pages.dev (production)', 'https://honeybomb.pages.dev'], ['honeybomb.westerweel.work', 'https://honeybomb.westerweel.work']]) {
+  test(`${name}: the test build itself opens nothing there, whatever the address says`, async ({ page }) => {
+    await as(page, origin, { on: true });
+    await page.goto(`${origin}/?lang=nl&nieuw=1&test=1&testversie=1#testversie`);
+    await expect(page.locator('#playBtn')).toBeVisible();
+    await expect(badge(page)).toHaveCount(0);
+    if (origin.endsWith('.pages.dev')) {
+      await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
+      await page.goto(`${origin}/klassiek/woordzoeker/?niveau=groot&nr=abcd1234&test=1`);
+      await expect(page.locator('.kl-locked')).toBeVisible();
+      await page.goto(`${origin}/klassiek/sudoku/?niveau=moeilijk`);
+      await expect(page).toHaveURL(/niveau=makkelijk&nr=[a-z0-9]+/);
+      await expect(badge(page)).toHaveCount(0);
+      await page.goto(`${origin}/puzzels/instellingen/`);
+      await expect(page.locator('#fullBtn')).toBeVisible();
+      await expect(page.locator('#testBuildNote')).toHaveCount(0);
+    } else {
+      // Klassiek is not public there yet: the pages go back to Honeybomb
+      await page.goto(`${origin}/puzzels/`);
+      await expect(page).toHaveURL(`${origin}/`);
+      await expect(badge(page)).toHaveCount(0);
+    }
+  });
+}
+
+test('a branch preview without the test build (TEST_BUILD = null, as in production): locked, no badge', async ({ page }) => {
+  await as(page, PREVIEW, { on: false });
+  await page.goto(`${PREVIEW}/klassiek/woordzoeker/?niveau=groot&nr=abcd1234`);
+  await expect(page.locator('.kl-locked')).toBeVisible();
+  await expect(badge(page)).toHaveCount(0);
+  await page.goto(`${PREVIEW}/puzzels/`);
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(badge(page)).toHaveCount(0);
+});
