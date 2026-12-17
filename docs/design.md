@@ -1111,6 +1111,16 @@ switch; Kiezels' "Hierna" box is small; an end card in Woordraden's narrow four-
 board on a tall phone is limited by the width, so room is left above and below it (most on Schenken and
 Tweeling, and above Honeybomb's start card); Kruiswoord's squares on a 360×640 phone are small.
 
+**Contrast and both languages (17 Dec, 22:25 and 22:52, Mark after the preview):** "Iets meer contrast in
+de kleuren" and "niet alles is in Nederlands en Engels". The palette went a notch up in both themes (deeper
+ink and soft ink, firmer lines, edges and quiet surfaces, a stronger coloured edge under the panels and
+tiles; every pair still AA or better). For the languages a second test reads every page and every card
+(how-to, unlock, the end cards, one of them really played) in Dutch and in English and fails on any text
+that is the same in both and is not a shared word (`tests/e2e/english.spec.mjs`, "both languages"); it
+found nothing left on the Zirabo pages. Woordzoeker's word lists are Dutch only: the English page now says
+so ("Theme (Dutch words)"). What a player on the public site or in the app sees is decided by the flags
+`taal-en` and `kiss` (both 'preview'): with them off everything but Honeybomb is Dutch only.
+
 ## English for the whole platform (17 Dec 2026)
 
 Mark's screenshot of 17 Dec showed Sudoku's tools as "✎ Notes / Knowledge / Undone": his browser had

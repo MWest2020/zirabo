@@ -8,23 +8,25 @@
 :root {
   --z-bg: #f4f1ea;
   --z-surface: #fffdf8;
-  --z-surface-2: #ebe6da;
-  --z-line: #d9d2c3;
-  --z-line-strong: #857e70;
-  --z-ink: #1c2130;
-  --z-ink-soft: #4d5363;
+  --z-surface-2: #e5dfd0;
+  --z-line: #cbc3b0;
+  --z-line-strong: #6b6558;
+  --z-ink: #151927;
+  --z-ink-soft: #3d4353;
   --z-link: #2949a8;
   --z-focus: #2f5fd0;
   --z-good: #1d6a44;
   --z-bad: #b3261e;
-  --z-primary: #1c2130;
+  --z-primary: #151927;
   --z-on-primary: #fbf8f1;
   --z-shadow: 0 1px 0 rgba(28, 33, 48, .06), 0 8px 20px -12px rgba(28, 33, 48, .45);
+  /* contrast a notch up (Mark, 17 Dec 2026: "iets meer contrast in de kleuren"): deeper ink and soft ink, firmer
+     lines, edges and quiet surfaces, in both themes; every pair still AA or better (zirabo-style.test.mjs) */
   /* depth (Bazibo's craft in Zirabo's colours): a pressed edge under anything raised and one soft shade */
-  --z-edge: #dcd4c4;
+  --z-edge: #cdc4b0;
   --z-edge-primary: #000000;
-  --z-rim: rgba(28, 33, 48, .07);
-  --z-shade: rgba(28, 33, 48, .38);
+  --z-rim: rgba(21, 25, 39, .11);
+  --z-shade: rgba(21, 25, 39, .45);
   /* raised (buttons, keys, cards): a hairline, the pressed edge, one soft shade; sunk: while pressed */
   --z-raised: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 10px 18px -14px var(--z-shade);
   --z-sunk: inset 0 0 0 1px var(--z-rim), 0 1px 0 var(--z-edge);
@@ -40,14 +42,14 @@
   --z-pebble: #56688a;      --z-pebble-soft: #e1e6ef; --z-pebble-ink: #36465f; --z-pebble-on: #ffffff;
   /* Kiezels' seven pebble colours, one per group of four (each also has its own mark: dot, ring, bar,
      cross, triangle, two dots, diamond) */
-  --z-kz1: #e9a493; --z-kz2: #9fcd9c; --z-kz3: #a2bbe6; --z-kz4: #e9cb7f;
+  --z-kz1: #e9a493; --z-kz2: #9fcd9c; --z-kz3: #a2bbe6; --z-kz4: #ddb955;
   --z-kz5: #c3aee6; --z-kz6: #8fd0cc; --z-kz7: #c9c1ae;
   --z-pour: #9c3d6b;       --z-pour-soft: #f6e1ea;   --z-pour-ink: #74284d;   --z-pour-on: #ffffff;
   --z-twin: #5d6a14;        --z-twin-soft: #ebeed6;   --z-twin-ink: #424c0b;   --z-twin-on: #ffffff;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
   --z-tw1: #f1dfc6; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;
-  --z-tw1-on: #1c2130; --z-tw2-on: #1c2130; --z-tw3-on: #1c2130; --z-tw4-on: #1c2130; --z-tw5-on: #1c2130; --z-tw6-on: #1c2130;
+  --z-tw1-on: #151927; --z-tw2-on: #151927; --z-tw3-on: #151927; --z-tw4-on: #151927; --z-tw5-on: #151927; --z-tw6-on: #151927;
   --z-tw7-on: #ffffff; --z-tw8-on: #ffffff; --z-tw9-on: #ffffff; --z-tw10-on: #ffffff; --z-tw11-on: #ffffff;
   /* Sterren's ten region colours and the thin line inside a region */
   --z-rg0: #f1c5c5; --z-rg1: #f1e0c5; --z-rg2: #e9f1c5; --z-rg3: #cef1c5; --z-rg4: #c5f1d7;
@@ -73,21 +75,21 @@
   :root:not([data-theme="light"]) {
     --z-bg: #13161d;
     --z-surface: #1c2029;
-    --z-surface-2: #262b36;
-    --z-line: #353b49;
-    --z-line-strong: #7a8194;
-    --z-ink: #ece8df;
-    --z-ink-soft: #b0b4c0;
+    --z-surface-2: #2b313e;
+    --z-line: #424a5b;
+    --z-line-strong: #8d94a8;
+    --z-ink: #f3efe7;
+    --z-ink-soft: #c2c6d1;
     --z-link: #a9b9ff;
     --z-focus: #8fb0ff;
     --z-good: #74d19e;
     --z-bad: #ff8a80;
-    --z-primary: #ece8df;
+    --z-primary: #f3efe7;
     --z-on-primary: #13161d;
     --z-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .8);
     --z-edge: #07080c;
     --z-edge-primary: #a39e93;
-    --z-rim: rgba(236, 232, 223, .13);
+    --z-rim: rgba(243, 239, 231, .18);
     --z-shade: rgba(0, 0, 0, .75);
     --z-glint: rgba(255, 255, 255, .16);
     --z-honey: #f0b54d;  --z-honey-soft: #3a2f18;  --z-honey-ink: #f6cf86;
@@ -103,7 +105,7 @@
     --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
     --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
     --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
-    --z-tw1-on: #ece8df; --z-tw2-on: #ece8df; --z-tw3-on: #ece8df; --z-tw4-on: #ece8df; --z-tw5-on: #ece8df; --z-tw6-on: #ece8df;
+    --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
     --z-tw7-on: #13161d; --z-tw8-on: #13161d; --z-tw9-on: #13161d; --z-tw10-on: #13161d; --z-tw11-on: #13161d;
     --z-rg0: #5f2b2b; --z-rg1: #5f4a2b; --z-rg2: #555f2b; --z-rg3: #355f2b; --z-rg4: #2b5f40;
     --z-rg5: #2b5f5f; --z-rg6: #2b405f; --z-rg7: #352b5f; --z-rg8: #552b5f; --z-rg9: #5f2b4a;
@@ -118,21 +120,21 @@
 :root[data-theme="dark"] {
   --z-bg: #13161d;
   --z-surface: #1c2029;
-  --z-surface-2: #262b36;
-  --z-line: #353b49;
-  --z-line-strong: #7a8194;
-  --z-ink: #ece8df;
-  --z-ink-soft: #b0b4c0;
+  --z-surface-2: #2b313e;
+  --z-line: #424a5b;
+  --z-line-strong: #8d94a8;
+  --z-ink: #f3efe7;
+  --z-ink-soft: #c2c6d1;
   --z-link: #a9b9ff;
   --z-focus: #8fb0ff;
   --z-good: #74d19e;
   --z-bad: #ff8a80;
-  --z-primary: #ece8df;
+  --z-primary: #f3efe7;
   --z-on-primary: #13161d;
   --z-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .8);
   --z-edge: #07080c;
   --z-edge-primary: #a39e93;
-  --z-rim: rgba(236, 232, 223, .13);
+  --z-rim: rgba(243, 239, 231, .18);
   --z-shade: rgba(0, 0, 0, .75);
   --z-glint: rgba(255, 255, 255, .16);
   --z-honey: #f0b54d;  --z-honey-soft: #3a2f18;  --z-honey-ink: #f6cf86;
@@ -148,7 +150,7 @@
   --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
   --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
   --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
-  --z-tw1-on: #ece8df; --z-tw2-on: #ece8df; --z-tw3-on: #ece8df; --z-tw4-on: #ece8df; --z-tw5-on: #ece8df; --z-tw6-on: #ece8df;
+  --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
   --z-tw7-on: #13161d; --z-tw8-on: #13161d; --z-tw9-on: #13161d; --z-tw10-on: #13161d; --z-tw11-on: #13161d;
   --z-rg0: #5f2b2b; --z-rg1: #5f4a2b; --z-rg2: #555f2b; --z-rg3: #355f2b; --z-rg4: #2b5f40;
   --z-rg5: #2b5f5f; --z-rg6: #2b405f; --z-rg7: #352b5f; --z-rg8: #552b5f; --z-rg9: #5f2b4a;

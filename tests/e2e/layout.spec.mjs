@@ -410,6 +410,9 @@ test.describe('fits without scrolling', () => {
     for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10'))) {
       await page.goto(path);
       await expect(page.locator('.kl-panel')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      // the board has taken its room (the stage settles a frame after the rows around it)
+      await expect.poll(() => page.evaluate(() => { const r = document.querySelector('.kl-panel').getBoundingClientRect(); return Math.max(r.width, r.height); }), { message: `${name}: the panel uses the room` }).toBeGreaterThan(560);
       const m = await page.evaluate(() => {
         const panel = document.querySelector('.kl-panel').getBoundingClientRect();
         const levels = document.querySelector('.kl-levels').getBoundingClientRect();

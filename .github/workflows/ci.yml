@@ -37,7 +37,7 @@ jobs:
   e2e:
     name: Playwright smoke (Chromium, Firefox, WebKit; desktop and touch)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40 # the suite grew past 25 minutes (five browsers, one at a time): a cancelled run is not a result
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
