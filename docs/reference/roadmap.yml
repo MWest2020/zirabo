@@ -117,7 +117,7 @@ items:
   - id: taal-en
     title: "The platform in English (Mark's browser had machine-translated a Dutch page into \"Notes / Knowledge / Undone\"): every Zirabo page, the unlock card and the adult question in Dutch or English, chosen in Instellingen › Taal, else Honeybomb's choice, else the browser; behind the flag taal-en ('preview')"
     status: done
-    evidence: "PR feat/taal-en: tests/unit/lang.test.mjs (choice, swap, every visible line of every page has its English), tests/e2e/english.spec.mjs (no Dutch word left on any page or button name in English, Taal both ways, flag off Dutch)"
+    evidence: "PR #37: tests/unit/lang.test.mjs (choice, swap, every visible line of every page has its English), tests/e2e/english.spec.mjs (no Dutch word left on any page or button name in English, Taal both ways, flag off Dutch)"
   - id: tweeling
     title: "Tweeling (Mark 17 Dec: \"Dat soort klassiekers wil je\"): slide the tiles, two equal tiles become one, 4×4 free, 5×5 and 6×6 with the full version; undo one move (never a different new tile), best score per size on the device, swipe and arrow keys, a calm end card; own name and tile look; new home section Klassiekers; behind the flag tweeling ('preview')"
     status: done
