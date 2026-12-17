@@ -64,6 +64,8 @@ export function shareUrl(origin, n, result, lang, level) {
 export function shareText(n, result, lang, level) {
   const name = lang && lang !== 'en' ? `Honeybomb ${lang.toUpperCase()}` : 'Honeybomb';
   const lvl = isDifficulty(level) ? ` · ${difficultyLabel(lang, level)}` : '';
-  const avg = result.found ? ` · ${formatAvg(result.avgMs)} avg` : '';
+  // the same average as the link (at most 99.9 s; only an open-clock round gets that slow)
+  const tenths = Math.min(MAX_AVG_TENTHS, Math.round((result.avgMs || 0) / 100));
+  const avg = result.found ? ` · ${formatAvg(tenths * 100)} avg` : '';
   return `💣 ${name} #${n}${lvl} · ${result.found}/${result.total}${avg}\n${emojiRow(result.statuses)}`;
 }

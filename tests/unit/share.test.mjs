@@ -64,3 +64,11 @@ test('the configured maximum words per puzzle fits the share image (every level)
   const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
   for (const level of Object.values(cfg.difficulties.levels)) assert.ok(level.wordsPerPuzzle[1] <= MAX_WORDS);
 });
+
+test('a very slow average (the open clock) reads the same in the text and the link', () => {
+  const r = { found: 1, total: 6, avgMs: 120_000, statuses: 'yxxxxx' };
+  assert.equal(shareText(5, r, 'en', 'normal').split('\n')[0], '💣 Honeybomb #5 · Normal · 1/6 · 99.9s avg');
+  assert.equal(new URL(shareUrl('https://x.test', 5, r, 'en', 'normal')).searchParams.get('s'), '1-6-999-yxxxxx');
+  const ok = { found: 1, total: 6, avgMs: 3850, statuses: 'gxxxxx' };
+  assert.match(shareText(5, ok, 'en', 'normal'), / · 3\.9s avg\n/);
+});

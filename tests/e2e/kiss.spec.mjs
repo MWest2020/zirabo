@@ -148,13 +148,13 @@ test('honeybomb: the "?" opens the card instead of About; the level details in t
   await open(page, '/?lang=nl');
   const card = page.locator('#howDialog');
   await expect(card).toBeVisible();
-  await expect(card).toContainText('Elk woord zet de lont terug.');
+  await expect(card).toContainText('De klok loopt: hoe sneller, hoe meer punten.'); // the open clock
   await expect(page.locator('#howOk')).toHaveText('OK');
   await page.locator('#howOk').click();
   await expect(card).toBeHidden();
   await expectSrOnly(page.locator('#howto'));
   await expectSrOnly(page.locator('#levelInfo'));
-  await expect(page.locator('#levelSwitch button[data-level="easy"]')).toHaveAttribute('data-tip', /tegels · .* per woord/);
+  await expect(page.locator('#levelSwitch button[data-level="easy"]')).toHaveAttribute('data-tip', /^\d+(\/\d+)? tegels · [\d–]+ woorden$/); // the open clock: no seconds per word
   await page.locator('#aboutLink').click();
   await expect(page).not.toHaveURL(/about/);
   await expect(card).toBeVisible();
@@ -267,6 +267,10 @@ test('KISS step 2: the end of a Vrij spel round offers another puzzle only', asy
   await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
   await page.locator('#playBtn').click();
   await page.clock.runFor(120_000);
+  // the open clock: no fuse ends the round; Afronden does
+  await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
+  await page.locator('#stopBtn').click();
+  await page.clock.runFor(2000);
   await expect(page.locator('#againBtn')).toBeVisible();
   await expect(page.locator('#dailyLink')).toHaveCount(0);
 });

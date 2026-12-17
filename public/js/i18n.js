@@ -51,6 +51,14 @@ export const STRINGS = {
     dailyPuzzle: 'Today’s puzzle',
     fullVersion: 'Full version',
     lockedLevel: 'New puzzles at {level} come with the full version. {free} is free, as often as you like.',
+    // the open clock (flag kiss): no fuse, the time counts up, a fast word scores more
+    taglineOpen: 'Sniff out every word, as fast as you can.',
+    howToOpen: 'Swipe across touching tiles, or type, to find the hidden words. The clock runs on: the faster you find a word, the more points.',
+    levelInfoOpen: '{tiles} tiles · {words} words',
+    falseStartOpen: 'False start! +{s}s on the clock',
+    time: 'time',
+    stop: 'Finish',
+    stopped: 'Finished',
   },
   nl: {
     tagline: 'Snuffel de woorden op voor hij ontploft.',
@@ -102,6 +110,14 @@ export const STRINGS = {
     dailyPuzzle: 'Dagpuzzel',
     fullVersion: 'Volledige versie',
     lockedLevel: 'Nieuwe puzzels op {level} horen bij de volledige versie. {free} is gratis, zo vaak je wilt.',
+    // de open klok (vlag kiss): geen lont, de tijd loopt op, een snel woord telt meer
+    taglineOpen: 'Snuffel alle woorden op, zo snel als je kunt.',
+    howToOpen: 'Veeg over tegels die elkaar raken, of typ, om de verborgen woorden te vinden. De klok loopt door: hoe sneller je een woord vindt, hoe meer punten.',
+    levelInfoOpen: '{tiles} tegels · {words} woorden',
+    falseStartOpen: 'Valse start! +{s}s op de klok',
+    time: 'tijd',
+    stop: 'Afronden',
+    stopped: 'Afgerond',
   },
 };
 

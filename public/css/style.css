@@ -170,6 +170,33 @@ button { font: inherit; }
 .score span { display: block; font-size: 1.5rem; font-weight: 800; }
 .score small { color: var(--ink-soft); font-size: .72rem; }
 
+/* The open clock (flag kiss, js/app.js buildClock): the time counts up in the fuse's place, calm
+   (no flicker, no red), Afronden while a round runs. The fuse stays in the page, hidden. */
+.app[data-clock="open"] .fuse { display: none; }
+.app[data-clock="open"] .hud { min-height: 44px; }
+.clock {
+  flex: 1 1 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.clock span { display: block; font-size: 1.5rem; font-weight: 800; }
+.clock small { color: var(--ink-soft); font-size: .72rem; }
+[data-kiss] .clock small { font-size: 15px; } /* KISS: nothing visible under 15px (as .score small, kiss.css) */
+.btn-stop {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--comb-edge);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-stop[hidden] { display: none; }
+.btn-stop:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
+.callout.done { color: var(--ink); }
+
 /* ---------- word slots ---------- */
 
 .slots {
