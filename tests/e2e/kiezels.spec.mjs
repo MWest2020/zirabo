@@ -98,6 +98,8 @@ test('the game holds while the how-to card is open and on P; the pause button to
   await page.clock.runFor(4000);
   expect((await state(page)).piece.r).toBe(r0);
   await page.keyboard.press('Escape');
+  await expect(page.locator('#howDialog')).toBeHidden();
+  await expect.poll(async () => (await state(page)).running).toBe(true);
   await page.clock.runFor(1000);
   expect((await state(page)).piece.r).toBe(r0 + 1);
   await page.keyboard.press('p');

@@ -41,6 +41,13 @@
     <path d="M34 22 H42" stroke="currentColor" stroke-width="2" opacity=".55"/>
     <path d="M6 36 H42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
   </symbol>
+  <symbol id="tweeling" viewBox="0 0 48 48">
+    <rect x="5" y="14" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2.6" opacity=".55"/>
+    <rect x="11" y="14" width="16" height="16" rx="4" fill="currentColor" opacity=".3"/>
+    <path d="M27 22 H31" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="31" y="11" width="13" height="22" rx="4" fill="currentColor"/>
+    <path d="M6 39 H42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
+  </symbol>
   <symbol id="schenken" viewBox="0 0 48 48">
     <path d="M9 8 V35 A6 6 0 0 0 21 35 V8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M27 8 V35 A6 6 0 0 0 39 35 V8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

@@ -82,7 +82,7 @@ function schedule() {
 function bindPause() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); persist(); } else run(); });
   // the how-to card (howto.js) and the unlock dialog hold the game
-  document.addEventListener('zb:how', (e) => { if (e.detail === 'open') stop(); else setTimeout(run, 0); });
+  document.addEventListener('zb:how', (e) => { if (e.detail === 'open') stop(); else run(); });
   const dlg = $('unlockDialog');
   new MutationObserver(() => { if (dlg.open) stop(); else run(); }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
 }

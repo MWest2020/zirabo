@@ -104,6 +104,7 @@ test('home: with the flag home-secties off, one grid of tiles without headings',
   const shown = await page.locator('.z-tile:not([hidden])').count();
   expect(shown).toBeGreaterThanOrEqual(7);
   await expect(page.locator('.z-tile:visible')).toHaveCount(shown);
+  await expect(page.locator('#tileTweeling')).toBeVisible(); // Klassiekers (flag 'preview'): in the same grid
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

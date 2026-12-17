@@ -674,6 +674,46 @@ in **Woorden**; page `/klassiek/woordraden/`.
 - **Known limit:** the Dutch common-word list holds verb forms (WOONT, KREEG) as well as base words;
   a hand-picked answer list would be nicer and can replace it without code changes.
 
+## Tweeling (17 Dec 2026)
+
+Mark, 17 Dec: classic games belong in Zirabo too ("Dat soort klassiekers wil je"), each with our own
+name and look. Tweeling is the sliding number game: the whole board slides at once, and two equal
+tiles that meet become one tile of twice the value ("tweeling": two become one). Flag `tweeling`
+('preview'), page `/klassiek/tweeling/`, a tile in the new section **Klassiekers** on the home.
+
+- **Rules** (`public/js/klassiek/tweeling.js`, no DOM): a move slides every tile as far as it goes
+  in one direction; equal neighbours join once per move, from the wall outwards (2 2 2 → 4 2), and the
+  new value is added to the score. After every move that changed the board one new tile appears on an
+  empty square: a 2, one time in ten a 4. The game ends when no move changes the board. There is no
+  last tile to reach and no "you won": play on as long as it goes.
+- **The same game for the same seed.** The new tiles come from mulberry32 with its whole state kept
+  as one number in the game state (`rng`), seeded from `tweeling:<seed>:<size>`. Undo restores the
+  board, the score and that number, so taking a move back and making it again brings the same new
+  tile: undo never re-rolls. Undo is one step back; it is there again after the next move.
+- **Levels are board sizes:** 4×4, 5×5, 6×6. An endless game: no puzzle of the day, no archive
+  (`startPage({ archive: false })`). Free: 4×4 as often as you like; 5×5 and 6×6 with the full version
+  (`needsUnlock` as for every game: a new game above the first level).
+- **Play:** a swipe anywhere on the board (pointer events, at least 24 px, the longer way of the finger
+  decides; `touch-action: none` so the page does not scroll), the arrow keys or W A S D, Ctrl+Z for
+  undo. A move that changes nothing says so in the status line ("Naar links schuift niets.").
+- **The look is our own:** rounded tiles in a calm ramp of eleven tones from Zirabo's own colours
+  (`--z-tw1`..`--z-tw11` in `public/css/zirabo.css`): pale tones with ink for the small values, the
+  deep puzzle colours (sudoku blue, sterren violet, rose, brick, teal) with white for the big ones; in
+  the dark theme the other way round. Numbers in Zirabo Serif. Above the eleventh tone a tile keeps the
+  top colour with a ring. A new tile fades in and two that joined grow a little, once; nothing moves
+  with reduced motion. Every number is AA (4.5:1) on its tile in both themes
+  (`tests/unit/zirabo-style.test.mjs`). The game's own colour (its tile, mark and end card) is moss green
+  (`--z-twin`), apart from Schenken's rose next to it in Klassiekers.
+- **The end card** is calm, on the page under the board (no pop-up): "Geen zet meer", the score, the
+  best on this device for this size (`pref:tweeling:best:<n>`), the biggest tile and "Nieuw spel".
+  Undo still works after the end. The game in progress is saved per size on the device, so a reload
+  or the tile continues it.
+- **Tests:** `tests/unit/tweeling.test.mjs` (slide and join per line and per direction, one join per
+  move, score, new tiles 2/4 on empty squares only, determinism by seed, undo restores the generator,
+  the end, saved games checked, levels and flag); `tests/e2e/tweeling.spec.mjs` (tile in Klassiekers,
+  arrow keys, swipe on touch, undo once, the same new tile after undo, the end card and the best after
+  a reload, Nieuw spel, locked 5×5, flag off).
+
 ## Schenken (17 Dec 2026)
 
 Mark, 17 Dec: classic casual games are welcome in Zirabo, as our own design with our own name. Schenken

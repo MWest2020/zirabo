@@ -29,6 +29,10 @@ export const HOWTO = {
     nl: ['Tik een vakje en typ het woord.', 'Nog eens tikken: de andere richting.', 'Vinkje: controleren. Lampje: een letter.'],
     en: ['Tap a square and type the word.', 'Tap again: the other direction.', 'Tick: check. Bulb: one letter.'],
   },
+  tweeling: {
+    nl: ['Veeg of gebruik de pijltjes.', 'Alle tegels schuiven mee.', 'Twee gelijke worden er één: dubbel.'],
+    en: ['Swipe or use the arrow keys.', 'All tiles slide along.', 'Two equal tiles become one: double.'],
+  },
   schenken: {
     nl: ['Tik een buis en dan een andere.', 'De bovenste kleur giet erheen, als het past.', 'Klaar als elke buis één kleur heeft.'],
     en: ['Tap a tube, then another.', 'The top colour pours over, if it fits.', 'Done when every tube holds one colour.'],
