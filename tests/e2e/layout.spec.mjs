@@ -52,7 +52,7 @@ function layoutProblems({ rows, columnRows }) {
     if (r.left < -1 || r.right > vw + 1) out.push(`off screen: ${name(el)} ${Math.round(r.left)}..${Math.round(r.right)} of ${vw}`);
   }
   // no label spills out of its button, switch, pill or title
-  for (const el of document.querySelectorAll('button, a.kl-btn, select, .kl-timer, .kl-top h1, .tw-score, .sc-moves, .z-name, .puzzle-no, .level-badge')) {
+  for (const el of document.querySelectorAll('button, a.kl-btn, select, .kl-timer, .kl-top, .kl-top h1, .top, .tw-score, .sc-moves, .z-name, .puzzle-no, .level-badge')) {
     if (!shown(el)) continue;
     if (el.scrollWidth > el.clientWidth + 1) out.push(`text spills: ${name(el)} "${el.textContent.trim().slice(0, 30)}" ${el.scrollWidth} > ${el.clientWidth}`);
   }
