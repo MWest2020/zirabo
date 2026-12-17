@@ -102,6 +102,10 @@ items:
     title: "Kiezels (Mark 17 Dec: \"Dat soort klassiekers wil je\"): Zirabo's own calm falling game in the new section Klassiekers: groups of one to three pebbles, a full row clears, a row in one colour counts three times, loose pebbles roll down after a clear; three fixed paces (Rustig free, endless); touch and keys; behind the flag kiezels ('preview')"
     status: done
     evidence: "PR #33: tests/unit/kiezels.test.mjs (pieces of one to three only, turns and walls, row clear, one-colour bonus, cascade chain, seeded bag, end, kept game), tests/unit/zirabo-style.test.mjs (pebble marks AA in both themes), tests/e2e/kiezels.spec.mjs (keys and fixed pace, touch tap/drag/swipe/buttons, clear, pause, end card and best, locked paces, flag off)"
+  - id: game-research
+    title: "Research note: the most played and loved casual games 2024-2026, what is trademark-risky, eight own variant ideas for Zirabo (Mark 17 Dec: \"zelfbedachte varianten beter\")"
+    status: done
+    evidence: "docs/plans/game-research.md (agy draft, every kept claim re-checked against its linked source; agy review worked in)"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo
