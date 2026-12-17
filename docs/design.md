@@ -981,6 +981,67 @@ with the counter, undo and "Nieuwe puzzel" each somewhere else. Bazibo is the ba
   `node scripts/page-shots.mjs <dir>` takes the same pages at the four sizes in light and dark, Dutch and
   English, for a look by eye; `node scripts/contact-sheet.mjs` puts shots side by side.
 
+## Bazibo's craft in Zirabo's colours (17 Dec 2026)
+
+Mark, 17 Dec 15:55 (mail, after #34-#38, with a shot of Schenken in English): "Is dit opgeknapt? Kijk eens
+hoe we dit in Bazibo deden. Daar is alles stukken netter. Dit soort slordigheden kunnen niet door naar
+productie." The tops of the tubes looked cut off, a big empty area stood under the board, the board was
+unframed. So not another alignment tweak: Bazibo's visual system, ported to Zirabo's own colours and fonts.
+
+**What Bazibo does** (`~/bazibo/web/css/style.css`; reference shots from bazibo.nl in
+`~/.local/state/experiments/shots-zirabo-parity/bazibo/`):
+
+- *Header:* back left, title in the middle, one action right; the buttons are 60px raised squares (radius
+  22, white, a 5px pressed edge in a tint of the brand plus one soft shadow) that sink 4px when pressed.
+- *Depth:* everything tappable is raised the same way (a pressed edge and one soft shadow); nothing has a
+  hard 1-2px outline. Cards and sheets radius 32, tiles and icon buttons 22, cells 14, chips 8.
+- *Play area:* the board stands framed (a card with a tinted border, or a thick board edge with a pressed
+  edge under it) in the middle of the screen; the controls are one group under it. Glasses have a rim that
+  stands out past the walls, a glint and a rounded foot: nothing looks cut off.
+- *Pickers:* level cells and segmented pills with a 3px border; the chosen one filled.
+- *Spacing:* a 4px grid (4, 8, 12, 16, 24, 32, 48); one type scale (1.25 on 16px), heavy weights.
+- *End cards:* a centred card with a big title and one full-width main button.
+
+**What Zirabo now does** (`public/css/zirabo.css` tokens, `public/css/klassiek.css` components; the same
+for every game page, so all games look like one product):
+
+- *Tokens:* five radii (`--z-radius-xs` 8 cells/keys, `-s` 12 switch segments, `--z-radius` 16 buttons,
+  `-l` 22 panels/cards, `-xl` 28 dialogs), the spacing scale `--z-space-1..6`, and depth: `--z-edge` (the
+  pressed edge), `--z-edge-primary`, `--z-rim` (a hairline), `--z-shade`, combined in `--z-raised` and
+  `--z-sunk`; `--z-glint` for glass. Light and dark each have their own values.
+- *Header:* back, "?" and the gear are 48px raised squares (radius 16) that sink 2px when pressed; back is
+  a drawn chevron (the link keeps its label); no rule under the header. Honeybomb's own header buttons
+  (style.css) take the same shape in its honey colours.
+- *The play panel:* a game page is at least as tall as the window (`.kl[data-game]`, `100dvh`) and its
+  `<main>` is a framed panel (surface, radius 22, hairline, pressed edge, one soft shade) that takes the
+  height left over, the board in its middle. A tall phone has no dead area under the game, the controls
+  stay one group under the panel, and the bar ("Nieuwe puzzel", Archief) sits in the thumb's reach. The
+  panel is a size container (`cqw`), so the board measures the panel's inside; `--pp` is its padding and
+  `--play` (the board's width) leaves room for it.
+- *Buttons:* no outlines; raised (`--z-raised`), radius 16, 48px; the main one in the ink with its own
+  edge; pressed tools in the puzzle's soft colour with a 2px ring; disabled flat. The archive select,
+  Sudoku's number pad and the keyboards' keys are raised the same way.
+- *Switches:* a track in the quiet surface with the segments inside (radius 12); the chosen segment
+  raised in the ink. Kruiswoord's and Woordraden's language switch is the same track.
+- *Schenken:* every tube is a glass: open top with a rim drawn past both walls (by shadows, so it takes
+  no room and is never cut off), a glint, a foot as round as the tube is wide. Six tubes stand as 3 + 3 on
+  a tall phone (max-width 480px, min-height 740px), so the glasses are big and fill the panel; a short
+  phone and wider screens keep one row; 8, 10, 12 tubes as before.
+- *Woordzoeker:* the words are chips; a found one in the puzzle's colour, struck through.
+- *End cards* (Schenken, Tweeling, Kiezels): one look, the puzzle's soft colour, a display-face title,
+  one main button up to 280px wide. *Dialogs* and the how-to card: radius 28, no border, a deep shade.
+- *Instellingen:* its cards have the panel's look. The home's gear is the header's square.
+- *Focus rings* never cut off: Sudoku's cells (in a board that clips its corners) and Honeybomb's language
+  pill draw the ring inside.
+
+**Tests:** `tests/e2e/layout.spec.mjs` adds a clipping check on every page at every size: no element's
+box, outer shadow (blur counted half) or focus ring (each control is focused in keyboard mode and its
+ring measured) reaches past the padding box of its nearest ancestor that clips (overflow hidden or clip;
+a scroller's sides). Schenken: rows per count and size (3 + 3 on a tall phone, 6 on a short one and on a
+laptop), and every glass with its rim inside the panel, also a picked one. Evidence:
+`~/.local/state/experiments/shots-zirabo-parity/` (every page at 390x844 and 1280x800, light and dark, NL
+and EN; the Bazibo references; `parity.png` side by side).
+
 ## English for the whole platform (17 Dec 2026)
 
 Mark's screenshot of 17 Dec showed Sudoku's tools as "✎ Notes / Knowledge / Undone": his browser had

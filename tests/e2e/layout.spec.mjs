@@ -135,6 +135,94 @@ function layoutProblems({ rows, columnRows }) {
   return out;
 }
 
+/**
+ * Clipping (Mark, 17 Dec 2026: "the top of the tubes is cut off ... Dit soort slordigheden kunnen niet door
+ * naar productie"): nothing that is drawn is cut off by a box that clips (overflow hidden or clip, or a
+ * scroller's sides). For every shown element: its box, grown by its outer shadows (the blur counted half:
+ * its faint tail may fade into the edge) and, for anything that takes focus, by its focus ring, stays inside
+ * the padding box of its nearest clipping ancestor. Runs in the page; focuses elements, so it goes last.
+ */
+function clipProblems() {
+  const out = [];
+  const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
+  const shown = (el) => {
+    if (!el.isConnected || el.closest('[hidden], .sr-only, .z-tip, svg')) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const clipsX = (cs) => /hidden|clip|auto|scroll/.test(cs.overflowX);
+  const clipsY = (cs) => /hidden|clip/.test(cs.overflowY);
+  /** the nearest ancestor that clips this element sideways or up and down (not the page itself) */
+  const clipper = (el) => {
+    for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.position === 'absolute' && a.getBoundingClientRect().width <= 1) return null; // an sr-only box
+      const x = clipsX(cs);
+      const y = clipsY(cs);
+      if (x || y) return { a, x, y };
+    }
+    return null;
+  };
+  /** what an element paints outside its box: [top, right, bottom, left] from its outer shadows */
+  const shadow = (cs) => {
+    const ext = [0, 0, 0, 0];
+    if (cs.boxShadow === 'none') return ext;
+    for (const part of cs.boxShadow.split(/,(?![^(]*\))/)) {
+      if (/\binset\b/.test(part)) continue;
+      const n = (part.replace(/rgba?\([^)]*\)|#[0-9a-f]+|[a-z-]+\([^)]*\)/gi, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+      const [ox = 0, oy = 0, blur = 0, spread = 0] = n;
+      const g = spread + blur / 2;
+      ext[0] = Math.max(ext[0], g - oy);
+      ext[1] = Math.max(ext[1], g + ox);
+      ext[2] = Math.max(ext[2], g + oy);
+      ext[3] = Math.max(ext[3], g - ox);
+    }
+    return ext;
+  };
+  const inside = (el, grow, label) => {
+    const c = clipper(el);
+    if (!c) return;
+    const r = el.getBoundingClientRect();
+    const a = c.a.getBoundingClientRect();
+    const acs = getComputedStyle(c.a);
+    // the padding box: the border box less the borders (a scroller's scrollbar is not drawn on a phone)
+    const box = {
+      top: a.top + parseFloat(acs.borderTopWidth), bottom: a.bottom - parseFloat(acs.borderBottomWidth),
+      left: a.left + parseFloat(acs.borderLeftWidth), right: a.right - parseFloat(acs.borderRightWidth),
+    };
+    const [t, rt, b, l] = grow;
+    const miss = [];
+    if (c.y && r.top - t < box.top - 1) miss.push(`top ${Math.round(box.top - (r.top - t))}px`);
+    if (c.y && r.bottom + b > box.bottom + 1) miss.push(`bottom ${Math.round(r.bottom + b - box.bottom)}px`);
+    if (c.x && r.left - l < box.left - 1) miss.push(`left ${Math.round(box.left - (r.left - l))}px`);
+    if (c.x && r.right + rt > box.right + 1) miss.push(`right ${Math.round(r.right + rt - box.right)}px`);
+    if (miss.length) out.push(`${label} of ${name(el)} cut off by ${name(c.a)}: ${miss.join(', ')}`);
+  };
+  const all = [...document.querySelectorAll('body *')].filter(shown);
+  for (const el of all) inside(el, shadow(getComputedStyle(el)), 'box/shadow');
+  // focus rings: focus each control the keyboard can reach and measure its ring (the page was put in
+  // keyboard mode by the caller, so a focus here shows :focus-visible)
+  const focusable = all.filter((el) => el.matches('a[href], button:not(:disabled), select, input, textarea, [tabindex]:not([tabindex="-1"])'));
+  for (const el of focusable) {
+    el.focus({ preventScroll: true });
+    if (document.activeElement !== el) continue;
+    const cs = getComputedStyle(el);
+    if (cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0) continue;
+    const g = parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
+    if (g > 0) inside(el, [g, g, g, g], 'focus ring');
+  }
+  document.activeElement?.blur();
+  // one line per kind of element and its clipper is enough to see the fault
+  const seen = new Map();
+  for (const l of out) {
+    const key = l.replace(/#[\w-]+/g, '').replace(/: (top|right|bottom|left) .*$/, '');
+    if (!seen.has(key)) seen.set(key, l);
+  }
+  return [...seen.values()];
+}
+
 /** The full version, the preview way: the config's unlock in stub mode and the device marked open. */
 async function fullVersion(page) {
   await page.route('**/config.json', async (r) => {
@@ -150,7 +238,7 @@ for (const size of SIZES) {
   test.describe(`${size.width}×${size.height}${size.lang ? ` ${size.lang}` : ''}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
     for (const [page, path] of PAGES) {
-      test(`${page}: nothing off screen or spilling, rows aligned, centred`, async ({ page: p }) => {
+      test(`${page}: nothing off screen, spilling or cut off, rows aligned, centred`, async ({ page: p }) => {
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
         if (page.endsWith('-10')) await fullVersion(p);
@@ -173,6 +261,9 @@ for (const size of SIZES) {
         await p.evaluate(() => document.fonts.ready);
         const problems = await p.evaluate(layoutProblems, { rows: ROWS, columnRows: COLUMN_ROWS });
         expect(problems).toEqual([]);
+        // nothing cut off: boxes, shadows and focus rings inside whatever clips them (keyboard mode first)
+        await p.keyboard.press('Tab');
+        expect(await p.evaluate(clipProblems)).toEqual([]);
         expect(errors).toEqual([]);
       });
     }
@@ -183,9 +274,14 @@ test.describe('Schenken rows', () => {
   // the config is changed per test: no service worker in between
   test.use({ serviceWorkers: 'block' });
   test('Schenken: the tubes stand in balanced rows that follow the count', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
     await fullVersion(page);
-    for (const [level, perRow] of [['4', [6]], ['6', [4, 4]], ['8', [5, 5]], ['10', [6, 6]]]) {
+    // a tall phone: six tubes as three and three (big glasses that use the height); a short phone and a
+    // wide screen: one row of six
+    for (const [size, level, perRow] of [
+      [[390, 844], '4', [3, 3]], [[390, 844], '6', [4, 4]], [[390, 844], '8', [5, 5]], [[390, 844], '10', [6, 6]],
+      [[360, 640], '4', [6]], [[1280, 800], '4', [6]], [[1280, 800], '10', [6, 6]],
+    ]) {
+      await page.setViewportSize({ width: size[0], height: size[1] });
       await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
       await expect(page.locator('.sc-tube').first()).toBeVisible();
       const rows = await page.locator('.sc-tube').evaluateAll((ts) => {
@@ -193,7 +289,39 @@ test.describe('Schenken rows', () => {
         for (const t of ts) { const y = Math.round(t.getBoundingClientRect().top); tops.set(y, (tops.get(y) ?? 0) + 1); }
         return [...tops.values()];
       });
-      expect(rows).toEqual(perRow);
+      expect(rows, `${size.join('×')} level ${level}`).toEqual(perRow);
+    }
+  });
+
+  test('Schenken: every glass whole inside the panel, its rim too, also picked (Mark: "the top of the tubes is cut off")', async ({ page }) => {
+    await fullVersion(page);
+    for (const [w, h, level] of [[390, 844, '4'], [360, 640, '4'], [1280, 800, '10']]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(`/klassiek/schenken/?niveau=${level}&nr=layout01`);
+      await expect(page.locator('.sc-tube').first()).toBeVisible();
+      // pick the first tube: it rises
+      await page.locator('.sc-tube').first().click();
+      await expect(page.locator('.sc-tube.picked')).toHaveCount(1);
+      await page.waitForTimeout(250);
+      const out = await page.evaluate(() => {
+        const panel = document.querySelector('.kl > main').getBoundingClientRect();
+        const bad = [];
+        for (const t of document.querySelectorAll('.sc-tube')) {
+          const r = t.getBoundingClientRect();
+          const rim = getComputedStyle(t, '::before');
+          // the rim: 3px above the tube, its shadows 7.5px out on each side
+          const top = r.top + parseFloat(rim.top);
+          const out = parseFloat(rim.boxShadow.match(/(-?[\d.]+)px/)?.[1] ?? 0);
+          if (top < panel.top || r.bottom > panel.bottom || r.left + out < panel.left || r.right - out > panel.right) bad.push(`${Math.round(top)}..${Math.round(r.bottom)} in ${Math.round(panel.top)}..${Math.round(panel.bottom)}`);
+          // the layers inside their glass
+          for (const l of t.children) {
+            const lr = l.getBoundingClientRect();
+            if (lr.top < r.top || lr.bottom > r.bottom || lr.left < r.left || lr.right > r.right) bad.push('a layer out of its glass');
+          }
+        }
+        return bad;
+      });
+      expect(out, `${w}×${h}`).toEqual([]);
     }
   });
 });

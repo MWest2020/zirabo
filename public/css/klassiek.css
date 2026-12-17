@@ -30,18 +30,26 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
    switches, the status line, the tool row, the bar under the game. The column is as wide as the
    phone (minus 16px each side), at most 560px, and on a short, wide screen narrow enough that the
    board and its rows fit the height: --reserve is the height of everything around the board, per
-   game (below). One spacing scale (4, 8, 12, 16, 24); every button 48px high, every switch 44px. */
+   game (below). One spacing scale (4, 8, 12, 16, 24); every button 48px high, every switch 44px.
+
+   Bazibo's craft (Mark, 17 Dec 2026: "Kijk eens hoe we dit in Bazibo deden. Daar is alles stukken
+   netter"): a game page is at least as tall as the window and its board sits in a framed panel
+   (the page's <main>, --pp its padding) that takes the height that is left, the board in its
+   middle; so a tall phone has no dead area under the game and the controls stay together under
+   the panel. --play is the board's width; the column is the board plus the panel's padding. */
 
 .kl {
   --reserve: 340px;
-  --play: clamp(328px, calc(100vh - var(--reserve)), 560px);
+  --pp: 12px;
+  --play: clamp(304px, calc(100vh - var(--reserve) - 2 * var(--pp)), 560px);
   --z-btn-h: 48px;
   --z-switch-h: 44px;
   width: 100%;
-  max-width: calc(var(--play) + 32px);
+  max-width: calc(var(--play) + 2 * var(--pp) + 32px);
   margin: 0 auto;
   padding: 12px 16px 24px;
   padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -50,11 +58,30 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 }
 /* a custom property is not checked at parse time: dvh only where the browser knows it */
 @supports (height: 100dvh) {
-  .kl { --play: clamp(328px, calc(100dvh - var(--reserve)), 560px); }
-  .kl[data-game="woordraden"] { --play: clamp(328px, calc((100dvh - 440px) * 1.05), 480px); }
+  .kl { --play: clamp(304px, calc(100dvh - var(--reserve) - 2 * var(--pp)), 560px); }
+  .kl[data-game="woordraden"] { --play: clamp(304px, calc((100dvh - 464px) * 1.05), 480px); }
 }
 .kl > main { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
 .kl > main > * { max-width: 100%; }
+
+/* a game page: as tall as the window. The panel hugs its board; the panel with the controls under it
+   stands as one group in the middle of the room under the header (the room above and below shared,
+   never one dead area under the game) */
+.kl[data-game] { min-height: 100vh; min-height: 100dvh; }
+.kl[data-game] > main { margin-top: auto; }
+/* a line that belongs to the board (Woordzoeker's theme, Tweeling's points) goes with the group */
+.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) { margin-top: auto; }
+.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) ~ main { margin-top: 0; }
+.kl[data-game] > .kl-more { margin-bottom: auto; }
+.kl[data-game] > main {
+  justify-content: center;
+  padding: var(--pp);
+  border-radius: var(--z-radius-l);
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 32px -24px var(--z-shade);
+  /* the board measures the panel's inside (100cqw), not the column */
+  container-type: inline-size;
+}
 
 .kl.hub { max-width: 960px; }
 .z-settings { --reserve: 0px; }
@@ -66,32 +93,52 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   align-items: center;
   gap: 10px;
   min-height: 48px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--z-line);
+  /* room for the buttons' pressed edge */
+  padding-bottom: 3px;
 }
 
 /* the name takes the room between the round buttons; a long one ends in … instead of pushing */
-.kl-top h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.45rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kl-top h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.5rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kl-mark { width: 30px; height: 30px; flex: none; color: var(--accent); fill: var(--accent-soft); }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--z-ink); }
 .brand img { border-radius: 9px; box-shadow: 0 0 0 1px var(--z-line); }
 .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: -.01em; }
 
-/* round header buttons: back (←), settings */
+/* the header's buttons: back, help ("?"), settings. Raised squares like Bazibo's (a pressed edge
+   and one soft shade), the same 48px as every other button */
 .kl-back, .kl-icon {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1.5px solid var(--z-line-strong);
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--z-radius);
+  border: 0;
   background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 10px 18px -14px var(--z-shade);
   text-decoration: none;
   color: var(--z-ink);
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 750;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.kl-back:active, .kl-icon:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--z-rim), 0 1px 0 var(--z-edge); }
+/* back: a drawn chevron instead of the arrow glyph (the link keeps its label), in the button's middle */
+a.kl-back { position: relative; font-size: 0; }
+a.kl-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px;
+  height: 26px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .kl-icon { margin-left: auto; }
@@ -101,9 +148,9 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   flex: none;
   display: inline-grid;
   place-items: center;
-  min-width: 52px;
-  height: 36px;
-  padding: 0 12px;
+  min-width: 60px;
+  height: 40px;
+  padding: 0 14px;
   border-radius: 999px;
   background: var(--z-surface-2);
   font-weight: 700;
@@ -116,6 +163,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 @media (max-width: 400px) {
   .kl-top { gap: 8px; }
   .kl-top .kl-mark { display: none; }
+  .kl-top h1 { font-size: 1.35rem; }
 }
 @media (max-width: 359px) {
   .kl-top h1 { font-size: 1.25rem; }
@@ -129,45 +177,51 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 
 /* ---------- the switch (levels, sizes, theme): as wide as the column, equal parts ---------- */
 
+/* a track in the quiet surface with the segments inside; the chosen one raised in the ink */
 .kl-levels {
   display: flex;
+  gap: 4px;
   width: 100%;
   min-height: var(--z-switch-h, 44px);
-  border: 1.5px solid var(--z-line-strong);
-  border-radius: var(--z-radius-s);
-  overflow: hidden;
-  background: var(--z-surface);
+  padding: 4px;
+  border-radius: var(--z-radius);
+  background: var(--z-surface-2);
+  box-shadow: inset 0 1px 2px var(--z-rim);
 }
 
 .kl-levels button {
-  /* parts share the width; a longer label ("4 kleuren") takes a little more, and nothing is cut off */
-  flex: 1 1 auto;
-  min-width: 0;
+  /* equal parts; a label that needs more ("4 kleuren" on a narrow phone) takes it, nothing is cut off */
+  flex: 1 1 0;
+  min-width: max-content;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   border: 0;
   background: transparent;
-  padding: 0 6px;
+  padding: 0 10px;
   font-weight: 600;
   font-size: 15px;
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
-  min-height: 40px;
+  min-height: 36px;
+  border-radius: var(--z-radius-s);
+  transition: background-color .12s ease;
 }
+@media (hover: hover) { .kl-levels button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--z-surface) 60%, transparent); } }
 /* the lock on a level of the full version: a small drawn lock in the text colour */
 .kl-lock { flex: none; width: 13px; height: 13px; fill: currentColor; opacity: .8; }
 
-.kl-levels button + button { border-left: 1.5px solid var(--z-line); }
 
 /* the level switch with the puzzle's language beside it (Kruiswoord, Woordraden); on a phone the
    language goes on its own centred row under the levels */
 .kl-switches { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .kl-switches .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; }
 .kl-switches .kw-lang { flex: none; }
-.kl-levels button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); }
+/* beside the language the segments share by label, so both fit one row on a phone */
+.kl-switches .kl-levels button { flex: 1 1 auto; min-width: 0; padding: 0 6px; }
+.kl-levels button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 .kl-tick { color: var(--z-good); }
 .kl-levels button[aria-pressed="true"] .kl-tick { color: inherit; }
 
@@ -183,18 +237,24 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   padding: 6px 16px;
   line-height: 1.15;
   text-align: center;
-  border-radius: var(--z-radius-s);
-  border: 1.5px solid var(--z-line-strong);
+  border-radius: var(--z-radius);
+  border: 0;
   background: var(--z-surface);
+  box-shadow: var(--z-raised);
   color: var(--z-ink);
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease;
+  -webkit-tap-highlight-color: transparent;
 }
+/* raised: a hairline, the pressed edge and one soft shade; a press sinks it */
+.kl-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--z-sunk); }
 
-.kl-btn[aria-pressed="true"] { background: var(--accent-soft, var(--z-surface-2)); color: var(--accent-ink, var(--z-ink)); border-color: var(--accent, var(--z-ink)); }
-.kl-btn:disabled { opacity: .5; cursor: default; }
-.kl-primary { background: var(--z-primary); color: var(--z-on-primary); border-color: var(--z-primary); }
+.kl-btn[aria-pressed="true"] { background: var(--accent-soft, var(--z-surface-2)); color: var(--accent-ink, var(--z-ink)); box-shadow: inset 0 0 0 2px var(--accent, var(--z-ink)), 0 3px 0 color-mix(in srgb, var(--accent, var(--z-ink)) 45%, var(--z-surface)); }
+.kl-btn:disabled { opacity: .45; cursor: default; }
+.kl-primary { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 3px 0 var(--z-edge-primary), 0 10px 18px -12px var(--z-shade); }
+.kl-primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--z-edge-primary); }
 /* a quiet way in that looks like a link (the app's "Al een code?") */
 .kl-link {
   background: none;
@@ -212,8 +272,9 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   outline: 3px solid var(--z-focus);
   outline-offset: 2px;
 }
-/* the switch clips its corners: its buttons show the ring inside */
-.kl-levels button:focus-visible { outline-offset: -4px; }
+/* a segment's ring inside the track; the raised buttons' ring clear of their pressed edge */
+.kl-levels button:focus-visible, .kw-lang button:focus-visible { outline-offset: 1px; }
+:is(.kl-btn, .kl-back, .kl-icon):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 3px; }
 
 /* the bar under a game: its buttons share the column's width equally, all 48px high */
 .kl-more {
@@ -237,19 +298,41 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   background-size: 12px 8px;
   text-align: center;
   text-align-last: center;
-  border-radius: var(--z-radius-s);
-  border: 1.5px solid var(--z-line-strong);
+  border-radius: var(--z-radius);
+  border: 0;
   background-color: var(--z-surface);
-  font-weight: 600;
+  box-shadow: var(--z-raised);
+  font-weight: 650;
+  cursor: pointer;
 }
 
+/* the archive of the free version: a small drawn lock beside the chevron (not the emoji) */
+.kl-more select[data-locked] {
+  padding-left: 36px;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23857e70' d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23857e70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: left 16px center, right 14px center;
+  background-size: 13px 13px, 12px 8px;
+}
+/* in the dark the lock and chevron in the dark look's quiet ink */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kl-more select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b0b4c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  :root:not([data-theme="light"]) .kl-more select[data-locked] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23b0b4c0' d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b0b4c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+}
+:root[data-theme="dark"] .kl-more select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b0b4c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .kl-more select[data-locked] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23b0b4c0' d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b0b4c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .kl-hint { flex-basis: 100%; margin: 0; color: var(--z-ink-soft); font-size: .87rem; }
 .kl-status { margin: 0; min-height: 1.4em; font-weight: 600; text-align: center; text-wrap: balance; }
 [data-done="true"] .kl-status { color: var(--z-good); }
 .kl-fatal, .kl-locked { padding: 24px 0; font-weight: 600; text-align: center; }
 /* a row of buttons in a card or dialog: each grows, so a wrapped row is full width too */
-.kl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.kl-actions { display: flex; flex-wrap: wrap; gap: 12px 8px; margin-top: 8px; }
 .kl-actions > :is(.kl-btn, button, a) { flex: 1 1 auto; }
+/* a card on a phone: its buttons one under the other, full width, the main one first */
+@media (max-width: 480px) {
+  dialog .kl-actions { flex-direction: column; }
+  dialog .kl-actions > :is(.kl-btn, button, a) { width: 100%; }
+}
 
 /* the tool row under a board (icons with a popover under KISS): one row of equal buttons as wide
    as the board, 48px high */
@@ -263,17 +346,17 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 .sd-tools[data-icons] .kl-btn { width: 100%; }
 
 dialog {
-  border: 1px solid var(--z-line);
-  border-radius: var(--z-radius);
+  border: 0;
+  border-radius: var(--z-radius-xl);
   background: var(--z-surface);
   color: var(--z-ink);
   max-width: min(420px, calc(100vw - 32px));
-  padding: 20px;
-  box-shadow: 0 18px 50px rgba(10, 12, 20, .35);
+  padding: 24px;
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 24px 60px -12px rgba(10, 12, 20, .45);
 }
 
 dialog::backdrop { background: rgba(12, 14, 20, .5); }
-dialog h2 { margin: 0 0 8px; font-size: 1.35rem; }
+dialog h2 { margin: 0 0 10px; font-size: 1.45rem; line-height: 1.2; }
 dialog p { margin: 0 0 10px; }
 .kl-steps { margin: 0 0 10px; padding-left: 1.3em; }
 .kl-steps li { margin-bottom: 4px; }
@@ -282,7 +365,7 @@ dialog p { margin: 0 0 10px; }
   box-sizing: border-box;
   width: 100%;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--z-radius-s);
   border: 1.5px solid var(--z-line-strong);
   background: var(--z-bg);
   color: var(--z-ink);
@@ -311,15 +394,16 @@ dialog p { margin: 0 0 10px; }
   right: calc(16px + max(0px, (100% - 32px - var(--sec-w, 480px)) / 2));
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--z-radius);
   background: var(--z-surface);
   color: var(--z-ink);
-  box-shadow: 0 4px 0 var(--z-line), var(--z-shadow);
+  box-shadow: var(--z-raised);
+  transition: transform .08s ease, box-shadow .08s ease;
 }
 .z-gear svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-.z-gear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--z-line); }
+.z-gear:active { transform: translateY(2px); box-shadow: var(--z-sunk); }
 
 .z-hero {
   display: flex;
@@ -390,7 +474,7 @@ dialog p { margin: 0 0 10px; }
   flex-direction: column;
   border-radius: 26px;
   background: var(--z-surface);
-  box-shadow: 0 5px 0 var(--edge), 0 12px 24px -16px rgba(28, 33, 48, .55);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 5px 0 var(--edge), 0 12px 24px -16px rgba(28, 33, 48, .55);
   transition: transform .1s ease, box-shadow .1s ease;
 }
 .z-tile:has(.z-play:active) { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge), 0 4px 10px -8px rgba(28, 33, 48, .5); }
@@ -406,6 +490,8 @@ dialog p { margin: 0 0 10px; }
   color: var(--z-ink);
   text-decoration: none;
 }
+/* a tile without the day's badge (KISS removes it): the name as far from the edge as the picture from the top */
+.z-play:last-child { padding-bottom: 16px; }
 .z-art { display: block; width: min(100%, 104px); height: auto; aspect-ratio: 1; }
 .z-name { font-family: var(--font-display); font-weight: 650; font-size: 1.28rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 
@@ -460,16 +546,17 @@ dialog p { margin: 0 0 10px; }
 /* ---------- Instellingen (/puzzels/instellingen/) ---------- */
 
 .z-card {
-  padding: 16px;
-  border-radius: var(--z-radius);
+  padding: 20px;
+  border-radius: var(--z-radius-l);
   background: var(--z-surface);
-  border: 1px solid var(--z-line);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 32px -24px var(--z-shade);
 }
 
-.z-card h2 { margin: 0 0 10px; font-size: 1.3rem; }
+.z-card h2 { margin: 0 0 12px; font-size: 1.35rem; line-height: 1.2; }
 .z-card p { margin: 0 0 10px; }
 .z-card p:last-child { margin-bottom: 0; }
 .z-card .kl-levels { margin-bottom: 8px; }
+[data-kiss] .z-card .kl-levels { margin-bottom: 0; }
 .kl.z-settings > main { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
 .z-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
 .z-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
@@ -486,7 +573,6 @@ dialog p { margin: 0 0 10px; }
   width: 100%;
   border-radius: var(--z-radius);
   background: var(--z-surface);
-  border: 1px solid var(--z-line);
   padding: 6px;
 }
 
@@ -537,13 +623,16 @@ dialog p { margin: 0 0 10px; }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 14px;
+  gap: 8px;
   font-weight: 600;
   text-align: center;
 }
-.kl[data-game="woordzoeker"] { --reserve: 330px; }
+/* each word a quiet chip; a found one in the puzzle's colour, struck through */
+.ws-words li { padding: 5px 12px; border-radius: 999px; background: var(--z-surface-2); line-height: 1.3; }
+.ws-words li.found { background: var(--accent-soft); color: var(--accent-ink); }
+.kl[data-game="woordzoeker"] { --reserve: 412px; }
 
-.ws-words li.found { color: var(--z-ink-soft); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.ws-words li.found { text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
 /* ---------- sudoku ---------- */
 
@@ -553,7 +642,7 @@ dialog p { margin: 0 0 10px; }
   aspect-ratio: 1;
   width: 100%;
   border: 2.5px solid var(--z-ink);
-  border-radius: 10px;
+  border-radius: var(--z-radius-s);
   overflow: hidden;
   background: var(--z-surface);
 }
@@ -576,6 +665,8 @@ dialog p { margin: 0 0 10px; }
   min-width: 0;
 }
 
+/* the board clips its corners: a cell's focus ring inside the cell */
+.sd-grid .sd-cell:focus-visible { outline-offset: -3px; }
 .sd-cell[data-c="2"], .sd-cell[data-c="5"] { border-right: 2px solid var(--z-ink); }
 .sd-cell[data-r="2"], .sd-cell[data-r="5"] { border-bottom: 2px solid var(--z-ink); }
 .sd-cell[data-c="8"] { border-right: 0; }
@@ -623,17 +714,21 @@ dialog p { margin: 0 0 10px; }
 .sd-num {
   min-width: 0;
   min-height: var(--z-btn-h, 48px);
-  border-radius: 10px;
-  border: 1.5px solid var(--z-line-strong);
+  border-radius: var(--z-radius-s);
+  border: 0;
   background: var(--z-surface);
+  box-shadow: var(--z-raised);
   font-size: 1.3rem;
   font-weight: 650;
   cursor: pointer;
   padding: 0;
+  transition: transform .08s ease, box-shadow .08s ease;
 }
+.sd-num:active { transform: translateY(2px); box-shadow: var(--z-sunk); }
 
 .sd-num.used { opacity: .35; }
-[data-notes="true"] .sd-num { font-size: .95rem; color: var(--z-ink-soft); border-style: dashed; }
+/* notes: small grey digits in a dashed frame (the shape says it, not only the colour) */
+[data-notes="true"] .sd-num { font-size: .95rem; color: var(--z-ink-soft); outline: 1.5px dashed var(--z-line-strong); outline-offset: -5px; }
 
 
 /* ---------- sterren ---------- */
@@ -646,7 +741,7 @@ dialog p { margin: 0 0 10px; }
   aspect-ratio: 1;
   width: 100%;
   border: 3px solid var(--z-ink);
-  border-radius: 10px;
+  border-radius: var(--z-radius-s);
   overflow: hidden;
   background: var(--z-surface);
   grid-auto-rows: 1fr;
@@ -677,6 +772,7 @@ dialog p { margin: 0 0 10px; }
 .st-grid[data-n="9"] .st-cell, .st-grid[data-n="10"] .st-cell { font-size: min(5.4vw, 1.6rem); font-size: min(5.94cqw, 1.6rem); }
 .st-cell.et { border-top: 3px solid var(--z-ink); }
 .st-cell.el { border-left: 3px solid var(--z-ink); }
+.st-cell.ec { background-image: linear-gradient(var(--z-ink), var(--z-ink)); background-size: 3px 3px; background-repeat: no-repeat; }
 
 .st-cell.cross { font-weight: 400; }
 .st-cell.auto { font-weight: 700; }
@@ -691,7 +787,16 @@ dialog p { margin: 0 0 10px; }
   border-radius: 50%;
 }
 /* inside the square: the board clips anything outside it */
-.st-grid .st-cell.sel, .st-grid .st-cell:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -4px; }
+.st-grid .st-cell.sel, .st-grid .st-cell:focus-visible { outline: 0; }
+.st-grid .st-cell.sel::before, .st-grid .st-cell:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 3px solid var(--accent);
+  border-radius: 7px;
+  pointer-events: none;
+}
+.st-grid .st-cell:focus-visible::before { border-color: var(--z-focus); }
 [data-done="true"] .st-cell.star { color: var(--accent-ink); }
 
 /* ten colours: soft, apart from each other, the ink AA on every one (zirabo-style.test.mjs) */
@@ -721,10 +826,10 @@ dialog p { margin: 0 0 10px; }
 
 .kw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .kw-meta .kl-meta { margin: 0; }
-.kw-lang { display: inline-flex; align-items: stretch; height: var(--z-switch-h, 44px); padding: 3px; border: 1.5px solid var(--z-line-strong); border-radius: 999px; background: var(--z-surface); }
-.kw-lang button { min-width: 48px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--z-surface); color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+.kw-lang { display: inline-flex; align-items: stretch; gap: 4px; height: var(--z-switch-h, 44px); padding: 4px; border-radius: var(--z-radius); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
+.kw-lang button { min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
 .kl[data-game="kruiswoord"] { --reserve: 300px; }
-.kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); }
+.kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 
 .kw-grid {
   display: grid;
@@ -763,7 +868,7 @@ dialog p { margin: 0 0 10px; }
   cursor: pointer;
 }
 .kw-grid[data-cols="12"] .kw-cell, .kw-grid[data-cols="13"] .kw-cell { font-size: min(4.6vw, 1.25rem); font-size: min(5.06cqw, 1.25rem); }
-.kw-num { position: absolute; top: 1px; left: 3px; font-size: min(2.4vw, .62rem); font-size: min(2.64cqw, .62rem); font-weight: 700; color: var(--z-ink-soft); }
+.kw-num { position: absolute; top: 2px; left: 4px; font-size: min(2.4vw, .62rem); font-size: min(2.64cqw, .62rem); font-weight: 700; color: var(--z-ink-soft); }
 .kw-cell.word { background: var(--accent-soft); border-color: var(--accent); }
 .kw-cell.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
 .kw-cell.sel .kw-num { color: var(--accent-on); }
@@ -781,12 +886,25 @@ dialog p { margin: 0 0 10px; }
   gap: 4px;
   min-height: 56px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--z-radius);
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
 .kw-clue p { flex: 1; margin: 0; font-weight: 650; text-align: center; color: var(--z-ink); }
-.kw-step { flex: none; width: 44px; height: 48px; border: 0; border-radius: 10px; background: transparent; font-size: 1.6rem; font-weight: 700; color: var(--accent-ink); cursor: pointer; }
+.kw-step { position: relative; flex: none; width: 44px; height: 48px; border: 0; border-radius: 10px; background: transparent; font-size: 0; color: var(--accent-ink); cursor: pointer; }
+/* the steps: the same drawn chevron as the back button (the buttons keep their labels) */
+.kw-step::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#nextClue::before { transform: scaleX(-1); }
 
 .kw-keys { display: flex; flex-direction: column; gap: 6px; user-select: none; }
 .kw-row { display: flex; justify-content: center; gap: 5px; }
@@ -796,15 +914,20 @@ dialog p { margin: 0 0 10px; }
   min-width: 0;
   min-height: var(--z-btn-h, 48px);
   padding: 0;
-  border: 1.5px solid var(--z-line-strong);
-  border-radius: 8px;
+  border: 0 solid transparent;
+  border-radius: 10px;
   background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge), 0 6px 12px -10px var(--z-shade);
   color: var(--z-ink);
   font-weight: 700;
   font-size: 1.05rem;
   cursor: pointer;
+  transition: transform .08s ease, box-shadow .08s ease;
 }
-.kw-key.kw-wide { flex: 1.6 1 0; }
+.kw-key:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--z-rim); }
+/* every letter key one width (a tenth of the row), a shorter row centred; the wide keys share what is left */
+.kw-key { flex: 0 1 calc((100% - 9 * 5px) / 10); }
+.kw-key.kw-wide { flex: 1 1 0; max-width: calc((100% - 9 * 5px) / 10 * 1.6); padding: 0 6px; }
 
 .kw-clues { display: grid; gap: 4px 20px; }
 @media (min-width: 640px) { .kw-clues { grid-template-columns: 1fr 1fr; } }
@@ -887,7 +1010,7 @@ dialog p { margin: 0 0 10px; }
   height: var(--z-btn-h, 48px);
   margin: 0;
   padding: 0 14px;
-  border-radius: var(--z-radius-s);
+  border-radius: var(--z-radius);
   background: var(--z-surface-2);
   font-weight: 700;
   font-size: 1.15rem;
@@ -900,9 +1023,9 @@ dialog p { margin: 0 0 10px; }
   aspect-ratio: 1;
   width: 100%;
   padding: 8px;
-  border-radius: 18px;
+  border-radius: var(--z-radius);
   background: var(--z-surface-2);
-  border: 1.5px solid var(--z-line);
+  box-shadow: inset 0 1px 3px var(--z-rim);
   grid-auto-rows: 1fr;
   touch-action: none; /* a swipe moves the tiles, never the page */
   user-select: none;
@@ -956,17 +1079,16 @@ dialog p { margin: 0 0 10px; }
 @keyframes tw-join { 50% { transform: scale(1.07); } }
 .tw-end {
   width: 100%;
-  padding: 18px 18px 16px;
-  border: 1.5px solid var(--accent);
+  padding: 20px;
   border-radius: var(--z-radius);
   background: var(--accent-soft);
   color: var(--z-ink);
   text-align: center;
 }
-.tw-end h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.4rem; }
+.tw-end h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.2; color: var(--accent-ink); }
 .tw-end-line { display: flex; justify-content: space-between; max-width: 260px; margin: 0 auto 4px; font-size: 1.05rem; }
 .tw-end-line strong { font-variant-numeric: tabular-nums; }
-.tw-end .kl-btn { margin-top: 10px; min-width: 12em; }
+.tw-end .kl-btn { margin-top: 12px; width: 100%; max-width: 280px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -975,55 +1097,93 @@ dialog p { margin: 0 0 10px; }
 /* ---------- schenken ---------- */
 
 /* the tubes: one row up to seven, else two equal rows (8: 4+4, 10: 5+5, 12: 6+6); each tube as wide
-   as its share of the column (at most 60px), its four layers square-ish. Each tube is a button with
-   its layers bottom first. */
+   as its share of the panel (at most 64px), its four layers a little taller than wide. Each tube is a
+   button with its layers bottom first. A tube is a glass: open at the top with a rim that stands out
+   on both sides, a rounded foot, a glint down its left side. Nothing about it is ever clipped: the
+   row keeps room above for a picked tube (it rises 10px) with its rim and focus ring, and room at the
+   sides for the rims. */
 .sc-tubes {
   --cols: 6;
-  --gap: 12px;
-  --tw: min(60px, calc((min(100vw - 32px, 560px) - (var(--cols) - 1) * var(--gap)) / var(--cols)));
+  --gap: 20px;
+  --tw: min(64px, calc((min(100vw - 56px, 560px) - 24px - (var(--cols) - 1) * var(--gap)) / var(--cols)));
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--tw));
   justify-content: center;
-  gap: 20px var(--gap);
+  gap: 32px var(--gap);
   width: 100%;
   margin: 0 auto;
-  padding: 14px 0 4px;
+  padding: 20px 12px 8px;
 }
 @supports (width: 1cqw) {
-  .sc-tubes { --tw: min(60px, calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols))); }
+  .sc-tubes { --tw: min(64px, calc((100cqw - 24px - (var(--cols) - 1) * var(--gap)) / var(--cols))); }
 }
 .sc-tubes[data-n="5"] { --cols: 5; }
-.sc-tubes[data-n="7"] { --cols: 7; --gap: 10px; }
+.sc-tubes[data-n="7"] { --cols: 7; --gap: 12px; }
 .sc-tubes[data-n="8"] { --cols: 4; }
 .sc-tubes[data-n="10"] { --cols: 5; }
 .sc-tubes[data-n="12"] { --cols: 6; }
+/* a tall phone: six tubes in two rows of three, big glasses that use the height (a short phone
+   and anything wider keep the one row) */
+@media (max-width: 480px) and (min-height: 740px) {
+  .sc-tubes[data-n="6"] { --cols: 3; --gap: 28px; }
+  .sc-tubes[data-n="6"] .sc-tube { --layer: calc(var(--tw) * .8); }
+}
 .kl[data-game="schenken"] { --reserve: 280px; }
-/* the column as wide as a row of six tubes at their widest (6 × 60px + 5 × 12px) */
-.kl[data-game="schenken"] { max-width: min(calc(var(--play) + 32px), 452px); }
+/* the column as wide as a row of six tubes at their widest (6 × 64px + 5 × 20px + the rims + the panel) */
+.kl[data-game="schenken"] { max-width: min(calc(var(--play) + 2 * var(--pp) + 32px), 548px); }
 /* Kiezels' tray is tall and narrow: the column no wider than a phone's */
-.kl[data-game="kiezels"] { max-width: min(calc(var(--play) + 32px), 432px); }
+.kl[data-game="kiezels"] { max-width: min(calc(var(--play) + 2 * var(--pp) + 32px), 432px); }
 
 
 .sc-tube {
-  --layer: calc(var(--tw) * .78);
+  --layer: calc(var(--tw) * .86);
+  --glass: color-mix(in srgb, var(--z-surface-2) 40%, var(--z-surface));
+  --wall: var(--z-line-strong);
+  position: relative;
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-start;
-  gap: 2px;
+  gap: 3px;
   width: var(--tw);
-  height: calc(4 * var(--layer) + 3 * 2px + 14px);
-  padding: 4px 4px 6px;
-  border: 2.5px solid var(--z-line-strong);
+  height: calc(4 * var(--layer) + 3 * 3px + 20px);
+  padding: 12px 5px 5px;
+  border: 2.5px solid var(--wall);
   border-top-width: 0;
-  border-radius: 6px 6px 22px 22px;
-  background: var(--z-surface);
+  border-radius: 3px 3px calc(var(--tw) / 2) calc(var(--tw) / 2);
+  background: var(--glass);
+  color: inherit;
   cursor: pointer;
   transition: transform .15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-/* the picked tube rises a little and takes the puzzle's colour */
-.sc-tube.picked { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.sc-tube.full { border-color: var(--accent); }
-.sc-tube:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+/* the rim: a lip across the open top, out past the walls (drawn by its shadows, which take no room) */
+.sc-tube::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--wall);
+  box-shadow: -5.5px 0 0 var(--wall), 5.5px 0 0 var(--wall);
+}
+/* the glint: a thin light stripe down the glass, over the layers */
+.sc-tube::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: calc(var(--tw) / 3);
+  left: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--z-glint);
+  pointer-events: none;
+}
+/* the picked tube rises a little and takes the puzzle's colour; a sorted one too */
+.sc-tube.picked { transform: translateY(-10px); --wall: var(--accent); box-shadow: 0 12px 18px -12px var(--accent); }
+.sc-tube.full { --wall: var(--accent); }
+.sc-tube:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 5px; }
 .sc-tube:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .sc-tube { transition: none; } }
 
@@ -1032,10 +1192,10 @@ dialog p { margin: 0 0 10px; }
   place-items: center;
   flex: none;
   height: var(--layer);
-  border-radius: 6px;
+  border-radius: 5px;
   color: var(--z-ink);
 }
-.sc-tube > .sc-layer:first-child { border-radius: 6px 6px 18px 18px; }
+.sc-tube > .sc-layer:first-child { border-radius: 5px 5px calc(var(--tw) / 2 - 7px) calc(var(--tw) / 2 - 7px); }
 .sc-shape { width: min(20px, 45%); height: auto; aspect-ratio: 1; fill: currentColor; }
 .sc-layer.pr0 { background: var(--z-pr0); }
 .sc-layer.pr1 { background: var(--z-pr1); }
@@ -1049,7 +1209,7 @@ dialog p { margin: 0 0 10px; }
 .sc-layer.pr9 { background: var(--z-pr9); }
 
 /* the move counter: a quiet cell in the tool row, as high as its buttons */
-.sc-moves { display: grid; place-items: center; height: var(--z-btn-h, 48px); padding: 0 8px; border-radius: var(--z-radius-s); background: var(--z-surface-2); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-moves { display: grid; place-items: center; height: var(--z-btn-h, 48px); padding: 0 8px; border-radius: var(--z-radius); background: var(--z-surface-2); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* solved: a calm card under the tubes */
 .sc-done {
@@ -1058,13 +1218,14 @@ dialog p { margin: 0 0 10px; }
   gap: 12px;
   width: 100%;
   margin: 0 auto;
-  padding: 16px;
+  padding: 20px;
   border-radius: var(--z-radius);
   background: var(--accent-soft);
   color: var(--accent-ink);
   text-align: center;
 }
-.sc-done-line { margin: 0; font-weight: 650; font-size: 1.05rem; }
+.sc-done-line { margin: 0; font-family: var(--font-display); font-weight: 650; font-size: 1.3rem; line-height: 1.25; text-wrap: balance; }
+.sc-done .kl-btn { width: 100%; max-width: 280px; }
 
 /* the tile: three tubes, two sorted */
 .z-art .a-tube { fill: var(--z-surface); stroke: var(--z-line-strong); stroke-width: 2; }
@@ -1129,18 +1290,22 @@ dialog p { margin: 0 0 10px; }
 .kz-side-label { margin: 0; font-weight: 650; color: var(--z-ink-soft); font-size: .95rem; }
 /* the next group in a box of 4 by 2: room for every group of four in its first turn */
 .kz-next { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: 84px; padding: 6px; border-radius: 12px; background: var(--z-surface-2); }
+/* the group in the middle of its box: half a cell (and half a gap) over when it is one narrower or lower */
+.kz-next[data-dx="1"] > .kz-cell { translate: calc(50% + 1.5px) 0; }
+.kz-next[data-dy="1"] > .kz-cell { translate: 0 calc(50% + 1.5px); }
+.kz-next[data-dx="1"][data-dy="1"] > .kz-cell { translate: calc(50% + 1.5px) calc(50% + 1.5px); }
 
 .kz-end {
   width: 100%;
-  padding: 16px;
-  border-radius: var(--z-radius);
+  padding: 20px;
+  border-radius: var(--z-radius-l);
   background: var(--accent-soft);
   color: var(--accent-ink);
   text-align: center;
 }
-.kz-end h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.kz-end h2 { margin: 0 0 10px; font-size: 1.45rem; line-height: 1.2; }
 .kz-end p { margin: 0 0 6px; }
-.kz-end .kl-btn { margin-top: 6px; }
+.kz-end .kl-btn { margin-top: 12px; width: 100%; max-width: 280px; }
 
 .z-art .a-tray { fill: var(--z-surface-2); }
 .z-art .a-kz1 { fill: var(--z-kz1); }
