@@ -95,9 +95,9 @@ items:
     status: done
     evidence: "PR feat/kiss: tests/unit/kiss.test.mjs (flag preview and off in the app, every card NL + EN at most three short lines, hidden small print stays for screen readers, 15px floor, icons), tests/e2e/kiss.spec.mjs (card once and from ?, clock waits, icon buttons keep their names, hover and long-press popover, Honeybomb ?, folded clue list, short unlock card, flag off unchanged); before/after shots"
   - id: game-research
-    title: "Research note: the most played and loved casual games 2024-2026, what is trademark-risky, ten own variant ideas for Zirabo (Mark 17 Dec: \"zelfbedachte varianten beter\")"
+    title: "Research note: the most played and loved casual games 2024-2026, what is trademark-risky, eight own variant ideas for Zirabo (Mark 17 Dec: \"zelfbedachte varianten beter\")"
     status: done
-    evidence: "docs/plans/game-research.md (agy draft, every kept claim re-checked against its linked source)"
+    evidence: "docs/plans/game-research.md (agy draft, every kept claim re-checked against its linked source; agy review worked in)"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo
