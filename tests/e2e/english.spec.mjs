@@ -117,3 +117,74 @@ test('flag taal-en off: every page stays Dutch, no Taal card', async ({ page }) 
   await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
   await expect(page.locator('#newPuzzle')).toHaveText('Nieuwe puzzel');
 });
+
+// Every string in both languages (Mark, 17 Dec 2026: "niet alles is in Nederlands en Engels. Komt dat wel?").
+// The word list above only knows the Dutch words someone thought of. This one needs no list: each page and
+// each card (how-to, unlock, end card) is read in Dutch and in English, and a text that is the same in both
+// is a missing translation, unless it is a name or a word that both languages share (SAME).
+const SAME = /^(Zirabo|Honeybomb|Sudoku|Sudoku · Zirabo|Later|Westerweel Works|Privacy|Hints?|NL|EN|OK|Start|Normaal|Normal|Tempo|Nederlands|English|4 letters|Pauze?|Archief \(volledige versie\)|[\W\d_]*|[A-Z]|\d+[×x]\d+|\d+ ?(letters)?)$/;
+function shownTexts() {
+  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, #clue, .wr-board, .kw-keys, .sd-grid, .sd-pad, .st-grid, .tw-board, .kz-tray, .sc-tubes, .z-art, [data-no-swap], [lang="nl"]:not(html), .kl-timer, [hidden], script, style, noscript, option');
+  const out = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!el || skip(el)) continue;
+    if (getComputedStyle(el).display === 'none') continue;
+    const t = n.data.replace(/\s+/g, ' ').trim();
+    if (t) out.push(t);
+  }
+  for (const el of document.querySelectorAll('[aria-label], [title], [data-tip], [placeholder]')) {
+    if (skip(el)) continue;
+    for (const a of ['aria-label', 'title', 'data-tip', 'placeholder']) { const v = el.getAttribute(a); if (v) out.push(v.trim()); }
+  }
+  out.push(document.title);
+  return out;
+}
+const STATES = [
+  ...PAGES.map(([name, path]) => [name, path, null]),
+  ['how-to card', '/klassiek/sterren/?niveau=6&nr=layout01', async (page) => { await page.locator('.kl-help').click(); await expect(page.locator('dialog.how[open]')).toBeVisible(); }],
+  ['unlock card', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01', async (page) => { await page.locator('#levels [data-locked="true"]').first().click(); await expect(page.locator('#unlockDialog[open]')).toBeVisible(); }],
+  ['end card (Woordraden, played)', '/klassiek/woordraden/?niveau=4&nr=layout01', async (page) => {
+    const answer = await page.evaluate(async () => {
+      const lang = document.querySelector('#langs [aria-pressed="true"]').dataset.lang;
+      const d = await (await fetch(`/klassiek/woordraden/${lang}-4.json`)).json();
+      const { answerFor } = await import('/js/klassiek/guess.js');
+      return answerFor(d.answers, { kind: 'extra', seed: 'layout01' }, '2026-12-05');
+    });
+    await page.keyboard.type(answer.toLowerCase());
+    await expect(page.locator('#endCard')).toBeVisible();
+  }],
+  ...[['tweeling', 'endCard'], ['kiezels', 'end'], ['schenken', 'doneCard']].map(([g, id]) => [`end card (${g})`, `/klassiek/${g}/?niveau=${g === 'kiezels' ? 'rustig' : '4'}&nr=layout01`, async (page) => {
+    await page.evaluate((i) => { document.getElementById(i).hidden = false; }, id);
+  }]),
+];
+for (const [name, path, open] of STATES) {
+  test(`both languages: ${name} has no text that is the same in Dutch and English`, async ({ browser }) => {
+    const read = async (lang) => {
+      const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json' });
+      const page = await ctx.newPage();
+      await page.addInitScript((l) => {
+        if (sessionStorage.getItem('zb-l')) return;
+        sessionStorage.setItem('zb-l', '1');
+        localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify(l));
+      }, lang);
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('html')).not.toHaveAttribute('data-lang-wait', '');
+      if (name === 'home') await expect(page.locator('#app[data-ready="true"]')).toBeVisible();
+      else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
+      else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
+      else await expect(page.locator('#levels button').first()).toBeVisible();
+      if (open) await open(page);
+      await page.waitForTimeout(300);
+      const texts = await page.evaluate(shownTexts);
+      await ctx.close();
+      return texts;
+    };
+    const nl = new Set(await read('nl'));
+    const en = await read('en');
+    const same = [...new Set(en.filter((t) => nl.has(t) && !SAME.test(t)))];
+    expect(same).toEqual([]);
+  });
+}

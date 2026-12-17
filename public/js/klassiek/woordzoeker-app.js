@@ -42,7 +42,7 @@ async function boot() {
   st.puzzle = generateWordSearch({ words: theme.words, size: size.size, count: size.words, seed: ctx.pick.seed, theme: theme.id });
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
-  $('meta').append(...(title ? [`${title} · `] : []), `${tx('Thema', 'Theme')}: `, h('span', { lang: 'nl' }, theme.title));
+  $('meta').append(...(title ? [`${title} · `] : []), `${tx('Thema', 'Theme (Dutch words)')}: `, h('span', { lang: 'nl' }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
