@@ -9,8 +9,9 @@ Writes one release on the production track: status "completed" (all users), or "
 --fraction (a staged rollout), or "draft" with --draft (Play Console sends it). The notes file is
 {"nl-NL": "...", "en-US": "..."}, at most 500 characters each. An app that was never published (a "draft app"
 in Play's words) takes only --draft: Play answers "Only releases with status draft may be created on
-draft app", and Mark sends the first release for review from Play Console. The track's older draft is replaced; a
-release that is live (completed, in progress, halted) stays as it is. Without --commit the edit is
+draft app", and Mark sends the first release for review from Play Console. A full release replaces every other
+release on the track; a staged rollout keeps only the full release it rolls out over; a draft keeps
+what is live and replaces an older draft. Without --commit the edit is
 validated and deleted (a dry run). The commit asks for changesInReviewBehavior=ERROR_IF_IN_REVIEW: it
 fails instead of cancelling a review in progress.
 
@@ -57,7 +58,15 @@ def main():
         if code not in known:
             sys.exit(f"version code {code} is not on Google Play (known: {sorted(known)}): upload it first with scripts/play-internal.py")
         current = ok(s.get(f"{api}/tracks/{TRACK}", timeout=120))
-        kept = [r for r in current.get("releases", []) if r.get("status") not in ("draft",) and str(code) not in r.get("versionCodes", [])]
+        # Play allows one completed and one in-progress release per track: a full release replaces them
+        # all; a staged rollout keeps only the full release it rolls out over; a draft keeps what is live
+        others = [r for r in current.get("releases", []) if str(code) not in r.get("versionCodes", [])]
+        if release["status"] == "completed":
+            kept = []
+        elif release["status"] == "inProgress":
+            kept = [r for r in others if r.get("status") == "completed"]
+        else:
+            kept = [r for r in others if r.get("status") != "draft"]
         ok(s.put(f"{api}/tracks/{TRACK}", json={"track": TRACK, "releases": [*kept, release]}, timeout=120))
         ok(s.post(f"{api}:validate", timeout=120))
         if commit:
