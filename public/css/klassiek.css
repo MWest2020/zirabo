@@ -72,8 +72,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
    (the bar under the game is hidden when Schenken is solved or a puzzle is locked) */
 .kl[data-game]::after { content: ""; flex: none; margin-top: auto; margin-bottom: -12px; }
 /* a line that belongs to the board (Woordzoeker's theme, Tweeling's points) goes with the group */
-.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) { margin-top: auto; }
-.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) ~ :is(.tw-bar, main) { margin-top: 0; }
+.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar):not([hidden]) { margin-top: auto; }
+.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar):not([hidden]) ~ :is(.tw-bar, main) { margin-top: 0; }
 .kl[data-game] > main {
   justify-content: center;
   padding: var(--pp);
