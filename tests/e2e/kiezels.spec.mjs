@@ -42,6 +42,15 @@ test('the tile in Klassiekers plays at once; keys move, turn and drop; a row fal
   expect((await state(page)).piece.c).toBe(s0.piece.c + 1);
   await page.keyboard.press('ArrowDown');
   expect((await state(page)).piece.r).toBe(s0.piece.r + 2);
+  // turning: arrow up, or X (a single pebble has nothing to turn)
+  if (s0.shape !== 'een') {
+    await page.keyboard.press('ArrowUp');
+    expect((await state(page)).piece.cells).not.toEqual(s0.piece.cells);
+    await page.keyboard.press('x');
+    await page.keyboard.press('X');
+    await page.keyboard.press('ArrowUp');
+    expect((await state(page)).piece.cells).toEqual(s0.piece.cells);
+  }
   await page.keyboard.press('Space');
   const s1 = await state(page);
   expect(s1.i).toBe(1);

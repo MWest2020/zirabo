@@ -97,7 +97,7 @@ function togglePause() {
 
 // ---------- moves ----------
 
-const live = () => !st.ended && !st.busy && !st.paused && !!st.g?.piece;
+const live = () => !st.ended && !st.busy && !st.paused && !!st.g?.piece && !howOpen() && !document.querySelector('dialog[open]');
 
 function act(fn) {
   if (!live()) return;
@@ -173,7 +173,6 @@ function render() {
   [...$('next').children].forEach((cell, i) => { cell.className = on.has(i) ? `kz-cell p${n.colour}` : 'kz-cell'; });
   $('next').setAttribute('aria-label', `Hierna: ${n.cells.length === 1 ? 'één kiezel' : `${n.cells.length} kiezels`}, ${MARKS[n.colour]}`);
   $('score').textContent = String(g.score);
-  $('score').setAttribute('aria-label', `Punten: ${g.score}`);
 }
 
 function draw(board, piece, fading) {
@@ -204,7 +203,7 @@ function end() {
   $('end').hidden = false;
   $('tools').hidden = true;
   status('Het bakje is vol.');
-  $('againBtn').focus({ preventScroll: true });
+  if (!document.querySelector('dialog[open]')) $('againBtn').focus({ preventScroll: true });
 }
 
 function status(text) { $('status').textContent = text; }
@@ -252,13 +251,15 @@ function bindTouch() {
   const tray = $('tray');
   let t = null;
   tray.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary) return;
-    t = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, at: performance.now(), moved: 0 };
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // a gesture belongs to the group that was falling when it started
+    t = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, at: performance.now(), moved: 0, i: st.g?.i };
     tray.setPointerCapture?.(e.pointerId);
   });
   tray.addEventListener('pointermove', (e) => {
-    if (!t || e.pointerId !== t.id || !live()) return;
+    if (!t || e.pointerId !== t.id || !live() || t.i !== st.g.i) return;
     const cw = tray.clientWidth / W;
+    if (!(cw > 0)) return;
     while (e.clientX - t.last >= cw) { t.last += cw; t.moved++; act(() => move(st.g, 1)); }
     while (t.last - e.clientX >= cw) { t.last -= cw; t.moved++; act(() => move(st.g, -1)); }
   });
@@ -268,14 +269,17 @@ function bindTouch() {
     const dy = e.clientY - t.y;
     const dt = Math.max(1, performance.now() - t.at);
     const moved = t.moved;
+    const same = t.i === st.g?.i;
     t = null;
     if (e.type === 'pointercancel') return;
     if (st.paused) { if (Math.hypot(dx, dy) < 12) togglePause(); return; }
+    if (!same) return;
     if (!moved && dy > 48 && Math.abs(dx) < dy && dy / dt > 0.35) { dropNow(); return; }
     if (!moved && Math.hypot(dx, dy) < 12) act(() => rotate(st.g));
   };
   tray.addEventListener('pointerup', up);
   tray.addEventListener('pointercancel', up);
+  tray.addEventListener('lostpointercapture', () => { t = null; });
 }
 
 /** Localhost with a port only (the e2e tests, never a preview, the public site or the app): set a board. */

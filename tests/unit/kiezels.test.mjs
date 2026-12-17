@@ -62,10 +62,10 @@ test('the order of the groups and their colours follow from the seed', () => {
   const c = Array.from({ length: 30 }, (_, i) => pieceAt('seed2', i));
   assert.deepEqual(a, b);
   assert.notDeepEqual(a.map((p) => `${p.shape}${p.colour}`), c.map((p) => `${p.shape}${p.colour}`));
-  // every bag of seven holds every group (the single pebble once, the others twice)
+  // every bag of eight holds every group twice
   for (let bag = 0; bag < 5; bag++) {
-    const names = Array.from({ length: 7 }, (_, k) => pieceAt('seed1', bag * 7 + k).shape).sort();
-    assert.deepEqual(names, ['drie', 'drie', 'een', 'hoek', 'hoek', 'twee', 'twee']);
+    const names = Array.from({ length: 8 }, (_, k) => pieceAt('seed1', bag * 8 + k).shape).sort();
+    assert.deepEqual(names, ['drie', 'drie', 'een', 'een', 'hoek', 'hoek', 'twee', 'twee']);
   }
   const g = newGame('seed1');
   assert.equal(g.piece.shape, a[0].shape);
@@ -90,6 +90,30 @@ test('moving and turning: walls and pebbles stop it; a turn against a wall shift
   assert.equal(move(g, 1), false);
   assert.equal(rotate(g), false, 'a single pebble has nothing to turn');
   assert.equal(fits(g.board, [[0, 0]], 5, 5), false);
+  // at the very top a straight three still turns upright: it shifts a row down
+  const top = newGame('top');
+  top.piece = { shape: 'drie', colour: 1, cells: SHAPES.drie.map((x) => x.slice()), r: 0, c: 3 };
+  assert.ok(rotate(top));
+  assert.ok(top.piece.cells.every(([dr]) => top.piece.r + dr >= 0));
+  // against the right wall, upright then flat: it shifts left
+  for (let k = 0; k < 10; k++) move(top, 1);
+  assert.equal(top.piece.c, W - 1);
+  assert.ok(rotate(top));
+  assert.ok(top.piece.cells.every(([, dc]) => top.piece.c + dc < W));
+  // the pair and the bent three turn through four quarters and come back
+  for (const shape of ['twee', 'hoek']) {
+    const t = newGame(shape);
+    t.piece = { shape, colour: 2, cells: SHAPES[shape].map((x) => x.slice()), r: 6, c: 3 };
+    for (let k = 0; k < 4; k++) assert.ok(rotate(t), `${shape} turn ${k + 1}`);
+    assert.deepEqual(t.piece.cells, SHAPES[shape]);
+  }
+  // boxed in on every side: no turn
+  const boxed = newGame('boxed');
+  boxed.board = board(Array.from({ length: H }, () => '1111.111'));
+  boxed.piece = { shape: 'twee', colour: 2, cells: [[0, 0], [1, 0]], r: 5, c: 4 };
+  boxed.board[5 * W + 4] = 0;
+  boxed.board[6 * W + 4] = 0;
+  assert.equal(rotate(boxed), false);
 });
 
 test('a group falls row by row and rests on the floor; the next one comes', () => {
@@ -170,6 +194,12 @@ test('a game is kept and picked up again; a tampered save starts afresh', () => 
   assert.deepEqual([back.piece.r, back.piece.c, norm(back.piece.cells)], [g.piece.r, g.piece.c, norm(g.piece.cells)]);
   assert.equal(restore(saved, 'other'), null);
   assert.equal(restore({ ...saved, board: saved.board.map(() => 9) }, 'keep'), null);
+  // a tampered score or row count never counts
+  for (const bad of [Infinity, -5, 1.5, '99', null]) {
+    const r = restore({ ...saved, score: bad, rows: bad }, 'keep');
+    assert.equal(r.score, 0, String(bad));
+    assert.equal(r.rows, 0, String(bad));
+  }
   // a falling group with another shape than the counter says is put back at the top
   const odd = restore({ ...saved, piece: { cells: [[0, 0], [0, 1], [0, 2], [0, 3]], r: 3, c: 0 } }, 'keep');
   assert.equal(odd.piece.cells.length, pieceAt('keep', saved.i).cells.length);

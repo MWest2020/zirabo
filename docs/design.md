@@ -747,7 +747,7 @@ look; only the broad idea (shapes fall, full rows go) is the genre's.
 
 - **Our own pieces.** Small groups of one to three pebbles only: a single pebble, a pair, a straight
   three and a bent three (`SHAPES` in `public/js/klassiek/kiezels.js`). No group of four exists in the
-  game. A bag of seven (the single once, the others twice) from the seed keeps the mix fair.
+  game. A bag of eight (every group twice) from the seed keeps the mix fair.
 - **Colour matters.** Every group has one of four colours. A full row clears, and a full row in one
   colour counts three times, so a player chooses between a quick row and a patient one-colour row.
 - **Pebbles roll.** After a clear every loose pebble rolls down its own column (cascade gravity), so

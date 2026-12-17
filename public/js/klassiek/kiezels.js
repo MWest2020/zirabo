@@ -27,8 +27,8 @@ export const SHAPES = Object.freeze({
   drie: [[0, -1], [0, 0], [0, 1]],
   hoek: [[0, 0], [0, 1], [1, 0]],
 });
-/** One bag: every group, the single pebble once and the others twice. */
-const BAG = ['een', 'twee', 'twee', 'drie', 'drie', 'hoek', 'hoek'];
+/** One bag of eight: every group twice. */
+const BAG = ['een', 'een', 'twee', 'twee', 'drie', 'drie', 'hoek', 'hoek'];
 
 export const ROW_POINTS = 10;
 export const MONO_FACTOR = 3;
@@ -84,12 +84,12 @@ export function move(g, dc) {
   return true;
 }
 
-/** A quarter turn clockwise; against a wall or a pebble it shifts one or two columns, or one row up. */
+/** A quarter turn clockwise; against a wall, the top or a pebble it shifts one or two columns, or a row. */
 export function rotate(g) {
   const p = g.piece;
   if (g.over || !p || p.shape === 'een') return false;
   const cells = turned(p.cells);
-  for (const [dr, dc] of [[0, 0], [0, -1], [0, 1], [0, -2], [0, 2], [-1, 0]]) {
+  for (const [dr, dc] of [[0, 0], [0, -1], [0, 1], [0, -2], [0, 2], [1, 0], [-1, 0]]) {
     if (fits(g.board, cells, p.r + dr, p.c + dc)) {
       p.cells = cells;
       p.r += dr;
@@ -190,9 +190,10 @@ export const snapshot = (g) => ({ seed: g.seed, board: g.board.slice(), i: g.i, 
 
 export function restore(saved, seed) {
   const ok = saved && saved.seed === String(seed) && Array.isArray(saved.board) && saved.board.length === W * H
-    && saved.board.every((v) => Number.isInteger(v) && v >= 0 && v <= COLOURS) && Number.isInteger(saved.i) && saved.i >= 0;
+    && saved.board.every((v) => Number.isInteger(v) && v >= 0 && v <= COLOURS) && Number.isSafeInteger(saved.i) && saved.i >= 0;
   if (!ok) return null;
-  const g = { seed: String(seed), board: saved.board.slice(), i: saved.i, piece: null, score: Number(saved.score) || 0, rows: Number(saved.rows) || 0, over: false };
+  const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+  const g = { seed: String(seed), board: saved.board.slice(), i: saved.i, piece: null, score: count(saved.score), rows: count(saved.rows), over: false };
   spawn(g);
   // the falling group where it was, when that is still a fair place for its own shape
   const sp = saved.piece;
