@@ -106,7 +106,7 @@ function bindLangs() {
 
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog, input, textarea')) return;
+    if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key;
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }

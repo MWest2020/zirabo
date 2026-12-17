@@ -36,8 +36,10 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  pointer-events: none;
 }
-[data-tip] { -webkit-touch-callout: none; }
+/* a long press shows the popover: no callout, no text selection, no link drag */
+[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 
 /* the "?" in a game's header, next to the clock */
 .kl-help { font-size: 1.2rem; cursor: pointer; padding: 0; }
@@ -124,12 +126,18 @@ dialog.how h2 {
 .kw-all summary {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  list-style: none;
   min-height: 44px;
   padding: 6px 2px;
   font-weight: 650;
   color: var(--z-link, inherit);
   cursor: pointer;
 }
+.kw-all summary::-webkit-details-marker { display: none; }
+/* the fold's own arrow (inline-flex drops the browser's marker) */
+.kw-all summary::before { content: "▸"; font-size: 1.1em; line-height: 1; }
+.kw-all[open] summary::before { content: "▾"; }
 .kw-all summary:focus-visible { outline: 3px solid var(--z-focus, #2563eb); outline-offset: 2px; }
 .how-lines li { text-wrap: balance; }
 

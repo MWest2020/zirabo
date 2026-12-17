@@ -102,8 +102,9 @@ async function boot() {
     initTips();
   }
   bindStatic();
-  await loadPuzzle();
-  if (state.kiss && !howSeen('honeybomb')) openHowTo();
+  const shown = await loadPuzzle();
+  // once, before the first play: not over a load error or today's result
+  if (state.kiss && shown && state.round?.phase === 'idle' && !howSeen('honeybomb')) openHowTo(true);
   if (state.practice) watchUnlock(); // after the first puzzle: an answer never races its load
 }
 
@@ -287,11 +288,19 @@ function bindStatic() {
   }
   $('playBtn').addEventListener('click', startRound);
   if (state.kiss) {
-    // the "?" opens the how-to card; the card links to About
-    $('aboutLink').addEventListener('click', (e) => {
+    // the "?" opens the how-to card (About stays in the footer); never during a round: the fuse burns on
+    const help = $('aboutLink');
+    help.setAttribute('role', 'button');
+    const busy = () => ['ready', 'set', 'go'].includes(state.round?.phase);
+    help.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      openHowTo();
+      if (!busy()) openHowTo();
+    });
+    help.addEventListener('keydown', (e) => {
+      if (e.key !== ' ') return;
+      e.preventDefault();
+      if (!busy()) openHowTo();
     });
   }
   bindLevelButtons($('levelSwitch'));
@@ -350,13 +359,20 @@ function syncLevelButtons(group, stats = loadStats(state.lang)) {
       // the line under the switch, per level, in the popover
       b.title = '';
       b.dataset.tip = levelInfo(state.lang, lvl) + (done ? ` · ${t(state.lang, 'levelPlayed')}` : '');
+      if (done) {
+        // the popover is for the eye; a screen reader hears "played today" in the name
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = ` (${t(state.lang, 'levelPlayed')})`;
+        b.append(sr);
+      }
     } else b.title = done ? t(state.lang, 'levelPlayed') : '';
   }
 }
 
-function openHowTo() {
+function openHowTo(auto = false) {
   // Honeybomb's own start card has Spelen already: this card's button is OK
-  showHowTo('honeybomb', { lang: state.lang, okLabel: 'gotIt' });
+  showHowTo('honeybomb', { lang: state.lang, okLabel: 'gotIt', auto });
 }
 
 function bindLevelButtons(group) {

@@ -220,7 +220,8 @@ function renderFull(cfg, host) {
     return;
   }
   if (mode === 'code') {
-    if (!kiss) box.append(h('p', { class: 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
+    // KISS: for the eye in the popover of "Ik heb al een code"; a screen reader still hears it
+    box.append(h('p', { class: kiss ? 'kl-hint sr-only' : 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
     const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? 'Ook een Bazibo-code' : null }, 'Ik heb al een code');
     has.addEventListener('click', () => openGate(() => openCodeCard({ cfg, host }, { after: again })));
     box.append(h('div', { class: 'kl-actions' }, btn, has));

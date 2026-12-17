@@ -165,7 +165,7 @@ function bindTools() {
 
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog, input, textarea')) return;
+    if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || !st.p || st.done) return;
     const k = e.key;
     // letters and Backspace from anywhere on the page (nothing else here takes typing)

@@ -14,10 +14,20 @@ async function open(page, path, { flags, lang } = {}) {
   await page.goto(path);
 }
 
-/** Gone for the eye: no box bigger than the 1px of the sr-only rule (or not there at all). */
+/** Gone for the eye, there for a screen reader: in the page, with the 1px box of the sr-only rule. */
 async function expectSrOnly(locator) {
+  await expect(locator).toBeAttached();
   const box = await locator.boundingBox();
-  if (box) expect(box.width * box.height).toBeLessThanOrEqual(1);
+  expect(box, 'sr-only, not display:none').not.toBeNull();
+  expect(box.width * box.height).toBeLessThanOrEqual(1);
+}
+
+const NUMBERS = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
+async function passGate(page) {
+  const text = await page.locator('#gateQuestion').textContent();
+  const [, a, b] = /Hoeveel is (\S+) keer (\S+)\?/.exec(text);
+  await page.locator('#gateAnswer').fill(String(NUMBERS.indexOf(a) * NUMBERS.indexOf(b)));
+  await page.locator('#gateOk').click();
 }
 
 test('sudoku: the card once before the first play, the clock waits, "?" opens it again', async ({ page }) => {
@@ -37,8 +47,17 @@ test('sudoku: the card once before the first play, the clock waits, "?" opens it
   await expect(page.locator('#howDialog')).toHaveCount(0);
   await page.locator('#howBtn').click();
   await expect(page.locator('#howDialog')).toBeVisible();
+  // the clock stands still while the card is open from the "?", and the keys do not reach the board
+  const before = await page.locator('#timer').textContent();
+  const fives = await page.locator('.sd-cell', { hasText: /^5$/ }).count();
+  await page.keyboard.press('5');
+  await page.clock.runFor(5000);
+  await expect(page.locator('#timer')).toHaveText(before);
+  await expect(page.locator('.sd-cell', { hasText: /^5$/ })).toHaveCount(fives);
   await page.keyboard.press('Escape');
   await expect(page.locator('#howDialog')).toBeHidden();
+  await page.clock.runFor(3000);
+  await expect(page.locator('#timer')).not.toHaveText(before);
 });
 
 test('sudoku: no small print; icon buttons keep their name; at least 15px', async ({ page }, info) => {
@@ -81,10 +100,18 @@ test('a long press shows the name and does not press the button', async ({ page 
   await auto.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, clientX: at.x, clientY: at.y, bubbles: true });
   await auto.dispatchEvent('click');
   await expect(auto).toHaveAttribute('aria-pressed', 'true');
-  // a plain tap afterwards does press it
-  await page.clock.runFor(500);
-  await auto.click();
+  // a quick tap right after a long press that sent no click does press it
+  await auto.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, clientX: at.x, clientY: at.y, bubbles: true });
+  await auto.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, clientX: at.x, clientY: at.y, bubbles: true });
+  await auto.dispatchEvent('click');
   await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  // a finger that slides away is no long press
+  await page.clock.runFor(2000);
+  await expect(page.locator('#zTip')).toBeHidden();
+  await auto.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, clientX: at.x, clientY: at.y, bubbles: true });
+  await auto.dispatchEvent('pointermove', { pointerType: 'touch', isPrimary: true, clientX: at.x, clientY: at.y + 40, bubbles: true });
+  await page.clock.runFor(600);
+  await expect(page.locator('#zTip')).toBeHidden();
 });
 
 test('woordraden: the marks are on the card, not on the page; English with Honeybomb\'s English', async ({ page }) => {
@@ -158,6 +185,12 @@ test('the unlock card and the code card are short', async ({ page }) => {
   const dlg = page.locator('#unlockDialog');
   await expect(dlg).toContainText('Eén keer €1: elk niveau en het archief, in elk spel.');
   await expect(dlg.locator('p')).toHaveCount(1);
+  await page.locator('#codeStart').click();
+  await passGate(page);
+  await expect(dlg.locator('.kl-steps li')).toHaveText(['Betaal €1 bij Stripe.', 'Je code staat op het scherm en in je mail.', 'Plak hem hieronder.']);
+  await expect(dlg).toContainText('Een Bazibo-code werkt ook.');
+  await expect(dlg.locator('#payLink')).toBeVisible();
+  await expect(dlg.locator('#codeInput')).toBeVisible();
 });
 
 test('flag off: the pages as before (no card, no "?", captions and small print)', async ({ page }) => {
@@ -173,4 +206,15 @@ test('flag off: the pages as before (no card, no "?", captions and small print)'
   await expect(page.locator('#playBtn')).toBeVisible();
   await expect(page.locator('#howDialog')).toHaveCount(0);
   await expect(page.locator('#levelInfo')).toBeVisible();
+  await page.goto('/klassiek/woordraden/');
+  await expect(page.locator('.wr-legend')).toBeVisible();
+  await expect(page.locator('#howBtn')).toHaveCount(0);
+  await page.goto('/klassiek/sterren/');
+  await expect(page.locator('#rules')).toBeVisible();
+  await expect(page.locator('#hintBtn')).toHaveText('Hint');
+  await page.goto('/klassiek/kruiswoord/');
+  await expect(page.locator('#clues .kw-li').first()).toBeVisible();
+  await expect(page.locator('#clues details')).toHaveCount(0);
+  await page.goto('/puzzels/instellingen/');
+  await expect(page.locator('#themeHint')).toBeVisible();
 });

@@ -92,17 +92,19 @@ function art(game) {
  * Opens the how-to card of `game` (a <dialog id="howDialog">, made once). Closing it in any way
  * (Spelen, Escape) marks it seen on this device.
  */
-export function showHowTo(game, { lang = howLang(), onClose = null, okLabel = null } = {}) {
+export function showHowTo(game, { lang = howLang(), onClose = null, okLabel = null, auto = false } = {}) {
   const text = HOWTO[game]?.[lang] ?? HOWTO[game]?.nl;
   if (!text) return null;
   const ui = UI[lang] ?? UI.nl;
   let dlg = document.getElementById('howDialog');
+  if (dlg?.open) return dlg; // already on screen
   if (!dlg) {
     dlg = el('dialog', { id: 'howDialog', class: 'how', 'aria-labelledby': 'howTitle' });
     (document.getElementById('app') ?? document.body).append(dlg);
   }
   dlg.textContent = '';
   dlg.dataset.game = game;
+  dlg.lang = lang; // an English card on a Dutch page is read with an English voice
   const lines = el('ul', { class: 'how-lines' });
   for (const line of text) {
     if (Array.isArray(line)) {
@@ -111,26 +113,31 @@ export function showHowTo(game, { lang = howLang(), onClose = null, okLabel = nu
     } else lines.append(el('li', {}, line));
   }
   const ok = el('button', { type: 'button', class: 'kl-btn kl-primary how-ok', id: 'howOk' }, okLabel === 'gotIt' ? ui.gotIt : ui.ok);
-  ok.addEventListener('click', () => dlg.close());
-  const parts = [art(game), el('h2', { id: 'howTitle' }, ui.title), lines];
-  parts.push(ok);
-  dlg.append(...parts);
-  dlg.addEventListener('close', () => {
+  dlg.append(art(game), el('h2', { id: 'howTitle' }, ui.title), lines, ok);
+  const native = typeof dlg.showModal === 'function' && typeof dlg.close === 'function';
+  const closed = () => {
     markSeen(game);
+    document.dispatchEvent(new CustomEvent('zb:how', { detail: 'close' }));
     onClose?.();
-  }, { once: true });
-  if (typeof dlg.showModal === 'function') {
-    if (!dlg.open) dlg.showModal();
-  } else dlg.setAttribute('open', '');
-  // the button has the focus (Enter closes the card) without a ring for a finger or a mouse
-  ok.focus({ preventScroll: true, focusVisible: false });
+  };
+  if (native) {
+    dlg.addEventListener('close', closed, { once: true });
+    ok.addEventListener('click', () => dlg.close());
+  } else {
+    ok.addEventListener('click', () => { dlg.removeAttribute('open'); closed(); }, { once: true });
+  }
+  // a clock on the page waits while the card is open (shell.js stopwatch)
+  document.dispatchEvent(new CustomEvent('zb:how', { detail: 'open' }));
+  if (native) dlg.showModal(); else dlg.setAttribute('open', '');
+  // Enter closes the card; shown by itself, no focus ring for a finger or a mouse
+  ok.focus(auto ? { preventScroll: true, focusVisible: false } : { preventScroll: true });
   return dlg;
 }
 
 /** The round "?" button that opens the card again (`into`: where it goes; `before`: the node it precedes). */
 export function helpButton(game, { lang = howLang(), into, before = null, className = 'kl-back kl-help' } = {}) {
   const label = (UI[lang] ?? UI.nl).help;
-  const b = el('button', { type: 'button', class: className, id: 'howBtn', 'aria-label': label, 'data-tip': label, 'data-tip-at': 'end' }, '?');
+  const b = el('button', { type: 'button', class: className, id: 'howBtn', lang, 'aria-label': label, 'data-tip': label }, '?');
   b.addEventListener('click', () => showHowTo(game, { lang }));
   into.insertBefore(b, before);
   return b;
@@ -168,12 +175,17 @@ export function iconize(root = document) {
 
 let tip = null;
 let tipFor = null;
+let hoverFor = null;
 let hoverTimer = 0;
 let pressTimer = 0;
 let hideTimer = 0;
-let pressed = null;
+let pressed = null; // the control a long press showed: its click is swallowed
+let press = null; // { id, x, y } of the finger down now
 
 function place(target) {
+  // measured where it has the whole width, then moved
+  tip.style.left = '0px';
+  tip.style.top = '0px';
   const r = target.getBoundingClientRect();
   const t = tip.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
@@ -182,15 +194,15 @@ function place(target) {
   let top = r.bottom + 8;
   if (top + t.height > window.innerHeight - 8) top = r.top - t.height - 8;
   tip.style.left = `${Math.round(left)}px`;
-  tip.style.top = `${Math.round(top)}px`;
+  tip.style.top = `${Math.round(Math.max(8, top))}px`;
 }
 
 export function showTip(target) {
   const text = target?.dataset?.tip;
-  if (!text) return;
+  if (!text || !target.isConnected) return;
   clearTimeout(hideTimer);
   if (!tip) {
-    // aria-hidden: the same words are the control's own label already
+    // aria-hidden: the same words are the control's own label already (extra words have an sr-only twin)
     tip = el('div', { class: 'z-tip', id: 'zTip', 'aria-hidden': 'true' });
     document.body.append(tip);
   }
@@ -202,6 +214,8 @@ export function showTip(target) {
 
 export function hideTip() {
   clearTimeout(hoverTimer);
+  clearTimeout(hideTimer);
+  hoverFor = null;
   if (tip) tip.hidden = true;
   tipFor = null;
 }
@@ -214,8 +228,9 @@ export function initTips(doc = document) {
   doc.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     const t = of(e);
-    if (!t || t === tipFor) return;
+    if (!t || t === tipFor || t === hoverFor) return;
     clearTimeout(hoverTimer);
+    hoverFor = t;
     hoverTimer = setTimeout(() => showTip(t), 350);
   });
   doc.addEventListener('pointerout', (e) => {
@@ -228,26 +243,40 @@ export function initTips(doc = document) {
     if (t && t.matches(':focus-visible')) showTip(t);
   });
   doc.addEventListener('focusout', () => { if (!pressed) hideTip(); });
+  doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
   doc.addEventListener('pointerdown', (e) => {
-    const t = of(e);
-    if (!t) { hideTip(); return; }
-    if (e.pointerType === 'mouse') { hideTip(); return; }
+    pressed = null; // a new touch: whatever a long press showed is over
     clearTimeout(pressTimer);
+    hideTip();
+    const t = of(e);
+    if (!t || e.pointerType === 'mouse' || !e.isPrimary) { press = null; return; }
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY };
     pressTimer = setTimeout(() => {
       pressed = t;
       showTip(t);
     }, 450);
   });
-  const release = () => {
+  doc.addEventListener('pointermove', (e) => {
+    // a finger that slides is scrolling or dragging, not pressing
+    if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) clearTimeout(pressTimer);
+  });
+  doc.addEventListener('pointerup', (e) => {
+    if (press && e.pointerId !== press.id) return;
+    press = null;
     clearTimeout(pressTimer);
     if (!pressed) return;
     hideTimer = setTimeout(hideTip, 1600);
     // the click that may follow this release is swallowed below; none came: the next tap counts again
     const p = pressed;
     setTimeout(() => { if (pressed === p) pressed = null; }, 400);
-  };
-  doc.addEventListener('pointerup', release);
-  doc.addEventListener('pointercancel', () => { clearTimeout(pressTimer); pressed = null; hideTip(); });
+  });
+  doc.addEventListener('pointercancel', (e) => {
+    if (press && e.pointerId !== press.id) return;
+    press = null;
+    clearTimeout(pressTimer);
+    pressed = null;
+    hideTip();
+  });
   // a long press only shows the name: it never also presses the button, nor opens the browser's menu
   doc.addEventListener('click', (e) => {
     if (!pressed) return;

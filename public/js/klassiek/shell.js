@@ -107,7 +107,7 @@ export async function startPage({ game, levels, defaultLevel, flag }) {
     iconize();
     helpButton(game, { into: document.querySelector('.kl-top') });
     // once, before the first play; never on top of what a code from a link did
-    if (!linked && !howSeen(game)) showHowTo(game);
+    if (!linked && !howSeen(game)) showHowTo(game, { auto: true });
   }
   onUnlockChange((open) => {
     // Google Play said "not owned" after the page opened (a refund): a paid puzzle closes again
@@ -610,20 +610,23 @@ export function stopwatch(startMs, onTick) {
     clearInterval(timer);
     onTick(base);
   };
+  // KISS (howto.js): the clock waits while the how-to card is open, before the first play or from the "?"
+  const howOpen = () => document.getElementById('howDialog')?.open === true;
+  let wanted = false;
   document.addEventListener('visibilitychange', () => {
     if (stopped) return;
-    if (document.hidden) pause(); else run();
+    if (document.hidden) pause(); else if (!howOpen()) run();
+  });
+  document.addEventListener('zb:how', (e) => {
+    if (stopped) return;
+    if (e.detail === 'open') pause();
+    else if (wanted && !document.hidden) run();
   });
   let stopped = false;
   return {
     start: () => {
-      // KISS: the clock waits while the how-to card is open before the first play
-      const how = document.getElementById('howDialog');
-      if (how?.open) {
-        how.addEventListener('close', () => { if (!stopped && !document.hidden) run(); }, { once: true });
-        return;
-      }
-      if (!document.hidden) run();
+      wanted = true;
+      if (!document.hidden && !howOpen()) run();
     },
     stop: () => { stopped = true; pause(); return base; },
     pause,

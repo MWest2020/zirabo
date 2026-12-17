@@ -100,7 +100,7 @@ function bindTools() {
 
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog, input, textarea')) return;
+    if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     const k = e.key;
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     // the board's keys only while a square has the focus: elsewhere the arrows scroll and move as usual
