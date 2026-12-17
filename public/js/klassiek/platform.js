@@ -14,6 +14,8 @@ import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
 import { lang } from './lang.js';
 import { REVOKED } from './revoked.js';
 import { activate, deviceId, forgetDevices, storeClaim, HOMES, APP } from './devices.js';
+import { TEST_BUILD } from './test-build.js';
+import { testUnlockOn, showTestBadge } from './test-unlock.js';
 
 const PREFIX = 'honeybomb:v1:klassiek:';
 const DAY_MS = 86400000;
@@ -39,6 +41,31 @@ export function isPreviewHost(hostname) {
 /** True when the Klassiek pages may show: on previews and in the Android app always, elsewhere only once klassiekPublic is true. */
 export function klassiekOpen(cfg, hostname) {
   return cfg.platform?.klassiekPublic === true || isPreviewHost(hostname) || isNativeApp();
+}
+
+// ---------- the test build: everything open on a branch preview (test-unlock.js) ----------
+
+/** Any native shell (Capacitor on Android or iOS): the test build never opens anything there. */
+const anyNative = (win = globalThis.window) => isNativeApp(win) || !!win?.Capacitor?.isNativePlatform?.();
+
+/**
+ * True when this page is the test build on a branch preview (<branch>.honeybomb.pages.dev): the
+ * full version counts as owned. `flag` is for the tests; the page uses its own test-build.js, which
+ * is null in everything that ships (docs/how-to/test-build.md).
+ */
+export function testUnlocked(hostname, flag = TEST_BUILD) {
+  return testUnlockOn(flag, { host: hostname, native: anyNative() });
+}
+
+/** The test build's own texts ('settings', 'badge', 'title') for the page's language; '' outside it. */
+export function testBuildText(hostname, key) {
+  return testUnlocked(hostname) ? TEST_BUILD.strings?.[lang()]?.[key] ?? TEST_BUILD.strings?.nl?.[key] ?? '' : '';
+}
+
+// every page that loads the platform shows the badge, as soon as there is a body
+if (typeof document !== 'undefined' && testUnlocked(globalThis.location?.hostname)) {
+  if (document.body) showTestBadge(TEST_BUILD);
+  else document.addEventListener('DOMContentLoaded', () => showTestBadge(TEST_BUILD), { once: true });
 }
 
 // ---------- flags: the code's calls to the issuer (devices.js) ----------
@@ -306,6 +333,7 @@ export async function loadUnlock(cfg, hostname, { fetchFn } = {}) {
 }
 
 export function isUnlocked(cfg, hostname) {
+  if (testUnlocked(hostname)) return true;
   const mode = unlockMode(cfg, hostname);
   if (mode === 'stub') return read('unlock', null)?.kind === 'preview';
   if (mode === 'code') return codeOwned;
@@ -313,8 +341,9 @@ export function isUnlocked(cfg, hostname) {
   return false;
 }
 
-/** What keeps the full version open: 'code', 'store' or null (the stub's preview flag counts as null). */
+/** What keeps the full version open: 'test' (the test build), 'code', 'store' or null (the stub's preview flag counts as null). */
 export function unlockSource(cfg, hostname) {
+  if (testUnlocked(hostname)) return 'test';
   const mode = unlockMode(cfg, hostname);
   if (takesCode(mode) && codeOwned) return 'code';
   if (mode === 'store' && storeOwned) return 'store';

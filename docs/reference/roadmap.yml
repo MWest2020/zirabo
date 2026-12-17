@@ -178,6 +178,10 @@ items:
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done
     evidence: "PR #18 (4808da4; tests/unit/site.test.mjs, agy review fixed; store/forms.md step 6 and 13, store/listing-nl.md and scripts/play-listing.py contactWebsite use the new addresses, Play Console itself still Mark's step); 16 Dec 2026 ~02:00 CET: Pages project zirabo + CNAME zirabo.westerweel.work (proxied), curl: / and /privacy/ 200 over HTTPS, /puzzels/ /klassiek/sudoku/ /r/1 /js/theme.js 404, CSP script-src 'none'; honeybomb.pages.dev and *.honeybomb.pages.dev still 302 to cloudflareaccess.com"
+  - id: test-build
+    title: "Test build (Mark, 17 Dec 2026: \"can you do a full unlock on the zirabo preview page?\"): every branch preview (<branch>.honeybomb.pages.dev) has every level, the archive and every game open with a \"Testversie\" badge; never honeybomb.pages.dev, honeybomb.westerweel.work or the app (scripts/check-no-test-build.mjs in npm test, CI, deploy.sh, build-app and on the AAB; host check in test-unlock.js); done when a branch preview shows the badge with everything open and the AAB check is green"
+    status: todo
+    evidence: "docs/how-to/test-build.md"
   - id: play-production
     title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
     status: todo

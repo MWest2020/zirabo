@@ -2,7 +2,7 @@
 // system's), the full version (buy, restore, a code, what is free) and Over Zirabo (privacy, licences).
 import {
   klassiekOpen, isUnlocked, unlockMode, previewLock, registerOffline, loadPref, savePref,
-  unlockSource, storePrice, onUnlockChange, isNativeApp, flagOn, keptCode, codeRefusal, forgetCodeDevices,
+  unlockSource, storePrice, onUnlockChange, isNativeApp, flagOn, keptCode, codeRefusal, forgetCodeDevices, testBuildText,
   claimStoreCode,
 } from './platform.js';
 import {
@@ -193,6 +193,11 @@ function renderFull(cfg, host) {
   const again = () => renderFull(cfg, host);
   const refused = codeRefusal();
   if (isUnlocked(cfg, host)) {
+    // the test build on a branch preview (docs/how-to/test-build.md): its own words, nothing to buy or lock
+    if (unlockSource(cfg, host) === 'test') {
+      box.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'testBuildNote' }, testBuildText(host, 'settings')));
+      return;
+    }
     if (mode === 'store' && unlockSource(cfg, host) === 'store') {
       box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat, gekocht via Google Play.'));
       const claim = claimButton(cfg, host, again);

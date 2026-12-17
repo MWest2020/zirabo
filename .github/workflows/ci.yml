@@ -22,6 +22,8 @@ jobs:
         run: node generator/validate.mjs
       - name: Unit tests
         run: node --test tests/unit/
+      - name: No test build in what goes to production (docs/how-to/test-build.md)
+        run: node scripts/check-no-test-build.mjs public
       - name: Upload validation report
         if: always()
         # The report is a convenience: a full artifact quota must not fail the build.
