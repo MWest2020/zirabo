@@ -42,7 +42,7 @@ export const LOCK_POINTS = 1;
 export const ROW_POINTS = [0, 10, 30, 60, 100];
 
 /** Small shifts [rows, columns] a turn tries, in this order, when its own place is taken. */
-export const KICKS = [[0, 0], [0, -1], [0, 1], [-1, 0], [0, -2], [0, 2], [1, 0], [-1, -1], [-1, 1]];
+export const KICKS = [[0, 0], [0, -1], [0, 1], [-1, 0], [0, -2], [0, 2], [1, 0], [-2, 0], [2, 0], [-1, -1], [-1, 1]];
 
 /** The cells of `shape` after `rot` quarter turns clockwise inside its box. */
 export function cellsOf(shape, rot) {

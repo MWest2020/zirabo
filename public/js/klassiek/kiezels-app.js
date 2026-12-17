@@ -256,7 +256,7 @@ function bindKeys() {
 
 /**
  * On the tray itself: a tap turns the group, a sideways drag moves it column by column, a slow drag
- * down moves it down row by row, a quick swipe down lets it fall. When paused, a tap goes on.
+ * down moves it down row by row (and never ends in a drop), a quick swipe down lets it fall. When paused, a tap goes on.
  */
 function bindTouch() {
   const tray = $('tray');
@@ -296,7 +296,7 @@ function bindTouch() {
     if (e.type === 'pointercancel') return;
     if (st.paused) { if (Math.hypot(dx, dy) < 12) togglePause(); return; }
     if (!same) return;
-    if (!moved && dy > 48 && Math.abs(dx) < dy && dy / dt > 0.35) { dropNow(); return; }
+    if (!moved && !down && dy > 48 && Math.abs(dx) < dy && dy / dt > 0.35) { dropNow(); return; }
     if (!moved && !down && Math.hypot(dx, dy) < 12) act(() => rotate(st.g, 1));
   };
   tray.addEventListener('pointerup', up);

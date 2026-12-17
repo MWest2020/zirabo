@@ -119,6 +119,27 @@ test('turns against a wall, the floor or other pebbles shift a little; boxed in,
   place(floor, 't', 0, H - 2, 4);
   assert.ok(rotate(floor));
   assert.ok(floor.piece.cells.every(([dr]) => floor.piece.r + dr < H));
+  // the straight four flat on the floor or on a flat stack turns upright (it shifts up two rows),
+  // in every turn, both ways; upside down in the top row it turns too (it shifts down)
+  for (const [rot, dir] of [[0, 1], [0, -1], [2, 1], [2, -1]]) {
+    const low = newGame('low');
+    place(low, 'i', rot, 0, 3);
+    while (fits(low.board, low.piece.cells, low.piece.r + 1, low.piece.c)) low.piece.r += 1;
+    assert.equal(low.piece.r + low.piece.cells[0][0], H - 1, `flat on the floor (rot ${rot})`);
+    assert.ok(rotate(low, dir), `on the floor: rot ${rot} turns ${dir}`);
+    assert.ok(low.piece.cells.every(([dr]) => low.piece.r + dr < H));
+    const stack = newGame('stack');
+    stack.board = board(['1111.111111', '22222.22222', '33333.33333']);
+    place(stack, 'i', rot, H - 4 - cellsOf('i', rot)[0][0], 3);
+    assert.ok(fits(stack.board, stack.piece.cells, stack.piece.r, stack.piece.c));
+    assert.equal(fits(stack.board, stack.piece.cells, stack.piece.r + 1, stack.piece.c), false, 'resting on the stack');
+    assert.ok(rotate(stack, dir), `on a stack: rot ${rot} turns ${dir}`);
+  }
+  const high = newGame('high');
+  place(high, 'i', 2, -2, 3); // upside down, its pebbles in the top row
+  assert.ok(fits(high.board, high.piece.cells, high.piece.r, high.piece.c));
+  assert.ok(rotate(high, 1));
+  assert.ok(high.piece.cells.every(([dr]) => high.piece.r + dr >= 0));
   // walled in by pebbles on both sides: no turn, nothing moves
   const boxed = newGame('boxed');
   boxed.board = board(Array.from({ length: H }, () => '1111.111111'));

@@ -885,8 +885,8 @@ pace stay.
   so a saved game needs only its counter.
 - **Turning** a quarter at a time inside the group's box (four turns, the square looks the same in
   each); arrow up and X turn clockwise, Z the other way. When the turned group does not fit, it tries a
-  few small shifts (`KICKS`: one column either way, one row up, two columns, one row down) and stays as
-  it was when none fits.
+  few small shifts (`KICKS`: one column either way, one row up, two columns, one row down, two rows up
+  or down, so the straight four turns upright on the floor too) and stays as it was when none fits.
 - **Soft and hard drop.** Arrow down (or a slow drag down on the tray) moves one row and gives a
   fresh row of time; space (or a quick swipe down) drops it all the way.
 - **Rows.** A full row clears and **every row above moves down as a whole**: the classic behaviour.
