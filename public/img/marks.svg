@@ -54,4 +54,11 @@
     <path d="M11.5 26 H18.5 V35 A3.5 3.5 0 0 1 11.5 35 Z" fill="currentColor"/>
     <path d="M29.5 18 H36.5 V35 A3.5 3.5 0 0 1 29.5 35 Z" fill="currentColor" opacity=".45"/>
   </symbol>
+  <symbol id="kiezels" viewBox="0 0 48 48">
+    <path d="M8 6 V36 A7 7 0 0 0 15 43 H33 A7 7 0 0 0 40 36 V6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="17" cy="35" r="5.2" fill="currentColor"/>
+    <circle cx="28.5" cy="35" r="5.2" fill="currentColor" opacity=".45"/>
+    <circle cx="28.5" cy="24" r="5.2" fill="currentColor"/>
+    <circle cx="22.5" cy="10" r="5.2" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  </symbol>
 </svg>

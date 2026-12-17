@@ -29,11 +29,11 @@ export const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars', 'guess', 'pour', 'twin'];
+const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars', 'guess', 'pour', 'twin', 'pebble'];
 const TEXT = [
   ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
   ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
-  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-guess-on', 'z-guess'], ['z-pour-on', 'z-pour'], ['z-twin-on', 'z-twin'], ['z-ink-soft', 'z-surface-2'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
+  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-guess-on', 'z-guess'], ['z-pour-on', 'z-pour'], ['z-twin-on', 'z-twin'], ['z-pebble-on', 'z-pebble'], ['z-ink-soft', 'z-surface-2'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
   // a tile: name, line and state on the puzzle's soft colour; the sudoku's own digits on the board
   ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
 ];
@@ -157,7 +157,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
-  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/tweeling/index.html', 'privacy/index.html']) {
+  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');
     assert.ok(theme > 0, `${p}: no theme.js`);
@@ -196,6 +196,23 @@ test('the home: one big tile per puzzle with its own picture, no state lines, th
   const settings = read('public/puzzels/instellingen/index.html');
   for (const w of [/id="themeSwitch"/, /id="full"/, /href="\/privacy\/"/, /href="\/licenses\.txt"/, /href="\/about\?lang=nl"/]) assert.match(settings, w);
 });
+
+for (const [name, set] of [['light', light], ['dark', dark]]) {
+  test(`zirabo.css ${name}: Kiezels' four pebble colours carry their marks (dot, ring, bar, cross)`, () => {
+    const kz = [1, 2, 3, 4].map((k) => set[`z-kz${k}`]);
+    assert.ok(kz.every(Boolean), 'four pebble colours');
+    assert.equal(new Set(kz).size, 4);
+    for (const [k, bg] of kz.entries()) {
+      // the mark is drawn in the ink: never the only way to tell a colour, and clearly visible
+      assert.ok(contrast(set['z-ink'], bg) >= 4.5, `${name}: the mark on kz${k + 1} is ${contrast(set['z-ink'], bg).toFixed(2)}:1`);
+    }
+    const k = read('public/css/klassiek.css');
+    for (const n of [1, 2, 3, 4]) {
+      assert.match(k, new RegExp(`\\.kz-cell\\.p${n} \\{ background: var\\(--z-kz${n}\\); \\}`));
+      assert.match(k, new RegExp(`\\.kz-cell\\.p${n}::after \\{[^}]*var\\(--z-ink\\)`));
+    }
+  });
+}
 
 for (const [name, set] of [['light', light], ['dark', dark]]) {
   test(`zirabo.css ${name}: Tweeling's eleven tile colours carry their numbers (AA) and stand apart from the board`, () => {

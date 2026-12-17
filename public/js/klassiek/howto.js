@@ -41,6 +41,10 @@ export const HOWTO = {
     nl: ['Raad het woord in zes beurten.', ['right', 'Goede plek'], ['elsewhere', 'Zit erin, andere plek'], ['absent', 'Zit er niet in']],
     en: ['Guess the word in six tries.', ['right', 'Right place'], ['elsewhere', 'In the word, elsewhere'], ['absent', 'Not in the word']],
   },
+  kiezels: {
+    nl: ['Vul rijen met vallende kiezels.', 'Een rij in één kleur telt drie keer.', 'Tik: draai. Sleep: opzij. Veeg omlaag: val.'],
+    en: ['Fill rows with falling pebbles.', 'A row in one colour counts three times.', 'Tap: turn. Drag: move. Swipe down: drop.'],
+  },
 };
 
 const UI = {
@@ -161,6 +165,11 @@ const ICONS = {
   hint: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
   clear: '<path d="M4 7h16M10 4h4M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>',
+  right: '<path d="M9 5l7 7-7 7"/>',
+  turn: '<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17.5 3.5v4h-4"/>',
+  drop: '<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M6 20h12"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',
   restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/>',
 };
 

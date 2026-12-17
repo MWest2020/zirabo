@@ -98,6 +98,10 @@ items:
     title: "KISS step 2 (Mark 17 Dec: \"Dagpuzzel mag ook weg ... as simple as possible, not simpler\"): no Dagpuzzel badge or button; a tile tap just plays; Honeybomb's tile opens today's honeycomb (its puzzle of the day is the game); the other games have no puzzle of the day (free: the easiest level endless; €1: every level and the archive); behind the flag kiss ('preview')"
     status: done
     evidence: "PR #29: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
+  - id: kiezels
+    title: "Kiezels (Mark 17 Dec: \"Dat soort klassiekers wil je\"): Zirabo's own calm falling game in the new section Klassiekers: groups of one to three pebbles, a full row clears, a row in one colour counts three times, loose pebbles roll down after a clear; three fixed paces (Rustig free, endless); touch and keys; behind the flag kiezels ('preview')"
+    status: done
+    evidence: "PR #33: tests/unit/kiezels.test.mjs (pieces of one to three only, turns and walls, row clear, one-colour bonus, cascade chain, seeded bag, end, kept game), tests/unit/zirabo-style.test.mjs (pebble marks AA in both themes), tests/e2e/kiezels.spec.mjs (keys and fixed pace, touch tap/drag/swipe/buttons, clear, pause, end card and best, locked paces, flag off)"
   - id: tweeling
     title: "Tweeling (Mark 17 Dec: \"Dat soort klassiekers wil je\"): slide the tiles, two equal tiles become one, 4×4 free, 5×5 and 6×6 with the full version; undo one move (never a different new tile), best score per size on the device, swipe and arrow keys, a calm end card; own name and tile look; new home section Klassiekers; behind the flag tweeling ('preview')"
     status: done

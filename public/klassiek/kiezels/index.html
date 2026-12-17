@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kiezels · Zirabo</title>
+  <meta name="description" content="Kiezels: laat kleine groepjes kiezels vallen, maak rijen vol. In je eigen tempo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/kiezels-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="kiezels">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#kiezels"/></svg>
+      <h1>Kiezels</h1>
+      <span class="kl-timer"><span class="sr-only">Punten: </span><span id="score">0</span></span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Tempo" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <p class="st-rules" id="rules">Een volle rij verdwijnt; een volle rij in één kleur telt drie keer. Daarna rollen losse kiezels omlaag. Tik: draaien, sleep: opzij, veeg omlaag: laten vallen.</p>
+    <main class="kz-main">
+      <div class="kz-tray" id="tray" role="group" aria-label="Het bakje met kiezels, 8 breed en 14 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze."></div>
+      <aside class="kz-side">
+        <p class="kz-side-label" aria-hidden="true">Hierna</p>
+        <div class="kz-next" id="next" role="img" aria-label="Hierna"></div>
+      </aside>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <section class="kz-end" id="end" hidden aria-labelledby="endTitle">
+      <h2 id="endTitle">Het bakje is vol</h2>
+      <p id="endScore"></p>
+      <p id="endBest"></p>
+      <button type="button" class="kl-btn kl-primary" id="againBtn">Nieuw spel</button>
+    </section>
+    <div class="sd-tools kz-tools" id="tools">
+      <button type="button" class="kl-btn" id="leftBtn" data-icon="left" data-label="Naar links">◀ Links</button>
+      <button type="button" class="kl-btn" id="turnBtn" data-icon="turn" data-label="Draaien">⟳ Draaien</button>
+      <button type="button" class="kl-btn" id="rightBtn" data-icon="right" data-label="Naar rechts">▶ Rechts</button>
+      <button type="button" class="kl-btn" id="dropBtn" data-icon="drop" data-label="Laten vallen">⤓ Vallen</button>
+      <button type="button" class="kl-btn" id="pauseBtn" data-icon="pause" data-label="Pauze" aria-pressed="false">Ⅱ Pauze</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer spellen"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Kiezels heeft JavaScript nodig.</p></noscript>
+</body>
+</html>
