@@ -222,7 +222,7 @@ const FORGET_PROBLEM = {
 export function forgetText(scope, r) {
   if (r.result === 'ok') {
     const gone = scope === 'this' ? 'Dit apparaat is vergeten; de code is van dit apparaat gehaald.'
-      : r.forgotten === 1 ? '1 ander apparaat is vergeten.' : Number.isInteger(r.forgotten)
+      : r.forgotten === 1 ? tx('1 ander apparaat is vergeten.', '1 other device is forgotten.') : Number.isInteger(r.forgotten)
         ? tx(`${r.forgotten} andere apparaten zijn vergeten.`, `${r.forgotten} other devices are forgotten.`)
         : tx('De andere apparaten zijn vergeten.', 'The other devices are forgotten.');
     return scope === 'this' ? gone : [gone, countLine(r)].filter(Boolean).join(' ');
@@ -411,7 +411,7 @@ export function puzzleUrl(game, level, { date, seed } = {}) {
 export function puzzleTitle(pick, kiss = kissPage) {
   if (pick.kind === 'daily') return `${tx('Puzzel van vandaag', "Today's puzzle")} · ${dateLabel(pick.date)}`;
   if (pick.kind === 'archive') return `${tx('Archief', 'Archive')} · ${dateLabel(pick.date)}`;
-  return kiss ? '' : 'Nieuwe puzzel';
+  return kiss ? '' : tx('Nieuwe puzzel', 'New puzzle');
 }
 
 /**

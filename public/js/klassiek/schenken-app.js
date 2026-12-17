@@ -188,7 +188,7 @@ function undo() {
   st.tubes = prev.tubes;
   st.moves = prev.moves;
   st.picked = -1;
-  say('Ongedaan.');
+  say(tx('Ongedaan.', 'Undone.'));
   changed();
 }
 

@@ -39,7 +39,9 @@ async function boot() {
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
   st.puzzle = generateWordSearch({ words: theme.words, size: size.size, count: size.words, seed: ctx.pick.seed, theme: theme.id });
-  $('meta').textContent = [puzzleTitle(ctx.pick), `${tx('Thema', 'Theme')}: ${theme.title}`].filter(Boolean).join(' · ');
+  $('meta').textContent = '';
+  const title = puzzleTitle(ctx.pick);
+  $('meta').append(...(title ? [`${title} · `] : []), `${tx('Thema', 'Theme')}: `, h('span', { lang: 'nl' }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
@@ -90,8 +92,9 @@ function drawWords() {
   list.textContent = '';
   for (const p of st.puzzle.words) {
     const found = st.found.has(p.word);
-    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, p.word.toLowerCase(),
-      found ? h('span', { class: 'sr-only' }, ' (gevonden)') : null));
+    // the words are Dutch: read with a Dutch voice on an English page
+    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: 'nl' }, p.word.toLowerCase()),
+      found ? h('span', { class: 'sr-only' }, tx(' (gevonden)', ' (found)')) : null));
   }
 }
 
@@ -225,7 +228,7 @@ function bindInput() {
 
 function tryWord(sel) {
   const hit = matchSelection(st.puzzle, sel);
-  if (!hit) { status('Geen woord uit de lijst.'); return; }
+  if (!hit) { status(tx('Geen woord uit de lijst.', 'Not a word from the list.')); return; }
   if (st.found.has(hit.word)) { status(tx(`${hit.word.toLowerCase()} had je al.`, `You already have ${hit.word.toLowerCase()}.`)); return; }
   st.found.add(hit.word);
   drawWords();

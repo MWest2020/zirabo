@@ -324,14 +324,16 @@ export function english(text) {
   return text.replace(core, en);
 }
 
+const KEEP = '[data-no-swap], [lang="nl"]:not(html)'; // the puzzle's own Dutch words
+
 function swapNode(node) {
+  if ((node.nodeType === 3 ? node.parentElement : node)?.closest?.(KEEP)) return;
   if (node.nodeType === 3) {
     const en = english(node.data);
     if (en !== null) node.data = en;
     return;
   }
   if (node.nodeType !== 1) return;
-  if (node.closest?.('[data-no-swap], [lang="nl"]:not(html)')) return; // the puzzle's own Dutch words
   for (const a of ATTRS) {
     if (!node.hasAttribute(a)) continue;
     const en = english(node.getAttribute(a));
@@ -346,6 +348,8 @@ export function swapTree(root) {
 }
 
 let observer = null;
+let pageshowBound = false;
+const FLAG = 'honeybomb:v1:klassiek:taal-en';
 
 /**
  * Starts the page's language: sets <html lang>, and in English swaps the page's words now and every
@@ -357,6 +361,13 @@ export function startLang(on, doc = globalThis.document) {
   if (!root) return current;
   root.lang = current;
   if (on) root.dataset.zbLang = current;
+  // js/theme.js holds an English page unpainted only where the flag was on at the last visit
+  try { globalThis.localStorage?.setItem(FLAG, on ? '1' : '0'); } catch { /* storage blocked */ }
+  // back from Instellingen through the back/forward cache: a language changed meanwhile reloads
+  if (on && !pageshowBound) {
+    pageshowBound = true;
+    globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted && chooseLang({ on: true }) !== current) location.reload(); });
+  }
   if (current === 'en') {
     doc.title = english(doc.title) ?? doc.title;
     swapTree(doc.head.querySelector('meta[name="description"]'));
@@ -377,7 +388,7 @@ export function startLang(on, doc = globalThis.document) {
 }
 
 function swapAttr(el, a) {
-  if (el.closest?.('[data-no-swap]')) return;
+  if (el.closest?.(KEEP)) return;
   const en = english(el.getAttribute(a));
   if (en !== null) el.setAttribute(a, en);
 }
@@ -385,7 +396,11 @@ function swapAttr(el, a) {
 /** Keeps the choice: 'nl', 'en' or 'auto' (Instellingen › Taal); Honeybomb follows a firm choice. */
 export function saveLang(choice) {
   try {
-    if (choice === 'auto') globalThis.localStorage.removeItem(PREF);
+    if (choice === 'auto') {
+      // automatic: the browser decides again, for Honeybomb too
+      globalThis.localStorage.removeItem(PREF);
+      globalThis.localStorage.removeItem(HB_PREF);
+    }
     else {
       globalThis.localStorage.setItem(PREF, JSON.stringify(choice));
       globalThis.localStorage.setItem(HB_PREF, JSON.stringify(choice));

@@ -122,7 +122,7 @@ function snapshot() {
 function editable() {
   if (st.done || st.sel < 0) return false;
   // a given square: say so instead of doing nothing (the pad and the keys seemed dead)
-  if (st.gen.puzzle[st.sel]) { status('Dit cijfer staat vast. Kies een leeg vakje.'); return false; }
+  if (st.gen.puzzle[st.sel]) { status(tx('Dit cijfer staat vast. Kies een leeg vakje.', 'This digit is fixed. Pick an empty square.')); return false; }
   return true;
 }
 

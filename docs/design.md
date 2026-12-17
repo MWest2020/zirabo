@@ -968,8 +968,10 @@ machine-translated the Dutch page ("Wissen" read as German). The platform's own 
   and a MutationObserver does the same for anything set later (a status line, a dialog, the unlock
   card) before it paints. A sentence with a number or a name in it is written in both languages where
   it is made (`tx(nl, en)`). The puzzle's own words are never swapped (`data-no-swap`, `lang="nl"`).
-  An English page waits unpainted (`data-lang-wait`, set by `js/theme.js` from the same choice) until
-  its words are swapped, at most 1.5 s, so it never flashes Dutch.
+  An English page waits unpainted (`data-lang-wait`, set by `js/theme.js` from the same choice, only
+  where the flag was on at the last visit) until its words are swapped, at most 1.5 s, so it never
+  flashes Dutch; with the flag off nothing waits. Instellingen › Taal › Automatisch clears Honeybomb's
+  choice too; a page brought back by the back button in an older language reloads.
 - **Content:** Kruiswoord and Woordraden start in the platform's language (their own NL/EN switch
   still picks the words); the adult question is asked in English words ("What is seven times
   eight?"); dates use `en-GB`. Woordzoeker's word lists are Dutch only (a known gap: an English theme

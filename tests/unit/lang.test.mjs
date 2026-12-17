@@ -72,6 +72,7 @@ test('the flag taal-en: preview in the config, and every page starts its languag
   assert.match(read('public/js/klassiek/hub.js'), /startLang\(flagOn\(cfg, 'taal-en', host\)\)/);
   assert.match(read('public/js/klassiek/settings.js'), /startLang\(langOn\)/);
   // an English page waits unpainted, never forever
+  assert.match(read('public/js/theme.js'), /read\('honeybomb:v1:klassiek:taal-en'\) !== 1\) return;/);
   assert.match(read('public/js/theme.js'), /data-lang-wait[\s\S]*setTimeout\(function \(\) \{ root\.removeAttribute\('data-lang-wait'\); \}, 1500\)/);
   assert.match(read('public/css/klassiek.css'), /html\[data-lang-wait\] body \{ visibility: hidden; \}/);
   assert.match(read('public/sw.js'), /'\/js\/klassiek\/lang\.js'/);

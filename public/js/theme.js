@@ -51,6 +51,8 @@
   var p = location.pathname;
   if (!/^\/(puzzels|klassiek)\//.test(p)) return;
   function read(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+  // only where the flag taal-en was on at the last visit (lang.js keeps it): flag off, nothing waits
+  if (read('honeybomb:v1:klassiek:taal-en') !== 1) return;
   var want = read('honeybomb:v1:klassiek:pref:taal') || read('honeybomb:v1:lang');
   if (want !== 'nl' && want !== 'en') {
     var ls = navigator.languages || [navigator.language || ''];

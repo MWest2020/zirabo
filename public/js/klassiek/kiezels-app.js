@@ -47,7 +47,7 @@ async function boot() {
   testHook();
   render();
   if (st.g.over) { end(); return; }
-  status(st.g.i ? `${tx('Verder waar je was.', 'On where you were.')} ${rowsLine()}` : 'Laat de kiezels vallen.');
+  status(st.g.i ? `${tx('Verder waar je was.', 'Picking up where you left off.')} ${rowsLine()}` : 'Laat de kiezels vallen.');
   window.addEventListener('pagehide', persist);
   run();
 }

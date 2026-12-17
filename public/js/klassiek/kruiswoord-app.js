@@ -334,7 +334,11 @@ function render() {
     cell.setAttribute('aria-label', `${where}: ${st.letters[i] || tx('leeg', 'empty')}${st.wrong.has(i) ? tx(', klopt niet', ', wrong') : ''}${st.revealed.has(i) ? ', hint' : ''}`);
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
-  if (e) $('clue').textContent = `${e.num} ${dirWord(e.dir)}: ${e.clue}\u00a0(${e.word.length})`; // the length never alone on a line
+  if (e) {
+    // the clue in the puzzle's language, the frame in the page's; the length never alone on a line
+    $('clue').textContent = '';
+    $('clue').append(`${e.num} ${dirWord(e.dir)}: `, h('span', { lang: st.lang }, e.clue), `\u00a0(${e.word.length})`);
+  }
   for (const li of $('clues').querySelectorAll('li')) {
     const x = st.p.entries.find((y) => y.dir === li.dataset.dir && y.num === Number(li.dataset.num));
     const full = cellsOfEntry(x).every((p) => st.letters[idx(p)]);
@@ -343,8 +347,7 @@ function render() {
   }
   $('app').dataset.lang = st.lang;
   // English clues are read as English
-  $('clue').lang = st.lang;
-  $('clues').lang = st.lang;
+  for (const list of $('clues').querySelectorAll('.kw-list')) list.lang = st.lang;
   // the focus follows the selected square when it was on the grid
   if (document.activeElement?.classList?.contains('kw-cell') && Number(document.activeElement.dataset.i) !== st.sel) focusSel();
   $('checkBtn').disabled = st.done;
