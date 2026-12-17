@@ -2,7 +2,7 @@
 // the top layers of one colour pour over (onto an empty tube or the same colour, as many as fit).
 // Solved when every tube holds one colour. Every colour has its own shape, so colour is never the
 // only way to tell layers apart. An endless game: new puzzles only (no puzzle of the day, no archive).
-import { generateSchenken, SCHENKEN_LEVELS, SCHENKEN_LABELS, COLOURS, SHAPES, CAPACITY, pour, pourAmount, isSolved, legalMoves } from './schenken.js';
+import { generateSchenken, SCHENKEN_LEVELS, SCHENKEN_LABELS, COLOURS, SHAPES, CAPACITY, pour, pourAmount, isSolved, legalMoves, topRun } from './schenken.js';
 import { loadProgress, saveProgress, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
@@ -35,21 +35,26 @@ async function boot() {
   st.start = p.tubes;
   st.tubes = p.tubes.map((t) => t.slice());
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  const count = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
   if (saved && validTubes(saved.tubes, p)) {
     st.tubes = saved.tubes.map((t) => t.slice());
-    st.moves = Number.isInteger(saved.moves) ? saved.moves : 0;
-    if (Array.isArray(saved.undo)) st.undo = saved.undo.filter((u) => validTubes(u?.tubes, p)).slice(-MAX_UNDO);
+    st.moves = count(saved.moves) ?? 0;
+    if (Array.isArray(saved.undo)) {
+      st.undo = saved.undo.filter((u) => validTubes(u?.tubes, p) && count(u.moves) !== null)
+        .map((u) => ({ tubes: u.tubes.map((t) => t.slice()), moves: u.moves })).slice(-MAX_UNDO);
+    }
   }
-  st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
+  const ms = Number.isFinite(saved?.ms) && saved.ms >= 0 ? saved.ms : 0;
+  st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
   buildTubes();
   bindTools();
   bindKeys();
   render();
   if (isSolved(st.tubes)) {
-    finish(Number(saved?.ms) || 0, false);
+    finish(ms, false);
   } else {
     st.watch.start();
-    status('');
+    status(stuckLine());
   }
   window.addEventListener('pagehide', persist);
 }
@@ -72,6 +77,14 @@ function buildTubes() {
     const b = h('button', { type: 'button', class: 'sc-tube', 'data-i': i, tabindex: '-1' });
     b.addEventListener('click', () => { st.focus = i; tap(i); });
     box.append(b);
+  });
+  // the roving focus follows the real one (a click, a tab)
+  box.addEventListener('focusin', (e) => {
+    const i = Number(e.target?.dataset?.i);
+    if (!Number.isInteger(i) || i === st.focus) return;
+    // only the tab stop moves: redrawing the layers here would drop the click that follows
+    st.focus = i;
+    [...box.children].forEach((t, k) => { t.tabIndex = k === i ? 0 : -1; });
   });
 }
 
@@ -98,7 +111,7 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     const k = e.key;
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || !st.tubes.length) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !st.tubes.length || st.done) return;
     // 1..9 and 0 (the tenth): that tube, anywhere on the page
     if (/^[0-9]$/.test(k)) {
       const i = k === '0' ? 9 : Number(k) - 1;
@@ -132,16 +145,17 @@ function rowLength() {
   return Math.max(1, n);
 }
 
-const focusTube = () => $('tubes').children[st.focus]?.focus();
+const focusTube = () => { if (!st.done) $('tubes').children[st.focus]?.focus(); };
 
 // ---------- playing ----------
 
 function tap(i) {
   if (st.done) return;
   if (st.picked < 0) {
-    if (!st.tubes[i].length) { status('Die buis is leeg.'); return; }
+    if (!st.tubes[i].length) { status('Die buis is leeg.'); render(); return; }
     st.picked = i;
     status('');
+    say(`Buis ${i + 1} gekozen.`);
     render();
     return;
   }
@@ -155,8 +169,10 @@ function tap(i) {
     return;
   }
   snapshot();
+  const what = colourName(topRun(st.tubes[from]).colour);
   st.tubes = pour(st.tubes, from, i);
   st.moves += 1;
+  say(`${n === 1 ? 'Eén laagje' : `${n} laagjes`} ${what} naar buis ${i + 1}.`);
   changed();
 }
 
@@ -171,6 +187,7 @@ function undo() {
   st.tubes = prev.tubes;
   st.moves = prev.moves;
   st.picked = -1;
+  say('Ongedaan.');
   changed();
 }
 
@@ -188,8 +205,13 @@ function changed() {
   render();
   persist();
   if (isSolved(st.tubes)) { finish(st.watch.stop(), true); return; }
-  status(legalMoves(st.tubes).length ? '' : 'Vast: geen giet meer mogelijk. Maak een zet ongedaan of begin opnieuw.');
+  status(stuckLine());
 }
+
+const stuckLine = () => (legalMoves(st.tubes).length ? '' : 'Vast: geen giet meer mogelijk. Maak een zet ongedaan of begin opnieuw.');
+
+/** Words for a screen reader only (#say, polite): what a pick, pour or undo did. */
+function say(text) { $('say').textContent = text; }
 
 // ---------- drawing ----------
 
@@ -207,6 +229,7 @@ function render() {
     b.setAttribute('aria-pressed', String(i === st.picked));
     const what = t.length ? `van onder naar boven ${t.map(colourName).join(', ')}` : 'leeg';
     b.setAttribute('aria-label', `Buis ${i + 1}: ${what}${full ? ', klaar' : ''}`);
+    b.disabled = st.done;
     b.tabIndex = i === st.focus ? 0 : -1;
   });
   $('moves').textContent = `${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}`;
@@ -225,7 +248,9 @@ function finish(ms, fresh) {
   $('app').dataset.done = 'true';
   // one calm card says it all: the counter, the tools and the bar under the game step aside
   status('');
-  $('doneLine').textContent = `Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`;
+  const line = `Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`;
+  $('doneLine').textContent = line;
+  if (fresh) say(line);
   $('doneCard').hidden = false;
   $('tools').hidden = true;
   $('more').hidden = true;

@@ -86,10 +86,12 @@ test('schenken: the tile in Klassiekers plays 4 colours at once; shapes, a refus
   await expect(page.locator('#doneLine')).toHaveText(new RegExp(`^Opgelost in ${moves.length} zetten, \\d+:\\d\\d\\.$`));
   await expect(page.locator('.sc-tube.full')).toHaveCount(4);
   // the card's "Nieuwe puzzel" starts a fresh one
+  await expect(page.locator('.sc-tube').first()).toBeDisabled();
+  await expect(page.locator('#tools')).toBeHidden();
   await page.locator('#doneNew').click();
-  await expect(page).toHaveURL(/niveau=4&nr=/);
-  expect(seedOf(page.url())).not.toBe(seed);
+  await expect(page).toHaveURL((u) => u.searchParams.get('niveau') === '4' && !!u.searchParams.get('nr') && u.searchParams.get('nr') !== seed);
   await expect(page.locator('#doneCard')).toBeHidden();
+  await expect(page.locator('.sc-tube').first()).toBeEnabled();
 });
 
 test('schenken: the keyboard picks and pours; progress survives a reload', async ({ page }, info) => {
@@ -102,13 +104,25 @@ test('schenken: the keyboard picks and pours; progress survives a reload', async
   await expect(tube(page, f)).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(tube(page, f)).toHaveAttribute('aria-pressed', 'false');
-  // arrows move the focus between the tubes, Enter picks and pours
+  // arrows move the focus between the tubes (the roving tab stop follows), Enter picks and pours
   await tube(page, 0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tube(page, 1)).toBeFocused();
+  await expect(tube(page, 1)).toHaveAttribute('tabindex', '0');
+  await expect(tube(page, 0)).toHaveAttribute('tabindex', '-1');
+  await page.keyboard.press('ArrowLeft');
+  await expect(tube(page, 0)).toBeFocused();
   for (let i = 0; i < f; i++) await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   await expect(tube(page, f)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#say')).toHaveText(`Buis ${f + 1} gekozen.`);
   await page.keyboard.press(String(t + 1));
   await expect(page.locator('#moves')).toHaveText('1 zet');
+  await expect(page.locator('#say')).toContainText(`naar buis ${t + 1}.`);
+  // a click elsewhere moves the tab stop with it
+  await tube(page, 4).click();
+  await expect(tube(page, 4)).toHaveAttribute('tabindex', '0');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
   await expect(page.locator('#moves')).toHaveText('0 zetten');
   await page.keyboard.press(String(f + 1));
@@ -125,6 +139,27 @@ test('schenken: 6 colours and more belong to the full version', async ({ page })
   await expect(page.locator('#unlockDialog')).toContainText('Volledige versie');
   await page.goto('/klassiek/schenken/?niveau=10&nr=abcd1234');
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
+});
+
+test('schenken: 10 colours fit a 360px phone without sideways scroll; a picked tube stays clear of the row above', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  // the full version, the preview way: the config's unlock in stub mode and the device marked open
+  await page.route('**/config.json', async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    j.platform.unlock.mode = 'stub';
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:unlock', JSON.stringify({ kind: 'preview' })));
+  await open(page, '/klassiek/schenken/?niveau=10&nr=wide1234');
+  await expect(page.locator('.sc-tube')).toHaveCount(12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await tube(page, 6).click();
+  await expect(tube(page, 6)).toHaveClass(/picked/);
+  await page.waitForTimeout(250);
+  const above = await tube(page, 0).boundingBox();
+  const picked = await tube(page, 6).boundingBox();
+  expect(picked.y).toBeGreaterThan(above.y + above.height);
 });
 
 test('schenken: with the flag off the tile is gone and the page goes home', async ({ page }) => {

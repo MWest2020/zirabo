@@ -871,7 +871,7 @@ dialog p { margin: 0 0 10px; }
   justify-items: center;
   max-width: 420px;
   margin: 8px auto 0;
-  padding: 6px 0;
+  padding: 16px 0 6px;
 }
 .sc-tubes[data-n="6"] { grid-template-columns: repeat(3, 1fr); max-width: 260px; }
 .sc-tubes[data-n="8"] { grid-template-columns: repeat(4, 1fr); max-width: 320px; }
@@ -893,14 +893,16 @@ dialog p { margin: 0 0 10px; }
   transition: transform .15s ease;
 }
 @media (max-width: 400px) {
-  .sc-tubes { gap: 12px 6px; }
+  .sc-tubes { gap: 18px 8px; }
+  .sc-tube.picked { transform: translateY(-6px); }
   .sc-tube { width: 46px; height: calc(4 * 36px + 3 * 2px + 14px); }
   .sc-layer { height: 36px !important; }
 }
 /* the picked tube rises a little and takes the puzzle's colour */
 .sc-tube.picked { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .sc-tube.full { border-color: var(--accent); }
-.sc-tube:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 3px; }
+.sc-tube:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.sc-tube:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .sc-tube { transition: none; } }
 
 .sc-layer {
