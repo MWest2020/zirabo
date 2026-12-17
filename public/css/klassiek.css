@@ -860,3 +860,94 @@ dialog p { margin: 0 0 10px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- schenken ---------- */
+
+/* the tubes: rows of up to six, each tube a button with its layers bottom first */
+.sc-tubes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 14px 10px;
+  justify-items: center;
+  max-width: 420px;
+  margin: 8px auto 0;
+  padding: 16px 0 6px;
+}
+.sc-tubes[data-n="6"] { grid-template-columns: repeat(3, 1fr); max-width: 260px; }
+.sc-tubes[data-n="8"] { grid-template-columns: repeat(4, 1fr); max-width: 320px; }
+.sc-tubes[data-n="10"], .sc-tubes[data-n="12"] { grid-template-columns: repeat(6, 1fr); }
+
+.sc-tube {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 52px;
+  height: calc(4 * 40px + 3 * 2px + 14px);
+  padding: 4px 4px 6px;
+  border: 2.5px solid var(--z-line-strong);
+  border-top-width: 0;
+  border-radius: 6px 6px 22px 22px;
+  background: var(--z-surface);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+@media (max-width: 400px) {
+  .sc-tubes { gap: 18px 8px; }
+  .sc-tube.picked { transform: translateY(-6px); }
+  .sc-tube { width: 46px; height: calc(4 * 36px + 3 * 2px + 14px); }
+  .sc-layer { height: 36px !important; }
+}
+/* the picked tube rises a little and takes the puzzle's colour */
+.sc-tube.picked { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.sc-tube.full { border-color: var(--accent); }
+.sc-tube:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.sc-tube:disabled { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .sc-tube { transition: none; } }
+
+.sc-layer {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 40px;
+  border-radius: 6px;
+  color: var(--z-ink);
+}
+.sc-tube > .sc-layer:first-child { border-radius: 6px 6px 18px 18px; }
+.sc-shape { width: 20px; height: 20px; fill: currentColor; }
+.sc-layer.pr0 { background: var(--z-pr0); }
+.sc-layer.pr1 { background: var(--z-pr1); }
+.sc-layer.pr2 { background: var(--z-pr2); }
+.sc-layer.pr3 { background: var(--z-pr3); }
+.sc-layer.pr4 { background: var(--z-pr4); }
+.sc-layer.pr5 { background: var(--z-pr5); }
+.sc-layer.pr6 { background: var(--z-pr6); }
+.sc-layer.pr7 { background: var(--z-pr7); }
+.sc-layer.pr8 { background: var(--z-pr8); }
+.sc-layer.pr9 { background: var(--z-pr9); }
+
+.sc-moves { align-self: center; margin-right: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-icons] .sc-moves { margin-right: 8px; }
+
+/* solved: a calm card under the tubes */
+.sc-done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 18px auto 0;
+  padding: 16px 18px;
+  max-width: 340px;
+  border-radius: var(--z-radius);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  text-align: center;
+}
+.sc-done-line { margin: 0; font-weight: 650; font-size: 1.05rem; }
+
+/* the tile: three tubes, two sorted */
+.z-art .a-tube { fill: var(--z-surface); stroke: var(--z-line-strong); stroke-width: 2; }
+.z-art .a-pr0 { fill: var(--z-pr0); }
+.z-art .a-pr3 { fill: var(--z-pr3); }
+.z-art .a-pr6 { fill: var(--z-pr6); }
+.z-art .a-glyph { fill: var(--z-ink); }
+.z-art .a-hole { fill: none; stroke: var(--z-ink); stroke-width: 1.6; }

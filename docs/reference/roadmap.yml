@@ -102,6 +102,10 @@ items:
     title: "Research note: the most played and loved casual games 2024-2026, what is trademark-risky, eight own variant ideas for Zirabo (Mark 17 Dec: \"zelfbedachte varianten beter\")"
     status: done
     evidence: "docs/plans/game-research.md (agy draft, every kept claim re-checked against its linked source; agy review worked in)"
+  - id: schenken
+    title: "Schenken (Mark 17 Dec: classics welcome, own design and name): a colour sort puzzle, pour coloured layers until every tube holds one colour; 4 to 10 colours, every puzzle checked solvable by a solver; colour-blind safe (a shape per colour); undo and restart; new section Klassiekers; behind the flag schenken ('preview')"
+    status: done
+    evidence: "PR #32: tests/unit/schenken.test.mjs (pour rules, generator determinism, 280 seeds fair and solved by a replay of the solver's pours, speed, ten colours with shapes and AA ink in both themes), tests/e2e/schenken.spec.mjs (tile in Klassiekers, refused pour, undo and Opnieuw, solved by tapping on desktop and touch, keyboard, reload, locked 6 colours, flag off)"
   - id: woordladder
     title: "Woordladder: change one word into another, one letter at a time, every step a real word (NL + EN), shortest path known; behind its own flag ('preview')"
     status: todo

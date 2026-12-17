@@ -41,4 +41,10 @@
     <path d="M34 22 H42" stroke="currentColor" stroke-width="2" opacity=".55"/>
     <path d="M6 36 H42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
   </symbol>
+  <symbol id="schenken" viewBox="0 0 48 48">
+    <path d="M9 8 V35 A6 6 0 0 0 21 35 V8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 8 V35 A6 6 0 0 0 39 35 V8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11.5 26 H18.5 V35 A3.5 3.5 0 0 1 11.5 35 Z" fill="currentColor"/>
+    <path d="M29.5 18 H36.5 V35 A3.5 3.5 0 0 1 29.5 35 Z" fill="currentColor" opacity=".45"/>
+  </symbol>
 </svg>
