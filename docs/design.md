@@ -1038,8 +1038,8 @@ for every game page, so all games look like one product):
 
 **Tests:** `tests/e2e/layout.spec.mjs` adds a clipping check on every page at every size: no element's
 box, outer shadow (blur counted half) or focus ring (each control is focused in keyboard mode and its
-ring measured) reaches past the padding box of its nearest ancestor that clips (overflow hidden or clip;
-a scroller's sides). Schenken: rows per count and size (3 + 3 on a tall phone, 6 on a short one and on a
+ring measured) reaches past the padding box of any ancestor that clips it (overflow hidden or clip; a
+scroller's sides; a scroller that does not scroll, like an open dialog, also up and down). Schenken: rows per count and size (3 + 3 on a tall phone, 6 on a short one and on a
 laptop), and every glass with its rim inside the panel, also a picked one. Evidence:
 `~/.local/state/experiments/shots-zirabo-parity/` (every page at 390x844 and 1280x800, light and dark, NL
 and EN; the Bazibo references; `parity.png` side by side).

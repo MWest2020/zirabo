@@ -140,7 +140,8 @@ function layoutProblems({ rows, columnRows }) {
  * naar productie"): nothing that is drawn is cut off by a box that clips (overflow hidden or clip, or a
  * scroller's sides). For every shown element: its box, grown by its outer shadows (the blur counted half:
  * its faint tail may fade into the edge) and, for anything that takes focus, by its focus ring, stays inside
- * the padding box of its nearest clipping ancestor. Runs in the page; focuses elements, so it goes last.
+ * the padding box of every ancestor that clips it (overflow hidden or clip; a scroller's sides; a scroller that
+ * does not scroll, like an open dialog, also up and down). Runs in the page; focuses elements, so it goes last.
  */
 function clipProblems({ requireRings = true } = {}) {
   const out = [];

@@ -509,7 +509,8 @@ button { font: inherit; }
 
 /* ---------- embed ---------- */
 
-.embed .app { padding-top: 8px; padding-bottom: 12px; }
+.embed .app { padding-top: 8px; padding-bottom: 12px; min-height: 0; }
+.embed .app > .board { margin-top: 0; }
 .embed .grid { max-height: none; }
 
 /* Phones: the level badge needs the room of the wordmark; the logo stays. */

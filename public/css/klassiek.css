@@ -68,10 +68,12 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
    never one dead area under the game) */
 .kl[data-game] { min-height: 100vh; min-height: 100dvh; }
 .kl[data-game] > main { margin-top: auto; }
+/* the room below the group: a closing item that takes the other half, whatever the group's last row is
+   (the bar under the game is hidden when Schenken is solved or a puzzle is locked) */
+.kl[data-game]::after { content: ""; flex: none; margin-top: auto; margin-bottom: -12px; }
 /* a line that belongs to the board (Woordzoeker's theme, Tweeling's points) goes with the group */
 .kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) { margin-top: auto; }
 .kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar) ~ :is(.tw-bar, main) { margin-top: 0; }
-.kl[data-game] > .kl-more { margin-bottom: auto; }
 .kl[data-game] > main {
   justify-content: center;
   padding: var(--pp);
@@ -963,8 +965,8 @@ dialog p { margin: 0 0 10px; }
 .wr-legend .wr-tile { width: 26px; height: 26px; font-size: .8rem; }
 .wr-shape { color: var(--z-ink-soft); }
 
-.kl[data-game="woordraden"] { --play: clamp(304px, calc((100vh - 464px) * 1.05), 480px); }
-@supports (height: 100dvh) { .kl[data-game="woordraden"] { --play: clamp(304px, calc((100dvh - 464px) * 1.05), 480px); } }
+.kl[data-game="woordraden"] { --play: clamp(328px, calc((100vh - 440px) * 1.05), 480px); }
+@supports (height: 100dvh) { .kl[data-game="woordraden"] { --play: clamp(328px, calc((100dvh - 440px) * 1.05), 480px); } }
 .wr-board {
   --rows: 6;
   display: grid;
