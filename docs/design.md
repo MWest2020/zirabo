@@ -599,7 +599,8 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
 - **Play:** a tap cycles a square: empty, cross (×), star (★); keys: arrows, space/Enter, X, S,
   Backspace. The keys play while a square has the focus or nothing has (a click on a square in
   Safari does not focus it), and after a tap on a tool all but space and Enter, which stay the
-  tool's own (17 Dec 2026). **Hulpkruisjes** (on by default, kept on the device) puts a dot on every square a star
+  tool's own (17 Dec 2026); a finished board leaves the keys to the page. **Hulpkruisjes** (on by
+  default, kept on the device) puts a dot on every square a star
   rules out; the dots are drawn, never saved. Two stars in each other's way turn red with a ring
   (the shape tells it without colour). **Hint**: a wrong star first, then a wrong cross, then a star
   from the solution; the result line counts the hints. Undo, and Leeg (empties the board; undo
@@ -643,11 +644,12 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
   a letter walks on to the next empty square of the word, past filled squares; after the word's
   last one to the first empty square of the next word that has one, in clue order, wrapping round
   (`nextSquare` in `crossword.js`). A hint letter is never typed over: typing on it goes to the next
-  square of the word. Backspace clears the square, or on an empty one goes one square back in the
+  empty square of the word; a hint that completes a word walks on like a letter. Backspace clears
+  the square, or on an empty one goes one square back in the
   word and clears that (`prevSquare`). The arrows go to the next square that way and turn the
   direction with them (left/right across, up/down down, when there is a word that way); they and
   space work on a square or with nothing in focus, the arrows also after a tap on the page's keys,
-  the clue bar or a tool. The clue
+  the clue bar, a clue or a tool. The clue
   bar above the keyboard shows the current clue with ‹ › to step; both clue lists sit below (tap to
   go there; filled words greyed). **Controleer** marks wrong letters red with a stripe through the
   square (shape, not only colour); **Hint: letter** fills one square of the current word

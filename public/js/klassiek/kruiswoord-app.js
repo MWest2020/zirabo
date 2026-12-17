@@ -172,11 +172,11 @@ function bindKeys() {
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
     // the arrows and space on a square, or with nothing in focus (a click on a square in Safari does
-    // not focus it); the arrows also right after a tap on the page's keys, the clue bar or the tools
+    // not focus it); the arrows also right after a tap on the page's keys, the clue bar, a clue or a tool
     const t = e.target;
     const onBoard = t?.classList?.contains('kw-cell') || t === document.body || t === document.documentElement;
     const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
-    if (k in moves && (onBoard || t?.closest?.('#keys, #clueBar, #tools'))) { e.preventDefault(); move(...moves[k]); return; }
+    if (k in moves && (onBoard || t?.closest?.('#keys, #clueBar, #tools, .kw-li'))) { e.preventDefault(); move(...moves[k]); return; }
     if (k === ' ' && onBoard) { e.preventDefault(); toggleDir(); }
   });
 }
@@ -241,9 +241,11 @@ function type(ch) {
   if (st.done || st.sel < 0) return;
   const e = current();
   const cells = cellsOfEntry(e).map(idx);
-  // a hint letter stays: type into the next square of the word that is not one
+  // a hint letter stays: type into the next empty square of the word after it, else the next one
+  // that is not a hint letter
   if (st.revealed.has(st.sel)) {
-    const free = cells.slice(cells.indexOf(st.sel) + 1).find((i) => !st.revealed.has(i));
+    const rest = cells.slice(cells.indexOf(st.sel) + 1);
+    const free = rest.find((i) => !st.letters[i]) ?? rest.find((i) => !st.revealed.has(i));
     if (free === undefined) return;
     st.sel = free;
   }
@@ -282,15 +284,23 @@ function check() {
 
 function hint() {
   if (st.done) return;
-  const cells = cellsOfEntry(current()).map(idx);
+  const e = current();
+  const cells = cellsOfEntry(e).map(idx);
   const i = [st.sel, ...cells].find((x) => st.letters[x] !== answer(x));
   if (i === undefined) { status('Dit woord klopt al.'); return; }
   st.letters[i] = answer(i);
   st.revealed.add(i);
   st.wrong.delete(i);
   st.hints += 1;
-  // on to the next square of the word that still needs a letter (or stay)
-  st.sel = cells.find((x) => !st.letters[x]) ?? i;
+  // on to the first empty square of the word; a full word walks on like typing (never stay on the
+  // hint letter, where the next letter could not go)
+  const open = cells.find((x) => !st.letters[x]);
+  if (open !== undefined) st.sel = open;
+  else {
+    const next = nextSquare(st.p, e, i, (x) => !!st.letters[x], (x) => st.revealed.has(x));
+    st.sel = next.i;
+    st.dir = next.entry.dir;
+  }
   changed();
 }
 

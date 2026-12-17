@@ -106,13 +106,18 @@ test('sterren: the keys play without a square in focus, and after a tool button'
   await expect(sq(page, 1)).toHaveClass(/\bsel\b/);
   await page.keyboard.press('s');
   await expect(sq(page, 1)).toHaveText('★');
-  // after a tap on Ongedaan the arrows and X play on
-  await page.locator('#undoBtn').click();
-  await expect(sq(page, 1)).not.toHaveClass(/star/);
+  // after a tap on a tool that stays enabled (Hulpkruisjes) X and the arrows play on, space stays
+  // the tool's own
+  await page.locator('#autoBtn').click();
+  await expect(page.locator('#autoBtn')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#autoBtn').focus(); // WebKit does not focus a clicked button
+  await page.keyboard.press('x');
+  await expect(sq(page, 1)).toHaveClass(/cross/);
+  await page.keyboard.press(' ');
+  await expect(page.locator('#autoBtn')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sq(page, 1)).toHaveClass(/cross/);
   await page.keyboard.press('ArrowDown');
   await expect(sq(page, 7)).toHaveClass(/\bsel\b/);
-  await page.keyboard.press('x');
-  await expect(sq(page, 7)).toHaveClass(/cross/);
 });
 
 test('sterren: the tile plays a new board at once, free at 6×6', async ({ page }) => {

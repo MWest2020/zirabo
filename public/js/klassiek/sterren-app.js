@@ -103,7 +103,8 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     const k = e.key;
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || !st.p) return;
+    // a finished board keeps its keys to the page (scrolling to Nieuwe puzzel)
+    if (e.ctrlKey || e.metaKey || e.altKey || !st.p || st.done) return;
     // the board's keys while a square has the focus, or nothing has (a click on a square in Safari
     // does not focus it, and after a click elsewhere on the page the keys should still play); after a
     // tool button (Hint, Ongedaan, ...) all but space and Enter, which stay that button's own
