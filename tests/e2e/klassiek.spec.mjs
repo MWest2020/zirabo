@@ -49,6 +49,8 @@ async function open(page, path) {
 }
 
 test('home: one tile per puzzle, no state lines; the gear leads to Instellingen with the full version', async ({ page }) => {
+  // the live wording: flag kiss off (kiss.spec.mjs has the short one)
+  await page.addInitScript(() => { window.__zbTestFlags = { kiss: false }; });
   await open(page, '/puzzels/');
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
@@ -326,6 +328,7 @@ test('Instellingen: Licht wins over a dark system, the browser bar follows; the 
 });
 
 test('a tile plays at once: a new puzzle at the easiest level, continued until finished; the badge is today\'s', async ({ page }) => {
+  await page.addInitScript(() => { window.__zbTestFlags = { kiss: false }; }); // the live wording of the offer
   await open(page, '/puzzels/');
   await page.locator('#tileSudoku').click();
   await expect(page).toHaveURL(/\/klassiek\/sudoku\/\?niveau=makkelijk&nr=[a-z0-9]+$/);

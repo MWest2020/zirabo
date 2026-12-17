@@ -1,0 +1,289 @@
+// KISS (Mark, 16 Dec 2026: "too much info in kleine letters overal ... Wat een tooltip kan zijn, of
+// een enkele modal voor het spelen is goed"), behind the flag 'kiss'. Like Bazibo's "Zo werkt het":
+// one short how-to card per game, shown once before the first play and again from the "?" in the
+// header; icon buttons instead of captions, their name in a small popover on hover, keyboard focus
+// or a long press (the name stays the button's aria-label for screen readers).
+
+const SEEN = 'honeybomb:v1:klassiek:how:';
+const LANG_PREF = 'honeybomb:v1:lang'; // Honeybomb's EN/NL choice (js/storage.js)
+
+// Every line short; at most three, plus a small picture.
+export const HOWTO = {
+  honeybomb: {
+    nl: ['Veeg of typ woorden in de honingraat.', 'Elk woord zet de lont terug.', 'Vind ze allemaal voor hij ontploft.'],
+    en: ['Swipe or type words in the honeycomb.', 'Each word resets the fuse.', 'Find them all before it blows.'],
+  },
+  woordzoeker: {
+    nl: ['Zoek de woorden uit de lijst.', 'Veeg van eerste naar laatste letter.', 'Ze lopen alle kanten op, ook schuin.'],
+    en: ['Find the words from the list.', 'Swipe from first to last letter.', 'They run every way, also diagonally.'],
+  },
+  sudoku: {
+    nl: ['Vul elk vakje met 1 tot 9.', '1–9 één keer per rij, kolom en blok.', 'Het potlood: notities aan of uit.'],
+    en: ['Fill every square with 1 to 9.', '1–9 once per row, column and box.', 'The pencil: notes on or off.'],
+  },
+  sterren: {
+    nl: ['Eén ster in elke rij, kolom en kleur.', 'Nooit naast elkaar, ook niet schuin.', 'Tik: kruisje. Nog eens: ster.'],
+    en: ['One star in every row, column and colour.', 'Never touching, not even diagonally.', 'Tap: a cross. Again: a star.'],
+  },
+  kruiswoord: {
+    nl: ['Tik een vakje en typ het woord.', 'Nog eens tikken: de andere richting.', 'Vinkje: controleren. Lampje: een letter.'],
+    en: ['Tap a square and type the word.', 'Tap again: the other direction.', 'Tick: check. Bulb: one letter.'],
+  },
+  woordraden: {
+    nl: ['Raad het woord in zes beurten.', ['right', 'Goede plek'], ['elsewhere', 'Zit erin, andere plek'], ['absent', 'Zit er niet in']],
+    en: ['Guess the word in six tries.', ['right', 'Right place'], ['elsewhere', 'In the word, elsewhere'], ['absent', 'Not in the word']],
+  },
+};
+
+const UI = {
+  nl: { title: 'Zo werkt het', ok: 'Spelen', gotIt: 'OK', help: 'Hoe werkt het?' },
+  en: { title: 'How to play', ok: 'Play', gotIt: 'OK', help: 'How to play' },
+};
+
+/** The "?" button's name. */
+export const helpLabel = (lang) => (UI[lang] ?? UI.nl).help;
+
+/**
+ * NL or EN for the card: Honeybomb's EN/NL choice on this device, else the page's own language (the
+ * Klassiek pages are Dutch: a card in the page's language, never English on a Dutch page by itself).
+ */
+export function howLang(win = globalThis.window) {
+  try {
+    const kept = JSON.parse(win.localStorage.getItem(LANG_PREF) ?? 'null');
+    if (kept === 'en' || kept === 'nl') return kept;
+  } catch { /* storage blocked */ }
+  return String(win?.document?.documentElement?.lang ?? '').toLowerCase().startsWith('en') ? 'en' : 'nl';
+}
+
+export function howSeen(game, win = globalThis.window) {
+  try { return win.localStorage.getItem(SEEN + game) === '1'; } catch { return false; }
+}
+
+function markSeen(game, win = globalThis.window) {
+  try { win.localStorage.setItem(SEEN + game, '1'); } catch { /* storage blocked: shown again next time */ }
+}
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) node.setAttribute(k, v);
+  node.append(...children);
+  return node;
+}
+
+/** The card's picture: the game's mark (the header's), Honeybomb's logo. */
+function art(game) {
+  const box = el('div', { class: 'how-art', 'aria-hidden': 'true' });
+  if (game === 'honeybomb') {
+    box.append(el('img', { src: '/img/logo.svg', alt: '', width: '52', height: '52' }));
+    return box;
+  }
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('class', 'how-mark');
+  const use = document.createElementNS(SVGNS, 'use');
+  use.setAttribute('href', `/img/marks.svg#${game}`);
+  svg.append(use);
+  box.append(svg);
+  return box;
+}
+
+/**
+ * Opens the how-to card of `game` (a <dialog id="howDialog">, made once). Closing it in any way
+ * (Spelen, Escape) marks it seen on this device.
+ */
+export function showHowTo(game, { lang = howLang(), onClose = null, okLabel = null, auto = false } = {}) {
+  const text = HOWTO[game]?.[lang] ?? HOWTO[game]?.nl;
+  if (!text) return null;
+  const ui = UI[lang] ?? UI.nl;
+  let dlg = document.getElementById('howDialog');
+  if (dlg?.open) return dlg; // already on screen
+  if (!dlg) {
+    dlg = el('dialog', { id: 'howDialog', class: 'how', 'aria-labelledby': 'howTitle' });
+    (document.getElementById('app') ?? document.body).append(dlg);
+  }
+  dlg.textContent = '';
+  dlg.dataset.game = game;
+  dlg.lang = lang; // an English card on a Dutch page is read with an English voice
+  const lines = el('ul', { class: 'how-lines' });
+  for (const line of text) {
+    if (Array.isArray(line)) {
+      const [mark, words] = line;
+      lines.append(el('li', { class: 'how-mark-line' }, el('span', { class: `wr-tile ${mark}`, 'aria-hidden': 'true' }, 'A'), ` ${words}`));
+    } else lines.append(el('li', {}, line));
+  }
+  const ok = el('button', { type: 'button', class: 'kl-btn kl-primary how-ok', id: 'howOk' }, okLabel === 'gotIt' ? ui.gotIt : ui.ok);
+  dlg.append(art(game), el('h2', { id: 'howTitle' }, ui.title), lines, ok);
+  const native = typeof dlg.showModal === 'function' && typeof dlg.close === 'function';
+  const closed = () => {
+    markSeen(game);
+    document.dispatchEvent(new CustomEvent('zb:how', { detail: 'close' }));
+    onClose?.();
+  };
+  if (native) {
+    dlg.addEventListener('close', closed, { once: true });
+    ok.addEventListener('click', () => dlg.close());
+  } else {
+    ok.addEventListener('click', () => { dlg.removeAttribute('open'); closed(); }, { once: true });
+  }
+  // a clock on the page waits while the card is open (shell.js stopwatch)
+  document.dispatchEvent(new CustomEvent('zb:how', { detail: 'open' }));
+  if (native) dlg.showModal(); else dlg.setAttribute('open', '');
+  // Enter closes the card; shown by itself, no focus ring for a finger or a mouse
+  ok.focus(auto ? { preventScroll: true, focusVisible: false } : { preventScroll: true });
+  return dlg;
+}
+
+/** The round "?" button that opens the card again (`into`: where it goes; `before`: the node it precedes). */
+export function helpButton(game, { lang = howLang(), into, before = null, className = 'kl-back kl-help' } = {}) {
+  const label = (UI[lang] ?? UI.nl).help;
+  const b = el('button', { type: 'button', class: className, id: 'howBtn', lang, 'aria-label': label, 'data-tip': label }, '?');
+  b.addEventListener('click', () => showHowTo(game, { lang }));
+  into.insertBefore(b, before);
+  return b;
+}
+
+// ---------- icon buttons ----------
+
+const ICONS = {
+  note: '<path d="M4 20l4.2-1 10.6-10.6-3.2-3.2L5 15.8z"/><path d="M14 7l3 3"/>',
+  erase: '<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  cross: '<path d="M7 7l10 10M17 7L7 17"/>',
+  hint: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  clear: '<path d="M4 7h16M10 4h4M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+
+/**
+ * The tool buttons with `data-icon` become icon buttons: the caption moves to aria-label and to the
+ * popover (data-tip). The row gets data-icons so the CSS draws them square.
+ */
+export function iconize(root = document) {
+  for (const b of root.querySelectorAll('button[data-icon]')) {
+    const path = ICONS[b.dataset.icon];
+    if (!path) continue;
+    const label = b.dataset.label || b.textContent.replace(/^[^\p{L}]+/u, '').trim();
+    b.setAttribute('aria-label', label);
+    b.dataset.tip = label;
+    b.innerHTML = `<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+    b.parentElement?.setAttribute('data-icons', '');
+  }
+}
+
+// ---------- the popover ----------
+
+let tip = null;
+let tipFor = null;
+let hoverFor = null;
+let hoverTimer = 0;
+let pressTimer = 0;
+let hideTimer = 0;
+let pressed = null; // the control a long press showed: its click is swallowed
+let press = null; // { id, x, y } of the finger down now
+
+function place(target) {
+  // measured where it has the whole width, then moved
+  tip.style.left = '0px';
+  tip.style.top = '0px';
+  const r = target.getBoundingClientRect();
+  const t = tip.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  let left = r.left + r.width / 2 - t.width / 2;
+  left = Math.max(8, Math.min(left, vw - t.width - 8));
+  let top = r.bottom + 8;
+  if (top + t.height > window.innerHeight - 8) top = r.top - t.height - 8;
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(Math.max(8, top))}px`;
+}
+
+export function showTip(target) {
+  const text = target?.dataset?.tip;
+  if (!text || !target.isConnected) return;
+  clearTimeout(hideTimer);
+  if (!tip) {
+    // aria-hidden: the same words are the control's own label already (extra words have an sr-only twin)
+    tip = el('div', { class: 'z-tip', id: 'zTip', 'aria-hidden': 'true' });
+    document.body.append(tip);
+  }
+  tip.textContent = text;
+  tip.hidden = false;
+  tipFor = target;
+  place(target);
+}
+
+export function hideTip() {
+  clearTimeout(hoverTimer);
+  clearTimeout(hideTimer);
+  hoverFor = null;
+  if (tip) tip.hidden = true;
+  tipFor = null;
+}
+
+/** Hover (with a short delay), keyboard focus and a long press show the popover of a [data-tip] control. */
+export function initTips(doc = document) {
+  if (doc.documentElement.dataset.tips) return;
+  doc.documentElement.dataset.tips = 'on';
+  const of = (e) => e.target?.closest?.('[data-tip]');
+  doc.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const t = of(e);
+    if (!t || t === tipFor || t === hoverFor) return;
+    clearTimeout(hoverTimer);
+    hoverFor = t;
+    hoverTimer = setTimeout(() => showTip(t), 350);
+  });
+  doc.addEventListener('pointerout', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const t = of(e);
+    if (t && !t.contains(e.relatedTarget)) hideTip();
+  });
+  doc.addEventListener('focusin', (e) => {
+    const t = of(e);
+    if (t && t.matches(':focus-visible')) showTip(t);
+  });
+  doc.addEventListener('focusout', () => { if (!pressed) hideTip(); });
+  doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
+  doc.addEventListener('pointerdown', (e) => {
+    pressed = null; // a new touch: whatever a long press showed is over
+    clearTimeout(pressTimer);
+    hideTip();
+    const t = of(e);
+    if (!t || e.pointerType === 'mouse' || !e.isPrimary) { press = null; return; }
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    pressTimer = setTimeout(() => {
+      pressed = t;
+      showTip(t);
+    }, 450);
+  });
+  doc.addEventListener('pointermove', (e) => {
+    // a finger that slides is scrolling or dragging, not pressing
+    if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) clearTimeout(pressTimer);
+  });
+  doc.addEventListener('pointerup', (e) => {
+    if (press && e.pointerId !== press.id) return;
+    press = null;
+    clearTimeout(pressTimer);
+    if (!pressed) return;
+    hideTimer = setTimeout(hideTip, 1600);
+    // the click that may follow this release is swallowed below; none came: the next tap counts again
+    const p = pressed;
+    setTimeout(() => { if (pressed === p) pressed = null; }, 400);
+  });
+  doc.addEventListener('pointercancel', (e) => {
+    if (press && e.pointerId !== press.id) return;
+    press = null;
+    clearTimeout(pressTimer);
+    pressed = null;
+    hideTip();
+  });
+  // a long press only shows the name: it never also presses the button, nor opens the browser's menu
+  doc.addEventListener('click', (e) => {
+    if (!pressed) return;
+    const t = pressed;
+    pressed = null;
+    if (of(e) === t) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  doc.addEventListener('contextmenu', (e) => { if (of(e)) e.preventDefault(); });
+  window.addEventListener('scroll', hideTip, { passive: true });
+}

@@ -14,6 +14,7 @@
   <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/zirabo.css">
   <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
   <script type="module" src="/js/klassiek/sudoku-app.js"></script>
 </head>
 <body>
@@ -32,9 +33,9 @@
     <p class="kl-status" id="status" aria-live="polite"></p>
     <div class="sd-pad" id="pad" role="group" aria-label="Cijfers"></div>
     <div class="sd-tools" id="tools">
-      <button type="button" class="kl-btn" id="noteBtn" aria-pressed="false">✎ Notities</button>
-      <button type="button" class="kl-btn" id="eraseBtn">Wissen</button>
-      <button type="button" class="kl-btn" id="undoBtn">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="noteBtn" data-icon="note" aria-pressed="false">✎ Notities</button>
+      <button type="button" class="kl-btn" id="eraseBtn" data-icon="erase">Wissen</button>
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo">↶ Ongedaan</button>
     </div>
     <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
     <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>

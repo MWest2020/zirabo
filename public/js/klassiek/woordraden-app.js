@@ -62,7 +62,7 @@ async function boot() {
   } else {
     st.watch.start();
     const left = TRIES - st.guesses.length;
-    status(st.guesses.length ? `Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.` : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
+    status(st.guesses.length ? `Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.` : st.ctx.kiss ? '' : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
   }
   window.addEventListener('pagehide', persist);
 }
@@ -106,7 +106,7 @@ function bindLangs() {
 
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
-    if ($('unlockDialog')?.open || e.target?.closest?.('select, dialog, input, textarea')) return;
+    if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key;
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }

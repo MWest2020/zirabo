@@ -14,6 +14,7 @@
   <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/zirabo.css">
   <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
   <script type="module" src="/js/klassiek/kruiswoord-app.js"></script>
 </head>
 <body>
@@ -43,8 +44,8 @@
     <div class="kw-keys" id="keys" role="group" aria-label="Toetsenbord"></div>
     <p class="kl-status" id="status" aria-live="polite"></p>
     <div class="sd-tools" id="tools">
-      <button type="button" class="kl-btn" id="checkBtn">Controleer</button>
-      <button type="button" class="kl-btn" id="hintBtn">Hint: letter</button>
+      <button type="button" class="kl-btn" id="checkBtn" data-icon="check">Controleer</button>
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint" data-label="Hint: een letter">Hint: letter</button>
     </div>
     <section class="kw-clues" id="clues" aria-label="Omschrijvingen"></section>
     <section class="kl-more" id="more" aria-label="Meer puzzels"></section>

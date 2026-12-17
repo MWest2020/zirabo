@@ -14,6 +14,7 @@
   <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/zirabo.css">
   <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
   <script type="module" src="/js/klassiek/sterren-app.js"></script>
 </head>
 <body>
@@ -32,10 +33,10 @@
     </main>
     <p class="kl-status" id="status" aria-live="polite"></p>
     <div class="sd-tools" id="tools">
-      <button type="button" class="kl-btn" id="autoBtn" aria-pressed="true">× Hulpkruisjes</button>
-      <button type="button" class="kl-btn" id="hintBtn">Hint</button>
-      <button type="button" class="kl-btn" id="undoBtn">↶ Ongedaan</button>
-      <button type="button" class="kl-btn" id="clearBtn">Leeg</button>
+      <button type="button" class="kl-btn" id="autoBtn" data-icon="cross" aria-pressed="true">× Hulpkruisjes</button>
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint">Hint</button>
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="clearBtn" data-icon="clear" data-label="Alles leeg">Leeg</button>
     </div>
     <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
     <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>

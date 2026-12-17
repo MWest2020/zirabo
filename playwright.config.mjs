@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // the KISS how-to cards (flag 'kiss', on at localhost) count as seen; tests/e2e/kiss.spec.mjs starts without
+    storageState: 'tests/e2e/how-seen.json',
     launchOptions: { args: [] },
   },
   projects: [
