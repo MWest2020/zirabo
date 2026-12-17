@@ -183,7 +183,7 @@ test('kruiswoord: English clues with EN; the choice is kept; a new puzzle is fre
   await sq(page, p.entries[0].row, p.entries[0].col).click();
   await page.keyboard.press('Backspace');
   await expect(sq(page, p.entries[0].row, p.entries[0].col).locator('.kw-ch')).toHaveText('');
-  await expect(page.locator('#clue')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#clue span[lang="en"]')).toHaveCount(1); // the clue itself read as English
   await page.reload();
   await expect(page.locator('#langs button[data-lang="en"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#newPuzzle').click();
