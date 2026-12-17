@@ -177,7 +177,7 @@ export const EN = {
   '(rond)': '(round)',
   'zit er niet in': 'not in the word',
   '(streep)': '(struck)',
-  'Raad': 'Guess',
+  'Raad': 'Go', // the key is narrow on a phone: "Guess" spilled out at 360px
   'Woordraden heeft JavaScript nodig.': 'Word Guess needs JavaScript.',
   'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'A word to guess in six tries, in Dutch or English.',
   // Schenken
