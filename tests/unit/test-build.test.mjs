@@ -3,7 +3,7 @@
 // keeps it out of every build that ships.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, copyFileSync, chmodSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, copyFileSync, chmodSync, readdirSync, symlinkSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -178,6 +178,20 @@ test('stage-preview.sh never deletes and never writes into a repository (only --
     for (const bad of [fake, join(fake, 'app', 'www'), join(fake, 'public'), `${fake}/app/..`, join(fake, 'new-dir'), outside]) {
       assert.match(check(bad), /refused/, bad);
     }
+    // a link into the fake repository counts as the repository
+    symlinkSync(fake, join(outside, 'link'));
+    assert.match(check(join(outside, 'link', 'new-dir')), /refused/);
+    unlinkSync(join(outside, 'link'));
+    // options and argument counts: never taken as a path
+    for (const args of [['-v'], ['--version'], ['--check-tagret', join(outside, 'x')], [], [''], [join(outside, 'a'), join(outside, 'b')]]) {
+      let out = '';
+      try {
+        out = execFileSync(join(fake, 'scripts/stage-preview.sh'), ['--check-target', ...args], { cwd: outside, stdio: 'pipe' }).toString();
+      } catch (e) {
+        out = `${e.stderr}`;
+      }
+      assert.match(out, /usage|unknown option/, JSON.stringify(args));
+    }
     assert.match(check(join(outside, 'public')), /^allowed: /);
     assert.match(check('public').trim(), /^allowed: .*zb-outside-[^/]+\/public$/, 'relative to where the caller stands');
     // --check-target made nothing
@@ -228,7 +242,7 @@ test('deploy.sh: production checks public/ first; a preview deploys the staged c
   assert.match(s, /scripts\/stage-preview\.sh "\$dir"/);
   assert.match(s, /tr '\[:upper:\]' '\[:lower:\]'\)" == "main" \|\| "\$branch" == "HEAD" \]\]; then/);
   // an unknown argument (a typo) stops before anything else
-  assert.match(s, /case "\$\{1:-\}" in\n\s+""\|preview\) ;;\n\s+\*\) echo "usage: scripts\/deploy\.sh \[preview\]" >&2; exit 1 ;;\nesac/);
+  assert.match(s, /case "\$#:\$\{1:-\}" in\n\s+0:\|1:preview\) ;;\n\s+\*\) echo "usage: scripts\/deploy\.sh \[preview\]" >&2; exit 1 ;;\nesac/);
   assert.ok(s.indexOf('usage: scripts/deploy.sh') < s.indexOf('node generator/validate.mjs'));
   assert.match(s, /npx wrangler pages deploy "\$dir" \\/);
   // the guard runs before wrangler

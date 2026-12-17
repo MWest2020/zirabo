@@ -14,14 +14,21 @@
 set -eu
 check=false
 if [ "${1:-}" = "--check-target" ]; then check=true; shift; fi
-out=${1:?usage: scripts/stage-preview.sh [--check-target] <out dir>}
-# the target as an absolute, normalised path, from where the caller stands
-abs=$(node -e 'console.log(require("node:path").resolve(process.argv[1]))' "$out")
+if [ $# -ne 1 ] || [ -z "$1" ]; then echo "usage: scripts/stage-preview.sh [--check-target] <out dir>" >&2; exit 1; fi
+case "$1" in -*) echo "stage-preview: unknown option: $1" >&2; exit 1 ;; esac
+# the target as an absolute path from where the caller stands, with the symlinks of its nearest
+# existing folder resolved (a link into the repository is the repository)
+real='const fs = require("node:fs"), p = require("node:path");
+let cur = p.resolve(process.argv[1]); const tail = [];
+while (!fs.existsSync(cur) && cur !== p.dirname(cur)) { tail.unshift(p.basename(cur)); cur = p.dirname(cur); }
+console.log(p.join(fs.existsSync(cur) ? fs.realpathSync(cur) : cur, ...tail));'
+abs=$(node -e "$real" -- "$1")
+home=$(node -e "$real" -- "${HOME:-/}")
 cd "$(dirname "$0")/.."
 repo=$(pwd -P)
 why=""
 case "$abs" in
-  /|"$HOME"|"$repo"|"$repo"/*|"$(pwd)"|"$(pwd)"/*) why="it is /, the home folder or inside the repository" ;;
+  /|"$home"|"$repo"|"$repo"/*|"$(pwd)"|"$(pwd)"/*) why="it is /, the home folder or inside the repository" ;;
 esac
 if [ -z "$why" ] && { [ -e "$abs" ] || [ -L "$abs" ]; }; then why="it exists already"; fi
 if [ -n "$why" ]; then

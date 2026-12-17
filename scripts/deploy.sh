@@ -13,8 +13,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # anything but nothing or "preview" (a typo) must not fall through to a production deploy
-case "${1:-}" in
-  ""|preview) ;;
+case "$#:${1:-}" in
+  0:|1:preview) ;;
   *) echo "usage: scripts/deploy.sh [preview]" >&2; exit 1 ;;
 esac
 
