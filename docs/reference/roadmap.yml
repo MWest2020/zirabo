@@ -90,6 +90,9 @@ items:
     title: "Woordraden: guess the word in six tries, 4, 5 or 6 letters, Dutch and English, from Zirabo's own word lists; marks by shape as well as colour (square, round, struck through); behind the flag woordraden ('preview')"
     status: done
     evidence: "PR feat/woordraden: tests/unit/guess.test.mjs (double letters, keyboard marks, word of the day without repeats, built lists), tests/e2e/woordraden.spec.mjs (refused word, marks and shapes, guess today's word on desktop and touch, six misses, English, locked 6 letters, flag off)"
+  - id: input-flow
+    title: "Input flow (Mark 17 Dec: \"laatste letter intoetsen is gewoon een poging, een extra Enter is irritant. Kruiswoord: soortgelijke problemen\"): Woordraden guesses on the last letter (a refused word shakes and stays editable, no try used); Kruiswoord typing walks on past filled squares and hint letters to the next word, Backspace goes back, the arrows move and turn; Sudoku says when a square is given and takes a digit out when typed again; Sterren's keys play without a square in focus"
+    status: todo
   - id: kiss
     title: "KISS (Mark 16 Dec: \"too much info in kleine letters overal ... KISS-principe\"): no small print on any Zirabo page; one short how-to card per game (NL + EN) before the first play and from a \"?\", icon buttons with a popover, at least 15px; behind the flag kiss ('preview')"
     status: done

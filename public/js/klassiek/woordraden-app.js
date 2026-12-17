@@ -111,7 +111,8 @@ function bindKeys() {
     const k = e.key;
     if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
-    // Enter guesses, also right after a tap on the page's keyboard; on another button or link
+    // Enter guesses too (the last letter already does), also right after a tap on the page's
+    // keyboard; on another button or link
     // (a level, the language, Meer puzzels) it does that button's own work
     if (k === 'Enter' && !e.target?.closest?.('button:not(.kw-key), a')) { e.preventDefault(); submit(); }
   });
@@ -119,13 +120,31 @@ function bindKeys() {
 
 // ---------- playing ----------
 
-const clearBad = () => { const row = $('board').children[st.guesses.length]; if (row) delete row.dataset.bad; };
+const clearBad = () => {
+  const row = $('board').children[st.guesses.length];
+  if (row) { delete row.dataset.bad; row.classList.remove('wr-shake'); }
+};
 
+/** A refused word: the row shakes once (none with reduced motion, see kiss.css) and stays as typed. */
+function refuse(g) {
+  const row = $('board').children[st.guesses.length];
+  // the same word again (Enter or Raad on the refused row): shake again, the line is already there
+  const again = row.dataset.bad === 'true';
+  row.dataset.bad = 'true';
+  row.classList.remove('wr-shake');
+  void row.offsetWidth; // restart the animation
+  row.classList.add('wr-shake');
+  if (!again) status(`${g} staat niet in de woordenlijst.`);
+}
+
+// the last letter of the row is the guess itself: no Enter needed (Mark, 17 Dec 2026: "laatste letter
+// intoetsen is gewoon een poging, een extra Enter is irritant")
 function type(ch) {
   if (st.done || st.typing.length >= st.n) return;
   clearBad();
   st.typing += ch;
   render();
+  if (st.typing.length === st.n) submit();
 }
 
 function back() {
@@ -138,8 +157,10 @@ function back() {
 function submit() {
   if (st.done) return;
   const g = st.typing;
+  // an empty row: nothing to guess (also Enter right after the last letter already guessed)
+  if (!g) return;
   if (g.length < st.n) { status(`Een woord van ${st.n} letters, graag.`); return; }
-  if (!st.allowed.has(g)) { status(`${g} staat niet in de woordenlijst.`); $('board').children[st.guesses.length].dataset.bad = 'true'; return; }
+  if (!st.allowed.has(g)) { refuse(g); return; }
   st.guesses.push(g);
   st.typing = '';
   render();
@@ -160,7 +181,7 @@ function render() {
     const g = st.guesses[r];
     const marks = g ? score(g, st.answer) : null;
     const text = g ?? (r === st.guesses.length && !st.done ? st.typing : '');
-    if (r !== st.guesses.length) delete row.dataset.bad;
+    if (r !== st.guesses.length) { delete row.dataset.bad; row.classList.remove('wr-shake'); }
     [...row.children].forEach((tile, i) => {
       tile.textContent = text[i] ?? '';
       tile.className = `wr-tile${marks ? ` ${marks[i]}` : text[i] ? ' typed' : ''}`;

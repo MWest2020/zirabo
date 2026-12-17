@@ -97,6 +97,24 @@ test('sterren: the keyboard moves and places; a new puzzle is free at 6×6, lock
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
 });
 
+test('sterren: the keys play without a square in focus, and after a tool button', async ({ page }, info) => {
+  test.skip(!!info.project.use.hasTouch, 'keyboard test on desktop engines');
+  await open(page, '/klassiek/sterren/?niveau=6&nr=abcd1234');
+  await expect(page.locator('.st-cell')).toHaveCount(36);
+  // nothing in focus (a fresh page, or a click on a square in Safari): the arrows and S still play
+  await page.keyboard.press('ArrowRight');
+  await expect(sq(page, 1)).toHaveClass(/\bsel\b/);
+  await page.keyboard.press('s');
+  await expect(sq(page, 1)).toHaveText('★');
+  // after a tap on Ongedaan the arrows and X play on
+  await page.locator('#undoBtn').click();
+  await expect(sq(page, 1)).not.toHaveClass(/star/);
+  await page.keyboard.press('ArrowDown');
+  await expect(sq(page, 7)).toHaveClass(/\bsel\b/);
+  await page.keyboard.press('x');
+  await expect(sq(page, 7)).toHaveClass(/cross/);
+});
+
 test('sterren: the tile plays a new board at once, free at 6×6', async ({ page }) => {
   await open(page, '/puzzels/');
   await page.locator('#tileSterren').click();

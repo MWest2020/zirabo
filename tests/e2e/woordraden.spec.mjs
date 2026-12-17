@@ -17,12 +17,16 @@ async function open(page, path, flags) {
   await page.goto(path);
 }
 
-async function enter(page, word, touch) {
+/** Types a word; the last letter is the guess (no Enter needed). `raad`: then Enter or Raad as well. */
+async function enter(page, word, touch, raad = false) {
   for (const ch of word) {
     if (touch) await page.locator(`.kw-key[data-key="${ch}"]`).click(); else await page.keyboard.press(ch.toLowerCase());
   }
-  if (touch) await page.locator('.kw-key[data-key="enter"]').click(); else await page.keyboard.press('Enter');
+  if (raad) await submitKey(page, touch);
 }
+
+const submitKey = (page, touch) => (touch ? page.locator('.kw-key[data-key="enter"]').click() : page.keyboard.press('Enter'));
+const backKey = (page, touch) => (touch ? page.locator('.kw-key[data-key="back"]').click() : page.keyboard.press('Backspace'));
 
 /** A word from the list that is not the answer and shares a letter with it somewhere. */
 const other = (l, answer) => {
@@ -42,14 +46,35 @@ test('woordraden: the tile sits in Woorden; not a word; marks by shape; today\'s
   await expect(page.locator('.wr-row')).toHaveCount(6);
   await expect(page.locator('.wr-row').first().locator('.wr-tile')).toHaveCount(5);
 
+  // the last letter guesses at once; a word not in the list: the row shakes, stays filled and
+  // editable, and costs no try
+  const row0 = page.locator('.wr-row').first();
   await enter(page, 'QQQQQ', touch);
   await expect(page.locator('#status')).toContainText('staat niet in de woordenlijst');
-  await expect(page.locator('.wr-row').first()).toHaveAttribute('data-bad', 'true');
-  for (let k = 0; k < 5; k++) {
-    if (touch) await page.locator('.kw-key[data-key="back"]').click(); else await page.keyboard.press('Backspace');
-  }
+  await expect(row0).toHaveAttribute('data-bad', 'true');
+  await expect(row0).toHaveClass(/wr-shake/);
+  expect(await row0.evaluate((el) => getComputedStyle(el).animationName)).toBe('wr-shake');
+  await expect(row0.locator('.wr-tile')).toHaveText(['Q', 'Q', 'Q', 'Q', 'Q']);
+  await backKey(page, touch);
+  await expect(row0.locator('.wr-tile')).toHaveText(['Q', 'Q', 'Q', 'Q', '']);
+  await expect(row0).not.toHaveAttribute('data-bad', 'true');
+  // Enter and Raad still work: on a short row they ask for the whole word
+  await submitKey(page, touch);
+  await expect(page.locator('#status')).toContainText('Een woord van 5 letters');
+  if (touch) await page.locator('.kw-key[data-key="Q"]').click(); else await page.keyboard.press('q');
+  await expect(row0).toHaveAttribute('data-bad', 'true');
+  // Enter (or Raad) on the refused row: refused again, still no try used
+  await submitKey(page, touch);
+  await expect(row0).toHaveAttribute('data-bad', 'true');
+  await expect(page.locator('#status')).toContainText('staat niet in de woordenlijst');
+  for (let k = 0; k < 5; k++) await backKey(page, touch);
+  await expect(row0.locator('.wr-tile')).toHaveText(['', '', '', '', '']);
   const g = other(l, answer);
-  await enter(page, g, touch);
+  // the last letter guesses; an Enter (or Raad) right after it does nothing more
+  await enter(page, g, touch, true);
+  await expect(page.locator('#status')).toContainText('op de goede plek');
+  await expect(page.locator('#status')).not.toContainText('Een woord van');
+  await expect(page.locator('.wr-row').nth(1).locator('.wr-tile.typed')).toHaveCount(0);
   const marks = score(g, answer);
   const tiles = page.locator('.wr-row').first().locator('.wr-tile');
   for (let i = 0; i < 5; i++) await expect(tiles.nth(i)).toHaveClass(new RegExp(marks[i]));
@@ -90,6 +115,17 @@ test('woordraden: six misses on a new 4-letter word tell the word; English is it
   await expect(page.locator('#status')).toContainText('Geraden in 1 poging');
   await page.goto('/klassiek/woordraden/?niveau=6&nr=abcd1234');
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
+});
+
+test('woordraden: with reduced motion a refused word does not shake, the line and the red row stay', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/klassiek/woordraden/?niveau=4&nr=abcd1234');
+  await expect(page.locator('.wr-row').first().locator('.wr-tile')).toHaveCount(4);
+  await enter(page, 'QQQQ', false);
+  const row0 = page.locator('.wr-row').first();
+  await expect(row0).toHaveAttribute('data-bad', 'true');
+  await expect(page.locator('#status')).toContainText('staat niet in de woordenlijst');
+  expect(await row0.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 });
 
 test('woordraden: with the flag off the tile is gone and the page goes home', async ({ page }) => {

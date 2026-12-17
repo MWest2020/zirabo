@@ -277,7 +277,9 @@ exactly one solution (a bit-mask solver counts up to 2). A grader then solves it
 A puzzle that needs guessing is never used. The unit tests check uniqueness again with an
 independent naive solver. Play: pencil marks (a placed digit clears that mark from its row, column
 and box), undo (500 steps), clashes in red, the row, column, box and equal digits of the selected
-cell lightly marked, keyboard (arrows, 1-9, Backspace, N for notes, Ctrl+Z).
+cell lightly marked, keyboard (arrows, 1-9, Backspace, N for notes, Ctrl+Z). Since 17 Dec 2026 a
+digit or Wissen on a given square says "Dit cijfer staat vast. Kies een leeg vakje." instead of
+nothing, and the same digit again takes it out (like a pencil mark; undo brings it back).
 
 **Progress** lives in `localStorage` only (`honeybomb:v1:klassiek:…`): per puzzle the found words
 or the grid with notes and the time, and the finished puzzles with their time. No account, no
@@ -595,7 +597,9 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
   a 10×10 board takes about 0.1 s on a laptop (worst seen 0.7 s), so the phone makes it on the spot
   (the page paints "Even een puzzel maken…" first). At most one region of a single square.
 - **Play:** a tap cycles a square: empty, cross (×), star (★); keys: arrows, space/Enter, X, S,
-  Backspace. **Hulpkruisjes** (on by default, kept on the device) puts a dot on every square a star
+  Backspace. The keys play while a square has the focus or nothing has (a click on a square in
+  Safari does not focus it), and after a tap on a tool all but space and Enter, which stay the
+  tool's own (17 Dec 2026). **Hulpkruisjes** (on by default, kept on the device) puts a dot on every square a star
   rules out; the dots are drawn, never saved. Two stars in each other's way turn red with a ring
   (the shape tells it without colour). **Hint**: a wrong star first, then a wrong cross, then a star
   from the solution; the result line counts the hints. Undo, and Leeg (empties the board; undo
@@ -608,7 +612,8 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
 - **Tests:** `tests/unit/sterren.test.mjs` (every size, several seeds: exactly one solution by an
   independent brute force, n connected regions, determinism, timing, clashes, hints);
   `tests/e2e/sterren.spec.mjs` (tile in Logica, clash and ring, hint, undo, solving today's board by
-  tapping, keyboard, the free 6×6 and the locked 10×10, flag off = no tile and the page goes home).
+  tapping, keyboard, the keys without a square in focus and after a tool, the free 6×6 and the
+  locked 10×10, flag off = no tile and the page goes home).
 
 ## Kruiswoord (16 Dec 2026)
 
@@ -634,7 +639,15 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
   language has its own crossword for the day and its own progress; finishing either counts the day
   as done. The page's own words (buttons, the clue bar) stay Dutch, like the rest of the platform.
 - **Play:** tap a square (again: the other direction); type on the page's keyboard (QWERTY, ⌫) or a
-  real one (letters, Backspace, arrows, space for the direction). The clue
+  real one (letters, Backspace, arrows, space for the direction). No Enter anywhere (17 Dec 2026):
+  a letter walks on to the next empty square of the word, past filled squares; after the word's
+  last one to the first empty square of the next word that has one, in clue order, wrapping round
+  (`nextSquare` in `crossword.js`). A hint letter is never typed over: typing on it goes to the next
+  square of the word. Backspace clears the square, or on an empty one goes one square back in the
+  word and clears that (`prevSquare`). The arrows go to the next square that way and turn the
+  direction with them (left/right across, up/down down, when there is a word that way); they and
+  space work on a square or with nothing in focus, the arrows also after a tap on the page's keys,
+  the clue bar or a tool. The clue
   bar above the keyboard shows the current clue with ‹ › to step; both clue lists sit below (tap to
   go there; filled words greyed). **Controleer** marks wrong letters red with a stripe through the
   square (shape, not only colour); **Hint: letter** fills one square of the current word
@@ -642,8 +655,9 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
 - **Tests:** `tests/unit/crossword.test.mjs` (lists, built files, every level in both languages on
   several seeds: word count, box, no run without a clue, one connected grid, numbering,
   determinism, speed); `tests/e2e/kruiswoord.spec.mjs` (tile in Woorden, wrong letter + Controleer,
-  hint, solving today's crossword on desktop and touch, English, Backspace, free Klein / locked
-  Groot, flag off).
+  hint, solving today's crossword on desktop and touch, typing past filled squares and hint letters
+  to the next word, Backspace back, the arrows and space, English, Backspace, free Klein / locked
+  Groot, flag off); `nextSquare` and `prevSquare` in the unit test.
 
 ## Woordraden (16 Dec 2026)
 
@@ -664,12 +678,17 @@ in **Woorden**; page `/klassiek/woordraden/`.
   through** = not in the word. The legend above the board says it in words; every tile and key
   carries it in its label for a screen reader. A letter that occurs twice is marked only as often as
   the word has it (right places first). The keyboard keeps each letter's best mark.
-- **Play:** type on the page's keyboard (Raad, ⌫) or a real one (letters, Enter, Backspace). A word
-  that is not in the list is refused with a line and a red row, and costs no try. Winning counts the
-  day as done; losing shows the word.
+- **Play:** type on the page's keyboard (Raad, ⌫) or a real one (letters, Enter, Backspace). The
+  last letter of the row is the guess itself (Mark, 17 Dec 2026: "laatste letter intoetsen is gewoon
+  een poging, een extra Enter is irritant"); Enter and Raad still work, and on an empty row (right
+  after the last letter guessed) they do nothing, so a quick Enter never guesses twice. A word that
+  is not in the list is refused with a line, a red row and one gentle shake (none with reduced
+  motion); the row stays as typed, Backspace edits it, and it costs no try. Winning counts the day
+  as done; losing shows the word.
 - **Tests:** `tests/unit/guess.test.mjs` (marks with double letters, keyboard marks, the word of the
   day and its order, the built lists); `tests/e2e/woordraden.spec.mjs` (tile in Woorden, a refused
-  word, marks and their shapes, guessing today's word on desktop and touch, six misses, English,
+  word: the shake, still editable, no try used; Enter on a short row; no double guess; reduced
+  motion; marks and their shapes, guessing today's word on desktop and touch, six misses, English,
   locked 6 letters, flag off).
 - **Known limit:** the Dutch common-word list holds verb forms (WOONT, KREEG) as well as base words;
   a hand-picked answer list would be nicer and can replace it without code changes.
