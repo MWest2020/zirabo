@@ -815,3 +815,7 @@ button { font: inherit; }
   .app[data-kiss] :is(.btn-play, .btn-share) { min-height: 48px; }
   .app[data-kiss] .foot { margin-top: 0; }
 }
+/* without the foot the comb stands in the middle of the room under the words (phone and tablet) */
+@media not ((min-width: 960px) and (min-aspect-ratio: 5/4)) {
+  .app[data-kiss]:has(.hb-back:not([hidden])) > .board { margin-bottom: auto; }
+}
