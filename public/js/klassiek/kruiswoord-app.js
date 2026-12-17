@@ -99,6 +99,9 @@ function buildGrid() {
   const box = $('grid');
   box.textContent = '';
   box.dataset.cols = String(cols);
+  // the grid sizes itself to the stage from its columns and rows (klassiek.css .kw-grid)
+  box.style.setProperty('--cols', String(cols));
+  box.style.setProperty('--rows', String(rows));
   const nums = new Map(st.p.entries.map((e) => [e.row * cols + e.col, e.num]));
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols);

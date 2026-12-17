@@ -105,6 +105,13 @@ async function boot() {
     $('app').setAttribute('data-kiss', '');
     initTips();
   }
+  // Honeybomb in Zirabo's family (style.css, the last section): with the flag the page takes Zirabo's
+  // paper and ink around its honey. Kept, so the next visit paints it at once (js/theme.js).
+  document.documentElement.toggleAttribute('data-family', state.kiss);
+  try {
+    if (state.kiss) localStorage.setItem('honeybomb:v1:family', '1');
+    else if (!embed) localStorage.removeItem('honeybomb:v1:family');
+  } catch { /* storage blocked: the colours follow once the config is read */ }
   state.openClock = state.kiss;
   if (state.openClock) buildClock();
   bindStatic();
