@@ -193,6 +193,12 @@ test('open clock: the round never ends by the clock, only when the player stops'
   const res = r.result();
   assert.equal(res.timeMs, 90_000);
   assert.equal(res.statuses, 'gxx', 'x only for the words missed when the player stopped');
+  // whole milliseconds, rounded down like the clock: never a second more on the card than on the clock
+  const f = open(0);
+  f.update(goAt);
+  f.stop(goAt + 10_999.6);
+  assert.equal(f.result().timeMs, 10_999);
+  assert.equal(formatClock(f.result().timeMs), formatClock(f.elapsed(goAt + 20_000)));
   assert.deepEqual(res.missed.sort(), ['fuse', 'honey']);
 });
 

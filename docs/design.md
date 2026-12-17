@@ -834,8 +834,9 @@ keep the fuse until Mark says live.
 - **The rest as before.** Ready… Set… Go! and the false start stay: the penalty goes on the clock (and
   on the first word's time, so on its bonus), "Valse start! +2s op de klok". The share line and the
   /r/ link keep their format (`s=found-total-avg-statuses`; 🟩 under `fastWordMs`, 🟨 slower, ⬛ only
-  for words missed when the player stopped). Streak and stats as before (the stored result also keeps
-  `timeMs`); Vrij spel plays the same way. The how-to card says it in one line: "De klok loopt: hoe
+  for words missed when the player stopped; an average above 99.9 s, possible only now, reads 99.9 s in
+  the text as in the link). Streak and stats as before (the stored result also keeps `timeMs`, whole
+  milliseconds rounded down like the clock); Vrij spel plays the same way. The how-to card says it in one line: "De klok loopt: hoe
   sneller, hoe meer punten." The level popover drops "s per woord".
 - **Tests:** `tests/unit/game.test.mjs` (the speed bonus never negative, points and total, no end by
   the clock, stop, the false start on the clock, flag off still booms), `tests/unit/kiss.test.mjs`

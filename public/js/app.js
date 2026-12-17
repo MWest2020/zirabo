@@ -803,8 +803,8 @@ function onKey(evt) {
     return;
   }
   if (!['ready', 'set', 'go'].includes(r.phase)) return;
-  // Enter or space on Afronden presses it (the open clock): never taken as a word
-  if (state.openClock && evt.target === $('stopBtn') && (key === 'Enter' || key === ' ')) return;
+  // Enter or space on Afronden presses it (the open clock); Enter with a typed word submits the word
+  if (state.openClock && evt.target === $('stopBtn') && (key === ' ' || (key === 'Enter' && !state.typed))) return;
   if (/^[a-zA-Z]$/.test(key)) {
     evt.preventDefault();
     if (state.pointer !== null) return;

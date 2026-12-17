@@ -172,6 +172,22 @@ test.describe('Honeybomb: the open clock (flag kiss on)', () => {
     await expect(page.locator('#clock')).toHaveText(shown);
   });
 
+  test('keyboard: Enter on a focused Finish submits a typed word first, then finishes', async ({ page }, info) => {
+    test.skip(!!info.project.use.hasTouch, 'typing is a desktop input');
+    const { puzzle } = puzzleFor('en');
+    const bonus = (puzzle.bonus || []).find((w) => !puzzle.words.some((x) => x.word.startsWith(w))) ?? puzzle.bonus[0];
+    await open(page);
+    await toGo(page);
+    await page.locator('#stopBtn').focus();
+    await page.keyboard.type(bonus, { delay: 10 });
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#toast')).toContainText('Bonus word');
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
+    await expect(page.locator('#stopBtn')).toBeFocused();
+    await page.keyboard.press('Enter'); // nothing typed: Enter presses Finish
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'over');
+  });
+
   test('Dutch: Afronden, the time label and the false start on the clock', async ({ page }, info) => {
     const { puzzle } = puzzleFor('nl');
     await open(page, '/?lang=nl');

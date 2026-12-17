@@ -100,8 +100,8 @@ items:
     evidence: "PR #29: tests/unit/kiss.test.mjs (simplifyTiles, no Puzzel van vandaag, the free line), tests/e2e/kiss.spec.mjs (no badge, a tile tap plays, Honeybomb's tile opens today's, a bare address plays a new puzzle, locked level and archive, Vrij spel end)"
   - id: honeybomb-open-clock
     title: "Honeybomb open clock (Mark 17 Dec: \"de tijd maar openhouden, dus score op snel oplossen in plaats van sluiten\"): no fuse ends the round; a clock counts up, each word scores its letters plus a speed bonus that shrinks with the seconds since the previous word; the round ends when every word is found or the player taps Afronden (the missed words show); share line, streak and Vrij spel as before; behind the flag kiss ('preview')"
-    status: todo
-    evidence: "branch feat/honeybomb-open-clock (in review)"
+    status: done
+    evidence: "PR #36: tests/unit/game.test.mjs (speed bonus never negative, points and total, no end by the clock, stop, false start on the clock, flag off still booms), tests/unit/share.test.mjs (a slow average reads the same in text and link), tests/unit/kiss.test.mjs (wired to kiss, never in the embed), tests/e2e/honeybomb-open.spec.mjs (far past the old fuse the round runs on, all words found ends with time and points, Finish shows the missed words, Enter on Finish, Dutch, Vrij spel, flag off: the fuse still ends the round); branch preview feat-honeybomb-open-clock.honeybomb.pages.dev; before/after phone shots"
   - id: kiezels
     title: "Kiezels (Mark 17 Dec: \"Dat soort klassiekers wil je\"): Zirabo's own calm falling game in the new section Klassiekers: groups of one to three pebbles, a full row clears, a row in one colour counts three times, loose pebbles roll down after a clear; three fixed paces (Rustig free, endless); touch and keys; behind the flag kiezels ('preview')"
     status: done

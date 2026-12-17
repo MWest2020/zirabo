@@ -176,7 +176,7 @@ export class Round {
       falseStart: this.falseStart,
       missed: this.targets.filter((w) => !foundSet.has(w)),
       bonus: [...this.bonusFound],
-      ...(this.openClock ? { timeMs: Math.round(this.elapsed(this.endedAt ?? 0)) } : {}),
+      ...(this.openClock ? { timeMs: Math.floor(this.elapsed(this.endedAt ?? 0)) } : {}),
     };
   }
 }
