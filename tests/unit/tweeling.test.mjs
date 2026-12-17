@@ -157,7 +157,8 @@ test('levels: 4×4 free as often as you like, 5×5 and 6×6 with the full versio
   assert.match(section, /<h2 class="z-section-title" id="secKlassiekers">Klassiekers<\/h2>/);
   assert.match(section, /<div class="z-tile" data-game="tweeling" data-flag="tweeling" hidden>/);
   assert.match(section, /id="tileTweeling" href="\/klassiek\/tweeling\/\?nieuw=1"/);
-  assert.match(read('public/img/marks.svg'), /<symbol id="tweeling"/);
+  assert.equal(read('public/img/marks.svg').match(/<symbol id="tweeling"/g)?.length, 1);
+  assert.doesNotMatch(read('public/img/marks.svg'), /<!--[^>]*<symbol/);
   const sw = read('public/sw.js');
   for (const f of ['/klassiek/tweeling/', '/js/klassiek/tweeling.js', '/js/klassiek/tweeling-app.js']) assert.ok(sw.includes(`'${f}'`), f);
 });

@@ -99,6 +99,11 @@ test('tweeling: a board without a move shows the calm end card at once', async (
   await expect(page.locator('#endScore')).toHaveText('120');
   await expect(page.locator('#endBig')).toHaveText('16');
   await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+  // the best is never below the score on the board
+  await expect(page.locator('#endBest')).toHaveText('120');
+  // after the end the arrows are the page's again
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#status')).not.toContainText('schuift niets');
 });
 
 test('tweeling: the last move ends the game; undo once more; the best stays; Nieuw spel starts over', async ({ page }) => {

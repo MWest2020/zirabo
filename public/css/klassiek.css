@@ -909,13 +909,16 @@ dialog p { margin: 0 0 10px; }
   font-variant-numeric: lining-nums tabular-nums;
   font-size: min(9vw, 2.4rem);
   line-height: 1;
+  overflow: hidden;
 }
 .tw-board[data-n="5"] .tw-cell { font-size: min(7.2vw, 1.95rem); }
 .tw-board[data-n="6"] .tw-cell { font-size: min(6vw, 1.6rem); }
 .tw-cell.tw-long { font-size: min(6.6vw, 1.75rem); }
 .tw-board[data-n="5"] .tw-cell.tw-long { font-size: min(5.4vw, 1.45rem); }
 .tw-board[data-n="6"] .tw-cell.tw-long { font-size: min(4.4vw, 1.2rem); }
-.tw-cell.tw-longer { letter-spacing: -.04em; }
+.tw-cell.tw-longer { font-size: min(5.2vw, 1.4rem); letter-spacing: -.04em; }
+.tw-board[data-n="5"] .tw-cell.tw-longer { font-size: min(4.2vw, 1.15rem); }
+.tw-board[data-n="6"] .tw-cell.tw-longer { font-size: min(3.4vw, .95rem); }
 /* the tiles: a calm ramp, pale for the small values, deep for the big ones (zirabo.css --z-tw1..11) */
 .tw-t { box-shadow: none; }
 .tw1 { background: var(--z-tw1); color: var(--z-tw1-on); }

@@ -33,9 +33,11 @@ async function boot() {
   renderMore(ctx);
   const n = Number(ctx.level);
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
-  st.s = validState(saved?.s, n) ?? testBoard(n, ctx.pick.seed) ?? newGame(ctx.pick.seed, ctx.level);
-  st.prev = validState(saved?.prev, n);
-  st.best = Math.max(Number(loadPref(`tweeling:best:${n}`, 0)) || 0, 0);
+  const restored = validState(saved?.s, n);
+  st.s = restored ?? testBoard(n, ctx.pick.seed) ?? newGame(ctx.pick.seed, ctx.level);
+  // an undo step only belongs to the game it was saved with
+  st.prev = restored ? validState(saved?.prev, n) : null;
+  st.best = Math.max(Number(loadPref(`tweeling:best:${n}`, 0)) || 0, st.s.score);
   buildBoard();
   bindInput();
   render();
@@ -51,17 +53,18 @@ function buildBoard() {
   const grid = $('grid');
   grid.textContent = '';
   grid.dataset.n = String(n);
-  for (let i = 0; i < n * n; i++) grid.append(h('div', { class: 'tw-cell', 'data-i': i, role: 'gridcell' }));
+  for (let i = 0; i < n * n; i++) grid.append(h('div', { class: 'tw-cell', 'data-i': i, role: 'img' }));
 }
 
 function bindInput() {
   $('undoBtn').addEventListener('click', undo);
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const dir = KEYS[e.key];
-    if (!dir) return;
+    // after the end the arrows scroll again (to the card and the bar below)
+    if (!dir || st.over) return;
     e.preventDefault(); // the arrows never scroll the page while playing
     play(dir);
   });
@@ -69,7 +72,7 @@ function bindInput() {
   const board = $('grid');
   let from = null;
   board.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     from = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
   const end = (e) => {
@@ -80,8 +83,9 @@ function bindInput() {
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
     play(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
   };
-  board.addEventListener('pointerup', end);
-  board.addEventListener('pointercancel', () => { from = null; });
+  // the finger or the mouse may be let go outside the board
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', (e) => { if (from && e.pointerId === from.id) from = null; });
 }
 
 // ---------- playing ----------
@@ -92,7 +96,7 @@ function play(dir) {
   if (!next) { status(`Naar ${DIR_WORD[dir]} schuift niets.`); return; }
   st.prev = st.s;
   st.s = next;
-  if (st.s.score > st.best) {
+  if (st.s.score >= st.best && st.s.score > 0) {
     st.best = st.s.score;
     savePref(`tweeling:best:${st.s.n}`, st.best);
   }
