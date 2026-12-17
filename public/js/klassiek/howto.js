@@ -14,16 +14,16 @@ export const HOWTO = {
     en: ['Swipe or type words in the honeycomb.', 'Each word resets the fuse.', 'Find them all before it blows.'],
   },
   woordzoeker: {
-    nl: ['Zoek de woorden uit de lijst.', 'Veeg van de eerste naar de laatste letter.', 'Ze lopen alle kanten op, ook schuin.'],
-    en: ['Find the words from the list.', 'Swipe from the first to the last letter.', 'They run every way, also diagonally.'],
+    nl: ['Zoek de woorden uit de lijst.', 'Veeg van eerste naar laatste letter.', 'Ze lopen alle kanten op, ook schuin.'],
+    en: ['Find the words from the list.', 'Swipe from first to last letter.', 'They run every way, also diagonally.'],
   },
   sudoku: {
-    nl: ['Vul elk vakje met 1 tot 9.', 'Elke rij, kolom en blok: elk cijfer één keer.', 'Het potlood: notities aan of uit.'],
-    en: ['Fill every square with 1 to 9.', 'Each row, column and box: every digit once.', 'The pencil: notes on or off.'],
+    nl: ['Vul elk vakje met 1 tot 9.', '1–9 één keer per rij, kolom en blok.', 'Het potlood: notities aan of uit.'],
+    en: ['Fill every square with 1 to 9.', '1–9 once per row, column and box.', 'The pencil: notes on or off.'],
   },
   sterren: {
-    nl: ['Eén ster in elke rij, kolom en kleur.', 'Sterren raken elkaar nooit, ook niet schuin.', 'Tik: kruisje. Nog eens: ster.'],
-    en: ['One star in every row, column and colour.', 'Stars never touch, not even diagonally.', 'Tap: a cross. Again: a star.'],
+    nl: ['Eén ster in elke rij, kolom en kleur.', 'Nooit naast elkaar, ook niet schuin.', 'Tik: kruisje. Nog eens: ster.'],
+    en: ['One star in every row, column and colour.', 'Never touching, not even diagonally.', 'Tap: a cross. Again: a star.'],
   },
   kruiswoord: {
     nl: ['Tik een vakje en typ het woord.', 'Nog eens tikken: de andere richting.', 'Vinkje: controleren. Lampje: een letter.'],

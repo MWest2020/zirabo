@@ -16,7 +16,13 @@
 [data-kiss] :is(.kl-meta, .kl-levels button, .kw-lang button, .kw-li, .kl-hint, .kl-preview-note, .z-tagline, .z-daily, .kl-code textarea) {
   font-size: 15px;
 }
+/* the bar under a game: "Nieuwe puzzel · Makkelijk" and Archief on one row on a phone */
+[data-kiss] .kl-more { gap: 6px; }
+[data-kiss] .kl-more .kl-btn { padding-inline: 12px; }
+[data-kiss] .kl-more select { padding-inline: 8px; }
 /* Honeybomb */
+[data-kiss] .foot a { white-space: nowrap; }
+[data-kiss] .tagline { text-wrap: balance; }
 [data-kiss] :is(.lang button, .level-badge, .score small, .note, .foot, .levels button) { font-size: 15px; }
 
 /* ---------- icon buttons (the tools under a board) ---------- */
