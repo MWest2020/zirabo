@@ -102,20 +102,25 @@ test('Instellingen › Taal: English and back to Dutch, for every page', async (
   await expect(page.locator('h1')).toHaveText('Instellingen');
 });
 
-test('flag taal-en off: every page stays Dutch, no Taal card', async ({ page }) => {
-  await page.route('**/config.json', async (r) => {
-    const res = await r.fetch();
-    const j = await res.json();
-    j.platform.flags['taal-en'] = 'off';
-    await r.fulfill({ response: res, json: j });
+test.describe('flag taal-en off', () => {
+  // the config is changed for this test: no service worker in between (it would fetch the real config for
+  // the second page, past the route; seen in Firefox)
+  test.use({ serviceWorkers: 'block' });
+  test('flag taal-en off: every page stays Dutch, no Taal card', async ({ page }) => {
+    await page.route('**/config.json', async (r) => {
+      const res = await r.fetch();
+      const j = await res.json();
+      j.platform.flags['taal-en'] = 'off';
+      await r.fulfill({ response: res, json: j });
+    });
+    await english(page);
+    await page.goto('/puzzels/instellingen/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+    await expect(page.locator('h1')).toHaveText('Instellingen');
+    await expect(page.locator('#langCard')).toBeHidden();
+    await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
+    await expect(page.locator('#newPuzzle')).toHaveText('Nieuwe puzzel');
   });
-  await english(page);
-  await page.goto('/puzzels/instellingen/');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
-  await expect(page.locator('h1')).toHaveText('Instellingen');
-  await expect(page.locator('#langCard')).toBeHidden();
-  await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
-  await expect(page.locator('#newPuzzle')).toHaveText('Nieuwe puzzel');
 });
 
 // Every string in both languages (Mark, 17 Dec 2026: "niet alles is in Nederlands en Engels. Komt dat wel?").
