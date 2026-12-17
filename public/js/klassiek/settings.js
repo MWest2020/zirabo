@@ -2,7 +2,7 @@
 // system's), the full version (buy, restore, a code, what is free) and Over Zirabo (privacy, licences).
 import {
   klassiekOpen, isUnlocked, unlockMode, previewLock, registerOffline, loadPref, savePref,
-  unlockSource, storePrice, onUnlockChange, isNativeApp, flagOn, keptCode, codeRefusal, forgetCodeDevices, testBuildText,
+  unlockSource, storePrice, onUnlockChange, isNativeApp, isIosApp, byStore, flagOn, keptCode, codeRefusal, forgetCodeDevices, testBuildText,
   claimStoreCode,
 } from './platform.js';
 import {
@@ -143,7 +143,8 @@ function forgetButtons(cfg, host, { code, thisDevice }, again) {
  * named only once the code is shown, never on the button (Bazibo docs/reference/store-compliance.md).
  */
 function claimButton(cfg, host, again) {
-  if (!flagOn(cfg, 'code-ophalen', host)) return null;
+  // not in the iOS app: the issuer has no App Store claim for Zirabo (devices.js APPLE is empty)
+  if (isIosApp() || !flagOn(cfg, 'code-ophalen', host)) return null;
   const btn = h('button', { type: 'button', class: 'kl-btn', id: 'claimBtn' }, 'Mijn code voor andere apparaten');
   btn.addEventListener('click', () => openGate(async () => {
     const status = h('p', { id: 'claimStatus', role: 'status' }, 'Even ophalen…');
@@ -199,7 +200,7 @@ function renderFull(cfg, host) {
       return;
     }
     if (mode === 'store' && unlockSource(cfg, host) === 'store') {
-      box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat, gekocht via Google Play.'));
+      box.append(h('h2', {}, 'Volledige versie'), h('p', {}, byStore('Alles is open op dit apparaat, gekocht via Google Play.', 'Alles is open op dit apparaat, gekocht via de App Store.')));
       const claim = claimButton(cfg, host, again);
       if (claim) box.append(h('div', { class: 'kl-actions' }, claim));
       return;

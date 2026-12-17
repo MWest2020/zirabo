@@ -1,11 +1,12 @@
-// The Google Play purchase in the Android app (docs/how-to/android.md). It wraps the open-source
-// cordova-plugin-purchase (MIT), which talks to Google Play Billing; the same adapter as Bazibo's
-// (MWest2020/bazibo web/js/billing-native.js), Android only, for Honeybomb's own product. There is no
-// receipt server: Google Play's purchase record on the device is the truth. Nothing here makes a
+// The in-app purchase in the apps: Google Play in the Android app (docs/how-to/android.md), Apple's
+// In-App Purchase in the iOS app (docs/how-to/ios.md). It wraps the open-source cordova-plugin-purchase
+// (MIT), which talks to Google Play Billing and to StoreKit; the same adapter as Bazibo's
+// (MWest2020/bazibo web/js/billing-native.js), for Zirabo's own product, with the same id in both
+// stores. There is no receipt server: the store's purchase record on the device is the truth. Nothing here makes a
 // network request of its own; the plugin's JS is injected by the app, so on the website this file
 // finds no plugin (and is never started: platform.js only starts it in store mode, which is the app).
 
-/** The non-consumable in-app product in Play Console (Monetise › Products › In-app products). */
+/** The non-consumable in-app product: Play Console (Monetise › Products › In-app products) and App Store Connect (In-App Purchases). */
 export const PRODUCT_ID = 'full_unlock';
 
 /** How long a start may take before it counts as "no store" (the plugin waits 8 s for itself). */
@@ -29,8 +30,8 @@ function pluginReady(win, timeoutMs = 8000) {
 /**
  * The store's own proof of the purchase, for the issuer's store-claim (devices.js claimBody), from the
  * plugin's local receipts: on Google Play the purchase token (a Google Play transaction's purchaseId
- * is its purchaseToken), on the App Store the original transaction id (ready for an iOS app; this
- * adapter registers Google Play only today). Null when the store has no such purchase here.
+ * is its purchaseToken), on the App Store the original transaction id (the issuer has no Apple claim
+ * for Zirabo yet: devices.js APPLE is empty, so it is never sent). Null when the store has no such purchase here.
  */
 export function purchaseProof(store, C, platform, productId = PRODUCT_ID) {
   const product = store?.get?.(productId, platform);
@@ -107,19 +108,23 @@ export function createNativeBilling(win = globalThis.window, { timeoutMs = START
         C = win.CdvPurchase;
         store = C.store;
         store.verbosity = C.LogLevel.WARNING;
-        platform = C.Platform.GOOGLE_PLAY;
+        const ios = win.Capacitor?.getPlatform?.() === 'ios';
+        platform = ios ? C.Platform.APPLE_APPSTORE : C.Platform.GOOGLE_PLAY;
         store.register([{ id: PRODUCT_ID, type: C.ProductType.NON_CONSUMABLE, platform }]);
         store
           .when()
           // No receipt server: deliver on the device, then finish (on Google Play this acknowledges
-          // the purchase, which must happen within three days or Google refunds it).
+          // the purchase, which must happen within three days or Google refunds it; on the App Store
+          // it finishes the StoreKit transaction).
           .approved((t) => t.finish())
           .finished(emit)
           .receiptUpdated(emit);
         // the plugin sets up once only; a later try asks the store again with update()
         initialized = true;
         try {
-          errors = await store.initialize([platform]);
+          // the App Store without the app receipt: StoreKit's own transactions say what is owned
+          // (as Bazibo's iOS app does), so the plugin never asks the player to sign in at start
+          errors = await store.initialize([ios ? { platform, options: { needAppReceipt: false } } : platform]);
         } catch {
           errors = [{ code: 'threw' }];
         }
@@ -170,7 +175,9 @@ export function createNativeBilling(win = globalThis.window, { timeoutMs = START
       if (!s.ok) return s;
       const err = await store.restorePurchases();
       if (err) return { ok: false, reason: 'failed' };
-      return { ok: true, owned: owned() };
+      // StoreKit hands the restored purchase over a moment after it answered: a restore that finds
+      // nothing relocks (platform.js), so the App Store gets the same short wait as an order
+      return { ok: true, owned: platform === C.Platform.APPLE_APPSTORE ? await arrived() : owned() };
     },
     price() {
       return product()?.pricing?.price || '';

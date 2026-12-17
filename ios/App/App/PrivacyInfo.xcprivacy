@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Zirabo's privacy manifest (docs/how-to/ios.md). No tracking, no tracking domains, no collected data:
+  progress and the full version stay in the app's own storage (localStorage), the purchase runs
+  through Apple's StoreKit, and the code's calls to the issuer (the flags code-tellen, code-ophalen,
+  apparaten-vergeten in public/config.json) are off in every store build (scripts/build-app.mjs).
+  Turning one on means declaring what it sends here first, and changing App Privacy in App Store
+  Connect (store/forms.md). No required-reason API in the app's own code; Capacitor's frameworks
+  carry their own manifests. tests/unit/ios.test.mjs keeps this file honest.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>
