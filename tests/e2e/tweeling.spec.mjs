@@ -1,4 +1,4 @@
-// Tweeling (flag 'tweeling', 'preview': on at localhost): the tile in Klassiekers plays at once; the
+// Verdubbel (id and flag 'tweeling', 'on'; called Tweeling until 18 Dec 2026): the tile in Klassiekers plays at once; the
 // arrow keys (desktop) and a swipe (touch) slide the tiles; undo takes one move back; a board without
 // a move shows the calm end card and the best score stays after a reload; 5×5 is locked without the
 // full version; with the flag off the page goes home.
@@ -22,7 +22,7 @@ test('tweeling: the tile sits in Klassiekers and plays a 4×4 game at once', asy
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('[data-section="klassiekers"] .z-section-title')).toHaveText('Klassiekers');
   await expect(page.locator('[data-section="klassiekers"] #tileTweeling')).toBeVisible();
-  await expect(page.locator('#tileTweeling')).toContainText('Tweeling');
+  await expect(page.locator('#tileTweeling')).toContainText('Verdubbel');
   await page.locator('#tileTweeling').click();
   await expect(page).toHaveURL(/\/klassiek\/tweeling\/\?niveau=4&nr=[a-z0-9]+$/);
   await expect(page.locator('.tw-cell')).toHaveCount(16);

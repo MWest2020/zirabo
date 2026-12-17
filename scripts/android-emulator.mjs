@@ -13,6 +13,9 @@
 //     MainActivity maps it to its index.html), not the Honeybomb game that Capacitor would serve for
 //     a path without a file name;
 //   - the back button returns to the home; the app is still running and did not crash.
+// The app shows Dutch or English (flag taal-en, on since 18 Dec 2026: the device's language decides) and
+// a how-to card before a game's first play (flag kiss), so every check accepts both languages and the
+// card.
 // The emulator image has no Google Play, so the store answers "not reachable": that is expected here.
 import { execFileSync } from 'node:child_process';
 
@@ -102,19 +105,19 @@ if (!started) problems.push('the app did not start');
 
 async function check() {
   // 1. the puzzle home, as the app has it: the tiles
-  const home = await seek(/Woordzoeker/, 0);
-  if (!home) throw new Error('the app did not start on the puzzle home (no "Woordzoeker")');
+  const home = await seek(/Woordzoeker|Word Search/, 0);
+  if (!home) throw new Error('the app did not start on the puzzle home (no "Woordzoeker" or "Word Search")');
   say(`home: ${words(await screen()).join(' | ').slice(0, 300)}`);
   // 2. the gear: Instellingen with the full version as the app sells it
-  const gear = await seek(/^Instellingen$/, 0);
+  const gear = await seek(/^(Instellingen|Settings)$/, 0);
   if (!gear) throw new Error('no gear (Instellingen) on the home');
   adb('shell', 'input', 'tap', ...centre(gear).map(String));
   await sleep(4000);
-  const full = await seek(/Al een code\? Vul hem hier in/);
-  if (!full) problems.push('Instellingen has no "Al een code? Vul hem hier in" (the app\'s full version card)');
+  const full = await seek(/Al een code\? Vul hem hier in|Have a code\? Enter it here/);
+  if (!full) problems.push('Instellingen has no "Al een code? Vul hem hier in" / "Have a code? Enter it here" (the app\'s full version card)');
   const seen = words(await screen()).join(' | ');
   say(`instellingen: ${seen.slice(0, 300)}`);
-  for (const w of [/Ik heb al een code/, /Naar betalen/, /Stripe/, /website/i, /preview/i]) {
+  for (const w of [/Ik heb al een code/, /I have a code/, /Naar betalen/, /Stripe/, /website/i, /preview/i, /Testversie/]) {
     if (w.test(seen)) problems.push(`Instellingen shows ${w} (website-only)`);
   }
   adb('shell', 'input', 'keyevent', '4');
@@ -124,13 +127,19 @@ async function check() {
   if (!sudoku) throw new Error('no Sudoku tile on the home');
   adb('shell', 'input', 'tap', ...centre(sudoku).map(String));
   await sleep(4000);
-  const page = await seek(/Nieuwe puzzel/, 2);
+  // the page itself, or the how-to card that comes before the first play (flag kiss)
+  const page = await seek(/Nieuwe puzzel|New puzzle|Vul elk vakje met 1 tot 9|Fill every square with 1 to 9/, 2);
   if (!page) problems.push(`a tap on Sudoku did not open a new sudoku: ${words(await screen()).slice(0, 20).join(' | ')}`);
   else say('sudoku page open');
-  // 4. back to the home
+  // 4. back to the home (a first back closes the how-to card, if it is open)
+  const HOME = /^(Woordzoeker|Word Search|Logica|Logic)$/;
   adb('shell', 'input', 'keyevent', '4');
   await sleep(3000);
-  if (!(await seek(/Woordzoeker/, 2))) problems.push('the back button did not return to the home');
+  if (!(await seek(HOME, 0))) {
+    adb('shell', 'input', 'keyevent', '4');
+    await sleep(3000);
+  }
+  if (!(await seek(HOME, 2))) problems.push('the back button did not return to the home');
 }
 
 if (started) await check().catch((e) => problems.push(`the check stopped: ${String(e.message || e).split('\n')[0]}`));

@@ -65,9 +65,9 @@ test('the adult question in English', () => {
   assert.equal(makeQuestion(() => 0, 'nl').text, 'Hoeveel is zes keer drie?');
 });
 
-test('the flag taal-en: preview in the config, and every page starts its language after the config', () => {
+test('the flag taal-en: on in the config, and every page starts its language after the config', () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags['taal-en'], 'preview');
+  assert.equal(cfg.platform.flags['taal-en'], 'on');
   assert.match(read('public/js/klassiek/shell.js'), /startLang\(flagOn\(cfg, 'taal-en', host\)\)/);
   assert.match(read('public/js/klassiek/hub.js'), /startLang\(flagOn\(cfg, 'taal-en', host\)\)/);
   assert.match(read('public/js/klassiek/settings.js'), /startLang\(langOn\)/);

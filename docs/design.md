@@ -695,7 +695,14 @@ in **Woorden**; page `/klassiek/woordraden/`.
 - **Known limit:** the Dutch common-word list holds verb forms (WOONT, KREEG) as well as base words;
   a hand-picked answer list would be nicer and can replace it without code changes.
 
-## Tweeling (17 Dec 2026)
+## Tweeling (17 Dec 2026), Verdubbel since 18 Dec 2026
+
+Renamed **Verdubbel** (English **Double Up**) on 18 Dec 2026 for the first production version (Mark's
+default in issue #46). Only what a player sees changed: the tile, the page title, the heading, the
+board's name for screen readers and the store texts. The id `tweeling` stays everywhere it is stored or
+addressed (the flag, `data-game`, `/klassiek/tweeling/`, `pref:tweeling:best:<n>`, the how-to key,
+`tileTweeling`), so saved games and best scores carry over. The text below keeps the old name.
+
 
 Mark, 17 Dec: classic games belong in Zirabo too ("Dat soort klassiekers wil je"), each with our own
 name and look. Tweeling is the sliding number game: the whole board slides at once, and two equal
@@ -1148,9 +1155,26 @@ machine-translated the Dutch page ("Wissen" read as German). The platform's own 
   eight?"); dates use `en-GB`. Woordzoeker's word lists are Dutch only (a known gap: an English theme
   list is still to be written).
 - **English names** of the games: Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Pebbles,
-  Twins (Honeybomb stays Honeybomb); sections Words, Logic, Classics.
+  Double Up (Twins until 18 Dec 2026; Honeybomb stays Honeybomb); sections Words, Logic, Classics.
 - **Tests:** `tests/unit/lang.test.mjs` (the choice, the swap, every visible line of every Zirabo page
   has its English, the adult question, the flag); `tests/e2e/english.spec.mjs` (every page, the locked
   page, the unlock card, the adult question in English without a Dutch word left on the page or in a
   button's name; Instellingen › Taal both ways; flag off stays Dutch). The rest of the suite plays in
   Dutch (`pref:taal` in `tests/e2e/how-seen.json`).
+
+## The first production version (18 Dec 2026)
+
+Mark, 17 Dec 2026 (issue #46): "zirabo kiss live", "live" for the games, and after the preview
+"really starting to look like something … can go to the play store for a first prod version". So the
+nine platform flags in `public/config.json` are `"on"`: `home-secties`, `kiss`, `taal-en`, `sterren`,
+`kruiswoord`, `woordraden`, `schenken`, `tweeling` (Verdubbel) and `kiezels`. They call nothing outside
+the site, so the app's CSP stays `connect-src 'self'` and the Play Data safety answer stays `No`.
+
+- **The app** (`scripts/build-app.mjs` keeps `"on"`): what the preview showed, in Dutch or English
+  (the device's language decides, Instellingen › Taal overrides), the new Honeybomb, nine games.
+- **The website:** the acceptance site `honeybomb.pages.dev` (behind Access) gets the same. The public
+  domain is not attached yet, and `klassiekPublic: false` still keeps Klassiek off it.
+- **Not on:** the three code flags (`code-tellen`, `code-ophalen`, `apparaten-vergeten`) stay
+  `"preview"` until the Data safety form is changed first (store/forms.md step 11).
+- **The test build** stays out: `scripts/check-no-test-build.mjs` runs on `public/`, `app/www/` and
+  the AAB as before (docs/how-to/test-build.md).

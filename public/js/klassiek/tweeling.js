@@ -1,4 +1,4 @@
-// Tweeling: the rules (no DOM; tweeling-app.js draws them, the tests run them in node).
+// Verdubbel (id 'tweeling', called Tweeling until 18 Dec 2026): the rules (no DOM; tweeling-app.js draws them, the tests run them in node).
 //
 // A square board (4×4, 5×5 or 6×6). Every move slides all tiles as far as they go in one direction;
 // two equal tiles that meet become one tile of twice the value, and its value is added to the score.

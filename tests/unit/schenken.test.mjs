@@ -141,12 +141,12 @@ test('colour-blind safe: ten colours, each with its own shape and name; the ink 
   for (let i = 0; i < 10; i++) assert.match(k, new RegExp(`\\.sc-layer\\.pr${i} \\{ background: var\\(--z-pr${i}\\); \\}`));
 });
 
-test('the page: behind its flag, endless (no archive), in Klassiekers, offline, off in the app', () => {
+test('the page: behind its flag (on), endless (no archive), in Klassiekers, offline, in the app too', () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.schenken, 'preview');
+  assert.equal(cfg.platform.flags.schenken, 'on'); // live since 18 Dec 2026 (issue #46)
   assert.equal(flagOn(cfg, 'schenken', 'feat-schenken.honeybomb.pages.dev'), true);
-  assert.equal(flagOn(cfg, 'schenken', 'honeybomb.westerweel.work'), false);
-  assert.equal(appConfig(cfg).platform.flags.schenken, 'off');
+  assert.equal(flagOn(cfg, 'schenken', 'honeybomb.westerweel.work'), true);
+  assert.equal(appConfig(cfg).platform.flags.schenken, 'on');
   const app = read('public/js/klassiek/schenken-app.js');
   assert.match(app, /startPage\(\{ game: GAME, levels: SCHENKEN_LEVELS, defaultLevel: '4', flag: 'schenken', archive: false \}\)/);
   const home = read('public/puzzels/index.html');
