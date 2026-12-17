@@ -6,11 +6,33 @@
 //   set:   grid visible, any input is a false start (once): the first fuse is shorter
 //   go:    the fuse burns; a hidden word resets it; when it runs out the round is over
 //   over:  reason 'cleared' (all words) or 'boom' (fuse ran out)
+//
+// The open clock (`{ openClock: true }`, flag kiss; Mark, 17 Dec 2026: "de tijd maar openhouden, dus
+// score op snel oplossen in plaats van sluiten"): no fuse ends the round. A clock counts up from Go
+// (a false start puts its penalty on the clock), each hidden word scores its letters plus a speed
+// bonus that shrinks with the time since the previous word, and the round ends when every hidden
+// word is found ('cleared') or the player stops ('stopped').
+
+/** The open clock's speed bonus for a word found `ms` after the previous one (or Go): full at
+ *  once, nothing from the level's old fuse length (`perWordTimerMs`) on, never negative. */
+export function speedBonus(ms, cfg) {
+  const span = cfg.perWordTimerMs;
+  if (!(span > 0)) return 0;
+  const left = Math.min(1, Math.max(0, 1 - Math.max(0, ms) / span));
+  return Math.round(cfg.speedBonusMax * left);
+}
+
+/** Elapsed time as m:ss (whole seconds, rounded down); minutes go on past 59. */
+export function formatClock(ms) {
+  const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
 
 export class Round {
-  constructor(puzzle, game) {
+  constructor(puzzle, game, { openClock = false } = {}) {
     this.puzzle = puzzle;
     this.cfg = game;
+    this.openClock = !!openClock;
     this.targets = puzzle.words.map((w) => w.word);
     // Listed bonus words (common) and every other real word on the grid (`extra`) count alike.
     this.bonusWords = new Set([...(puzzle.bonus || []), ...(puzzle.extra || [])]);
@@ -42,9 +64,14 @@ export class Round {
       this.lastFindAt = this.goAt;
       const penalty = this.falseStart ? this.cfg.falseStartPenaltyMs : 0;
       this.fuseMs = Math.max(0, this.cfg.perWordTimerMs - penalty);
+      if (this.openClock) {
+        // no fuse: the penalty goes on the clock (and on the first word's time)
+        this.clockStart = this.goAt - penalty;
+        this.lastFindAt = this.clockStart;
+      }
       changes.push('go');
     }
-    if (this.phase === 'go' && now >= this.fuseStart + this.fuseMs) {
+    if (this.phase === 'go' && !this.openClock && now >= this.fuseStart + this.fuseMs) {
       this.end('boom', this.fuseStart + this.fuseMs);
       changes.push('over');
     }
@@ -72,9 +99,14 @@ export class Round {
     if (this.found.some((f) => f.word === word) || this.bonusFound.includes(word)) return { type: 'again', word };
     if (this.targets.includes(word)) {
       const ms = now - this.lastFindAt;
-      const left = Math.max(0, this.fuseStart + this.fuseMs - now);
-      const speed = this.fuseMs > 0 ? left / this.fuseMs : 0;
-      const points = word.length * this.cfg.pointsPerLetter + Math.round(this.cfg.speedBonusMax * speed);
+      let points;
+      if (this.openClock) {
+        points = word.length * this.cfg.pointsPerLetter + speedBonus(ms, this.cfg);
+      } else {
+        const left = Math.max(0, this.fuseStart + this.fuseMs - now);
+        const speed = this.fuseMs > 0 ? left / this.fuseMs : 0;
+        points = word.length * this.cfg.pointsPerLetter + Math.round(this.cfg.speedBonusMax * speed);
+      }
       const fast = ms < this.cfg.fastWordMs;
       this.found.push({ word, ms, points, fast });
       this.score += points;
@@ -100,6 +132,22 @@ export class Round {
     this.phase = 'over';
     this.reason = reason;
     this.endedAt = at;
+  }
+
+  /** The open clock: the player stops the round (any time before it is over). Returns true when it ended. */
+  stop(now) {
+    if (!this.openClock || !['ready', 'set', 'go'].includes(this.phase)) return false;
+    this.update(now);
+    if (this.phase === 'over') return false;
+    this.end('stopped', now);
+    return true;
+  }
+
+  /** The open clock: time since Go (plus a false start's penalty); 0 before Go, fixed once over. */
+  elapsed(now) {
+    if (this.clockStart === undefined) return 0;
+    const to = this.phase === 'over' ? this.endedAt : now;
+    return Math.max(0, to - this.clockStart);
   }
 
   fuseLeft(now) {
@@ -128,6 +176,7 @@ export class Round {
       falseStart: this.falseStart,
       missed: this.targets.filter((w) => !foundSet.has(w)),
       bonus: [...this.bonusFound],
+      ...(this.openClock ? { timeMs: Math.round(this.elapsed(this.endedAt ?? 0)) } : {}),
     };
   }
 }

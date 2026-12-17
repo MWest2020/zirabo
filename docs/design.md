@@ -814,6 +814,36 @@ Mark, 17 Dec: "Dagpuzzel mag ook weg. Keep it as simple as possible, not simpler
   address plays a new puzzle, locked levels, the end of Vrij spel). Specs that play a game's puzzle
   of the day force `kiss: false`: that is the live behaviour until Mark says live.
 
+### Honeybomb: open clock (17 Dec 2026)
+
+Mark, 17 Dec: "Honeycomb: de tijd maar openhouden, dus score op snel oplossen in plaats van sluiten."
+Under the same flag `kiss` ('preview'), so the live Honeybomb and the embed (which never has `kiss`)
+keep the fuse until Mark says live.
+
+- **No fuse, no bomb.** The round no longer ends when time runs out. In the fuse's place the bar above
+  the grid shows a clock that counts up from Go (m:ss, `formatClock` in `public/js/game.js`), calm: no
+  flicker, no red, no wobble. The fuse stays in the page, hidden by `data-clock="open"` on `#app`.
+- **Score on speed.** Each hidden word scores `pointsPerLetter` × length plus a speed bonus that shrinks
+  with the seconds since the previous word (or Go): `speedBonus` = `speedBonusMax` × (1 − ms ÷ the
+  level's `perWordTimerMs`), full at once, nothing from 18 / 14 / 10 s on, never negative. Bonus words
+  score `bonusWordPoints` as before.
+- **The end.** The round ends when every hidden word is found ("Alle woorden gevonden!") or when the
+  player taps **Afronden** / **Finish** (beside the clock while a round runs; "Geef op" was too harsh,
+  and "Klaar" is already the Ready callout). Afronden shows the missed words, as the bomb did. The result
+  card shows the words, the round's whole time (instead of the average per word) and the points.
+- **The rest as before.** Ready… Set… Go! and the false start stay: the penalty goes on the clock (and
+  on the first word's time, so on its bonus), "Valse start! +2s op de klok". The share line and the
+  /r/ link keep their format (`s=found-total-avg-statuses`; 🟩 under `fastWordMs`, 🟨 slower, ⬛ only
+  for words missed when the player stopped). Streak and stats as before (the stored result also keeps
+  `timeMs`); Vrij spel plays the same way. The how-to card says it in one line: "De klok loopt: hoe
+  sneller, hoe meer punten." The level popover drops "s per woord".
+- **Tests:** `tests/unit/game.test.mjs` (the speed bonus never negative, points and total, no end by
+  the clock, stop, the false start on the clock, flag off still booms), `tests/unit/kiss.test.mjs`
+  (wired to `kiss`, never in the embed), `tests/e2e/honeybomb-open.spec.mjs` (far past the old fuse
+  the round runs on, all words found ends with time and points, Afronden shows the missed words,
+  Dutch, Vrij spel, flag off via the config: the fuse still ends the round). `tests/e2e/game.spec.mjs`
+  plays the live fuse with `kiss: false`.
+
 ## Kiezels (17 Dec 2026)
 
 Mark, 17 Dec: "Dat soort klassiekers wil je." A calm falling game for the new section

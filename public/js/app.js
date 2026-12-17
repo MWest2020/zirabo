@@ -2,7 +2,7 @@
 // and typing, runs the round (game.js) and shows the result. No network calls besides this
 // site's own files; no analytics.
 import { layout, tileCenter, hexCorners, areAdjacent, findPath, tileCount } from './hex.js';
-import { Round } from './game.js';
+import { Round, formatClock } from './game.js';
 import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown, practiceIndex } from './daily.js';
 import { shareText, shareUrl, emojiRow, formatAvg } from './share.js';
 import { t, pickLanguage } from './i18n.js';
@@ -49,6 +49,10 @@ const state = {
   // KISS (flag 'kiss', klassiek/howto.js): the "?" opens a short how-to card (once by itself), the
   // level details sit in the level buttons' popover; never in the embed
   kiss: false,
+  // The open clock (under the same flag kiss; Mark, 17 Dec 2026: "de tijd maar openhouden, dus score op
+  // snel oplossen in plaats van sluiten"): no fuse ends the round; a clock counts up, a fast word
+  // scores more, the round ends when every word is found or the player taps Afronden. Off: the fuse.
+  openClock: false,
 };
 
 /** The level whose new puzzles are free (platform.js freeLevel: the easiest). */
@@ -101,6 +105,8 @@ async function boot() {
     $('app').setAttribute('data-kiss', '');
     initTips();
   }
+  state.openClock = state.kiss;
+  if (state.openClock) buildClock();
   bindStatic();
   const shown = await loadPuzzle();
   // once, before the first play: not over a load error or today's result
@@ -202,7 +208,7 @@ async function loadPuzzle() {
   const todayIndex = backlogIndex(state.n, data.count);
   state.puzzle = data.puzzles[state.practice ? nextPracticeIndex(data.count, todayIndex) : todayIndex];
   state.lay = layout(state.puzzle.rings);
-  state.round = new Round(state.puzzle, gameConfig(state.cfg, state.level));
+  state.round = new Round(state.puzzle, gameConfig(state.cfg, state.level), { openClock: state.openClock });
   state.path = [];
   state.typed = '';
   state.foundHits = new Array(state.lay.size).fill(0);
@@ -218,6 +224,11 @@ async function loadPuzzle() {
     // Already played today: show the stored result, an empty fuse and the stored score.
     state.round.phase = 'over';
     state.round.score = Number(played.score) || 0;
+    if (state.openClock && Number.isFinite(played.timeMs)) {
+      // the open clock shows the stored time (a round played with the fuse has none: "–")
+      state.round.clockStart = 0;
+      state.round.endedAt = played.timeMs;
+    }
     setPhase('over');
     $('intro').hidden = true;
     revealSolution();
@@ -248,8 +259,12 @@ function applyTexts() {
   $('levelSwitch').setAttribute('aria-label', t(L, 'level'));
   syncLevelButtons($('levelSwitch'));
   $('levelInfo').textContent = levelInfo(L, state.level);
-  $('tagline').textContent = t(L, 'tagline');
-  $('howto').textContent = t(L, 'howTo');
+  $('tagline').textContent = t(L, state.openClock ? 'taglineOpen' : 'tagline');
+  $('howto').textContent = t(L, state.openClock ? 'howToOpen' : 'howTo');
+  if (state.openClock) {
+    $('clockLabel').textContent = t(L, 'time');
+    $('stopBtn').textContent = t(L, 'stop');
+  }
   $('playBtn').textContent = t(L, 'play');
   $('scoreLabel').textContent = t(L, 'score');
   $('storageNote').textContent = t(L, 'noStorage');
@@ -327,12 +342,13 @@ function bindStatic() {
 
 // ---------- difficulty levels ----------
 
-/** "19 tiles · 4-5 words · 9 s per word", from the config of `level`. */
+/** "19 tiles · 4-5 words · 9 s per word", from the config of `level` (the open clock: no fuse, no seconds). */
 function levelInfo(L, level) {
   const lv = levelOf(state.cfg, level);
   const tiles = lv.gridRings.map(tileCount).join('/');
   const [lo, hi] = lv.wordsPerPuzzle;
   const words = lo === hi ? String(lo) : `${lo}–${hi}`;
+  if (state.openClock) return t(L, 'levelInfoOpen', { tiles, words });
   const secs = (lv.perWordTimerMs / 1000).toLocaleString(L, { maximumFractionDigits: 1 });
   return t(L, 'levelInfo', { tiles, words, s: secs });
 }
@@ -496,9 +512,45 @@ function showWordPath(word) {
 
 // ---------- phases and the clock ----------
 
+/**
+ * The open clock in the bar above the grid, in the fuse's place (the fuse stays in the page, hidden by
+ * data-clock="open"): the time on the left, Afronden while a round runs, the points on the right.
+ */
+function buildClock() {
+  const hud = document.querySelector('.hud');
+  const clock = document.createElement('div');
+  clock.className = 'clock';
+  const time = document.createElement('span');
+  time.id = 'clock';
+  time.setAttribute('role', 'timer');
+  time.textContent = formatClock(0);
+  const label = document.createElement('small');
+  label.id = 'clockLabel';
+  clock.append(time, label);
+  const stop = document.createElement('button');
+  stop.type = 'button';
+  stop.className = 'btn-stop';
+  stop.id = 'stopBtn';
+  stop.hidden = true;
+  stop.addEventListener('click', stopRound);
+  hud.insertBefore(clock, $('fuse'));
+  hud.insertBefore(stop, hud.querySelector('.score'));
+  $('app').dataset.clock = 'open';
+}
+
 function setPhase(phase) {
   $('app').dataset.phase = phase;
   state.lastPhase = phase;
+  if (state.openClock) $('stopBtn').hidden = !['ready', 'set', 'go'].includes(phase);
+}
+
+/** The open clock: the player ends the round; the missed words show, as after the fuse. */
+function stopRound() {
+  const r = state.round;
+  if (!r || !r.stop(performance.now())) return;
+  state.pointer = null;
+  syncPhase();
+  updateHud(performance.now());
 }
 
 function startRound() {
@@ -558,6 +610,13 @@ function updateHud(now) {
   fuse.classList.toggle('lit', !!r && r.phase === 'go');
   fuse.dataset.left = String(Math.round(r ? r.fuseLeft(now) : 0));
   $('score').textContent = String(r ? r.score : 0);
+  if (state.openClock) {
+    // a round revisited without a stored time (played with the fuse) has none to show
+    const unknown = r?.phase === 'over' && r.clockStart === undefined && r.endedAt === undefined;
+    const text = unknown ? '–' : formatClock(r ? r.elapsed(now) : 0);
+    const clock = $('clock');
+    if (clock.textContent !== text) clock.textContent = text;
+  }
 }
 
 let calloutTimer = 0;
@@ -588,7 +647,7 @@ function beginInput() {
   const a = r.attempt(performance.now());
   syncPhase();
   if (a.type === 'falseStart') {
-    toast(t(state.lang, 'falseStart', { s: (a.penaltyMs / 1000).toFixed(a.penaltyMs % 1000 ? 1 : 0) }), 'bad');
+    toast(t(state.lang, state.openClock ? 'falseStartOpen' : 'falseStart', { s: (a.penaltyMs / 1000).toFixed(a.penaltyMs % 1000 ? 1 : 0) }), 'bad');
     $('app').dataset.falseStart = 'true';
     shake();
     return false;
@@ -744,6 +803,8 @@ function onKey(evt) {
     return;
   }
   if (!['ready', 'set', 'go'].includes(r.phase)) return;
+  // Enter or space on Afronden presses it (the open clock): never taken as a word
+  if (state.openClock && evt.target === $('stopBtn') && (key === 'Enter' || key === ' ')) return;
   if (/^[a-zA-Z]$/.test(key)) {
     evt.preventDefault();
     if (state.pointer !== null) return;
@@ -794,10 +855,11 @@ function finish() {
   state.path = [];
   renderTiles();
   const res = r.result();
-  callout(t(state.lang, r.reason === 'cleared' ? 'cleared' : 'boom'), r.reason === 'cleared' ? 'phase win' : 'phase boom', ui('endCalloutMs', 1600));
+  callout(t(state.lang, endKey(r.reason)), { cleared: 'phase win', stopped: 'phase done' }[r.reason] ?? 'phase boom', ui('endCalloutMs', 1600));
   const entry = {
     found: res.found, total: res.total, avgMs: Math.round(res.avgMs), statuses: res.statuses,
     score: res.score, reason: res.reason, missed: res.missed, bonus: res.bonus, falseStart: res.falseStart,
+    ...(Number.isFinite(res.timeMs) ? { timeMs: res.timeMs } : {}),
   };
   // Vrij spel counts nowhere: not in the stats, not in the streak
   const stats = state.practice ? null : recordPlay(state.lang, state.n, state.level, entry);
@@ -806,6 +868,11 @@ function finish() {
     revealSolution(res.missed);
     showResult(entry, stats, false);
   }, ui('endRevealDelayMs', 900));
+}
+
+/** The end's words: all found, stopped (the open clock) or the fuse ran out. */
+function endKey(reason) {
+  return reason === 'cleared' ? 'cleared' : reason === 'stopped' ? 'stopped' : 'boom';
 }
 
 function revealSolution(missed = null) {
@@ -828,7 +895,7 @@ function showResult(entry, stats, revisit) {
   const box = $('result');
   box.textContent = '';
   const h = document.createElement('h2');
-  h.textContent = revisit ? t(L, 'played') : t(L, entry.reason === 'cleared' ? 'cleared' : 'boom');
+  h.textContent = revisit ? t(L, 'played') : t(L, endKey(entry.reason));
   box.appendChild(h);
 
   const nums = document.createElement('div');
@@ -845,7 +912,9 @@ function showResult(entry, stats, revisit) {
     nums.appendChild(d);
   };
   stat(`${entry.found}/${entry.total}`, t(L, 'words'), 'resFound');
-  stat(entry.found ? formatAvg(entry.avgMs) : '–', t(L, 'avg'), 'resAvg');
+  // the open clock: the round's whole time instead of the average per word
+  if (state.openClock && Number.isFinite(entry.timeMs)) stat(formatClock(entry.timeMs), t(L, 'time'), 'resTime');
+  else stat(entry.found ? formatAvg(entry.avgMs) : '–', t(L, 'avg'), 'resAvg');
   stat(String(entry.score), t(L, 'score'), 'resScore');
   box.appendChild(nums);
 
