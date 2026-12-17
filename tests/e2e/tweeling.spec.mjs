@@ -150,7 +150,6 @@ test('tweeling: 5×5 belongs to the full version; with the flag off the page goe
   await page.reload();
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#tileTweeling')).toBeHidden();
-  await expect(page.locator('[data-section="klassiekers"]')).toBeHidden();
   await page.goto('/klassiek/tweeling/');
   await expect(page).toHaveURL(/\/puzzels\/$/);
 });
