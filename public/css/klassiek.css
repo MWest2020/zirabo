@@ -690,7 +690,7 @@ dialog p { margin: 0 0 10px; }
 .z-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
 .z-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 /* links in the ink with a quiet underline (the browser's blue shouted on the paper) */
-:is(.z-card, .z-links, .kl-locked) a, .kl-link { color: var(--z-ink); text-decoration-line: underline; text-decoration-color: var(--z-line-strong); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+:is(.z-card, .z-links, .kl-locked) a:not(.kl-btn), .kl-link { color: var(--z-ink); text-decoration-line: underline; text-decoration-color: var(--z-line-strong); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .z-links { gap: 4px 14px; }
 
 /* ---------- woordzoeker ---------- */
