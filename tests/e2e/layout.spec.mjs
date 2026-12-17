@@ -9,6 +9,9 @@ const SIZES = [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
+  // English (flag taal-en) at the narrowest and the widest: its words must fit the same buttons
+  { width: 360, height: 640, lang: 'en' },
+  { width: 1280, height: 800, lang: 'en' },
 ];
 
 const PAGES = [
@@ -143,14 +146,20 @@ async function fullVersion(page) {
 }
 
 for (const size of SIZES) {
-  test.describe(`${size.width}×${size.height}`, () => {
-    test.use({ viewport: size });
+  test.describe(`${size.width}×${size.height}${size.lang ? ` ${size.lang}` : ''}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height } });
     for (const [page, path] of PAGES) {
       test(`${page}: nothing off screen or spilling, rows aligned, centred`, async ({ page: p }) => {
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
         if (page.endsWith('-10')) await fullVersion(p);
-        await p.goto(path);
+        if (size.lang) {
+          await p.addInitScript((l) => {
+            localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify(l));
+            localStorage.setItem('honeybomb:v1:lang', JSON.stringify(l));
+          }, size.lang);
+        }
+        await p.goto(size.lang && page === 'honeybomb' ? `/?lang=${size.lang}` : path);
         // wait until the page has drawn its board, not only its first button
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
