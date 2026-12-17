@@ -23,17 +23,35 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+/* ---------- the layout grid (Mark, 17 Dec 2026: "Geen aligning van CSS, schots en scheef") ----------
+   One centred column per page; everything in it is exactly as wide as the board: the header, the
+   switches, the status line, the tool row, the bar under the game. The column is as wide as the
+   phone (minus 16px each side), at most 560px, and on a short, wide screen narrow enough that the
+   board and its rows fit the height: --reserve is the height of everything around the board, per
+   game (below). One spacing scale (4, 8, 12, 16, 24); every button 48px high, every switch 44px. */
+
 .kl {
-  max-width: 560px;
+  --reserve: 340px;
+  --play: clamp(328px, calc(100vh - var(--reserve)), 560px);
+  --play: clamp(328px, calc(100dvh - var(--reserve)), 560px);
+  --z-btn-h: 48px;
+  --z-switch-h: 44px;
+  width: 100%;
+  max-width: calc(var(--play) + 32px);
   margin: 0 auto;
-  padding: 12px 16px 28px;
+  padding: 12px 16px 24px;
   padding-top: max(12px, env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* boards measure the column (100cqw), not the window */
+  container-type: inline-size;
 }
+.kl > main { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.kl > main > * { max-width: 100%; }
 
 .kl.hub { max-width: 960px; }
+.z-settings { --reserve: 0px; }
 
 /* ---------- header (the same on every page) ---------- */
 
@@ -46,7 +64,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   border-bottom: 1px solid var(--z-line);
 }
 
-.kl-top h1 { margin: 0; font-size: 1.45rem; line-height: 1.1; }
+/* the name takes the room between the round buttons; a long one ends in … instead of pushing */
+.kl-top h1 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.45rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kl-mark { width: 30px; height: 30px; flex: none; color: var(--accent); fill: var(--accent-soft); }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--z-ink); }
@@ -73,8 +92,12 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 .kl-icon svg { width: 22px; height: 22px; fill: var(--z-surface); stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .kl-timer {
-  margin-left: auto;
-  padding: 4px 12px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 52px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   background: var(--z-surface-2);
   font-weight: 700;
@@ -83,21 +106,27 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   color: var(--z-ink);
 }
 
-@media (max-width: 359px) {
+/* a phone: the mark makes room for the name (the colour and the name say which puzzle) */
+@media (max-width: 400px) {
   .kl-top { gap: 8px; }
+  .kl-top .kl-mark { display: none; }
+}
+@media (max-width: 359px) {
   .kl-top h1 { font-size: 1.25rem; }
-  .kl-mark { display: none; }
 }
 
 [data-done="true"] .kl-timer { background: var(--accent-soft); color: var(--accent-ink); }
 
-.kl-meta { margin: 0; color: var(--z-ink-soft); font-size: .92rem; }
+.kl-meta { margin: 0; color: var(--z-ink-soft); font-size: .92rem; text-align: center; }
+/* an empty line takes no room (a new puzzle under KISS has none) */
+.kl-meta:empty { display: none; }
 
-/* ---------- the switch (levels, sizes, theme) ---------- */
+/* ---------- the switch (levels, sizes, theme): as wide as the column, equal parts ---------- */
 
 .kl-levels {
-  display: inline-flex;
-  align-self: flex-start;
+  display: flex;
+  width: 100%;
+  min-height: var(--z-switch-h, 44px);
   border: 1.5px solid var(--z-line-strong);
   border-radius: var(--z-radius-s);
   overflow: hidden;
@@ -105,16 +134,33 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 }
 
 .kl-levels button {
+  flex: 1 1 0;
+  /* equal parts, but a longer label ("4 kleuren") takes what it needs */
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   border: 0;
   background: transparent;
-  padding: 6px 14px;
+  padding: 0 6px;
   font-weight: 600;
-  font-size: .92rem;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: nowrap;
   cursor: pointer;
   min-height: 40px;
 }
+/* the lock on a level of the full version: a small drawn lock in the text colour */
+.kl-lock { flex: none; width: 13px; height: 13px; fill: currentColor; opacity: .8; }
 
 .kl-levels button + button { border-left: 1.5px solid var(--z-line); }
+
+/* the level switch with the puzzle's language beside it (Kruiswoord, Woordraden); on a phone the
+   language goes on its own centred row under the levels */
+.kl-switches { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.kl-switches .kl-levels { flex: 1 1 260px; width: auto; }
+.kl-switches .kw-lang { flex: none; }
 .kl-levels button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); }
 .kl-tick { color: var(--z-good); }
 .kl-levels button[aria-pressed="true"] .kl-tick { color: inherit; }
@@ -126,8 +172,11 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: var(--z-btn-h, 48px);
+  min-width: 0;
+  padding: 6px 16px;
+  line-height: 1.15;
+  text-align: center;
   border-radius: var(--z-radius-s);
   border: 1.5px solid var(--z-line-strong);
   background: var(--z-surface);
@@ -160,17 +209,21 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 /* the switch clips its corners: its buttons show the ring inside */
 .kl-levels button:focus-visible { outline-offset: -4px; }
 
+/* the bar under a game: its buttons share the column's width equally, all 48px high */
 .kl-more {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
+  align-items: stretch;
   padding-top: 4px;
 }
+.kl-more > :is(.kl-btn, select) { flex: 1 1 0; min-width: 0; }
 
 .kl-more select {
-  min-height: 44px;
+  min-height: var(--z-btn-h, 48px);
   padding: 6px 12px;
+  text-align: center;
+  text-align-last: center;
   border-radius: var(--z-radius-s);
   border: 1.5px solid var(--z-line-strong);
   background: var(--z-surface);
@@ -178,10 +231,22 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
 }
 
 .kl-hint { flex-basis: 100%; margin: 0; color: var(--z-ink-soft); font-size: .87rem; }
-.kl-status { margin: 0; min-height: 1.4em; font-weight: 600; }
+.kl-status { margin: 0; min-height: 1.4em; font-weight: 600; text-align: center; text-wrap: balance; }
 [data-done="true"] .kl-status { color: var(--z-good); }
-.kl-fatal, .kl-locked { padding: 24px 0; font-weight: 600; }
+.kl-fatal, .kl-locked { padding: 24px 0; font-weight: 600; text-align: center; }
+/* a row of buttons in a card or dialog: each grows, so a wrapped row is full width too */
 .kl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.kl-actions > :is(.kl-btn, button, a) { flex: 1 1 auto; }
+
+/* the tool row under a board (icons with a popover under KISS): one row of equal buttons as wide
+   as the board, 48px high */
+.sd-tools {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.sd-tools .kl-btn { width: 100%; padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 dialog {
   border: 1px solid var(--z-line);
@@ -286,6 +351,10 @@ dialog p { margin: 0 0 10px; }
   gap: 18px 14px;
 }
 .z-tile[hidden] { display: none; }
+/* two a row: a section's last tile on its own stands in the middle, not on the left */
+@media (max-width: 759px) {
+  .z-tiles > .z-tile.z-alone { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
+}
 
 @media (min-width: 760px) {
   .z-sections { max-width: calc(4 * 210px + 3 * 22px); }
@@ -388,7 +457,7 @@ dialog p { margin: 0 0 10px; }
 .z-card p { margin: 0 0 10px; }
 .z-card p:last-child { margin-bottom: 0; }
 .z-card .kl-levels { margin-bottom: 8px; }
-.z-settings main { display: flex; flex-direction: column; gap: 14px; }
+.kl.z-settings > main { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
 .z-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
 .z-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
@@ -453,9 +522,12 @@ dialog p { margin: 0 0 10px; }
   padding: 0;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px 14px;
   font-weight: 600;
+  text-align: center;
 }
+.kl[data-game="woordzoeker"] { --reserve: 330px; }
 
 .ws-words li.found { color: var(--z-ink-soft); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
@@ -525,14 +597,16 @@ dialog p { margin: 0 0 10px; }
 .sd-notes span { display: grid; place-items: center; }
 .sd-cell.sel .sd-notes { color: var(--accent-on); }
 
+.kl[data-game="sudoku"] { --reserve: 372px; }
 .sd-pad {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 6px;
 }
 
 .sd-num {
-  min-height: 48px;
+  min-width: 0;
+  min-height: var(--z-btn-h, 48px);
   border-radius: 10px;
   border: 1.5px solid var(--z-line-strong);
   background: var(--z-surface);
@@ -545,12 +619,11 @@ dialog p { margin: 0 0 10px; }
 .sd-num.used { opacity: .35; }
 [data-notes="true"] .sd-num { font-size: .95rem; color: var(--z-ink-soft); border-style: dashed; }
 
-.sd-tools { display: flex; gap: 8px; flex-wrap: wrap; }
-.sd-tools .kl-btn { flex: 1 1 0; white-space: nowrap; padding: 6px 8px; }
 
 /* ---------- sterren ---------- */
 
-.st-rules { margin: 0; color: var(--z-ink-soft); font-size: .92rem; }
+.st-rules { margin: 0; color: var(--z-ink-soft); font-size: .92rem; text-align: center; }
+.kl[data-game="sterren"] { --reserve: 312px; }
 
 .st-grid {
   display: grid;
@@ -631,8 +704,9 @@ dialog p { margin: 0 0 10px; }
 
 .kw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .kw-meta .kl-meta { margin: 0; }
-.kw-lang { display: inline-flex; padding: 2px; border: 1.5px solid var(--z-line-strong); border-radius: 999px; background: var(--z-surface); }
-.kw-lang button { min-width: 44px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 999px; background: var(--z-surface); color: var(--z-ink); font-weight: 700; font-size: .85rem; cursor: pointer; }
+.kw-lang { display: inline-flex; align-items: stretch; height: var(--z-switch-h, 44px); padding: 3px; border: 1.5px solid var(--z-line-strong); border-radius: 999px; background: var(--z-surface); }
+.kw-lang button { min-width: 48px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--z-surface); color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+.kl[data-game="kruiswoord"] { --reserve: 300px; }
 .kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); }
 
 .kw-grid {
@@ -686,7 +760,7 @@ dialog p { margin: 0 0 10px; }
 .kw-clue {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 56px;
   padding: 4px;
   border-radius: 12px;
@@ -694,15 +768,15 @@ dialog p { margin: 0 0 10px; }
   color: var(--accent-ink);
 }
 .kw-clue p { flex: 1; margin: 0; font-weight: 650; text-align: center; color: var(--z-ink); }
-.kw-step { flex: none; width: 40px; height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 1.6rem; font-weight: 700; color: var(--accent-ink); cursor: pointer; }
+.kw-step { flex: none; width: 44px; height: 48px; border: 0; border-radius: 10px; background: transparent; font-size: 1.6rem; font-weight: 700; color: var(--accent-ink); cursor: pointer; }
 
 .kw-keys { display: flex; flex-direction: column; gap: 6px; user-select: none; }
 .kw-row { display: flex; justify-content: center; gap: 5px; }
 .kw-key {
   flex: 1 1 0;
-  max-width: 44px;
+  max-width: 48px;
   min-width: 0;
-  min-height: 46px;
+  min-height: var(--z-btn-h, 48px);
   padding: 0;
   border: 1.5px solid var(--z-line-strong);
   border-radius: 8px;
@@ -712,7 +786,7 @@ dialog p { margin: 0 0 10px; }
   font-size: 1.05rem;
   cursor: pointer;
 }
-.kw-key.kw-wide { flex: 1.6 1 0; max-width: 70px; }
+.kw-key.kw-wide { flex: 1.6 1 0; max-width: 76px; }
 
 .kw-clues { display: grid; gap: 4px 20px; }
 @media (min-width: 640px) { .kw-clues { grid-template-columns: 1fr 1fr; } }
@@ -731,9 +805,13 @@ dialog p { margin: 0 0 10px; }
 .wr-legend .wr-tile { width: 26px; height: 26px; font-size: .8rem; }
 .wr-shape { color: var(--z-ink-soft); }
 
-.wr-board { display: grid; gap: 6px; width: 100%; max-width: 360px; margin: 0 auto; }
+.kl[data-game="woordraden"] { --play: clamp(328px, calc((100dvh - 440px) * 1.05), 480px); }
+.wr-board { --rows: 6; display: grid; gap: 6px; width: clamp(220px, calc((100dvh - 470px) * var(--cols, 5) / var(--rows)), 360px); max-width: 100%; margin: 0 auto; }
+.wr-board[data-n="4"] { --cols: 4; }
+.wr-board[data-n="5"] { --cols: 5; }
+.wr-board[data-n="6"] { --cols: 6; }
 .wr-row { display: grid; gap: 6px; }
-.wr-board[data-n="4"] .wr-row { grid-template-columns: repeat(4, 1fr); padding: 0 9%; }
+.wr-board[data-n="4"] .wr-row { grid-template-columns: repeat(4, 1fr); }
 .wr-board[data-n="5"] .wr-row { grid-template-columns: repeat(5, 1fr); }
 .wr-board[data-n="6"] .wr-row { grid-template-columns: repeat(6, 1fr); }
 .wr-row[data-bad="true"] .wr-tile { border-color: var(--z-bad); }
@@ -742,6 +820,7 @@ dialog p { margin: 0 0 10px; }
   position: relative;
   display: inline-grid;
   place-items: center;
+  min-width: 0;
   aspect-ratio: 1;
   border: 2px solid var(--z-line);
   border-radius: 8px;
@@ -760,118 +839,25 @@ dialog p { margin: 0 0 10px; }
 /* on the keys: a pill instead of a circle, the same border width as the other keys */
 .kw-key.elsewhere { border-radius: 999px; border-width: 1.5px; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .kw-key:disabled { cursor: default; }
-/* a short screen: smaller tiles, so the board and the keyboard fit together */
-@media (max-height: 760px) { .wr-board { max-width: 280px; } .wr-legend { font-size: .8rem; } }
-
-/* ---------- kruiswoord ---------- */
-
-.kw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.kw-meta .kl-meta { margin: 0; }
-.kw-lang { display: inline-flex; padding: 2px; border: 1.5px solid var(--z-line-strong); border-radius: 999px; background: var(--z-surface); }
-.kw-lang button { min-width: 44px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: 999px; background: var(--z-surface); color: var(--z-ink); font-weight: 700; font-size: .85rem; cursor: pointer; }
-.kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); }
-
-.kw-grid {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-.kw-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); max-width: 192px; }
-.kw-grid[data-cols="5"] { grid-template-columns: repeat(5, 1fr); max-width: 240px; }
-.kw-grid[data-cols="6"] { grid-template-columns: repeat(6, 1fr); max-width: 288px; }
-.kw-grid[data-cols="7"] { grid-template-columns: repeat(7, 1fr); max-width: 336px; }
-.kw-grid[data-cols="8"] { grid-template-columns: repeat(8, 1fr); max-width: 384px; }
-.kw-grid[data-cols="9"] { grid-template-columns: repeat(9, 1fr); max-width: 432px; }
-.kw-grid[data-cols="10"] { grid-template-columns: repeat(10, 1fr); max-width: 480px; }
-.kw-grid[data-cols="11"] { grid-template-columns: repeat(11, 1fr); max-width: 528px; }
-.kw-grid[data-cols="12"] { grid-template-columns: repeat(12, 1fr); max-width: 576px; }
-.kw-grid[data-cols="13"] { grid-template-columns: repeat(13, 1fr); max-width: 624px; }
-
-.kw-block { aspect-ratio: 1; }
-.kw-cell {
-  position: relative;
-  aspect-ratio: 1;
-  min-width: 0;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--z-line-strong);
-  border-radius: 5px;
-  background: var(--z-surface);
-  color: var(--z-ink);
-  font-size: min(5.6vw, 1.45rem);
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.kw-grid[data-cols="12"] .kw-cell, .kw-grid[data-cols="13"] .kw-cell { font-size: min(4.6vw, 1.25rem); }
-.kw-num { position: absolute; top: 1px; left: 3px; font-size: min(2.4vw, .62rem); font-weight: 700; color: var(--z-ink-soft); }
-.kw-cell.word { background: var(--accent-soft); border-color: var(--accent); }
-.kw-cell.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
-.kw-cell.sel .kw-num { color: var(--accent-on); }
-.kw-cell.given .kw-ch { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-/* a wrong letter after Controleer: red with a stripe through the square (shape, not only colour) */
-.kw-cell.wrong { color: var(--z-bad); border-color: var(--z-bad); }
-.kw-cell.wrong::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--z-bad) calc(50% - 1.5px), var(--z-bad) calc(50% + 1.5px), transparent calc(50% + 1.5px)); border-radius: 4px; opacity: .8; }
-.kw-cell.sel.wrong { color: var(--accent-on); }
-.kw-cell.sel.wrong::after { background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--accent-on) calc(50% - 1.5px), var(--accent-on) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
-[data-done="true"] .kw-cell { border-color: var(--accent); }
-
-.kw-clue {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 56px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-.kw-clue p { flex: 1; margin: 0; font-weight: 650; text-align: center; color: var(--z-ink); }
-.kw-step { flex: none; width: 40px; height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 1.6rem; font-weight: 700; color: var(--accent-ink); cursor: pointer; }
-
-.kw-keys { display: flex; flex-direction: column; gap: 6px; user-select: none; }
-.kw-row { display: flex; justify-content: center; gap: 5px; }
-.kw-key {
-  flex: 1 1 0;
-  max-width: 44px;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0;
-  border: 1.5px solid var(--z-line-strong);
-  border-radius: 8px;
-  background: var(--z-surface);
-  color: var(--z-ink);
-  font-weight: 700;
-  font-size: 1.05rem;
-  cursor: pointer;
-}
-.kw-key.kw-wide { flex: 1.6 1 0; max-width: 70px; }
-
-.kw-clues { display: grid; gap: 4px 20px; }
-@media (min-width: 640px) { .kw-clues { grid-template-columns: 1fr 1fr; } }
-.kw-part h2 { margin: 8px 0 4px; font-size: 1.1rem; }
-.kw-list { list-style: none; margin: 0; padding: 0; }
-.kw-li { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--z-ink); text-align: left; font-size: .93rem; cursor: pointer; }
-.kw-li b { display: inline-block; min-width: 1.6em; }
-.kw-len { color: var(--z-ink-soft); }
-.kw-list li.on .kw-li { background: var(--accent-soft); }
-.kw-list li.full .kw-li { color: var(--z-ink-soft); }
+/* a short screen: the legend smaller (the board follows the height by itself) */
+@media (max-height: 760px) { .wr-legend { font-size: .8rem; } }
 
 /* ---------- tweeling (slide the tiles, two equal tiles become one) ---------- */
 
-[data-game="tweeling"] .kl-help { margin-left: auto; }
-.tw-scores { display: flex; gap: 10px; }
+.kl[data-game="tweeling"] { --reserve: 300px; }
+/* points, best and undo in one row, as wide as the board */
+.tw-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 8px; }
+.tw-bar .kl-btn { width: 100%; height: var(--z-btn-h, 48px); padding: 0; }
+.tw-scores { display: contents; }
 .tw-score {
-  flex: 1 1 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
+  height: var(--z-btn-h, 48px);
   margin: 0;
-  padding: 6px 14px;
+  padding: 0 14px;
   border-radius: var(--z-radius-s);
   background: var(--z-surface-2);
   font-weight: 700;
@@ -939,7 +925,7 @@ dialog p { margin: 0 0 10px; }
 @keyframes tw-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes tw-join { 50% { transform: scale(1.07); } }
 .tw-end {
-  margin-top: 12px;
+  width: 100%;
   padding: 18px 18px 16px;
   border: 1.5px solid var(--accent);
   border-radius: var(--z-radius);
@@ -958,27 +944,37 @@ dialog p { margin: 0 0 10px; }
 
 /* ---------- schenken ---------- */
 
-/* the tubes: rows of up to six, each tube a button with its layers bottom first */
+/* the tubes: one row up to seven, else two equal rows (8: 4+4, 10: 5+5, 12: 6+6); each tube as wide
+   as its share of the column (at most 60px), its four layers square-ish. Each tube is a button with
+   its layers bottom first. */
 .sc-tubes {
+  --cols: 6;
+  --gap: 12px;
+  --tw: min(60px, calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)));
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
-  gap: 14px 10px;
-  justify-items: center;
-  max-width: 420px;
-  margin: 8px auto 0;
-  padding: 16px 0 6px;
+  grid-template-columns: repeat(var(--cols), var(--tw));
+  justify-content: center;
+  gap: 20px var(--gap);
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 0 4px;
 }
-.sc-tubes[data-n="6"] { grid-template-columns: repeat(3, 1fr); max-width: 260px; }
-.sc-tubes[data-n="8"] { grid-template-columns: repeat(4, 1fr); max-width: 320px; }
-.sc-tubes[data-n="10"], .sc-tubes[data-n="12"] { grid-template-columns: repeat(6, 1fr); }
+.sc-tubes[data-n="5"] { --cols: 5; }
+.sc-tubes[data-n="7"] { --cols: 7; --gap: 10px; }
+.sc-tubes[data-n="8"] { --cols: 4; }
+.sc-tubes[data-n="10"] { --cols: 5; }
+.sc-tubes[data-n="12"] { --cols: 6; }
+.kl[data-game="schenken"] { --reserve: 280px; }
+
 
 .sc-tube {
+  --layer: calc(var(--tw) * .78);
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-start;
   gap: 2px;
-  width: 52px;
-  height: calc(4 * 40px + 3 * 2px + 14px);
+  width: var(--tw);
+  height: calc(4 * var(--layer) + 3 * 2px + 14px);
   padding: 4px 4px 6px;
   border: 2.5px solid var(--z-line-strong);
   border-top-width: 0;
@@ -986,12 +982,6 @@ dialog p { margin: 0 0 10px; }
   background: var(--z-surface);
   cursor: pointer;
   transition: transform .15s ease;
-}
-@media (max-width: 400px) {
-  .sc-tubes { gap: 18px 8px; }
-  .sc-tube.picked { transform: translateY(-6px); }
-  .sc-tube { width: 46px; height: calc(4 * 36px + 3 * 2px + 14px); }
-  .sc-layer { height: 36px !important; }
 }
 /* the picked tube rises a little and takes the puzzle's colour */
 .sc-tube.picked { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
@@ -1004,12 +994,12 @@ dialog p { margin: 0 0 10px; }
   display: grid;
   place-items: center;
   flex: none;
-  height: 40px;
+  height: var(--layer);
   border-radius: 6px;
   color: var(--z-ink);
 }
 .sc-tube > .sc-layer:first-child { border-radius: 6px 6px 18px 18px; }
-.sc-shape { width: 20px; height: 20px; fill: currentColor; }
+.sc-shape { width: min(20px, 45%); height: auto; aspect-ratio: 1; fill: currentColor; }
 .sc-layer.pr0 { background: var(--z-pr0); }
 .sc-layer.pr1 { background: var(--z-pr1); }
 .sc-layer.pr2 { background: var(--z-pr2); }
@@ -1021,17 +1011,17 @@ dialog p { margin: 0 0 10px; }
 .sc-layer.pr8 { background: var(--z-pr8); }
 .sc-layer.pr9 { background: var(--z-pr9); }
 
-.sc-moves { align-self: center; margin-right: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
-[data-icons] .sc-moves { margin-right: 8px; }
+/* the move counter: a quiet cell in the tool row, as high as its buttons */
+.sc-moves { display: grid; place-items: center; height: var(--z-btn-h, 48px); padding: 0 8px; border-radius: var(--z-radius-s); background: var(--z-surface-2); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* solved: a calm card under the tubes */
 .sc-done {
   display: grid;
   justify-items: center;
-  gap: 10px;
-  margin: 18px auto 0;
-  padding: 16px 18px;
-  max-width: 340px;
+  gap: 12px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px;
   border-radius: var(--z-radius);
   background: var(--accent-soft);
   color: var(--accent-ink);
@@ -1049,13 +1039,20 @@ dialog p { margin: 0 0 10px; }
 
 /* ---------- kiezels (pebbles in a narrow tray: Zirabo's own falling game) ---------- */
 
-.kz-main { display: flex; align-items: flex-start; justify-content: center; gap: 12px; }
+.kl > main.kz-main {
+  --kz-w: min(calc(100cqw - 2 * 84px), 300px, calc((100dvh - 330px) * 8 / 14));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max(176px, var(--kz-w)) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.kz-main .kz-tray { grid-column: 2; }
+.kz-main .kz-side { grid-column: 3; justify-self: start; }
 .kz-tray {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 3px;
-  width: min(100%, 300px, calc((100dvh - 330px) * 8 / 14));
-  min-width: 200px;
+  width: 100%;
   padding: 6px;
   border-radius: 18px;
   background: var(--z-surface-2);
@@ -1090,6 +1087,7 @@ dialog p { margin: 0 0 10px; }
 .kz-next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 66px; padding: 6px; border-radius: 12px; background: var(--z-surface-2); }
 
 .kz-end {
+  width: 100%;
   padding: 16px;
   border-radius: var(--z-radius);
   background: var(--accent-soft);
@@ -1099,7 +1097,7 @@ dialog p { margin: 0 0 10px; }
 .kz-end h2 { margin: 0 0 6px; font-size: 1.3rem; }
 .kz-end p { margin: 0 0 6px; }
 .kz-end .kl-btn { margin-top: 6px; }
-.kz-tools .kl-btn { min-height: 48px; }
+
 .z-art .a-tray { fill: var(--z-surface-2); }
 .z-art .a-kz1 { fill: var(--z-kz1); }
 .z-art .a-kz2 { fill: var(--z-kz2); }

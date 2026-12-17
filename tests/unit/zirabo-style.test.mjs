@@ -146,7 +146,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
   const sec = (tiles) => ({ ...el(), querySelector: () => tiles.find((t) => !t.hidden) ?? null });
   const a = sec([plain]);
   const b = sec([flagged]);
-  const root = { ...el(), querySelectorAll: (q) => (q === '.z-section' ? [a, b] : [flagged]) };
+  const root = { ...el(), querySelectorAll: (q) => (q === '.z-section' ? [a, b] : q === '.z-tiles' ? [] : [flagged]) };
   const cfg = (flags) => ({ platform: { flags } });
   layoutHome(root, cfg({ 'spel-x': 'preview', 'home-secties': 'preview' }), 'feat-x.honeybomb.pages.dev');
   assert.deepEqual([flagged.hidden, a.hidden, b.hidden, root.attrs.has('data-flat')], [false, false, false, false]);
@@ -154,6 +154,18 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
   assert.deepEqual([flagged.hidden, a.hidden, b.hidden, root.attrs.has('data-flat')], [true, false, true, true]);
   layoutHome(root, cfg({ 'spel-x': 'on', 'home-secties': 'off' }), 'feat-x.honeybomb.pages.dev');
   assert.deepEqual([flagged.hidden, b.hidden, root.attrs.has('data-flat')], [false, false, true]);
+});
+
+test('aloneTile: the odd last open tile of a section stands in the middle on a phone', async () => {
+  const { aloneTile } = await import('../../public/js/klassiek/home.js');
+  const t = (hidden = false) => ({ hidden });
+  const [a, b, c, d] = [t(), t(), t(), t(true)];
+  assert.equal(aloneTile([a, b, c]), c);
+  assert.equal(aloneTile([a, b]), null);
+  assert.equal(aloneTile([a, b, c, d]), c); // a hidden tile does not count
+  assert.equal(aloneTile([a, d]), a);
+  assert.equal(aloneTile([]), null);
+  assert.match(read('public/css/klassiek.css'), /\.z-tiles > \.z-tile\.z-alone \{ grid-column: 1 \/ -1; justify-self: center;/);
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {

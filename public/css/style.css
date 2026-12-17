@@ -71,6 +71,7 @@ button { font: inherit; }
   font-weight: 700;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* "Vrij spel" on one line, never two */
 }
 
 .top-actions {
@@ -440,6 +441,7 @@ button { font: inherit; }
 
 .foot {
   text-align: center;
+  text-wrap: balance;
   font-size: .85rem;
   color: var(--ink-soft);
   margin-top: 8px;
@@ -541,8 +543,12 @@ button { font: inherit; }
   40%, 100% { transform: translate(43px, 75px); opacity: 0; }
 }
 
-/* the narrowest phones (320 px) with the back button: the mark makes room (the number says which puzzle) */
+/* a phone with the back button (the platform): the logo makes room for the number or "Vrij spel", the
+   level and the switches; one row, never two lines */
+@media (max-width: 420px) {
+  .top:has(.hb-back:not([hidden])) .brand { display: none; }
+  .top:has(.hb-back:not([hidden])) { gap: 8px; }
+}
 @media (max-width: 359px) {
-  .top:has(.hb-back:not([hidden])) .brand img { display: none; }
   .hb-back { width: 36px; height: 36px; }
 }

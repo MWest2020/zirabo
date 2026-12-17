@@ -424,7 +424,7 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
     const b = h('button', { type: 'button', 'data-level': lvl, 'aria-pressed': String(lvl === ctx.level), 'data-locked': shut ? 'true' : null },
       labels[lvl], done ? h('span', { class: 'kl-tick', 'aria-hidden': 'true' }, ' ✓') : null,
       done ? h('span', { class: 'sr-only' }, ' (klaar)') : null,
-      shut ? h('span', { 'aria-hidden': 'true' }, ` ${LOCK}`) : null,
+      shut ? lockIcon() : null,
       shut ? h('span', { class: 'sr-only' }, ' (volledige versie)') : null);
     b.addEventListener('click', () => {
       if (lvl === ctx.level) return;
@@ -450,6 +450,19 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
 }
 
 const LOCK = '🔒';
+
+/** A small drawn lock for a level button (the emoji differs per phone and is too big beside the label). */
+export function lockIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'kl-lock');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z');
+  svg.append(path);
+  return svg;
+}
 
 /**
  * The bar under a game: "Nieuwe puzzel" first (free at the easiest level, every level with the full
