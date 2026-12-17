@@ -173,7 +173,7 @@ function tap(i) {
   const what = colourName(topRun(st.tubes[from]).colour);
   st.tubes = pour(st.tubes, from, i);
   st.moves += 1;
-  say(tx(`${n === 1 ? 'Eén laagje' : `${n} laagjes`} ${what} naar buis ${i + 1}.`, `${n === 1 ? 'One layer' : `${n} layers`} ${what} to tube ${i + 1}.`));
+  say(tx(`${n === 1 ? 'Eén laagje' : `${n} laagjes`} ${what} naar buis ${i + 1}.`, `${n === 1 ? 'One layer' : `${n} layers`} of ${what} to tube ${i + 1}.`));
   changed();
 }
 

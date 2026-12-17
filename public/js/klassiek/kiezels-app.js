@@ -154,7 +154,7 @@ function settled() {
   if (r.over) { end(); return; }
   if (r.rows) {
     status(tx(`${r.rows === 1 ? 'Een rij weg' : `${r.rows} rijen tegelijk weg`}: +${r.points}.`,
-      `${r.rows === 1 ? 'A row gone' : `${r.rows} rows at once`}: +${r.points}.`));
+      `${r.rows === 1 ? 'Row cleared' : `${r.rows} rows at once`}: +${r.points}.`));
   } else status(rowsLine());
 }
 
