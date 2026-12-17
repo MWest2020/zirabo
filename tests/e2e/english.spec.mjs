@@ -1,0 +1,119 @@
+// The platform in English (flag taal-en; Mark, 17 Dec 2026: his browser had machine-translated a Dutch
+// page into "Notes / Knowledge / Undone"). Every Zirabo page, the unlock card and the adult question in
+// English, with no Dutch word left on the page or in a button's name; the choice in Instellingen › Taal;
+// the flag off keeps every page Dutch.
+import { test, expect } from '@playwright/test';
+
+const PAGES = [
+  ['home', '/puzzels/'],
+  ['instellingen', '/puzzels/instellingen/'],
+  ['woordzoeker', '/klassiek/woordzoeker/?niveau=klein&nr=layout01'],
+  ['sudoku', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
+  ['sterren', '/klassiek/sterren/?niveau=6&nr=layout01'],
+  ['kruiswoord', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
+  ['woordraden', '/klassiek/woordraden/?niveau=4&nr=layout01'],
+  ['schenken', '/klassiek/schenken/?niveau=4&nr=layout01'],
+  ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
+  ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
+  ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
+];
+
+// Dutch words that never belong on an English page (whole words, any case)
+const DUTCH = /\b(de|het|een|van|niet|nog|naar|voor|zijn|is er|puzzels?|nieuwe?|niveaus?|vakjes?|zetten|gratis|volledige|versie|wissen|ongedaan|terug|kopen|invullen|tik|pijltjes|omschrijvingen?|woorden|gevonden|sterren|kleuren?|buis|buizen|tegels?|kiezels|bakje|pauze|draaien|vallen|instellingen|weergave|automatisch|licht|donker|apparaat|archief|vandaag|klaar|leeg|rij|kolom|poging(en)?|raad|lengte|formaat|taal|tijd|punten|beste|hierna|controleer|notities|hulpkruisjes|opnieuw|laagjes?|geen|meer|alles|later|verder|annuleren|sluiten)\b/i;
+
+const english = async (page) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('zb-en')) return;
+    sessionStorage.setItem('zb-en', '1');
+    localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify('en'));
+  });
+};
+
+/** Every Dutch-looking text a player sees or a screen reader reads, outside the puzzle's own words. */
+function dutchLeft(src) {
+  const re = new RegExp(src, 'i');
+  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, #clue, .wr-board, [data-no-swap], [lang="nl"]:not(html), .sr-only');
+  const out = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!el || skip(el) || el.closest('[hidden], script, style, noscript')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const t = n.data.replace(/\s+/g, ' ').trim();
+    if (t && re.test(t)) out.push(`text: ${t}`);
+  }
+  for (const el of document.querySelectorAll('[aria-label], [title], [data-tip], [placeholder]')) {
+    if (skip(el) || el.closest('[hidden]')) continue;
+    for (const a of ['aria-label', 'title', 'data-tip', 'placeholder']) {
+      const v = el.getAttribute(a);
+      if (v && re.test(v)) out.push(`${a}: ${v}`);
+    }
+  }
+  if (re.test(document.title)) out.push(`title: ${document.title}`);
+  return out;
+}
+
+for (const [name, path] of PAGES) {
+  test(`English: ${name} has no Dutch left`, async ({ page }) => {
+    await english(page);
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).not.toHaveAttribute('data-lang-wait', '');
+    if (name === 'home') await expect(page.locator('#app[data-ready="true"]')).toBeVisible();
+    else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
+    else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
+    else await expect(page.locator('#levels button').first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const left = await page.evaluate(dutchLeft, DUTCH.source);
+    expect(left).toEqual([]);
+  });
+}
+
+test('English: the unlock card, the adult question and the code card', async ({ page }) => {
+  await english(page);
+  await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
+  await page.locator('#levels [data-locked="true"]').first().click();
+  const dlg = page.locator('#unlockDialog');
+  await expect(dlg.locator('h2')).toHaveText('Full version');
+  await expect(dlg).toContainText('every level and the archive, in every game');
+  await dlg.locator('#codeStart').click();
+  await expect(dlg.locator('h2')).toHaveText('For grown-ups');
+  await expect(dlg.locator('#gateQuestion')).toHaveText(/^What is [a-z]+ times [a-z]+\?$/);
+  const left = await page.evaluate(dutchLeft, DUTCH.source);
+  expect(left).toEqual([]);
+});
+
+test('Instellingen › Taal: English and back to Dutch, for every page', async ({ page }) => {
+  await page.goto('/puzzels/instellingen/');
+  // the suite's own choice is Dutch (tests/e2e/how-seen.json)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+  await expect(page.locator('#langCard')).toBeVisible();
+  await page.locator('#langSwitch [data-choice="en"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('h1')).toHaveText('Settings');
+  await expect(page.locator('#langSwitch [data-choice="en"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/puzzels/');
+  await expect(page.locator('#secWoorden')).toHaveText('Words');
+  await expect(page.locator('#tileHoneybomb')).toHaveAttribute('href', /lang=en/);
+  await page.goto('/puzzels/instellingen/');
+  await page.locator('#langSwitch [data-choice="nl"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+  await expect(page.locator('h1')).toHaveText('Instellingen');
+});
+
+test('flag taal-en off: every page stays Dutch, no Taal card', async ({ page }) => {
+  await page.route('**/config.json', async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    j.platform.flags['taal-en'] = 'off';
+    await r.fulfill({ response: res, json: j });
+  });
+  await english(page);
+  await page.goto('/puzzels/instellingen/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+  await expect(page.locator('h1')).toHaveText('Instellingen');
+  await expect(page.locator('#langCard')).toBeHidden();
+  await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
+  await expect(page.locator('#newPuzzle')).toHaveText('Nieuwe puzzel');
+});

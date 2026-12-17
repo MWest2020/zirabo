@@ -8,10 +8,12 @@ import {
 import { loadProgress, saveProgress, loadPref, savePref, isNativeApp } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
+import { tx } from './lang.js';
 
 const GAME = 'kiezels';
 const FADE_MS = 240;
 const MARKS = ['', 'stip', 'ring', 'streep', 'kruis'];
+const MARKS_EN = ['', 'dot', 'ring', 'bar', 'cross'];
 
 const st = {
   ctx: null,
@@ -45,7 +47,7 @@ async function boot() {
   testHook();
   render();
   if (st.g.over) { end(); return; }
-  status(st.g.i ? `Verder waar je was. ${rowsLine()}` : 'Laat de kiezels vallen.');
+  status(st.g.i ? `${tx('Verder waar je was.', 'On where you were.')} ${rowsLine()}` : 'Laat de kiezels vallen.');
   window.addEventListener('pagehide', persist);
   run();
 }
@@ -144,12 +146,13 @@ function settled() {
   if (r.over) { end(); return; }
   if (r.rows) {
     const mono = r.steps.reduce((n, s) => n + s.mono, 0);
-    const chain = r.steps.length > 1 ? ` Een kettingreactie van ${r.steps.length}!` : '';
-    status(`${r.rows === 1 ? 'Een rij' : `${r.rows} rijen`} weg${mono ? ', in één kleur' : ''}: +${r.points}.${chain}`);
+    const chain = r.steps.length > 1 ? tx(` Een kettingreactie van ${r.steps.length}!`, ` A chain of ${r.steps.length}!`) : '';
+    status(tx(`${r.rows === 1 ? 'Een rij' : `${r.rows} rijen`} weg${mono ? ', in één kleur' : ''}: +${r.points}.${chain}`,
+      `${r.rows === 1 ? 'A row' : `${r.rows} rows`} gone${mono ? ', in one colour' : ''}: +${r.points}.${chain}`));
   } else status(rowsLine());
 }
 
-const rowsLine = () => `Rijen: ${st.g.rows}.`;
+const rowsLine = () => tx(`Rijen: ${st.g.rows}.`, `Rows: ${st.g.rows}.`);
 
 // ---------- drawing ----------
 
@@ -174,7 +177,8 @@ function render() {
   const minC = Math.min(...cs) - Math.floor((3 - (Math.max(...cs) - Math.min(...cs) + 1)) / 2);
   const on = new Set(n.cells.map(([r, c]) => (r - minR) * 3 + (c - minC)));
   [...$('next').children].forEach((cell, i) => { cell.className = on.has(i) ? `kz-cell p${n.colour}` : 'kz-cell'; });
-  $('next').setAttribute('aria-label', `Hierna: ${n.cells.length === 1 ? 'één kiezel' : `${n.cells.length} kiezels`}, ${MARKS[n.colour]}`);
+  $('next').setAttribute('aria-label', tx(`Hierna: ${n.cells.length === 1 ? 'één kiezel' : `${n.cells.length} kiezels`}, ${MARKS[n.colour]}`,
+    `Next: ${n.cells.length === 1 ? 'one pebble' : `${n.cells.length} pebbles`}, ${MARKS_EN[n.colour]}`));
   $('score').textContent = String(g.score);
 }
 
@@ -201,8 +205,9 @@ function end() {
   saveProgress(GAME, ctx.level, ctx.pick.id, null);
   puzzleFinished(ctx);
   $('app').dataset.done = 'true';
-  $('endScore').textContent = `${g.score} ${g.score === 1 ? 'punt' : 'punten'} · ${g.rows} ${g.rows === 1 ? 'rij' : 'rijen'}`;
-  $('endBest').textContent = record ? (best ? 'Je beste tot nu toe.' : 'Je eerste score op dit tempo.') : `Je beste: ${best} punten.`;
+  $('endScore').textContent = tx(`${g.score} ${g.score === 1 ? 'punt' : 'punten'} · ${g.rows} ${g.rows === 1 ? 'rij' : 'rijen'}`,
+    `${g.score} ${g.score === 1 ? 'point' : 'points'} · ${g.rows} ${g.rows === 1 ? 'row' : 'rows'}`);
+  $('endBest').textContent = record ? (best ? 'Je beste tot nu toe.' : 'Je eerste score op dit tempo.') : tx(`Je beste: ${best} punten.`, `Your best: ${best} points.`);
   $('end').hidden = false;
   $('tools').hidden = true;
   // one way on: the card's own button (not a second one below it)

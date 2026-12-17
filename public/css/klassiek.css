@@ -4,6 +4,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* an English page waits unpainted until its words are swapped (js/theme.js, js/klassiek/lang.js) */
+html[data-lang-wait] body { visibility: hidden; }
 
 html, body {
   margin: 0;

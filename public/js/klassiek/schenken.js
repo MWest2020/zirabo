@@ -16,16 +16,16 @@ export const SCHENKEN_LABELS = { 4: '4 kleuren', 6: '6', 8: '8', 10: '10' };
 
 /** Every colour with its own shape: the colour is never the only way to tell two layers apart. */
 export const COLOURS = [
-  { name: 'rood', shape: 'rondje' },
-  { name: 'oranje', shape: 'driehoek' },
-  { name: 'geel', shape: 'vierkant' },
-  { name: 'groen', shape: 'ruit' },
-  { name: 'mint', shape: 'ster' },
-  { name: 'turkoois', shape: 'plus' },
-  { name: 'blauw', shape: 'ring' },
-  { name: 'indigo', shape: 'streep' },
-  { name: 'paars', shape: 'zeshoek' },
-  { name: 'roze', shape: 'maan' },
+  { name: 'rood', shape: 'rondje', en: 'red', shapeEn: 'circle' },
+  { name: 'oranje', shape: 'driehoek', en: 'orange', shapeEn: 'triangle' },
+  { name: 'geel', shape: 'vierkant', en: 'yellow', shapeEn: 'square' },
+  { name: 'groen', shape: 'ruit', en: 'green', shapeEn: 'diamond' },
+  { name: 'mint', shape: 'ster', en: 'mint', shapeEn: 'star' },
+  { name: 'turkoois', shape: 'plus', en: 'turquoise', shapeEn: 'plus' },
+  { name: 'blauw', shape: 'ring', en: 'blue', shapeEn: 'ring' },
+  { name: 'indigo', shape: 'streep', en: 'indigo', shapeEn: 'bar' },
+  { name: 'paars', shape: 'zeshoek', en: 'purple', shapeEn: 'hexagon' },
+  { name: 'roze', shape: 'maan', en: 'pink', shapeEn: 'moon' },
 ];
 
 /** The shapes, in the same order (viewBox 0 0 20 20, drawn in the ink on the layer). */

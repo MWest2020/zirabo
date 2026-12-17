@@ -62,9 +62,9 @@ The board games have no puzzle of the day; their tile plays a game at once (the 
 
 ## Gaps and questions
 
-- The platform's own words are Dutch only (levels, Meer puzzels, the unlock card, Instellingen). An
-  English player sees English clues and words in a Dutch frame. Default: translate the shell (shell.js,
-  settings.js) in one go once the code-counting work there has settled.
+- ~~The platform's own words are Dutch only.~~ Done 17 Dec 2026 behind `taal-en`
+  ([design](../design.md#english-for-the-whole-platform-17-dec-2026)). Woordzoeker's word lists are still
+  Dutch only: an English theme list is still to be written.
 - Store art (feature graphics, screenshots) still shows four tiles; regenerated when the games go live.
 - Woordraden's Dutch word list holds verb forms; a hand-picked answer list would be nicer.
 - Kruiswoord has 249 Dutch and 220 English words with clues; more words make the days more varied.

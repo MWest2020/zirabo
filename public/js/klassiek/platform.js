@@ -11,6 +11,7 @@
 
 import { zonedDate } from '../daily.js';
 import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
+import { lang } from './lang.js';
 import { REVOKED } from './revoked.js';
 import { activate, deviceId, forgetDevices, storeClaim, HOMES, APP } from './devices.js';
 
@@ -81,7 +82,7 @@ export const archiveDates = (date, n) => Array.from({ length: n }, (_, k) => add
 /** "ma 14 dec" for a date string. */
 export function dateLabel(date) {
   const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+  return new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(new Date(Date.UTC(y, m - 1, d)));
 }
 
