@@ -129,7 +129,7 @@ items:
   - id: contrast-both-languages
     title: "Contrast a notch up and every string in both languages (Mark 17 Dec after the preview: \"iets meer contrast in de kleuren\", \"niet alles is in Nederlands en Engels\"): deeper ink, firmer lines and edges in both themes, still AA; a test that reads every page and card in Dutch and English and fails on a text that is the same in both"
     status: done
-    evidence: "PR #43: tests/unit/zirabo-style.test.mjs (every pair AA or better with the new palette), tests/e2e/english.spec.mjs 'both languages' (17 pages and cards, one end card really played: nothing untranslated on the Zirabo pages); Woordzoeker's English page names its Dutch word lists; branch preview design-contrast-languages.honeybomb.pages.dev"
+    evidence: "PR #45: tests/unit/zirabo-style.test.mjs (every pair AA or better with the new palette), tests/e2e/english.spec.mjs 'both languages' (17 pages and cards, one end card really played: nothing untranslated on the Zirabo pages); Woordzoeker's English page names its Dutch word lists; branch preview design-contrast-languages.honeybomb.pages.dev"
   - id: taal-en
     title: "The platform in English (Mark's browser had machine-translated a Dutch page into \"Notes / Knowledge / Undone\"): every Zirabo page, the unlock card and the adult question in Dutch or English, chosen in Instellingen › Taal, else Honeybomb's choice, else the browser; behind the flag taal-en ('preview')"
     status: done
