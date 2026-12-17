@@ -9,7 +9,8 @@ test.use({ serviceWorkers: 'block' });
 
 async function open(page, path, flags) {
   await page.clock.install({ time: START });
-  if (flags) await page.addInitScript((f) => { window.__zbTestFlags = f; }, flags);
+  // the puzzle of the day is the live behaviour: flag kiss off (KISS step 2 has none; kiss.spec.mjs covers it)
+  await page.addInitScript((f) => { window.__zbTestFlags = { kiss: false, ...f }; }, flags ?? {});
   await page.goto(path);
 }
 
