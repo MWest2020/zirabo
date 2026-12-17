@@ -28,20 +28,22 @@
     <div class="kl-levels" role="group" aria-label="Tempo" id="levels"></div>
     <p class="kl-meta" id="meta"></p>
     <p class="st-rules" id="rules">Groepjes van vier kiezels vallen. Een volle rij verdwijnt; meer rijen tegelijk tellen meer. Tik: draaien, sleep: opzij, veeg omlaag: laten vallen.</p>
-    <main class="kz-main">
-      <aside class="kz-side">
-        <p class="kz-side-label" aria-hidden="true">Hierna</p>
-        <div class="kz-next" id="next" role="img" aria-label="Hierna"></div>
-      </aside>
-      <div class="kz-tray" id="tray" role="group" aria-label="Het bakje met kiezels, 11 breed en 18 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, Z: andersom draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze."></div>
+    <main>
+      <div class="kl-panel kz-main">
+        <aside class="kz-side">
+          <p class="kz-side-label" aria-hidden="true">Hierna</p>
+          <div class="kz-next" id="next" role="img" aria-label="Hierna"></div>
+        </aside>
+        <div class="kz-tray" id="tray" role="group" aria-label="Het bakje met kiezels, 11 breed en 18 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, Z: andersom draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze."></div>
+        <section class="kz-end" id="end" hidden aria-labelledby="endTitle">
+          <h2 id="endTitle">Het bakje is vol</h2>
+          <p id="endScore"></p>
+          <p id="endBest"></p>
+          <button type="button" class="kl-btn kl-primary" id="againBtn">Nieuw spel</button>
+        </section>
+      </div>
     </main>
     <p class="kl-status" id="status" aria-live="polite"></p>
-    <section class="kz-end" id="end" hidden aria-labelledby="endTitle">
-      <h2 id="endTitle">Het bakje is vol</h2>
-      <p id="endScore"></p>
-      <p id="endBest"></p>
-      <button type="button" class="kl-btn kl-primary" id="againBtn">Nieuw spel</button>
-    </section>
     <div class="sd-tools kz-tools" id="tools">
       <button type="button" class="kl-btn" id="leftBtn" data-icon="left" data-label="Naar links">◀ Links</button>
       <button type="button" class="kl-btn" id="turnBtn" data-icon="turn" data-label="Draaien">⟳ Draaien</button>

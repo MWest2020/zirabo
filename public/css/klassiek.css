@@ -25,67 +25,91 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* ---------- the layout grid (Mark, 17 Dec 2026: "Geen aligning van CSS, schots en scheef") ----------
-   One centred column per page; everything in it is exactly as wide as the board: the header, the
-   switches, the status line, the tool row, the bar under the game. The column is as wide as the
-   phone (minus 16px each side), at most 560px, and on a short, wide screen narrow enough that the
-   board and its rows fit the height: --reserve is the height of everything around the board, per
-   game (below). One spacing scale (4, 8, 12, 16, 24); every button 48px high, every switch 44px.
-
-   Bazibo's craft (Mark, 17 Dec 2026: "Kijk eens hoe we dit in Bazibo deden. Daar is alles stukken
-   netter"): a game page is at least as tall as the window and its board sits in a framed panel
-   (the page's <main>, --pp its padding) that hugs the board; the panel with the controls under it
-   stands as one group in the middle of the room under the header, so a tall phone has no dead area
-   under the game. --play is the board's width; the column is the board plus the panel's padding. */
+/* ---------- the layout (Mark, 17 Dec 2026: "Geen aligning van CSS, schots en scheef"; "Kijk eens hoe
+   we dit in Bazibo deden") ----------
+   A game page is as tall as the window: the header, the switch, then the stage (the page's <main>),
+   then the controls at the foot. The stage takes all the room that is left and the board sizes itself
+   to it (container units: the stage's width and height), so a page fits its window by construction:
+   no per-game guesses. The board stands in a framed panel (.kl-panel, --pp its padding) that hugs it,
+   in the middle of the stage. One spacing scale (4, 8, 12, 16, 24, 32); one height per kind of control.
+   Three sizes of the same rhythm: a short phone is compact, a tall phone roomy, and a wide screen
+   puts the stage on the left and everything else in a rail on the right (at the end of this file). */
 
 .kl {
-  --reserve: 340px;
   --pp: 12px;
-  --play: clamp(304px, calc(100vh - var(--reserve) - 2 * var(--pp)), 560px);
-  --z-btn-h: 48px;
-  --z-switch-h: 44px;
+  --gap: 12px;
+  --z-btn-h: 52px;
+  --z-switch-h: 46px;
+  --z-head-h: 48px;
+  --col: 560px;
   width: 100%;
-  max-width: calc(var(--play) + 2 * var(--pp) + 32px);
+  max-width: calc(var(--col) + 32px);
   margin: 0 auto;
   padding: 12px 16px 24px;
   padding-top: max(12px, env(safe-area-inset-top));
   padding-bottom: max(24px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  /* boards measure the column (100cqw), not the window */
-  container-type: inline-size;
-}
-/* a custom property is not checked at parse time: dvh only where the browser knows it */
-@supports (height: 100dvh) {
-  .kl { --play: clamp(304px, calc(100dvh - var(--reserve) - 2 * var(--pp)), 560px); }
+  gap: var(--gap);
 }
 .kl > main { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
 .kl > main > * { max-width: 100%; }
 
-/* a game page: as tall as the window. The panel hugs its board; the panel with the controls under it
-   stands as one group in the middle of the room under the header (the room above and below shared,
-   never one dead area under the game) */
-.kl[data-game] { min-height: 100vh; min-height: 100dvh; }
-.kl[data-game] > main { margin-top: auto; }
-/* the room below the group: a closing item that takes the other half, whatever the group's last row is
-   (the bar under the game is hidden when Schenken is solved or a puzzle is locked) */
-.kl[data-game]::after { content: ""; flex: none; margin-top: auto; margin-bottom: -12px; }
-/* a line that belongs to the board (Woordzoeker's theme, Tweeling's points) goes with the group */
-.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar):not([hidden]) { margin-top: auto; }
-.kl[data-game] > :is(.kl-meta:not(:empty), .tw-bar):not([hidden]) ~ :is(.tw-bar, main) { margin-top: 0; }
+/* a game page: as tall as the window; the stage takes what the rows around it leave */
+.kl[data-game] { --col: 640px; min-height: 100vh; min-height: 100dvh; }
 .kl[data-game] > main {
+  flex: 1 1 0;
+  /* never smaller than a playable board; a window too short for that scrolls */
+  min-height: min(100vw - 32px, var(--stage-min, 300px));
   justify-content: center;
+  /* the board measures the stage: 100cqw wide, 100cqh high */
+  container-type: size;
+}
+/* the play panel: a framed card that hugs its board (surface, a hairline, the pressed edge, one shade) */
+.kl-panel {
+  /* the room a board may take: the stage less the panel's padding and its pressed edge */
+  --bw: calc(100cqw - 2 * var(--pp));
+  --bh: calc(100cqh - 2 * var(--pp) - 4px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   padding: var(--pp);
   border-radius: var(--z-radius-l);
   background: var(--z-surface);
   box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 32px -24px var(--z-shade);
-  /* the board measures the panel's inside (100cqw), not the column */
+}
+/* a square board: as big as the stage allows; its letters and digits measure the board itself */
+.kl-panel > :is(.ws-board, .sd-grid, .st-grid, .tw-board) {
+  width: min(var(--bw), var(--bh), var(--board-max, 760px));
+  flex: none;
   container-type: inline-size;
+}
+/* a tall phone: roomier rows (the room goes to the rhythm, not to one empty area) */
+@media (min-height: 800px) and (max-width: 959px) {
+  .kl[data-game] { --gap: 16px; --z-btn-h: 56px; --z-switch-h: 48px; --z-key-h: 50px; }
+  /* Kruiswoord has the most rows (clue, keys, tools, clue list): tighter, so the grid keeps its room */
+  .kl[data-game="kruiswoord"] { --gap: 12px; --z-btn-h: 48px; --z-key-h: 46px; --stage-min: 268px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}
+/* Kruiswoord on a phone: the status line takes room only when it says something */
+@media (max-width: 959px) {
+  .kl[data-game="kruiswoord"] > .kl-status:empty { display: none; }
+}
+/* a short phone: compact rows, so the board keeps its size and the page still fits */
+@media (max-height: 700px) and (max-width: 959px) {
+  .kl[data-game] { --gap: 8px; --pp: 8px; --z-btn-h: 44px; --z-switch-h: 40px; --z-head-h: 44px; --z-key-h: 40px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  /* Woordraden's board only shows the guesses (the keys do the work): it may be smaller */
+  .kl[data-game="woordraden"] { --stage-min: 232px; }
+  /* Woordzoeker: the chips say how many words are found; the line that counts them stays for screen readers */
+  .kl[data-game="woordzoeker"] { --stage-min: 284px; }
+  .kl[data-game="woordzoeker"] > .kl-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kl[data-game="woordzoeker"] .ws-words { gap: 6px; }
+  .kl[data-game="woordzoeker"] .ws-words li { padding: 3px 10px; }
+  .kw-clue { min-height: 48px; }
 }
 
 .kl.hub { max-width: 960px; }
-.z-settings { --reserve: 0px; }
 
 /* ---------- header (the same on every page) ---------- */
 
@@ -93,7 +117,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: var(--z-head-h, 48px);
   /* room for the buttons' pressed edge */
   padding-bottom: 3px;
 }
@@ -112,8 +136,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: var(--z-head-h, 48px);
+  height: var(--z-head-h, 48px);
   padding: 0;
   border-radius: var(--z-radius);
   border: 0;
@@ -244,6 +268,7 @@ a.kl-back::before {
   box-shadow: var(--z-raised);
   color: var(--z-ink);
   font-weight: 650;
+  font-size: 1.0625rem;
   text-decoration: none;
   cursor: pointer;
   transition: transform .08s ease, box-shadow .08s ease;
@@ -326,7 +351,34 @@ a.kl-back::before {
 .kl-hint { flex-basis: 100%; margin: 0; color: var(--z-ink-soft); font-size: .87rem; }
 .kl-status { margin: 0; min-height: 1.4em; font-weight: 600; text-align: center; text-wrap: balance; }
 [data-done="true"] .kl-status { color: var(--z-good); }
-.kl-fatal, .kl-locked { padding: 24px 0; font-weight: 600; text-align: center; }
+/* a page that cannot show its puzzle (not loaded, or of the full version): a card in the stage's middle */
+.kl-fatal, .kl-locked {
+  width: min(100%, 420px);
+  margin: 0;
+  padding: 24px;
+  border-radius: var(--z-radius-l);
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 32px -24px var(--z-shade);
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+/* a drawn lock on a quiet medal (not the emoji, which differs per phone) */
+.kl-locked::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E") center / 26px no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E") center / 26px no-repeat, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.kl-locked p { margin: 0 0 16px; font-size: 1.0625rem; }
+.kl-locked .kl-actions { flex-direction: column; margin: 0; }
 /* a row of buttons in a card or dialog: each grows, so a wrapped row is full width too */
 .kl-actions { display: flex; flex-wrap: wrap; gap: 12px 8px; margin-top: 8px; }
 .kl-actions > :is(.kl-btn, button, a) { flex: 1 1 auto; }
@@ -458,6 +510,14 @@ dialog p { margin: 0 0 10px; }
   .z-home { --sec-w: calc(4 * 210px + 3 * 22px); }
   .z-sections { max-width: var(--sec-w); }
   .z-tiles { grid-template-columns: repeat(4, minmax(0, 210px)); gap: 22px; }
+  /* a wide screen: the pictures carry the tiles, the name under them a size up */
+  .z-art { width: 148px; }
+  .z-play { gap: 10px; padding: 20px 12px 10px; }
+  .z-play:last-child { padding-bottom: 20px; }
+  .z-name { font-size: 1.45rem; }
+  .z-hero { padding: 20px 0 24px; }
+  .z-wordmark { font-size: 2.75rem; }
+  .z-tagline { font-size: 1rem; padding: 6px 16px; }
 }
 
 /* flag home-secties off: the tiles of every section in one grid, no headings */
@@ -494,7 +554,7 @@ dialog p { margin: 0 0 10px; }
 }
 /* a tile without the day's badge (KISS removes it): the name as far from the edge as the picture from the top */
 .z-play:last-child { padding-bottom: 16px; }
-.z-art { display: block; width: min(100%, 104px); height: auto; aspect-ratio: 1; }
+.z-art { display: block; width: min(100%, 124px); height: auto; aspect-ratio: 1; }
 .z-name { font-family: var(--font-display); font-weight: 650; font-size: 1.28rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 
 /* "Dagpuzzel": today's puzzle, a small badge at the foot of the tile */
@@ -592,8 +652,7 @@ dialog p { margin: 0 0 10px; }
   display: grid;
   place-items: center;
   font-weight: 650;
-  font-size: min(calc((100vw - 48px) / var(--n) * .55), calc(540px / var(--n) * .55));
-  font-size: min(calc((100cqw - 16px) / var(--n) * .55), calc(540px / var(--n) * .55));
+  font-size: calc((100cqw - 12px) / var(--n) * .55);
   color: var(--z-ink);
   font-variant-numeric: tabular-nums;
   border-radius: 50%;
@@ -632,7 +691,6 @@ dialog p { margin: 0 0 10px; }
 /* each word a quiet chip; a found one in the puzzle's colour, struck through */
 .ws-words li { padding: 5px 12px; border-radius: 999px; background: var(--z-surface-2); line-height: 1.3; }
 .ws-words li.found { background: var(--accent-soft); color: var(--accent-ink); }
-.kl[data-game="woordzoeker"] { --reserve: 412px; }
 
 .ws-words li.found { text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
@@ -658,8 +716,7 @@ dialog p { margin: 0 0 10px; }
   border-bottom: 1px solid var(--z-line);
   background: transparent;
   padding: 0;
-  font-size: min(6.2vw, 1.75rem);
-  font-size: min(6.82cqw, 1.75rem);
+  font-size: 6.6cqw;
   font-weight: 500;
   color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
@@ -699,8 +756,7 @@ dialog p { margin: 0 0 10px; }
   width: 100%;
   height: 100%;
   padding: 2px;
-  font-size: min(2.4vw, .66rem);
-  font-size: min(2.64cqw, .66rem);
+  font-size: max(8px, 2.5cqw);
   font-weight: 700;
   color: var(--z-ink-soft);
   line-height: 1;
@@ -709,7 +765,6 @@ dialog p { margin: 0 0 10px; }
 .sd-notes span { display: grid; place-items: center; }
 .sd-cell.sel .sd-notes { color: var(--accent-on); }
 
-.kl[data-game="sudoku"] { --reserve: 378px; }
 .sd-pad {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -740,7 +795,6 @@ dialog p { margin: 0 0 10px; }
 /* ---------- sterren ---------- */
 
 .st-rules { margin: 0; color: var(--z-ink-soft); font-size: .92rem; text-align: center; }
-.kl[data-game="sterren"] { --reserve: 318px; }
 
 .st-grid {
   display: grid;
@@ -752,11 +806,11 @@ dialog p { margin: 0 0 10px; }
   background: var(--z-surface);
   grid-auto-rows: 1fr;
 }
-.st-grid[data-n="6"] { grid-template-columns: repeat(6, 1fr); }
-.st-grid[data-n="7"] { grid-template-columns: repeat(7, 1fr); }
-.st-grid[data-n="8"] { grid-template-columns: repeat(8, 1fr); }
-.st-grid[data-n="9"] { grid-template-columns: repeat(9, 1fr); }
-.st-grid[data-n="10"] { grid-template-columns: repeat(10, 1fr); }
+.st-grid[data-n="6"] { --n: 6; grid-template-columns: repeat(6, 1fr); }
+.st-grid[data-n="7"] { --n: 7; grid-template-columns: repeat(7, 1fr); }
+.st-grid[data-n="8"] { --n: 8; grid-template-columns: repeat(8, 1fr); }
+.st-grid[data-n="9"] { --n: 9; grid-template-columns: repeat(9, 1fr); }
+.st-grid[data-n="10"] { --n: 10; grid-template-columns: repeat(10, 1fr); }
 
 .st-cell {
   position: relative;
@@ -769,13 +823,11 @@ dialog p { margin: 0 0 10px; }
   /* thin lines inside a colour, thick (the ink) where the colour changes */
   box-shadow: inset -1px -1px 0 var(--z-st-line);
   color: var(--z-ink);
-  font-size: min(6.4vw, 1.9rem);
-  font-size: min(7.04cqw, 1.9rem);
+  font-size: calc(100cqw / var(--n, 6) * .5);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
-.st-grid[data-n="9"] .st-cell, .st-grid[data-n="10"] .st-cell { font-size: min(5.4vw, 1.6rem); font-size: min(5.94cqw, 1.6rem); }
 .st-cell.et { border-top: 3px solid var(--z-ink); }
 .st-cell.el { border-left: 3px solid var(--z-ink); }
 .st-grid .st-cell.ec { background-image: linear-gradient(var(--z-ink), var(--z-ink)); background-size: 3px 3px; background-repeat: no-repeat; }
@@ -834,26 +886,20 @@ dialog p { margin: 0 0 10px; }
 .kw-meta .kl-meta { margin: 0; }
 .kw-lang { display: inline-flex; align-items: stretch; gap: 4px; height: var(--z-switch-h, 44px); padding: 4px; border-radius: var(--z-radius); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
 .kw-lang button { min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
-.kl[data-game="kruiswoord"] { --reserve: 300px; }
 .kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 
+/* the grid: its columns and rows from the puzzle (--cols, --rows, kruiswoord-app.js); as big as the
+   stage allows, a square at most 64px */
 .kw-grid {
+  --cols: 9;
+  --rows: 9;
   display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
   gap: 3px;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
+  width: min(var(--bw), calc(var(--bh) * var(--cols) / var(--rows)), calc(var(--cols) * var(--kw-cell-max, 64px)));
+  flex: none;
+  container-type: inline-size;
 }
-.kw-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); max-width: 192px; }
-.kw-grid[data-cols="5"] { grid-template-columns: repeat(5, 1fr); max-width: 240px; }
-.kw-grid[data-cols="6"] { grid-template-columns: repeat(6, 1fr); max-width: 288px; }
-.kw-grid[data-cols="7"] { grid-template-columns: repeat(7, 1fr); max-width: 336px; }
-.kw-grid[data-cols="8"] { grid-template-columns: repeat(8, 1fr); max-width: 384px; }
-.kw-grid[data-cols="9"] { grid-template-columns: repeat(9, 1fr); max-width: 432px; }
-.kw-grid[data-cols="10"] { grid-template-columns: repeat(10, 1fr); max-width: 480px; }
-.kw-grid[data-cols="11"] { grid-template-columns: repeat(11, 1fr); max-width: 528px; }
-.kw-grid[data-cols="12"] { grid-template-columns: repeat(12, 1fr); max-width: 576px; }
-.kw-grid[data-cols="13"] { grid-template-columns: repeat(13, 1fr); max-width: 624px; }
 
 .kw-block { aspect-ratio: 1; }
 .kw-cell {
@@ -867,14 +913,12 @@ dialog p { margin: 0 0 10px; }
   border-radius: 5px;
   background: var(--z-surface);
   color: var(--z-ink);
-  font-size: min(5.6vw, 1.45rem);
-  font-size: min(6.16cqw, 1.45rem);
+  font-size: calc(100cqw / var(--cols) * .52);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
-.kw-grid[data-cols="12"] .kw-cell, .kw-grid[data-cols="13"] .kw-cell { font-size: min(4.6vw, 1.25rem); font-size: min(5.06cqw, 1.25rem); }
-.kw-num { position: absolute; top: 2px; left: 4px; font-size: min(2.4vw, .62rem); font-size: min(2.64cqw, .62rem); font-weight: 700; color: var(--z-ink-soft); }
+.kw-num { position: absolute; top: 2px; left: 4px; font-size: max(8px, calc(100cqw / var(--cols) * .22)); font-weight: 700; color: var(--z-ink-soft); }
 .kw-cell.word { background: var(--accent-soft); border-color: var(--accent); }
 .kw-cell.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
 .kw-cell.sel .kw-num { color: var(--accent-on); }
@@ -918,7 +962,7 @@ dialog p { margin: 0 0 10px; }
   flex: 1 1 0;
   /* every row of keys as wide as the column */
   min-width: 0;
-  min-height: var(--z-btn-h, 48px);
+  min-height: var(--z-key-h, 46px);
   padding: 0;
   border: 0 solid transparent;
   border-radius: 10px;
@@ -965,16 +1009,16 @@ dialog p { margin: 0 0 10px; }
 .wr-legend .wr-tile { width: 26px; height: 26px; font-size: .8rem; }
 .wr-shape { color: var(--z-ink-soft); }
 
-.kl[data-game="woordraden"] { --play: clamp(328px, calc((100vh - 440px) * 1.05), 480px); }
-@supports (height: 100dvh) { .kl[data-game="woordraden"] { --play: clamp(328px, calc((100dvh - 440px) * 1.05), 480px); } }
+/* the board: six rows, as big as the stage allows (it follows the height, so board and keyboard fit
+   together); the panel hugs it, so four letters never stand in a wide empty card */
 .wr-board {
   --rows: 6;
+  --cols: 5;
   display: grid;
   gap: 6px;
-  width: clamp(220px, calc((100vh - 506px) * var(--cols, 5) / var(--rows)), 360px);
-  width: clamp(220px, calc((100dvh - 506px) * var(--cols, 5) / var(--rows)), 360px);
-  max-width: 100%;
-  margin: 0 auto;
+  width: min(var(--bw), calc((var(--bh) - 6px) * var(--cols) / var(--rows)), calc(var(--cols) * var(--wr-tile-max, 76px)));
+  flex: none;
+  container-type: inline-size;
 }
 .wr-board[data-n="4"] { --cols: 4; }
 .wr-board[data-n="5"] { --cols: 5; }
@@ -996,8 +1040,7 @@ dialog p { margin: 0 0 10px; }
   background: var(--z-surface);
   color: var(--z-ink);
   font-weight: 750;
-  font-size: min(7vw, 1.7rem);
-  font-size: min(7.7cqw, 1.7rem);
+  font-size: calc(100cqw / var(--cols, 5) * .5);
   line-height: 1;
 }
 .wr-tile.typed { border-color: var(--z-line-strong); }
@@ -1014,7 +1057,6 @@ dialog p { margin: 0 0 10px; }
 
 /* ---------- tweeling (slide the tiles, two equal tiles become one) ---------- */
 
-.kl[data-game="tweeling"] { --reserve: 316px; }
 /* points, best and undo in one row, as wide as the board */
 .tw-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
 .tw-bar .kl-btn { width: 100%; height: var(--z-btn-h, 48px); padding: 0 12px; }
@@ -1065,19 +1107,18 @@ dialog p { margin: 0 0 10px; }
   font-family: var(--font-display);
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: min(9vw, 2.4rem);
-  font-size: min(9.9cqw, 2.4rem);
+  font-size: 10.3cqw;
   line-height: 1;
   overflow: hidden;
 }
-.tw-board[data-n="5"] .tw-cell { font-size: min(7.2vw, 1.95rem); font-size: min(7.92cqw, 1.95rem); }
-.tw-board[data-n="6"] .tw-cell { font-size: min(6vw, 1.6rem); font-size: min(6.6cqw, 1.6rem); }
-.tw-cell.tw-long { font-size: min(6.6vw, 1.75rem); font-size: min(7.26cqw, 1.75rem); }
-.tw-board[data-n="5"] .tw-cell.tw-long { font-size: min(5.4vw, 1.45rem); font-size: min(5.94cqw, 1.45rem); }
-.tw-board[data-n="6"] .tw-cell.tw-long { font-size: min(4.4vw, 1.2rem); font-size: min(4.84cqw, 1.2rem); }
-.tw-cell.tw-longer { font-size: min(5.2vw, 1.4rem); font-size: min(5.72cqw, 1.4rem); letter-spacing: -.04em; }
-.tw-board[data-n="5"] .tw-cell.tw-longer { font-size: min(4.2vw, 1.15rem); font-size: min(4.62cqw, 1.15rem); }
-.tw-board[data-n="6"] .tw-cell.tw-longer { font-size: min(3.4vw, .95rem); font-size: min(3.74cqw, .95rem); }
+.tw-board[data-n="5"] .tw-cell { font-size: 8.24cqw; }
+.tw-board[data-n="6"] .tw-cell { font-size: 6.86cqw; }
+.tw-cell.tw-long { font-size: 7.55cqw; }
+.tw-board[data-n="5"] .tw-cell.tw-long { font-size: 6.18cqw; }
+.tw-board[data-n="6"] .tw-cell.tw-long { font-size: 5.03cqw; }
+.tw-cell.tw-longer { font-size: 5.95cqw; letter-spacing: -.04em; }
+.tw-board[data-n="5"] .tw-cell.tw-longer { font-size: 4.80cqw; }
+.tw-board[data-n="6"] .tw-cell.tw-longer { font-size: 3.89cqw; }
 /* the tiles: a calm ramp, pale for the small values, deep for the big ones (zirabo.css --z-tw1..11) */
 .tw-t { box-shadow: none; }
 .tw1 { background: var(--z-tw1); color: var(--z-tw1-on); }
@@ -1097,19 +1138,6 @@ dialog p { margin: 0 0 10px; }
 .tw-join { animation: tw-join .16s ease-out; }
 @keyframes tw-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes tw-join { 50% { transform: scale(1.07); } }
-.tw-end {
-  width: 100%;
-  padding: 20px;
-  border-radius: var(--z-radius);
-  background: var(--accent-soft);
-  color: var(--z-ink);
-  text-align: center;
-}
-.tw-end h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.2; color: var(--accent-ink); }
-.tw-end-line { display: flex; justify-content: space-between; max-width: 260px; margin: 0 auto 4px; font-size: 1.05rem; }
-.tw-end-line strong { font-variant-numeric: tabular-nums; }
-.tw-end .kl-btn { margin-top: 12px; width: 100%; max-width: 280px; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -1124,39 +1152,37 @@ dialog p { margin: 0 0 10px; }
    sides for the rims. */
 .sc-tubes {
   --cols: 6;
+  --rows: 1;
   --gap: 20px;
-  --tw: min(64px, calc((min(100vw - 56px, 560px) - 24px - (var(--cols) - 1) * var(--gap)) / var(--cols)));
+  /* a layer's height as a share of the tube's width */
+  --lr: .86;
+  /* a tube's width: its share of the stage's width, and no taller than the stage allows (a tube is four
+     layers and 29px high; the rows stand 32px apart, the box has 28px of padding) */
+  --tw: min(var(--tw-max, 72px),
+    calc((100cqw - 2 * var(--pp) - 24px - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+    calc(((100cqh - 2 * var(--pp) - 32px - (var(--rows) - 1) * 32px) / var(--rows) - 29px) / (4 * var(--lr))));
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--tw));
   justify-content: center;
   gap: 32px var(--gap);
-  width: 100%;
   margin: 0 auto;
   padding: 20px 12px 8px;
 }
-@supports (width: 1cqw) {
-  .sc-tubes { --tw: min(64px, calc((100cqw - 24px - (var(--cols) - 1) * var(--gap)) / var(--cols))); }
-}
+@media (max-width: 480px) { .sc-tubes { --gap: 12px; } }
 .sc-tubes[data-n="5"] { --cols: 5; }
 .sc-tubes[data-n="7"] { --cols: 7; --gap: 12px; }
-.sc-tubes[data-n="8"] { --cols: 4; }
-.sc-tubes[data-n="10"] { --cols: 5; }
-.sc-tubes[data-n="12"] { --cols: 6; }
+.sc-tubes[data-n="8"] { --cols: 4; --rows: 2; }
+.sc-tubes[data-n="10"] { --cols: 5; --rows: 2; }
+.sc-tubes[data-n="12"] { --cols: 6; --rows: 2; }
 /* a tall phone: six tubes in two rows of three, big glasses that use the height (a short phone
    and anything wider keep the one row) */
 @media (max-width: 480px) and (min-height: 740px) {
-  .sc-tubes[data-n="6"] { --cols: 3; --gap: 28px; }
-  .sc-tubes[data-n="6"] .sc-tube { --layer: calc(var(--tw) * .72); }
+  .sc-tubes[data-n="6"] { --cols: 3; --rows: 2; --gap: 28px; --lr: .72; }
 }
-.kl[data-game="schenken"] { --reserve: 280px; }
-/* the column as wide as a row of six tubes at their widest (6 × 64px + 5 × 20px + the rims + the panel) */
-.kl[data-game="schenken"] { max-width: min(calc(var(--play) + 2 * var(--pp) + 32px), 548px); }
-/* Kiezels' tray is tall and narrow: the column no wider than a phone's */
-.kl[data-game="kiezels"] { max-width: min(calc(var(--play) + 2 * var(--pp) + 32px), 432px); }
 
 
 .sc-tube {
-  --layer: calc(var(--tw) * .86);
+  --layer: calc(var(--tw) * var(--lr, .86));
   --glass: color-mix(in srgb, var(--z-surface-2) 40%, var(--z-surface));
   --wall: var(--z-line-strong);
   position: relative;
@@ -1231,22 +1257,6 @@ dialog p { margin: 0 0 10px; }
 /* the move counter: a quiet cell in the tool row, as high as its buttons */
 .sc-moves { display: grid; place-items: center; height: var(--z-btn-h, 48px); padding: 0 8px; border-radius: var(--z-radius); background: var(--z-surface-2); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* solved: a calm card under the tubes */
-.sc-done {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 20px;
-  border-radius: var(--z-radius);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  text-align: center;
-}
-.sc-done-line { margin: 0; font-family: var(--font-display); font-weight: 650; font-size: 1.3rem; line-height: 1.25; text-wrap: balance; }
-.sc-done .kl-btn { width: 100%; max-width: 280px; }
-
 /* the tile: three tubes, two sorted */
 .z-art .a-tube { fill: var(--z-surface); stroke: var(--z-line-strong); stroke-width: 2; }
 .z-art .a-pr0 { fill: var(--z-pr0); }
@@ -1257,16 +1267,15 @@ dialog p { margin: 0 0 10px; }
 
 /* ---------- kiezels (groups of four pebbles in a tray of 11 by 18: Zirabo's calm falling game) ---------- */
 
-.kl > main.kz-main { gap: 8px; }
+/* the tray is tall and narrow: as high as the stage allows under "Hierna" (52px), the panel hugs it */
 .kz-main .kz-tray {
-  width: clamp(176px, calc((100vh - 390px) * 11 / 18), min(100%, 300px));
-  width: clamp(176px, calc((100dvh - 390px) * 11 / 18), min(100%, 300px));
+  width: min(var(--bw), calc((var(--bh) - 52px) * 11 / 18), var(--kz-max, 400px));
+  flex: none;
 }
 .kz-tray {
   display: grid;
   grid-template-columns: repeat(11, 1fr);
   gap: 2px;
-  width: 100%;
   padding: 6px;
   border-radius: 18px;
   background: var(--z-surface-2);
@@ -1316,18 +1325,6 @@ dialog p { margin: 0 0 10px; }
 .kz-next[data-dy="1"] > .kz-cell { translate: 0 calc(50% + 1.5px); }
 .kz-next[data-dx="1"][data-dy="1"] > .kz-cell { translate: calc(50% + 1.5px) calc(50% + 1.5px); }
 
-.kz-end {
-  width: 100%;
-  padding: 20px;
-  border-radius: var(--z-radius-l);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  text-align: center;
-}
-.kz-end h2 { margin: 0 0 10px; font-size: 1.45rem; line-height: 1.2; }
-.kz-end p { margin: 0 0 6px; }
-.kz-end .kl-btn { margin-top: 12px; width: 100%; max-width: 280px; }
-
 .z-art .a-tray { fill: var(--z-surface-2); }
 .z-art .a-kz1 { fill: var(--z-kz1); }
 .z-art .a-kz2 { fill: var(--z-kz2); }
@@ -1339,3 +1336,129 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-pebble { stroke: rgba(28, 33, 48, .3); stroke-width: 1.2; }
 .z-art .a-inkmark { fill: var(--z-ink); }
 .z-art .a-inkring { fill: none; stroke: var(--z-ink); stroke-width: 1.6; }
+
+/* ---------- the end card: one look for every game (Tweeling, Kiezels, Schenken) ----------
+   It lies over the board inside the panel, so nothing on the page moves when a game ends: the board
+   shows through, quiet; a small medal in the puzzle's colour, the title in the display face, the
+   numbers in one tidy list, one main button. */
+:is(.tw-end, .kz-end, .sc-done) {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  border-radius: var(--z-radius-l);
+  background: color-mix(in srgb, var(--z-surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  color: var(--z-ink);
+  text-align: center;
+  animation: z-end-in .28s ease-out;
+}
+@keyframes z-end-in { from { opacity: 0; } to { opacity: 1; } }
+:is(.tw-end, .kz-end, .sc-done)::before {
+  --medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  content: "";
+  flex: none;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  /* the mark is cut out of the medal, so it shows the card in both themes */
+  -webkit-mask: var(--medal) center / 32px no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: var(--medal) center / 32px no-repeat, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* no move left (Tweeling) or a full tray (Kiezels): a finish flag instead of the tick */
+:is(.tw-end, .kz-end)::before { --medal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 20.5V4.5M7 5.5h10.5l-2.5 3.75 2.5 3.75H7'/%3E%3C/svg%3E"); }
+:is(.tw-end, .kz-end) h2, .sc-done-line {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  color: var(--accent-ink);
+  text-wrap: balance;
+}
+.tw-end-line, .kz-end p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 240px);
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--z-line);
+  font-size: 1.0625rem;
+}
+.kz-end p { justify-content: center; }
+:is(.tw-end-line, .kz-end p):last-of-type { border-bottom: 0; }
+.tw-end-line strong { font-variant-numeric: tabular-nums; }
+:is(.tw-end, .kz-end, .sc-done) .kl-btn { flex: none; width: min(100%, 280px); margin-top: 10px; }
+
+/* ---------- the wide layout (a laptop, a tablet on its side) ----------
+   The stage on the left, as high as the window allows; everything else (the switch, the status line,
+   the keys, the tools, the bar) in one rail on the right, in the middle of the board's height. The
+   header spans both. Bazibo does the same with its board and keyboard. */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .kl[data-game] {
+    --pp: 16px;
+    --gap: 14px;
+    --z-btn-h: 56px;
+    --z-switch-h: 50px;
+    --z-key-h: 52px;
+    --rail: clamp(320px, 30vw, 400px);
+    /* the stage's width: a square as high as the room under the header (--stage-ar: a narrower board) */
+    --stage: min(calc((100vh - 104px) * var(--stage-ar, 1)), calc(100vw - var(--rail) - 112px), 780px);
+    max-width: none;
+    padding-inline: 32px;
+    display: grid;
+    grid-template-columns: var(--stage) var(--rail);
+    /* the header; then the rail's rows between two shares of the room that is left */
+    grid-template-rows: auto 1fr repeat(10, min-content) 1fr;
+    justify-content: center;
+    gap: 0 48px;
+  }
+  @supports (height: 100dvh) {
+    .kl[data-game] { --stage: min(calc((100dvh - 104px) * var(--stage-ar, 1)), calc(100vw - var(--rail) - 112px), 780px); }
+  }
+  .kl[data-game] > .kl-top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
+  .kl[data-game] > main { grid-column: 1; grid-row: 2 / -1; min-height: 300px; }
+  .kl[data-game] > :not(.kl-top, main, dialog) { grid-column: 2; margin-bottom: var(--gap); }
+  .kl[data-game]::before { content: ""; grid-column: 2; grid-row: 2; }
+  .kl[data-game]::after { content: ""; grid-column: 2; grid-row: -2; }
+  .kl[data-game] > .kl-more { margin-bottom: 0; }
+
+  /* the rail: Sudoku's digits as a pad of three by three, big keys */
+  .kl[data-game] > .sd-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kl[data-game] > .sd-pad .sd-num { min-height: 60px; font-size: 1.6rem; border-radius: var(--z-radius); }
+  /* the status line leads the rail's controls: left to breathe */
+  .kl[data-game] > .kl-status { min-height: 1.45em; font-size: 1.125rem; }
+  .kl[data-game] :is(.kl-levels button, .kw-lang button) { font-size: 16px; }
+  .kl[data-game] .kw-key { font-size: 1.2rem; }
+  .kl[data-game] .kw-clue { min-height: 64px; }
+  .kl[data-game] .kw-clue p { font-size: 1.0625rem; }
+  .kl[data-game] .ws-words li { padding: 7px 14px; font-size: 1.0625rem; }
+  .kl[data-game] > .kl-meta { font-size: 1rem; }
+  /* Kruiswoord's clues: one column in the rail, the list scrolls inside its own room */
+  .kl[data-game] > .kw-clues { grid-template-columns: 1fr; }
+  .kl[data-game] .kw-all[open] > :not(summary) { max-height: 28vh; overflow-y: auto; }
+  /* bigger squares where the window has the room */
+  .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; }
+  .kl[data-game="kiezels"] { --stage-ar: .62; }
+  .kl[data-game="woordraden"] { --stage-ar: .9; }
+  .kl[data-game="woordraden"]:has(.wr-board[data-n="4"]) { --stage-ar: .64; }
+  .kl[data-game="woordraden"]:has(.wr-board[data-n="5"]) { --stage-ar: .78; }
+  .sc-tubes[data-n="8"], .sc-tubes[data-n="10"], .sc-tubes[data-n="12"] { --gap: 28px; }
+}
+/* a wide but low window: the rail's rows compact, so it stays as high as the board */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) and (max-height: 700px) {
+  .kl[data-game] { --gap: 8px; --z-btn-h: 46px; --z-switch-h: 42px; --z-key-h: 42px; }
+  .kl[data-game] > .sd-pad .sd-num { min-height: 46px; font-size: 1.35rem; }
+  .kl[data-game] .kw-clue { min-height: 52px; }
+}

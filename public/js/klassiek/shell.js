@@ -455,7 +455,6 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
   savePref(`level:${ctx.game}`, ctx.level);
 }
 
-const LOCK = '🔒';
 
 /** A small drawn lock for a level button (the emoji differs per phone and is too big beside the label). */
 export function lockIcon() {
@@ -633,8 +632,8 @@ function showLockedPage(ctx) {
   open.addEventListener('click', () => openUnlock(ctx));
   const free = freeLevel(ctx.levels);
   const text = ctx.pick.kind === 'extra'
-    ? `${LOCK} Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.`
-    : tx(`${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`, `${LOCK} ${puzzleTitle(ctx.pick)} comes with the full version.`);
+    ? `Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.`
+    : tx(`${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`, `${puzzleTitle(ctx.pick)} comes with the full version.`);
   const fresh = replacing(h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)'));
   const daily = ctx.daily === false ? null : replacing(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'));
   main.append(h('div', { class: 'kl-locked' }, h('p', {}, text), h('div', { class: 'kl-actions' }, fresh, daily, open)));

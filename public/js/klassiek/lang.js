@@ -84,7 +84,7 @@ export const EN = {
   '(volledige versie)': '(full version)',
   'Na het betalen zie je je code meteen op het scherm. Je krijgt hem ook per mail.': 'After paying, you see your code on the screen straight away. You also get it by email.',
   'Kopieer de code (of de link uit de mail) en plak hem hieronder.': 'Copy the code (or the link from the email) and paste it below.',
-  '🔒 Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.': '🔒 New puzzles at this level come with the full version. At the easiest level they are free.',
+  'Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.': 'New puzzles at this level come with the full version. At the easiest level they are free.',
   'Volledige versie': 'Full version',
   'De puzzels hebben JavaScript nodig.': 'The puzzles need JavaScript.',
   'De instellingen hebben JavaScript nodig.': 'Settings need JavaScript.',

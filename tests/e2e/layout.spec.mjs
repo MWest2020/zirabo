@@ -106,30 +106,67 @@ function layoutProblems({ rows, columnRows }) {
       }
     }
   }
-  // the column: header, switches, tool rows and the bar under the game share one left and right edge
+  // the column: header, switches, tool rows and the bar under the game share one left and right edge.
+  // A wide screen (a laptop) has two columns: the stage with the board on the left, everything else in a
+  // rail on the right; the header spans both.
   const top = document.querySelector('.kl-top');
+  const wide = matchMedia('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches && !!document.querySelector('.kl[data-game]');
   if (top && shown(top)) {
     const t = top.getBoundingClientRect();
-    for (const sel of columnRows) {
-      for (const el of document.querySelectorAll(sel)) {
-        if (!shown(el)) continue;
-        const r = el.getBoundingClientRect();
-        if (Math.abs(r.left - t.left) > 1.5 || Math.abs(r.right - t.right) > 1.5) {
-          out.push(`not in the column: ${sel} ${Math.round(r.left)}..${Math.round(r.right)} vs header ${Math.round(t.left)}..${Math.round(t.right)}`);
+    const mid = (t.left + t.right) / 2;
+    // the column (or the pair of columns) stands in the middle of the window
+    if (Math.abs(mid - vw / 2) > 2) out.push(`column off centre: middle ${Math.round(mid)} of ${vw}`);
+    const panel = document.querySelector('.kl-panel');
+    if (wide) {
+      const stage = document.querySelector('.kl > main').getBoundingClientRect();
+      if (Math.abs(stage.left - t.left) > 1.5) out.push(`stage not at the header's left: ${Math.round(stage.left)} vs ${Math.round(t.left)}`);
+      // the rail: every row from the stage's right (plus the gap) to the header's right edge
+      let rail = null;
+      for (const sel of columnRows.filter((x) => x !== '.kl-top')) {
+        for (const el of document.querySelectorAll(sel)) {
+          if (!shown(el)) continue;
+          const r = el.getBoundingClientRect();
+          rail ??= r;
+          if (Math.abs(r.left - rail.left) > 1.5 || Math.abs(r.right - t.right) > 1.5) out.push(`not in the rail: ${sel} ${Math.round(r.left)}..${Math.round(r.right)} vs rail ${Math.round(rail.left)}..${Math.round(t.right)}`);
+          if (r.left < stage.right + 16) out.push(`rail over the stage: ${sel} starts at ${Math.round(r.left)}, stage ends at ${Math.round(stage.right)}`);
+          if (r.width < 300) out.push(`rail too narrow: ${sel} ${Math.round(r.width)}px`);
+        }
+      }
+      // the rail's rows stand beside the panel, not above or under it
+      if (panel && shown(panel) && rail) {
+        const pr = panel.getBoundingClientRect();
+        const rows = [...document.querySelectorAll('.kl > :not(.kl-top, main, dialog)')].filter(shown).map((el) => el.getBoundingClientRect());
+        const railTop = Math.min(...rows.map((r) => r.top));
+        const railBottom = Math.max(...rows.map((r) => r.bottom));
+        if (railBottom - railTop <= pr.height + 2 && (railTop < pr.top - 2 || railBottom > pr.bottom + 2)) out.push(`rail not beside the panel: ${Math.round(railTop)}..${Math.round(railBottom)} vs panel ${Math.round(pr.top)}..${Math.round(pr.bottom)}`);
+      }
+    } else {
+      for (const sel of columnRows) {
+        for (const el of document.querySelectorAll(sel)) {
+          if (!shown(el)) continue;
+          const r = el.getBoundingClientRect();
+          if (Math.abs(r.left - t.left) > 1.5 || Math.abs(r.right - t.right) > 1.5) {
+            out.push(`not in the column: ${sel} ${Math.round(r.left)}..${Math.round(r.right)} vs header ${Math.round(t.left)}..${Math.round(t.right)}`);
+          }
         }
       }
     }
-    // the column itself stands in the middle of the window
-    const mid = (t.left + t.right) / 2;
-    if (Math.abs(mid - vw / 2) > 2) out.push(`column off centre: middle ${Math.round(mid)} of ${vw}`);
-    // and the play area in the middle of the column
+    // the play area in the middle of its panel, the panel in the middle of the stage, and inside it
     const board = document.querySelector('.sd-grid, .st-grid, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes');
-    if (board && shown(board)) {
+    if (board && shown(board) && panel) {
       const b = board.getBoundingClientRect();
+      const pr = panel.getBoundingClientRect();
+      const stage = document.querySelector('.kl > main').getBoundingClientRect();
       const inner = board.matches('.sc-tubes') ? [...board.children].map((c) => c.getBoundingClientRect()) : [b];
       const l = Math.min(...inner.map((r) => r.left));
       const rr = Math.max(...inner.map((r) => r.right));
-      if (Math.abs((l + rr) / 2 - mid) > 2) out.push(`play area off centre: ${Math.round(l)}..${Math.round(rr)} in ${Math.round(t.left)}..${Math.round(t.right)}`);
+      if (Math.abs((l + rr) / 2 - (pr.left + pr.right) / 2) > 2) out.push(`play area off centre: ${Math.round(l)}..${Math.round(rr)} in panel ${Math.round(pr.left)}..${Math.round(pr.right)}`);
+      if (Math.abs((pr.left + pr.right) / 2 - (stage.left + stage.right) / 2) > 2) out.push(`panel off centre: ${Math.round(pr.left)}..${Math.round(pr.right)} in stage ${Math.round(stage.left)}..${Math.round(stage.right)}`);
+      if (pr.left < stage.left - 1 || pr.right > stage.right + 1 || pr.top < stage.top - 1 || pr.bottom > stage.bottom + 4) {
+        out.push(`panel out of its stage: ${Math.round(pr.left)},${Math.round(pr.top)}..${Math.round(pr.right)},${Math.round(pr.bottom)} in ${Math.round(stage.left)},${Math.round(stage.top)}..${Math.round(stage.right)},${Math.round(stage.bottom)}`);
+      }
+      // the panel hugs its board: no wide empty card around a small board
+      if (pr.width - (rr - l) > 80) out.push(`panel does not hug its board: panel ${Math.round(pr.width)}px, board ${Math.round(rr - l)}px`);
     }
   }
   return out;
@@ -316,7 +353,7 @@ test.describe('Schenken rows', () => {
       await expect(page.locator('.sc-tube.picked')).toHaveCount(1);
       await page.locator('.sc-tube.picked').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       const out = await page.evaluate(() => {
-        const panel = document.querySelector('.kl > main').getBoundingClientRect();
+        const panel = document.querySelector('.kl-panel').getBoundingClientRect();
         const bad = [];
         for (const t of document.querySelectorAll('.sc-tube')) {
           const r = t.getBoundingClientRect();
@@ -340,6 +377,68 @@ test.describe('Schenken rows', () => {
         return bad;
       });
       expect(out, `${w}×${h}`).toEqual([]);
+    }
+  });
+});
+
+// A game fits its window: the board sizes itself to the room the rows around it leave (the stage), so
+// nothing scrolls where the game should fit. Mark, 17 Dec 2026: Kruiswoord scrolled on a phone and on a laptop.
+test.describe('fits without scrolling', () => {
+  const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock'].includes(name));
+  // on the smallest phone Kruiswoord's grid, clue, keyboard and tools cannot all fit: it scrolls there
+  const scrolls = (name, w, h) => name === 'kruiswoord' && h < 800 && w < 960;
+  for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]]) {
+    test(`every game at ${w}×${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const [name, path] of GAMES) {
+        if (scrolls(name, w, h)) continue;
+        if (name.endsWith('-10')) continue; // needs the full version: covered by its own rows test
+        await page.goto(path);
+        if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+        expect(over, `${name} at ${w}×${h} scrolls by ${over}px`).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+
+  test('a wide screen: the board on the left, the controls in a rail on the right, the board as high as the window allows', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10'))) {
+      await page.goto(path);
+      await expect(page.locator('.kl-panel')).toBeVisible();
+      const m = await page.evaluate(() => {
+        const panel = document.querySelector('.kl-panel').getBoundingClientRect();
+        const levels = document.querySelector('.kl-levels').getBoundingClientRect();
+        const more = document.querySelector('.kl-more').getBoundingClientRect();
+        return { panelRight: panel.right, panelH: panel.height, panelW: panel.width, levelsLeft: levels.left, moreLeft: more.left };
+      });
+      expect(m.levelsLeft, `${name}: the switch beside the panel`).toBeGreaterThan(m.panelRight);
+      expect(m.moreLeft, `${name}: the bar beside the panel`).toBeGreaterThan(m.panelRight);
+      // the board uses the window: the panel takes most of the height or of its column's width
+      expect(Math.max(m.panelH, m.panelW), `${name}: the panel uses the room`).toBeGreaterThan(560);
+    }
+  });
+
+  test('an end card lies over the board: the page does not move when a game ends', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [path, id] of [['/klassiek/tweeling/?niveau=4&nr=layout01', 'endCard'], ['/klassiek/kiezels/?niveau=rustig&nr=layout01', 'end'], ['/klassiek/schenken/?niveau=4&nr=layout01', 'doneCard']]) {
+      await page.goto(path);
+      await expect(page.locator('.kl-panel')).toBeVisible();
+      const before = await page.locator('.kl-panel').boundingBox();
+      await page.evaluate((i) => { document.getElementById(i).hidden = false; }, id);
+      const after = await page.locator('.kl-panel').boundingBox();
+      const card = await page.locator(`#${id}`).boundingBox();
+      expect(after, path).toEqual(before);
+      expect(card.x).toBeGreaterThanOrEqual(before.x - 1);
+      expect(card.y).toBeGreaterThanOrEqual(before.y - 1);
+      expect(card.x + card.width).toBeLessThanOrEqual(before.x + before.width + 1);
+      expect(card.y + card.height).toBeLessThanOrEqual(before.y + before.height + 1);
+      // its button inside the card
+      const btn = await page.locator(`#${id} .kl-btn`).boundingBox();
+      expect(btn.y + btn.height).toBeLessThanOrEqual(card.y + card.height);
+      expect(btn.y).toBeGreaterThanOrEqual(card.y);
     }
   });
 });

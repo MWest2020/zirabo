@@ -40,6 +40,10 @@
   }
 
   apply(kept());
+  // Honeybomb in Zirabo's family (flag kiss, js/app.js keeps the mark): its paper and ink before the first paint
+  try {
+    if (window.localStorage.getItem('honeybomb:v1:family')) document.documentElement.setAttribute('data-family', '');
+  } catch (e) { /* storage blocked: app.js sets it after the config is read */ }
   window.ziraboTheme = apply;
   window.addEventListener('pageshow', function (e) { if (e.persisted) apply(kept()); });
 }());

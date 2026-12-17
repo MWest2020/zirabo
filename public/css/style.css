@@ -620,3 +620,193 @@ button { font: inherit; }
 @media (max-width: 359px) {
   .hb-back { width: 36px; height: 36px; }
 }
+
+/* ---------- Honeybomb in Zirabo's family (flag kiss; Mark, 17 Dec 2026: Honeybomb looked like another product) ----------
+   The page takes Zirabo's paper, ink and craft (the same header, raised controls, a framed board, the
+   two-column layout on a wide screen); the honey stays where it means something: the comb, the chosen
+   level, the Play button, the panel's pressed edge. <html data-family> carries the colours (js/app.js,
+   kept for the next visit by js/theme.js); the parts are scoped to .app[data-kiss]. Without the flag
+   (the public site) nothing here applies. */
+
+:root[data-family] {
+  --bg: #f4f1ea;
+  --bg-2: #ebe6da;
+  --ink: #1c2130;
+  --ink-soft: #4d5363;
+  --card: #fffdf8;
+  --hb-edge: #dcd4c4;
+  --hb-rim: rgba(28, 33, 48, .07);
+  --hb-shade: rgba(28, 33, 48, .38);
+  --hb-honey-edge: #c98612;
+  --hb-raised: inset 0 0 0 1px var(--hb-rim), 0 3px 0 var(--hb-edge), 0 10px 18px -14px var(--hb-shade);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-family]:not([data-theme="light"]) {
+    --bg: #13161d; --bg-2: #262b36; --ink: #ece8df; --ink-soft: #b0b4c0; --card: #1c2029;
+    --hb-edge: #07080c; --hb-rim: rgba(236, 232, 223, .13); --hb-shade: rgba(0, 0, 0, .75); --hb-honey-edge: #8a5a00;
+  }
+}
+:root[data-family][data-theme="dark"] {
+  --bg: #13161d; --bg-2: #262b36; --ink: #ece8df; --ink-soft: #b0b4c0; --card: #1c2029;
+  --hb-edge: #07080c; --hb-rim: rgba(236, 232, 223, .13); --hb-shade: rgba(0, 0, 0, .75); --hb-honey-edge: #8a5a00;
+}
+
+.app[data-kiss] { max-width: 592px; gap: 12px; padding: 12px 16px 24px; padding-top: max(12px, env(safe-area-inset-top)); }
+
+/* the header: back, the name in the display face, the language, "?"; the puzzle and its level on a
+   quiet line under it (beside the name on a wide screen) */
+.app[data-kiss] .top { flex-wrap: wrap; gap: 8px 10px; padding-bottom: 3px; }
+.app[data-kiss] .top-actions { display: contents; }
+.app[data-kiss] .top .brand { display: flex; order: 1; flex: 1 0 calc(100% - 48px - 48px - 96px - 30px); min-width: 0; }
+.app[data-kiss] .top .wordmark { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app[data-kiss] .lang { order: 2; }
+.app[data-kiss] .about-link { order: 3; }
+.app[data-kiss] .puzzle-no { order: 4; margin-left: auto; }
+.app[data-kiss] .level-badge { order: 5; margin-right: auto; }
+.app[data-kiss] .puzzle-no:empty { display: none; }
+.app[data-kiss] :is(.puzzle-no, .level-badge) { font-size: 15px; font-weight: 650; color: var(--ink-soft); }
+.app[data-kiss] .level-badge { border: 0; padding: 3px 12px; background: var(--bg-2); }
+.app[data-kiss] :is(.hb-back, .about-link) {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--hb-raised);
+  font-size: 1.25rem;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.app[data-kiss] .hb-back { font-size: 0; }
+.app[data-kiss] :is(.hb-back, .about-link):active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--hb-rim), 0 1px 0 var(--hb-edge); }
+
+/* the switches (language, level): Zirabo's track with the segments inside; the chosen one raised, in honey */
+.app[data-kiss] :is(.lang, .levels) {
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 16px;
+  overflow: visible;
+  background: var(--bg-2);
+  box-shadow: inset 0 1px 2px var(--hb-rim);
+}
+.app[data-kiss] :is(.lang, .levels) button { min-height: 40px; padding: 0 10px; white-space: nowrap; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; }
+.app[data-kiss] .levels button + button { border-left: 0; }
+.app[data-kiss] :is(.lang, .levels) button[aria-pressed="true"] { box-shadow: 0 2px 0 var(--hb-honey-edge), 0 4px 10px -6px var(--hb-shade); }
+.app[data-kiss] :is(.lang, .levels) button:focus-visible { outline-offset: 1px; outline-color: var(--active); }
+.app[data-kiss] .lang button[aria-pressed="true"]:focus-visible { outline-color: var(--active); }
+
+/* the time and the points: two quiet cells (like Tweeling's), Afronden a raised button between them */
+.app[data-kiss] .hud { gap: 8px; min-height: 52px; }
+.app[data-kiss] :is(.clock, .score) {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--bg-2);
+  text-align: left;
+}
+.app[data-kiss] :is(.clock, .score) span { font-size: 1.3rem; font-weight: 750; }
+.app[data-kiss] :is(.clock, .score) small { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.app[data-kiss] .btn-stop {
+  flex: none;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--hb-raised);
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+.app[data-kiss] .btn-stop:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--hb-rim), 0 1px 0 var(--hb-edge); }
+.app[data-kiss] .slots { gap: 8px; min-height: 32px; }
+.app[data-kiss] .slot { min-height: 32px; padding: 5px 12px; font-size: 15px; font-weight: 750; }
+
+/* the comb in a framed panel, its pressed edge in honey */
+.app[data-kiss] .board {
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hb-rim), 0 3px 0 color-mix(in srgb, var(--honey) 62%, var(--card)), 0 18px 32px -24px var(--hb-shade);
+}
+.app[data-kiss] .grid { max-height: 56vh; max-height: 56dvh; }
+/* the start card: over the quiet comb, the line in the display face, the level, one honey button */
+.app[data-kiss] .intro { gap: 16px; padding: 20px; border-radius: 22px; background: color-mix(in srgb, var(--card) 62%, transparent); }
+.app[data-kiss] .tagline { max-width: 16em; font-family: var(--font-display); font-weight: 650; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.005em; }
+.app[data-kiss] :is(.btn-play, .btn-share) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 280px);
+  min-height: 56px;
+  padding: 8px 24px;
+  border-radius: 16px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--hb-honey-edge), 0 10px 18px -12px var(--hb-shade);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.app[data-kiss] :is(.btn-play, .btn-share):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hb-honey-edge); }
+.app[data-kiss] .callout { text-shadow: 0 3px 0 var(--honey), 0 0 24px var(--card); -webkit-text-stroke-color: var(--card); }
+
+/* the result: Zirabo's card */
+.app[data-kiss] .result {
+  padding: 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hb-rim), 0 3px 0 var(--hb-edge), 0 18px 32px -24px var(--hb-shade);
+}
+.app[data-kiss] .result h2 { margin: 0 0 12px; font-family: var(--font-display); font-weight: 650; font-size: 1.6rem; line-height: 1.15; }
+.app[data-kiss] .num b { font-size: 1.7rem; }
+.app[data-kiss] .num small { font-size: 15px; }
+.app[data-kiss] .practice-actions { margin-top: 14px; }
+
+/* a wide screen: the comb on the left, as high as the window allows; the time, the words and the result
+   in a rail on the right (the same layout as the other games, klassiek.css) */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .app[data-kiss] {
+    --rail: clamp(320px, 30vw, 400px);
+    --stage: min(calc(100vh - 168px), calc(100vw - var(--rail) - 112px), 760px);
+    max-width: none;
+    padding-inline: 32px;
+    display: grid;
+    grid-template-columns: var(--stage) var(--rail);
+    grid-template-rows: auto 1fr repeat(8, min-content) 1fr auto;
+    justify-content: center;
+    gap: 0 48px;
+  }
+  .app[data-kiss] > .top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
+  .app[data-kiss] .top .brand { flex: 0 1 auto; }
+  .app[data-kiss] .puzzle-no { order: 1; margin-left: 4px; }
+  .app[data-kiss] .level-badge { order: 1; margin-right: 0; }
+  .app[data-kiss] .lang { margin-left: auto; }
+  .app[data-kiss] > .board { grid-column: 1; grid-row: 2 / -2; align-self: center; margin: 0; }
+  .app[data-kiss] .grid { max-height: calc(100vh - 196px); }
+  .app[data-kiss] > :not(.top, .board, .foot, .sr-only, dialog) { grid-column: 2; margin-bottom: 14px; }
+  .app[data-kiss]::before { content: ""; grid-column: 2; grid-row: 2; }
+  .app[data-kiss]::after { content: ""; grid-column: 2; grid-row: -3; }
+  .app[data-kiss] > .foot { grid-column: 1 / -1; grid-row: -2; margin: 12px 0 0; }
+  .app[data-kiss] .word-line { font-size: 1.7rem; }
+}
+/* a short phone: compact rows, so the comb keeps its size and the page still fits */
+@media (max-height: 700px) and (max-width: 959px) {
+  .app[data-kiss] { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 12px; }
+  .app[data-kiss] .top { gap: 4px 10px; }
+  .app[data-kiss] :is(.hb-back, .about-link) { width: 44px; height: 44px; }
+  .app[data-kiss] :is(.lang, .levels) button { min-height: 36px; }
+  .app[data-kiss] .hud { min-height: 44px; }
+  .app[data-kiss] :is(.clock, .score) { height: 44px; }
+  .app[data-kiss] .btn-stop { min-height: 44px; }
+  .app[data-kiss] .board { padding: 8px; }
+  .app[data-kiss] .grid { max-height: 44vh; max-height: 44dvh; }
+  .app[data-kiss] .intro { gap: 10px; padding: 12px; }
+  .app[data-kiss] .tagline { font-size: 1.3rem; }
+  .app[data-kiss] :is(.btn-play, .btn-share) { min-height: 48px; }
+  .app[data-kiss] .foot { margin-top: 0; }
+}

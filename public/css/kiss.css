@@ -32,7 +32,7 @@
 [data-icons] { justify-content: center; }
 [data-icons] .kl-btn {
   min-width: 48px;
-  height: 48px;
+  height: var(--z-btn-h, 48px);
   padding: 0;
 }
 .kl-ico {
