@@ -7,6 +7,7 @@ import {
   $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished,
 } from './shell.js';
 import { tx } from './lang.js';
+import { showEnd } from './endcard.js';
 
 const GAME = 'woordzoeker';
 const LABELS = Object.fromEntries(WS_SIZE_IDS.map((id) => [id, WS_SIZES[id].label]));
@@ -249,6 +250,7 @@ function finish(ms, fresh) {
   status(tx(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`, `All ${st.puzzle.words.length} words found in ${formatTime(ms)}.`));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
+  if (fresh) showEnd({ title: tx('Alles gevonden', 'All found'), lines: [[tx('Woorden', 'Words'), st.puzzle.words.length], [tx('Tijd', 'Time'), formatTime(ms)]] });
 }
 
 function status(text) { $('status').textContent = text; }

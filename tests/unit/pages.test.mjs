@@ -49,3 +49,11 @@ test('PRIVACY.md (the same text on GitHub) carries the same dates as /privacy/',
   const html = read('privacy/index.html');
   for (const re of [/Laatst bijgewerkt: [^.<]+\./, /Last updated: [^.<]+\./]) assert.equal(md.match(re)?.[0], html.match(re)?.[0], String(re));
 });
+
+test('the how-to cards\' pictures (js/klassiek/art.js) are the home\'s tiles, drawing for drawing', async () => {
+  const { ART } = await import('../../public/js/klassiek/art.js');
+  const home = read('puzzels/index.html');
+  const tiles = [...home.matchAll(/<div class="z-tile" data-game="(\w+)"[\s\S]*?(<svg class="z-art"[\s\S]*?<\/svg>)/g)];
+  assert.equal(tiles.length, Object.keys(ART).length);
+  for (const [, game, svg] of tiles) assert.equal(ART[game], svg.replace(/\n\s*/g, ''), game);
+});

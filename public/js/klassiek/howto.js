@@ -1,3 +1,4 @@
+import { ART } from './art.js';
 // KISS (Mark, 16 Dec 2026: "too much info in kleine letters overal ... Wat een tooltip kan zijn, of
 // een enkele modal voor het spelen is goed"), behind the flag 'kiss'. Like Bazibo's "Zo werkt het":
 // one short how-to card per game, shown once before the first play and again from the "?" in the
@@ -88,12 +89,21 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-/** The card's picture: the game's mark (the header's), Honeybomb's logo. */
+/** The card's picture: the puzzle's own drawing (the home's tile) where the page has its colours, else the mark. */
 function art(game) {
   const box = el('div', { class: 'how-art', 'aria-hidden': 'true' });
-  if (game === 'honeybomb') {
+  const zirabo = !!document.querySelector('.kl');
+  if (game === 'honeybomb' && !zirabo) {
     box.append(el('img', { src: '/img/logo.svg', alt: '', width: '52', height: '52' }));
     return box;
+  }
+  if (ART[game] && zirabo) {
+    const doc = new DOMParser().parseFromString(ART[game].replace('<svg ', `<svg xmlns="${SVGNS}" `), 'image/svg+xml');
+    if (doc.documentElement.nodeName === 'svg') {
+      box.classList.add('how-pic');
+      box.append(document.importNode(doc.documentElement, true));
+      return box;
+    }
   }
   const svg = document.createElementNS(SVGNS, 'svg');
   svg.setAttribute('class', 'how-mark');

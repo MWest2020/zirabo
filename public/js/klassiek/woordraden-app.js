@@ -6,6 +6,7 @@ import { score, keyMarks, answerFor, WR_LEVELS, WR_LABELS, WR_LANGS, TRIES } fro
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx, lang } from './lang.js';
+import { showEnd } from './endcard.js';
 
 const GAME = 'woordraden';
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
@@ -221,6 +222,11 @@ function finish(won, ms, fresh) {
   render();
   bindLevels(ctx, WR_LABELS);
   renderMore(ctx);
+  if (fresh) {
+    showEnd(won
+      ? { title: tx('Geraden', 'Guessed'), lines: [[tx('Pogingen', 'Tries'), `${st.guesses.length} / ${TRIES}`], [tx('Tijd', 'Time'), formatTime(ms)]] }
+      : { title: tx('Niet geraden', 'Not guessed'), kind: 'over', lines: [[tx('Het woord', 'The word'), String(st.answer).toUpperCase()], [tx('Tijd', 'Time'), formatTime(ms)]] });
+  }
 }
 
 function status(text) {

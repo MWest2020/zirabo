@@ -6,6 +6,7 @@ import {
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx } from './lang.js';
+import { showEnd } from './endcard.js';
 
 const GAME = 'sudoku';
 const MAX_UNDO = 500;
@@ -230,6 +231,7 @@ function finish(ms, fresh) {
   render();
   bindLevels(ctx, SUDOKU_LABELS);
   renderMore(ctx);
+  if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)]] });
 }
 
 function status(text) { $('status').textContent = text; }

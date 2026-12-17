@@ -162,8 +162,9 @@ test('a full tray ends calmly; the best score stays after a reload', async ({ pa
   await page.keyboard.press('Space');
   await expect(page.locator('#end')).toBeVisible();
   await expect(page.locator('#endTitle')).toHaveText('Het bakje is vol');
-  await expect(page.locator('#endScore')).toHaveText(/^\d+ punt(en)? · 0 rijen$/);
-  await expect(page.locator('#endBest')).toHaveText('Je eerste score op dit tempo.');
+  await expect(page.locator('#endScore')).toHaveText(/^\d+$/);
+  await expect(page.locator('#endRows')).toHaveText('0');
+  await expect(page.locator('#endNote')).toHaveText('Je eerste score op dit tempo.');
   await expect(page.locator('#tools')).toBeHidden();
   await expect(page.locator('#newPuzzle')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Nieuw spel' })).toHaveCount(1);
@@ -176,7 +177,7 @@ test('a full tray ends calmly; the best score stays after a reload', async ({ pa
   await page.evaluate(() => localStorage.setItem('honeybomb:v1:klassiek:pref:kiezels:best:rustig', '500'));
   await fill();
   await page.keyboard.press('Space');
-  await expect(page.locator('#endBest')).toHaveText('Je beste: 500 punten.');
+  await expect(page.locator('#endBest')).toHaveText('500');
   await page.locator('#againBtn').click();
   await expect(page).toHaveURL(/\?niveau=rustig&nr=[a-z0-9]+$/);
   await expect(page).not.toHaveURL(/einde123/);

@@ -35,10 +35,12 @@
           <div class="kz-next" id="next" role="img" aria-label="Hierna"></div>
         </aside>
         <div class="kz-tray" id="tray" role="group" aria-label="Het bakje met kiezels, 11 breed en 18 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, Z: andersom draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze."></div>
-        <section class="kz-end" id="end" hidden aria-labelledby="endTitle">
+        <section class="kz-end z-end" id="end" hidden aria-labelledby="endTitle">
           <h2 id="endTitle">Het bakje is vol</h2>
-          <p id="endScore"></p>
-          <p id="endBest"></p>
+          <p class="z-end-line"><span>Punten</span> <strong id="endScore">0</strong></p>
+          <p class="z-end-line"><span>Rijen</span> <strong id="endRows">0</strong></p>
+          <p class="z-end-line"><span>Beste</span> <strong id="endBest">0</strong></p>
+          <p class="z-end-note" id="endNote"></p>
           <button type="button" class="kl-btn kl-primary" id="againBtn">Nieuw spel</button>
         </section>
       </div>

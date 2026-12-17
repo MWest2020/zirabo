@@ -822,7 +822,44 @@ button { font: inherit; }
   .app[data-kiss] :is(.btn-play, .btn-share) { min-height: 48px; }
   .app[data-kiss] .foot { margin-top: 0; }
 }
-/* without the foot the comb stands in the middle of the room under the words (phone and tablet) */
+/* phone and tablet: one column as tall as the window; the comb in the middle of the room, and the
+   result card over the comb (the same place, like the other games' end cards), so nothing scrolls after
+   a round */
 @media not ((min-width: 960px) and (min-aspect-ratio: 5/4)) {
-  .app[data-kiss]:has(.hb-back:not([hidden])) > .board { margin-bottom: auto; }
+  .app[data-kiss] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto auto auto; }
+  .app[data-kiss] > * { grid-column: 1; }
+  .app[data-kiss] > .top { grid-row: 1; }
+  .app[data-kiss] > .hud { grid-row: 2; }
+  .app[data-kiss] > .slots { grid-row: 3; }
+  .app[data-kiss] > .board { grid-row: 4; align-self: center; margin: 0; }
+  .app[data-kiss] > .result { grid-row: 4; align-self: center; z-index: 2; margin: 0 12px; background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  .app[data-kiss] > .word-line { grid-row: 5; }
+  .app[data-kiss] > .toast { grid-row: 6; }
+  .app[data-kiss] > #storageNote { grid-row: 7; }
+  .app[data-kiss] > .foot { grid-row: 8; margin: 0; }
+}
+/* the missed words stand once: as the dark pills among the words (tap one for its place); the row of
+   squares belongs to the shared text, not to the card */
+.app[data-kiss] .result :is(.missed, .emoji-row) { display: none; }
+.app[data-kiss] .result .nums { margin-bottom: 4px; }
+
+/* a wide screen: the rail carries the round. The words as a card with its heading (the count), bigger
+   pills; the word being made in a field of its own; bigger numbers */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .app[data-kiss] :is(.clock, .score) { height: 64px; padding: 0 18px; }
+  .app[data-kiss] :is(.clock, .score) span { font-size: 1.7rem; }
+  .app[data-kiss] :is(.clock, .score) small { font-size: 16px; }
+  .app[data-kiss] .btn-stop { min-height: 64px; }
+  .app[data-kiss] .slots {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 16px 18px 18px;
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--hb-rim), 0 3px 0 var(--hb-edge), 0 18px 32px -24px var(--hb-shade);
+  }
+  .app[data-kiss] .slots::before { content: attr(aria-label); flex: 1 0 100%; margin-bottom: 2px; font-family: var(--font-display); font-weight: 650; font-size: 1.25rem; line-height: 1.2; }
+  .app[data-kiss] .slot { min-height: 40px; padding: 6px 14px; font-size: 16px; }
+  .app[data-kiss] .slot i { width: 9px; height: 9px; }
+  .app[data-kiss] .word-line { display: grid; place-items: center; min-height: 64px; border-radius: 16px; background: var(--bg-2); box-shadow: inset 0 1px 2px var(--hb-rim); }
 }

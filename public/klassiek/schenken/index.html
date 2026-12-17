@@ -31,8 +31,11 @@
     <main>
       <div class="kl-panel">
         <div class="sc-tubes" id="tubes" role="group" aria-label="Buizen. Pijltjes kiezen een buis, Enter of spatie pakt of giet, cijfers kiezen buis 1 tot 10."></div>
-        <div class="sc-done" id="doneCard" hidden>
-          <p class="sc-done-line" id="doneLine"></p>
+        <div class="sc-done z-end" id="doneCard" role="group" aria-labelledby="doneTitle" hidden>
+          <h2 id="doneTitle">Opgelost</h2>
+          <p class="sr-only" id="doneLine"></p>
+          <p class="z-end-line"><span>Zetten</span> <strong id="doneMoves">0</strong></p>
+          <p class="z-end-line"><span>Tijd</span> <strong id="doneTime">0:00</strong></p>
           <button type="button" class="kl-btn kl-primary" id="doneNew">Nieuwe puzzel</button>
         </div>
       </div>

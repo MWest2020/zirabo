@@ -7,6 +7,7 @@ import { TW_LEVELS, TW_LABELS, newGame, move, canMove, tone, validState, biggest
 import { loadProgress, saveProgress, loadPref, savePref, rememberExtra } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished } from './shell.js';
 import { tx } from './lang.js';
+import { decorateEnd } from './endcard.js';
 
 const GAME = 'tweeling';
 const KEYS = {
@@ -131,6 +132,7 @@ function finish(fresh) {
   $('endScore').textContent = String(st.s.score);
   $('endBest').textContent = String(st.best);
   $('endBig').textContent = String(biggest(st.s.cells));
+  decorateEnd($('endCard'), 'over');
   $('endCard').hidden = false;
   if (!$('endNew').dataset.bound) {
     $('endNew').dataset.bound = '1';
