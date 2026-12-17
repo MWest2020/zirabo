@@ -21,6 +21,8 @@
 // else (no network, 5 s without an answer, 429, 5xx, 503 "off", 403 "origin") opens it, and it is
 // counted once more on a later start (platform.js). Never throws, never logs the code.
 
+import { lang } from './lang.js';
+
 export const API_BASE = 'https://api.westerweel.work';
 export const ACTIVATE_URL = `${API_BASE}/bazibo/activate`;
 export const FORGET_URL = `${API_BASE}/bazibo/devices/forget`;
@@ -193,6 +195,7 @@ export async function storeClaim(proof, opts = {}) {
 /** "Dit apparaat is 1 van 3 (max 10)" from the counts an answer brought (its limit is this app's), or ''. */
 export function countLine({ devices, limit } = {}) {
   if (!Number.isInteger(devices) || devices < 1) return '';
+  if (lang() === 'en') return Number.isInteger(limit) ? `This device is 1 of ${devices} (max ${limit}).` : `This device is 1 of ${devices}.`;
   return Number.isInteger(limit) ? `Dit apparaat is 1 van ${devices} (max ${limit}).` : `Dit apparaat is 1 van ${devices}.`;
 }
 

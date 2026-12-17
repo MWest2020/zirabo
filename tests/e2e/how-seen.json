@@ -12,7 +12,8 @@
         { "name": "honeybomb:v1:klassiek:how:woordraden", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:kiezels", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:tweeling", "value": "1" },
-        { "name": "honeybomb:v1:klassiek:how:schenken", "value": "1" }
+        { "name": "honeybomb:v1:klassiek:how:schenken", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }
   ]

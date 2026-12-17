@@ -6,6 +6,7 @@ import { makeRng } from './rng.js';
 import {
   $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished,
 } from './shell.js';
+import { tx } from './lang.js';
 
 const GAME = 'woordzoeker';
 const LABELS = Object.fromEntries(WS_SIZE_IDS.map((id) => [id, WS_SIZES[id].label]));
@@ -38,7 +39,9 @@ async function boot() {
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
   st.puzzle = generateWordSearch({ words: theme.words, size: size.size, count: size.words, seed: ctx.pick.seed, theme: theme.id });
-  $('meta').textContent = [puzzleTitle(ctx.pick), `Thema: ${theme.title}`].filter(Boolean).join(' · ');
+  $('meta').textContent = '';
+  const title = puzzleTitle(ctx.pick);
+  $('meta').append(...(title ? [`${title} · `] : []), `${tx('Thema', 'Theme')}: `, h('span', { lang: 'nl' }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
@@ -56,7 +59,7 @@ async function boot() {
     finish(done?.ms ?? (Number(saved?.ms) || 0), false);
   } else {
     st.watch.start();
-    status(`${st.found.size} van ${words.size} woorden gevonden.`);
+    status(tx(`${st.found.size} van ${words.size} woorden gevonden.`, `${st.found.size} of ${words.size} words found.`));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -68,13 +71,13 @@ function drawGrid() {
   const box = $('grid');
   box.textContent = '';
   box.style.setProperty('--n', size);
-  box.setAttribute('aria-label', `Letterrooster van ${size} bij ${size}. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.`);
+  box.setAttribute('aria-label', tx(`Letterrooster van ${size} bij ${size}. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.`, `Letter grid, ${size} by ${size}. Drag from the first to the last letter of a word, or tap both. With the keyboard: arrows, Enter on the first and on the last letter.`));
   for (let r = 0; r < size; r++) {
     const row = h('div', { class: 'ws-row', role: 'row' });
     for (let c = 0; c < size; c++) {
       row.append(h('span', {
         class: 'ws-cell', role: 'gridcell', id: `ws-${r}-${c}`, 'data-r': r, 'data-c': c,
-        'aria-label': `${grid[r][c]}, rij ${r + 1}, kolom ${c + 1}`,
+        'aria-label': tx(`${grid[r][c]}, rij ${r + 1}, kolom ${c + 1}`, `${grid[r][c]}, row ${r + 1}, column ${c + 1}`),
       }, grid[r][c]));
     }
     box.append(row);
@@ -89,8 +92,9 @@ function drawWords() {
   list.textContent = '';
   for (const p of st.puzzle.words) {
     const found = st.found.has(p.word);
-    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, p.word.toLowerCase(),
-      found ? h('span', { class: 'sr-only' }, ' (gevonden)') : null));
+    // the words are Dutch: read with a Dutch voice on an English page
+    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: 'nl' }, p.word.toLowerCase()),
+      found ? h('span', { class: 'sr-only' }, tx(' (gevonden)', ' (found)')) : null));
   }
 }
 
@@ -210,7 +214,7 @@ function bindInput() {
       if (!st.anchor) {
         st.anchor = st.cursor;
         st.sel = [];
-        status(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`);
+        status(tx(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`, `Start at ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Go to the last letter and press Enter again.`));
       } else {
         const sel = lineCells(st.anchor, st.cursor, n);
         st.anchor = null;
@@ -224,14 +228,14 @@ function bindInput() {
 
 function tryWord(sel) {
   const hit = matchSelection(st.puzzle, sel);
-  if (!hit) { status('Geen woord uit de lijst.'); return; }
-  if (st.found.has(hit.word)) { status(`${hit.word.toLowerCase()} had je al.`); return; }
+  if (!hit) { status(tx('Geen woord uit de lijst.', 'Not a word from the list.')); return; }
+  if (st.found.has(hit.word)) { status(tx(`${hit.word.toLowerCase()} had je al.`, `You already have ${hit.word.toLowerCase()}.`)); return; }
   st.found.add(hit.word);
   drawWords();
   persist();
   const total = st.puzzle.words.length;
   if (st.found.size === total) finish(st.watch.stop(), true);
-  else status(`${hit.word.toLowerCase()}: ${st.found.size} van ${total} gevonden.`);
+  else status(tx(`${hit.word.toLowerCase()}: ${st.found.size} van ${total} gevonden.`, `${hit.word.toLowerCase()}: ${st.found.size} of ${total} found.`));
 }
 
 function finish(ms, fresh) {
@@ -242,7 +246,7 @@ function finish(ms, fresh) {
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
-  status(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`);
+  status(tx(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`, `All ${st.puzzle.words.length} words found in ${formatTime(ms)}.`));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 }

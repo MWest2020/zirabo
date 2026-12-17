@@ -14,6 +14,7 @@ import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
 import { makeQuestion, isAnswer, MAX_TRIES } from './gate.js';
 import { showHowTo, howSeen, helpButton, iconize, initTips } from './howto.js';
+import { startLang, tx, word, lang } from './lang.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -63,10 +64,13 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
   try {
     cfg = await loadJson('/config.json');
   } catch {
+    startLang(false);
     fatal('De puzzel kon niet laden. Herlaad de pagina.');
     return null;
   }
   const host = location.hostname;
+  // the platform's language (flag taal-en): Dutch, or English, before anything is drawn
+  startLang(flagOn(cfg, 'taal-en', host));
   if (!klassiekOpen(cfg, host)) {
     fatal('Klassiek is nog niet open. Speel zolang Honeybomb.', '/');
     return null;
@@ -196,7 +200,7 @@ const codeProblem = (reason) => (isNativeApp() ? APP_CODE_PROBLEM[reason] : null
 /** The line about the device limits for a code's home app, wherever a code is entered or shown; '' while codes are not counted. */
 export function wordingLine(ctx, home) {
   if (!flagOn(ctx.cfg, 'code-tellen', ctx.host)) return '';
-  return wording(home, { forget: flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) });
+  return wording(home, { lang: lang(), forget: flagOn(ctx.cfg, 'apparaten-vergeten', ctx.host) });
 }
 
 /**
@@ -218,7 +222,9 @@ const FORGET_PROBLEM = {
 export function forgetText(scope, r) {
   if (r.result === 'ok') {
     const gone = scope === 'this' ? 'Dit apparaat is vergeten; de code is van dit apparaat gehaald.'
-      : r.forgotten === 1 ? '1 ander apparaat is vergeten.' : `${Number.isInteger(r.forgotten) ? r.forgotten : 'De'} andere apparaten zijn vergeten.`;
+      : r.forgotten === 1 ? tx('1 ander apparaat is vergeten.', '1 other device is forgotten.') : Number.isInteger(r.forgotten)
+        ? tx(`${r.forgotten} andere apparaten zijn vergeten.`, `${r.forgotten} other devices are forgotten.`)
+        : tx('De andere apparaten zijn vergeten.', 'The other devices are forgotten.');
     return scope === 'this' ? gone : [gone, countLine(r)].filter(Boolean).join(' ');
   }
   if (scope === 'this' && r.result === 'unknown') return 'Dit apparaat telde nog niet mee; de code is van dit apparaat gehaald.';
@@ -235,7 +241,7 @@ function showLimit(ctx, r, after) {
   const close = h('button', { type: 'button', class: 'kl-btn', id: 'codeDone' }, 'Sluiten');
   close.addEventListener('click', () => dlg.close());
   const note = h('p', { class: 'kl-hint', id: 'forgetResult', role: 'status' });
-  const full = Number.isInteger(r.limit) ? `Deze code staat al op ${r.limit} apparaten met Zirabo.` : codeProblem('limit');
+  const full = Number.isInteger(r.limit) ? tx(`Deze code staat al op ${r.limit} apparaten met Zirabo.`, `This code is already on ${r.limit} devices with Zirabo.`) : codeProblem('limit');
   const body = [h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, full)];
   const line = wordingLine(ctx, r.home);
   if (line) body.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
@@ -342,19 +348,19 @@ export function openCodeCard(ctx, { after } = {}) {
   if (payUrl && kiss) {
     body.push(
       h('ol', { class: 'kl-steps' },
-        h('li', {}, `Betaal ${price} bij Stripe.`),
+        h('li', {}, tx(`Betaal ${price} bij Stripe.`, `Pay ${price} at Stripe.`)),
         h('li', {}, 'Je code staat op het scherm en in je mail.'),
         h('li', {}, 'Plak hem hieronder.')),
-      h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, `Naar betalen (${price})`),
+      h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, tx(`Naar betalen (${price})`, `Go to payment (${price})`)),
     );
   } else if (payUrl) {
     body.push(
       h('ol', { class: 'kl-steps' },
-        h('li', {}, `Tik op "Naar betalen (${price})": je gaat naar Stripe.`),
-        h('li', {}, `Betaal ${price} (bijvoorbeeld iDEAL of kaart) en vul je e-mailadres in.`),
+        h('li', {}, tx(`Tik op "Naar betalen (${price})": je gaat naar Stripe.`, `Tap "Go to payment (${price})": you go to Stripe.`)),
+        h('li', {}, tx(`Betaal ${price} (bijvoorbeeld iDEAL of kaart) en vul je e-mailadres in.`, `Pay ${price} (for example by card) and fill in your email address.`)),
         h('li', {}, 'Na het betalen zie je je code meteen op het scherm. Je krijgt hem ook per mail.'),
         h('li', {}, 'Kopieer de code (of de link uit de mail) en plak hem hieronder.')),
-      h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, `Naar betalen (${price})`),
+      h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, tx(`Naar betalen (${price})`, `Go to payment (${price})`)),
     );
   }
   if (kiss && !app) body.push(h('p', {}, 'Een Bazibo-code werkt ook.'));
@@ -403,9 +409,9 @@ export function puzzleUrl(game, level, { date, seed } = {}) {
  * puzzle has no line: it is simply what the page plays.
  */
 export function puzzleTitle(pick, kiss = kissPage) {
-  if (pick.kind === 'daily') return `Puzzel van vandaag · ${dateLabel(pick.date)}`;
-  if (pick.kind === 'archive') return `Archief · ${dateLabel(pick.date)}`;
-  return kiss ? '' : 'Nieuwe puzzel';
+  if (pick.kind === 'daily') return `${tx('Puzzel van vandaag', "Today's puzzle")} · ${dateLabel(pick.date)}`;
+  if (pick.kind === 'archive') return `${tx('Archief', 'Archive')} · ${dateLabel(pick.date)}`;
+  return kiss ? '' : tx('Nieuwe puzzel', 'New puzzle');
 }
 
 /**
@@ -476,7 +482,7 @@ export function renderMore(ctx, container = $('more')) {
   container.textContent = '';
   // without the full version a new puzzle at a higher level is one at the easiest level
   const newLevel = unlocked || ctx.level === free ? ctx.level : free;
-  const label = newLevel === ctx.level ? 'Nieuwe puzzel' : `Nieuwe puzzel · ${ctx.labels?.[free] ?? free}`;
+  const label = newLevel === ctx.level ? 'Nieuwe puzzel' : `${tx('Nieuwe puzzel', 'New puzzle')} · ${word(ctx.labels?.[free] ?? free)}`;
   const extra = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'newPuzzle' }, label);
   extra.addEventListener('click', () => go(puzzleUrl(ctx.game, newLevel, { seed: randomSeed() })));
   container.append(extra);
@@ -486,12 +492,16 @@ export function renderMore(ctx, container = $('more')) {
   }
   if (ctx.archive === false) {
     // an endless game: new puzzles only
-    if (!unlocked) container.append(h('p', { class: 'kl-hint' }, `Gratis: zo vaak je wilt op ${(ctx.labels?.[free] ?? free).toLowerCase()}. De andere niveaus horen bij de volledige versie.`));
+    if (!unlocked) {
+      const easy = word(ctx.labels?.[free] ?? free).toLowerCase();
+      container.append(h('p', { class: 'kl-hint' }, tx(`Gratis: zo vaak je wilt op ${easy}. De andere niveaus horen bij de volledige versie.`,
+        `Free: as often as you like at ${easy}. The other levels belong to the full version.`)));
+    }
     return;
   }
   const days = ctx.cfg.platform?.archiveDays ?? 30;
   const select = h('select', { id: 'archive', 'aria-label': 'Archief: kies een dag' },
-    h('option', { value: '' }, `Archief${lock}`),
+    h('option', { value: '' }, `${tx('Archief', 'Archive')}${lock}`),
     archiveDates(ctx.date, days).map((d) => {
       const done = doneEntry(ctx.game, ctx.level, d);
       return h('option', { value: d, selected: ctx.pick.date === d && ctx.pick.kind === 'archive' },
@@ -504,10 +514,12 @@ export function renderMore(ctx, container = $('more')) {
   });
   container.append(select);
   if (!unlocked) {
-    const easy = (ctx.labels?.[free] ?? free).toLowerCase();
+    const easy = word(ctx.labels?.[free] ?? free).toLowerCase();
     container.append(h('p', { class: 'kl-hint' }, ctx.kiss
-      ? `Gratis: zo vaak je wilt een nieuwe puzzel op ${easy}. Elk niveau en het archief horen bij de volledige versie.`
-      : `Gratis: elke dag de puzzel van vandaag, en zo vaak je wilt een nieuwe puzzel op ${easy}. Andere niveaus en het archief horen bij de volledige versie.`));
+      ? tx(`Gratis: zo vaak je wilt een nieuwe puzzel op ${easy}. Elk niveau en het archief horen bij de volledige versie.`,
+        `Free: as many new puzzles as you like at ${easy}. Every level and the archive belong to the full version.`)
+      : tx(`Gratis: elke dag de puzzel van vandaag, en zo vaak je wilt een nieuwe puzzel op ${easy}. Andere niveaus en het archief horen bij de volledige versie.`,
+        `Free: today's puzzle every day, and as many new puzzles as you like at ${easy}. Other levels and the archive belong to the full version.`)));
   }
 }
 
@@ -524,8 +536,10 @@ export function openUnlock(ctx, { after } = {}) {
   const body = [
     h('h2', {}, 'Volledige versie'),
     h('p', {}, kiss
-      ? `${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`
-      : `${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.`),
+      ? tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`,
+        `${price ? `${price} once` : 'Pay once'}: every level and the archive, in every game.`)
+      : tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'}, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.`,
+        `${price ? `${price} once` : 'Pay once'}, for good: endless new puzzles at every level and every day of the archive, in every game. No account, no ads.`)),
   ];
   const actions = h('div', { class: 'kl-actions' });
   if (mode === 'store') {
@@ -619,7 +633,7 @@ function showLockedPage(ctx) {
   const free = freeLevel(ctx.levels);
   const text = ctx.pick.kind === 'extra'
     ? `${LOCK} Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.`
-    : `${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`;
+    : tx(`${LOCK} ${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`, `${LOCK} ${puzzleTitle(ctx.pick)} belongs to the full version.`);
   const fresh = replacing(h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)'));
   const daily = ctx.daily === false ? null : replacing(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'));
   main.append(h('div', { class: 'kl-locked' }, h('p', {}, text), h('div', { class: 'kl-actions' }, fresh, daily, open)));

@@ -6,6 +6,7 @@ import { generateSchenken, SCHENKEN_LEVELS, SCHENKEN_LABELS, COLOURS, SHAPES, CA
 import { loadProgress, saveProgress, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
+import { tx } from './lang.js';
 
 const GAME = 'schenken';
 const MAX_UNDO = 300;
@@ -155,7 +156,7 @@ function tap(i) {
     if (!st.tubes[i].length) { status('Die buis is leeg.'); render(); return; }
     st.picked = i;
     status('');
-    say(`Buis ${i + 1} gekozen.`);
+    say(tx(`Buis ${i + 1} gekozen.`, `Tube ${i + 1} picked.`));
     render();
     return;
   }
@@ -172,7 +173,7 @@ function tap(i) {
   const what = colourName(topRun(st.tubes[from]).colour);
   st.tubes = pour(st.tubes, from, i);
   st.moves += 1;
-  say(`${n === 1 ? 'Eén laagje' : `${n} laagjes`} ${what} naar buis ${i + 1}.`);
+  say(tx(`${n === 1 ? 'Eén laagje' : `${n} laagjes`} ${what} naar buis ${i + 1}.`, `${n === 1 ? 'One layer' : `${n} layers`} ${what} to tube ${i + 1}.`));
   changed();
 }
 
@@ -187,7 +188,7 @@ function undo() {
   st.tubes = prev.tubes;
   st.moves = prev.moves;
   st.picked = -1;
-  say('Ongedaan.');
+  say(tx('Ongedaan.', 'Undone.'));
   changed();
 }
 
@@ -215,7 +216,7 @@ function say(text) { $('say').textContent = text; }
 
 // ---------- drawing ----------
 
-const colourName = (c) => `${COLOURS[c].name} ${COLOURS[c].shape}`;
+const colourName = (c) => tx(`${COLOURS[c].name} ${COLOURS[c].shape}`, `${COLOURS[c].en} ${COLOURS[c].shapeEn}`);
 
 function render() {
   const tubes = $('tubes').children;
@@ -227,12 +228,12 @@ function render() {
     b.classList.toggle('picked', i === st.picked);
     b.classList.toggle('full', full);
     b.setAttribute('aria-pressed', String(i === st.picked));
-    const what = t.length ? `van onder naar boven ${t.map(colourName).join(', ')}` : 'leeg';
-    b.setAttribute('aria-label', `Buis ${i + 1}: ${what}${full ? ', klaar' : ''}`);
+    const what = t.length ? tx(`van onder naar boven ${t.map(colourName).join(', ')}`, `bottom to top ${t.map(colourName).join(', ')}`) : tx('leeg', 'empty');
+    b.setAttribute('aria-label', tx(`Buis ${i + 1}: ${what}${full ? ', klaar' : ''}`, `Tube ${i + 1}: ${what}${full ? ', done' : ''}`));
     b.disabled = st.done;
     b.tabIndex = i === st.focus ? 0 : -1;
   });
-  $('moves').textContent = `${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}`;
+  $('moves').textContent = tx(`${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}`, `${st.moves} ${st.moves === 1 ? 'move' : 'moves'}`);
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('restartBtn').disabled = st.done || !st.moves;
 }
@@ -248,7 +249,7 @@ function finish(ms, fresh) {
   $('app').dataset.done = 'true';
   // one calm card says it all: the counter, the tools and the bar under the game step aside
   status('');
-  const line = `Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`;
+  const line = tx(`Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`, `Solved in ${st.moves} ${st.moves === 1 ? 'move' : 'moves'}, ${formatTime(ms)}.`);
   $('doneLine').textContent = line;
   if (fresh) say(line);
   $('doneCard').hidden = false;

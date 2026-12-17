@@ -1,0 +1,418 @@
+// The platform's language (flag 'taal-en'; Mark, 17 Dec 2026, after Chrome had machine-translated a
+// Dutch page into "Notes / Knowledge / Undone"): Dutch or English for every Zirabo page. Behind the
+// flag the pages pick English unless the player chose Dutch (Instellingen › Taal), Honeybomb's EN/NL
+// switch said Dutch, or the browser asks for Dutch. Flag off: Dutch, as before.
+//
+// How: the pages are written in Dutch. In English, the page's fixed words (HTML and the shell's
+// labels) are swapped through EN below, by one MutationObserver on the body, so a line set later
+// (a status, a dialog) is swapped before it paints. A sentence with a number or a name in it is
+// written in both languages where it is made: tx(nl, en).
+
+const PREF = 'honeybomb:v1:klassiek:pref:taal'; // 'nl' | 'en' (absent: automatic)
+const HB_PREF = 'honeybomb:v1:lang'; // Honeybomb's EN/NL choice (js/storage.js)
+export const LANGS = ['nl', 'en'];
+
+let current = 'nl';
+
+/** The page's language: 'nl' or 'en'. */
+export const lang = () => current;
+/** The Dutch or the English text, for the page's language. */
+export const tx = (nl, en) => (current === 'en' ? en : nl);
+
+const read = (k) => {
+  try { return JSON.parse(globalThis.localStorage?.getItem(k) ?? 'null'); } catch { return null; }
+};
+
+/**
+ * The language to use: the player's choice in Instellingen, else Honeybomb's EN/NL choice, else the
+ * browser's first language that is Dutch or English (Dutch when none is either).
+ */
+export function chooseLang({ on = true, chosen = read(PREF), honeybomb = read(HB_PREF), languages = globalThis.navigator?.languages ?? [] } = {}) {
+  if (!on) return 'nl';
+  if (LANGS.includes(chosen)) return chosen;
+  if (LANGS.includes(honeybomb)) return honeybomb;
+  for (const l of languages) {
+    const b = String(l).toLowerCase().slice(0, 2);
+    if (LANGS.includes(b)) return b;
+  }
+  return 'nl';
+}
+
+// ---------- the page's fixed words, Dutch -> English ----------
+
+export const EN = {
+  // home and Instellingen
+  'Zirabo · Puzzels': 'Zirabo · Puzzles',
+  'Puzzels zonder reclame, zo vaak je wilt': 'Puzzles without ads, as often as you like',
+  'Puzzels': 'Puzzles',
+  'Woorden': 'Words',
+  'Logica': 'Logic',
+  'Klassiekers': 'Classics',
+  'Bordspellen': 'Board games',
+  'Woordzoeker': 'Word Search',
+  'Kruiswoord': 'Crossword',
+  'Woordraden': 'Word Guess',
+  'Sterren': 'Stars',
+  'Schenken': 'Pour',
+  'Kiezels': 'Pebbles',
+  'Tweeling': 'Twins',
+  'Instellingen': 'Settings',
+  'Instellingen · Zirabo': 'Settings · Zirabo',
+  'Weergave': 'Appearance',
+  'Automatisch': 'Automatic',
+  'Licht': 'Light',
+  'Donker': 'Dark',
+  'Taal': 'Language',
+  'Automatisch volgt je telefoon of computer. Geldt voor alle puzzels op dit apparaat.': 'Automatic follows your phone or computer. Applies to every puzzle on this device.',
+  'Volgt je telefoon of computer': 'Follows your phone or computer',
+  'Over Zirabo': 'About Zirabo',
+  'Puzzels van': 'Puzzles by',
+  '. Geen reclame, geen account: je voortgang blijft op dit apparaat.': '. No ads, no account: your progress stays on this device.',
+  'Over Honeybomb': 'About Honeybomb',
+  'Licenties': 'Licences',
+  'Terug naar de puzzels': 'Back to the puzzles',
+  'Dagpuzzel': 'Daily',
+  'Dagpuzzel Honeybomb': 'Daily Honeybomb',
+  'Dagpuzzel Woordzoeker': 'Daily Word Search',
+  'Dagpuzzel Kruiswoord': 'Daily Crossword',
+  'Dagpuzzel Woordraden': 'Daily Word Guess',
+  'Dagpuzzel Sudoku': 'Daily Sudoku',
+  'Dagpuzzel Sterren': 'Daily Stars',
+  'Zirabo: Honeybomb, woordzoeker en sudoku, zo vaak je wilt. Elke dag een dagpuzzel.': 'Zirabo: Honeybomb, word search, sudoku and more, as often as you like.',
+  '0 zetten': '0 moves',
+  '(klaar)': '(done)',
+  '(volledige versie)': '(full version)',
+  'Na het betalen zie je je code meteen op het scherm. Je krijgt hem ook per mail.': 'After paying you see your code on the screen at once. You also get it by mail.',
+  'Kopieer de code (of de link uit de mail) en plak hem hieronder.': 'Copy the code (or the link from the mail) and paste it below.',
+  '🔒 Nieuwe puzzels op dit niveau horen bij de volledige versie. Op het makkelijkste niveau zijn ze gratis.': '🔒 New puzzles at this level belong to the full version. At the easiest level they are free.',
+  'Volledige versie': 'Full version',
+  'De puzzels hebben JavaScript nodig.': 'The puzzles need JavaScript.',
+  'De instellingen hebben JavaScript nodig.': 'Settings need JavaScript.',
+
+  // every game page
+  'Tijd': 'Time',
+  'Niveau': 'Level',
+  'Formaat': 'Size',
+  'Lengte': 'Length',
+  'Tempo': 'Pace',
+  'Aantal kleuren': 'Number of colours',
+  'Meer puzzels': 'More puzzles',
+  'Meer spellen': 'More games',
+  'Nieuwe puzzel': 'New puzzle',
+  'Nieuw spel': 'New game',
+  'Nieuwe puzzel (gratis)': 'New puzzle (free)',
+  'Puzzel van vandaag': "Today's puzzle",
+  'Archief: kies een dag': 'Archive: pick a day',
+  'Ongedaan': 'Undo',
+  '↶ Ongedaan': '↶ Undo',
+  'Opnieuw': 'Start over',
+  '⟲ Opnieuw': '⟲ Start over',
+  'Hint': 'Hint',
+  'Toetsenbord': 'Keyboard',
+  'Makkelijk': 'Easy',
+  'Normaal': 'Normal',
+  'Moeilijk': 'Hard',
+  'Klein': 'Small',
+  'Middel': 'Medium',
+  'Groot': 'Large',
+  'Rustig': 'Calm',
+  'Gewoon': 'Steady',
+  'Vlot': 'Brisk',
+  '4 kleuren': '4 colours',
+  // Woordzoeker
+  'Woordzoeker · Zirabo': 'Word Search · Zirabo',
+  'Te vinden woorden': 'Words to find',
+  'De woordzoeker heeft JavaScript nodig.': 'Word Search needs JavaScript.',
+  'Elke dag een woordzoeker per thema, in drie formaten.': 'A themed word search, in three sizes.',
+  // Sudoku
+  'Sudoku · Zirabo': 'Sudoku · Zirabo',
+  '✎ Notities': '✎ Notes',
+  'Notities': 'Notes',
+  'Wissen': 'Erase',
+  'Cijfers': 'Digits',
+  'Sudoku, 9 bij 9. Pijltjes verplaatsen, cijfers vullen in, N wisselt notities.': 'Sudoku, 9 by 9. Arrows move, digits fill in, N switches notes.',
+  'De sudoku heeft JavaScript nodig.': 'Sudoku needs JavaScript.',
+  'Elke dag een sudoku op drie niveaus, met één oplossing.': 'Sudoku at three levels, each with one solution.',
+  'Alles is ingevuld, maar er zit nog een fout in.': 'Everything is filled in, but something is still wrong.',
+  // Sterren
+  'Sterren · Zirabo': 'Stars · Zirabo',
+  '× Hulpkruisjes': '× Helper crosses',
+  'Hulpkruisjes': 'Helper crosses',
+  'Leeg': 'Clear',
+  'Alles leeg': 'Clear all',
+  'Even een puzzel maken…': 'Making a puzzle…',
+  'Eén ster in elke rij, elke kolom en elke kleur. Sterren raken elkaar nooit, ook niet schuin. Tik: kruisje, nog eens: ster.': 'One star in every row, every column and every colour. Stars never touch, not even diagonally. Tap: a cross, again: a star.',
+  'Sterren. Pijltjes verplaatsen, spatie wisselt leeg, kruisje en ster.': 'Stars. Arrows move, space switches empty, cross and star.',
+  'Sterren heeft JavaScript nodig.': 'Stars needs JavaScript.',
+  'Elke dag een sterrenpuzzel: één ster per rij, kolom en kleur, en sterren raken elkaar nooit.': 'A star puzzle: one star per row, column and colour, and stars never touch.',
+  'Het bord is leeg. Ongedaan zet alles terug.': 'The board is empty. Undo brings it all back.',
+  'Twee sterren zitten elkaar in de weg (rood).': 'Two stars are in each other\'s way (red).',
+  // Kruiswoord
+  'Kruiswoord · Zirabo': 'Crossword · Zirabo',
+  'Controleer': 'Check',
+  'Hint: letter': 'Hint: letter',
+  'Hint: een letter': 'Hint: one letter',
+  'Taal van de puzzel': "The puzzle's language",
+  'Kruiswoordpuzzel. Pijltjes verplaatsen, letters vullen in, spatie wisselt horizontaal en verticaal.': 'Crossword. Arrows move, letters fill in, space switches across and down.',
+  'Vorige omschrijving': 'Previous clue',
+  'Volgende omschrijving': 'Next clue',
+  'Omschrijvingen': 'Clues',
+  'Alle omschrijvingen': 'All clues',
+  'Horizontaal': 'Across',
+  'Verticaal': 'Down',
+  'Kruiswoord heeft JavaScript nodig.': 'Crossword needs JavaScript.',
+  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'A crossword with our own clues, in Dutch or English.',
+  'Alles wat er staat, klopt.': 'Everything there is right.',
+  'Dit woord klopt al.': 'This word is right already.',
+  'Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.': 'Everything is filled in, but something is still wrong. Check helps.',
+  'De woordenlijst kon niet laden. Herlaad de pagina.': 'The word list did not load. Reload the page.',
+  // Woordraden
+  'Woordraden · Zirabo': 'Word Guess · Zirabo',
+  'Taal van het woord': "The word's language",
+  'Uitleg': 'Key',
+  'Je pogingen': 'Your guesses',
+  'goede plek': 'right place',
+  '(vierkant)': '(square)',
+  'zit erin, andere plek': 'in the word, elsewhere',
+  '(rond)': '(round)',
+  'zit er niet in': 'not in the word',
+  '(streep)': '(struck)',
+  'Raad': 'Go', // the key is narrow on a phone: "Guess" spilled out at 360px
+  'Woordraden heeft JavaScript nodig.': 'Word Guess needs JavaScript.',
+  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'A word to guess in six tries, in Dutch or English.',
+  // Schenken
+  'Schenken · Zirabo': 'Pour · Zirabo',
+  'Tik een buis en dan een andere: de bovenste laagjes van één kleur gaan erheen, op een lege buis of op dezelfde kleur. Klaar als elke buis één kleur heeft.': 'Tap a tube, then another: the top layers of one colour pour over, onto an empty tube or the same colour. Done when every tube holds one colour.',
+  'Buizen. Pijltjes kiezen een buis, Enter of spatie pakt of giet, cijfers kiezen buis 1 tot 10.': 'Tubes. Arrows pick a tube, Enter or space picks up or pours, digits pick tube 1 to 10.',
+  'Schenken heeft JavaScript nodig.': 'Pour needs JavaScript.',
+  'Schenken: giet de laagjes over tot elke buis één kleur heeft.': 'Pour: pour the layers until every tube holds one colour.',
+  'Die buis is leeg.': 'That tube is empty.',
+  'Dat past daar niet.': "That doesn't fit there.",
+  'Opnieuw begonnen. Ongedaan zet het terug.': 'Started over. Undo brings it back.',
+  'Vast: geen giet meer mogelijk. Maak een zet ongedaan of begin opnieuw.': 'Stuck: no pour left. Undo a move or start over.',
+  // Tweeling
+  'Tweeling · Zirabo': 'Twins · Zirabo',
+  'Punten': 'Points',
+  'Beste': 'Best',
+  'Geen zet meer': 'No move left',
+  'Geen zet meer.': 'No move left.',
+  'Grootste tegel': 'Biggest tile',
+  'Eén zet terug.': 'One move back.',
+  'Tweeling heeft JavaScript nodig.': 'Twins needs JavaScript.',
+  'Tweeling: schuif de tegels, twee gelijke worden er één. Zo lang als je wilt.': 'Twins: slide the tiles, two equal ones become one. As long as you like.',
+  'Tweeling. Veeg, of gebruik de pijltjes of W A S D, om alle tegels te schuiven.': 'Twins. Swipe, or use the arrows or W A S D, to slide all tiles.',
+  // Kiezels
+  'Kiezels · Zirabo': 'Pebbles · Zirabo',
+  'Punten:': 'Points:',
+  'Hierna': 'Next',
+  'Het bakje is vol': 'The tray is full',
+  '◀ Links': '◀ Left',
+  '⟳ Draaien': '⟳ Turn',
+  '▶ Rechts': '▶ Right',
+  '⤓ Vallen': '⤓ Drop',
+  'Ⅱ Pauze': 'Ⅱ Pause',
+  'Naar links': 'Move left',
+  'Draaien': 'Turn',
+  'Naar rechts': 'Move right',
+  'Laten vallen': 'Drop',
+  'Pauze': 'Pause',
+  'Laat de kiezels vallen.': 'Let the pebbles fall.',
+  'Pauze. Tik op het bakje of druk op P om verder te gaan.': 'Paused. Tap the tray or press P to go on.',
+  'Je beste tot nu toe.': 'Your best so far.',
+  'Je eerste score op dit tempo.': 'Your first score at this pace.',
+  'Kiezels heeft JavaScript nodig.': 'Pebbles needs JavaScript.',
+  'Kiezels: laat groepjes van vier kiezels vallen, maak rijen vol. In je eigen tempo.': 'Pebbles: drop groups of four pebbles, fill rows. At your own pace.',
+  'Groepjes van vier kiezels vallen. Een volle rij verdwijnt; meer rijen tegelijk tellen meer. Tik: draaien, sleep: opzij, veeg omlaag: laten vallen.': 'Groups of four pebbles fall. A full row goes; more rows at once count more. Tap: turn, drag: move, swipe down: drop.',
+  'Het bakje met kiezels, 11 breed en 18 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, Z: andersom draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze.': 'The tray of pebbles, 11 wide and 18 high. Left and right arrows: move, up arrow or X: turn, Z: turn the other way, down arrow: one row down, space: drop, P: pause.',
+  // the unlock card, the adult question, the code (shell.js, settings.js)
+  'Later': 'Later',
+  'Sluiten': 'Close',
+  'Verder': 'Continue',
+  'Annuleren': 'Cancel',
+  'Kopen of code invullen': 'Buy or enter a code',
+  'Kopen via Google Play': 'Buy through Google Play',
+  'Aankoop herstellen': 'Restore purchase',
+  'Al een code? Vul hem hier in': 'Have a code? Enter it here',
+  'Code invullen': 'Enter a code',
+  'Je code': 'Your code',
+  'Je code of de link uit de mail': 'Your code or the link from the mail',
+  'Ontgrendel': 'Unlock',
+  'Even controleren…': 'Checking…',
+  'Even geduld…': 'One moment…',
+  'Even bezig…': 'Working on it…',
+  'Even ophalen…': 'Fetching…',
+  'Een Bazibo-code werkt ook.': 'A Bazibo code works too.',
+  'Plak hem hieronder.': 'Paste it below.',
+  'Je code staat op het scherm en in je mail.': 'Your code is on the screen and in your mail.',
+  'Heb je al een code voor de volledige versie? Vul hem hier in.': 'Already have a code for the full version? Enter it here.',
+  'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.': 'One code for everything: the code opens the puzzles and Bazibo. A Bazibo code you already have works here too.',
+  'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.': 'One code for everything: the same code also opens the full version of Bazibo, and a Bazibo code you already have opens the puzzles too.',
+  'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.': 'One code for everything: if you bought Bazibo with a code, that code opens the puzzles too.',
+  'Voor volwassenen': 'For grown-ups',
+  'Beantwoord eerst deze vraag, in cijfers.': 'First answer this question, in digits.',
+  'Dat klopt niet. Hier is een nieuwe vraag.': "That's not right. Here is a new question.",
+  'Binnenkort te koop.': 'For sale soon.',
+  'Open alles (preview)': 'Open everything (preview)',
+  'Preview: betalen is nog niet ingebouwd. Deze knop opent alles op dit apparaat, zonder te betalen.': "Preview: paying isn't built in yet. This button opens everything on this device, without paying.",
+  'Je browser blokkeert opslag hier, dus openen kan niet onthouden worden.': "Your browser blocks storage here, so opening can't be remembered.",
+  'Je hebt de volledige versie al op dit apparaat.': 'You already have the full version on this device.',
+  'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.': 'Done: every puzzle is open on this device. The same code opens Bazibo too.',
+  'Gelukt: alle puzzels zijn open op dit apparaat.': 'Done: every puzzle is open on this device.',
+  'Een code invullen kan hier nog niet.': "Entering a code isn't possible here yet.",
+  'Deze code staat al op het hoogste aantal apparaten met Zirabo.': 'This code is already on the most devices allowed with Zirabo.',
+  'Deze code wordt nu niet geaccepteerd. Probeer het later nog eens.': "This code isn't accepted right now. Try again later.",
+  'Deze code is ingetrokken. Klopt dat niet? Mail mark@westerweel.work.': 'This code has been revoked. Not right? Mail mark@westerweel.work.',
+  'Deze browser is te oud voor codes; probeer Chrome, Firefox of Safari (bijgewerkt).': 'This browser is too old for codes; try an up-to-date Chrome, Firefox or Safari.',
+  'Je browser blokkeert opslag hier, dus de code kan niet onthouden worden.': "Your browser blocks storage here, so the code can't be remembered.",
+  'Deze versie van Android System WebView is te oud voor codes. Werk "Android System WebView" bij via Google Play.': 'This version of Android System WebView is too old for codes. Update "Android System WebView" through Google Play.',
+  'De app kan de code nu niet bewaren. Probeer het nog eens.': "The app can't keep the code right now. Try again.",
+  'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.': "This isn't a valid code. Check that you copied all of it.",
+  'Je kunt oude apparaten zelf weghalen.': 'You can remove old devices yourself.',
+  'Dit apparaat telde nog niet mee voor deze code.': "This device didn't count for this code yet.",
+  'Dat kan hier nog niet.': "That isn't possible here yet.",
+  'Dit apparaat is vergeten; de code is van dit apparaat gehaald.': 'This device is forgotten; the code was removed from this device.',
+  '1 ander apparaat is vergeten.': '1 other device is forgotten.',
+  'Dit apparaat telde nog niet mee; de code is van dit apparaat gehaald.': "This device didn't count yet; the code was removed from this device.",
+  'Dat lukt nu niet. Probeer het later nog eens.': "That didn't work now. Try again later.",
+  'Gebruik je de code niet meer op een ander apparaat? Vergeet de andere apparaten; dit apparaat gaat dan open.': "Not using the code on another device any more? Forget the other devices; this device then opens.",
+  'Andere apparaten vergeten': 'Forget other devices',
+  'Dit apparaat vergeten': 'Forget this device',
+  'De betaling wacht nog op Google Play. Zodra die rond is, gaat alles vanzelf open.': "The payment is still waiting on Google Play. As soon as it's done, everything opens by itself.",
+  'Er is geen aankoop gevonden bij dit Google-account. Heb je al een code? Vul hem hier in.': 'No purchase was found for this Google account. Already have a code? Enter it here.',
+  'Kopen via Google Play lukte nu niet. Probeer het later nog eens.': "Buying through Google Play didn't work now. Try again later.",
+  'Google Play is nu niet bereikbaar op dit apparaat (geen internet, of een profiel zonder Google Play). Heb je al een code? Die kun je hier invullen.': "Google Play can't be reached on this device now (no internet, or a profile without Google Play). Already have a code? You can enter it here.",
+  'De puzzel kon niet laden. Herlaad de pagina.': "The puzzle didn't load. Reload the page.",
+  'Klassiek is nog niet open. Speel zolang Honeybomb.': "These puzzles aren't open yet. Play Honeybomb meanwhile.",
+  'Naar Honeybomb': 'To Honeybomb',
+  // Instellingen
+  'Kon niet laden. Herlaad de pagina.': "Couldn't load. Reload the page.",
+  'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.': "Free: every game's puzzle of the day, and as many new puzzles as you like at the easiest level.",
+  'Je code is van dit apparaat gehaald: hij stond al op het hoogste aantal apparaten met Zirabo.': 'Your code was removed from this device: it was already on the most devices allowed with Zirabo.',
+  'Je code is van dit apparaat gehaald: hij is ingetrokken.': 'Your code was removed from this device: it has been revoked.',
+  'Mijn code voor andere apparaten': 'My code for other devices',
+  'Dit is de code bij je aankoop. Vul hem in op een ander apparaat.': 'This is the code for your purchase. Enter it on another device.',
+  'Kopieer': 'Copy',
+  'Gekopieerd.': 'Copied.',
+  'Selecteer de code en kopieer hem.': 'Select the code and copy it.',
+  'Google Play heeft de aankoop nog niet helemaal afgerond. Probeer het over een minuut nog eens.': "Google Play hasn't quite finished the purchase. Try again in a minute.",
+  'Deze aankoop is terugbetaald; er hoort geen code meer bij.': 'This purchase was refunded; it has no code any more.',
+  'Deze aankoop kon niet worden gecontroleerd. Probeer "Aankoop herstellen" en daarna nog eens.': 'This purchase couldn\'t be checked. Try "Restore purchase" and then again.',
+  'Google Play is nu niet bereikbaar. Probeer het later nog eens.': "Google Play can't be reached now. Try again later.",
+  'Alles is open op dit apparaat, gekocht via Google Play.': 'Everything is open on this device, bought through Google Play.',
+  'Code van dit apparaat verwijderen': 'Remove the code from this device',
+  'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.': 'Everything is open on this device, with your code. The same code opens Bazibo too.',
+  'Preview: weer op slot': 'Preview: lock again',
+  'Alles is open op dit apparaat (preview, zonder betaling).': 'Everything is open on this device (preview, without paying).',
+  'Alles open': 'Open everything',
+  'Ik heb al een code': 'I have a code',
+  'Ook een Bazibo-code': 'A Bazibo code too',
+  'Nederlands': 'Nederlands',
+  'English': 'English',
+};
+
+// ---------- swapping the page's words ----------
+
+const ATTRS = ['aria-label', 'title', 'placeholder', 'data-tip', 'data-label', 'alt', 'content'];
+
+/** The English for a Dutch text, keeping its outer spaces; null when there is none. */
+export function english(text) {
+  if (typeof text !== 'string') return null;
+  const core = text.trim();
+  if (!core) return null;
+  const en = EN[core];
+  if (en === undefined || en === core) return null;
+  return text.replace(core, en);
+}
+
+const KEEP = '[data-no-swap], [lang="nl"]:not(html)'; // the puzzle's own Dutch words
+
+function swapNode(node) {
+  if ((node.nodeType === 3 ? node.parentElement : node)?.closest?.(KEEP)) return;
+  if (node.nodeType === 3) {
+    const en = english(node.data);
+    if (en !== null) node.data = en;
+    return;
+  }
+  if (node.nodeType !== 1) return;
+  for (const a of ATTRS) {
+    if (!node.hasAttribute(a)) continue;
+    const en = english(node.getAttribute(a));
+    if (en !== null) node.setAttribute(a, en);
+  }
+  for (const child of node.childNodes) swapNode(child);
+}
+
+/** Swaps the fixed Dutch words of everything under `root` for English. */
+export function swapTree(root) {
+  if (root) swapNode(root);
+}
+
+let observer = null;
+let pageshowBound = false;
+const FLAG = 'honeybomb:v1:klassiek:taal-en';
+
+/**
+ * Starts the page's language: sets <html lang>, and in English swaps the page's words now and every
+ * time something changes. `on` is the flag 'taal-en'. Returns the language.
+ */
+export function startLang(on, doc = globalThis.document) {
+  current = chooseLang({ on });
+  const root = doc?.documentElement;
+  if (!root) return current;
+  root.lang = current;
+  if (on) root.dataset.zbLang = current;
+  // js/theme.js holds an English page unpainted only where the flag was on at the last visit
+  try { globalThis.localStorage?.setItem(FLAG, on ? '1' : '0'); } catch { /* storage blocked */ }
+  // back from Instellingen through the back/forward cache: a language changed meanwhile reloads
+  if (on && !pageshowBound) {
+    pageshowBound = true;
+    globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted && chooseLang({ on: true }) !== current) location.reload(); });
+  }
+  if (current === 'en') {
+    doc.title = english(doc.title) ?? doc.title;
+    swapTree(doc.head.querySelector('meta[name="description"]'));
+    swapTree(doc.body);
+    if (!observer && typeof MutationObserver === 'function') {
+      observer = new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === 'characterData') swapNode(m.target);
+          else if (m.type === 'attributes') swapAttr(m.target, m.attributeName);
+          else for (const n of m.addedNodes) swapNode(n);
+        }
+      });
+      observer.observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    }
+  }
+  root.removeAttribute('data-lang-wait');
+  return current;
+}
+
+function swapAttr(el, a) {
+  if (el.closest?.(KEEP)) return;
+  const en = english(el.getAttribute(a));
+  if (en !== null) el.setAttribute(a, en);
+}
+
+/** Keeps the choice: 'nl', 'en' or 'auto' (Instellingen › Taal); Honeybomb follows a firm choice. */
+export function saveLang(choice) {
+  try {
+    if (choice === 'auto') {
+      // automatic: the browser decides again, for Honeybomb too
+      globalThis.localStorage.removeItem(PREF);
+      globalThis.localStorage.removeItem(HB_PREF);
+    }
+    else {
+      globalThis.localStorage.setItem(PREF, JSON.stringify(choice));
+      globalThis.localStorage.setItem(HB_PREF, JSON.stringify(choice));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The kept choice: 'nl', 'en' or 'auto'. */
+export const keptLang = () => (LANGS.includes(read(PREF)) ? read(PREF) : 'auto');
+
+/** A fixed Dutch word or line in the page's language (a level's name inside a sentence). */
+export const word = (nl) => (current === 'en' ? english(nl) ?? nl : nl);

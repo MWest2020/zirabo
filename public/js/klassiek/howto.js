@@ -57,10 +57,13 @@ const UI = {
 export const helpLabel = (lang) => (UI[lang] ?? UI.nl).help;
 
 /**
- * NL or EN for the card: Honeybomb's EN/NL choice on this device, else the page's own language (the
- * Klassiek pages are Dutch: a card in the page's language, never English on a Dutch page by itself).
+ * NL or EN for the card: the platform's language where the flag taal-en is on; else Honeybomb's EN/NL
+ * choice on this device, else the page's own language (Dutch).
  */
 export function howLang(win = globalThis.window) {
+  // the platform's language (flag taal-en, lang.js startLang) decides when it is on
+  const page = win?.document?.documentElement?.dataset?.zbLang;
+  if (page === 'en' || page === 'nl') return page;
   try {
     const kept = JSON.parse(win.localStorage.getItem(LANG_PREF) ?? 'null');
     if (kept === 'en' || kept === 'nl') return kept;

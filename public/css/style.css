@@ -577,7 +577,13 @@ button { font: inherit; }
 /* a phone: the name makes room too */
 @media (max-width: 420px) {
   .top:has(.hb-back:not([hidden])) .brand { display: none; }
-  .top:has(.hb-back:not([hidden])) { gap: 8px; }
+  .top:has(.hb-back:not([hidden])) { gap: 6px; }
+  .top:has(.hb-back:not([hidden])) .lang button { padding-inline: 7px; }
+}
+/* a narrow phone: the round buttons and the switch one size smaller, all one height (36px) */
+@media (max-width: 380px) {
+  .top:has(.hb-back:not([hidden])) :is(.hb-back, .about-link) { width: 36px; height: 36px; }
+  .top:has(.hb-back:not([hidden])) .lang button { min-height: 32px; padding-inline: 6px; }
 }
 @media (max-width: 359px) {
   .hb-back { width: 36px; height: 36px; }

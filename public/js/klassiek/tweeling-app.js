@@ -6,6 +6,7 @@
 import { TW_LEVELS, TW_LABELS, newGame, move, canMove, tone, validState, biggest } from './tweeling.js';
 import { loadProgress, saveProgress, loadPref, savePref, rememberExtra } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished } from './shell.js';
+import { tx } from './lang.js';
 
 const GAME = 'tweeling';
 const KEYS = {
@@ -14,6 +15,7 @@ const KEYS = {
 };
 const SWIPE_PX = 24;
 const DIR_WORD = { left: 'links', right: 'rechts', up: 'omhoog', down: 'omlaag' };
+const DIR_EN = { left: 'left', right: 'right', up: 'up', down: 'down' };
 
 const st = { ctx: null, s: null, prev: null, best: 0, over: false };
 
@@ -93,7 +95,7 @@ function bindInput() {
 function play(dir) {
   if (st.over) return;
   const next = move(st.s, dir);
-  if (!next) { status(`Naar ${DIR_WORD[dir]} schuift niets.`); return; }
+  if (!next) { status(tx(`Naar ${DIR_WORD[dir]} schuift niets.`, `Nothing slides ${DIR_EN[dir]}.`)); return; }
   st.prev = st.s;
   st.s = next;
   if (st.s.score >= st.best && st.s.score > 0) {
@@ -151,7 +153,7 @@ function render(changed = null) {
     cell.className = `tw-cell${v ? ` tw-t tw${tone(v)}` : ''}${v >= 4096 ? ' tw-top' : ''}${v >= 1000 ? ' tw-long' : ''}${v >= 10000 ? ' tw-longer' : ''}`;
     if (changed && changed.last === i) cell.classList.add('tw-new');
     if (changed && changed.merged.includes(i)) cell.classList.add('tw-join');
-    cell.setAttribute('aria-label', `rij ${Math.floor(i / n) + 1}, kolom ${(i % n) + 1}: ${v || 'leeg'}`);
+    cell.setAttribute('aria-label', tx(`rij ${Math.floor(i / n) + 1}, kolom ${(i % n) + 1}: ${v || 'leeg'}`, `row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}: ${v || 'empty'}`));
   }
   $('score').textContent = String(score);
   $('best').textContent = String(st.best);

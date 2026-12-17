@@ -10,6 +10,7 @@ import {
   wordingLine, forgetText, kissOn, markKiss,
 } from './shell.js';
 import { countLine } from './devices.js';
+import { startLang, tx, lang, keptLang, saveLang } from './lang.js';
 
 async function boot() {
   bindSettings();
@@ -17,10 +18,14 @@ async function boot() {
   try {
     cfg = await loadJson('/config.json');
   } catch {
+    startLang(false);
     $('full').textContent = 'Kon niet laden. Herlaad de pagina.';
     return;
   }
   const host = location.hostname;
+  const langOn = flagOn(cfg, 'taal-en', host);
+  startLang(langOn);
+  if (langOn) bindLang();
   if (!klassiekOpen(cfg, host)) {
     location.replace('/');
     return;
@@ -66,6 +71,26 @@ function bindSettings() {
       show(choice);
     });
   }
+}
+
+// ---------- Instellingen › Taal (flag taal-en, lang.js): Automatisch, Nederlands, English ----------
+
+function bindLang() {
+  const card = $('langCard');
+  if (!card) return;
+  card.hidden = false;
+  const buttons = [...card.querySelectorAll('button[data-choice]')];
+  const kept = keptLang();
+  for (const b of buttons) {
+    b.setAttribute('aria-pressed', String(b.dataset.choice === kept));
+    b.addEventListener('click', () => {
+      if (b.dataset.choice === keptLang()) return;
+      saveLang(b.dataset.choice);
+      location.reload(); // every word of the page in the new language at once
+    });
+  }
+  // the links to Honeybomb's pages in the same language
+  for (const a of document.querySelectorAll('a[href^="/about?lang="]')) a.href = `/about?lang=${lang()}`;
 }
 
 const FREE = 'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.';
@@ -194,16 +219,18 @@ function renderFull(cfg, host) {
     box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat (preview, zonder betaling).'), lock);
     return;
   }
-  const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, price ? `Alles open voor ${price}` : 'Alles open');
+  const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, price ? tx(`Alles open voor ${price}`, `Open everything for ${price}`) : 'Alles open');
   btn.addEventListener('click', () => openUnlock({ cfg, host }, { after: again }));
   const kiss = kissOn(cfg, host);
   box.append(
     h('h2', {}, 'Volledige versie'),
     ...(refused ? [h('p', { id: 'codeRefused', role: 'status' }, REFUSED[refused])] : []),
     // KISS: one line; what is free shows on the games themselves (the locks)
-    ...(kiss ? [h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`)] : [
+    ...(kiss ? [h('p', {}, tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`,
+      `${price ? `${price} once` : 'Pay once'}: every level and the archive, in every game.`))] : [
       h('p', {}, FREE),
-      h('p', {}, `${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`),
+      h('p', {}, tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`,
+        `${price ? `${price} once` : 'Paying once'} opens endless new puzzles at every level and the archive.`)),
     ]),
   );
   if (mode === 'off') {

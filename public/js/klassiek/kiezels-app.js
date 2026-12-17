@@ -7,10 +7,12 @@ import {
 import { loadProgress, saveProgress, loadPref, savePref, isNativeApp } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
+import { tx } from './lang.js';
 
 const GAME = 'kiezels';
 const FADE_MS = 240;
 const MARKS = ['', 'stip', 'ring', 'streep', 'kruis', 'driehoek', 'twee stippen', 'ruit'];
+const MARKS_EN = ['', 'dot', 'ring', 'bar', 'cross', 'triangle', 'two dots', 'diamond'];
 /** The preview box: 4 columns by 2 rows holds every group in its first turn. */
 const NEXT_W = 4;
 const NEXT_H = 2;
@@ -47,7 +49,7 @@ async function boot() {
   testHook();
   render();
   if (st.g.over) { end(); return; }
-  status(st.g.i ? `Verder waar je was. ${rowsLine()}` : 'Laat de kiezels vallen.');
+  status(st.g.i ? `${tx('Verder waar je was.', 'Picking up where you left off.')} ${rowsLine()}` : 'Laat de kiezels vallen.');
   window.addEventListener('pagehide', persist);
   run();
 }
@@ -150,11 +152,13 @@ function settled() {
   render();
   persist();
   if (r.over) { end(); return; }
-  if (r.rows) status(`${r.rows === 1 ? 'Een rij weg' : `${r.rows} rijen tegelijk weg`}: +${r.points}.`);
-  else status(rowsLine());
+  if (r.rows) {
+    status(tx(`${r.rows === 1 ? 'Een rij weg' : `${r.rows} rijen tegelijk weg`}: +${r.points}.`,
+      `${r.rows === 1 ? 'A row gone' : `${r.rows} rows at once`}: +${r.points}.`));
+  } else status(rowsLine());
 }
 
-const rowsLine = () => `Rijen: ${st.g.rows}.`;
+const rowsLine = () => tx(`Rijen: ${st.g.rows}.`, `Rows: ${st.g.rows}.`);
 
 // ---------- drawing ----------
 
@@ -178,7 +182,7 @@ function render() {
   const minC = Math.min(...cs) - Math.floor((NEXT_W - (Math.max(...cs) - Math.min(...cs) + 1)) / 2);
   const on = new Set(n.cells.map(([r, c]) => (r - minR) * NEXT_W + (c - minC)));
   [...$('next').children].forEach((cell, i) => { cell.className = on.has(i) ? `kz-cell p${n.colour}` : 'kz-cell'; });
-  $('next').setAttribute('aria-label', `Hierna: vier kiezels, ${MARKS[n.colour]}`);
+  $('next').setAttribute('aria-label', tx(`Hierna: vier kiezels, ${MARKS[n.colour]}`, `Next: four pebbles, ${MARKS_EN[n.colour]}`));
   $('score').textContent = String(g.score);
 }
 
@@ -205,8 +209,9 @@ function end() {
   saveProgress(GAME, ctx.level, ctx.pick.id, null);
   puzzleFinished(ctx);
   $('app').dataset.done = 'true';
-  $('endScore').textContent = `${g.score} ${g.score === 1 ? 'punt' : 'punten'} · ${g.rows} ${g.rows === 1 ? 'rij' : 'rijen'}`;
-  $('endBest').textContent = record ? (best ? 'Je beste tot nu toe.' : 'Je eerste score op dit tempo.') : `Je beste: ${best} punten.`;
+  $('endScore').textContent = tx(`${g.score} ${g.score === 1 ? 'punt' : 'punten'} · ${g.rows} ${g.rows === 1 ? 'rij' : 'rijen'}`,
+    `${g.score} ${g.score === 1 ? 'point' : 'points'} · ${g.rows} ${g.rows === 1 ? 'row' : 'rows'}`);
+  $('endBest').textContent = record ? (best ? 'Je beste tot nu toe.' : 'Je eerste score op dit tempo.') : tx(`Je beste: ${best} punten.`, `Your best: ${best} points.`);
   $('end').hidden = false;
   $('tools').hidden = true;
   // one way on: the card's own button (not a second one below it)

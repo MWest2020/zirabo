@@ -43,3 +43,27 @@
   window.ziraboTheme = apply;
   window.addEventListener('pageshow', function (e) { if (e.persisted) apply(kept()); });
 }());
+
+// The platform's language (flag 'taal-en', js/klassiek/lang.js): a Zirabo page that will show in
+// English waits, unpainted, until lang.js has swapped its Dutch words, so it never flashes Dutch.
+// The same choice as lang.js chooseLang; lang.js lets the page show (at most 1.5 s later in any case).
+(function () {
+  var p = location.pathname;
+  if (!/^\/(puzzels|klassiek)\//.test(p)) return;
+  function read(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+  // only where the flag taal-en was on at the last visit (lang.js keeps it): flag off, nothing waits
+  if (read('honeybomb:v1:klassiek:taal-en') !== 1) return;
+  var want = read('honeybomb:v1:klassiek:pref:taal') || read('honeybomb:v1:lang');
+  if (want !== 'nl' && want !== 'en') {
+    var ls = navigator.languages || [navigator.language || ''];
+    want = 'nl';
+    for (var i = 0; i < ls.length; i++) {
+      var b = String(ls[i]).toLowerCase().slice(0, 2);
+      if (b === 'nl' || b === 'en') { want = b; break; }
+    }
+  }
+  if (want !== 'en') return;
+  var root = document.documentElement;
+  root.setAttribute('data-lang-wait', '');
+  setTimeout(function () { root.removeAttribute('data-lang-wait'); }, 1500);
+}());

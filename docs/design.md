@@ -980,3 +980,37 @@ with the counter, undo and "Nieuwe puzzel" each somewhere else. Bazibo is the ba
   column or the play area is off centre; and checks Schenken's rows for 6, 8, 10 and 12 tubes.
   `node scripts/page-shots.mjs <dir>` takes the same pages at the four sizes in light and dark, Dutch and
   English, for a look by eye; `node scripts/contact-sheet.mjs` puts shots side by side.
+
+## English for the whole platform (17 Dec 2026)
+
+Mark's screenshot of 17 Dec showed Sudoku's tools as "✎ Notes / Knowledge / Undone": his browser had
+machine-translated the Dutch page ("Wissen" read as German). The platform's own words were Dutch only
+(the gap in [more games](plans/more-games.md#gaps-and-questions)). Behind the flag `taal-en`
+('preview'), every Zirabo page now speaks Dutch or English.
+
+- **Which language** (`public/js/klassiek/lang.js`, `chooseLang`): the player's choice in
+  Instellingen › Taal (Automatisch, Nederlands, English; kept as `pref:taal`), else Honeybomb's EN/NL
+  choice on the device, else the browser's first language that is Dutch or English, else Dutch. A firm
+  choice in Instellingen also sets Honeybomb's, so the honeycomb opens in the same language; the home's
+  Honeybomb tile and "Over Honeybomb" pass it along. `<html lang>` follows, so a browser no longer
+  offers to translate. Flag off: Dutch, exactly as before.
+- **How:** the pages stay written in Dutch. In English, `startLang` swaps every fixed Dutch line of the
+  page (texts, `aria-label`, `title`, `data-tip`, the title and description) through one table (`EN`),
+  and a MutationObserver does the same for anything set later (a status line, a dialog, the unlock
+  card) before it paints. A sentence with a number or a name in it is written in both languages where
+  it is made (`tx(nl, en)`). The puzzle's own words are never swapped (`data-no-swap`, `lang="nl"`).
+  An English page waits unpainted (`data-lang-wait`, set by `js/theme.js` from the same choice, only
+  where the flag was on at the last visit) until its words are swapped, at most 1.5 s, so it never
+  flashes Dutch; with the flag off nothing waits. Instellingen › Taal › Automatisch clears Honeybomb's
+  choice too; a page brought back by the back button in an older language reloads.
+- **Content:** Kruiswoord and Woordraden start in the platform's language (their own NL/EN switch
+  still picks the words); the adult question is asked in English words ("What is seven times
+  eight?"); dates use `en-GB`. Woordzoeker's word lists are Dutch only (a known gap: an English theme
+  list is still to be written).
+- **English names** of the games: Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Pebbles,
+  Twins (Honeybomb stays Honeybomb); sections Words, Logic, Classics.
+- **Tests:** `tests/unit/lang.test.mjs` (the choice, the swap, every visible line of every Zirabo page
+  has its English, the adult question, the flag); `tests/e2e/english.spec.mjs` (every page, the locked
+  page, the unlock card, the adult question in English without a Dutch word left on the page or in a
+  button's name; Instellingen › Taal both ways; flag off stays Dutch). The rest of the suite plays in
+  Dutch (`pref:taal` in `tests/e2e/how-seen.json`).

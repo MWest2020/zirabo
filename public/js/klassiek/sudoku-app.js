@@ -5,6 +5,7 @@ import {
 } from './sudoku.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
+import { tx } from './lang.js';
 
 const GAME = 'sudoku';
 const MAX_UNDO = 500;
@@ -51,7 +52,8 @@ async function boot() {
   } else {
     st.watch.start();
     // KISS: how to play is on the card; the line only counts
-    status(ctx.kiss ? `Nog ${st.values.filter((v) => !v).length} vakjes.` : `${st.gen.givens} cijfers gegeven. Tik een vakje en kies een cijfer.`);
+    status(ctx.kiss ? tx(`Nog ${st.values.filter((v) => !v).length} vakjes.`, `${st.values.filter((v) => !v).length} squares to go.`)
+      : tx(`${st.gen.givens} cijfers gegeven. Tik een vakje en kies een cijfer.`, `${st.gen.givens} digits given. Tap a square and pick a digit.`));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -120,7 +122,7 @@ function snapshot() {
 function editable() {
   if (st.done || st.sel < 0) return false;
   // a given square: say so instead of doing nothing (the pad and the keys seemed dead)
-  if (st.gen.puzzle[st.sel]) { status('Dit cijfer staat vast. Kies een leeg vakje.'); return false; }
+  if (st.gen.puzzle[st.sel]) { status(tx('Dit cijfer staat vast. Kies een leeg vakje.', 'This digit is fixed. Pick an empty square.')); return false; }
   return true;
 }
 
@@ -171,7 +173,7 @@ function changed() {
     }
   } else {
     const left = st.values.filter((d) => !d).length;
-    status(`Nog ${left} ${left === 1 ? 'vakje' : 'vakjes'}.`);
+    status(tx(`Nog ${left} ${left === 1 ? 'vakje' : 'vakjes'}.`, `${left} ${left === 1 ? 'square' : 'squares'} to go.`));
   }
 }
 
@@ -197,9 +199,9 @@ function render() {
     cell.classList.toggle('peer', peer);
     cell.classList.toggle('same', !!selVal && d === selVal && i !== st.sel);
     cell.classList.toggle('conflict', clash.has(i));
-    const where = `rij ${rowOf(i) + 1}, kolom ${colOf(i) + 1}`;
-    const what = d ? String(d) : st.notes[i] ? `notities ${noteList(st.notes[i])}` : 'leeg';
-    cell.setAttribute('aria-label', `${where}: ${what}${st.gen.puzzle[i] ? ', gegeven' : ''}${clash.has(i) ? ', botst' : ''}`);
+    const where = tx(`rij ${rowOf(i) + 1}, kolom ${colOf(i) + 1}`, `row ${rowOf(i) + 1}, column ${colOf(i) + 1}`);
+    const what = d ? String(d) : st.notes[i] ? `${tx('notities', 'notes')} ${noteList(st.notes[i])}` : tx('leeg', 'empty');
+    cell.setAttribute('aria-label', `${where}: ${what}${st.gen.puzzle[i] ? tx(', gegeven', ', given') : ''}${clash.has(i) ? tx(', botst', ', clashes') : ''}`);
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
   $('noteBtn').setAttribute('aria-pressed', String(st.noteMode));
@@ -224,7 +226,7 @@ function finish(ms, fresh) {
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
-  status(`Opgelost in ${formatTime(ms)}.`);
+  status(tx(`Opgelost in ${formatTime(ms)}.`, `Solved in ${formatTime(ms)}.`));
   render();
   bindLevels(ctx, SUDOKU_LABELS);
   renderMore(ctx);

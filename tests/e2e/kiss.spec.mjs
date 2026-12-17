@@ -11,6 +11,8 @@ async function open(page, path, { flags, lang } = {}) {
   await page.clock.install({ time: START });
   if (flags) await page.addInitScript((f) => { window.__zbTestFlags = f; }, flags);
   if (lang) await page.addInitScript((l) => { localStorage.setItem('honeybomb:v1:lang', JSON.stringify(l)); }, lang);
+  // the platform's language (flag taal-en) follows Honeybomb's choice; without one, Dutch (not the browser's English)
+  if (!lang) await page.addInitScript(() => { localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify('nl')); });
   await page.goto(path);
 }
 
