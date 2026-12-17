@@ -137,6 +137,8 @@ test('a full tray ends calmly; the best score stays after a reload', async ({ pa
   await expect(page.locator('#endScore')).toHaveText(/^\d+ punt(en)? · 0 rijen$/);
   await expect(page.locator('#endBest')).toHaveText('Je eerste score op dit tempo.');
   await expect(page.locator('#tools')).toBeHidden();
+  await expect(page.locator('#newPuzzle')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Nieuw spel' })).toHaveCount(1);
   await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
   await page.reload();
   await ready(page);

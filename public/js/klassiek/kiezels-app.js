@@ -167,8 +167,11 @@ function render() {
   draw(g.board, g.over ? null : g.piece, null);
   // the next group, in a 3×3 box
   const n = nextPiece(g);
-  const minR = Math.min(...n.cells.map(([r]) => r));
-  const minC = Math.min(...n.cells.map(([, c]) => c));
+  // centred in the box
+  const rs = n.cells.map(([r]) => r);
+  const cs = n.cells.map(([, c]) => c);
+  const minR = Math.min(...rs) - Math.floor((3 - (Math.max(...rs) - Math.min(...rs) + 1)) / 2);
+  const minC = Math.min(...cs) - Math.floor((3 - (Math.max(...cs) - Math.min(...cs) + 1)) / 2);
   const on = new Set(n.cells.map(([r, c]) => (r - minR) * 3 + (c - minC)));
   [...$('next').children].forEach((cell, i) => { cell.className = on.has(i) ? `kz-cell p${n.colour}` : 'kz-cell'; });
   $('next').setAttribute('aria-label', `Hierna: ${n.cells.length === 1 ? 'één kiezel' : `${n.cells.length} kiezels`}, ${MARKS[n.colour]}`);
@@ -202,7 +205,10 @@ function end() {
   $('endBest').textContent = record ? (best ? 'Je beste tot nu toe.' : 'Je eerste score op dit tempo.') : `Je beste: ${best} punten.`;
   $('end').hidden = false;
   $('tools').hidden = true;
-  status('Het bakje is vol.');
+  // one way on: the card's own button (not a second one below it)
+  const again = $('newPuzzle');
+  if (again) again.hidden = true;
+  status('');
   if (!document.querySelector('dialog[open]')) $('againBtn').focus({ preventScroll: true });
 }
 
