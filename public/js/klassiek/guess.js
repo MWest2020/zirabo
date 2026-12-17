@@ -8,7 +8,8 @@
 import { makeRng } from './rng.js';
 
 export const WR_LEVELS = ['4', '5', '6'];
-export const WR_LABELS = { 4: '4 letters', 5: '5 letters', 6: '6 letters' };
+// the first label carries the word (like Schenken's "4 kleuren"), so the switch and the language fit one row on a phone
+export const WR_LABELS = { 4: '4 letters', 5: '5', 6: '6' };
 export const WR_LANGS = ['nl', 'en'];
 export const TRIES = 6;
 

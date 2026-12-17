@@ -7,6 +7,7 @@ import { loadProgress, saveProgress, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
 import { tx } from './lang.js';
+import { decorateEnd } from './endcard.js';
 
 const GAME = 'schenken';
 const MAX_UNDO = 300;
@@ -251,6 +252,9 @@ function finish(ms, fresh) {
   status('');
   const line = tx(`Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`, `Solved in ${st.moves} ${st.moves === 1 ? 'move' : 'moves'}, ${formatTime(ms)}.`);
   $('doneLine').textContent = line;
+  $('doneMoves').textContent = String(st.moves);
+  $('doneTime').textContent = formatTime(ms);
+  decorateEnd($('doneCard'));
   if (fresh) say(line);
   $('doneCard').hidden = false;
   $('tools').hidden = true;

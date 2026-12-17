@@ -194,6 +194,9 @@ export const EN = {
   // Tweeling
   'Tweeling · Zirabo': 'Twins · Zirabo',
   'Punten': 'Points',
+  'Rijen': 'Rows',
+  'Zetten': 'Moves',
+  'Opgelost': 'Solved',
   'Beste': 'Best',
   'Geen zet meer': 'No moves left',
   'Geen zet meer.': 'No moves left.',

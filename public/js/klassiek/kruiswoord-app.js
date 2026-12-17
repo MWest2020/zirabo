@@ -5,6 +5,7 @@ import { generateCrossword, KW_LEVELS, KW_LABELS, KW_LANGS, cellsOfEntry, nextSq
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx, lang } from './lang.js';
+import { showEnd } from './endcard.js';
 
 const GAME = 'kruiswoord';
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
@@ -376,6 +377,7 @@ function finish(ms, fresh) {
   render();
   bindLevels(ctx, KW_LABELS);
   renderMore(ctx);
+  if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
 }
 
 function status(text) { $('status').textContent = text; }

@@ -8,6 +8,7 @@ import { loadProgress, saveProgress, loadPref, savePref, isNativeApp } from './p
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
 import { tx } from './lang.js';
+import { decorateEnd } from './endcard.js';
 
 const GAME = 'kiezels';
 const FADE_MS = 240;
@@ -212,9 +213,11 @@ function end() {
   saveProgress(GAME, ctx.level, ctx.pick.id, null);
   puzzleFinished(ctx);
   $('app').dataset.done = 'true';
-  $('endScore').textContent = tx(`${g.score} ${g.score === 1 ? 'punt' : 'punten'} · ${g.rows} ${g.rows === 1 ? 'rij' : 'rijen'}`,
-    `${g.score} ${g.score === 1 ? 'point' : 'points'} · ${g.rows} ${g.rows === 1 ? 'row' : 'rows'}`);
-  $('endBest').textContent = record ? (best ? 'Je beste tot nu toe.' : 'Je eerste score op dit tempo.') : tx(`Je beste: ${best} punten.`, `Your best: ${best} points.`);
+  $('endScore').textContent = String(g.score);
+  $('endRows').textContent = String(g.rows);
+  $('endBest').textContent = String(Math.max(best, g.score));
+  $('endNote').textContent = record ? (best ? tx('Je beste tot nu toe.', 'Your best so far.') : tx('Je eerste score op dit tempo.', 'Your first score at this pace.')) : '';
+  decorateEnd($('end'), 'over');
   $('end').hidden = false;
   $('tools').hidden = true;
   // one way on: the card's own button (not a second one below it)

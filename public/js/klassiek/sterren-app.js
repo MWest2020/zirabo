@@ -7,6 +7,7 @@ import {
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx } from './lang.js';
+import { showEnd } from './endcard.js';
 
 const GAME = 'sterren';
 const MAX_UNDO = 500;
@@ -246,6 +247,7 @@ function finish(ms, fresh) {
   render();
   bindLevels(ctx, STERREN_LABELS);
   renderMore(ctx);
+  if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
 }
 
 function status(text) { $('status').textContent = text; }

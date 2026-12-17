@@ -91,6 +91,9 @@ dialog.how::backdrop { background: rgba(12, 14, 20, .5); }
   border-radius: 22px;
   background: var(--accent-soft, var(--bg-2, #eee));
 }
+/* the puzzle's own drawing (its tile on the home): bigger, its plate is the frame */
+.how-art.how-pic { width: 112px; height: 112px; margin-bottom: 12px; border-radius: 0; background: none; }
+.how-art.how-pic .z-art { width: 112px; height: 112px; }
 .how-art .how-mark { width: 46px; height: 46px; color: var(--accent, #333); fill: var(--accent-soft, #eee); }
 .how-art img { display: block; }
 dialog.how h2 {
