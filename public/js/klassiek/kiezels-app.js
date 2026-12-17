@@ -1,9 +1,8 @@
-// Kiezels page: small groups of pebbles fall into a narrow tray; a full row clears, a full row in one
-// colour counts three times, and after a clear every loose pebble rolls down on its own. Behind the
-// flag `kiezels`. Endless (no puzzle of the day, no archive): the easiest pace is free, the others
+// Kiezels page: groups of four pebbles (seven shapes) fall into a tray of 11 by 18; a full row clears
+// and the rows above move down, more rows at once count more. Behind the flag `kiezels`. Endless (no puzzle of the day, no archive): the easiest pace is free, the others
 // belong to the full version. Rules in kiezels.js; why it is our own game: docs/design.md#kiezels-17-dec-2026.
 import {
-  W, H, KZ_LEVELS, KZ_LABELS, KZ_SPEED, newGame, nextPiece, move, rotate, fits, fullRows, settle, snapshot, restore,
+  W, H, KZ_LEVELS, KZ_LABELS, KZ_SPEED, SHAPES, cellsOf, newGame, nextPiece, move, rotate, fits, fullRows, settle, snapshot, restore,
 } from './kiezels.js';
 import { loadProgress, saveProgress, loadPref, savePref, isNativeApp } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished, puzzleUrl } from './shell.js';
@@ -11,7 +10,10 @@ import { randomSeed } from './rng.js';
 
 const GAME = 'kiezels';
 const FADE_MS = 240;
-const MARKS = ['', 'stip', 'ring', 'streep', 'kruis'];
+const MARKS = ['', 'stip', 'ring', 'streep', 'kruis', 'driehoek', 'twee stippen', 'ruit'];
+/** The preview box: 4 columns by 2 rows holds every group in its first turn. */
+const NEXT_W = 4;
+const NEXT_H = 2;
 
 const st = {
   ctx: null,
@@ -112,6 +114,12 @@ function fall() {
   land();
 }
 
+/** One row down by the player's hand; the clock starts a fresh row of time. */
+function softDrop() {
+  fall();
+  if (st.running) schedule();
+}
+
 function dropNow() {
   if (!live()) return;
   const p = st.g.piece;
@@ -130,7 +138,7 @@ function land() {
   if (full.length && !reduced()) {
     st.busy = true;
     stop();
-    draw(before, null, new Set(full.map((f) => f.row)));
+    draw(before, null, new Set(full));
     setTimeout(() => { st.busy = false; settled(); run(); }, FADE_MS);
     return;
   }
@@ -142,11 +150,8 @@ function settled() {
   render();
   persist();
   if (r.over) { end(); return; }
-  if (r.rows) {
-    const mono = r.steps.reduce((n, s) => n + s.mono, 0);
-    const chain = r.steps.length > 1 ? ` Een kettingreactie van ${r.steps.length}!` : '';
-    status(`${r.rows === 1 ? 'Een rij' : `${r.rows} rijen`} weg${mono ? ', in één kleur' : ''}: +${r.points}.${chain}`);
-  } else status(rowsLine());
+  if (r.rows) status(`${r.rows === 1 ? 'Een rij weg' : `${r.rows} rijen tegelijk weg`}: +${r.points}.`);
+  else status(rowsLine());
 }
 
 const rowsLine = () => `Rijen: ${st.g.rows}.`;
@@ -159,22 +164,21 @@ function buildTray() {
   for (let i = 0; i < W * H; i++) tray.append(h('span', { class: 'kz-cell' }));
   const next = $('next');
   next.textContent = '';
-  for (let i = 0; i < 9; i++) next.append(h('span', { class: 'kz-cell' }));
+  for (let i = 0; i < NEXT_W * NEXT_H; i++) next.append(h('span', { class: 'kz-cell' }));
 }
 
 function render() {
   const { g } = st;
   draw(g.board, g.over ? null : g.piece, null);
-  // the next group, in a 3×3 box
+  // the next group in its first turn, centred in the 4×2 box
   const n = nextPiece(g);
-  // centred in the box
   const rs = n.cells.map(([r]) => r);
   const cs = n.cells.map(([, c]) => c);
-  const minR = Math.min(...rs) - Math.floor((3 - (Math.max(...rs) - Math.min(...rs) + 1)) / 2);
-  const minC = Math.min(...cs) - Math.floor((3 - (Math.max(...cs) - Math.min(...cs) + 1)) / 2);
-  const on = new Set(n.cells.map(([r, c]) => (r - minR) * 3 + (c - minC)));
+  const minR = Math.min(...rs) - Math.floor((NEXT_H - (Math.max(...rs) - Math.min(...rs) + 1)) / 2);
+  const minC = Math.min(...cs) - Math.floor((NEXT_W - (Math.max(...cs) - Math.min(...cs) + 1)) / 2);
+  const on = new Set(n.cells.map(([r, c]) => (r - minR) * NEXT_W + (c - minC)));
   [...$('next').children].forEach((cell, i) => { cell.className = on.has(i) ? `kz-cell p${n.colour}` : 'kz-cell'; });
-  $('next').setAttribute('aria-label', `Hierna: ${n.cells.length === 1 ? 'één kiezel' : `${n.cells.length} kiezels`}, ${MARKS[n.colour]}`);
+  $('next').setAttribute('aria-label', `Hierna: vier kiezels, ${MARKS[n.colour]}`);
   $('score').textContent = String(g.score);
 }
 
@@ -243,15 +247,16 @@ function bindKeys() {
     if (!live()) return;
     if (k === 'ArrowLeft') { e.preventDefault(); act(() => move(st.g, -1)); }
     else if (k === 'ArrowRight') { e.preventDefault(); act(() => move(st.g, 1)); }
-    else if (k === 'ArrowUp' || k === 'x' || k === 'X') { e.preventDefault(); act(() => rotate(st.g)); }
-    else if (k === 'ArrowDown') { e.preventDefault(); fall(); if (st.running) schedule(); }
+    else if (k === 'ArrowUp' || k === 'x' || k === 'X') { e.preventDefault(); act(() => rotate(st.g, 1)); }
+    else if (k === 'z' || k === 'Z') { e.preventDefault(); act(() => rotate(st.g, -1)); }
+    else if (k === 'ArrowDown') { e.preventDefault(); softDrop(); }
     else if (k === ' ') { e.preventDefault(); dropNow(); }
   });
 }
 
 /**
- * On the tray itself: a tap turns the group, a sideways drag moves it column by column, a quick swipe
- * down lets it fall. When paused, a tap goes on.
+ * On the tray itself: a tap turns the group, a sideways drag moves it column by column, a slow drag
+ * down moves it down row by row (and never ends in a drop), a quick swipe down lets it fall. When paused, a tap goes on.
  */
 function bindTouch() {
   const tray = $('tray');
@@ -259,7 +264,7 @@ function bindTouch() {
   tray.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     // a gesture belongs to the group that was falling when it started
-    t = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, at: performance.now(), moved: 0, i: st.g?.i };
+    t = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, lastY: e.clientY, at: performance.now(), moved: 0, down: 0, i: st.g?.i };
     tray.setPointerCapture?.(e.pointerId);
   });
   tray.addEventListener('pointermove', (e) => {
@@ -268,6 +273,16 @@ function bindTouch() {
     if (!(cw > 0)) return;
     while (e.clientX - t.last >= cw) { t.last += cw; t.moved++; act(() => move(st.g, 1)); }
     while (t.last - e.clientX >= cw) { t.last -= cw; t.moved++; act(() => move(st.g, -1)); }
+    // a slow drag straight down: row by row (a quick swipe drops it all the way on release)
+    const ch = tray.clientHeight / H;
+    const slow = (e.clientY - t.y) / Math.max(1, performance.now() - t.at) <= 0.35;
+    if (!t.moved && slow && ch > 0) {
+      while (e.clientY - t.lastY >= ch * 1.5 && live() && t.i === st.g.i) {
+        t.lastY += ch;
+        t.down++;
+        softDrop();
+      }
+    }
   });
   const up = (e) => {
     if (!t || e.pointerId !== t.id) return;
@@ -275,13 +290,14 @@ function bindTouch() {
     const dy = e.clientY - t.y;
     const dt = Math.max(1, performance.now() - t.at);
     const moved = t.moved;
+    const down = t.down;
     const same = t.i === st.g?.i;
     t = null;
     if (e.type === 'pointercancel') return;
     if (st.paused) { if (Math.hypot(dx, dy) < 12) togglePause(); return; }
     if (!same) return;
-    if (!moved && dy > 48 && Math.abs(dx) < dy && dy / dt > 0.35) { dropNow(); return; }
-    if (!moved && Math.hypot(dx, dy) < 12) act(() => rotate(st.g));
+    if (!moved && !down && dy > 48 && Math.abs(dx) < dy && dy / dt > 0.35) { dropNow(); return; }
+    if (!moved && !down && Math.hypot(dx, dy) < 12) act(() => rotate(st.g, 1));
   };
   tray.addEventListener('pointerup', up);
   tray.addEventListener('pointercancel', up);
@@ -294,13 +310,13 @@ function testHook() {
   window.__kzTest = {
     state: () => ({ ...snapshot(st.g), colour: st.g.piece.colour, shape: st.g.piece.shape, running: st.running, over: st.g.over, ended: st.ended }),
     setBoard(rows) {
-      // rows: strings of W characters, top first, '.' empty or 1..4; aligned to the bottom
+      // rows: strings of W characters, top first, '.' empty or 1..7; aligned to the bottom
       st.g.board.fill(0);
       rows.forEach((row, k) => { [...row].forEach((ch, c) => { st.g.board[(H - rows.length + k) * W + c] = ch === '.' ? 0 : Number(ch); }); });
       render();
     },
-    setPiece(cells, colour, r, c) {
-      Object.assign(st.g.piece, { cells, colour, r, c, shape: 'test' });
+    setPiece(shape, rot, r, c) {
+      Object.assign(st.g.piece, { shape, rot, cells: cellsOf(shape, rot), colour: SHAPES[shape].colour, r, c });
       render();
     },
   };

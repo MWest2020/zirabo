@@ -129,11 +129,13 @@ A home (`/puzzels/`, "Zirabo · Puzzels") in sections: **Woorden** (Honeybomb, w
 the date (Europe/Amsterdam), so it works offline. The archive (30 days) and endless new puzzles
 belong to the full version (€1 once). Design and rules: [docs/design.md](docs/design.md#puzzle-platform-klassiek-14-dec-2026).
 
-- **Kiezels** (section **Klassiekers**, flag `kiezels`, `/klassiek/kiezels/`): Zirabo's own falling
-  game. Groups of one to three pebbles fall into a narrow tray; a full row clears, a row in one colour
-  counts three times, and loose pebbles roll down after a clear. Three fixed paces (Rustig is free,
-  endless); no puzzle of the day, no archive. Rules `public/js/klassiek/kiezels.js`, page
-  `kiezels-app.js`; why it is our own: [docs/design.md](docs/design.md#kiezels-17-dec-2026).
+- **Kiezels** (section **Klassiekers**, flag `kiezels`, `/klassiek/kiezels/`): Zirabo's calm falling
+  game. Groups of four pebbles, the seven classic shapes from a seeded bag of seven, fall into a tray of
+  11 by 18; they turn (with small shifts against a wall), a full row clears and the rows above move
+  down, more rows at once count more. Round pebbles in our own colours and marks, no landing shadow.
+  Three fixed paces (Rustig is free, endless); no puzzle of the day, no archive. Rules
+  `public/js/klassiek/kiezels.js`, page `kiezels-app.js`; what keeps it our own:
+  [docs/design.md](docs/design.md#kiezels-17-dec-2026).
 
 - **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
   the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;

@@ -29,8 +29,10 @@
   --z-stars: #7b4fa3;       --z-stars-soft: #ece3f5;  --z-stars-ink: #573382;  --z-stars-on: #ffffff;
   --z-guess: #1d6f80;       --z-guess-soft: #d7edf1;  --z-guess-ink: #134f5c;  --z-guess-on: #ffffff;
   --z-pebble: #56688a;      --z-pebble-soft: #e1e6ef; --z-pebble-ink: #36465f; --z-pebble-on: #ffffff;
-  /* Kiezels' four pebble colours (each also has its own mark: dot, ring, bar, cross) */
+  /* Kiezels' seven pebble colours, one per group of four (each also has its own mark: dot, ring, bar,
+     cross, triangle, two dots, diamond) */
   --z-kz1: #e9a493; --z-kz2: #9fcd9c; --z-kz3: #a2bbe6; --z-kz4: #e9cb7f;
+  --z-kz5: #c3aee6; --z-kz6: #8fd0cc; --z-kz7: #c9c1ae;
   --z-pour: #9c3d6b;       --z-pour-soft: #f6e1ea;   --z-pour-ink: #74284d;   --z-pour-on: #ffffff;
   --z-twin: #5d6a14;        --z-twin-soft: #ebeed6;   --z-twin-ink: #424c0b;   --z-twin-on: #ffffff;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
@@ -77,6 +79,7 @@
     --z-guess: #6cc3d3;  --z-guess-soft: #183338;  --z-guess-ink: #a8e2eb;  --z-guess-on: #13161d;
     --z-pebble: #a3b4d6; --z-pebble-soft: #242a38; --z-pebble-ink: #c9d4ec; --z-pebble-on: #13161d;
     --z-kz1: #9a5546; --z-kz2: #3e7347; --z-kz3: #4a62a0; --z-kz4: #7a5f22;
+    --z-kz5: #6c5494; --z-kz6: #2e6b6a; --z-kz7: #5e594d;
     --z-pour: #ea8fb8;  --z-pour-soft: #3a2230;  --z-pour-ink: #f5bdd5;  --z-pour-on: #13161d;
     --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
     --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
@@ -116,6 +119,7 @@
   --z-guess: #6cc3d3;  --z-guess-soft: #183338;  --z-guess-ink: #a8e2eb;  --z-guess-on: #13161d;
   --z-pebble: #a3b4d6; --z-pebble-soft: #242a38; --z-pebble-ink: #c9d4ec; --z-pebble-on: #13161d;
   --z-kz1: #9a5546; --z-kz2: #3e7347; --z-kz3: #4a62a0; --z-kz4: #7a5f22;
+  --z-kz5: #6c5494; --z-kz6: #2e6b6a; --z-kz7: #5e594d;
   --z-pour: #ea8fb8;  --z-pour-soft: #3a2230;  --z-pour-ink: #f5bdd5;  --z-pour-on: #13161d;
   --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
   --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
