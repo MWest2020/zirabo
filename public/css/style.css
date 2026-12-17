@@ -865,3 +865,28 @@ button { font: inherit; }
   .app[data-kiss] .slot i { width: 9px; height: 9px; }
   .app[data-kiss] .word-line { display: grid; place-items: center; min-height: 64px; border-radius: 16px; background: var(--bg-2); box-shadow: inset 0 1px 2px var(--hb-rim); }
 }
+
+/* the result in the shape of the other games' end cards: a medal in honey, the title in the serif, the
+   numbers as one list of label and value */
+.app[data-kiss] .result::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: var(--honey);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 30px no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 30px no-repeat, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.app[data-kiss] .result .nums { flex-direction: column; gap: 0; width: min(100%, 240px); margin: 0 auto 6px; }
+.app[data-kiss] .result .num { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink-soft) 28%, transparent); }
+.app[data-kiss] .result .num:last-child { border-bottom: 0; }
+.app[data-kiss] .result .num b { font-size: 1.0625rem; font-weight: 700; }
+.app[data-kiss] .result .num small { font-size: 1.0625rem; color: var(--ink-soft); text-transform: capitalize; }
+.app[data-kiss] .result :is(.btn-share, .practice-actions) { align-self: center; }
+/* the field for the word being made shows only while there is one */
+.app[data-kiss] .word-line:empty { background: none; box-shadow: none; }

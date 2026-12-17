@@ -636,7 +636,7 @@ function showLockedPage(ctx) {
     : tx(`${puzzleTitle(ctx.pick)} hoort bij de volledige versie.`, `${puzzleTitle(ctx.pick)} comes with the full version.`);
   const fresh = replacing(h('a', { class: 'kl-btn', id: 'freePuzzle', href: puzzleUrl(ctx.game, free, { seed: randomSeed() }) }, 'Nieuwe puzzel (gratis)'));
   const daily = ctx.daily === false ? null : replacing(h('a', { class: 'kl-btn', href: puzzleUrl(ctx.game, ctx.level) }, 'Puzzel van vandaag'));
-  main.append(h('div', { class: 'kl-locked' }, h('p', {}, text), h('div', { class: 'kl-actions' }, fresh, daily, open)));
+  main.append(h('div', { class: 'kl-locked' }, h('h2', {}, 'Volledige versie'), h('p', {}, text), h('div', { class: 'kl-actions' }, open, fresh, daily)));
 }
 
 /**
