@@ -907,3 +907,45 @@ full row and the one-colour bonus, the cascade and its chain, the seeded bag, th
 `tests/e2e/kiezels.spec.mjs` (tile in Klassiekers, keys and the pace on desktop, tap, drag, swipe and
 buttons on touch, a cleared row through a test hook on localhost only, pause on the card, P and the
 background, the end card and the best after a reload, a kept game, locked paces, flag off).
+
+## The layout grid (17 Dec 2026)
+
+Mark, 17 Dec (mail, after trying the previews, with two screenshots): "Overal moet de app er echt
+beter uitzien. Dit is slordig werk, zie de screens. Geen aligning van CSS, schots en scheef." Sudoku's
+tool buttons overlapped and spilled their labels, Schenken's tubes stood in a ragged left-hand grid
+with the counter, undo and "Nieuwe puzzel" each somewhere else. Bazibo is the bar.
+
+- **One column per page** (`public/css/klassiek.css`, "the layout grid"): every game page is one
+  centred column, and everything in it is exactly as wide as the board: the header, the level switch,
+  the status line, the tool row, the bar under the game. On a phone the column is the screen minus
+  16px each side; at most 560px; on a short, wide screen (a laptop) it narrows until the board and its
+  rows fit the height (`--play` from `--reserve`, the height of everything around the board, per game).
+  The column is a size container, so boards measure the column (`cqw`), not the window.
+- **One spacing scale** (4, 8, 12, 16, 24) and **one height per kind of control**: every button 48px,
+  every switch 44px. A row of buttons shares the width equally (the tool row is a grid of equal
+  columns, the bar under the game splits evenly, a card's buttons grow to full width when they wrap).
+- **The level switch** spans the column in equal parts (a longer label takes what it needs); a level
+  of the full version carries a small drawn lock in the text colour instead of the emoji (which
+  differed per phone and pushed the label onto two lines). Kruiswoord and Woordraden put the puzzle's
+  language beside the levels, or on its own centred row under them on a phone.
+- **Per game:** Schenken's tubes stand in one row up to seven, otherwise two equal rows (8: 4+4, 10:
+  5+5, 12: 6+6), each tube as wide as its share of the column (at most 60px); the move counter is a
+  quiet cell in the tool row. Tweeling's points, best and undo are one row above the board. Kiezels'
+  tray stands in the middle with "Hierna" in a quiet row above it. Woordraden's board follows the
+  height, so board and keyboard fit together. Woordzoeker's word list, every status line and the locked
+  page are centred. The archive's select carries our own chevron, inset like the buttons' padding. The
+  home's gear lines up with the right edge of the tiles. Honeybomb's header keeps one row on a phone
+  (the logo makes room for "Vrij spel" and the level).
+- **Board text follows the column** (`cqw`), not the window, so a board narrowed to fit a laptop's
+  height keeps its letters inside its squares.
+- **The status line keeps its room** under the board even when empty, so the rows below never jump
+  when a message appears.
+- **Header:** the name takes the room between the round buttons and ends in "…" rather than pushing
+  them out; on a phone the puzzle's mark makes room for the name.
+- **Tests:** `tests/e2e/layout.spec.mjs` opens every page (home, Instellingen, Honeybomb, every game,
+  the unlock card) at 360×640, 390×844, 768×1024 and 1280×800 in every browser of the suite and fails
+  when anything sticks out of the window, a label spills out of its button, switch, pill or title,
+  the buttons of a row differ in top or height, a row is not exactly as wide as the header, or the
+  column or the play area is off centre; and checks Schenken's rows for 6, 8, 10 and 12 tubes.
+  `node scripts/page-shots.mjs <dir>` takes the same pages at the four sizes in light and dark, Dutch and
+  English, for a look by eye; `node scripts/contact-sheet.mjs` puts shots side by side.

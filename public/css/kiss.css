@@ -17,9 +17,8 @@
   font-size: 15px;
 }
 /* the bar under a game: "Nieuwe puzzel · Makkelijk" and Archief on one row on a phone */
-[data-kiss] .kl-more { gap: 6px; }
 [data-kiss] .kl-more .kl-btn { padding-inline: 12px; }
-[data-kiss] .kl-more select { padding-inline: 8px; }
+[data-kiss] .kl-more select { padding-left: 8px; } /* the right keeps room for the chevron */
 /* Honeybomb */
 [data-kiss] .foot a { white-space: nowrap; }
 [data-kiss] .tagline { text-wrap: balance; }
@@ -27,10 +26,10 @@
 
 /* ---------- icon buttons (the tools under a board) ---------- */
 
+/* as wide as their row allows (klassiek.css .sd-tools: equal columns under the board) */
 [data-icons] { justify-content: center; }
 [data-icons] .kl-btn {
-  flex: 0 0 auto;
-  width: 56px;
+  min-width: 48px;
   height: 48px;
   padding: 0;
 }

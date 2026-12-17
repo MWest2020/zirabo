@@ -26,9 +26,12 @@
     </header>
     <div class="kl-levels" role="group" aria-label="Formaat" id="levels"></div>
     <p class="kl-meta" id="meta"></p>
-    <div class="tw-scores">
-      <p class="tw-score"><span class="tw-label">Punten</span> <span id="score">0</span></p>
-      <p class="tw-score"><span class="tw-label">Beste</span> <span id="best">0</span></p>
+    <div class="tw-bar" id="tools">
+      <div class="tw-scores">
+        <p class="tw-score"><span class="tw-label">Punten</span> <span id="score">0</span></p>
+        <p class="tw-score"><span class="tw-label">Beste</span> <span id="best">0</span></p>
+      </div>
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" disabled>↶ Ongedaan</button>
     </div>
     <main>
       <div class="tw-board" id="grid" role="group" aria-label="Tweeling. Veeg, of gebruik de pijltjes of W A S D, om alle tegels te schuiven."></div>
@@ -41,9 +44,6 @@
       </section>
     </main>
     <p class="kl-status" id="status" aria-live="polite"></p>
-    <div class="sd-tools" id="tools">
-      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" disabled>↶ Ongedaan</button>
-    </div>
     <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
     <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
   </div>

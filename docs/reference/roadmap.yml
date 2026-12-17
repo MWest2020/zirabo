@@ -110,6 +110,10 @@ items:
     title: "Kiezels (Mark 17 Dec: \"Dat soort klassiekers wil je\"): Zirabo's own calm falling game in the new section Klassiekers: groups of one to three pebbles, a full row clears, a row in one colour counts three times, loose pebbles roll down after a clear; three fixed paces (Rustig free, endless); touch and keys; behind the flag kiezels ('preview')"
     status: done
     evidence: "PR #33: tests/unit/kiezels.test.mjs (pieces of one to three only, turns and walls, row clear, one-colour bonus, cascade chain, seeded bag, end, kept game), tests/unit/zirabo-style.test.mjs (pebble marks AA in both themes), tests/e2e/kiezels.spec.mjs (keys and fixed pace, touch tap/drag/swipe/buttons, clear, pause, end card and best, locked paces, flag off)"
+  - id: layout-grid
+    title: "The layout grid (Mark 17 Dec: \"Geen aligning van CSS, schots en scheef\"): every Zirabo page one centred column as wide as the board, one spacing scale, buttons 48px and switches 44px, rows of equal buttons, a drawn lock on locked levels, Schenken's tubes in balanced rows by count, Tweeling's scores and undo in one row, Kiezels' tray centred, Woordraden's board following the height, Honeybomb's header on one row"
+    status: done
+    evidence: "PR feat/polish: tests/e2e/layout.spec.mjs (every page at 360x640, 390x844, 768x1024, 1280x800 in every browser: nothing off screen, no label spilling, rows one top and height, rows as wide as the header, column and play area centred; Schenken rows 6/4+4/5+5/6+6), before/after shots and contact sheet"
   - id: tweeling
     title: "Tweeling (Mark 17 Dec: \"Dat soort klassiekers wil je\"): slide the tiles, two equal tiles become one, 4×4 free, 5×5 and 6×6 with the full version; undo one move (never a different new tile), best score per size on the device, swipe and arrow keys, a calm end card; own name and tile look; new home section Klassiekers; behind the flag tweeling ('preview')"
     status: done
