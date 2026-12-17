@@ -38,7 +38,7 @@ async function boot() {
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
   st.puzzle = generateWordSearch({ words: theme.words, size: size.size, count: size.words, seed: ctx.pick.seed, theme: theme.id });
-  $('meta').textContent = `${puzzleTitle(ctx.pick)} · Thema: ${theme.title}`;
+  $('meta').textContent = [puzzleTitle(ctx.pick), `Thema: ${theme.title}`].filter(Boolean).join(' · ');
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 

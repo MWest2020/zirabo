@@ -233,7 +233,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   text-align-last: center;
   border-radius: var(--z-radius-s);
   border: 1.5px solid var(--z-line-strong);
-  background: var(--z-surface);
+  background-color: var(--z-surface);
   font-weight: 600;
 }
 
