@@ -214,7 +214,7 @@ function bindInput() {
       if (!st.anchor) {
         st.anchor = st.cursor;
         st.sel = [];
-        status(tx(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`, `Start at ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Go to the last letter and press Enter again.`));
+        status(tx(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`, `Starting at ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Go to the last letter and press Enter again.`));
       } else {
         const sel = lineCells(st.anchor, st.cursor, n);
         st.anchor = null;
