@@ -100,6 +100,10 @@ scripts/deploy.sh            # production branch (main): https://honeybomb.pages
 scripts/deploy.sh preview    # preview of the current branch: https://<branch>.honeybomb.pages.dev
 ```
 
+A branch preview is the **test build**: every level, the archive and every game open, with a
+"Testversie" badge; never on `honeybomb.pages.dev`, the public domain or in the app
+([docs/how-to/test-build.md](docs/how-to/test-build.md)).
+
 The script reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (or
 `~/.config/cloudflare/worldofnines.env`). Before it uploads, it runs the validator and the unit tests.
 
@@ -156,7 +160,8 @@ belong to the full version (€1 once). Design and rules: [docs/design.md](docs/
   `platform.flags` (`code-tellen`, `apparaten-vergeten`, `code-ophalen`), all `"preview"`: previews and
   app test builds only. Details: [docs/design.md](docs/design.md#the-codes-devices-16-dec-2026).
 - **Preview:** `scripts/deploy.sh preview` on the branch, then
-  `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview).
+  `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview); everything is open there
+  (the test build, [docs/how-to/test-build.md](docs/how-to/test-build.md)).
 
 ## Android app
 

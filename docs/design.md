@@ -1110,6 +1110,7 @@ characters, no sound) and the celebration is one small burst; Sterren's five siz
 switch; Kiezels' "Hierna" box is small; an end card in Woordraden's narrow four-letter panel is tight; a
 board on a tall phone is limited by the width, so room is left above and below it (most on Schenken and
 Tweeling, and above Honeybomb's start card); Kruiswoord's squares on a 360×640 phone are small.
+<<<<<<< HEAD
 
 **Contrast and both languages (17 Dec, 22:25 and 22:52, Mark after the preview):** "Iets meer contrast in
 de kleuren" and "niet alles is in Nederlands en Engels". The palette went a notch up in both themes (deeper
@@ -1120,6 +1121,8 @@ that is the same in both and is not a shared word (`tests/e2e/english.spec.mjs`,
 found nothing left on the Zirabo pages. Woordzoeker's word lists are Dutch only: the English page now says
 so ("Theme (Dutch words)"). What a player on the public site or in the app sees is decided by the flags
 `taal-en` and `kiss` (both 'preview'): with them off everything but Honeybomb is Dutch only.
+=======
+>>>>>>> origin/main
 
 ## English for the whole platform (17 Dec 2026)
 

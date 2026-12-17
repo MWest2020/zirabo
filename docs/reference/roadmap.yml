@@ -126,6 +126,10 @@ items:
     title: "The visual language, second pass (Mark wants it right before it goes anywhere): one end card for every game with a short calm celebration, how-to cards with the puzzle's own drawing, the unlock card built like them, liquid in Schenken's glasses, narrow boards close to their rail on a laptop, Honeybomb's result over the comb and a fuller rail, Kruiswoord fitting 360x640, Woordraden's language beside its switch"
     status: done
     evidence: "PR #42: tests/e2e/layout.spec.mjs (every game fits at six sizes, Kruiswoord too; Woordraden really played to its end card, Enter does not skip it), tests/unit/pages.test.mjs (how-to pictures equal the home's tiles); Schenken, Tweeling and Woordraden played to their real end in the browser; agy review rounds 3 to 5 (7, 8, 8 out of 10; the aim of 8.5 not reached); shots and round2.png in ~/.local/state/experiments/shots-zirabo-fable/"
+  - id: contrast-both-languages
+    title: "Contrast a notch up and every string in both languages (Mark 17 Dec after the preview: \"iets meer contrast in de kleuren\", \"niet alles is in Nederlands en Engels\"): deeper ink, firmer lines and edges in both themes, still AA; a test that reads every page and card in Dutch and English and fails on a text that is the same in both"
+    status: done
+    evidence: "PR #43: tests/unit/zirabo-style.test.mjs (every pair AA or better with the new palette), tests/e2e/english.spec.mjs 'both languages' (17 pages and cards, one end card really played: nothing untranslated on the Zirabo pages); Woordzoeker's English page names its Dutch word lists; branch preview design-contrast-languages.honeybomb.pages.dev"
   - id: taal-en
     title: "The platform in English (Mark's browser had machine-translated a Dutch page into \"Notes / Knowledge / Undone\"): every Zirabo page, the unlock card and the adult question in Dutch or English, chosen in Instellingen › Taal, else Honeybomb's choice, else the browser; behind the flag taal-en ('preview')"
     status: done
@@ -182,6 +186,10 @@ items:
     title: "Zirabo's public site https://zirabo.westerweel.work: landing page (what Zirabo is, coming soon to Google Play) and the privacy policy /privacy/ (nl + en), its own Pages project zirabo without any puzzle or script; the acceptance site stays behind Access; Play forms and play-listing.py use its addresses"
     status: done
     evidence: "PR #18 (4808da4; tests/unit/site.test.mjs, agy review fixed; store/forms.md step 6 and 13, store/listing-nl.md and scripts/play-listing.py contactWebsite use the new addresses, Play Console itself still Mark's step); 16 Dec 2026 ~02:00 CET: Pages project zirabo + CNAME zirabo.westerweel.work (proxied), curl: / and /privacy/ 200 over HTTPS, /puzzels/ /klassiek/sudoku/ /r/1 /js/theme.js 404, CSP script-src 'none'; honeybomb.pages.dev and *.honeybomb.pages.dev still 302 to cloudflareaccess.com"
+  - id: test-build
+    title: "Test build (Mark, 17 Dec 2026: \"can you do a full unlock on the zirabo preview page?\"): every branch preview (<branch>.honeybomb.pages.dev) has every level, the archive and every game open with a \"Testversie\" badge; never honeybomb.pages.dev, honeybomb.westerweel.work or the app (scripts/check-no-test-build.mjs in npm test, CI, deploy.sh, build-app and on the AAB; host check in test-unlock.js); done when a branch preview shows the badge with everything open and the AAB check is green"
+    status: done
+    evidence: "PR #43 (0e42f53; agy reviewed three times, last 'no blocking findings'; CI green incl. Playwright on Chromium, Firefox, WebKit and the AAB check 'no test build in base/assets/public'); 17 Dec 2026 ~21:00 UTC: preview of main as branch testversie, Cloudflare API: deployment 4a0e051a, environment preview, commit 0e42f53, stage deploy success, alias https://testversie.honeybomb.pages.dev (behind Access); production deployment unchanged (29d597ff, 16 Dec); how: docs/how-to/test-build.md"
   - id: play-production
     title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
     status: todo

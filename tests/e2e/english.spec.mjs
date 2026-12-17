@@ -160,7 +160,9 @@ const STATES = [
   }]),
 ];
 for (const [name, path, open] of STATES) {
-  test(`both languages: ${name} has no text that is the same in Dutch and English`, async ({ browser }) => {
+  test(`both languages: ${name} has no text that is the same in Dutch and English`, async ({ browser }, testInfo) => {
+    // the words are the same in every browser: one project reads them (the suite stays inside its time)
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'read once, in desktop Chromium');
     const read = async (lang) => {
       const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json' });
       const page = await ctx.newPage();
