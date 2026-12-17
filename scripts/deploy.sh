@@ -12,6 +12,11 @@
 # The script refuses to deploy when the puzzles fail validation or the unit tests fail.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# anything but nothing or "preview" (a typo) must not fall through to a production deploy
+case "${1:-}" in
+  ""|preview) ;;
+  *) echo "usage: scripts/deploy.sh [preview]" >&2; exit 1 ;;
+esac
 
 if [[ -z "${CLOUDFLARE_API_TOKEN:-}" && -f "$HOME/.config/cloudflare/worldofnines.env" ]]; then
   set -a; . "$HOME/.config/cloudflare/worldofnines.env"; set +a
@@ -26,8 +31,8 @@ branch=main
 dir=public
 if [[ "${1:-}" == "preview" ]]; then
   branch="$(git rev-parse --abbrev-ref HEAD)"
-  # a preview of main (or a detached HEAD) would be the production deployment
-  if [[ "$branch" == "main" || "$branch" == "HEAD" ]]; then
+  # a preview of main (in any case, or a detached HEAD) would be, or look like, production
+  if [[ "$(printf '%s' "$branch" | tr '[:upper:]' '[:lower:]')" == "main" || "$branch" == "HEAD" ]]; then
     echo "deploy.sh preview: check out a branch other than main first (this is '$branch')" >&2
     exit 1
   fi

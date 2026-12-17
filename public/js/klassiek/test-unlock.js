@@ -29,10 +29,14 @@ export function testUnlockOn(flag, { host = '', native = false } = {}) {
 /** The badge's text in the page's language ('nl' or 'en'). */
 export const testText = (flag, key, lang = 'nl') => flag?.strings?.[lang]?.[key] ?? flag?.strings?.nl?.[key] ?? '';
 
+/** The page's language as its <html lang> says ('en…' is English, anything else Dutch). */
+const pageLang = (doc) => (String(doc?.documentElement?.lang ?? '').toLowerCase().startsWith('en') ? 'en' : 'nl');
+
 /**
  * The small "Testversie" badge, fixed at the top of every page (styled here, so no stylesheet of the
  * site carries it; the policy allows styles set from a script). Once per page; pointer-events none,
- * so it never takes a tap. Returns the badge, or null without a body.
+ * so it never takes a tap. Its words follow <html lang>, also when the page sets it later. Returns
+ * the badge, or null without a body.
  */
 export function showTestBadge(flag, doc = globalThis.document) {
   if (!doc?.body) return null;
@@ -42,8 +46,12 @@ export function showTestBadge(flag, doc = globalThis.document) {
   el.id = 'zbTestBadge';
   el.setAttribute('role', 'note');
   el.dataset.testBuild = flag.marker;
-  el.textContent = testText(flag, 'badge');
-  el.title = testText(flag, 'title');
+  const words = () => {
+    const l = pageLang(doc);
+    el.textContent = testText(flag, 'badge', l);
+    el.title = testText(flag, 'title', l);
+  };
+  words();
   Object.assign(el.style, {
     position: 'fixed', top: '0', left: '50%', transform: 'translateX(-50%)', zIndex: '2147483000',
     padding: '2px 10px', font: '600 12px/1.4 system-ui, sans-serif', letterSpacing: '0.02em',
@@ -51,5 +59,7 @@ export function showTestBadge(flag, doc = globalThis.document) {
     borderRadius: '0 0 8px 8px', pointerEvents: 'none', opacity: '0.95',
   });
   doc.body.append(el);
+  const Observer = doc.defaultView?.MutationObserver ?? globalThis.MutationObserver;
+  if (Observer && doc.documentElement) new Observer(words).observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] });
   return el;
 }

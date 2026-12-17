@@ -2,7 +2,8 @@
 // The site runs under `wrangler pages dev`, which applies _headers, _routes.json and Functions.
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 8788;
+// HB_PORT: another port when 8788 is taken (another worktree's server would be reused otherwise)
+const PORT = Number(process.env.HB_PORT) || 8788;
 const webkit = process.env.HB_SKIP_WEBKIT ? [] : [
   { name: 'desktop-webkit', use: { ...devices['Desktop Safari'] } },
   { name: 'iphone-webkit', use: { ...devices['iPhone 14'] } },

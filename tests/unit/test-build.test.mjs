@@ -3,7 +3,7 @@
 // keeps it out of every build that ships.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, copyFileSync, chmodSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -118,6 +118,10 @@ test('the badge: once, never takes a tap, its text from the test build', () => {
   assert.equal(showTestBadge(ON, doc), el);
   assert.equal(made.length, 1);
   assert.equal(showTestBadge(ON, {}), null);
+  // the words follow <html lang>
+  const en = { ...doc, documentElement: { lang: 'en-GB' } };
+  made.length = 0;
+  assert.equal(showTestBadge(ON, en).title, ON.strings.en.title);
   assert.equal(testText(ON, 'settings', 'en'), ON.strings.en.settings);
   assert.equal(testText(ON, 'settings', 'de'), ON.strings.nl.settings);
 });
@@ -152,6 +156,39 @@ test('the guard catches the preview copy (scripts/stage-preview.sh) and a flag f
   }
   // not the build of the site at all
   assert.match(checkDir(join(ROOT, 'docs')).join(), /not a build of the site/);
+});
+
+test('stage-preview.sh never deletes and never writes into a repository (only --check-target, in a fake repository)', () => {
+  // a fresh fake repository with a copy of the script: only its --check-target mode runs, which stops
+  // before anything is made; no real path is ever handed to the script here
+  const fake = mkdtempSync(join(tmpdir(), 'zb-fake-repo-'));
+  const outside = mkdtempSync(join(tmpdir(), 'zb-outside-'));
+  try {
+    mkdirSync(join(fake, 'scripts'));
+    mkdirSync(join(fake, 'app', 'www'), { recursive: true });
+    copyFileSync(join(ROOT, 'scripts/stage-preview.sh'), join(fake, 'scripts/stage-preview.sh'));
+    chmodSync(join(fake, 'scripts/stage-preview.sh'), 0o755);
+    const check = (target) => {
+      try {
+        return execFileSync(join(fake, 'scripts/stage-preview.sh'), ['--check-target', target], { cwd: outside, stdio: 'pipe' }).toString();
+      } catch (e) {
+        return `${e.stderr}`;
+      }
+    };
+    for (const bad of [fake, join(fake, 'app', 'www'), join(fake, 'public'), `${fake}/app/..`, join(fake, 'new-dir'), outside]) {
+      assert.match(check(bad), /refused/, bad);
+    }
+    assert.match(check(join(outside, 'public')), /^allowed: /);
+    assert.match(check('public').trim(), /^allowed: .*zb-outside-[^/]+\/public$/, 'relative to where the caller stands');
+    // --check-target made nothing
+    assert.deepEqual(readdirSync(outside), []);
+  } finally {
+    rmSync(fake, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
+  const src = read('scripts/stage-preview.sh');
+  assert.doesNotMatch(src, /rm -r|rm -f|rm -rf/);
+  assert.ok(src.indexOf('if [ "$check" = true ]') < src.indexOf('mkdir "$abs"'));
 });
 
 test('flagFileOk: comments and the null line only', () => {
@@ -189,7 +226,10 @@ test('deploy.sh: production checks public/ first; a preview deploys the staged c
   const s = read('scripts/deploy.sh');
   assert.match(s, /else\n\s+node scripts\/check-no-test-build\.mjs public\nfi/);
   assert.match(s, /scripts\/stage-preview\.sh "\$dir"/);
-  assert.match(s, /if \[\[ "\$branch" == "main" \|\| "\$branch" == "HEAD" \]\]; then/);
+  assert.match(s, /tr '\[:upper:\]' '\[:lower:\]'\)" == "main" \|\| "\$branch" == "HEAD" \]\]; then/);
+  // an unknown argument (a typo) stops before anything else
+  assert.match(s, /case "\$\{1:-\}" in\n\s+""\|preview\) ;;\n\s+\*\) echo "usage: scripts\/deploy\.sh \[preview\]" >&2; exit 1 ;;\nesac/);
+  assert.ok(s.indexOf('usage: scripts/deploy.sh') < s.indexOf('node generator/validate.mjs'));
   assert.match(s, /npx wrangler pages deploy "\$dir" \\/);
   // the guard runs before wrangler
   assert.ok(s.indexOf('check-no-test-build.mjs public') < s.indexOf('npx wrangler pages deploy'));

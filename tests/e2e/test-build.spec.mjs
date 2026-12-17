@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const ON = readFileSync(new URL('../../scripts/test-build.on.js', import.meta.url), 'utf8');
-const LOCAL = 'http://localhost:8788';
+const LOCAL = `http://localhost:${Number(process.env.HB_PORT) || 8788}`;
 const START = new Date('2026-12-20T09:00:00+01:00');
 const PREVIEW = 'https://feat-test-unlock.honeybomb.pages.dev';
 // every game, with its highest level (never free: the first level is)
