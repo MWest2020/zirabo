@@ -19,6 +19,8 @@
 /* the bar under a game: "Nieuwe puzzel · Makkelijk" and Archief on one row on a phone */
 [data-kiss] .kl-more .kl-btn { padding-inline: 12px; }
 [data-kiss] .kl-more select { padding-left: 8px; } /* the right keeps room for the chevron */
+/* with the drawn lock on the left: as much room on both sides, so the label stands in the true middle */
+[data-kiss] .kl-more select[data-locked] { padding-left: 36px; padding-right: 36px; }
 /* Honeybomb */
 [data-kiss] .foot a { white-space: nowrap; }
 [data-kiss] .tagline { text-wrap: balance; }
@@ -143,8 +145,17 @@ dialog.how h2 {
 }
 .kw-all summary::-webkit-details-marker { display: none; }
 /* the fold's own arrow (inline-flex drops the browser's marker) */
-.kw-all summary::before { content: "▸"; font-size: 1.1em; line-height: 1; }
-.kw-all[open] summary::before { content: "▾"; }
+/* a drawn chevron like every other arrow on the page; it turns down when open */
+.kw-all summary::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4.5l7.5 7.5L9 19.5' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4.5l7.5 7.5L9 19.5' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .15s ease;
+}
+.kw-all[open] summary::before { transform: rotate(90deg); }
 .kw-all summary:focus-visible { outline: 3px solid var(--z-focus, #2563eb); outline-offset: 2px; }
 .how-lines li { text-wrap: balance; }
 
