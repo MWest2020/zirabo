@@ -5,10 +5,13 @@
 import { score, keyMarks, answerFor, WR_LEVELS, WR_LABELS, WR_LANGS, TRIES } from './guess.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
+import { tx, lang } from './lang.js';
 
 const GAME = 'woordraden';
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-const SAID = { right: 'goede plek', elsewhere: 'zit erin, andere plek', absent: 'zit er niet in' };
+const SAID_NL = { right: 'goede plek', elsewhere: 'zit erin, andere plek', absent: 'zit er niet in' };
+const SAID_EN = { right: 'right place', elsewhere: 'in the word, elsewhere', absent: 'not in the word' };
+const SAID = new Proxy({}, { get: (_, k) => tx(SAID_NL[k], SAID_EN[k]) });
 
 const st = {
   ctx: null,
@@ -26,7 +29,7 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: WR_LEVELS, defaultLevel: '5', flag: 'woordraden' });
   if (!ctx) return;
   st.ctx = ctx;
-  const want = loadPref('woordraden:taal', 'nl');
+  const want = loadPref('woordraden:taal', lang()); // the platform's language until the player picks one here
   st.lang = WR_LANGS.includes(want) ? want : 'nl';
   st.n = Number(ctx.level);
   $('meta').textContent = puzzleTitle(ctx.pick);
@@ -62,7 +65,8 @@ async function boot() {
   } else {
     st.watch.start();
     const left = TRIES - st.guesses.length;
-    status(st.guesses.length ? `Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.` : st.ctx.kiss ? '' : `Raad het woord van ${st.n} letters in ${TRIES} beurten.`);
+    status(st.guesses.length ? tx(`Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`, `${left} ${left === 1 ? 'try' : 'tries'} left.`)
+      : st.ctx.kiss ? '' : tx(`Raad het woord van ${st.n} letters in ${TRIES} beurten.`, `Guess the ${st.n}-letter word in ${TRIES} tries.`));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -74,7 +78,7 @@ function buildBoard() {
   board.textContent = '';
   board.dataset.n = String(st.n);
   for (let r = 0; r < TRIES; r++) {
-    const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': `Poging ${r + 1}` });
+    const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': tx(`Poging ${r + 1}`, `Guess ${r + 1}`) });
     for (let i = 0; i < st.n; i++) row.append(h('span', { class: 'wr-tile', role: 'cell' }));
     board.append(row);
   }
@@ -134,7 +138,7 @@ function refuse(g) {
   row.classList.remove('wr-shake');
   void row.offsetWidth; // restart the animation
   row.classList.add('wr-shake');
-  if (!again) status(`${g} staat niet in de woordenlijst.`);
+  if (!again) status(tx(`${g} staat niet in de woordenlijst.`, `${g} is not in the word list.`));
 }
 
 // the last letter of the row is the guess itself: no Enter needed (Mark, 17 Dec 2026: "laatste letter
@@ -159,7 +163,7 @@ function submit() {
   const g = st.typing;
   // an empty row: nothing to guess (also Enter right after the last letter already guessed)
   if (!g) return;
-  if (g.length < st.n) { status(`Een woord van ${st.n} letters, graag.`); return; }
+  if (g.length < st.n) { status(tx(`Een woord van ${st.n} letters, graag.`, `A word of ${st.n} letters, please.`)); return; }
   if (!st.allowed.has(g)) { refuse(g); return; }
   st.guesses.push(g);
   st.typing = '';
@@ -169,7 +173,10 @@ function submit() {
   if (st.guesses.length >= TRIES) { finish(false, st.watch.stop(), true); return; }
   const left = TRIES - st.guesses.length;
   const marks = score(g, st.answer);
-  status(`${g}: ${marks.filter((m) => m === 'right').length} op de goede plek, ${marks.filter((m) => m === 'elsewhere').length} op een andere plek. Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`);
+  const right = marks.filter((m) => m === 'right').length;
+  const elsewhere = marks.filter((m) => m === 'elsewhere').length;
+  status(tx(`${g}: ${right} op de goede plek, ${elsewhere} op een andere plek. Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`,
+    `${g}: ${right} in the right place, ${elsewhere} elsewhere. ${left} ${left === 1 ? 'try' : 'tries'} left.`));
 }
 
 // ---------- drawing ----------
@@ -185,7 +192,7 @@ function render() {
     [...row.children].forEach((tile, i) => {
       tile.textContent = text[i] ?? '';
       tile.className = `wr-tile${marks ? ` ${marks[i]}` : text[i] ? ' typed' : ''}`;
-      tile.setAttribute('aria-label', text[i] ? `${text[i]}${marks ? `, ${SAID[marks[i]]}` : ''}` : 'leeg');
+      tile.setAttribute('aria-label', text[i] ? `${text[i]}${marks ? `, ${SAID[marks[i]]}` : ''}` : tx('leeg', 'empty'));
     });
   }
   const keys = keyMarks(st.guesses, st.answer);
@@ -208,8 +215,9 @@ function finish(won, ms, fresh) {
   persist();
   $('app').dataset.done = st.done;
   status(won
-    ? `Geraden in ${st.guesses.length} ${st.guesses.length === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`
-    : `Helaas: het woord was ${st.answer}.`);
+    ? tx(`Geraden in ${st.guesses.length} ${st.guesses.length === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`,
+      `Guessed in ${st.guesses.length} ${st.guesses.length === 1 ? 'try' : 'tries'}, in ${formatTime(ms)}.`)
+    : tx(`Helaas: het woord was ${st.answer}.`, `Too bad: the word was ${st.answer}.`));
   render();
   bindLevels(ctx, WR_LABELS);
   renderMore(ctx);

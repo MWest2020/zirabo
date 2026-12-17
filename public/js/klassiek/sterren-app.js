@@ -6,6 +6,7 @@ import {
 } from './sterren.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
+import { tx } from './lang.js';
 
 const GAME = 'sterren';
 const MAX_UNDO = 500;
@@ -55,7 +56,7 @@ async function boot() {
   } else {
     st.watch.start();
     const left = n - stars().length;
-    status(left === n ? `${n} sterren te plaatsen.` : progressLine());
+    status(left === n ? tx(`${n} sterren te plaatsen.`, `${n} stars to place.`) : progressLine());
   }
   window.addEventListener('pagehide', persist);
 }
@@ -157,10 +158,10 @@ function hint() {
   changed();
   if (st.done) return; // the hint placed the last star: the result line stays
   const { n } = st.p;
-  const where = `rij ${Math.floor(next.i / n) + 1}, kolom ${(next.i % n) + 1}`;
-  status(next.why === 'wrong-star' ? `Hint: op ${where} hoort geen ster.`
-    : next.why === 'wrong-cross' ? `Hint: op ${where} hoort geen kruisje.`
-      : `Hint: op ${where} staat een ster.`);
+  const where = tx(`rij ${Math.floor(next.i / n) + 1}, kolom ${(next.i % n) + 1}`, `row ${Math.floor(next.i / n) + 1}, column ${(next.i % n) + 1}`);
+  status(next.why === 'wrong-star' ? tx(`Hint: op ${where} hoort geen ster.`, `Hint: no star belongs at ${where}.`)
+    : next.why === 'wrong-cross' ? tx(`Hint: op ${where} hoort geen kruisje.`, `Hint: no cross belongs at ${where}.`)
+      : tx(`Hint: op ${where} staat een ster.`, `Hint: a star goes at ${where}.`));
 }
 
 function undo() {
@@ -193,8 +194,8 @@ function progressLine() {
   const s = stars();
   const left = st.p.n - s.length;
   if (conflicts(st.p, s).size) return 'Twee sterren zitten elkaar in de weg (rood).';
-  if (left < 0) return `${-left} ${left === -1 ? 'ster' : 'sterren'} te veel.`;
-  return `Nog ${left} ${left === 1 ? 'ster' : 'sterren'}.`;
+  if (left < 0) return tx(`${-left} ${left === -1 ? 'ster' : 'sterren'} te veel.`, `${-left} ${left === -1 ? 'star' : 'stars'} too many.`);
+  return tx(`Nog ${left} ${left === 1 ? 'ster' : 'sterren'}.`, `${left} ${left === 1 ? 'star' : 'stars'} to go.`);
 }
 
 // ---------- drawing ----------
@@ -217,8 +218,9 @@ function render() {
     cell.classList.toggle('sel', i === st.sel);
     const bad = m === STAR && clash.has(`${r},${c}`);
     cell.classList.toggle('conflict', bad);
-    const what = m === STAR ? 'ster' : m === CROSS ? 'kruisje' : auto ? 'leeg, kan geen ster' : 'leeg';
-    cell.setAttribute('aria-label', `rij ${r + 1}, kolom ${c + 1}, kleur ${st.p.regions[r][c] + 1}: ${what}${bad ? ', botst' : ''}`);
+    const what = m === STAR ? tx('ster', 'star') : m === CROSS ? tx('kruisje', 'cross') : auto ? tx('leeg, kan geen ster', 'empty, no star possible') : tx('leeg', 'empty');
+    cell.setAttribute('aria-label', tx(`rij ${r + 1}, kolom ${c + 1}, kleur ${st.p.regions[r][c] + 1}: ${what}${bad ? ', botst' : ''}`,
+      `row ${r + 1}, column ${c + 1}, colour ${st.p.regions[r][c] + 1}: ${what}${bad ? ', clashes' : ''}`));
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
   $('autoBtn').setAttribute('aria-pressed', String(st.auto));
@@ -237,7 +239,7 @@ function finish(ms, fresh) {
   persist();
   $('app').dataset.done = 'true';
   const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(`Opgelost in ${formatTime(ms)}${hints}.`);
+  status(tx(`Opgelost in ${formatTime(ms)}${hints}.`, `Solved in ${formatTime(ms)}${hints}.`));
   render();
   bindLevels(ctx, STERREN_LABELS);
   renderMore(ctx);

@@ -4,10 +4,13 @@
 import { generateCrossword, KW_LEVELS, KW_LABELS, KW_LANGS, cellsOfEntry, nextSquare, prevSquare } from './crossword.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
+import { tx, lang } from './lang.js';
 
 const GAME = 'kruiswoord';
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const DIR = { across: 'horizontaal', down: 'verticaal' };
+const DIR_EN = { across: 'across', down: 'down' };
+const dirWord = (d) => tx(DIR[d], DIR_EN[d]);
 
 const st = {
   ctx: null,
@@ -27,7 +30,7 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: KW_LEVELS, defaultLevel: 'normaal', flag: 'kruiswoord' });
   if (!ctx) return;
   st.ctx = ctx;
-  const want = loadPref('kruiswoord:taal', 'nl');
+  const want = loadPref('kruiswoord:taal', lang()); // the platform's language until the player picks one here
   st.lang = KW_LANGS.includes(want) ? want : 'nl';
   let words;
   try {
@@ -68,7 +71,7 @@ async function boot() {
   } else {
     st.watch.start();
     // KISS: how to play is on the card; nothing to say yet
-    status(st.ctx.kiss ? '' : `${st.p.entries.length} woorden. Tik een vakje en typ.`);
+    status(st.ctx.kiss ? '' : tx(`${st.p.entries.length} woorden. Tik een vakje en typ.`, `${st.p.entries.length} words. Tap a square and type.`));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -279,7 +282,7 @@ function check() {
   st.wrong.clear();
   st.letters.forEach((ch, i) => { if (ch && ch !== answer(i)) st.wrong.add(i); });
   render();
-  status(st.wrong.size ? `${st.wrong.size} ${st.wrong.size === 1 ? 'letter klopt' : 'letters kloppen'} niet (rood doorgestreept).` : 'Alles wat er staat, klopt.');
+  status(st.wrong.size ? tx(`${st.wrong.size} ${st.wrong.size === 1 ? 'letter klopt' : 'letters kloppen'} niet (rood doorgestreept).`, `${st.wrong.size} ${st.wrong.size === 1 ? 'letter is' : 'letters are'} wrong (struck through in red).`) : 'Alles wat er staat, klopt.');
 }
 
 function hint() {
@@ -327,11 +330,11 @@ function render() {
     cell.classList.toggle('given', st.revealed.has(i));
     const across = entryAt(i, 'across');
     const down = entryAt(i, 'down');
-    const where = [across && `${across.num} horizontaal`, down && `${down.num} verticaal`].filter(Boolean).join(', ');
-    cell.setAttribute('aria-label', `${where}: ${st.letters[i] || 'leeg'}${st.wrong.has(i) ? ', klopt niet' : ''}${st.revealed.has(i) ? ', hint' : ''}`);
+    const where = [across && `${across.num} ${dirWord('across')}`, down && `${down.num} ${dirWord('down')}`].filter(Boolean).join(', ');
+    cell.setAttribute('aria-label', `${where}: ${st.letters[i] || tx('leeg', 'empty')}${st.wrong.has(i) ? tx(', klopt niet', ', wrong') : ''}${st.revealed.has(i) ? ', hint' : ''}`);
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
-  if (e) $('clue').textContent = `${e.num} ${DIR[e.dir]}: ${e.clue}\u00a0(${e.word.length})`; // the length never alone on a line
+  if (e) $('clue').textContent = `${e.num} ${dirWord(e.dir)}: ${e.clue}\u00a0(${e.word.length})`; // the length never alone on a line
   for (const li of $('clues').querySelectorAll('li')) {
     const x = st.p.entries.find((y) => y.dir === li.dataset.dir && y.num === Number(li.dataset.num));
     const full = cellsOfEntry(x).every((p) => st.letters[idx(p)]);
@@ -363,7 +366,7 @@ function finish(ms, fresh) {
   persist();
   $('app').dataset.done = 'true';
   const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(`Opgelost in ${formatTime(ms)}${hints}.`);
+  status(tx(`Opgelost in ${formatTime(ms)}${hints}.`, `Solved in ${formatTime(ms)}${hints}.`));
   render();
   bindLevels(ctx, KW_LABELS);
   renderMore(ctx);
