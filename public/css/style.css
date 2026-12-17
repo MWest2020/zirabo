@@ -749,7 +749,7 @@ button { font: inherit; }
 .app[data-kiss] .grid { max-height: 56vh; max-height: 56dvh; }
 /* the start card: over the quiet comb, the line in the display face, the level, one honey button */
 .app[data-kiss] .intro { gap: 16px; padding: 20px; border-radius: 22px; background: color-mix(in srgb, var(--card) 62%, transparent); }
-.app[data-kiss] .tagline { max-width: 16em; font-family: var(--font-display); font-weight: 650; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.005em; }
+.app[data-kiss] .tagline { word-spacing: .08em; max-width: 16em; font-family: var(--font-display); font-weight: 650; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.005em; }
 .app[data-kiss] :is(.btn-play, .btn-share) {
   display: inline-flex;
   align-items: center;
@@ -793,7 +793,9 @@ button { font: inherit; }
     justify-content: center;
     gap: 0 48px;
   }
-  .app[data-kiss] > .top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
+  .app[data-kiss] > .top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; justify-self: center; width: min(100vw - 64px, 1240px); }
+  /* after a round the rail is the time, the words and the result: no empty rows between them */
+  .app[data-kiss]:has(.result:not([hidden])) > :is(.word-line, .toast) { display: none; }
   .app[data-kiss] .top .brand { flex: 0 1 auto; }
   .app[data-kiss] .puzzle-no { order: 1; margin-left: 4px; }
   .app[data-kiss] .level-badge { order: 1; margin-right: 0; }

@@ -764,6 +764,12 @@ dialog p { margin: 0 0 10px; }
 
 .ws-words li.found { text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
 
+/* the heavy lines of a board (Sudoku's boxes, Sterren's regions): the ink on paper; in the dark a step
+   back from the digits, so the lines do not shout */
+:root { --z-board-line: var(--z-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --z-board-line: color-mix(in srgb, var(--z-ink) 58%, var(--z-surface)); } }
+:root[data-theme="dark"] { --z-board-line: color-mix(in srgb, var(--z-ink) 58%, var(--z-surface)); }
+
 /* ---------- sudoku ---------- */
 
 .sd-grid {
@@ -771,7 +777,7 @@ dialog p { margin: 0 0 10px; }
   grid-template-columns: repeat(9, 1fr);
   aspect-ratio: 1;
   width: 100%;
-  border: 2.5px solid var(--z-ink);
+  border: 2.5px solid var(--z-board-line);
   border-radius: var(--z-radius-s);
   overflow: hidden;
   background: var(--z-surface);
@@ -798,8 +804,8 @@ dialog p { margin: 0 0 10px; }
 .sd-grid .sd-cell:focus-visible { outline-offset: -3px; }
 /* the cursor's cell is filled with the puzzle's colour (or red on a clash): its ring in the colour on it */
 .sd-grid .sd-cell.sel.conflict:focus-visible { outline-color: var(--z-surface); }
-.sd-cell[data-c="2"], .sd-cell[data-c="5"] { border-right: 2px solid var(--z-ink); }
-.sd-cell[data-r="2"], .sd-cell[data-r="5"] { border-bottom: 2px solid var(--z-ink); }
+.sd-cell[data-c="2"], .sd-cell[data-c="5"] { border-right: 2px solid var(--z-board-line); }
+.sd-cell[data-r="2"], .sd-cell[data-r="5"] { border-bottom: 2px solid var(--z-board-line); }
 .sd-cell[data-c="8"] { border-right: 0; }
 .sd-cell[data-r="8"] { border-bottom: 0; }
 
@@ -870,7 +876,7 @@ dialog p { margin: 0 0 10px; }
   display: grid;
   aspect-ratio: 1;
   width: 100%;
-  border: 3px solid var(--z-ink);
+  border: 3px solid var(--z-board-line);
   border-radius: var(--z-radius-s);
   overflow: hidden;
   background: var(--z-surface);
@@ -898,9 +904,9 @@ dialog p { margin: 0 0 10px; }
   line-height: 1;
   cursor: pointer;
 }
-.st-cell.et { border-top: 3px solid var(--z-ink); }
-.st-cell.el { border-left: 3px solid var(--z-ink); }
-.st-grid .st-cell.ec { background-image: linear-gradient(var(--z-ink), var(--z-ink)); background-size: 3px 3px; background-repeat: no-repeat; }
+.st-cell.et { border-top: 3px solid var(--z-board-line); }
+.st-cell.el { border-left: 3px solid var(--z-board-line); }
+.st-grid .st-cell.ec { background-image: linear-gradient(var(--z-board-line), var(--z-board-line)); background-size: 3px 3px; background-repeat: no-repeat; }
 
 .st-cell.cross { font-weight: 400; }
 .st-cell.auto { font-weight: 700; }
@@ -1552,7 +1558,8 @@ dialog p { margin: 0 0 10px; }
   @supports (height: 100dvh) {
     .kl[data-game] { --stage: min(calc(100dvh - 104px), calc(100vw - var(--rail) - 112px), 780px); }
   }
-  .kl[data-game] > .kl-top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
+  /* the header keeps one place and width whatever the board's shape: back at the far left, "?" at the far right */
+  .kl[data-game] > .kl-top { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; justify-self: center; width: min(100vw - 64px, 1240px); }
   .kl[data-game] > main { grid-column: 1; grid-row: 2 / -1; min-height: 300px; }
   .kl[data-game] > :not(.kl-top, main, dialog) { grid-column: 2; margin-bottom: var(--gap); }
   .kl[data-game]::before { content: ""; grid-column: 2; grid-row: 2; }
@@ -1565,7 +1572,7 @@ dialog p { margin: 0 0 10px; }
   /* the status line leads the rail's controls: left to breathe */
   .kl[data-game] > .kl-status { min-height: 1.45em; font-size: 1.125rem; }
   .kl[data-game] :is(.kl-levels button, .kw-lang button) { font-size: 16px; }
-  .kl[data-game] .kw-key { font-size: 1.2rem; }
+  .kl[data-game] .kw-key:not([data-key="back"]) { font-size: 1.2rem; }
   .kl[data-game] .kw-clue { min-height: 64px; }
   .kl[data-game] .kw-clue p { font-size: 1.0625rem; }
   .kl[data-game] .ws-words li { padding: 7px 14px; font-size: 1.0625rem; }

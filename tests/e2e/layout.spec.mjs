@@ -120,7 +120,8 @@ function layoutProblems({ rows, columnRows }) {
     const panel = document.querySelector('.kl-panel');
     if (wide) {
       const stage = document.querySelector('.kl > main').getBoundingClientRect();
-      if (Math.abs(stage.left - t.left) > 1.5) out.push(`stage not at the header's left: ${Math.round(stage.left)} vs ${Math.round(t.left)}`);
+      // the header keeps one width whatever the board's shape; the stage and the rail stand as a pair in its middle
+      if (stage.left < t.left - 1.5) out.push(`stage left of the header: ${Math.round(stage.left)} vs ${Math.round(t.left)}`);
       // the rail: every row from the stage's right (plus the gap) to the header's right edge
       let rail = null;
       for (const sel of columnRows.filter((x) => x !== '.kl-top')) {
@@ -128,7 +129,8 @@ function layoutProblems({ rows, columnRows }) {
           if (!shown(el)) continue;
           const r = el.getBoundingClientRect();
           rail ??= r;
-          if (Math.abs(r.left - rail.left) > 1.5 || Math.abs(r.right - t.right) > 1.5) out.push(`not in the rail: ${sel} ${Math.round(r.left)}..${Math.round(r.right)} vs rail ${Math.round(rail.left)}..${Math.round(t.right)}`);
+          if (Math.abs(r.left - rail.left) > 1.5 || Math.abs(r.right - rail.right) > 1.5) out.push(`not in the rail: ${sel} ${Math.round(r.left)}..${Math.round(r.right)} vs rail ${Math.round(rail.left)}..${Math.round(rail.right)}`);
+          if (Math.abs((stage.left + r.right) / 2 - mid) > 2) out.push(`pair off centre: ${Math.round(stage.left)}..${Math.round(r.right)} around ${Math.round(mid)}`);
           if (r.left < stage.right + 16) out.push(`rail over the stage: ${sel} starts at ${Math.round(r.left)}, stage ends at ${Math.round(stage.right)}`);
           if (r.width < 300) out.push(`rail too narrow: ${sel} ${Math.round(r.width)}px`);
         }
