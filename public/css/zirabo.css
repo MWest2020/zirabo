@@ -47,6 +47,7 @@
   --z-pour: #9c3d6b;       --z-pour-soft: #f6e1ea;   --z-pour-ink: #74284d;   --z-pour-on: #ffffff;
   --z-twin: #5d6a14;        --z-twin-soft: #ebeed6;   --z-twin-ink: #424c0b;   --z-twin-on: #ffffff;
   --z-jig: #8a5a2b;         --z-jig-soft: #f3e6d8;    --z-jig-ink: #5e3c1a;    --z-jig-on: #ffffff;
+  --z-slide: #1f63a0;       --z-slide-soft: #dde9f5;  --z-slide-ink: #154a78;  --z-slide-on: #ffffff;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
   --z-tw1: #f1dfc6; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;
@@ -105,6 +106,7 @@
     --z-pour: #ea8fb8;  --z-pour-soft: #3a2230;  --z-pour-ink: #f5bdd5;  --z-pour-on: #13161d;
     --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
     --z-jig: #dcaa7c;   --z-jig-soft: #352a1f;   --z-jig-ink: #f0cfae;   --z-jig-on: #13161d;
+    --z-slide: #7fb6e8; --z-slide-soft: #1b2a3a; --z-slide-ink: #b8d8f4; --z-slide-on: #13161d;
     --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
     --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
     --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
@@ -151,6 +153,7 @@
   --z-pour: #ea8fb8;  --z-pour-soft: #3a2230;  --z-pour-ink: #f5bdd5;  --z-pour-on: #13161d;
   --z-twin: #bfcc6a;  --z-twin-soft: #2a2e17;  --z-twin-ink: #d9e3a0;  --z-twin-on: #13161d;
   --z-jig: #dcaa7c;   --z-jig-soft: #352a1f;   --z-jig-ink: #f0cfae;   --z-jig-on: #13161d;
+  --z-slide: #7fb6e8; --z-slide-soft: #1b2a3a; --z-slide-ink: #b8d8f4; --z-slide-on: #13161d;
   --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
   --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
   --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
@@ -177,3 +180,4 @@
 [data-game="schenken"] { --accent: var(--z-pour); --accent-soft: var(--z-pour-soft); --accent-ink: var(--z-pour-ink); --accent-on: var(--z-pour-on); }
 [data-game="tweeling"] { --accent: var(--z-twin); --accent-soft: var(--z-twin-soft); --accent-ink: var(--z-twin-ink); --accent-on: var(--z-twin-on); }
 [data-game="legpuzzel"] { --accent: var(--z-jig); --accent-soft: var(--z-jig-soft); --accent-ink: var(--z-jig-ink); --accent-on: var(--z-jig-on); }
+[data-game="schuifpuzzel"] { --accent: var(--z-slide); --accent-soft: var(--z-slide-soft); --accent-ink: var(--z-slide-ink); --accent-on: var(--z-slide-on); }
