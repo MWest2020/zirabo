@@ -69,7 +69,14 @@ code in the Android app", checked 3 Dec 2026). The same reading here:
   price to buy; no link (`tests/e2e/devices.spec.mjs`). Bazibo's note on the store rules:
   [store-compliance.md](https://github.com/MWest2020/bazibo/blob/main/docs/reference/store-compliance.md).
 
-### The code's flags in the app (16 Dec 2026)
+### The flags in the app
+
+The platform's own flags (`home-secties`, `kiss`, `taal-en` and one per game) are `"on"` since 18 Dec
+2026 (the first production version, issue #46): every build has them, and they call nothing outside
+the app. The app speaks the device's language (Dutch or English) unless Instellingen › Taal says
+otherwise; the emulator check (`scripts/android-emulator.mjs`) accepts both.
+
+#### The code's flags (16 Dec 2026)
 
 `platform.flags` (`code-tellen`, `code-ophalen`, `apparaten-vergeten`; docs/design.md "The code's
 devices") are decided when the app is built: `scripts/build-app.mjs` writes `"off"` for every
@@ -158,10 +165,27 @@ Play keeps a draft app's releases as drafts: roll it out to the testers in Play 
 release › Testing › Internal testing. Every commit asks for `changesInReviewBehavior=ERROR_IF_IN_REVIEW`.
 For the workflow's `upload`, the repository also needs the secret `PLAY_SERVICE_ACCOUNT_JSON`.
 
+### Release to production
+
+Only on Mark's word (the first production version: issue #46, 17 Dec 2026). `scripts/play-release.py`
+puts a version code that is already on Google Play (uploaded to internal testing first) on the
+production track, with the release notes from `store/release/<version>.json` (nl-NL, en-US):
+
+```sh
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-release.py --version-code <n> --name <x.y.z> --notes store/release/<x.y.z>.json [--draft] [--commit]
+```
+
+Without `--draft` the release is `completed` (100%); `--fraction 0.2` makes it a staged rollout. As
+long as the app was never published, Play takes only a draft ("Only releases with status draft may be
+created on draft app", checked 18 Dec 2026): then `--draft --commit`, and Mark sends it in Play Console
+(Publishing overview › Send changes for review; the release itself: Test and release › Production ›
+the release › Start rollout to Production). Rollback: Play cannot take a version back; halt a staged
+rollout in Play Console, or ship the previous build under a higher version code.
+
 ### Store listing through the API
 
 `scripts/play-listing.py` writes the store listing (nl-NL and en-US texts from `store/listing-*.md`),
-the contact e-mail and the graphics (icon, feature graphic, phone screenshots from `store/`); never a
+the contact e-mail and the graphics (icon, feature graphic, phone and tablet screenshots per language from `store/`); never a
 release or a track. Dry run without `--commit`; `--not-for-review` keeps the changes out of Play's
 review (a published app would otherwise send them by itself). Exit 3 while the service account has no
 access.

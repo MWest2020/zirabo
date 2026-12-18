@@ -128,7 +128,7 @@ test('the home in sections: Woorden and Logica, each tile in its own; a tile beh
   assert.equal(html.match(/<nav\b/g)?.length, 1);
   assert.match(html, /<nav class="z-sections" id="sections" aria-label="Puzzels">/);
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags['home-secties'], 'preview');
+  assert.equal(cfg.platform.flags['home-secties'], 'on');
   const k = read('public/css/klassiek.css');
   assert.match(k, /\.z-section-title \{[^}]*font-family: var\(--font-display\)/);
   assert.match(k, /\.z-home\[data-flat\] :is\(\.z-section:not\(\[hidden\]\), \.z-tiles\) \{ display: contents; \}/);

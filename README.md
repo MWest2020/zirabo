@@ -15,7 +15,7 @@ A daily honeycomb word game. *Sniff out the words before it blows.*
 Every day there is one puzzle per level (Easy, Normal, Hard), the same for everyone who picks
 that level. A handful of words hide in a hex grid, crossing each other and sharing tiles. After "Ready… Set… Go!" you swipe (or type) the words as
 fast as you can. Each word relights the fuse; when the fuse burns out, the bomb goes off. A round
-takes a minute or two. Under the flag `kiss` (previews only) the clock stays open instead: no fuse,
+takes a minute or two. Under the flag `kiss` (on since 18 Dec 2026) the clock stays open instead: no fuse,
 the time counts up, a fast word scores more, and the round ends when every word is found or the
 player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026)).
 
@@ -127,11 +127,12 @@ addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy
 ## Zirabo: the puzzle platform (Klassiek)
 
 A home (`/puzzels/`, "Zirabo · Puzzels") in sections: **Woorden** (Honeybomb, woordzoeker, Kruiswoord, Woordraden),
-**Logica** (sudoku, Sterren), **Klassiekers** (Schenken: pour coloured layers until every tube holds one colour; Tweeling, the sliding number game), later **Bordspellen**. Every new game is behind its own flag in
-`platform.flags` (`preview`: previews and app test builds only) and has no tile until it is built
-([design](docs/design.md#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)). Every game has a free puzzle of the day per level, made on the device from
-the date (Europe/Amsterdam), so it works offline. The archive (30 days) and endless new puzzles
-belong to the full version (€1 once). Design and rules: [docs/design.md](docs/design.md#puzzle-platform-klassiek-14-dec-2026).
+**Logica** (sudoku, Sterren), **Klassiekers** (Schenken: pour coloured layers until every tube holds one colour; Verdubbel, the sliding number game, id `tweeling`; Kiezels), later **Bordspellen**. Every new game is behind its own flag in
+`platform.flags` (`preview`: previews and app test builds only; `on`: everywhere, the app too) and has no tile until it is built. Since 18 Dec 2026 (the first Play production version, issue #46) the nine platform flags are `on`; only the three code flags below stay `preview`
+([design](docs/design.md#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)). Free (since KISS, flag `kiss`): in every game new puzzles at the easiest
+level as often as you like, and Honeybomb's honeycomb of the day at every level; puzzles are made on the
+device, so it works offline. Every level and the archive (30 days) belong to the full version (€1 once;
+[design](docs/design.md#kiss-17-dec-2026)). Design and rules: [docs/design.md](docs/design.md#puzzle-platform-klassiek-14-dec-2026).
 
 - **Kiezels** (section **Klassiekers**, flag `kiezels`, `/klassiek/kiezels/`): Zirabo's calm falling
   game. Groups of four pebbles, the seven classic shapes from a seeded bag of seven, fall into a tray of

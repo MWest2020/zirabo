@@ -1,7 +1,7 @@
 """Zirabo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL and
 en-US (store/listing-*.md), the contact details (e-mail and the website https://zirabo.westerweel.work/,
 which must answer 200 first, as must its /privacy/), and the graphics (icon, feature graphic, phone
-screenshots). Never a release or a track.
+and tablet screenshots, each language its own). Never a release or a track.
 
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-listing.py [--commit [--not-for-review]]
 
@@ -31,17 +31,19 @@ SITE = "https://zirabo.westerweel.work/"
 PRIVACY = SITE + "privacy/"
 CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work", "contactWebsite": SITE}
 LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
+# The screenshots per language (scripts/store-screenshots.mjs): phone, and one tablet set for both the
+# 7-inch and the 10-inch slots. Play shows at most eight per kind.
+SHOTS = ("1-puzzels", "2-honeybomb", "3-kruiswoord", "4-woordraden", "5-sterren", "6-schenken", "7-verdubbel", "8-kiezels")
+shots = lambda lang, device: [f"screenshots/{lang}/{device}/{n}.png" for n in SHOTS]
 IMAGES = {
-    "nl-NL": {
+    lang: {
         "icon": ["play-icon-512.png"],
-        "featureGraphic": ["feature-graphic-1024x500.png"],
-        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png", "5-puzzels-donker.png")],
-    },
-    "en-US": {
-        "icon": ["play-icon-512.png"],
-        "featureGraphic": ["feature-graphic-en-1024x500.png"],
-        "phoneScreenshots": [f"screenshots/{n}" for n in ("1-puzzels.png", "2-sudoku.png", "3-woordzoeker.png", "4-honeybomb.png", "5-puzzels-donker.png")],
-    },
+        "featureGraphic": [graphic],
+        "phoneScreenshots": shots(short, "phone"),
+        "sevenInchScreenshots": shots(short, "tablet"),
+        "tenInchScreenshots": shots(short, "tablet"),
+    }
+    for lang, short, graphic in (("nl-NL", "nl", "feature-graphic-1024x500.png"), ("en-US", "en", "feature-graphic-en-1024x500.png"))
 }
 LIMITS = {"title": 30, "shortDescription": 80, "fullDescription": 4000}
 

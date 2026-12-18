@@ -152,14 +152,14 @@ test('turns against a wall, the floor or other pebbles shift a little; boxed in,
   assert.equal(fits(boxed.board, [[0, 0]], 0, 0), false);
 });
 
-test('the levels are fixed calm speeds; the easiest one is free; the flag is preview and off in the app', () => {
+test('the levels are fixed calm speeds; the easiest one is free; the flag is on, in the app too', () => {
   assert.deepEqual(KZ_LEVELS, ['rustig', 'gewoon', 'vlot']);
   assert.ok(KZ_SPEED.rustig > KZ_SPEED.gewoon && KZ_SPEED.gewoon > KZ_SPEED.vlot && KZ_SPEED.vlot >= 400);
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.kiezels, 'preview');
+  assert.equal(cfg.platform.flags.kiezels, 'on'); // live since 18 Dec 2026 (issue #46)
   assert.equal(flagOn(cfg, 'kiezels', 'feat-kiezels.honeybomb.pages.dev'), true);
-  assert.equal(flagOn(cfg, 'kiezels', 'honeybomb.westerweel.work'), false);
-  assert.equal(appConfig(cfg).platform.flags.kiezels, 'off');
+  assert.equal(flagOn(cfg, 'kiezels', 'honeybomb.westerweel.work'), true);
+  assert.equal(appConfig(cfg).platform.flags.kiezels, 'on');
   // the app's code: no speed-up anywhere during a game
   assert.doesNotMatch(read('public/js/klassiek/kiezels-app.js'), /st\.speed\s*[-*/]?=(?!=)[^;]*(rows|score)/);
 });

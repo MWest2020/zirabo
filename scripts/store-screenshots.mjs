@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-// Phone screenshots for Zirabo's Play listing (the home's tiles, sudoku, woordzoeker, Honeybomb, the home in dark) (store/screenshots/), the pages as the app shows them
-// (tests/fake-play.mjs stands in for the app, so the home sells through Google Play, never the
-// website's code card). 1080×1920 (9:16), as Play asks for phone screenshots. Needs a running server
-// (npm run dev) or HB_URL.
+// Screenshots for Zirabo's Play listing (store/screenshots/<lang>/<device>/), the pages as the app shows
+// them: tests/fake-play.mjs stands in for the app with the full version owned (so no level is locked and
+// the home sells nothing), every how-to card already seen, the platform in Dutch (nl) or English (en).
+//   phone   1080×1920 (360×640 at 3×), 9:16 as Play asks for phone screenshots
+//   tablet  1920×1200 (1280×800 at 1.5×), landscape; used for both 7-inch and 10-inch tablets
+// Needs a running server (npm run dev) or HB_URL.
 //   node scripts/store-screenshots.mjs [out-dir]
+// Fixed seeds and a fixed day far from today, so two runs show the same boards and no shot spoils a
+// puzzle someone is about to play.
 import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { installFakeApp } from '../tests/fake-play.mjs';
@@ -12,67 +16,120 @@ import { gameConfig, puzzleFileName } from '../public/js/difficulty.js';
 
 const out = process.argv[2] || 'store/screenshots';
 const base = process.env.HB_URL || 'http://localhost:8788';
-mkdirSync(out, { recursive: true });
 const cfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url)));
-// A day far from today, so the screenshots spoil no puzzle someone is about to play.
 const when = new Date('2027-01-14T10:00:00+01:00');
+const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'kiezels', 'tweeling', 'schenken'];
 
-const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-const p = await ctx.newPage();
-p.on('pageerror', (e) => console.log('pageerror:', e.message));
-await p.clock.install({ time: when });
-await p.addInitScript(installFakeApp, {});
-const shot = async (name) => {
-  await p.clock.runFor(500);
-  await p.screenshot({ path: `${out}/${name}.png` });
+export const DEVICES = {
+  phone: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+  tablet: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, isMobile: false, hasTouch: true },
 };
 
-// The home: one big tile per puzzle, the gear for Instellingen.
-await p.goto(`${base}/puzzels/`);
-await p.waitForSelector('#app[data-ready="true"]');
-await p.evaluate(() => document.fonts.ready);
-await shot('1-puzzels');
+// The shots, in the order Play shows them. Names are the file names (without .png).
+export const SHOTS = ['1-puzzels', '2-honeybomb', '3-kruiswoord', '4-woordraden', '5-sterren', '6-schenken', '7-verdubbel', '8-kiezels'];
 
-await p.goto(`${base}/klassiek/sudoku/`);
-await p.waitForSelector('#grid button, #grid [role="gridcell"], #grid > *');
-await shot('2-sudoku');
-
-await p.goto(`${base}/klassiek/woordzoeker/`);
-await p.waitForSelector('#app main *');
-await shot('3-woordzoeker');
-
-// Honeybomb (Dutch), mid-round: two words found, a third being swiped.
-const level = 'normal';
-const data = JSON.parse(readFileSync(new URL(`../public/puzzles/${puzzleFileName('nl', level)}`, import.meta.url)));
-const G = gameConfig(cfg, level);
-const puzzle = data.puzzles[backlogIndex(puzzleNumber(when.getTime(), cfg.daily), data.count)];
-await p.goto(`${base}/?lang=nl&d=${level}`);
-await p.waitForSelector('.tile');
-await p.click('#playBtn');
-await p.clock.runFor(G.previewReadyMs + G.previewSetMs + 100);
-for (const w of puzzle.words.slice(0, 2)) {
-  await p.clock.runFor(900);
-  for (const ch of w.word) await p.keyboard.press(ch);
+function storage(lang) {
+  const kv = { 'honeybomb:v1:lang': JSON.stringify(lang), 'honeybomb:v1:klassiek:pref:taal': JSON.stringify(lang) };
+  for (const g of GAMES) kv[`honeybomb:v1:klassiek:how:${g}`] = '1';
+  kv['honeybomb:v1:klassiek:pref:kruiswoord:taal'] = JSON.stringify(lang);
+  kv['honeybomb:v1:klassiek:pref:woordraden:taal'] = JSON.stringify(lang);
+  return kv;
 }
-await p.clock.runFor(1600);
-const pts = [];
-for (const i of puzzle.words[2].path.slice(0, 3)) {
-  const bb = await p.locator(`.tile[data-i="${i}"] polygon`).boundingBox();
-  pts.push({ x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 });
-}
-await p.mouse.move(pts[0].x, pts[0].y);
-await p.mouse.down();
-for (const pt of pts.slice(1)) await p.mouse.move(pt.x, pt.y, { steps: 3 });
-await p.screenshot({ path: `${out}/4-honeybomb.png` });
-await p.mouse.up();
 
-// The home in dark (Instellingen › Weergave › Donker).
-await p.goto(`${base}/puzzels/instellingen/`);
-await p.locator('#themeSwitch [data-choice="donker"]').click();
-await p.goto(`${base}/puzzels/`);
-await p.waitForSelector('#app[data-ready="true"]');
-await p.evaluate(() => document.fonts.ready);
-await shot('5-puzzels-donker');
+async function ready(p) {
+  await p.waitForLoadState('networkidle');
+  await p.evaluate(() => document.fonts.ready);
+}
+
+async function honeybomb(p, lang, dir) {
+  // mid-round: two words found, a third being swiped
+  const level = 'normal';
+  const data = JSON.parse(readFileSync(new URL(`../public/puzzles/${puzzleFileName(lang, level)}`, import.meta.url)));
+  const G = gameConfig(cfg, level);
+  const puzzle = data.puzzles[backlogIndex(puzzleNumber(when.getTime(), cfg.daily), data.count)];
+  await p.goto(`${base}/?lang=${lang}&d=${level}`);
+  await p.waitForSelector('.tile');
+  await ready(p);
+  await p.click('#playBtn');
+  await p.clock.runFor(G.previewReadyMs + G.previewSetMs + 100);
+  for (const w of puzzle.words.slice(0, 2)) {
+    await p.clock.runFor(2500);
+    for (const ch of w.word) await p.keyboard.press(ch);
+  }
+  await p.clock.runFor(1600);
+  const pts = [];
+  for (const i of puzzle.words[2].path.slice(0, 3)) {
+    const bb = await p.locator(`.tile[data-i="${i}"] polygon`).boundingBox();
+    pts.push({ x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 });
+  }
+  await p.mouse.move(pts[0].x, pts[0].y);
+  await p.mouse.down();
+  for (const pt of pts.slice(1)) await p.mouse.move(pt.x, pt.y, { steps: 3 });
+  await p.screenshot({ path: `${dir}/2-honeybomb.png` });
+  await p.mouse.up();
+}
+
+const b = await chromium.launch();
+for (const lang of ['nl', 'en']) {
+  for (const [device, opts] of Object.entries(DEVICES)) {
+    const dir = `${out}/${lang}/${device}`;
+    mkdirSync(dir, { recursive: true });
+    const ctx = await b.newContext({ ...opts, locale: lang === 'en' ? 'en-GB' : 'nl-NL', serviceWorkers: 'block' });
+    await ctx.addInitScript((kv) => {
+      if (sessionStorage.getItem('zb-store-shots')) return;
+      sessionStorage.setItem('zb-store-shots', '1');
+      for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v);
+    }, storage(lang));
+    await ctx.addInitScript(installFakeApp, { owned: true });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => console.log(`pageerror ${lang}/${device}:`, e.message));
+    await p.clock.install({ time: when });
+    const shot = async (name) => {
+      await p.clock.runFor(600);
+      await p.screenshot({ path: `${dir}/${name}.png` });
+    };
+    const page = async (path, name, after) => {
+      await p.goto(`${base}${path}`);
+      await ready(p);
+      if (after) await after();
+      await shot(name);
+    };
+
+    await page('/puzzels/', '1-puzzels', () => p.waitForSelector('#app[data-ready="true"]'));
+    await honeybomb(p, lang, dir);
+    await page('/klassiek/kruiswoord/?niveau=normaal&nr=store001', '3-kruiswoord', async () => {
+      // the first square chosen, so the clue shows
+      const sq = p.locator('#grid [data-cell], #grid button, #grid input').first();
+      if (await sq.count()) await sq.click().catch(() => {});
+    });
+    await page('/klassiek/woordraden/?niveau=5&nr=store001', '4-woordraden', async () => {
+      // two guesses on the board
+      for (const w of lang === 'en' ? ['house', 'plant'] : ['kamer', 'stoel']) {
+        await p.keyboard.type(w, { delay: 40 });
+        await p.keyboard.press('Enter');
+        await p.clock.runFor(2500);
+      }
+    });
+    await page('/klassiek/sterren/?niveau=8&nr=store001', '5-sterren');
+    await page('/klassiek/schenken/?niveau=8&nr=store001', '6-schenken');
+    await page('/klassiek/tweeling/?niveau=4&nr=store001', '7-verdubbel', async () => {
+      for (const k of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown']) {
+        await p.keyboard.press(k);
+        await p.clock.runFor(250);
+      }
+    });
+    await page('/klassiek/kiezels/?niveau=rustig&nr=store001', '8-kiezels', async () => {
+      // a few pieces fallen and moved, so the tray is not empty
+      for (const [turns, shift] of [[0, -4], [1, 4], [0, -1], [2, 2], [1, -3], [0, 3], [3, 0]]) {
+        for (let i = 0; i < turns; i++) await p.keyboard.press('ArrowUp');
+        for (let i = 0; i < Math.abs(shift); i++) await p.keyboard.press(shift < 0 ? 'ArrowLeft' : 'ArrowRight');
+        await p.keyboard.press(' ');
+        await p.clock.runFor(800);
+      }
+      await p.clock.runFor(1500);
+    });
+    await ctx.close();
+    console.log(`${dir}: ${SHOTS.length} shots`);
+  }
+}
 await b.close();
-console.log(`screenshots in ${out}`);

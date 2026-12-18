@@ -137,7 +137,7 @@ test('a saved game is checked before it is used', () => {
   assert.deepEqual([tone(0), tone(2), tone(4), tone(1024), tone(2048), tone(8192)], [0, 1, 2, 10, 11, 11]);
 });
 
-test('levels: 4×4 free as often as you like, 5×5 and 6×6 with the full version; the flag is preview and off in the app', () => {
+test('levels: 4×4 free as often as you like, 5×5 and 6×6 with the full version; the flag is on, in the app too', () => {
   assert.deepEqual(TW_LEVELS, ['4', '5', '6']);
   assert.deepEqual(Object.values(TW_LABELS), ['4×4', '5×5', '6×6']);
   assert.equal(freeLevel(TW_LEVELS), '4');
@@ -146,10 +146,10 @@ test('levels: 4×4 free as often as you like, 5×5 and 6×6 with the full versio
   assert.equal(needsUnlock(extra, '5', TW_LEVELS), true);
   assert.equal(needsUnlock(extra, '6', TW_LEVELS), true);
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.tweeling, 'preview');
+  assert.equal(cfg.platform.flags.tweeling, 'on'); // live since 18 Dec 2026 (issue #46)
   assert.equal(flagOn(cfg, 'tweeling', 'feat-tweeling.honeybomb.pages.dev'), true);
-  assert.equal(flagOn(cfg, 'tweeling', 'honeybomb.westerweel.work'), false);
-  assert.equal(appConfig(cfg).platform.flags.tweeling, 'off');
+  assert.equal(flagOn(cfg, 'tweeling', 'honeybomb.westerweel.work'), true);
+  assert.equal(appConfig(cfg).platform.flags.tweeling, 'on');
   const app = read('public/js/klassiek/tweeling-app.js');
   assert.match(app, /startPage\(\{ game: GAME, levels: TW_LEVELS, defaultLevel: '4', flag: 'tweeling', archive: false \}\)/);
   const html = read('public/puzzels/index.html');
