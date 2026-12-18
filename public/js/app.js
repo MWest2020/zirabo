@@ -943,7 +943,10 @@ function showResult(entry, stats, revisit) {
   box.appendChild(row);
 
   // the words in the card (flag honeybomb-woorden) take the place of the two lines below
-  if (state.endWords) box.appendChild(endWords(entry));
+  if (state.endWords) {
+    state.endEntry = entry;
+    box.appendChild(endWords(entry));
+  }
   if (!state.endWords && entry.missed?.length) {
     const p = document.createElement('p');
     p.className = 'missed';
@@ -1060,7 +1063,16 @@ function endWords(entry) {
   const found = entry.found === 0 ? [] : [...new Set(order)].filter((w) => all.includes(w) && !missed.includes(w));
   if (entry.found !== 0) for (const w of all) if (!missed.includes(w) && !found.includes(w)) found.push(w);
   const byLength = (a, b) => a.length - b.length || a.localeCompare(b);
-  const combInSight = window.matchMedia?.('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches ?? false;
+  const wide = window.matchMedia?.('(min-width: 960px) and (min-aspect-ratio: 5/4)');
+  const combInSight = wide?.matches ?? false;
+  // a turned tablet or a resized window: the words again, buttons where the comb is in sight
+  if (wide && !state.endWordsWatch) {
+    state.endWordsWatch = true;
+    wide.addEventListener('change', () => {
+      const shown = $('resWords');
+      if (shown && state.endEntry) shown.replaceChildren(...endWords(state.endEntry).childNodes);
+    });
+  }
   const sec = document.createElement('section');
   sec.className = 'end-words';
   sec.id = 'resWords';

@@ -34,7 +34,8 @@ test('the strings: the groups in English and Dutch', () => {
 test('wiring: the flag, the card\'s groups, the pill row steps aside', () => {
   const app = read('public/js/app.js');
   assert.match(app, /state\.endWords = flagOn\(state\.cfg, 'honeybomb-woorden', location\.hostname\)/);
-  assert.match(app, /if \(state\.endWords\) box\.appendChild\(endWords\(entry\)\)/);
+  assert.match(app, /box\.appendChild\(endWords\(entry\)\)/);
+  assert.match(app, /if \(state\.endWords\) \{/);
   // the old lines step aside for the card's words
   assert.match(app, /if \(!state\.endWords && entry\.missed\?\.length\)/);
   assert.match(app, /if \(!state\.endWords && entry\.bonus\?\.length\)/);

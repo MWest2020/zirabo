@@ -129,6 +129,12 @@ test('honeybomb-woorden: after Finish the card shows the words found, missed and
     // the card lies over the comb: plain words
     await expect(words.locator('.ew-missed li button')).toHaveCount(0);
   }
+  // the comb in sight or not follows the window: buttons on a wide one, plain words on a phone
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(words.locator('.ew-missed li button')).toHaveCount(missed.length);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(words.locator('.ew-missed li button')).toHaveCount(0);
+  await expect(words.locator('.ew-missed li')).toHaveCount(missed.length);
   // readable at four sizes: inside the window, no word cut off
   for (const [vw, vh] of [[360, 640], [390, 844], [768, 1024], [1280, 800]]) {
     await page.setViewportSize({ width: vw, height: vh });
