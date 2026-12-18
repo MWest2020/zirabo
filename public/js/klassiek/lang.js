@@ -202,6 +202,7 @@ export const EN = {
   'De tafel met de plaat en de losse stukjes. Pijltjes kiezen een stukje, Enter of spatie pakt het; dan kiezen de pijltjes een plek op de plaat en legt Enter het neer. Escape legt het terug.': 'The table with the picture and the loose pieces. The arrows choose a piece, Enter or space picks it up; then the arrows choose a place on the picture and Enter lays it down. Escape puts it back.',
   'Plaat bekijken': 'See the picture',
   'Alleen randstukjes': 'Edge pieces only',
+  'Meer stukjes': 'More pieces',
   'Voorbeeld op de plaat': 'Faint picture on the board',
   // Verdubbel (the game's id stays 'tweeling')
   'Verdubbel · Zirabo': 'Double Up · Zirabo',

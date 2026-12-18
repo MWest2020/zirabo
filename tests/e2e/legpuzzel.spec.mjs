@@ -29,8 +29,17 @@ async function middle(loc) {
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 }
 
+/** Shows the tray's turn that holds piece i ("Meer stukjes", when the tray shows its pieces in turns). */
+async function reveal(page, i) {
+  for (let k = 0; k < 8 && await piece(page, i).isHidden(); k++) await page.locator('#nextBtn').click();
+  await expect(piece(page, i)).toBeVisible();
+  // pieces glide to a new place in a fifth of a second: measure where it rests
+  await page.waitForTimeout(250);
+}
+
 /** Drags piece i with the mouse to a point (in steps, as a hand would). */
 async function drag(page, i, to) {
+  await reveal(page, i);
   const from = await middle(piece(page, i));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -118,6 +127,7 @@ test('legpuzzel: tap a piece, then its place; another place says so', async ({ p
   const pz = generateLegpuzzel('tik12345', '16');
   await expect(page.locator('.lp-piece')).toHaveCount(16);
   const [a, b] = pz.order;
+  await reveal(page, a);
   await piece(page, a).click({ position: { x: (await piece(page, a).boundingBox()).width / 2, y: (await piece(page, a).boundingBox()).height / 2 } });
   await expect(piece(page, a)).toHaveClass(/picked/);
   await expect(page.locator('#status')).toHaveText('Tik zijn plek op de plaat.');
@@ -185,6 +195,44 @@ test('legpuzzel: only the edge pieces, and a look at the whole picture', async (
   await expect(page.locator('#ghost')).not.toHaveClass(/on/);
   await page.reload();
   await expect(page.locator('#ghostBtn')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('legpuzzel: 64 pieces on a phone: the tray shows them in turns at a size a finger can take; a piece let go in the tray goes back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/config.json', async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    j.platform.unlock.mode = 'stub';
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:unlock', JSON.stringify({ kind: 'preview' })));
+  await open(page, '/klassiek/legpuzzel/?niveau=64&nr=beurt123');
+  const pz = generateLegpuzzel('beurt123', '64');
+  await expect(page.locator('.lp-piece')).toHaveCount(64);
+  await expect(page.locator('#nextBtn')).toBeVisible();
+  const shown = await page.locator('.lp-piece:visible').count();
+  expect(shown).toBeLessThan(64);
+  // a piece in the tray is at least 32px on its shorter side (its cell, without the tabs)
+  const box = await page.locator('.lp-piece:visible').first().boundingBox();
+  const board = await page.locator('#board').boundingBox();
+  const cell = Math.min(board.width / pz.cols, board.height / pz.rows);
+  const scale = await page.locator('.lp-piece:visible').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  expect(Math.min(cell * scale, cell)).toBeGreaterThanOrEqual(Math.min(32, cell) - 0.5);
+  expect(box.width).toBeGreaterThan(0);
+  const first = await page.locator('.lp-piece:visible').first().getAttribute('data-i');
+  await page.locator('#nextBtn').click();
+  await expect(piece(page, Number(first))).toBeHidden();
+  // let go on the table beside the board it stays there; dragged back into the tray it goes back
+  const i = Number(await page.locator('.lp-piece:visible').first().getAttribute('data-i'));
+  const t = await page.locator('#table').boundingBox();
+  await drag(page, i, { x: t.x + t.width - 20, y: board.y + 30 });
+  await expect(piece(page, i)).not.toHaveClass(/placed/);
+  const lying = await middle(piece(page, i));
+  expect(lying.y).toBeLessThan(board.y + board.height);
+  await drag(page, i, { x: t.x + t.width / 2, y: t.y + t.height - 30 });
+  await page.waitForTimeout(300);
+  const back = await middle(piece(page, i));
+  expect(back.y).toBeGreaterThan(board.y + board.height);
 });
 
 test('legpuzzel: 32 and 64 pieces belong to the full version', async ({ page }) => {

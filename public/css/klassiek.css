@@ -1543,11 +1543,11 @@ dialog p { margin: 0 0 10px; }
 }
 .lp-board {
   position: absolute;
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--z-surface-2);
   box-shadow: inset 0 0 0 1px var(--z-rim), inset 0 2px 6px -3px var(--z-shade);
 }
-.lp-ghost, .lp-peek { background-size: 100% 100%; background-repeat: no-repeat; border-radius: 6px; pointer-events: none; }
+.lp-ghost, .lp-peek { background-size: 100% 100%; background-repeat: no-repeat; border-radius: 2px; pointer-events: none; }
 .lp-ghost { position: absolute; inset: 0; opacity: 0; transition: opacity .2s ease; }
 .lp-ghost.on { opacity: .24; filter: saturate(.6); }
 .lp-peek { position: absolute; z-index: 100001; box-shadow: 0 0 0 3px var(--accent), 0 12px 28px -12px var(--z-shade); }
@@ -1563,19 +1563,19 @@ dialog p { margin: 0 0 10px; }
   pointer-events: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .32)) drop-shadow(0 3px 4px rgb(0 0 0 / .16));
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3));
 }
-.lp-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lp-piece svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 .lp-piece image { pointer-events: auto; cursor: grab; }
 .lp-piece .lp-cut { fill: none; stroke: rgb(255 255 255 / .5); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
-.lp-piece.dragging { transition: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3)) drop-shadow(0 10px 12px rgb(0 0 0 / .22)); }
+.lp-piece.dragging { transition: none; filter: drop-shadow(0 8px 8px rgb(0 0 0 / .3)); }
 .lp-piece.dragging image { cursor: grabbing; }
 .lp-piece.lp-jump { transition: none; }
 .lp-piece.picked .lp-cut { stroke: var(--accent); stroke-width: 3px; }
 .lp-piece:focus-visible .lp-cut { stroke: var(--z-focus); stroke-width: 3px; }
 .lp-piece.picked:focus-visible .lp-cut { stroke: var(--accent); stroke-width: 4px; }
 /* a piece in its place: part of the picture, no shadow, no longer to be picked */
-.lp-piece.placed { filter: none; }
+.lp-piece.placed { z-index: 1; filter: none; }
 .lp-piece.placed image { pointer-events: none; cursor: default; }
 .lp-piece.placed .lp-cut { stroke: rgb(255 255 255 / .18); }
 .lp-piece.snap { animation: lp-snap .35s ease; }
@@ -1586,6 +1586,9 @@ dialog p { margin: 0 0 10px; }
   .lp-piece.snap { animation: none; }
 }
 .lp-count { min-width: 0; }
+/* the dark theme: a softer cut (the picked and focused strokes keep their colour) */
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .lp-piece:not(.picked, .placed, :focus-visible) .lp-cut { stroke: rgb(255 255 255 / .3); } }
+:where(:root[data-theme="dark"]) .lp-piece:not(.picked, .placed, :focus-visible) .lp-cut { stroke: rgb(255 255 255 / .3); }
 .z-art .a-lp-hill { fill: var(--accent-mark); }
 .z-art .a-lp-sun { fill: var(--accent); opacity: .5; }
 .z-art .a-lp-hole { fill: var(--z-surface-2); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; }

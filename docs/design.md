@@ -1198,15 +1198,20 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   on the other, its place along the edge, size and a slight wave from the seed (`rng.js`). Outer edges are
   straight. A piece is an SVG: the picture clipped to its outline and the cut drawn over it.
 - **The table** (`tableLayout`): the board takes at most 60% of the table one way (under or beside it,
-  whichever gives the bigger board); the loose pieces lie around it in a grid of slots that keeps clear of the
-  board (`scatter`), a little smaller than on the board when the room asks for it (never below 0.3), and
-  take their full size when picked up. A piece never leaves the table.
+  whichever gives the bigger board); the tray is the rest. The tray packs its pieces row by row without gaps,
+  centred (`trayFit`, `packTray`): as big as they fit (at most the board's size), never smaller than a cell
+  of 32 px; a slot holds a piece's cell and a tab's reach, so a tab never lies on another face. When the
+  pieces do not all fit at that size (64 on a phone), the tray shows them in turns: **Meer stukjes** shows
+  the next turn, and the next one comes by itself once a turn is laid. A piece taken from the tray leaves its
+  slot open, so nothing else moves; finished, the picture takes the whole table.
 - **Playing:** drag a piece; let go within 40% of a cell's shorter side (12-40 px) of its place and it snaps
-  in (`snaps`), else it lies where it was let go (on the board at full size). Or tap a piece and then its
+  in (`snaps`); let go on the table it lies there at full size (it keeps its share of the table after a
+  resize); let go in the tray it goes back into the tray. Or tap a piece and then its
   place ("Daar hoort dit stukje niet." for another one). Keys: Tab to the tray, the arrows choose a loose
   piece, Enter or space picks it up, the arrows move a ring over the board, Enter lays it, Escape puts it back.
   A piece's name says only its number in the tray and whether it is an edge piece.
-- **Tools** (icon buttons with a popover): the count (3/16), **Plaat bekijken** (the whole picture over the
+- **Tools** (icon buttons with a popover): the count (3/16), **Meer stukjes** (only when the tray shows its
+  pieces in turns), **Plaat bekijken** (the whole picture over the
   board until pressed again), **Alleen randstukjes** (only edge pieces in the tray; off by itself once they
   all lie), **Voorbeeld op de plaat** (the faint picture on the board, on by default, kept on the device).
 - **The end:** the shared end card over the board ("Klaar", pieces, time, the picture's name), "Bord bekijken"
@@ -1219,7 +1224,11 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   layout, scatter on the table and off the board, the snap, the pictures' size and provenance, free and €1,
   the flag, wiring); `tests/e2e/legpuzzel.spec.mjs` (tile, a 16-piece puzzle dragged to its end card, a
   piece let go elsewhere stays loose, tap and tap, the keys, a reload, edge filter, peek, faint picture,
-  locked 32/64, flag off); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
+  locked 32/64, 64 on a phone in turns and a piece back into the tray, flag off); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
   end card in both languages).
+- **Reviewed** by agy (Gemini): code and shots. Taken: the packed tray in turns (no holes at the start, no
+  pieces in thin strips beside the board, none smaller than 32 px), peek off when a piece is picked, placed
+  pieces under loose ones after a reload, a drag that loses its pointer, a resize that keeps the pieces on
+  the table, saved places checked, the finished picture centred, one lighter shadow.
 - **Not (yet):** pieces do not join each other off the board (only onto it); no rotation; on a 360×640
-  phone the 64 pieces are small (about 25 px a cell).
+  phone the board's own cells at 64 pieces are small (about 25 px).

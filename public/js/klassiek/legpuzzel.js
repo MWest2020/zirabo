@@ -171,10 +171,16 @@ export function outlinePoints(pz, i, n = 8) {
 /**
  * Where the board and the tray go on a table of W × H pixels, for a picture of aspect a (w / h). The
  * board takes at most 60% of the table's length one way, the tray the rest: under the board, or beside
- * it when that gives a bigger board. `tray`: the first scale to try for a loose piece (at most 1), so the
- * pieces together cover about three quarters of the table around the board (scatter fits them).
+ * it when that gives a bigger board. `done`: the finished picture, as big as the table allows, centred.
  */
-export function tableLayout(W, H, a, gap = 12) {
+export function tableLayout(W, H, a, { gap = 12, done = false } = {}) {
+  W = Math.max(1, W);
+  H = Math.max(1, H);
+  if (done) {
+    const bw = Math.min(W, H * a);
+    const bh = bw / a;
+    return { board: { x: (W - bw) / 2, y: (H - bh) / 2, w: bw, h: bh }, trayBox: { x: 0, y: H, w: W, h: 0 }, dir: 'done' };
+  }
   const below = (() => {
     const bw = Math.min(W, H * 0.6 * a);
     const bh = bw / a;
@@ -185,59 +191,57 @@ export function tableLayout(W, H, a, gap = 12) {
     const bw = bh * a;
     return { board: { x: 0, y: (H - bh) / 2, w: bw, h: bh }, trayBox: { x: bw + gap, y: 0, w: Math.max(0, W - bw - gap), h: H } };
   })();
-  const pick = side.board.w * side.board.h > below.board.w * below.board.h * 1.05 ? { ...side, dir: 'side' } : { ...below, dir: 'below' };
-  const boardArea = pick.board.w * pick.board.h;
-  const tray = Math.max(0.35, Math.min(1, Math.sqrt((0.75 * (W * H - boardArea)) / boardArea)));
-  return { ...pick, tray };
+  return side.board.w * side.board.h > below.board.w * below.board.h * 1.05 ? { ...side, dir: 'side' } : { ...below, dir: 'below' };
+}
+
+// A slot in the tray holds a piece's cell and a little more than one pad (where a tab reaches): a tab
+// never lies on another piece's face; two tabs that point at each other may just overlap.
+const SLOT_PAD = 1.2;
+/** The smallest a piece gets in the tray: its cell at least this many pixels on its shorter side. */
+export const MIN_CELL = 32;
+
+/** Slots of a grid in a box for pieces at scale s. */
+function slotGrid(box, piece, s) {
+  const sw = (piece.cellW + SLOT_PAD * piece.pad) * s;
+  const sh = (piece.cellH + SLOT_PAD * piece.pad) * s;
+  return { sw, sh, cols: Math.max(0, Math.floor(box.w / sw)), rows: Math.max(0, Math.floor(box.h / sh)) };
 }
 
 /**
- * The loose pieces' places: a grid of slots over the whole table, every slot that keeps clear of the
- * board, one piece per slot (spread evenly when there are more slots than pieces), a small jitter from
- * the seed, every piece whole on the table. A slot holds a piece's cell and half its tabs, so tabs may
- * just touch; when the slots run short the pieces get smaller (never below 0.3).
- * `piece`: { cellW, cellH, pad } at full size in table pixels; `scale`: the first scale to try.
- * Returns { at: { [i]: { x, y } } (the piece's middle), scale }.
+ * The tray's scale and how many pieces one tray holds: as big as n pieces allow (at most full size),
+ * never smaller than a cell of MIN_CELL pixels (or the full size, when that is smaller still). When n
+ * pieces do not fit at that size, the tray shows them in turns of `perPage` ("Meer stukjes").
+ * `piece`: { cellW, cellH, pad } at full size in table pixels.
  */
-export function scatter(indices, layout, piece, scale, W, H, seed) {
-  const rng = makeRng(`legpuzzel:scatter:${seed}`);
-  const n = indices.length;
-  const b = layout.board;
-  let s = scale;
-  let slots = [];
-  let fw = 0;
-  let fh = 0;
+export function trayFit(n, box, piece) {
+  const minScale = Math.min(1, MIN_CELL / Math.min(piece.cellW, piece.cellH));
+  let s = 1;
   for (;;) {
-    fw = (piece.cellW + piece.pad) * s;
-    fh = (piece.cellH + piece.pad) * s;
-    const cols = Math.max(1, Math.floor(W / fw));
-    const rows = Math.max(1, Math.floor(H / fh));
-    const ox = (W - cols * fw) / 2;
-    const oy = (H - rows * fh) / 2;
-    slots = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = ox + c * fw;
-        const y = oy + r * fh;
-        const clear = x + fw <= b.x - 2 || x >= b.x + b.w + 2 || y + fh <= b.y - 2 || y >= b.y + b.h + 2;
-        if (clear) slots.push({ x: x + fw / 2, y: y + fh / 2 });
-      }
-    }
-    if (slots.length >= n || s <= 0.3) break;
-    s = Math.max(0.3, s * 0.94);
+    const g = slotGrid(box, piece, s);
+    if (g.cols * g.rows >= n || s <= minScale) return { scale: s, perPage: Math.max(1, g.cols * g.rows) };
+    s = Math.max(minScale, s * 0.96);
   }
-  const at = {};
-  if (!n) return { at, scale: s };
-  if (!slots.length) slots = [{ x: W / 2, y: H / 2 }];
-  const box = { w: (piece.cellW + 2 * piece.pad) * s, h: (piece.cellH + 2 * piece.pad) * s };
-  indices.forEach((i, k) => {
-    const slot = slots.length >= n ? slots[Math.floor(((k + 0.5) * slots.length) / n)] : slots[k % slots.length];
-    const jx = ((rng.int(201) - 100) / 100) * fw * 0.08;
-    const jy = ((rng.int(201) - 100) / 100) * fh * 0.08;
-    at[i] = clampCentre({ x: slot.x + jx, y: slot.y + jy }, box.w, box.h, W, H);
-  });
-  return { at, scale: s };
 }
+
+/**
+ * The places (piece middles, in table pixels) of m pieces in the tray at scale s: row by row with no
+ * gaps, the rows centred and the block in the middle of the tray. Every slot whole on the table.
+ */
+export function packTray(m, box, piece, s, W, H) {
+  const g = slotGrid(box, piece, s);
+  const cols = Math.max(1, Math.min(m, g.cols || 1));
+  const rows = Math.ceil(m / cols);
+  const top = box.y + (box.h - rows * g.sh) / 2;
+  return Array.from({ length: m }, (_, k) => {
+    const r = Math.floor(k / cols);
+    const inRow = r === rows - 1 ? m - r * cols : cols;
+    const left = box.x + (box.w - inRow * g.sw) / 2;
+    return clampCentre({ x: left + ((k % cols) + 0.5) * g.sw, y: top + (r + 0.5) * g.sh }, g.sw, g.sh, W, H);
+  });
+}
+
+/** True when a point lies in a box. */
+export const inBox = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
 
 /** A piece's middle kept so the whole piece (w × h on screen) stays on the table. */
 export function clampCentre(p, w, h, W, H) {

@@ -1,13 +1,16 @@
 // Legpuzzel page (flag 'legpuzzel', 'preview'): a jigsaw of one of our own pictures in 16, 32 or 64
 // pieces. The table holds the board (with a faint picture, which can be switched off) and the tray with
-// the loose pieces. Drag a piece to its place: close enough, it snaps in. Or tap a piece and then its
-// place on the board. Keys: the arrows choose a loose piece, Enter or space picks it up, the arrows
-// then choose a place on the board and Enter lays it there (Escape puts it back). "Plaat bekijken"
-// shows the whole picture; "Alleen randstukjes" leaves only the edge pieces in the tray. An endless
-// game: new puzzles only (no puzzle of the day, no archive). Progress is kept on the device.
+// the loose pieces, packed in rows. Drag a piece to its place: close enough, it snaps in. Let go on the
+// table it lies there at full size; let go in the tray it goes back into the tray. Or tap a piece and
+// then its place on the board. Keys: the arrows choose a loose piece, Enter or space picks it up, the
+// arrows then choose a place on the board and Enter lays it there (Escape puts it back). When the tray
+// cannot hold every piece at a size a finger can take, it shows them in turns ("Meer stukjes").
+// "Plaat bekijken" shows the whole picture; "Alleen randstukjes" leaves only the edge pieces in the
+// tray. An endless game: new puzzles only (no puzzle of the day, no archive). Progress is kept on the
+// device.
 import {
-  generateLegpuzzel, LEG_LEVELS, LEG_LABELS, pictureUrl, piecePath, pieceBox, tableLayout, scatter,
-  clampCentre, targetCentre, snaps, cellAt, validPlaced,
+  generateLegpuzzel, LEG_LEVELS, LEG_LABELS, pictureUrl, piecePath, pieceBox, tableLayout, trayFit, packTray,
+  inBox, clampCentre, targetCentre, snaps, cellAt, validPlaced,
 } from './legpuzzel.js';
 import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
@@ -22,17 +25,17 @@ const st = {
   ctx: null,
   pz: null,
   placed: new Set(),
-  loose: new Map(), // i -> { x, y, big } (the middle in table pixels; big: lying on the board, full size)
-  saved: null, // the loose places from the last visit, with the table's size then
+  free: new Map(), // i -> { x, y }: a piece the player left on the table (full size), its middle in table pixels
+  tray: { list: [], at: new Map(), scale: 1, perPage: 1, page: 0, pages: 1 }, // the pieces in the tray now
   W: 0,
   H: 0,
   lay: null,
-  tray: 1, // a loose piece's scale in the tray
   size: { w: 0, h: 0 }, // a piece's box (its cell and the pad for the tabs) at full size
   cell: { w: 0, h: 0 }, // a piece's cell at full size
   els: [],
   z: 10,
   drag: null,
+  rect: null, // the table's place on the screen while a pointer is down
   sel: -1, // the piece picked by a tap or by Enter
   focus: -1, // the piece that holds the tab stop
   cursor: 0, // the board cell the keys point at while a piece is picked
@@ -55,19 +58,27 @@ async function boot() {
   st.pz = pz;
   const url = pictureUrl(pz.picture);
   $('app').dataset.picture = pz.picture.id;
-  $('table').dataset.shape = pz.picture.w >= pz.picture.h ? 'wide' : 'tall';
   for (const id of ['ghost', 'peek']) $(id).style.backgroundImage = `url("${url}")`;
   const img = new Image();
   img.addEventListener('error', () => status(tx('De plaat kon niet laden. Herlaad de pagina.', 'The picture could not load. Reload the page.')));
   img.src = url;
 
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  let ms = 0;
   if (saved && validPlaced(saved.placed, pz)) {
     for (const i of saved.placed) st.placed.add(i);
-    if (saved.loose && typeof saved.loose === 'object') st.saved = saved;
+    // the pieces left on the table, as shares of the table (so they keep their place on another size)
+    if (saved.free && typeof saved.free === 'object') {
+      for (const [k, v] of Object.entries(saved.free)) {
+        const i = Number(k);
+        if (Number.isInteger(i) && i >= 0 && i < pz.pieces.length && !st.placed.has(i) && Array.isArray(v)
+          && v.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) st.free.set(i, { u: v[0], v: v[1] });
+      }
+    }
+    if (Number.isFinite(saved.ms) && saved.ms >= 0) ms = saved.ms;
   }
   st.ghost = loadPref('legpuzzel:ghost', true) !== false;
-  const ms = Number.isFinite(saved?.ms) && saved.ms >= 0 ? saved.ms : 0;
+  st.done = st.placed.size === pz.pieces.length;
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
   buildPieces(url);
   bindTools();
@@ -75,11 +86,8 @@ async function boot() {
   bindKeys();
   new ResizeObserver(() => layout()).observe($('table'));
   layout();
-  if (st.placed.size === pz.pieces.length) {
-    finish(ms, false);
-  } else {
-    st.watch.start();
-  }
+  if (st.done) finish(ms, false);
+  else st.watch.start();
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 }
@@ -110,50 +118,72 @@ function buildPieces(url) {
 
 const r2 = (x) => Math.round(x * 100) / 100;
 
-/** Measures the table and puts the board and every piece in its place (again after a resize). */
-function layout() {
+/** Measures the table and lays out the board, the tray and every piece (again after a resize). */
+function layout(force = false) {
   const t = $('table');
   const W = t.clientWidth;
   const H = t.clientHeight;
-  if (!W || !H || (Math.abs(W - st.W) < 1 && Math.abs(H - st.H) < 1)) return;
-  const first = !st.W;
+  if (!W || !H || (!force && Math.abs(W - st.W) < 1 && Math.abs(H - st.H) < 1)) return;
+  cancelDrag();
+  const old = st.W ? { W: st.W, H: st.H } : null;
+  // the pieces on the table keep their share of it
+  const shares = new Map();
+  for (const [i, q] of st.free) shares.set(i, 'u' in q ? q : { u: q.x / old.W, v: q.y / old.H });
   st.W = W;
   st.H = H;
   const { pz } = st;
-  const lay = tableLayout(W, H, pz.picture.w / pz.picture.h);
+  const lay = tableLayout(W, H, pz.picture.w / pz.picture.h, { done: st.done });
   st.lay = lay;
   const k = lay.board.w / pz.picture.w;
   const b0 = pieceBox(pz, 0);
   st.size = { w: b0.w * k, h: b0.h * k };
+  st.cell = { w: lay.board.w / pz.cols, h: lay.board.h / pz.rows };
   const place = { left: `${lay.board.x}px`, top: `${lay.board.y}px`, width: `${lay.board.w}px`, height: `${lay.board.h}px` };
   Object.assign($('board').style, place);
   Object.assign($('peek').style, place);
   $('table').dataset.tray = lay.dir;
   for (const el of st.els) { el.style.width = `${st.size.w}px`; el.style.height = `${st.size.h}px`; }
-  // the loose pieces: kept where they lay when the table has the same size, else laid out in the tray
-  const loose = pz.order.filter((i) => !st.placed.has(i));
-  const keep = first && st.saved && Math.abs(st.saved.W - W) < 2 && Math.abs(st.saved.H - H) < 2;
-  st.loose.clear();
-  const cellW = lay.board.w / pz.cols;
-  const cellH = lay.board.h / pz.rows;
-  st.cell = { w: cellW, h: cellH };
-  // the tray's scale: fitted for every piece, so a loose piece keeps its size when others are laid
-  const all = scatter(pz.order, lay, { cellW, cellH, pad: pz.pad * k }, lay.tray, W, H, pz.seed);
-  st.tray = all.scale;
-  const fresh = scatter(loose, lay, { cellW, cellH, pad: pz.pad * k }, st.tray, W, H, pz.seed).at;
-  for (const i of loose) {
-    const s = keep ? st.saved.loose[i] : null;
-    const ok = Array.isArray(s) && Number.isFinite(s[0]) && Number.isFinite(s[1]);
-    st.loose.set(i, ok ? { x: s[0], y: s[1], big: !!s[2] } : { ...fresh[i], big: false });
+  st.free.clear();
+  for (const [i, s] of shares) {
+    const p = clampCentre({ x: s.u * W, y: s.v * H }, st.cell.w, st.cell.h, W, H);
+    // a piece that would now lie in the tray goes back into it
+    if (!inBox(p, lay.trayBox) || lay.dir === 'done') st.free.set(i, p);
   }
-  st.saved = null;
+  fillTray(true);
   render(true);
+}
+
+/** The piece's size in table pixels, for the tray's sums. */
+const pieceDims = () => ({ cellW: st.cell.w, cellH: st.cell.h, pad: st.pz.pad * (st.lay.board.w / st.pz.picture.w) });
+
+/** The pieces that belong in the tray: not laid, not on the table, and edge pieces only with the filter. */
+const trayList = () => st.pz.order.filter((i) => !st.placed.has(i) && !st.free.has(i) && (!st.edgesOnly || st.pz.pieces[i].edge));
+
+/**
+ * Packs the tray: its scale for the pieces it holds now (bigger as it empties), the turn it shows, and
+ * one place per piece in that turn, row by row without gaps. `keepPage`: stay on the turn shown.
+ */
+function fillTray(keepPage = false) {
+  const tr = st.tray;
+  tr.list = trayList();
+  tr.at = new Map();
+  if (!st.lay || st.lay.dir === 'done') { tr.pages = 1; return; }
+  const box = st.lay.trayBox;
+  const fit = trayFit(tr.list.length, box, pieceDims());
+  tr.scale = fit.scale;
+  tr.perPage = fit.perPage;
+  tr.pages = Math.max(1, Math.ceil(tr.list.length / tr.perPage));
+  tr.page = keepPage ? Math.min(tr.page, tr.pages - 1) : 0;
+  const shown = tr.list.slice(tr.page * tr.perPage, (tr.page + 1) * tr.perPage);
+  const at = packTray(shown.length, box, pieceDims(), tr.scale, st.W, st.H);
+  shown.forEach((i, k) => tr.at.set(i, at[k]));
 }
 
 // ---------- drawing ----------
 
 /** Puts every piece where it lies; `jump`: no animation (a new layout). */
 function render(jump = false) {
+  if (!st.lay) return;
   const { pz } = st;
   const visible = looseOrder();
   if (st.focus < 0 || !visible.includes(st.focus)) st.focus = visible[0] ?? -1;
@@ -165,23 +195,27 @@ function render(jump = false) {
     const dragging = st.drag?.i === p.i && st.drag.moved;
     if (placed) {
       move(el, targetCentre(pz, p.i, st.lay.board), 1);
+      el.style.zIndex = '';
       el.removeAttribute('tabindex');
       el.removeAttribute('role');
       el.removeAttribute('aria-label');
       el.removeAttribute('aria-pressed');
       el.classList.remove('picked');
       el.hidden = false;
-    } else {
-      const q = st.loose.get(p.i);
-      if (q && !dragging) move(el, q, q.big ? 1 : st.tray);
-      el.setAttribute('role', 'button');
-      el.tabIndex = p.i === st.focus ? 0 : -1;
-      el.hidden = st.edgesOnly && !p.edge && st.sel !== p.i;
-      el.classList.toggle('picked', st.sel === p.i);
-      el.setAttribute('aria-pressed', String(st.sel === p.i));
-      el.setAttribute('aria-label', tx(`Stukje ${el.dataset.n} van ${pz.pieces.length}${p.edge ? ', rand' : ''}`,
-        `Piece ${el.dataset.n} of ${pz.pieces.length}${p.edge ? ', edge' : ''}`));
+      continue;
     }
+    const free = st.free.get(p.i);
+    const inTray = st.tray.at.get(p.i);
+    const shown = !!(free || inTray) || st.sel === p.i || dragging;
+    el.hidden = !shown;
+    if (!dragging && free) move(el, free, 1);
+    else if (!dragging && inTray) move(el, inTray, st.tray.scale);
+    el.setAttribute('role', 'button');
+    el.tabIndex = p.i === st.focus ? 0 : -1;
+    el.classList.toggle('picked', st.sel === p.i);
+    el.setAttribute('aria-pressed', String(st.sel === p.i));
+    el.setAttribute('aria-label', tx(`Stukje ${el.dataset.n} van ${pz.pieces.length}${p.edge ? ', rand' : ''}`,
+      `Piece ${el.dataset.n} of ${pz.pieces.length}${p.edge ? ', edge' : ''}`));
   }
   if (jump) requestAnimationFrame(() => { for (const el of st.els) el.classList.remove('lp-jump'); });
   $('count').textContent = `${st.placed.size}/${pz.pieces.length}`;
@@ -191,7 +225,10 @@ function render(jump = false) {
   $('edgeBtn').setAttribute('aria-pressed', String(st.edgesOnly));
   $('peekBtn').setAttribute('aria-pressed', String(st.peek));
   $('peek').hidden = !st.peek;
-  for (const id of ['peekBtn', 'edgeBtn', 'ghostBtn']) $(id).disabled = st.done;
+  for (const id of ['peekBtn', 'edgeBtn', 'ghostBtn', 'nextBtn']) $(id).disabled = st.done;
+  // "Meer stukjes" only while the tray shows its pieces in turns
+  $('nextBtn').hidden = st.tray.pages < 2;
+  $('nextBtn').dataset.page = `${st.tray.page + 1}/${st.tray.pages}`;
   drawCursor();
 }
 
@@ -199,9 +236,9 @@ function move(el, p, s) {
   el.style.transform = `translate(${r2(p.x - st.size.w / 2)}px, ${r2(p.y - st.size.h / 2)}px) scale(${r2(s * 1000) / 1000})`;
 }
 
-/** The loose pieces the player can pick now, in the tray's order. */
+/** The loose pieces the player can pick now: the tray's turn in its order, then those on the table. */
 function looseOrder() {
-  return st.pz.order.filter((i) => !st.placed.has(i) && (!st.edgesOnly || st.pz.pieces[i].edge));
+  return [...st.tray.at.keys(), ...[...st.free.keys()].filter((i) => !st.edgesOnly || st.pz.pieces[i].edge)];
 }
 
 function drawCursor() {
@@ -219,23 +256,36 @@ function drawCursor() {
 
 /** The point of a pointer event in table pixels. */
 function point(e) {
-  const r = $('table').getBoundingClientRect();
+  const r = st.rect ?? $('table').getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+/** A drag that ends without a drop (the pointer was lost, the table changed size): the piece goes back. */
+function cancelDrag() {
+  const d = st.drag;
+  if (!d) return;
+  st.drag = null;
+  st.rect = null;
+  st.els[d.i]?.classList.remove('dragging');
+  render();
 }
 
 function bindPointer() {
   const table = $('table');
   table.addEventListener('pointerdown', (e) => {
-    if (st.done || !e.isPrimary || e.button > 0) return;
+    if (st.done || !st.lay || !e.isPrimary || e.button > 0) return;
+    cancelDrag();
+    st.rect = table.getBoundingClientRect();
     const el = e.target.closest?.('.lp-piece');
     const i = el ? Number(el.dataset.i) : -1;
     const p = point(e);
     if (i >= 0 && !st.placed.has(i)) {
       e.preventDefault();
-      const q = st.loose.get(i);
-      st.drag = { i, id: e.pointerId, from: p, off: { x: p.x - q.x, y: p.y - q.y }, moved: false };
+      const q = st.free.get(i) ?? st.tray.at.get(i);
+      if (!q) return;
+      st.drag = { i, id: e.pointerId, from: p, off: { x: p.x - q.x, y: p.y - q.y }, at: q, moved: false };
       el.style.zIndex = String(++st.z);
-      table.setPointerCapture?.(e.pointerId);
+      try { table.setPointerCapture(e.pointerId); } catch { /* the pointer is gone already */ }
       return;
     }
     // a tap on the board with a piece picked: lay it there
@@ -253,7 +303,7 @@ function bindPointer() {
       d.moved = true;
       st.sel = -1;
       st.keys = false;
-      if (st.peek) st.peek = false;
+      st.peek = false;
       st.els[d.i].classList.add('dragging');
       render();
     }
@@ -266,8 +316,9 @@ function bindPointer() {
     const d = st.drag;
     if (!d || e.pointerId !== d.id) return;
     st.drag = null;
+    st.rect = null;
     st.els[d.i].classList.remove('dragging');
-    if (e.type === 'pointercancel') { render(); return; }
+    if (e.type !== 'pointerup') { render(); return; }
     if (!d.moved) {
       // a tap: pick this piece (or put it down again)
       pick(st.sel === d.i ? -1 : d.i, false);
@@ -277,17 +328,24 @@ function bindPointer() {
   };
   table.addEventListener('pointerup', end);
   table.addEventListener('pointercancel', end);
+  table.addEventListener('lostpointercapture', end);
 }
 
-/** A piece let go with its middle at p: in its place when close enough, else it lies where it was let go. */
+/** A piece let go with its middle at p: in its place when close enough; in the tray back into it; else it lies there. */
 function drop(i, p) {
   const { pz, lay } = st;
   if (snaps(pz, i, p, lay.board)) { placeIt(i); return; }
-  const b = lay.board;
-  const big = p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h;
-  const s = big ? 1 : st.tray;
-  st.loose.set(i, { ...clampCentre(p, st.cell.w * s, st.cell.h * s, st.W, st.H), big });
   status('');
+  if (inBox(p, lay.trayBox) && !inBox(p, lay.board)) {
+    // back into the tray: the tray packs itself again
+    st.free.delete(i);
+    fillTray(true);
+  } else {
+    // on the table: its place in the tray stays open, so nothing else moves
+    st.free.set(i, clampCentre(p, st.cell.w, st.cell.h, st.W, st.H));
+    st.tray.at.delete(i);
+    if (!st.tray.at.size) fillTray(true);
+  }
   render();
   persist();
 }
@@ -297,10 +355,16 @@ function pick(i, keys) {
   st.sel = i;
   st.keys = keys && i >= 0;
   if (i >= 0) {
+    st.peek = false; // the picture would hide the board the piece goes to
     st.focus = i;
     st.els[i].style.zIndex = String(++st.z);
     status(keys ? '' : tx('Tik zijn plek op de plaat.', 'Tap its place on the picture.'));
-    say(keys ? tx('Gepakt. Pijltjes kiezen een plek, Enter legt het neer, Escape legt het terug.', 'Picked up. The arrows choose a place, Enter lays it there, Escape puts it back.') : '');
+    if (keys) {
+      const col = st.cursor % st.pz.cols;
+      const row = Math.floor(st.cursor / st.pz.cols);
+      say(tx(`Gepakt. Rij ${row + 1}, kolom ${col + 1}. Pijltjes kiezen een plek, Enter legt het neer, Escape legt het terug.`,
+        `Picked up. Row ${row + 1}, column ${col + 1}. The arrows choose a place, Enter lays it there, Escape puts it back.`));
+    }
   } else {
     status('');
   }
@@ -309,53 +373,75 @@ function pick(i, keys) {
 
 /** Lays the picked piece on a board cell: its own place snaps in; another place says so. */
 function layAt(i, cell) {
+  st.peek = false;
   if (!cell) { pick(-1, false); return; }
   if (cell.i === i) { placeIt(i); return; }
-  status(tx('Daar hoort dit stukje niet.', 'This piece does not go there.'));
-  say(tx('Daar hoort dit stukje niet.', 'This piece does not go there.'));
+  // said once (the status line is read out); the same words again are read again
+  const line = tx('Daar hoort dit stukje niet.', 'This piece does not go there.');
+  status($('status').textContent === line ? `${line} ` : line);
+  render();
 }
 
 function placeIt(i) {
+  const keyed = document.activeElement?.classList?.contains('lp-piece');
   st.placed.add(i);
-  st.loose.delete(i);
+  st.free.delete(i);
+  st.tray.at.delete(i);
   st.sel = -1;
   st.keys = false;
   const el = st.els[i];
-  el.style.zIndex = '1';
   el.classList.add('snap');
   setTimeout(() => el.classList.remove('snap'), 400);
   const left = st.pz.pieces.length - st.placed.size;
   say(left ? tx(`Op zijn plek. Nog ${left}.`, `In place. ${left} to go.`) : '');
   status('');
   // the edge filter goes off by itself once every edge piece lies
-  if (st.edgesOnly && !looseOrder().length && left) {
+  if (st.edgesOnly && left && !st.pz.pieces.some((p) => p.edge && !st.placed.has(p.i))) {
     st.edgesOnly = false;
     status(tx('Alle randstukjes liggen.', 'Every edge piece is in place.'));
+    fillTray();
+  } else if (!st.tray.at.size) {
+    // this turn of the tray is empty: the next one
+    fillTray(true);
   }
   render();
   persist();
   if (!left) { finish(st.watch.stop(), true); return; }
   // the keys go on with the next loose piece; a finger or a mouse leaves the focus alone
-  if (document.activeElement?.classList?.contains('lp-piece')) focusPiece();
+  if (keyed) focusPiece();
 }
 
 function focusPiece() {
   if (st.done || st.focus < 0) return;
-  st.els[st.focus]?.focus({ preventScroll: true });
+  const el = st.els[st.focus];
+  if (!el) return;
+  el.style.zIndex = String(++st.z);
+  el.focus({ preventScroll: true });
 }
 
 function bindTools() {
-  $('peekBtn').addEventListener('click', () => { st.peek = !st.peek; render(); });
+  $('peekBtn').addEventListener('click', () => { cancelDrag(); st.peek = !st.peek; render(); });
   $('edgeBtn').addEventListener('click', () => {
+    cancelDrag();
     st.edgesOnly = !st.edgesOnly;
     if (st.edgesOnly && !st.pz.pieces.some((p) => p.edge && !st.placed.has(p.i))) {
       st.edgesOnly = false;
       status(tx('Alle randstukjes liggen al.', 'Every edge piece is already in place.'));
     }
     if (st.sel >= 0 && st.edgesOnly && !st.pz.pieces[st.sel].edge) pick(-1, false);
+    fillTray();
     render();
   });
   $('ghostBtn').addEventListener('click', () => { st.ghost = !st.ghost; savePref('legpuzzel:ghost', st.ghost); render(); });
+  $('nextBtn').addEventListener('click', () => {
+    cancelDrag();
+    const tr = st.tray;
+    tr.page = (tr.page + 1) % tr.pages;
+    if (st.sel >= 0 && !st.free.has(st.sel)) pick(-1, false);
+    fillTray(true);
+    render();
+    say(tx(`Stukjes ${tr.page + 1} van ${tr.pages}.`, `Pieces ${tr.page + 1} of ${tr.pages}.`));
+  });
 }
 
 function bindKeys() {
@@ -363,15 +449,17 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key;
+    const onPiece = !!e.target?.classList?.contains('lp-piece');
     if (k === 'Escape' && (st.sel >= 0 || st.peek)) {
       e.preventDefault();
+      const had = st.sel >= 0;
       st.peek = false;
       pick(-1, false);
-      focusPiece();
+      if (had || onPiece) focusPiece();
       return;
     }
     // the arrows and Enter only while a piece has the focus: elsewhere they scroll and press as usual
-    if (!e.target?.classList?.contains('lp-piece')) return;
+    if (!onPiece) return;
     const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (st.keys && st.sel >= 0) {
       const { pz } = st;
@@ -432,7 +520,8 @@ function finish(ms, fresh) {
   $('app').dataset.done = 'true';
   const name = lang() === 'en' ? pz.picture.en : pz.picture.nl;
   status(tx(`Klaar: ${pz.pieces.length} stukjes in ${formatTime(ms)}.`, `Done: ${pz.pieces.length} pieces in ${formatTime(ms)}.`));
-  render();
+  // the finished picture takes the whole table
+  layout(true);
   bindLevels(ctx, LEG_LABELS);
   renderMore(ctx);
   $('tools').hidden = true;
@@ -444,9 +533,9 @@ function finish(ms, fresh) {
 function persist() {
   const { ctx, pz } = st;
   if (!ctx || !pz || !st.watch || !st.W) return;
-  const loose = {};
-  for (const [i, q] of st.loose) loose[i] = [Math.round(q.x), Math.round(q.y), q.big ? 1 : 0];
-  saveProgress(GAME, ctx.level, ctx.pick.id, { placed: [...st.placed], loose, W: st.W, H: st.H, ms: Math.round(st.watch.value()) });
+  const free = {};
+  for (const [i, q] of st.free) free[i] = [Math.round((q.x / st.W) * 1000) / 1000, Math.round((q.y / st.H) * 1000) / 1000];
+  saveProgress(GAME, ctx.level, ctx.pick.id, { placed: [...st.placed], free, ms: Math.round(st.watch.value()) });
 }
 
 boot();

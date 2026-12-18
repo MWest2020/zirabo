@@ -396,10 +396,10 @@ test.describe('fits without scrolling', () => {
       await page.setViewportSize({ width: w, height: h });
       for (const [name, path] of GAMES) {
         if (scrolls(name, w, h)) continue;
-        if (name.endsWith('-10')) continue; // needs the full version: covered by its own rows test
+        if (name.endsWith('-10') || name.endsWith('-64')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
         expect(over, `${name} at ${w}×${h} scrolls by ${over}px`).toBeLessThanOrEqual(0);
@@ -409,7 +409,7 @@ test.describe('fits without scrolling', () => {
 
   test('a wide screen: the board on the left, the controls in a rail on the right, the board as high as the window allows', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10'))) {
+    for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10') && !n.endsWith('-64'))) {
       await page.goto(path);
       await expect(page.locator('.kl-panel')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import {
   LEG_LEVELS, LEG_LABELS, PICTURES, PAD, gridFor, generateLegpuzzel, pieceSegments, piecePath, pieceBox, outlinePoints,
-  tableLayout, scatter, clampCentre, targetCentre, snapDistance, snaps, cellAt, validPlaced, pictureUrl,
+  tableLayout, trayFit, packTray, inBox, MIN_CELL, clampCentre, targetCentre, snapDistance, snaps, cellAt, validPlaced, pictureUrl,
 } from '../../public/js/klassiek/legpuzzel.js';
 import { flagOn, freeLevel, needsUnlock } from '../../public/js/klassiek/platform.js';
 import { appConfig } from '../../scripts/build-app.mjs';
@@ -139,6 +139,19 @@ test('the tab of one piece lies in the blank of its neighbour (they interlock)',
     assert.ok(inside(probe, outline[owner]), `the head belongs to piece ${owner}`);
     assert.ok(!inside(probe, outline[other]), `and is cut out of piece ${other}`);
   }
+  // and the edges between rows
+  for (const p of pz.pieces) {
+    if (p.row === pz.rows - 1) continue;
+    const t = pz.edges.h[p.row + 1][p.col];
+    const y = (p.row + 1) * pz.ch;
+    const x = p.col * pz.cw + t.c * pz.cw;
+    const probe = [x, y + t.s * t.ht * m * 0.7];
+    const below = p.i + pz.cols;
+    const owner = t.s > 0 ? p.i : below;
+    const other = t.s > 0 ? below : p.i;
+    assert.ok(inside(probe, outline[owner]), `the head belongs to piece ${owner}`);
+    assert.ok(!inside(probe, outline[other]), `and is cut out of piece ${other}`);
+  }
 });
 
 test('edge pieces: 12 of 16, 20 of 32, 28 of 64', () => {
@@ -167,17 +180,20 @@ test('the table: the board keeps the picture\'s shape, the tray is the rest, not
       assert.ok(Math.abs(b.w / b.h - a) < 1e-9, 'the picture\'s shape');
       assert.ok(b.x >= -1e-9 && b.y >= -1e-9 && b.x + b.w <= W + 1e-9 && b.y + b.h <= H + 1e-9, 'the board on the table');
       assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.w <= W + 1e-9 && t.y + t.h <= H + 1e-9, 'the tray on the table');
-      const apart = t.x >= b.x + b.w || t.y >= b.y + b.h;
-      assert.ok(apart, 'the tray beside or under the board');
-      assert.ok(lay.tray > 0.34 && lay.tray <= 1, `tray scale ${lay.tray}`);
+      assert.ok(t.x >= b.x + b.w || t.y >= b.y + b.h, 'the tray beside or under the board');
       assert.ok(b.w * b.h >= 0.25 * W * H, `${W}x${H}: the board takes a fair share`);
+      // finished: the picture as big as the table allows, in the middle
+      const done = tableLayout(W, H, a, { done: true }).board;
+      assert.ok(Math.abs(done.w / done.h - a) < 1e-9 && (Math.abs(done.w - W) < 1e-9 || Math.abs(done.h - H) < 1e-9));
+      assert.ok(Math.abs(done.x * 2 + done.w - W) < 1e-9 && Math.abs(done.y * 2 + done.h - H) < 1e-9);
     }
   }
   assert.equal(tableLayout(358, 470, 4 / 3).dir, 'below');
   assert.equal(tableLayout(900, 420, 4 / 3).dir, 'side');
+  assert.ok(Number.isFinite(tableLayout(0, 0, 4 / 3).board.w), 'a table not measured yet gives no NaN');
 });
 
-test('the scatter: every loose piece whole on the table, clear of the board, apart, the same for the same seed', () => {
+test('the tray: pieces in rows without gaps, inside the tray, off the board, faces apart; in turns when they do not fit', () => {
   for (const level of LEG_LEVELS) {
     for (const seed of SEEDS) {
       const pz = generateLegpuzzel(seed, level);
@@ -185,33 +201,46 @@ test('the scatter: every loose piece whole on the table, clear of the board, apa
         const lay = tableLayout(W, H, pz.picture.w / pz.picture.h);
         const k = lay.board.w / pz.picture.w;
         const piece = { cellW: lay.board.w / pz.cols, cellH: lay.board.h / pz.rows, pad: pz.pad * k };
-        const { at, scale } = scatter(pz.order, lay, piece, lay.tray, W, H, pz.seed);
-        assert.deepEqual(at, scatter(pz.order, lay, piece, lay.tray, W, H, pz.seed).at);
-        assert.ok(scale >= 0.3 && scale <= lay.tray, `${level} ${W}x${H}: scale ${scale}`);
-        const bw = (piece.cellW + 2 * piece.pad) * scale;
-        const bh = (piece.cellH + 2 * piece.pad) * scale;
-        const b = lay.board;
-        const spots = [];
-        for (const i of pz.order) {
-          const { x, y } = at[i];
-          assert.ok(x - bw / 2 >= -1e-6 && x + bw / 2 <= W + 1e-6 && y - bh / 2 >= -1e-6 && y + bh / 2 <= H + 1e-6, `${level} ${W}x${H}: piece ${i} on the table`);
-          // the piece's own cell (without its tabs) stays off the board
-          const cw = piece.cellW * scale;
-          const ch = piece.cellH * scale;
-          const off = x + cw / 2 <= b.x + 1 || x - cw / 2 >= b.x + b.w - 1 || y + ch / 2 <= b.y + 1 || y - ch / 2 >= b.y + b.h - 1;
-          assert.ok(off, `${seed}/${level} ${W}x${H}: piece ${i} lies on the board`);
-          spots.push([x, y]);
+        const n = pz.pieces.length;
+        const { scale, perPage } = trayFit(n, lay.trayBox, piece);
+        assert.ok(scale <= 1 && scale > 0, `scale ${scale}`);
+        // never smaller than a cell of MIN_CELL pixels (unless the board's own cells are smaller)
+        assert.ok(Math.min(piece.cellW, piece.cellH) * scale >= Math.min(MIN_CELL, Math.min(piece.cellW, piece.cellH)) - 1e-6, `${seed}/${level} ${W}x${H}: pieces too small`);
+        assert.ok(perPage >= 1);
+        const m = Math.min(n, perPage);
+        const at = packTray(m, lay.trayBox, piece, scale, W, H);
+        assert.deepEqual(at, packTray(m, lay.trayBox, piece, scale, W, H));
+        const cw = piece.cellW * scale;
+        const ch = piece.cellH * scale;
+        for (const p of at) {
+          assert.ok(p.x - cw / 2 >= -1e-6 && p.x + cw / 2 <= W + 1e-6 && p.y - ch / 2 >= -1e-6 && p.y + ch / 2 <= H + 1e-6, `${level} ${W}x${H}: a piece off the table`);
+          assert.ok(inBox(p, lay.trayBox) && !inBox(p, lay.board), `${seed}/${level} ${W}x${H}: a piece outside the tray`);
+          // the face and a tab's reach stay off the board
+          const reach = piece.pad * scale * 0.9;
+          const b = lay.board;
+          assert.ok(p.x - cw / 2 - reach >= b.x + b.w - 1e-6 || p.y - ch / 2 - reach >= b.y + b.h - 1e-6, `${seed}/${level} ${W}x${H}: a tab on the board`);
         }
-        // apart: two middles at least most of a cell from each other
-        const near = Math.min(piece.cellW, piece.cellH) * scale * 0.8;
-        for (let a = 0; a < spots.length; a++) {
-          for (let c = a + 1; c < spots.length; c++) {
-            assert.ok(Math.hypot(spots[a][0] - spots[c][0], spots[a][1] - spots[c][1]) >= near, `${seed}/${level} ${W}x${H}: two pieces on one spot`);
+        // faces never overlap: two middles at least a cell apart one way
+        for (let a = 0; a < at.length; a++) {
+          for (let c = a + 1; c < at.length; c++) {
+            const apart = Math.abs(at[a].x - at[c].x) >= cw - 1e-6 || Math.abs(at[a].y - at[c].y) >= ch - 1e-6;
+            assert.ok(apart, `${seed}/${level} ${W}x${H}: two faces overlap`);
           }
         }
+        // no gaps: the rows are full but the last
+        const rows = [...new Set(at.map((p) => Math.round(p.y)))];
+        const per = rows.map((y) => at.filter((p) => Math.round(p.y) === y).length);
+        assert.ok(per.slice(0, -1).every((c) => c === per[0]) && per.at(-1) <= per[0], `rows ${per}`);
       }
     }
   }
+  // a phone with 64 pieces: in turns, at a size a finger can take
+  const pz = generateLegpuzzel('layout01', '64');
+  const lay = tableLayout(358, 470, pz.picture.w / pz.picture.h);
+  const k = lay.board.w / pz.picture.w;
+  const fit = trayFit(64, lay.trayBox, { cellW: lay.board.w / 8, cellH: lay.board.h / 8, pad: pz.pad * k });
+  assert.ok(fit.perPage < 64, 'turns');
+  assert.equal(fit.scale, 1, 'the pieces at the board\'s size');
   assert.deepEqual(clampCentre({ x: -50, y: 900 }, 40, 30, 300, 200), { x: 20, y: 185 });
 });
 
