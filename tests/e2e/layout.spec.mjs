@@ -3,6 +3,10 @@
 // Nothing sticks out of the window or out of its own box, the rows of buttons are as wide as the
 // header and their buttons share one top and one height, the play area stands in the middle.
 import { test, expect } from '@playwright/test';
+import { picturesFromDisk } from './pictures.mjs';
+
+// Legpuzzel's pictures from disk in every test here (tests/e2e/pictures.mjs)
+test.beforeEach(({ context }) => picturesFromDisk(context));
 
 const SIZES = [
   { width: 360, height: 640 },
@@ -295,6 +299,7 @@ for (const size of SIZES) {
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
         if (page.endsWith('-10') || page.endsWith('-64')) await fullVersion(p);
+        if (page.startsWith('legpuzzel')) await picturesFromDisk(p.context());
         if (size.lang) {
           await p.addInitScript((l) => {
             localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify(l));
@@ -395,6 +400,7 @@ test.describe('fits without scrolling', () => {
   const scrolls = () => false; // every game fits, Kruiswoord on the smallest phone too
   for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]]) {
     test(`every game at ${w}×${h}`, async ({ page }) => {
+      await picturesFromDisk(page.context());
       await page.setViewportSize({ width: w, height: h });
       for (const [name, path] of GAMES) {
         if (scrolls(name, w, h)) continue;
@@ -411,6 +417,7 @@ test.describe('fits without scrolling', () => {
   }
 
   test('a wide screen: the board on the left, the controls in a rail on the right, the board as high as the window allows', async ({ page }) => {
+    await picturesFromDisk(page.context());
     await page.setViewportSize({ width: 1280, height: 800 });
     for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10') && !n.endsWith('-64'))) {
       await page.goto(path);

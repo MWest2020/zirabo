@@ -3,6 +3,10 @@
 // English, with no Dutch word left on the page or in a button's name; the choice in Instellingen › Taal;
 // the flag off keeps every page Dutch.
 import { test, expect } from '@playwright/test';
+import { picturesFromDisk } from './pictures.mjs';
+
+// Legpuzzel's pictures from disk in every test here (tests/e2e/pictures.mjs)
+test.beforeEach(({ context }) => picturesFromDisk(context));
 
 const PAGES = [
   ['home', '/puzzels/'],
@@ -190,6 +194,7 @@ for (const [name, path, open] of STATES) {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'read once, in desktop Chromium');
     const read = async (lang) => {
       const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json' });
+      await picturesFromDisk(ctx);
       const page = await ctx.newPage();
       await page.addInitScript((l) => {
         if (sessionStorage.getItem('zb-l')) return;

@@ -4,9 +4,11 @@
 // filter and "Plaat bekijken"; 32 and 64 belong to the full version; flag off goes home.
 import { test, expect } from '@playwright/test';
 import { generateLegpuzzel } from '../../public/js/klassiek/legpuzzel.js';
+import { picturesFromDisk } from './pictures.mjs';
 
 const START = new Date('2026-12-20T09:00:00+01:00');
 test.use({ serviceWorkers: 'block' });
+test.beforeEach(({ context }) => picturesFromDisk(context));
 
 async function open(page, path, flags) {
   await page.clock.install({ time: START });

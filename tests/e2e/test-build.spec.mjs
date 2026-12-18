@@ -4,6 +4,7 @@
 // scripts/stage-preview.sh does for a branch preview. Nothing leaves the machine (other hosts: aborted).
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const ON = readFileSync(new URL('../../scripts/test-build.on.js', import.meta.url), 'utf8');
 const LOCAL = `http://localhost:${Number(process.env.HB_PORT) || 8788}`;
@@ -23,6 +24,10 @@ async function as(page, origin, { on }) {
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    // Legpuzzel's pictures from disk (tests/e2e/pictures.mjs: the dev server is spared the big files)
+    if (/^\/klassiek\/legpuzzel\/img\/[a-z]+\.jpg$/.test(url.pathname)) {
+      return route.fulfill({ path: fileURLToPath(new URL(`../../public${url.pathname}`, import.meta.url)), contentType: 'image/jpeg' }).catch(() => {});
+    }
     if (on && url.pathname === '/js/klassiek/test-build.js') {
       return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: ON });
     }
