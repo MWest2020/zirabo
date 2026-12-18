@@ -158,7 +158,7 @@ else Bazibo's service account (`~/.config/bubbels/play-service-account.json`, th
 ```sh
 uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check       # exit 3: not in Play yet, or no access
 uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --next-code
-uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <aab> --version-code <n> [--commit]
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <aab> --version-code <n> --name <x.y.z> [--notes store/release/<x.y.z>.json] [--commit]
 ```
 
 Play keeps a draft app's releases as drafts: roll it out to the testers in Play Console › Test and
