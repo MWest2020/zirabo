@@ -22,7 +22,7 @@
     if (root.getAttribute('data-theme') === forced) return;
     if (forced) root.setAttribute('data-theme', forced);
     else root.removeAttribute('data-theme');
-    // Zirabo's pages have a light and a dark bar colour (media); Honeybomb keeps its honey bar
+    // Cortibo's pages have a light and a dark bar colour (media); Honeybomb keeps its honey bar
     var metas = document.querySelectorAll('meta[name="theme-color"][media]');
     for (var i = 0; i < metas.length; i++) {
       var m = metas[i];
@@ -40,7 +40,7 @@
   }
 
   apply(kept());
-  // Honeybomb in Zirabo's family (flag kiss, js/app.js keeps the mark): its paper and ink before the first paint
+  // Honeybomb in Cortibo's family (flag kiss, js/app.js keeps the mark): its paper and ink before the first paint
   try {
     if (window.localStorage.getItem('honeybomb:v1:family')) document.documentElement.setAttribute('data-family', '');
   } catch (e) { /* storage blocked: app.js sets it after the config is read */ }
@@ -48,7 +48,7 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) apply(kept()); });
 }());
 
-// The platform's language (flag 'taal-en', js/klassiek/lang.js): a Zirabo page that will show in
+// The platform's language (flag 'taal-en', js/klassiek/lang.js): a Cortibo page that will show in
 // English waits, unpainted, until lang.js has swapped its Dutch words, so it never flashes Dutch.
 // The same choice as lang.js chooseLang; lang.js lets the page show (at most 1.5 s later in any case).
 (function () {

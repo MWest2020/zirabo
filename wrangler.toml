@@ -1,4 +1,4 @@
-# Cloudflare Pages project (direct upload). Deploy with scripts/deploy.sh. Zirabo's site; the project
+# Cloudflare Pages project (direct upload). Deploy with scripts/deploy.sh. Cortibo's site; the project
 # keeps the name "honeybomb" (a Pages project cannot be renamed).
 name = "honeybomb"
 pages_build_output_dir = "public"

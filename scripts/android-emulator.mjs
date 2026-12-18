@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zirabo's Android app on an emulator (CI, the workflow android; docs/how-to/android.md). Needs
+// Cortibo's Android app on an emulator (CI, the workflow android; docs/how-to/android.md). Needs
 // `adb` with one emulator attached. Node 22, no other dependency.
 //
 //   node scripts/android-emulator.mjs --apk <apk>

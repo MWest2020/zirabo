@@ -1,11 +1,11 @@
-# Zirabo's public site and the acceptance site
+# Cortibo's public site and the acceptance site
 
 Two Cloudflare Pages projects in Mark's account, kept apart on purpose (Mark, 15 Dec 2026: "Zirabo.westerweel.work
 was ook goed. Beter zelfs"):
 
 | | Public site | Acceptance site |
 |---|---|---|
-| Address | **https://zirabo.westerweel.work** (also `zirabo.pages.dev`, `noindex`) | `honeybomb.pages.dev`, `<branch>.honeybomb.pages.dev` |
+| Address | **https://zirabo.westerweel.work** (also `zirabo.pages.dev`, `noindex`) | `honeybomb.pages.dev`, `<branch>.honeybomb.pages.dev`; and since 18 Dec 2026 the custom domains **https://cortibo.nl** and `www.cortibo.nl` (public, not behind Access: production, `site.canonicalOrigin`, the store listings' website and privacy URL `https://cortibo.nl/privacy/`) |
 | Pages project | `zirabo` | `honeybomb` (cannot be renamed) |
 | What | the landing page (`site/index.html`) and the privacy policy (`/privacy/`, nl + en) | the whole platform: Honeybomb, `/puzzels/`, Klassiek, previews |
 | Who | everyone | Mark only: Cloudflare Access app "honeybomb preview (private)" on `honeybomb.pages.dev` and `*.honeybomb.pages.dev` |
@@ -58,7 +58,7 @@ H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
 4. The DNS record (through the API, Pages does not make it; the only DNS change):
    ```sh
    curl -sf -X POST -H "$H" -H 'Content-Type: application/json' "$CF/zones/$Z/dns_records" \
-     -d '{"type":"CNAME","name":"zirabo","content":"zirabo.pages.dev","proxied":true,"comment":"Zirabo public site (MWest2020/zirabo docs/how-to/public-site.md)"}' | jq '.result.id'
+     -d '{"type":"CNAME","name":"zirabo","content":"zirabo.pages.dev","proxied":true,"comment":"Cortibo public site (MWest2020/zirabo docs/how-to/public-site.md)"}' | jq '.result.id'
    ```
 5. Wait until the domain is `active` (certificate issued), then verify:
    ```sh

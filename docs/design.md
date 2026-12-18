@@ -1,6 +1,6 @@
-# Zirabo design note
+# Cortibo design note
 
-Zirabo is the puzzle platform (Mark, 15 Dec 2026: "honeybomb mag Zirabo gaan heten"); Honeybomb is
+Cortibo is the puzzle platform (Mark, 15 Dec 2026: "honeybomb mag Zirabo gaan heten"; 18 Dec 2026: "Zirabo moet Cortibo gaan heten"); Honeybomb is
 its honeycomb word game and keeps its name. Most of this note is about Honeybomb; the platform starts at
 [Puzzle platform: Klassiek](#puzzle-platform-klassiek-14-dec-2026).
 
@@ -222,8 +222,8 @@ player's device. The share link holds only counts, an average, colours and the l
 Mark, 10 Dec: more puzzles than Honeybomb alone, at least a kruiswoordraadsel and woordzoekers in a
 section "Klassiek", then sudoku and more, with a €1 unlock. Proposal (issue #10, mail of 14 Dec):
 one app, a free puzzle of the day per game, €1 once for the rest. Built first, as a private
-preview: woordzoeker and sudoku. The platform's name is **Zirabo** (Mark, 15 Dec 2026); the home is
-"Zirabo · Puzzels" (`/puzzels/`), Honeybomb is one of its games. Next: the kruiswoordraadsel with our own Dutch clues.
+preview: woordzoeker and sudoku. The platform's name is **Cortibo** (Mark, 15 Dec 2026); the home is
+"Cortibo · Puzzels" (`/puzzels/`), Honeybomb is one of its games. Next: the kruiswoordraadsel with our own Dutch clues.
 
 **Pages.** `/puzzels/` is the home: Honeybomb, the Klassiek cards (woordzoeker, sudoku,
 kruiswoordraadsel "binnenkort") and the full-version card. `/klassiek/woordzoeker/` and
@@ -357,7 +357,7 @@ who edits the page can open it without paying. The code keeps honest people hone
 ## Android app (15 Dec 2026)
 
 Mark, 15 Dec: "top, dan richting een app gaan, en kan ik die bij de store gaan aanmelden". The puzzle
-platform as an Android app, **Zirabo** (`work.westerweel.zirabo`; until the rename of 15 Dec 2026
+platform as an Android app, **Cortibo** (`work.westerweel.zirabo`; until the rename of 15 Dec 2026
 `work.westerweel.honeybomb`, never uploaded), built as Bazibo builds its app: Capacitor
 around the same pages, no server, offline from the first start. How to build and release:
 [docs/how-to/android.md](how-to/android.md).
@@ -373,20 +373,20 @@ around the same pages, no server, offline from the first start. How to build and
 - **Folder pages.** Capacitor serves the root `index.html` for any path without a file name;
   `MainActivity` maps folder paths to their own `index.html`, so links stay as on the site.
 - **Own art.** The icon is Honeybomb's mark (the hex bomb of `public/img/logo.svg`) on a cream
-  honeycomb, drawn for this app (`design/app/`); Zirabo's icon until it has a mark of its own. The
-  feature graphic says "Zirabo".
+  honeycomb, drawn for this app (`design/app/`); Cortibo's icon until it has a mark of its own. The
+  feature graphic says "Cortibo".
 - **Privacy page.** `/privacy/` (Dutch and English, no script), the privacy policy Play asks for;
   the app ships it too, so it names no way to pay outside Google Play (`tests/unit/pages.test.mjs`).
   `PRIVACY.md` is the same text for GitHub. Its public address is https://zirabo.westerweel.work/privacy/,
-  on Zirabo's public site (a separate Pages project with only the landing page and this page,
+  on Cortibo's public site (a separate Pages project with only the landing page and this page,
   docs/how-to/public-site.md).
 - **The code's devices** ([below](#the-codes-devices-16-dec-2026)): in the app the flags are decided at
   build time; a normal build has them off (a code is checked offline only, CSP `connect-src 'self'`).
 
 
-## Zirabo's own face (15 Dec 2026)
+## Cortibo's own face (15 Dec 2026)
 
-Mark, 15 Dec: "Heeft het ook al een beetje tiles? Styling? Screens?" Zirabo now looks like itself,
+Mark, 15 Dec: "Heeft het ook al een beetje tiles? Styling? Screens?" Cortibo now looks like itself,
 not like Honeybomb and not like Bazibo (no characters, no cut paper).
 
 - *(Replaced on 16 Dec 2026 by [Play as often as you like](#play-as-often-as-you-like-16-dec-2026): no
@@ -404,8 +404,8 @@ not like Honeybomb and not like Bazibo (no characters, no cut paper).
   soft and ink colour (honey, sage green, indigo, terracotta). Dark: ink-blue `#13161d` with lighter
   accents. Every text pair is AA (4.5:1) or better and lines and marks 3:1, in both themes;
   `tests/unit/zirabo-style.test.mjs` computes them from the CSS, so a colour change that breaks it fails CI.
-- **Type**: Newsreader (headings, served as "Zirabo Serif": a calm newspaper serif, the puzzle page of
-  a paper) with Public Sans (text, letters and digits in the grids, "Zirabo Sans": plain, open, clear
+- **Type**: Newsreader (headings, served as "Cortibo Serif": a calm newspaper serif, the puzzle page of
+  a paper) with Public Sans (text, letters and digits in the grids, "Cortibo Sans": plain, open, clear
   digits). Both SIL OFL 1.1, cut to Latin by `scripts/subset-fonts.sh` (66 kB together), served from
   this site (`font-src 'self'`); credited in `/licenses.txt`, the licences beside the fonts.
 - **One header and one button for every puzzle**: a round back button, the puzzle's mark in its
@@ -419,6 +419,10 @@ not like Honeybomb and not like Bazibo (no characters, no cut paper).
   stays readable at launcher size and is unlike Bazibo's. `node scripts/icon-sheet.mjs` draws the
   contact sheet; `npm run app:icons` renders the launcher icons, launch screens, Play icon and the
   feature graphics (nl, en) from the chosen one.
+- **Since the rename to Cortibo (18 Dec 2026)** the icon (`design/app/foreground.svg`) and the mark
+  (`public/img/zirabo.svg`) are A without the Z: the same 4x4 grid, every cell filled, one diagonal in
+  honey. A stopgap, no letter of the old name; Cortibo's own icon comes with the styling pass. The
+  variants in `design/app/variants/` still show the Z (history).
 
 ## Play as often as you like (16 Dec 2026)
 
@@ -426,7 +430,7 @@ Mark, 16 Dec, after trying the preview: "De app heeft nog wat liefde nodig. Ik w
 easy-to-see stijl als Bazibo. Tiles for games, settings tandwiel. Niet een 'vandaag nog niet
 gespeeld'-zooi. Kan een daily op de tile, maar mensen moeten zo vaak kunnen spelen als ze willen."
 
-**The home** (`/puzzels/`), laid out like Bazibo's home in Zirabo's calm colours: a gear top right
+**The home** (`/puzzels/`), laid out like Bazibo's home in Cortibo's calm colours: a gear top right
 (a raised square, as in Bazibo), the icon, the name and one line in the middle, then one big white
 tile per puzzle with a picture and the name, a pressed edge in the puzzle's colour (two a row on a
 phone, four on a tablet or desktop). No sections: four puzzles fit in one group (sections came with
@@ -450,7 +454,7 @@ corner. Kruiswoord is a dashed tile with "Binnenkort".
   page in the history, so the back button (the Android app's too) goes to the home.
 - **Instellingen** (`/puzzels/instellingen/`, behind the gear): Weergave (Automatisch, Licht,
   Donker), the full version (what is free, buy or restore through Google Play in the app, a code,
-  remove the code) and Over Zirabo (privacy, Over Honeybomb, licences). The home still takes a code
+  remove the code) and Over Cortibo (privacy, Over Honeybomb, licences). The home still takes a code
   link (`#unlock=`) and says what it did.
 
 **Free and paid (proposal, Mark decides; the default until he does):**
@@ -477,10 +481,10 @@ niet x keer gebruikt wordt, en daar moeten we duidelijk over zijn." Later the sa
 home app, where it was bought; 10 devices there, 3 in each of our other apps.
 
 - **One code, every app.** The same `BZB1.` code (from the website's Stripe link, a Google Play
-  purchase or, later, the App Store) opens Bazibo and Zirabo. The format does not change: the home app
+  purchase or, later, the App Store) opens Bazibo and Cortibo. The format does not change: the home app
   is kept by the issuer, not in the code, so the offline check stays as it is. A Bazibo code (every
-  code sold so far) works on 10 Bazibo devices and 3 Zirabo devices; a code from a Zirabo store
-  purchase on 10 Zirabo devices and 3 in each other app. The issuer revokes a code by itself at 50
+  code sold so far) works on 10 Bazibo devices and 3 Cortibo devices; a code from a Cortibo store
+  purchase on 10 Cortibo devices and 3 in each other app. The issuer revokes a code by itself at 50
   activations in all.
 - **Three calls, three flags** (`platform.flags` in `public/config.json`;
   `public/js/klassiek/devices.js`, ported from Bazibo's `web/js/unlock-code.js` `activate`/`deviceId`,
@@ -497,7 +501,7 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   only Google Play's purchase token (a Play transaction's `purchaseId`, `billing-native.js`
   `purchaseProof`). The Apple path is ready but unused: `{"store":"apple","bundle","product","transaction"}`
   with the original transaction id, sent only once `APPLE` in `devices.js` names a bundle and product
-  (there is no Zirabo iOS app yet).
+  (there is no Cortibo iOS app yet).
 - **Flag values.** `"off"`; `"preview"`: on the website's previews and localhost only, and in the app
   only in a test build (`ZIRABO_TEST_FLAGS=1 node scripts/build-app.mjs`, or the workflow `android`'s
   input `test_flags`: `scripts/build-app.mjs` writes `"on"` or `"off"` for every `"preview"` into the
@@ -511,8 +515,8 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   kept before counting was on has no `pending` mark and is never sent.
 - **Clear about it** (Mark: "daar moeten we duidelijk over zijn"). Wherever a code is entered or
   shown, once counting is on: with a Bazibo code (also when the issuer does not say the home) "Deze
-  Bazibo-code werkt op 3 apparaten in Zirabo. Je kunt oude apparaten zelf weghalen."; with a Zirabo
-  code "Werkt op 10 apparaten in Zirabo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je
+  Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt oude apparaten zelf weghalen."; with a Cortibo
+  code "Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je
   kunt oude apparaten zelf weghalen." (English in `devices.js` `wording` and on the privacy page).
   Without the forget flag the last sentence is left out. When the answer carries counts: "Dit apparaat
   is 1 van N (max M)", M being this app's limit from the answer.
@@ -580,7 +584,7 @@ its tiles under headings:
 
 ## Sterren (16 Dec 2026)
 
-A star puzzle for adults, Zirabo's own: an n×n board split into n coloured regions. **Put one star
+A star puzzle for adults, Cortibo's own: an n×n board split into n coloured regions. **Put one star
 in every row, every column and every colour; two stars never touch, not even corner to corner.**
 Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
 
@@ -589,7 +593,7 @@ Flag `sterren` ('preview'); tile in **Logica**; page `/klassiek/sterren/`.
   archive (the same rule as every game, `needsUnlock`).
 - **Generator** (`public/js/klassiek/sterren.js`): the rules, solver and region growth follow
   Bazibo's Dogudoku (`MWest2020/bazibo`, `web/games/dogudoku/rules.js` and `generate.js`, MIT, the
-  same maker), grown up: no bushes, boards to 10×10, seeded with Zirabo's `rng.js` (a date or a seed
+  same maker), grown up: no bushes, boards to 10×10, seeded with Cortibo's `rng.js` (a date or a seed
   gives the same board everywhere). A random solution (stars never touching), n regions grown from
   the stars (the smaller of two random regions grows, so fewer giant regions), then a hill-climb
   moves border squares between regions until exactly one solution is left. The solver works row by
@@ -622,7 +626,7 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
 **Woorden**; page `/klassiek/kruiswoord/`.
 
 - **Words and clues** (`data/kruiswoord/nl.txt`, `en.txt`, "woord | omschrijving"): written for
-  Zirabo, never taken from another puzzle. 249 Dutch and 220 English words of 4 to 10 letters;
+  Cortibo, never taken from another puzzle. 249 Dutch and 220 English words of 4 to 10 letters;
   `node generator/kruiswoord.mjs` checks every word against the language's full list
   (`data/<lang>/dictionary.txt`: OpenTaal, 12dicts), refuses a clue that holds its own word, and
   writes `public/klassiek/kruiswoord/woorden-<lang>.json`. The unit test runs the same checks and
@@ -663,14 +667,14 @@ A crossword with **our own clues**, in Dutch or English. Flag `kruiswoord` ('pre
 
 ## Woordraden (16 Dec 2026)
 
-Guess the hidden word in six tries; Zirabo's own game and look. Flag `woordraden` ('preview'); tile
+Guess the hidden word in six tries; Cortibo's own game and look. Flag `woordraden` ('preview'); tile
 in **Woorden**; page `/klassiek/woordraden/`.
 
 - **Levels by length:** 4 letters (free for new puzzles), 5 letters (the default), 6 letters. Six
   tries at every length. NL/EN switch next to the date (kept on the device); each language its own
   word of the day and its own progress.
 - **Words** (`node generator/woordraden.mjs` -> `public/klassiek/woordraden/<lang>-<n>.json`): the
-  word to guess comes from Zirabo's own common-word lists (`data/<lang>/targets.txt`: frequent in
+  word to guess comes from Cortibo's own common-word lists (`data/<lang>/targets.txt`: frequent in
   Tatoeba, no names, no offensive words; NL 610/815/1078, EN 791/1074/1160 for 4/5/6 letters), in a
   fixed shuffled order: one per day from the launch date, so no word comes back before the whole
   list was used. A guess must be a real word of that length (`data/<lang>/dictionary.txt`, offensive
@@ -704,7 +708,7 @@ addressed (the flag, `data-game`, `/klassiek/tweeling/`, `pref:tweeling:best:<n>
 `tileTweeling`), so saved games and best scores carry over. The text below keeps the old name.
 
 
-Mark, 17 Dec: classic games belong in Zirabo too ("Dat soort klassiekers wil je"), each with our own
+Mark, 17 Dec: classic games belong in Cortibo too ("Dat soort klassiekers wil je"), each with our own
 name and look. Tweeling is the sliding number game: the whole board slides at once, and two equal
 tiles that meet become one tile of twice the value ("tweeling": two become one). Flag `tweeling`
 ('preview'), page `/klassiek/tweeling/`, a tile in the new section **Klassiekers** on the home.
@@ -724,10 +728,10 @@ tiles that meet become one tile of twice the value ("tweeling": two become one).
 - **Play:** a swipe anywhere on the board (pointer events, at least 24 px, the longer way of the finger
   decides; `touch-action: none` so the page does not scroll), the arrow keys or W A S D, Ctrl+Z for
   undo. A move that changes nothing says so in the status line ("Naar links schuift niets.").
-- **The look is our own:** rounded tiles in a calm ramp of eleven tones from Zirabo's own colours
+- **The look is our own:** rounded tiles in a calm ramp of eleven tones from Cortibo's own colours
   (`--z-tw1`..`--z-tw11` in `public/css/zirabo.css`): pale tones with ink for the small values, the
   deep puzzle colours (sudoku blue, sterren violet, rose, brick, teal) with white for the big ones; in
-  the dark theme the other way round. Numbers in Zirabo Serif. Above the eleventh tone a tile keeps the
+  the dark theme the other way round. Numbers in Cortibo Serif. Above the eleventh tone a tile keeps the
   top colour with a ring. A new tile fades in and two that joined grow a little, once; nothing moves
   with reduced motion. Every number is AA (4.5:1) on its tile in both themes
   (`tests/unit/zirabo-style.test.mjs`). The game's own colour (its tile, mark and end card) is moss green
@@ -744,7 +748,7 @@ tiles that meet become one tile of twice the value ("tweeling": two become one).
 
 ## Schenken (17 Dec 2026)
 
-Mark, 17 Dec: classic casual games are welcome in Zirabo, as our own design with our own name. Schenken
+Mark, 17 Dec: classic casual games are welcome in Cortibo, as our own design with our own name. Schenken
 ("pouring") is a colour sort puzzle: tubes hold up to four coloured layers; tap a tube, then another,
 and the top layers of one colour pour over, onto an empty tube or onto the same colour, as many as fit.
 Done when every tube is empty or holds four of one colour. Behind the flag `schenken` ('preview'), in a
@@ -911,7 +915,7 @@ counted as protected in 2012 (the case about a close copy of the best-known game
 look: its board of 10 by 20, square bevelled coloured blocks, the shadow piece showing where a piece
 lands, and so on. We keep all of that distinct:
 
-- **Round pebbles** in Zirabo's calm style (a soft rim, no bevel, no square blocks).
+- **Round pebbles** in Cortibo's calm style (a soft rim, no bevel, no square blocks).
 - **A tray of 11 by 18**, not 10 by 20, with rounded corners on the tray's paper tone.
 - **No ghost or shadow piece**, no flashing: a full row fades out in a quarter of a second (not at all
   with reduced motion).
@@ -988,12 +992,12 @@ with the counter, undo and "Nieuwe puzzel" each somewhere else. Bazibo is the ba
   `node scripts/page-shots.mjs <dir>` takes the same pages at the four sizes in light and dark, Dutch and
   English, for a look by eye; `node scripts/contact-sheet.mjs` puts shots side by side.
 
-## Bazibo's craft in Zirabo's colours (17 Dec 2026)
+## Bazibo's craft in Cortibo's colours (17 Dec 2026)
 
 Mark, 17 Dec 15:55 (mail, after #34-#38, with a shot of Schenken in English): "Is dit opgeknapt? Kijk eens
 hoe we dit in Bazibo deden. Daar is alles stukken netter. Dit soort slordigheden kunnen niet door naar
 productie." The tops of the tubes looked cut off, a big empty area stood under the board, the board was
-unframed. So not another alignment tweak: Bazibo's visual system, ported to Zirabo's own colours and fonts.
+unframed. So not another alignment tweak: Bazibo's visual system, ported to Cortibo's own colours and fonts.
 
 **What Bazibo does** (`~/bazibo/web/css/style.css`; reference shots from bazibo.nl in
 `~/.local/state/experiments/shots-zirabo-parity/bazibo/`):
@@ -1009,7 +1013,7 @@ unframed. So not another alignment tweak: Bazibo's visual system, ported to Zira
 - *Spacing:* a 4px grid (4, 8, 12, 16, 24, 32, 48); one type scale (1.25 on 16px), heavy weights.
 - *End cards:* a centred card with a big title and one full-width main button.
 
-**What Zirabo now does** (`public/css/zirabo.css` tokens, `public/css/klassiek.css` components; the same
+**What Cortibo now does** (`public/css/zirabo.css` tokens, `public/css/klassiek.css` components; the same
 for every game page, so all games look like one product):
 
 - *Tokens:* five radii (`--z-radius-xs` 8 cells/keys, `-s` 12 switch segments, `--z-radius` 16 buttons,
@@ -1053,15 +1057,15 @@ and EN; the Bazibo references; `parity.png` side by side).
 
 ## The visual language: stage, rail and one family (17 Dec 2026)
 
-Mark, 17 Dec (mail): Zirabo still looked sloppy next to Bazibo. After #40 five gaps were left: Kruiswoord
+Mark, 17 Dec (mail): Cortibo still looked sloppy next to Bazibo. After #40 five gaps were left: Kruiswoord
 scrolled, a laptop showed one narrow column, Honeybomb looked like another product, the controls were plain,
 small boards stood in wide empty panels. This pass replaces the per-game height guesses (`--reserve`,
 `--play`) of the two sections above; the rest of them still holds.
 
 **The visual language in ten lines**
 
-1. *Calm paper, dark ink, one colour per puzzle.* Newsreader ("Zirabo Serif") for names, titles and end
-   cards; Public Sans ("Zirabo Sans") for everything you press or read while playing. Never an emoji as an icon.
+1. *Calm paper, dark ink, one colour per puzzle.* Newsreader ("Cortibo Serif") for names, titles and end
+   cards; Public Sans ("Cortibo Sans") for everything you press or read while playing. Never an emoji as an icon.
 2. *Everything you can press is raised* (a hairline, a pressed edge, one soft shade) and sinks when pressed;
    everything that only tells (time, points, moves) is a quiet sunk cell. No hard outlines.
 3. *The board is the page.* It stands in a framed panel (`.kl-panel`) that hugs it, in the middle of the
@@ -1124,7 +1128,7 @@ ink and soft ink, firmer lines, edges and quiet surfaces, a stronger coloured ed
 tiles; every pair still AA or better). For the languages a second test reads every page and every card
 (how-to, unlock, the end cards, one of them really played) in Dutch and in English and fails on any text
 that is the same in both and is not a shared word (`tests/e2e/english.spec.mjs`, "both languages"); it
-found nothing left on the Zirabo pages. Woordzoeker's word lists are Dutch only: the English page now says
+found nothing left on the Cortibo pages. Woordzoeker's word lists are Dutch only: the English page now says
 so ("Theme (Dutch words)"). What a player on the public site or in the app sees is decided by the flags
 `taal-en` and `kiss` (both 'preview'): with them off everything but Honeybomb is Dutch only.
 
@@ -1133,7 +1137,7 @@ so ("Theme (Dutch words)"). What a player on the public site or in the app sees 
 Mark's screenshot of 17 Dec showed Sudoku's tools as "✎ Notes / Knowledge / Undone": his browser had
 machine-translated the Dutch page ("Wissen" read as German). The platform's own words were Dutch only
 (the gap in [more games](plans/more-games.md#gaps-and-questions)). Behind the flag `taal-en`
-('preview'), every Zirabo page now speaks Dutch or English.
+('preview'), every Cortibo page now speaks Dutch or English.
 
 - **Which language** (`public/js/klassiek/lang.js`, `chooseLang`): the player's choice in
   Instellingen › Taal (Automatisch, Nederlands, English; kept as `pref:taal`), else Honeybomb's EN/NL
@@ -1156,7 +1160,7 @@ machine-translated the Dutch page ("Wissen" read as German). The platform's own 
   list is still to be written).
 - **English names** of the games: Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Pebbles,
   Double Up (Twins until 18 Dec 2026; Honeybomb stays Honeybomb); sections Words, Logic, Classics.
-- **Tests:** `tests/unit/lang.test.mjs` (the choice, the swap, every visible line of every Zirabo page
+- **Tests:** `tests/unit/lang.test.mjs` (the choice, the swap, every visible line of every Cortibo page
   has its English, the adult question, the flag); `tests/e2e/english.spec.mjs` (every page, the locked
   page, the unlock card, the adult question in English without a Dutch word left on the page or in a
   button's name; Instellingen › Taal both ways; flag off stays Dutch). The rest of the suite plays in

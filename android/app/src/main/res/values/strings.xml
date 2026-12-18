@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Zirabo</string>
-    <string name="title_activity_main">Zirabo</string>
+    <string name="app_name">Cortibo</string>
+    <string name="title_activity_main">Cortibo</string>
     <string name="package_name">work.westerweel.zirabo</string>
     <string name="custom_url_scheme">work.westerweel.zirabo</string>
 </resources>

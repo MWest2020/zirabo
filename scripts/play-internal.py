@@ -1,4 +1,4 @@
-"""Zirabo's Android app to Google Play's INTERNAL testing track, through the Play Developer API
+"""Cortibo's Android app to Google Play's INTERNAL testing track, through the Play Developer API
 (docs/how-to/android.md). Never another track: no closed or open testing, no production, no review.
 
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --check

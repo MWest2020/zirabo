@@ -10,8 +10,8 @@ const manifest = read('ios/App/App/PrivacyInfo.xcprivacy');
 const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
 const key = (xml, k) => new RegExp(`<key>${k}</key>\\s*(<array>[\\s\\S]*?</array>|<[a-z]+/>|<([a-z]+)>[^<]*</\\2>)`).exec(xml)?.[1];
 
-test('Info.plist: Zirabo, Dutch and English, no encryption to declare, no tracking or device permissions', () => {
-  assert.equal(key(plist, 'CFBundleDisplayName'), '<string>Zirabo</string>');
+test('Info.plist: Cortibo, Dutch and English, no encryption to declare, no tracking or device permissions', () => {
+  assert.equal(key(plist, 'CFBundleDisplayName'), '<string>Cortibo</string>');
   const langs = [...key(plist, 'CFBundleLocalizations').matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1]);
   assert.deepEqual(langs.sort(), ['en', 'nl']);
   assert.equal(key(plist, 'ITSAppUsesNonExemptEncryption'), '<false/>');
@@ -42,7 +42,7 @@ test('the Xcode project: the manifest and the router in the app, Release signed 
   assert.match(pbx, /PROVISIONING_PROFILE_SPECIFIER = "Zirabo App Store";/);
   assert.equal(pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = work\.westerweel\.zirabo;/g)?.length, 2);
   assert.equal(pbx.match(/DEVELOPMENT_TEAM = 3FWK4VPKK8;/g)?.length, 2);
-  // the launch storyboard and the scene both start Zirabo's controller (folder pages, swipe back)
+  // the launch storyboard and the scene both start Cortibo's controller (folder pages, swipe back)
   assert.match(read('ios/App/App/SceneDelegate.swift'), /rootViewController = ZiraboViewController\(\)/);
   assert.match(read('ios/App/App/Base.lproj/Main.storyboard'), /customClass="ZiraboViewController" customModule="App"/);
 });

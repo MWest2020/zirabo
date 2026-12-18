@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The Android app's icons and launch screens, and the Play listing's icon and feature graphics, rendered
-// from the drawings in design/app/ (background.svg, foreground.svg: Zirabo's icon, variant A "Raster"
-// of design/app/variants/, chosen from scripts/icon-sheet.mjs). The feature graphics use Zirabo's fonts
+// from the drawings in design/app/ (background.svg, foreground.svg: Cortibo's icon, variant A "Raster"
+// of design/app/variants/, chosen from scripts/icon-sheet.mjs). The feature graphics use Cortibo's fonts
 // (public/fonts/) and the home's tiles with their pictures (public/puzzels/index.html, the colours of
 // public/css/zirabo.css and the picture rules of public/css/klassiek.css). Run after changing a drawing, then commit the PNGs:
 //
@@ -25,8 +25,8 @@ const FG = uri(svg('foreground.svg'));
 const PAPER = '#f4f1ea';
 const font = (file) => `data:font/woff2;base64,${readFileSync(join(ROOT, 'public/fonts', file)).toString('base64')}`;
 const FONTS = `<style>
-  @font-face { font-family: "Zirabo Serif"; src: url(${font('zirabo-serif.woff2')}) format("woff2"); font-weight: 500 700; }
-  @font-face { font-family: "Zirabo Sans"; src: url(${font('zirabo-sans.woff2')}) format("woff2"); font-weight: 400 800; }
+  @font-face { font-family: "Cortibo Serif"; src: url(${font('zirabo-serif.woff2')}) format("woff2"); font-weight: 500 700; }
+  @font-face { font-family: "Cortibo Sans"; src: url(${font('zirabo-sans.woff2')}) format("woff2"); font-weight: 400 800; }
 </style>`;
 
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
@@ -69,13 +69,13 @@ const GAMES = ['honeybomb', 'kruiswoord', 'woordraden', 'sterren', 'schenken', '
 const feature = (line, names) => `${FONTS}<style>${ZCSS}${ART_CSS}</style><div style="width:1024px;height:500px;position:relative;overflow:hidden;background:${PAPER};color:#1c2130">
   <div style="position:absolute;left:64px;top:52px">${icon(128, 'square')}</div>
   <div style="position:absolute;left:220px;top:54px;right:40px">
-    <div style="font-family:'Zirabo Serif';font-weight:700;font-size:88px;line-height:1;letter-spacing:-1px">Zirabo</div>
-    <div style="font-family:'Zirabo Sans';font-size:29px;font-weight:600;margin-top:16px;color:#4d5363;white-space:nowrap">${line}</div>
+    <div style="font-family:'Cortibo Serif';font-weight:700;font-size:88px;line-height:1;letter-spacing:-1px">Cortibo</div>
+    <div style="font-family:'Cortibo Sans';font-size:29px;font-weight:600;margin-top:16px;color:#4d5363;white-space:nowrap">${line}</div>
   </div>
   <div style="position:absolute;left:48px;right:48px;top:248px;display:flex;gap:16px">
     ${GAMES.map((id, i) => `<div data-game="${id}" style="flex:1;height:196px;border-radius:24px;background:#fffdf8;box-shadow:0 6px 0 color-mix(in srgb, var(--accent) 55%, #fffdf8),0 14px 26px -16px rgba(28,33,48,.55);display:flex;flex-direction:column;align-items:center;padding-top:16px;box-sizing:border-box">
       <div style="width:112px;height:112px">${ART[id].replace('<svg class="z-art"', '<svg class="z-art" style="width:112px;height:112px"')}</div>
-      <div style="font-family:'Zirabo Serif';font-weight:650;font-size:24px;margin-top:14px;white-space:nowrap">${names[i]}</div></div>`).join('')}
+      <div style="font-family:'Cortibo Serif';font-weight:650;font-size:24px;margin-top:14px;white-space:nowrap">${names[i]}</div></div>`).join('')}
   </div></div>`;
 
 async function shoot(page, html, w, h, file) {

@@ -1,4 +1,4 @@
-/* Zirabo's colours and fonts: the puzzle home and the Klassiek games (klassiek.css uses these).
+/* Cortibo's colours and fonts: the puzzle home and the Klassiek games (klassiek.css uses these).
    A calm puzzle-page look: warm paper, dark ink, one colour per puzzle. Light by default, dark when
    the system asks for it, unless Instellingen chose one (data-theme on <html>, js/theme.js).
    Every text colour pair here keeps WCAG AA (4.5:1) or better; tests/unit/zirabo-style.test.mjs checks them. */
@@ -22,7 +22,7 @@
   --z-shadow: 0 1px 0 rgba(28, 33, 48, .06), 0 8px 20px -12px rgba(28, 33, 48, .45);
   /* contrast a notch up (Mark, 17 Dec 2026: "iets meer contrast in de kleuren"): deeper ink and soft ink, firmer
      lines, edges and quiet surfaces, in both themes; every pair still AA or better (zirabo-style.test.mjs) */
-  /* depth (Bazibo's craft in Zirabo's colours): a pressed edge under anything raised and one soft shade */
+  /* depth (Bazibo's craft in Cortibo's colours): a pressed edge under anything raised and one soft shade */
   --z-edge: #cdc4b0;
   --z-edge-primary: #000000;
   --z-rim: rgba(21, 25, 39, .11);
@@ -67,8 +67,8 @@
   --z-radius-l: 22px;       /* the play panel, cards */
   --z-radius-xl: 28px;      /* dialogs */
   --z-space-1: 4px; --z-space-2: 8px; --z-space-3: 12px; --z-space-4: 16px; --z-space-5: 24px; --z-space-6: 32px;
-  --font: "Zirabo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Zirabo Serif", Georgia, "Times New Roman", serif;
+  --font: "Cortibo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Cortibo Serif", Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
 

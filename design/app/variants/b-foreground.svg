@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <!-- Zirabo app icon B "Tegels", foreground: one square in the four puzzle colours (the home's tiles), a Z drawn through it. Drawn for Zirabo. -->
+  <!-- Cortibo app icon B "Tegels", foreground: one square in the four puzzle colours (the home's tiles), a Z drawn through it. Drawn for Cortibo. -->
   <defs><clipPath id="sq"><rect x="29" y="29" width="50" height="50" rx="9"/></clipPath></defs>
   <g clip-path="url(#sq)">
     <rect x="29" y="29" width="25" height="25" fill="#d99a2b"/>

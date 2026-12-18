@@ -1,7 +1,7 @@
 // The in-app purchase in the apps: Google Play in the Android app (docs/how-to/android.md), Apple's
 // In-App Purchase in the iOS app (docs/how-to/ios.md). It wraps the open-source cordova-plugin-purchase
 // (MIT), which talks to Google Play Billing and to StoreKit; the same adapter as Bazibo's
-// (MWest2020/bazibo web/js/billing-native.js), for Zirabo's own product, with the same id in both
+// (MWest2020/bazibo web/js/billing-native.js), for Cortibo's own product, with the same id in both
 // stores. There is no receipt server: the store's purchase record on the device is the truth. Nothing here makes a
 // network request of its own; the plugin's JS is injected by the app, so on the website this file
 // finds no plugin (and is never started: platform.js only starts it in store mode, which is the app).
@@ -31,7 +31,7 @@ function pluginReady(win, timeoutMs = 8000) {
  * The store's own proof of the purchase, for the issuer's store-claim (devices.js claimBody), from the
  * plugin's local receipts: on Google Play the purchase token (a Google Play transaction's purchaseId
  * is its purchaseToken), on the App Store the original transaction id (the issuer has no Apple claim
- * for Zirabo yet: devices.js APPLE is empty, so it is never sent). Null when the store has no such purchase here.
+ * for Cortibo yet: devices.js APPLE is empty, so it is never sent). Null when the store has no such purchase here.
  */
 export function purchaseProof(store, C, platform, productId = PRODUCT_ID) {
   const product = store?.get?.(productId, platform);

@@ -1,19 +1,19 @@
 # Play store listing: Dutch (nl-NL, the default language)
 
-Zirabo, package `work.westerweel.zirabo`. Limits: title 30, short description 80, full description
+Cortibo, package `work.westerweel.zirabo`. Limits: title 30, short description 80, full description
 4000 characters. English: [listing-en.md](listing-en.md). The forms: [forms.md](forms.md).
 
 ## Title
 
-Zirabo: puzzels & woordspellen
+Cortibo: puzzels & spellen
 
 ## Short description
 
-Negen puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
+Negen puzzels en woordspellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Negen rustige puzzels en spellen in één app, in het Nederlands en het Engels. Speel zo vaak je wilt.
+Cortibo: negen rustige puzzels en spellen in één app, in het Nederlands en het Engels. Speel zo vaak je wilt.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten. Woordzoeker: een thema, woorden in acht richtingen (Nederlandse
@@ -47,6 +47,6 @@ Gemaakt door Westerweel Works.
 ## Store settings
 
 - App category: Games › Word. Tags: Puzzle, Word, Sudoku (up to five; pick what Play offers).
-- Contact e-mail: mark@westerweel.work. Website: `https://zirabo.westerweel.work/`.
-- Privacy policy URL: `https://zirabo.westerweel.work/privacy/` (the page `public/privacy/` on Zirabo's
+- Contact e-mail: mark@westerweel.work. Website: `https://cortibo.nl/`.
+- Privacy policy URL: `https://cortibo.nl/privacy/` (the page `public/privacy/` on Cortibo's
   public site, see [forms.md](forms.md)).

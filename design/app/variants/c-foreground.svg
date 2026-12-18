@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <!-- Zirabo app icon C "Monogram", foreground: a Z beside one honey crossword cell. Drawn for Zirabo. -->
+  <!-- Cortibo app icon C "Monogram", foreground: a Z beside one honey crossword cell. Drawn for Cortibo. -->
   <g transform="translate(54 54) scale(0.82) translate(-54 -54)">
     <rect x="28" y="28" width="13" height="13" rx="2" fill="#f0b54d"/>
     <path d="M45 28 H79 V37 L48 71 H79 V80 H29 V71 L60 37 H45 Z" fill="#f4f1ea"/>

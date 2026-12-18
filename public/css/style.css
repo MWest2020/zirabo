@@ -1,5 +1,5 @@
 /* Honeybomb. Warm honey, a dark comb brown, a fuse that burns orange to red.
-   Zirabo's fonts, served from this site (fonts.css): nothing is loaded from elsewhere. */
+   Cortibo's fonts, served from this site (fonts.css): nothing is loaded from elsewhere. */
 
 @import url('tokens.css');
 
@@ -57,7 +57,7 @@ button { font: inherit; }
   letter-spacing: -.01em;
 }
 
-/* back to Zirabo's puzzle home, where the platform is open (the same round button as its pages) */
+/* back to Cortibo's puzzle home, where the platform is open (the same round button as its pages) */
 .hb-back {
   display: inline-grid;
   place-items: center;
@@ -73,7 +73,7 @@ button { font: inherit; }
   font-weight: 800;
 }
 .hb-back[hidden] { display: none; }
-/* the same drawn chevron as Zirabo's pages (the link keeps its label) */
+/* the same drawn chevron as Cortibo's pages (the link keeps its label) */
 .hb-back { position: relative; font-size: 0; }
 .hb-back::before {
   content: "";
@@ -86,7 +86,7 @@ button { font: inherit; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5L7.5 12l7.5 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-/* Zirabo's header buttons (klassiek.css): raised squares that sink when pressed */
+/* Cortibo's header buttons (klassiek.css): raised squares that sink when pressed */
 :is(.hb-back, .about-link):active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--comb-edge) 45%, transparent), 0 1px 0 var(--comb-edge); }
 
 .puzzle-no {
@@ -429,7 +429,7 @@ button { font: inherit; }
 .btn-play:disabled { opacity: .6; cursor: progress; }
 .btn-play:active, .btn-share:active { transform: translateY(2px); box-shadow: none; }
 .btn-play:focus-visible, .btn-share:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
-/* the drawn lock on a level of the full version (the same as Zirabo's pages) */
+/* the drawn lock on a level of the full version (the same as Cortibo's pages) */
 .hb-lock { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; fill: currentColor; opacity: .8; }
 /* the language pill clips its round ends: its buttons show the ring inside */
 .lang button:focus-visible { outline-offset: -4px; }
@@ -621,8 +621,8 @@ button { font: inherit; }
   .hb-back { width: 36px; height: 36px; }
 }
 
-/* ---------- Honeybomb in Zirabo's family (flag kiss; Mark, 17 Dec 2026: Honeybomb looked like another product) ----------
-   The page takes Zirabo's paper, ink and craft (the same header, raised controls, a framed board, the
+/* ---------- Honeybomb in Cortibo's family (flag kiss; Mark, 17 Dec 2026: Honeybomb looked like another product) ----------
+   The page takes Cortibo's paper, ink and craft (the same header, raised controls, a framed board, the
    two-column layout on a wide screen); the honey stays where it means something: the comb, the chosen
    level, the Play button, the panel's pressed edge. <html data-family> carries the colours (js/app.js,
    kept for the next visit by js/theme.js); the parts are scoped to .app[data-kiss]. Without the flag
@@ -678,7 +678,7 @@ button { font: inherit; }
 .app[data-kiss] .hb-back { font-size: 0; }
 .app[data-kiss] :is(.hb-back, .about-link):active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--hb-rim), 0 1px 0 var(--hb-edge); }
 
-/* the switches (language, level): Zirabo's track with the segments inside; the chosen one raised, in honey */
+/* the switches (language, level): Cortibo's track with the segments inside; the chosen one raised, in honey */
 .app[data-kiss] :is(.lang, .levels) {
   gap: 4px;
   padding: 4px;
@@ -766,7 +766,7 @@ button { font: inherit; }
 .app[data-kiss] :is(.btn-play, .btn-share):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--hb-honey-edge); }
 .app[data-kiss] .callout { text-shadow: 0 3px 0 var(--honey), 0 0 24px var(--card); -webkit-text-stroke-color: var(--card); }
 
-/* the result: Zirabo's card */
+/* the result: Cortibo's card */
 .app[data-kiss] .result {
   padding: 20px;
   border: 0;

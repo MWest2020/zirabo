@@ -1,4 +1,4 @@
-"""Zirabo's app to Google Play's PRODUCTION track, through the Play Developer API (docs/how-to/android.md),
+"""Cortibo's app to Google Play's PRODUCTION track, through the Play Developer API (docs/how-to/android.md),
 only after Mark's word (the first production version: issue #46, 17 Dec 2026). It never uploads: the
 version code must already be on Google Play (scripts/play-internal.py puts it on internal testing).
 
