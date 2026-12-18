@@ -58,20 +58,24 @@ const splash = (w, h) => {
 const HOME = readFileSync(join(ROOT, 'public/puzzels/index.html'), 'utf8');
 const ART = Object.fromEntries([...HOME.matchAll(/data-game="([a-z]+)"[\s\S]*?(<svg class="z-art"[\s\S]*?<\/svg>)/g)].map((m) => [m[1], m[2]]));
 const KL = readFileSync(join(ROOT, 'public/css/klassiek.css'), 'utf8');
-const ART_CSS = KL.slice(KL.indexOf('/* the pictures (inline'), KL.indexOf('/* ---------- Instellingen'));
+// the pictures' own rules: the block under "the pictures", and every other top-level .z-art rule (the
+// newer games keep theirs next to their page's styles)
+const ART_CSS = KL.slice(KL.indexOf('/* the pictures (inline'), KL.indexOf('/* ---------- Instellingen'))
+  + (KL.replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, '').match(/(?:^|\n)[^{}\n]*\.z-art[^{}]*\{[^}]*\}/g) ?? []).join('\n');
 const ZCSS = readFileSync(join(ROOT, 'public/css/zirabo.css'), 'utf8').replace(/@import[^;]+;/, '').replace(/@media \(prefers-color-scheme: dark\)[\s\S]*?\n\}\n/, '').replace(/:root\[data-theme="dark"\][\s\S]*?\n\}\n/, '');
-const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'kruiswoord'];
-const EDGE = { honeybomb: '#d2ad6b', woordzoeker: '#8cbca4', sudoku: '#9aa4d7', kruiswoord: '#d8a594' };
+// Six of the nine games (18 Dec 2026, the first production version): one from every section and the
+// new ones; each tile's edge is its game's own colour (zirabo.css), as on the home.
+const GAMES = ['honeybomb', 'kruiswoord', 'woordraden', 'sterren', 'schenken', 'tweeling'];
 const feature = (line, names) => `${FONTS}<style>${ZCSS}${ART_CSS}</style><div style="width:1024px;height:500px;position:relative;overflow:hidden;background:${PAPER};color:#1c2130">
-  <div style="position:absolute;left:64px;top:56px">${icon(128, 'square')}</div>
-  <div style="position:absolute;left:220px;top:58px">
+  <div style="position:absolute;left:64px;top:52px">${icon(128, 'square')}</div>
+  <div style="position:absolute;left:220px;top:54px;right:40px">
     <div style="font-family:'Zirabo Serif';font-weight:700;font-size:88px;line-height:1;letter-spacing:-1px">Zirabo</div>
-    <div style="font-family:'Zirabo Sans';font-size:32px;font-weight:600;margin-top:14px;color:#4d5363">${line}</div>
+    <div style="font-family:'Zirabo Sans';font-size:29px;font-weight:600;margin-top:16px;color:#4d5363;white-space:nowrap">${line}</div>
   </div>
-  <div style="position:absolute;left:64px;right:64px;top:232px;display:flex;gap:24px">
-    ${GAMES.map((id, i) => `<div data-game="${id}" style="flex:1;height:214px;border-radius:28px;background:#fffdf8;box-shadow:0 6px 0 ${EDGE[id]},0 14px 26px -16px rgba(28,33,48,.55);display:flex;flex-direction:column;align-items:center;padding-top:18px;box-sizing:border-box">
-      <div style="width:128px;height:128px">${ART[id].replace('<svg class="z-art"', '<svg class="z-art" style="width:128px;height:128px"')}</div>
-      <div style="font-family:'Zirabo Serif';font-weight:650;font-size:30px;margin-top:10px">${names[i]}</div></div>`).join('')}
+  <div style="position:absolute;left:48px;right:48px;top:248px;display:flex;gap:16px">
+    ${GAMES.map((id, i) => `<div data-game="${id}" style="flex:1;height:196px;border-radius:24px;background:#fffdf8;box-shadow:0 6px 0 color-mix(in srgb, var(--accent) 55%, #fffdf8),0 14px 26px -16px rgba(28,33,48,.55);display:flex;flex-direction:column;align-items:center;padding-top:16px;box-sizing:border-box">
+      <div style="width:112px;height:112px">${ART[id].replace('<svg class="z-art"', '<svg class="z-art" style="width:112px;height:112px"')}</div>
+      <div style="font-family:'Zirabo Serif';font-weight:650;font-size:24px;margin-top:14px;white-space:nowrap">${names[i]}</div></div>`).join('')}
   </div></div>`;
 
 async function shoot(page, html, w, h, file) {
@@ -98,7 +102,7 @@ for (const [d, k] of Object.entries(DENSITIES)) {
 for (const [dir, [w, h]] of Object.entries(SPLASH)) await shoot(page, splash(w, h), w, h, join(RES, `${dir}/splash.png`));
 await shoot(page, icon(512, 'full').replace(/border-radius:[^;]+;/, ''), 512, 512, join(ROOT, 'store/play-icon-512.png'));
 }
-await shoot(page, feature('Puzzels zo vaak je wilt, zonder reclame', ['Honeybomb', 'Woordzoeker', 'Sudoku', 'Kruiswoord']), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
-await shoot(page, feature('Puzzles as often as you like, no ads', ['Honeybomb', 'Word search', 'Sudoku', 'Crossword']), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
+await shoot(page, feature('Negen puzzels, zo vaak je wilt, zonder reclame', ['Honeybomb', 'Kruiswoord', 'Woordraden', 'Sterren', 'Schenken', 'Verdubbel']), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
+await shoot(page, feature('Nine puzzles, as often as you like, no ads', ['Honeybomb', 'Crossword', 'Word Guess', 'Stars', 'Pour', 'Double Up']), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
 await browser.close();
 console.log('icons, launch screens, Play icon and feature graphic written');

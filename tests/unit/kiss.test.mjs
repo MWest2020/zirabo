@@ -1,6 +1,6 @@
 // KISS (flag 'kiss'; Mark, 16 Dec 2026): no small print on the pages, one short how-to card per game
-// in Dutch and English, icon buttons with a popover. The flag stays 'preview' (the live games do not
-// change until Mark says live) and is off in the app.
+// in Dutch and English, icon buttons with a popover. The flag is 'on' since 18 Dec 2026 (Mark, issue #46:
+// the first Play production version): the website and the app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,12 +14,12 @@ const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'w
 const PAGES = ['index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html',
   ...GAMES.filter((g) => g !== 'honeybomb').map((g) => `klassiek/${g}/index.html`)];
 
-test("the flag 'kiss' is 'preview': previews and localhost only, never the public domain, off in the app", () => {
-  assert.equal(cfg.platform.flags.kiss, 'preview');
+test("the flag 'kiss' is 'on': previews, localhost, the public domain and the app", () => {
+  assert.equal(cfg.platform.flags.kiss, 'on'); // live since 18 Dec 2026 (issue #46)
   assert.equal(flagOn(cfg, 'kiss', 'feat-woordraden.honeybomb.pages.dev'), true);
   assert.equal(flagOn(cfg, 'kiss', 'localhost'), true);
-  assert.equal(flagOn(cfg, 'kiss', 'honeybomb.westerweel.work'), false);
-  assert.equal(appConfig(cfg).platform.flags.kiss, 'off');
+  assert.equal(flagOn(cfg, 'kiss', 'honeybomb.westerweel.work'), true);
+  assert.equal(appConfig(cfg).platform.flags.kiss, 'on');
 });
 
 test('every game has a how-to card in Dutch and English: at most three short lines', () => {

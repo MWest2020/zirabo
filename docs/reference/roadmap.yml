@@ -135,7 +135,7 @@ items:
     status: done
     evidence: "PR #37: tests/unit/lang.test.mjs (choice, swap, every visible line of every page has its English), tests/e2e/english.spec.mjs (no Dutch word left on any page or button name in English, Taal both ways, flag off Dutch)"
   - id: tweeling
-    title: "Tweeling (Mark 17 Dec: \"Dat soort klassiekers wil je\"): slide the tiles, two equal tiles become one, 4×4 free, 5×5 and 6×6 with the full version; undo one move (never a different new tile), best score per size on the device, swipe and arrow keys, a calm end card; own name and tile look; new home section Klassiekers; behind the flag tweeling ('preview')"
+    title: "Verdubbel, EN Double Up (called Tweeling until 18 Dec; Mark 17 Dec: \"Dat soort klassiekers wil je\"): slide the tiles, two equal tiles become one, 4×4 free, 5×5 and 6×6 with the full version; undo one move (never a different new tile), best score per size on the device, swipe and arrow keys, a calm end card; own name and tile look; new home section Klassiekers; behind the flag tweeling ('on' since 18 Dec)"
     status: done
     evidence: "PR #31: tests/unit/tweeling.test.mjs (joins once per move, score, seeded new tiles, undo restores the generator, the end), tests/unit/zirabo-style.test.mjs (eleven tile tones AA in light and dark), tests/e2e/tweeling.spec.mjs (Klassiekers tile, arrow keys, swipe on touch, undo once, end card and best after reload, locked 5×5, flag off)"
   - id: game-research
@@ -190,10 +190,12 @@ items:
     title: "Test build (Mark, 17 Dec 2026: \"can you do a full unlock on the zirabo preview page?\"): every branch preview (<branch>.honeybomb.pages.dev) has every level, the archive and every game open with a \"Testversie\" badge; never honeybomb.pages.dev, honeybomb.westerweel.work or the app (scripts/check-no-test-build.mjs in npm test, CI, deploy.sh, build-app and on the AAB; host check in test-unlock.js); done when a branch preview shows the badge with everything open and the AAB check is green"
     status: done
     evidence: "PR #43 (0e42f53; agy reviewed three times, last 'no blocking findings'; CI green incl. Playwright on Chromium, Firefox, WebKit and the AAB check 'no test build in base/assets/public'); 17 Dec 2026 ~21:00 UTC: preview of main as branch testversie, Cloudflare API: deployment 4a0e051a, environment preview, commit 0e42f53, stage deploy success, alias https://testversie.honeybomb.pages.dev (behind Access); production deployment unchanged (29d597ff, 16 Dec); how: docs/how-to/test-build.md"
+  - id: first-prod-flags
+    title: "The first production version (Mark 17 Dec, issue #46): the nine platform flags 'on' (home-secties, kiss, taal-en, sterren, kruiswoord, woordraden, schenken, tweeling as Verdubbel, kiezels) on the website and in the app; the code flags stay 'preview'; store texts and screenshots show the current app in Dutch and English"
+    status: in-progress
   - id: play-production
-    title: "The app in production on Google Play (listing, privacy page, forms; Mark sends it for review)"
-    status: todo
-    blocked_by: live
+    title: "The app in production on Google Play (Mark 17 Dec: \"can go to the play store for a first prod version\"): version 1.1.0 from main on internal testing and production at 100%"
+    status: in-progress
   - id: about-approval
     title: Mark approves the /about text
     status: waiting-on-mark
@@ -205,4 +207,4 @@ items:
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
     blocked_by: about-approval
-gap: "The app is Zirabo (work.westerweel.zirabo) and the signed AAB 1.0.0 is ready; Google Play needs Mark first: give the service account access to Zirabo, upload the first AAB (by API once it has access, else by hand), make the product full_unlock, then internal testing and the forms (store/forms.md). Also Mark's answer on #10 (Klassiek live); the new games (Sterren, Kruiswoord, Woordraden) are in preview behind their flags, the rest is planned in docs/plans/more-games.md; for Honeybomb itself his approval of the /about text and his \"live\"; then the custom domain, the link-preview checks and the westerweel.work page."
+gap: "First production version (Mark 17 Dec, issue #46): nine games and both languages on in the app, Tweeling renamed Verdubbel, store listing and screenshots new; Zirabo is still a draft app on Google Play, so the API can only prepare the production release as a draft: Mark sends it for review in Play Console. Then Honeybomb's web launch: his approval of the /about text and \"live\" for honeybomb.westerweel.work (custom domain, link-preview checks, westerweel.work page)."

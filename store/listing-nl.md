@@ -5,38 +5,44 @@ Zirabo, package `work.westerweel.zirabo`. Limits: title 30, short description 80
 
 ## Title
 
-Zirabo: dagelijkse puzzels
+Zirabo: puzzels & woordspellen
 
 ## Short description
 
-Elke dag gratis: Honeybomb, woordzoeker en sudoku. Geen reclame, geen account.
+Negen puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Elke dag een nieuwe puzzel per spel, gratis en voor iedereen dezelfde.
+Negen rustige puzzels en spellen in één app, in het Nederlands en het Engels. Speel zo vaak je wilt.
 
-Honeybomb: veeg woorden op de honingraat voordat de lont op is. Elk woord steekt de lont opnieuw aan.
-Drie niveaus, elk met een eigen puzzel van de dag.
+Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
+sneller je ze vindt, hoe meer punten. Woordzoeker: een thema, woorden in acht richtingen (Nederlandse
+woorden). Kruiswoord: een kruiswoordpuzzel met onze eigen omschrijvingen. Woordraden: raad het woord in
+zes beurten.
 
-Woordzoeker: een thema per dag, woorden in acht richtingen, in drie maten.
+Logica. Sudoku: één oplossing, altijd op te lossen zonder gokken, met notities en ongedaan maken.
+Sterren: één ster in elke rij, kolom en kleur, en nooit naast elkaar.
 
-Sudoku: één oplossing, altijd op te lossen zonder gokken, met notities en ongedaan maken.
+Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
+twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels.
 
-Volledige versie, één keer betalen: alle dagen uit het archief en onbeperkt nieuwe puzzels, in elk spel
-en op elk niveau.
+Gratis: in elk spel zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau, en de honingraat van
+de dag op elk niveau. De volledige versie koop je één keer in de app: elk niveau in elk spel en het
+archief.
 
-Geen reclame, geen account, geen tracking. Je voortgang blijft op je telefoon en de puzzels werken
-ook zonder internet.
+Geen reclame, geen account, geen tracking. Je voortgang blijft op je telefoon en alles werkt ook zonder
+internet.
 
 Gemaakt door Westerweel Works.
 
 ## Graphics
 
 - App icon: `store/play-icon-512.png`
-- Feature graphic: `store/feature-graphic-1024x500.png`
-- Phone screenshots (1080×1920): `store/screenshots/1-puzzels.png`, `2-sudoku.png`,
-  `3-woordzoeker.png`, `4-honeybomb.png` (`node scripts/store-screenshots.mjs` with `npm run dev`
-  running)
+- Feature graphic: `store/feature-graphic-1024x500.png` (`node scripts/app-icons.mjs --feature`)
+- Screenshots, Dutch (`node scripts/store-screenshots.mjs` with `npm run dev` running; the app with the
+  full version, every how-to card seen): phone 1080×1920 `store/screenshots/nl/phone/1-puzzels.png` …
+  `8-kiezels.png`; tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight, for 7-inch and
+  10-inch tablets)
 
 ## Store settings
 

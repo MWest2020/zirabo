@@ -46,9 +46,12 @@ test('app: the home sells through Google Play, with restore and "Al een code?"',
   // the next start: open at once, and Google Play still says so
   await page.reload();
   await expect(page.locator('#full')).toContainText('gekocht via Google Play');
-  // a new puzzle at the hardest level opens now
+  // a new puzzle at the hardest level opens now (flag kiss, on in the app since 18 Dec 2026: the line
+  // above the board says nothing for a new puzzle)
   await page.goto('/klassiek/sudoku/?niveau=moeilijk&nr=abcd1234');
-  await expect(page.locator('#meta')).toHaveText('Nieuwe puzzel');
+  await expect(page.locator('#levels [aria-pressed="true"]')).not.toHaveAttribute('data-locked', 'true');
+  await expect(page.locator('.kl-locked')).toHaveCount(0);
+  await expect(page.locator('#meta')).toHaveText('');
   // an archive day opens now
   await page.goto('/klassiek/sudoku/?datum=2026-12-18');
   await expect(page.locator('#meta')).toContainText('Archief');
@@ -108,7 +111,10 @@ test('app: the gear leads to Instellingen; Honeybomb\'s Vrij spel opens every le
   await expect(page.locator('#full')).toContainText('gekocht via Google Play', { timeout: 15_000 });
   await noWebsiteSelling(page);
   await page.goBack();
+  // the tile opens today's honeycomb (flag kiss); Vrij spel is the new-puzzle address
   await page.locator('#tileHoneybomb').click();
+  await expect(page.locator('#puzzleNo')).toHaveText(/^#\d+$/);
+  await page.goto('/?lang=nl&nieuw=1');
   await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
   await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true');
   await page.locator('#levelSwitch [data-level="hard"]').click();

@@ -1,4 +1,4 @@
-// Tweeling page: slide the tiles, two equal tiles become one (tweeling.js), behind the flag
+// Verdubbel page (id 'tweeling'): slide the tiles, two equal tiles become one (tweeling.js), behind the flag
 // `tweeling`. An endless game, no puzzle of the day and no archive: free on 4×4 as often as you like,
 // 5×5 and 6×6 with the full version. Swipe on the board or use the arrow keys (or WASD); undo takes
 // back one move (the new tile too, never a different one); the best score per size stays on the

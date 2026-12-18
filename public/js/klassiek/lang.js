@@ -55,7 +55,7 @@ export const EN = {
   'Sterren': 'Stars',
   'Schenken': 'Pour',
   'Kiezels': 'Pebbles',
-  'Tweeling': 'Twins',
+  'Verdubbel': 'Double Up',
   'Instellingen': 'Settings',
   'Instellingen · Zirabo': 'Settings · Zirabo',
   'Weergave': 'Appearance',
@@ -191,8 +191,8 @@ export const EN = {
   'Dat past daar niet.': "That doesn't fit there.",
   'Opnieuw begonnen. Ongedaan zet het terug.': 'Started over. Undo brings it back.',
   'Vast: geen giet meer mogelijk. Maak een zet ongedaan of begin opnieuw.': 'Stuck: no pours left. Undo a move or start over.',
-  // Tweeling
-  'Tweeling · Zirabo': 'Twins · Zirabo',
+  // Verdubbel (the game's id stays 'tweeling')
+  'Verdubbel · Zirabo': 'Double Up · Zirabo',
   'Punten': 'Points',
   'Rijen': 'Rows',
   'Zetten': 'Moves',
@@ -202,9 +202,9 @@ export const EN = {
   'Geen zet meer.': 'No moves left.',
   'Grootste tegel': 'Biggest tile',
   'Eén zet terug.': 'One move back.',
-  'Tweeling heeft JavaScript nodig.': 'Twins needs JavaScript.',
-  'Tweeling: schuif de tegels, twee gelijke worden er één. Zo lang als je wilt.': 'Twins: slide the tiles, two matching ones become one. As long as you like.',
-  'Tweeling. Veeg, of gebruik de pijltjes of W A S D, om alle tegels te schuiven.': 'Twins. Swipe, or use the arrows or W A S D, to slide all tiles.',
+  'Verdubbel heeft JavaScript nodig.': 'Double Up needs JavaScript.',
+  'Verdubbel: schuif de tegels, twee gelijke worden er één. Zo lang als je wilt.': 'Double Up: slide the tiles, two matching ones become one. As long as you like.',
+  'Verdubbel. Veeg, of gebruik de pijltjes of W A S D, om alle tegels te schuiven.': 'Double Up. Swipe, or use the arrows or W A S D, to slide all tiles.',
   // Kiezels
   'Kiezels · Zirabo': 'Pebbles · Zirabo',
   'Punten:': 'Points:',

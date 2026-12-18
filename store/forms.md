@@ -104,7 +104,26 @@ answer is a single "No", so the Console is quicker).
 14. **Store listing** (only if the agent reports the API could not do it): the texts in
     `store/listing-nl.md` (Dutch, default) and `store/listing-en.md` (English); graphics:
     `store/play-icon-512.png`, `store/feature-graphic-1024x500.png` (Dutch),
-    `store/feature-graphic-en-1024x500.png` (English), phone screenshots `store/screenshots/1-puzzels.png`,
-    `2-sudoku.png`, `3-woordzoeker.png`, `4-honeybomb.png`, `5-puzzels-donker.png`.
-15. **Production** waits on your word (open question 22, issue #15). Trader status (EU DSA) is set for
-    the developer account (as for Bazibo: trader).
+    `store/feature-graphic-en-1024x500.png` (English); screenshots per language in
+    `store/screenshots/<nl|en>/phone/` (phone) and `store/screenshots/<nl|en>/tablet/` (7-inch and
+    10-inch tablets), eight each: `1-puzzels.png` … `8-kiezels.png`.
+15. **Production** (your word of 17 Dec 2026, issue #46): `scripts/play-release.py` puts a version code
+    that is already on Google Play on the production track with the release notes. Trader status (EU
+    DSA) is set for the developer account (as for Bazibo: trader).
+
+## Checked again for the first production version (18 Dec 2026)
+
+The nine platform flags went `"on"` (home in sections, how-to cards, English, Sterren, Kruiswoord,
+Woordraden, Schenken, Verdubbel, Kiezels). None of them sends anything or asks for a permission: they
+are pages and rules on the device (CSP `connect-src 'self'`). So no answer above changes:
+
+- **Content rating** (step 9): still puzzle and word games with no violence, fear, gambling or user
+  interaction; Kiezels' falling pebbles and Verdubbel's numbers add nothing. The word lists keep
+  offensive words out as before. Expected result unchanged (PEGI 3 / Everyone, "In-app purchases").
+- **Data safety** (step 11): still `No`. Progress, best scores and the language choice stay in the
+  app's local storage. The code flags (`code-tellen`, `code-ophalen`, `apparaten-vergeten`) are still
+  `"preview"`, so the app built from main sends nothing; the change to the form stays a step before
+  those flags go on.
+- **Store settings** (step 13): category `Word` still fits; the tags may add `Logic` or `Casual` if
+  Play offers them.
+- **Target audience** (step 10): unchanged, 13 and over.

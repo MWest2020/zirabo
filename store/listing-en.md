@@ -1,38 +1,41 @@
 # Play store listing: English (en-US, a translation)
 
-The same app as [listing-nl.md](listing-nl.md). The puzzle home and Klassiek (word search, sudoku)
-are in Dutch; Honeybomb plays in English and Dutch. The description says so, so nobody expects an
-English word search.
+The same app as [listing-nl.md](listing-nl.md). Since 18 Dec 2026 every page of the app is in Dutch or
+English (the device's language, or Settings › Language). Only the word search's word lists are Dutch;
+the description says so.
 
 ## Title
 
-Zirabo: daily puzzles
+Zirabo: puzzles & word games
 
 ## Short description
 
-Free every day: Honeybomb, word search and sudoku. No ads, no account.
+Nine puzzles and games, in English and Dutch. No ads, no account.
 
 ## Full description
 
-A new puzzle every day for each game, free and the same for everyone.
+Nine calm puzzles and games in one app, in English and Dutch. Play as often as you like.
 
-Honeybomb: swipe words on the honeycomb before the fuse burns out. Every word relights the fuse.
-Three levels, each with its own puzzle of the day. Plays in English and Dutch.
+Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
+faster you find them, the more points. Word Search: a theme, words in eight directions (Dutch words).
+Crossword: a crossword with our own clues. Word Guess: guess the word in six tries.
 
-Word search (Dutch words): a theme a day, words in eight directions, in three sizes.
+Logic. Sudoku: one solution, always solvable without guessing, with notes and undo. Stars: one star in
+every row, column and colour, never touching.
 
-Sudoku: one solution, always solvable without guessing, with notes and undo.
+Classics. Pour: pour the colours until every tube holds one colour. Double Up: slide the tiles, two
+matching ones become one. Pebbles: fill rows with groups of four falling pebbles.
 
-Full version, pay once: every day from the archive and endless new puzzles, in every game and at
-every level.
+Free: a new puzzle in every game at the easiest level, as often as you like, and the honeycomb of the
+day at every level. The full version is a single purchase in the app: every level in every game and
+the archive.
 
-No ads, no account, no tracking. Your progress stays on your phone and the puzzles work offline.
-
-The puzzle home, word search and sudoku are in Dutch.
+No ads, no account, no tracking. Your progress stays on your phone and everything works offline.
 
 Made by Westerweel Works.
 
 ## Graphics
 
 - Feature graphic: `store/feature-graphic-en-1024x500.png`
-- Phone screenshots: the Dutch ones (`store/screenshots/`); the app shows those screens in Dutch.
+- Screenshots, English: phone `store/screenshots/en/phone/`, tablet `store/screenshots/en/tablet/`
+  (the same eight screens as the Dutch ones, in English)
