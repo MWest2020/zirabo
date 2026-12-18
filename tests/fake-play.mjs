@@ -7,6 +7,7 @@
 //          { owned: true } the account owns the product; { order: 'ok' | 'cancel' | 'fail' | 'pending' };
 //          { price: '€ 1,00' }; { arriveMs: 300 } how long after the order the purchase arrives;
 //          { token: '…' } the purchase token the store-claim sends;
+//          { restore: 'cancel' } the restore's sign-in is cancelled;
 //          { platform: 'ios' } the iOS app (the App Store): like StoreKit without a receipt server, a
 //          start never reports an earlier purchase (only an order or a restore does).
 export function installFakeApp(options = {}, win = globalThis.window) {
@@ -94,6 +95,7 @@ export function installFakeApp(options = {}, win = globalThis.window) {
       ? { purchaseId: o.token ?? 'fake-purchase-token', products: [{ id: 'full_unlock' }] } : undefined),
     async restorePurchases() {
       shared.restores += 1;
+      if (o.restore === 'cancel') return { code: 6777006 }; // the sign-in the App Store asks for, cancelled
       if (shared.owned) shared.known = true;
       save();
       return undefined;

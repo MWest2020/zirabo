@@ -70,7 +70,7 @@ test('the iOS workflow: TestFlight by hand from main with the environment, never
 test('the privacy page: every Google or Android line is marked for the Android app, and the iOS app drops it', async () => {
   const html = read('public/privacy/index.html');
   const rest = html.replace(/<(span|p) data-store="android">[\s\S]*?<\/\1>/g, '');
-  assert.ok(!/Google/.test(rest), 'a Google line the iOS app would show');
+  assert.ok(!/Google|Android/.test(rest), 'a Google or Android line the iOS app would show');
   assert.match(html, /<p data-store="ios">In de iPhone- en iPad-app koop je de volledige versie via de App Store\./);
   const { hideOtherStore } = await import('../../public/js/native.js');
   const els = ['android', 'ios', 'android'].map((s) => ({ s, gone: false, getAttribute: () => s, remove() { this.gone = true; } }));

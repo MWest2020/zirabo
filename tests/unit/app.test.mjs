@@ -147,6 +147,16 @@ test('the iOS app: the App Store product, a start never relocks a purchase, a re
   delete globalThis.window;
 });
 
+test('the iOS app: cancelling the sign-in of a restore is no failure; on Android it stays "failed"', async () => {
+  for (const [platform, reason] of [['ios', 'cancelled'], ['android', 'failed']]) {
+    const win = app({ platform, restore: 'cancel' });
+    const billing = createNativeBilling(win);
+    await billing.start();
+    assert.deepEqual(await billing.restore(), { ok: false, reason });
+  }
+  delete globalThis.window;
+});
+
 test('in the app: a purchase opens everything, is kept for offline starts, and a refund closes it again', async () => {
   const storage = memoryStorage();
   const win = app({}, storage);

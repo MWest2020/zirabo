@@ -523,7 +523,8 @@ export async function startStore(cfg, hostname, adapter) {
  * every start, so "not owned" there is a refund. StoreKit (the plugin's StoreKit 1 bridge, no receipt
  * server) only reports transactions it hands the app: after a restart it does not know an earlier
  * purchase until "Aankoop herstellen", so in the iOS app only "owned" counts, and only a restore that
- * finds nothing closes the full version again.
+ * finds nothing closes the full version again. So an App Store refund is not taken back on a device
+ * that is open already (docs/how-to/ios.md): a € 0,99 risk, against never relocking a buyer.
  */
 const storeSays = (owned) => owned === true || !isIosApp();
 

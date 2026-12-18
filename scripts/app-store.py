@@ -147,18 +147,16 @@ def step_app(aid, v):
         "primarySubcategoryOne": rel("appCategories", "GAMES_PUZZLE"),
         "primarySubcategoryTwo": rel("appCategories", "GAMES_WORD")}}})
     age = get(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
-    attrs = {}
-    for k, val in age["attributes"].items():
-        if k in ("kidsAgeBand", "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"):
-            continue
-        if isinstance(val, bool) or k in ("advertising", "gambling", "lootBox", "unrestrictedWebAccess", "userGeneratedContent",
-                                          "messagingAndChat", "parentalControls", "ageAssurance", "healthOrWellnessTopics",
-                                          "datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"):
-            attrs[k] = False
-        elif k.endswith("Override") or k.endswith("OverrideV2"):
-            attrs[k] = "NONE"
-        else:
-            attrs[k] = "NONE"
+    # the questionnaire's current fields (as Bazibo's, approved 4+): every content level NONE, every yes/no false
+    levels = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "gunsOrOtherWeapons",
+              "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity",
+              "sexualContentOrNudity", "horrorOrFearThemes", "matureOrSuggestiveThemes", "violenceCartoonOrFantasy",
+              "violenceRealisticProlongedGraphicOrSadistic", "violenceRealistic", "ageRatingOverrideV2", "koreaAgeRatingOverride"]
+    flags = ["advertising", "datingAndRelationships", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat",
+             "parentalControls", "ageAssurance", "sharedLocation", "socialMedia", "socialMediaAgeRestricted",
+             "unrestrictedWebAccess", "userGeneratedContent"]
+    known = age["attributes"].keys()
+    attrs = {**{k: "NONE" for k in levels if k in known}, **{k: False for k in flags if k in known}}
     patch(f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": attrs}})
     print("content rights, category Games/Puzzle/Word, age rating: all none")
     # free, every territory (new ones too)
@@ -194,8 +192,8 @@ def availability(aid):
         return
     ts = territories()
     post("/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
-        "relationships": {"app": rel("apps", aid), "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${t}"} for t in ts]}}},
-        "included": [{"type": "territoryAvailabilities", "id": f"${t}", "attributes": {"available": True},
+        "relationships": {"app": rel("apps", aid), "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in ts]}}},
+        "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": True},
                       "relationships": {"territory": rel("territories", t)}} for t in ts]})
     print("availability:", len(ts), "territories and new ones")
 
@@ -282,12 +280,13 @@ def step_iap(aid, v):
         "included": [{"type": "inAppPurchasePrices", "id": "${p}", "attributes": {"startDate": None},
                       "relationships": {"inAppPurchasePricePoint": rel("inAppPurchasePricePoints", p["id"])}}]})
     print("  price: EUR", p["attributes"]["customerPrice"], "(NLD base)")
-    r = requests.get(f"{BASE}/v2/inAppPurchases/{iid}/inAppPurchaseAvailability", headers=headers(), timeout=60)
-    if not (r.status_code < 300 and r.json().get("data")):
-        ts = territories()
-        post("/v1/inAppPurchaseAvailabilities", {"data": {"type": "inAppPurchaseAvailabilities", "attributes": {"availableInNewTerritories": True},
-            "relationships": {"inAppPurchase": rel("inAppPurchases", iid), "availableTerritories": {"data": [{"type": "territories", "id": t} for t in ts]}}}})
-        print("  availability:", len(ts), "territories")
+    ts = territories()
+    r = requests.post(f"{BASE}/v1/inAppPurchaseAvailabilities", headers=headers(), timeout=60, json={"data": {
+        "type": "inAppPurchaseAvailabilities", "attributes": {"availableInNewTerritories": True},
+        "relationships": {"inAppPurchase": rel("inAppPurchases", iid), "availableTerritories": {"data": [{"type": "territories", "id": t} for t in ts]}}}})
+    if r.status_code >= 300 and r.status_code != 409:
+        sys.exit(f"iap availability: {r.status_code} {r.text[:600]}")
+    print("  availability:", len(ts), "territories" if r.status_code < 300 else "(was set already)")
     shot = STORE / "app-store" / "iap-review.png"
     cur = requests.get(f"{BASE}/v2/inAppPurchases/{iid}/appStoreReviewScreenshot", headers=headers(), timeout=60)
     if cur.status_code < 300 and cur.json().get("data"):

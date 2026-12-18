@@ -174,7 +174,8 @@ export function createNativeBilling(win = globalThis.window, { timeoutMs = START
       const s = await settle(start());
       if (!s.ok) return s;
       const err = await store.restorePurchases();
-      if (err) return { ok: false, reason: 'failed' };
+      // the App Store asks to sign in first: cancelling that is not a failure
+      if (err) return { ok: false, reason: err.code === C.ErrorCode.PAYMENT_CANCELLED && platform === C.Platform.APPLE_APPSTORE ? 'cancelled' : 'failed' };
       // StoreKit hands the restored purchase over a moment after it answered: a restore that finds
       // nothing relocks (platform.js), so the App Store gets the same short wait as an order
       return { ok: true, owned: platform === C.Platform.APPLE_APPSTORE ? await arrived() : owned() };

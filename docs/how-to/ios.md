@@ -63,8 +63,12 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
 - **StoreKit does not report an earlier purchase at a start** (the plugin's StoreKit 1 bridge, no
   receipt validation). So in the iOS app only "owned" counts outside a restore (`storeSays` in
   `platform.js`): the kept answer stays after a restart, and only "Aankoop herstellen" that finds
-  nothing closes the full version again (a refund). Restore waits up to 8 s for StoreKit to hand the
-  purchase over.
+  nothing closes the full version again. Restore waits up to 8 s for StoreKit to hand the purchase
+  over; cancelling the Apple Account sign-in it asks for just closes the dialog.
+- **Refunds** are therefore not taken back on a device that is open already (there is no restore
+  button once everything is open, and StoreKit 1 has no revocation without a receipt server). A
+  € 0,99 risk, chosen over ever relocking a buyer; StoreKit 2 (`Transaction.currentEntitlements`)
+  would fix it if it ever matters.
 - **Where:** Instellingen (the gear) has "Alles open voor € 0,99", "Aankoop herstellen" and "Al een
   code? Vul hem hier in"; a locked level or the archive opens the offer with "Kopen via de App Store",
   "Aankoop herstellen" and "Later". Buying and restoring go through the adult question.

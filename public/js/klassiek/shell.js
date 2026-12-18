@@ -617,7 +617,7 @@ export async function runStore(ctx, action, { after } = {}) {
   else if (r.ok) text = byStore('Er is geen aankoop gevonden bij dit Google-account. Heb je al een code? Vul hem hier in.',
     'Er is geen aankoop gevonden bij dit Apple Account.');
   else if (r.reason === 'failed') text = byStore('Kopen via Google Play lukte nu niet. Probeer het later nog eens.',
-    'Kopen via de App Store lukte nu niet. Probeer het later nog eens.');
+    action === 'restore' ? 'Herstellen via de App Store lukte nu niet. Probeer het later nog eens.' : 'Kopen via de App Store lukte nu niet. Probeer het later nog eens.');
   else text = byStore('Google Play is nu niet bereikbaar op dit apparaat (geen internet, of een profiel zonder Google Play). Heb je al een code? Die kun je hier invullen.',
     'De App Store is nu niet bereikbaar. Kijk of je internet hebt en probeer het later nog eens.');
   dlg.textContent = '';

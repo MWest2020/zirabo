@@ -239,6 +239,7 @@ export const EN = {
   'De betaling wacht nog op de App Store. Zodra die rond is, gaat alles vanzelf open.': "The payment is still waiting for the App Store. As soon as it's done, everything unlocks by itself.",
   'Er is geen aankoop gevonden bij dit Apple Account.': 'No purchase was found for this Apple Account.',
   'Kopen via de App Store lukte nu niet. Probeer het later nog eens.': "Buying through the App Store didn't work. Try again later.",
+  'Herstellen via de App Store lukte nu niet. Probeer het later nog eens.': "Restoring through the App Store didn't work. Try again later.",
   'De App Store is nu niet bereikbaar. Kijk of je internet hebt en probeer het later nog eens.': "The App Store can't be reached now. Check your internet connection and try again later.",
   'Alles is open op dit apparaat, gekocht via de App Store.': 'Everything is open on this device, bought through the App Store.',
   'Werk je iPhone of iPad bij naar iOS 17 of nieuwer om een code te gebruiken.': 'Update your iPhone or iPad to iOS 17 or later to use a code.',

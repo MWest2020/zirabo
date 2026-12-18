@@ -65,12 +65,16 @@ jobs:
           node scripts/check-no-test-build.mjs app/www ios/App/App/public
       - name: Build for the simulator (no signing)
         run: |
-          set -o pipefail
+          set +e
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/build.log" | grep -E '^(\*\*|error)' || true
-          app=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/App.app 2>/dev/null) \
-            || { tail -80 "$RUNNER_TEMP/build.log"; exit 1; }
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER= \
+            build > "$RUNNER_TEMP/build.log" 2>&1
+          rc=$?
+          set -e
+          grep -E '^(\*\*|error)' "$RUNNER_TEMP/build.log" || true
+          [ "$rc" -eq 0 ] || { tail -80 "$RUNNER_TEMP/build.log"; exit "$rc"; }
+          app="$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
           test -f "$app/PrivacyInfo.xcprivacy"
           test -f "$app/public/puzzels/index.html"
           echo "Simulator build: $(du -sh "$app" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
@@ -151,14 +155,17 @@ jobs:
           echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
       - name: Archive
         run: |
-          set -o pipefail
+          set +e
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Zirabo.xcarchive" \
             MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN" \
-            archive | tee "$RUNNER_TEMP/archive.log" | grep -E '^(\*\*|error|warning: .*sign)' || true
-          test -d "$RUNNER_TEMP/Zirabo.xcarchive/Products/Applications/App.app" \
-            || { tail -80 "$RUNNER_TEMP/archive.log"; exit 1; }
+            archive > "$RUNNER_TEMP/archive.log" 2>&1
+          rc=$?
+          set -e
+          grep -E '^(\*\*|error|warning: .*sign)' "$RUNNER_TEMP/archive.log" || true
+          [ "$rc" -eq 0 ] || { tail -80 "$RUNNER_TEMP/archive.log"; exit "$rc"; }
+          test -d "$RUNNER_TEMP/Zirabo.xcarchive/Products/Applications/App.app"
       - name: Export the IPA
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
