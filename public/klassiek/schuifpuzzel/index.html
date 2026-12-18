@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schuifpuzzel · Cortibo</title>
+  <meta name="description" content="Schuifpuzzel: schuif de tegels in de goede volgorde.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/schuifpuzzel-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="schuifpuzzel">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#schuifpuzzel"/></svg>
+      <h1>Schuifpuzzel</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Formaat" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <p class="st-rules" id="rules">Tik een tegel naast het lege vakje, of sleep hem erheen; een tegel verder in dezelfde rij of kolom neemt de tegels ertussen mee. Pijltjes schuiven ook. Klaar als alles op volgorde staat, het lege vakje rechtsonder.</p>
+    <main>
+      <div class="kl-panel">
+        <div class="sp-board" id="board" role="group" aria-label="Schuifpuzzel. Tik een tegel naast het lege vakje om hem te schuiven, of gebruik de pijltjes."></div>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <span class="sc-moves" id="moves" aria-live="off">0 zetten</span>
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="peekBtn" data-icon="peek" data-label="Voorbeeld bekijken" aria-pressed="false">Voorbeeld bekijken</button>
+      <button type="button" class="kl-btn" id="modeBtn" data-icon="numbers" data-label="Cijfers" aria-pressed="false">Cijfers</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Schuifpuzzel heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

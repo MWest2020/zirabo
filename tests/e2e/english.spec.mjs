@@ -20,6 +20,7 @@ const PAGES = [
   ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
   ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
+  ['schuifpuzzel', '/klassiek/schuifpuzzel/?niveau=3&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 
@@ -185,6 +186,19 @@ const STATES = [
     await page.keyboard.press('Enter');
     await expect(page.locator('#endCard')).toBeVisible();
   }],
+  // Schuifpuzzel: one slide from solved (kept on the device), the last slide with an arrow
+  ['end card (schuifpuzzel)', '/klassiek/schuifpuzzel/?niveau=3&nr=layout01', async (page) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('zb-sp')) return;
+      sessionStorage.setItem('zb-sp', '1');
+      localStorage.setItem('honeybomb:v1:klassiek:how:schuifpuzzel', '1');
+      localStorage.setItem('honeybomb:v1:klassiek:p:schuifpuzzel:3:x-layout01', JSON.stringify({ tiles: [1, 2, 3, 4, 5, 6, 7, 0, 8], moves: 40, ms: 61000 }));
+    });
+    await page.reload();
+    await expect(page.locator('#moves')).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#endCard')).toBeVisible();
+  }],
   ...[['tweeling', 'endCard'], ['kiezels', 'end'], ['schenken', 'doneCard']].map(([g, id]) => [`end card (${g})`, `/klassiek/${g}/?niveau=${g === 'kiezels' ? 'rustig' : '4'}&nr=layout01`, async (page) => {
     await page.evaluate((i) => { document.getElementById(i).hidden = false; }, id);
   }]),
@@ -209,7 +223,7 @@ for (const [name, path, open] of STATES) {
       else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
       else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
       else await expect(page.locator('#levels button').first()).toBeVisible();
-      if (path.includes('/legpuzzel/')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
+      if (path.includes('/legpuzzel/') || path.includes('/schuifpuzzel/')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
       if (open) await open(page);
       await page.waitForTimeout(300);
       const texts = await page.evaluate(shownTexts);

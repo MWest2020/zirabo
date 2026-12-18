@@ -57,6 +57,7 @@ export const EN = {
   'Kiezels': 'Pebbles',
   'Verdubbel': 'Double Up',
   'Legpuzzel': 'Jigsaw',
+  'Schuifpuzzel': 'Sliding puzzle',
   'Instellingen': 'Settings',
   'Instellingen · Cortibo': 'Settings · Cortibo',
   'Weergave': 'Appearance',
@@ -204,6 +205,14 @@ export const EN = {
   'Alleen randstukjes': 'Edge pieces only',
   'Meer stukjes': 'More pieces',
   'Voorbeeld op de plaat': 'Faint picture on the board',
+  // Schuifpuzzel
+  'Schuifpuzzel · Cortibo': 'Sliding puzzle · Cortibo',
+  'Schuifpuzzel: schuif de tegels in de goede volgorde.': 'Sliding puzzle: slide the tiles into the right order.',
+  'Schuifpuzzel heeft JavaScript nodig.': 'Sliding puzzle needs JavaScript.',
+  'Tik een tegel naast het lege vakje, of sleep hem erheen; een tegel verder in dezelfde rij of kolom neemt de tegels ertussen mee. Pijltjes schuiven ook. Klaar als alles op volgorde staat, het lege vakje rechtsonder.': 'Tap a tile next to the empty place, or drag it there; a tile further along the same row or column takes the tiles in between with it. The arrow keys slide too. Done when everything is in order, the empty place bottom right.',
+  'Schuifpuzzel. Tik een tegel naast het lege vakje om hem te schuiven, of gebruik de pijltjes.': 'Sliding puzzle. Tap a tile next to the empty place to slide it, or use the arrow keys.',
+  'Voorbeeld bekijken': 'See the picture',
+  'Cijfers': 'Numbers',
   // Verdubbel (the game's id stays 'tweeling')
   'Verdubbel · Cortibo': 'Double Up · Cortibo',
   'Punten': 'Points',

@@ -33,13 +33,14 @@ const PAGES = [
   ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
   ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
+  ['schuifpuzzel', '/klassiek/schuifpuzzel/?niveau=4&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01', async (p) => {
     await p.locator('#levels [data-locked="true"]').first().click();
     await p.locator('#unlockDialog[open]').waitFor();
   }],
 ];
 
-const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'kiezels', 'tweeling', 'schenken', 'legpuzzel'];
+const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'kiezels', 'tweeling', 'schenken', 'legpuzzel', 'schuifpuzzel'];
 
 function storage(lang) {
   const kv = { 'honeybomb:v1:lang': JSON.stringify(lang) };

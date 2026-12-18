@@ -1266,3 +1266,37 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   plays one of our pictures and says so; a saved game belongs to its picture (`pic`). The privacy page says it
   ("nu alleen in testversies").
 - **Not (yet):** pieces do not join each other off the board (only onto it); no rotation.
+
+## Schuifpuzzel (18 Dec 2026)
+
+Mark, 18 Dec (mail, after the Legpuzzel preview): "Mooi werk! Ik bedoelde ook een slider puzzle, maar deze
+zeker houden." The sliding tile puzzle, behind the flag `schuifpuzzel` (**'preview'**: the branch previews,
+`honeybomb.pages.dev` and localhost; off on the public domain and in the app), in **Klassiekers**. English
+name: Sliding puzzle.
+
+- **Sizes: 3×3, 4×4, 5×5**, one empty place. Endless (`startPage({ archive: false })`): 3×3 free as often as
+  you like, 4×4 and 5×5 in the full version (the same rule as every game).
+- **Always solvable** (`public/js/klassiek/schuifpuzzel.js`, pure): a seeded shuffle of the whole board; when the
+  parity says it cannot be solved (the permutation's parity plus the empty place's distance from the bottom
+  right must be even), the first two tiles swap. Never solved at the start, at least half the tiles out of
+  place. The unit test checks the rule against a full search of all 362,880 3×3 boards (exactly the 181,440
+  reachable ones are solvable), keeps it through 400 random slides on 4×4 and 5×5, and refuses Sam Loyd's
+  swapped 14-15.
+- **Playing:** tap a tile in line with the empty place: it and the tiles between slide one place (each counts
+  as a move); or drag it (a third of the way is enough, less goes back); or the arrows (the tile beside the
+  empty place moves the way the arrow points); Tab reaches the tiles that can move, Enter slides one. Undo
+  (500 steps, Ctrl+Z). Solved: the gaps close, the last part fills the empty place, the shared end card
+  (moves, time, the picture's name).
+- **The look:** one of Legpuzzel's six pictures (`data/legpuzzel/PROVENANCE.md`), the same for every size of a
+  seed, cut to a square from the middle (`pictureSlice`: CSS background size and position per tile, the picture
+  fetched once), or **Cijfers** (numbers; a number in its own place turns the puzzle's colour). The choice is
+  kept on the device; **Voorbeeld bekijken** shows the whole picture over the board.
+- **Look:** its own colour (`--z-slide`, a clear blue, light and dark, AA), mark, tile (a 3×3 with one tile
+  sliding into the gap) and how-to card; the shared panel, header, tool row and rail. Progress (the board,
+  moves, undo, time) is kept per puzzle on the device.
+- **Tests:** `tests/unit/schuifpuzzel.test.mjs` (the parity rule against a full 3×3 search, deals, slides of one
+  and of a line, the arrows, the picture's parts, free and €1, the flag, wiring); `tests/e2e/schuifpuzzel.spec.mjs`
+  (the tile, taps, a line slide, out of line, undo, a drag and a short drag, the arrows and Enter, the end card,
+  a reload, numbers kept, the whole picture, 4×4/5×5 locked and 5×5 with the full version, flag off);
+  `layout.spec.mjs` (3×3 and 5×5 at six sizes), `english.spec.mjs` (the page and its end card).
+
