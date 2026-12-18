@@ -82,7 +82,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.0
   box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 color-mix(in srgb, var(--accent) 70%, var(--z-surface)), 0 18px 32px -24px var(--z-shade);
 }
 /* a square board: as big as the stage allows; its letters and digits measure the board itself */
-.kl-panel > :is(.ws-board, .sd-grid, .st-grid, .tw-board) {
+.kl-panel > :is(.ws-board, .sd-grid, .st-grid, .tw-board, .sp-board) {
   width: min(var(--bw), var(--bh), var(--board-max, 760px));
   flex: none;
   container-type: inline-size;
@@ -1686,3 +1686,106 @@ dialog p { margin: 0 0 10px; }
 }
 :where(:root[data-theme="dark"]) .kl[data-game="kruiswoord"] .kl-panel { background: var(--z-surface); }
 :where(:root[data-theme="dark"]) .kw-cell { background: var(--z-surface-2); }
+
+/* ---------- schuifpuzzel (the sliding tile puzzle: n × n places, one empty) ----------
+   The board is a square like every square board; the tiles lie on it absolutely, each at its row and
+   column (--r, --c), so a slide is a short glide (a transform). A tile shows its part of the picture
+   (cut to a square, schuifpuzzel.js pictureSlice) or its number. While dragged, --dx/--dy follow the finger. */
+.sp-board {
+  --gap: 4px;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 6px;
+  border-radius: var(--z-radius);
+  background: var(--z-surface-2);
+  box-shadow: inset 0 0 0 1px var(--z-rim), inset 0 2px 6px -3px var(--z-shade);
+  touch-action: none; /* a drag moves the tiles, never the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  isolation: isolate;
+}
+.sp-board[data-n="5"] { --gap: 3px; padding: 5px; }
+.sp-board[data-n="5"] .sp-peek { inset: 5px; }
+.sp-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc((100% - 2 * 6px) / var(--n));
+  height: calc((100% - 2 * 6px) / var(--n));
+  margin: 6px;
+  padding: calc(var(--gap) / 2);
+  border: 0;
+  background: none;
+  transform: translate(calc(var(--c) * 100% + var(--dx, 0px)), calc(var(--r) * 100% + var(--dy, 0px)));
+  transition: transform .14s ease-out;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+.sp-board[data-n="5"] .sp-tile { width: calc((100% - 2 * 5px) / var(--n)); height: calc((100% - 2 * 5px) / var(--n)); margin: 5px; }
+.sp-tile.sp-drag { transition: none; z-index: 2; }
+/* the face: the picture's part or the number, raised a little */
+.sp-tile::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--gap) / 2);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+}
+.sp-board[data-n="5"] .sp-tile::before { border-radius: 6px; }
+.sp-board[data-mode="plaat"] .sp-tile::before {
+  background: var(--sp-pic, var(--accent-soft)) var(--bg-pos) / var(--bg-size) no-repeat;
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35), 0 2px 0 rgb(0 0 0 / .25);
+}
+.sp-num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 12cqw;
+  line-height: 1;
+  color: var(--accent-ink);
+}
+.sp-board[data-n="4"] .sp-num { font-size: 9cqw; }
+.sp-board[data-n="5"] .sp-num { font-size: 7cqw; }
+.sp-board[data-mode="plaat"] .sp-num { visibility: hidden; }
+/* a numbered tile in its own place: in the puzzle's colour */
+.sp-board[data-mode="cijfers"] .sp-tile.sp-home::before { background: var(--accent); }
+.sp-board[data-mode="cijfers"] .sp-tile.sp-home .sp-num { color: var(--accent-on); }
+.sp-board[data-mode] .sp-tile:focus-visible::before { box-shadow: inset 0 0 0 3px var(--z-focus), 0 0 0 2px var(--z-surface); }
+.sp-tile:disabled { cursor: default; }
+.sp-last { pointer-events: none; }
+/* solved: the gaps close, the last part fills the empty place */
+[data-done="true"] .sp-board { --gap: 0px; }
+[data-done="true"] .sp-board .sp-tile::before { border-radius: 0; box-shadow: none; }
+[data-done="true"] .sp-board[data-mode="cijfers"] .sp-tile::before { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-on) 30%, transparent); }
+.sp-last::before { animation: sp-in .3s ease-out; }
+@keyframes sp-in { from { opacity: 0; } }
+/* the whole picture over the board ("Voorbeeld bekijken") */
+.sp-peek {
+  position: absolute;
+  inset: 6px;
+  z-index: 3;
+  border-radius: 6px;
+  background: var(--sp-pic, var(--accent-soft)) center / cover no-repeat;
+  box-shadow: 0 0 0 3px var(--accent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-tile { transition: none; }
+  .sp-last::before { animation: none; }
+}
+.z-art .a-sp-tile { fill: var(--accent); }
+.z-art .a-sp-tile2 { fill: var(--accent-mark); }
+.z-art .a-sp-hole { fill: var(--z-surface-2); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
+.z-art .a-sp-move { fill: var(--accent); stroke: var(--z-surface); stroke-width: 2; }
+.z-art .a-sp-arrow { fill: none; stroke: var(--accent-on); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }

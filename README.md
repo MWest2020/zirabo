@@ -150,6 +150,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   version. Off on the public domain and in the app. Rules `public/js/klassiek/legpuzzel.js`, page
   `legpuzzel-app.js`: [docs/design.md](docs/design.md#legpuzzel-18-dec-2026).
 
+- **Schuifpuzzel** (preview; section **Klassiekers**, flag `schuifpuzzel` = `"preview"`,
+  `/klassiek/schuifpuzzel/`): the sliding tile puzzle in 3×3, 4×4 or 5×5 with one empty place, always a
+  solvable deal (the parity rule). The tiles show one of Legpuzzel's six pictures, cut to a square, or
+  numbers. Tap, drag or the arrow keys; a move counter, undo, a look at the whole picture. 3×3 free, 4×4
+  and 5×5 in the full version. Off on the public domain and in the app. Rules
+  `public/js/klassiek/schuifpuzzel.js`, page `schuifpuzzel-app.js`:
+  [docs/design.md](docs/design.md#schuifpuzzel-18-dec-2026).
+
 - **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
   the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;
   previews and localhost show them. Honeybomb can go live without Klassiek.

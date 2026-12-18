@@ -29,11 +29,11 @@ export const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars', 'guess', 'pour', 'twin', 'pebble', 'jig'];
+const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars', 'guess', 'pour', 'twin', 'pebble', 'jig', 'slide'];
 const TEXT = [
   ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
   ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
-  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-guess-on', 'z-guess'], ['z-pour-on', 'z-pour'], ['z-twin-on', 'z-twin'], ['z-pebble-on', 'z-pebble'], ['z-jig-on', 'z-jig'], ['z-ink-soft', 'z-surface-2'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
+  ['z-words-on', 'z-words'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-guess-on', 'z-guess'], ['z-pour-on', 'z-pour'], ['z-twin-on', 'z-twin'], ['z-pebble-on', 'z-pebble'], ['z-jig-on', 'z-jig'], ['z-slide-on', 'z-slide'], ['z-ink-soft', 'z-surface-2'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
   // a tile: name, line and state on the puzzle's soft colour; the sudoku's own digits on the board
   ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
 ];
@@ -157,7 +157,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
 });
 
 test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
-  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'privacy/index.html']) {
+  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');
     assert.ok(theme > 0, `${p}: no theme.js`);
