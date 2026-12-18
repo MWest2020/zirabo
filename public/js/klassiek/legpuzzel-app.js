@@ -477,7 +477,9 @@ function bindPointer() {
       pick(st.sel === d.i ? -1 : d.i, false);
       return;
     }
-    drop(d.i, d.at);
+    // where the pointer was let go (a last move can come a frame late, or not at all)
+    const p = point(e);
+    drop(d.i, clampCentre({ x: p.x - d.off.x, y: p.y - d.off.y }, st.cell.w, st.cell.h, st.W, st.H));
   };
   table.addEventListener('pointerup', end);
   table.addEventListener('pointercancel', end);
