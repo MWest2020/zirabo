@@ -249,6 +249,38 @@ export function clampCentre(p, w, h, W, H) {
   return { x: cx(w / 2, W - w / 2, p.x), y: cx(h / 2, H - h / 2, p.y) };
 }
 
+// ---------- the sizes a screen can hold ----------
+
+/**
+ * The smallest cell (in CSS pixels, on its shorter side) the board may give a piece at each level; a level
+ * whose cells would be smaller on this table is never offered (Mark, 18 Dec 2026: 64 pieces are tiny on
+ * a small phone, "iets van een herkenning van device? en dan die puzzles nooit tonen?"). 16 is always
+ * offered. Decided by the table the page really has (its CSS size), not by the kind of device.
+ */
+export const LEVEL_MIN_CELL = { 32: 30, 64: 36 };
+
+/** The shapes (w / h) a picture can have: every level must fit the least favourable one. */
+export const SHAPES = [4 / 3, 3 / 4];
+
+/** The board's cell (its shorter side, CSS pixels) for a level on a table of W × H at picture shape a. */
+export function boardCell(level, W, H, a) {
+  const { board } = tableLayout(W, H, a);
+  const { cols, rows } = gridFor(level, { w: a, h: 1 });
+  return Math.min(board.w / cols, board.h / rows);
+}
+
+/** The levels a table of W × H offers: those whose cells stay big enough for every picture shape. */
+export function levelsThatFit(W, H, shapes = SHAPES) {
+  return LEG_LEVELS.filter((l) => !LEVEL_MIN_CELL[l] || shapes.every((a) => boardCell(l, W, H, a) >= LEVEL_MIN_CELL[l]));
+}
+
+/** The level to play instead of one that does not fit: the biggest that does and is not bigger, else 16. */
+export function fallbackLevel(level, fits) {
+  const want = LEG_LEVELS.indexOf(String(level));
+  for (let k = want; k >= 0; k--) if (fits.includes(LEG_LEVELS[k])) return LEG_LEVELS[k];
+  return LEG_LEVELS[0];
+}
+
 // ---------- the snap ----------
 
 /** Where piece i belongs on the board (its middle), in table pixels. */

@@ -111,7 +111,8 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
   const pick = pickPuzzle(params, date, days);
   const ctx = { cfg, host, game, level, levels, date, pick, kiss, archive, daily };
   watchUnlockLink(ctx);
-  const locked = () => needsUnlock(pick, level, levels);
+  // ctx's level and levels: a game may play another level than asked for (Legpuzzel on a small screen)
+  const locked = () => needsUnlock(pick, ctx.level, ctx.levels);
   if (locked() && !isUnlocked(cfg, host)) {
     showLockedPage(ctx);
     if (linked) showLinkResult(ctx, linked);

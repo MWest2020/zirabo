@@ -1224,11 +1224,21 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   layout, scatter on the table and off the board, the snap, the pictures' size and provenance, free and €1,
   the flag, wiring); `tests/e2e/legpuzzel.spec.mjs` (tile, a 16-piece puzzle dragged to its end card, a
   piece let go elsewhere stays loose, tap and tap, the keys, a reload, edge filter, peek, faint picture,
-  locked 32/64, 64 on a phone in turns and a piece back into the tray, flag off); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
+  locked 32/64, 32 on a phone in turns and a piece back into the tray, a phone that never offers 64 and plays a
+  64 begun elsewhere as 32, the smallest phone with 16 only, flag off); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
   end card in both languages).
 - **Reviewed** by agy (Gemini): code and shots. Taken: the packed tray in turns (no holes at the start, no
   pieces in thin strips beside the board, none smaller than 32 px), peek off when a piece is picked, placed
   pieces under loose ones after a reload, a drag that loses its pointer, a resize that keeps the pieces on
   the table, saved places checked, the finished picture centred, one lighter shadow.
-- **Not (yet):** pieces do not join each other off the board (only onto it); no rotation; on a 360×640
-  phone the board's own cells at 64 pieces are small (about 25 px).
+- **Sizes a screen can hold** (Mark, 18 Dec: 64 pieces are tiny on a small phone, "iets van een herkenning
+  van device? en dan die puzzles nooit tonen?"): decided by the table the page really has, in CSS pixels, not by
+  the kind of device. A level is offered only when its board cells stay big enough for both picture shapes (4:3
+  and 3:4): 64 needs 36 px, 32 needs 30 px (`LEVEL_MIN_CELL`, `levelsThatFit`), 16 always. Measured in Chromium:
+  320×568 offers 16; 360×640, 390×844, 412×915 and a phone on its side offer 16 and 32; 768×1024 and up offer
+  all three. A level asked for that does not fit (a link, the tile's remembered level, a 64 begun on a bigger
+  screen) plays the same picture in the biggest size that fits and says so in the status line; as with every
+  new puzzle, the tile then goes on with that one (the platform keeps one unfinished new puzzle per game). A
+  window made smaller mid-game keeps the size being played in the switch; the switch follows the table on every
+  resize.
+- **Not (yet):** pieces do not join each other off the board (only onto it); no rotation.

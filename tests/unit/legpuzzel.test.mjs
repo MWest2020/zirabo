@@ -6,6 +6,7 @@ import { readFileSync, statSync } from 'node:fs';
 import {
   LEG_LEVELS, LEG_LABELS, PICTURES, PAD, gridFor, generateLegpuzzel, pieceSegments, piecePath, pieceBox, outlinePoints,
   tableLayout, trayFit, packTray, inBox, MIN_CELL, clampCentre, targetCentre, snapDistance, snaps, cellAt, validPlaced, pictureUrl,
+  LEVEL_MIN_CELL, SHAPES, boardCell, levelsThatFit, fallbackLevel,
 } from '../../public/js/klassiek/legpuzzel.js';
 import { flagOn, freeLevel, needsUnlock } from '../../public/js/klassiek/platform.js';
 import { appConfig } from '../../scripts/build-app.mjs';
@@ -264,6 +265,41 @@ test('the snap: close to its place it snaps in, further away it does not; the ce
   assert.equal(cellAt(pz, { x: 10 + 320, y: 30 }, board), null);
 });
 
+test('a small screen never offers pieces that get too small: 64 needs a 36px cell, 32 a 30px cell, 16 always', () => {
+  assert.deepEqual(LEVEL_MIN_CELL, { 32: 30, 64: 36 });
+  // every shape our pictures have is checked (a level must fit the least favourable)
+  assert.deepEqual(new Set(PICTURES.map((p) => p.w / p.h)), new Set(SHAPES));
+  // the tables the page really has (CSS pixels, measured in Chromium at these windows)
+  const tables = [
+    [[272, 286], ['16']], // 320×568
+    [[312, 358], ['16', '32']], // 360×640
+    [[334, 462], ['16', '32']], // 390×844
+    [[356, 533], ['16', '32']], // 412×915
+    [[624, 280], ['16', '32']], // 844×390, a phone on its side
+    [[616, 642], ['16', '32', '64']], // 768×1024
+    [[664, 665], ['16', '32', '64']], // 1280×800
+  ];
+  for (const [[W, H], want] of tables) {
+    assert.deepEqual(levelsThatFit(W, H), want, `${W}×${H}`);
+    for (const l of LEG_LEVELS) {
+      const fits = SHAPES.every((a) => boardCell(l, W, H, a) >= (LEVEL_MIN_CELL[l] ?? 0));
+      assert.equal(want.includes(l), fits, `${W}×${H} ${l}`);
+    }
+  }
+  // a tiny table still offers 16
+  assert.deepEqual(levelsThatFit(10, 10), ['16']);
+  assert.deepEqual(levelsThatFit(0, 0), ['16']);
+  // the cell is the board's, for the grid of that level and shape
+  assert.equal(Math.round(boardCell('64', 664, 665, 4 / 3)), 50);
+  // instead of a level that does not fit: the biggest that does, never a bigger one
+  assert.equal(fallbackLevel('64', ['16', '32']), '32');
+  assert.equal(fallbackLevel('64', ['16']), '16');
+  assert.equal(fallbackLevel('32', ['16']), '16');
+  assert.equal(fallbackLevel('32', ['16', '32', '64']), '32');
+  assert.equal(fallbackLevel('16', ['16']), '16');
+  assert.equal(fallbackLevel('nonsense', ['16', '32']), '16');
+});
+
 test('a saved game: only distinct pieces of this puzzle', () => {
   const pz = generateLegpuzzel('layout01', '16');
   assert.ok(validPlaced([], pz));
@@ -330,4 +366,7 @@ test('wiring: the page, its tile in Klassiekers, offline, its mark and colour, t
   assert.match(read('public/css/zirabo.css'), /\[data-game="legpuzzel"\] \{ --accent: var\(--z-jig\);/);
   const page = read('public/klassiek/legpuzzel/index.html');
   for (const icon of ['peek', 'edges', 'ghost']) assert.match(page, new RegExp(`data-icon="${icon}"`));
+  // the level switch follows the table the page has
+  assert.match(app, /const fits = tw && th \? levelsThatFit\(tw, th\) : LEG_LEVELS;/);
+  assert.match(app, /offerLevels\(levelsThatFit\(W, H\)\)/);
 });
