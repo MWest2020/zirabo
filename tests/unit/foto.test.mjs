@@ -1,12 +1,14 @@
-// Legpuzzel with your own photo (flag 'legpuzzel-foto', 'preview'): the crop and the size, the seed, the
-// record kept on the device, that nothing is sent anywhere, the app's permissions, the flag and the wiring.
+// Your own photo in Legpuzzel and Schuifpuzzel (flag 'legpuzzel-foto', 'preview'): the crop (4:3 / 3:4, and
+// the square) and the size, the seed, the record kept on the device (one per game), that nothing is sent
+// anywhere, the app's permissions, the flag and the wiring.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  PHOTO_SEED, isPhotoSeed, MAX_SIDE, KEY, cropBox, fitSize, photoSeed, validRecord, loadPhoto, savePhoto, forgetPhoto, photoPicture,
+  PHOTO_SEED, isPhotoSeed, MAX_SIDE, KEY, SQUARE_KEY, cropBox, fitSize, photoSeed, validRecord, loadPhoto, savePhoto, forgetPhoto, photoPicture,
 } from '../../public/js/klassiek/foto.js';
 import { generateLegpuzzel, levelsThatFit, SHAPES } from '../../public/js/klassiek/legpuzzel.js';
+import { generateSchuif, pictureSlice } from '../../public/js/klassiek/schuifpuzzel.js';
 import { randomSeed } from '../../public/js/klassiek/rng.js';
 import { pickPuzzle, flagOn } from '../../public/js/klassiek/platform.js';
 import { appConfig } from '../../scripts/build-app.mjs';
@@ -39,6 +41,14 @@ test('the crop: 4:3 from a wide photo, 3:4 from a tall one, as big as fits, from
     assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= w && c.y + c.h <= h, `${w}×${h} inside`);
     assert.ok(Math.abs(c.w / c.h - (c.wide ? 4 / 3 : 3 / 4)) < 0.5 || Math.min(c.w, c.h) < 4, `${w}×${h} shape`);
   }
+});
+
+test('the square (Schuifpuzzel): the shorter side, from the middle', () => {
+  assert.deepEqual(cropBox(4000, 3000, 'square'), { x: 500, y: 0, w: 3000, h: 3000, wide: true });
+  assert.deepEqual(cropBox(1080, 1920, 'square'), { x: 0, y: 420, w: 1080, h: 1080, wide: false });
+  assert.deepEqual(cropBox(800, 800, 'square'), { x: 0, y: 0, w: 800, h: 800, wide: true });
+  assert.deepEqual(cropBox(81, 40, 'square'), { x: 20, y: 0, w: 40, h: 40, wide: true });
+  assert.deepEqual(fitSize(3000, 3000), { w: 1200, h: 1200 });
 });
 
 test('the size: the longest side at most 1200, never made bigger', () => {
@@ -90,6 +100,36 @@ test('the record on the device: one photo, replaced by the next; a broken or for
   assert.equal(loadPhoto(small).seed, 'fotoabcd1234');
 });
 
+test('one photo per game: Schuifpuzzel\'s square never replaces Legpuzzel\'s photo, and only a square counts there', () => {
+  assert.notEqual(SQUARE_KEY, KEY);
+  const st = store();
+  assert.equal(savePhoto(record(), st), true);
+  assert.equal(savePhoto(record({ seed: 'fotosq000001', w: 1200, h: 1200 }), st, SQUARE_KEY), true);
+  assert.equal(loadPhoto(st).seed, 'fotoabcd1234');
+  assert.equal(loadPhoto(st, SQUARE_KEY).seed, 'fotosq000001');
+  // a 4:3 record under the square key is not a Schuifpuzzel photo
+  st.setItem(SQUARE_KEY, JSON.stringify(record()));
+  assert.equal(loadPhoto(st, SQUARE_KEY), null);
+  assert.equal(validRecord(record({ w: 900, h: 900 }), SQUARE_KEY), true);
+  // base64 only: nothing that could break out of a CSS url("…")
+  assert.equal(validRecord(record({ data: 'data:image/jpeg;base64,/9j/AA")} body{x:url("' })), false);
+  assert.equal(validRecord(record({ data: 'data:image/jpeg;base64,/9j/AA==' })), true);
+  assert.equal(validRecord(record(), SQUARE_KEY), false);
+  forgetPhoto(st, SQUARE_KEY);
+  assert.equal(st.getItem(SQUARE_KEY), null);
+  assert.equal(loadPhoto(st).seed, 'fotoabcd1234');
+});
+
+test('a photo is a Schuifpuzzel picture: the whole square in n × n tiles', () => {
+  const pic = photoPicture(record({ w: 1000, h: 1000 }));
+  const pz = generateSchuif('fotoabcd1234', '4', [pic]);
+  assert.equal(pz.picture, pic);
+  assert.deepEqual(generateSchuif('fotoabcd1234', '4').tiles, pz.tiles, 'the same tiles as with a picture of ours');
+  // no part cut away: the first tile is the top left quarter's corner, the picture as big as 4 tiles
+  assert.deepEqual(pictureSlice(pic, 4, 1), { size: '400% 400%', position: '0% 0%' });
+  assert.deepEqual(pictureSlice(pic, 4, 0), { size: '400% 400%', position: '100% 100%' });
+});
+
 test('a photo is a Legpuzzel picture: the generator cuts it like ours, every level that fits the screen', () => {
   const pic = photoPicture(record({ w: 900, h: 1200 }));
   assert.deepEqual({ id: pic.id, w: pic.w, h: pic.h, url: pic.url }, { id: 'foto', w: 900, h: 1200, url: 'data:image/jpeg;base64,/9j/AAAA' });
@@ -107,10 +147,9 @@ test('the photo goes nowhere: foto.js has no network call, the page keeps it in 
   for (const net of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'navigator.share', 'http://', 'https://']) {
     assert.ok(!src.includes(net), `foto.js uses ${net}`);
   }
-  const app = read('public/js/klassiek/legpuzzel-app.js');
-  const at = app.indexOf('function openFoto');
-  const part = app.slice(at, app.indexOf('\n}\n', at));
-  for (const net of ['fetch(', 'XMLHttpRequest', 'sendBeacon']) assert.ok(!part.includes(net), net);
+  // the card (one for both games)
+  const card = read('public/js/klassiek/foto-kaart.js');
+  for (const net of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'navigator.share', 'http://', 'https://']) assert.ok(!card.includes(net), net);
   // a data URL (the policy allows images from data:, not blob:)
   assert.match(src, /readAsDataURL/);
   assert.match(read('public/_headers'), /img-src 'self' data:;/);
@@ -144,12 +183,19 @@ test('the app\'s permissions: Android declares no CAMERA (Capacitor then uses th
 });
 
 test('wiring: the button, both inputs (camera and gallery), the photo picture, offline, the privacy page', () => {
+  const card = read('public/js/klassiek/foto-kaart.js');
+  assert.match(card, /type: 'file', accept: 'image\/\*', capture: 'environment', id: 'fotoCamera'/);
+  assert.match(card, /type: 'file', accept: 'image\/\*', id: 'fotoKies'/);
+  // one switch for both games; each its own shape and its own kept photo
   const app = read('public/js/klassiek/legpuzzel-app.js');
   assert.match(app, /flagOn\(ctx\.cfg, 'legpuzzel-foto', ctx\.host\)/);
-  assert.match(app, /type: 'file', accept: 'image\/\*', capture: 'environment', id: 'fotoCamera'/);
-  assert.match(app, /type: 'file', accept: 'image\/\*', id: 'fotoKies'/);
+  assert.match(app, /key: KEY, shape: 'jigsaw'/);
   assert.match(app, /pz\.picture\.url \?\? pictureUrl\(pz\.picture\)/);
-  assert.ok(read('public/sw.js').includes("'/js/klassiek/foto.js'"));
+  const sp = read('public/js/klassiek/schuifpuzzel-app.js');
+  assert.match(sp, /flagOn\(ctx\.cfg, 'legpuzzel-foto', ctx\.host\)/);
+  assert.match(sp, /key: SQUARE_KEY, shape: 'square'/);
+  assert.match(sp, /st\.pz\.picture\.url \?\? pictureUrl\(st\.pz\.picture\)/);
+  for (const f of ['foto.js', 'foto-kaart.js']) assert.ok(read('public/sw.js').includes(`'/js/klassiek/${f}'`), f);
   for (const p of ['public/privacy/index.html', 'PRIVACY.md']) {
     const t = read(p);
     assert.match(t, /Die foto\s+blijft\s+op\s+je\s+apparaat:\s+hij\s+wordt\s+niet\s+verstuurd/);

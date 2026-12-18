@@ -1294,6 +1294,14 @@ name: Sliding puzzle.
   seed, cut to a square from the middle (`pictureSlice`: CSS background size and position per tile, the picture
   fetched once), or **Cijfers** (numbers; a number in its own place turns the puzzle's colour). The choice is
   kept on the device; **Voorbeeld bekijken** shows the whole picture over the board.
+- **Your own photo** (Mark, 18 Dec 19:29: "de foto-optie moest ook bij de schuifpuzzel"): the same **Eigen foto**
+  card as Legpuzzel's (`public/js/klassiek/foto-kaart.js`, one module for both) behind the same flag
+  `legpuzzel-foto` (one switch). The photo is read on the device, turned upright, cut to a **square** from the
+  middle (`cropBox(w, h, 'square')`), made smaller (at most 1200 px, once more at 900 px when the storage is
+  full) and kept under its own key (`SQUARE_KEY`), so a slider photo never replaces the jigsaw's. The puzzle of
+  a photo has a seed `foto…`; a photo puzzle always opens with the picture (the numbers stay one tap away). A
+  photo that is gone (a newer one, the flag off, cleared storage): one of our pictures, with a line that says
+  so. Nothing is sent anywhere (the privacy page says so for both games).
 - **Look:** its own colour (`--z-slide`, a clear blue, light and dark, AA), mark, tile (a 3×3 with one tile
   sliding into the gap) and how-to card; the shared panel, header, tool row and rail. Progress (the board,
   moves, undo, time) is kept per puzzle on the device.
@@ -1301,5 +1309,9 @@ name: Sliding puzzle.
   and of a line, the arrows, the picture's parts, free and €1, the flag, wiring); `tests/e2e/schuifpuzzel.spec.mjs`
   (the tile, taps, a line slide, out of line, undo, a drag and a short drag, the arrows and Enter, the end card,
   a reload, numbers kept, the whole picture, 4×4/5×5 locked and 5×5 with the full version, flag off);
-  `layout.spec.mjs` (3×3 and 5×5 at six sizes), `english.spec.mjs` (the page and its end card).
+  `tests/e2e/schuifpuzzel-foto.spec.mjs` (a JPEG with EXIF orientation 6 comes out upright and square, red on
+  top, kept on the device under its own key beside a jigsaw photo, no request leaves the page, the picture shown
+  even after Cijfers was chosen, a reload, the last photo back, solved to the end card, a file that is no
+  picture, flag off and a photo that is gone); `layout.spec.mjs` (3×3 and 5×5 at six sizes),
+  `english.spec.mjs` (the page and its end card).
 

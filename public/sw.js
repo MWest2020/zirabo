@@ -76,6 +76,7 @@ const PRECACHE = [
   '/js/klassiek/schuifpuzzel.js',
   '/js/klassiek/schuifpuzzel-app.js',
   '/js/klassiek/foto.js',
+  '/js/klassiek/foto-kaart.js',
   '/img/logo.svg',
   '/img/favicon.svg',
   '/img/zirabo.svg',
