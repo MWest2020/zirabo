@@ -1,8 +1,8 @@
-/* Zirabo's two fonts, served from this site (scripts/subset-fonts.sh; SIL OFL 1.1, /licenses.txt):
-   Newsreader for headings ("Zirabo Serif"), Public Sans for text and the puzzles ("Zirabo Sans"). */
+/* Cortibo's two fonts, served from this site (scripts/subset-fonts.sh; SIL OFL 1.1, /licenses.txt):
+   Newsreader for headings ("Cortibo Serif"), Public Sans for text and the puzzles ("Cortibo Sans"). */
 
 @font-face {
-  font-family: "Zirabo Serif";
+  font-family: "Cortibo Serif";
   src: url("../fonts/zirabo-serif.woff2") format("woff2");
   font-weight: 500 700;
   font-style: normal;
@@ -10,7 +10,7 @@
 }
 
 @font-face {
-  font-family: "Zirabo Sans";
+  font-family: "Cortibo Sans";
   src: url("../fonts/zirabo-sans.woff2") format("woff2");
   font-weight: 400 800;
   font-style: normal;

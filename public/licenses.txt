@@ -1,7 +1,7 @@
-Zirabo (Honeybomb, Woordzoeker, Sudoku): third-party notices
+Cortibo (Honeybomb, Woordzoeker, Sudoku): third-party notices
 ============================================================
 
-Zirabo's code, puzzles, artwork and texts, Honeybomb included: (c) Westerweel Works. The hidden words come from
+Cortibo's code, puzzles, artwork and texts, Honeybomb included: (c) Westerweel Works. The hidden words come from
 the word lists below; every one of them allows commercial use. Only words are used: no sentence,
 definition or other text from these sources is shipped.
 
@@ -20,8 +20,8 @@ definition or other text from these sources is shipped.
    OpenTaal's licence file follows verbatim.
 
 4. Fonts: Newsreader by Production Type (https://github.com/productiontype/Newsreader), served
-   as "Zirabo Serif", and Public Sans by the U.S. Web Design System
-   (https://github.com/uswds/public-sans), served as "Zirabo Sans"; both from google/fonts, cut to
+   as "Cortibo Serif", and Public Sans by the U.S. Web Design System
+   (https://github.com/uswds/public-sans), served as "Cortibo Sans"; both from google/fonts, cut to
    Latin (scripts/subset-fonts.sh). Both under the SIL Open Font License 1.1; the licences follow
    at the end of this file and sit beside the fonts (/fonts/OFL-Newsreader.txt,
    /fonts/OFL-PublicSans.txt).
@@ -469,7 +469,7 @@ Creative Commons Notice
     Creative Commons may be contacted at https://creativecommons.org/.
 
 -------------------------------------------------------------------------------
-Newsreader (Zirabo Serif)
+Newsreader (Cortibo Serif)
 -------------------------------------------------------------------------------
 
 Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
@@ -567,7 +567,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -------------------------------------------------------------------------------
-Public Sans (Zirabo Sans)
+Public Sans (Cortibo Sans)
 -------------------------------------------------------------------------------
 
 Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)

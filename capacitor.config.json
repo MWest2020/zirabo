@@ -1,6 +1,6 @@
 {
   "appId": "work.westerweel.zirabo",
-  "appName": "Zirabo",
+  "appName": "Cortibo",
   "webDir": "app/www",
   "server": {
     "appStartPath": "/puzzels/index.html"

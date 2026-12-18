@@ -1,4 +1,4 @@
-# Kruiswoord: English words with our own clues (Westerweel Works), written for Zirabo.
+# Kruiswoord: English words with our own clues (Westerweel Works), written for Cortibo.
 # Format: "word | clue", one per line; words lowercase a-z only, 4 to 10 letters.
 # Every word is checked against the English list (data/en/dictionary.txt) by
 # tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs

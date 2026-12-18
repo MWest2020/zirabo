@@ -1,7 +1,7 @@
 # The Android app: build and release
 
-Zirabo, the puzzle platform, as an Android app (Mark, 15 Dec 2026: "dan richting een app gaan, en kan
-ik die bij de store gaan aanmelden"). Package `work.westerweel.zirabo`, name "Zirabo" (the app Mark
+Cortibo, the puzzle platform, as an Android app (Mark, 15 Dec 2026: "dan richting een app gaan, en kan
+ik die bij de store gaan aanmelden"). Package `work.westerweel.zirabo`, name "Cortibo" (the app Mark
 made in Play Console on 15 Dec 2026; built first as `work.westerweel.honeybomb`, which was never
 uploaded to Play). Built
 the way Bazibo builds its app (MWest2020/bazibo `docs/release.md`): Capacitor around the same pages,
@@ -29,7 +29,7 @@ Google Play Billing through `cordova-plugin-purchase`, a code entry for a code t
 - **The back button** (`public/js/native.js`, Capacitor's App plugin): an open dialog closes, then the
   page before, then the app closes.
 - **Sharing a Honeybomb result** uses Android's share sheet (`@capacitor/share`); the link points to
-  `site.canonicalOrigin` (`https://honeybomb.westerweel.work`), which only works once the site is live.
+  `site.canonicalOrigin` (`https://cortibo.nl` since 18 Dec 2026: the Pages project honeybomb's custom domain; it works once the domain resolves).
 
 ## The full version in the app
 
@@ -106,7 +106,7 @@ keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | g
 
 The SHA-256 must be the upload certificate below. `npm run app:icons` renders the launcher icons,
 launch screens, `store/play-icon-512.png` and the feature graphics (nl, en) from
-`design/app/*.svg`: Zirabo's own icon, variant A "Raster" (a 4x4 puzzle grid whose filled cells spell a
+`design/app/*.svg`: Cortibo's own icon, variant A "Raster" (a 4x4 puzzle grid whose filled cells spell a
 Z). The three variants are in `design/app/variants/`; `node scripts/icon-sheet.mjs sheet.png` draws them
 side by side. To take another, copy its two files over `design/app/background.svg` and
 `foreground.svg` and run `npm run app:icons` again.

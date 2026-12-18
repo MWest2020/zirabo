@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <!-- Zirabo app icon A "Raster", foreground (108x108, Android adaptive icon; inside the 66x66 safe zone).
-       A 4x4 puzzle grid whose filled cells spell a Z; the diagonal in honey, as a found word. Drawn for Zirabo. -->
+  <!-- Cortibo app icon A "Raster", foreground (108x108, Android adaptive icon; inside the 66x66 safe zone).
+       A 4x4 puzzle grid whose filled cells spell a Z; the diagonal in honey, as a found word. Drawn for Cortibo. -->
   <rect x="29.0" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="42.2" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="55.4" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>

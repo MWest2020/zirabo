@@ -5,7 +5,7 @@
 //
 // The rules, the solver and the region generator follow Bazibo's Dogudoku (MWest2020/bazibo,
 // web/games/dogudoku: rules.js and generate.js, MIT, the same maker), made for adults: boards of
-// 6×6 to 10×10, regions only (no bushes), seeded with Zirabo's own generator (rng.js) so a date or a
+// 6×6 to 10×10, regions only (no bushes), seeded with Cortibo's own generator (rng.js) so a date or a
 // seed gives the same puzzle in every browser.
 
 import { makeRng } from './rng.js';

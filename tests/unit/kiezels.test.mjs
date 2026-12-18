@@ -1,4 +1,4 @@
-// Kiezels (flag 'kiezels'): Zirabo's calm falling-pebbles game. The seven groups of four pebbles in a
+// Kiezels (flag 'kiezels'): Cortibo's calm falling-pebbles game. The seven groups of four pebbles in a
 // tray of 11 by 18, turns with small shifts against walls, a seeded bag of seven, full rows clear and
 // the rows above move down as a whole, a fixed pace, saved games of the old format refused.
 import { test } from 'node:test';

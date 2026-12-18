@@ -1,4 +1,4 @@
-# Zirabo's iOS app to TestFlight (docs/how-to/ios.md), the way Bazibo builds its iOS app.
+# Cortibo's iOS app to TestFlight (docs/how-to/ios.md), the way Bazibo builds its iOS app.
 #
 #   - pull request that touches the app: `compile`, the app built for the simulator without signing (no
 #     secrets: a pull request's code never sees them).
@@ -121,7 +121,7 @@ jobs:
           echo "MARKETING_VERSION=$v" >> "$GITHUB_ENV"
           # a re-run gets a higher build number too (3.1, 3.2, then 4.1)
           echo "BUILD_NUMBER=$RUN_NUMBER.$RUN_ATTEMPT" >> "$GITHUB_ENV"
-          echo "Zirabo iOS $v ($RUN_NUMBER.$RUN_ATTEMPT)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cortibo iOS $v ($RUN_NUMBER.$RUN_ATTEMPT)" >> "$GITHUB_STEP_SUMMARY"
       - name: Signing (a keychain of its own, the profile)
         env:
           IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
@@ -159,7 +159,7 @@ jobs:
         run: |
           set +e
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Zirabo.xcarchive" \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Cortibo.xcarchive" \
             MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN" \
             archive > "$RUNNER_TEMP/archive.log" 2>&1
@@ -167,7 +167,7 @@ jobs:
           set -e
           grep -E '^(\*\*|error|warning: .*sign)' "$RUNNER_TEMP/archive.log" || true
           [ "$rc" -eq 0 ] || { tail -80 "$RUNNER_TEMP/archive.log"; exit "$rc"; }
-          test -d "$RUNNER_TEMP/Zirabo.xcarchive/Products/Applications/App.app"
+          test -d "$RUNNER_TEMP/Cortibo.xcarchive/Products/Applications/App.app"
       - name: Export the IPA
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
@@ -186,7 +186,7 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Zirabo.xcarchive" \
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Cortibo.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export"
           ipa=$(ls "$RUNNER_TEMP"/export/*.ipa)
           echo "IPA=$ipa" >> "$GITHUB_ENV"

@@ -95,7 +95,7 @@ test('forget: scope others or this, exact keys; 404 is "unknown"; a bad scope se
 test('store-claim: the Play body; the Apple body only once there is an iOS app; replies in labels', async () => {
   assert.deepEqual(claimBody({ store: 'play', token: 'tok' }), { store: 'play', package: 'work.westerweel.zirabo', product: 'full_unlock', token: 'tok' });
   assert.deepEqual(PLAY, { package: 'work.westerweel.zirabo', product: 'full_unlock' });
-  assert.equal(APPLE.bundle, null, 'no Zirabo iOS app yet');
+  assert.equal(APPLE.bundle, null, 'no Cortibo iOS app yet');
   assert.equal(claimBody({ store: 'apple', transaction: '1000' }), null, 'Apple sends nothing until APPLE is filled in');
   assert.deepEqual(claimBody({ store: 'apple', transaction: '1000' }, { apple: { bundle: 'work.westerweel.zirabo', product: 'full_unlock' } }),
     { store: 'apple', bundle: 'work.westerweel.zirabo', product: 'full_unlock', transaction: '1000' });
@@ -138,7 +138,7 @@ test('the purchase proof: Google Play\'s purchase token, the App Store\'s origin
   assert.equal(purchaseProof(null, C, C.Platform.GOOGLE_PLAY), null);
 });
 
-test('the device id: random 128 bits, kept under Zirabo\'s own key, never derived from the device', () => {
+test('the device id: random 128 bits, kept under Cortibo\'s own key, never derived from the device', () => {
   const ls = memoryStorage();
   const id = deviceId(ls);
   assert.match(id, /^[0-9a-f]{32}$/);
@@ -160,14 +160,14 @@ test('the device id: random 128 bits, kept under Zirabo\'s own key, never derive
   }
 });
 
-test('the wording: a Bazibo code works on 3 devices here, a Zirabo code on 10 (Mark, 16 Dec 2026)', () => {
-  assert.equal(wording('bazibo'), 'Deze Bazibo-code werkt op 3 apparaten in Zirabo. Je kunt oude apparaten zelf weghalen.');
+test('the wording: a Bazibo code works on 3 devices here, a Cortibo code on 10 (Mark, 16 Dec 2026)', () => {
+  assert.equal(wording('bazibo'), 'Deze Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt oude apparaten zelf weghalen.');
   assert.equal(wording(undefined), wording('bazibo'), 'unknown home: Bazibo, what most codes here are');
   assert.equal(homeOf('nines'), 'bazibo');
-  assert.equal(wording('zirabo'), 'Werkt op 10 apparaten in Zirabo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
-  assert.equal(wording('bazibo', { lang: 'en' }), 'This Bazibo code works on 3 devices in Zirabo. You can remove old devices yourself.');
-  assert.equal(wording('zirabo', { lang: 'en' }), 'Works on 10 devices in Zirabo. In our other apps, such as Bazibo, on 3 devices per app. You can remove old devices yourself.');
-  assert.equal(wording('bazibo', { forget: false }), 'Deze Bazibo-code werkt op 3 apparaten in Zirabo.', 'without forgetting, no promise of it');
+  assert.equal(wording('zirabo'), 'Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
+  assert.equal(wording('bazibo', { lang: 'en' }), 'This Bazibo code works on 3 devices in Cortibo. You can remove old devices yourself.');
+  assert.equal(wording('zirabo', { lang: 'en' }), 'Works on 10 devices in Cortibo. In our other apps, such as Bazibo, on 3 devices per app. You can remove old devices yourself.');
+  assert.equal(wording('bazibo', { forget: false }), 'Deze Bazibo-code werkt op 3 apparaten in Cortibo.', 'without forgetting, no promise of it');
   assert.equal(countLine({ devices: 2, limit: 3 }), 'Dit apparaat is 1 van 2 (max 3).');
   assert.equal(countLine({ devices: 4 }), 'Dit apparaat is 1 van 4.');
   assert.equal(countLine({}), '');
@@ -406,7 +406,7 @@ test('code-ophalen: only in the app, only for a Google Play purchase; the answer
     assert.equal(f.calls.length, 1);
     ls.removeItem('honeybomb:v1:klassiek:claim');
     const older = fakeFetch([200, { code: await signCode(9) }]);
-    assert.equal((await P.claimStoreCode(cfg, 'localhost', { fetchFn: older })).home, 'zirabo', 'an older issuer without home: a Zirabo purchase is at home here');
+    assert.equal((await P.claimStoreCode(cfg, 'localhost', { fetchFn: older })).home, 'zirabo', 'an older issuer without home: a Cortibo purchase is at home here');
     ls.removeItem('honeybomb:v1:klassiek:claim');
     const forged = fakeFetch([200, { code: 'BZB1.AQEAAE_VAQIDBAUGBwgJCg.' + 'A'.repeat(86) }]);
     assert.equal((await P.claimStoreCode(cfg, 'localhost', { fetchFn: forged })).result, 'offline', 'an answer that does not verify is not shown');

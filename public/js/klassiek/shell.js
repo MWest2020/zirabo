@@ -184,7 +184,7 @@ export function watchUnlockLink(ctx, after) {
 
 const CODE_PROBLEM = {
   off: 'Een code invullen kan hier nog niet.',
-  limit: 'Deze code staat al op het hoogste aantal apparaten met Zirabo.',
+  limit: 'Deze code staat al op het hoogste aantal apparaten met Cortibo.',
   invalid: 'Deze code wordt nu niet geaccepteerd. Probeer het later nog eens.',
   revoked: 'Deze code is ingetrokken. Klopt dat niet? Mail mark@westerweel.work.',
   unsupported: 'Deze browser is te oud voor codes; probeer Chrome, Firefox of Safari (bijgewerkt).',
@@ -245,7 +245,7 @@ function showLimit(ctx, r, after) {
   const close = h('button', { type: 'button', class: 'kl-btn', id: 'codeDone' }, 'Sluiten');
   close.addEventListener('click', () => dlg.close());
   const note = h('p', { class: 'kl-hint', id: 'forgetResult', role: 'status' });
-  const full = Number.isInteger(r.limit) ? tx(`Deze code staat al op ${r.limit} apparaten met Zirabo.`, `This code is already on ${r.limit} devices with Zirabo.`) : codeProblem('limit');
+  const full = Number.isInteger(r.limit) ? tx(`Deze code staat al op ${r.limit} apparaten met Cortibo.`, `This code is already on ${r.limit} devices with Cortibo.`) : codeProblem('limit');
   const body = [h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, full)];
   const line = wordingLine(ctx, r.home);
   if (line) body.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));

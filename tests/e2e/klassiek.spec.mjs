@@ -479,8 +479,8 @@ test('the fonts load from this site under the CSP', async ({ page }) => {
   await open(page, '/klassiek/sudoku/');
   await page.waitForFunction(() => document.fonts.status === 'loaded');
   const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')));
-  expect(loaded).toContain('Zirabo Sans');
-  expect(loaded).toContain('Zirabo Serif');
+  expect(loaded).toContain('Cortibo Sans');
+  expect(loaded).toContain('Cortibo Serif');
 });
 
 test.describe('offline', () => {
