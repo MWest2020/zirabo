@@ -101,7 +101,9 @@ jobs:
           sudo xcode-select -s "$xc/Contents/Developer"
           xcodebuild -version
       - run: npm ci
-      - run: npm test
+      # npm test's `node --test tests/unit/` takes a folder on Node 20 only; Node 22 (which the Capacitor CLI
+      # needs) wants the files
+      - run: node --test tests/unit/*.test.mjs
       - name: The app's pages, into the Xcode project
         run: |
           node scripts/build-app.mjs
