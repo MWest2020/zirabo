@@ -13,7 +13,8 @@ import {
   inBox, clampCentre, targetCentre, snaps, cellAt, validPlaced, levelsThatFit, fallbackLevel,
 } from './legpuzzel.js';
 import { loadProgress, saveProgress, formatTime, loadPref, savePref, rememberExtra, flagOn } from './platform.js';
-import { isPhotoSeed, loadPhoto, savePhoto, photoPicture, processPhoto } from './foto.js';
+import { isPhotoSeed, loadPhoto, photoPicture, KEY } from './foto.js';
+import { fotoButton } from './foto-kaart.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
@@ -170,77 +171,14 @@ function buildPieces() {
 
 const r2 = (x) => Math.round(x * 100) / 100;
 
-/** The bar under the game: "Nieuwe puzzel" and, with the flag legpuzzel-foto, "Eigen foto". */
+/** The bar under the game: "Nieuwe puzzel" and, with the flag legpuzzel-foto, "Eigen foto" (foto-kaart.js). */
 function more() {
   renderMore(st.ctx);
   if (!st.foto) return;
-  const b = h('button', { type: 'button', class: 'kl-btn', id: 'fotoBtn' }, tx('Eigen foto', 'Your own photo'));
-  b.addEventListener('click', openFoto);
-  $('newPuzzle')?.after(b);
-}
-
-/**
- * "Eigen foto": take a photo or pick one from the gallery (the browser's or the app's own picker; the
- * capture input asks for the camera where the device has one). The photo stays on this device.
- */
-function openFoto() {
-  let dlg = $('fotoDialog');
-  if (!dlg) {
-    dlg = h('dialog', { id: 'fotoDialog', 'aria-labelledby': 'fotoTitle' });
-    $('app').append(dlg);
-  }
-  dlg.textContent = '';
-  const camera = h('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'fotoCamera', hidden: true });
-  const pick = h('input', { type: 'file', accept: 'image/*', id: 'fotoKies', hidden: true });
-  const note = h('p', { class: 'kl-hint', id: 'fotoStatus', role: 'status' });
-  const take = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fotoMaken' }, tx('Foto maken', 'Take a photo'));
-  const gallery = h('button', { type: 'button', class: 'kl-btn', id: 'fotoGalerij' }, tx('Uit galerij kiezen', 'Choose from gallery'));
-  const cancel = h('button', { type: 'button', class: 'kl-btn', id: 'fotoAnnuleren' }, tx('Annuleren', 'Cancel'));
-  take.addEventListener('click', () => camera.click());
-  gallery.addEventListener('click', () => pick.click());
-  cancel.addEventListener('click', () => dlg.close());
-  const kept = loadPhoto();
-  const again = kept && kept.seed !== st.ctx.pick.seed
-    ? h('button', { type: 'button', class: 'kl-btn', id: 'fotoVerder' }, tx('Je vorige foto', 'Your last photo'))
-    : null;
-  again?.addEventListener('click', () => location.replace(puzzleUrl(GAME, st.ctx.level, { seed: kept.seed })));
-  // a photo still being read when the card closes is dropped (it never replaces the kept one)
-  let turn = 0;
-  dlg.addEventListener('close', () => { turn += 1; }, { once: true });
-  const chosen = async (input) => {
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    const mine = turn;
-    note.textContent = tx('Even geduld…', 'One moment…');
-    for (const b of [take, gallery, again]) if (b) b.disabled = true;
-    try {
-      let photo = await processPhoto(file);
-      // a busy photo that does not fit the storage: once more, smaller
-      if (mine === turn && !savePhoto(photo)) {
-        photo = await processPhoto(file, { seed: photo.seed, max: 900, quality: 0.7 });
-        if (mine === turn && !savePhoto(photo)) throw new Error('storage');
-      }
-      if (mine !== turn) return;
-      location.replace(puzzleUrl(GAME, st.ctx.level, { seed: photo.seed }));
-    } catch (e) {
-      if (mine !== turn) return;
-      note.textContent = e?.message === 'storage'
-        ? tx('Er is op dit apparaat geen plek om de foto te bewaren.', 'There is no room on this device to keep the photo.')
-        : tx('Deze foto kan de puzzel niet lezen. Kies een andere.', 'The puzzle cannot read this photo. Choose another one.');
-      for (const b of [take, gallery, again]) if (b) b.disabled = false;
-    }
-  };
-  camera.addEventListener('change', () => chosen(camera));
-  pick.addEventListener('change', () => chosen(pick));
-  dlg.append(
-    h('h2', { id: 'fotoTitle' }, tx('Eigen foto', 'Your own photo')),
-    h('p', {}, tx('Maak een foto of kies er een uit je galerij, en leg hem als puzzel.', 'Take a photo or choose one from your gallery, and do it as a jigsaw.')),
-    h('p', { class: 'kl-hint' }, tx('De foto blijft op dit apparaat. Hij wordt nergens heen gestuurd.', 'The photo stays on this device. It is never sent anywhere.')),
-    note, camera, pick,
-    h('div', { class: 'kl-actions' }, take, gallery, again, cancel),
-  );
-  dlg.showModal();
+  fotoButton(() => ({
+    game: GAME, level: st.ctx.level, seed: st.ctx.pick.seed, key: KEY, shape: 'jigsaw',
+    intro: ['Maak een foto of kies er een uit je galerij, en leg hem als puzzel.', 'Take a photo or choose one from your gallery, and do it as a jigsaw.'],
+  }));
 }
 
 /**

@@ -3,13 +3,16 @@
 // the arrows (the tile beside the empty place moves the way of the arrow). The tiles show one of our own
 // pictures (Legpuzzel's six, cut to a square) or numbers ("Cijfers"). A move counter, undo, a look at the
 // whole picture, the shared end card. An endless game: new puzzles only; 3 × 3 free, the rest with the full
-// version. Progress is kept on the device.
+// version. Progress is kept on the device. With the flag legpuzzel-foto (one switch for both games): "Eigen
+// foto", the player's own photo cut to a square, kept on this device only (foto.js, foto-kaart.js).
 import {
   generateSchuif, SCHUIF_LEVELS, SCHUIF_LABELS, slide, slideLine, slideDirection, tileForArrow, isSolved, validTiles,
   pictureSlice, rc, solvable,
 } from './schuifpuzzel.js';
 import { pictureUrl } from './legpuzzel.js';
-import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './platform.js';
+import { loadProgress, saveProgress, formatTime, loadPref, savePref, flagOn } from './platform.js';
+import { isPhotoSeed, loadPhoto, photoPicture, SQUARE_KEY } from './foto.js';
+import { fotoButton } from './foto-kaart.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
@@ -33,20 +36,32 @@ const st = {
   watch: null,
   done: false,
   picture: false, // the picture is in (fetched once)
+  foto: false, // flag legpuzzel-foto: the player's own photo as the picture
 };
 
 async function boot() {
   const ctx = await startPage({ game: GAME, levels: SCHUIF_LEVELS, defaultLevel: '3', flag: 'schuifpuzzel', archive: false });
   if (!ctx) return;
   st.ctx = ctx;
+  st.foto = flagOn(ctx.cfg, 'legpuzzel-foto', ctx.host);
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, SCHUIF_LABELS);
-  renderMore(ctx);
-  const pz = generateSchuif(ctx.pick.seed, ctx.level);
+  more();
+  // a photo puzzle (its seed starts with "foto"): the square photo kept on this device for that seed. Gone
+  // (a newer photo took its place, the flag is off, the storage was cleared): one of our pictures.
+  let pictures;
+  let lost = false;
+  if (isPhotoSeed(ctx.pick.seed)) {
+    const photo = st.foto ? loadPhoto(globalThis.localStorage, SQUARE_KEY) : null;
+    if (photo?.seed === ctx.pick.seed) pictures = [photoPicture(photo)];
+    else lost = true;
+  }
+  const pz = generateSchuif(ctx.pick.seed, ctx.level, pictures);
   st.pz = pz;
   st.n = pz.n;
   st.tiles = pz.tiles.slice();
-  st.mode = loadPref(MODE, 'plaat') === 'cijfers' ? 'cijfers' : 'plaat';
+  // the player's own photo shows as the picture (the numbers stay one tap away)
+  st.mode = pictures || loadPref(MODE, 'plaat') !== 'cijfers' ? 'plaat' : 'cijfers';
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   const count = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
   // a kept board must be one this puzzle can reach (a whole permutation that the parity allows)
@@ -71,11 +86,22 @@ async function boot() {
   render();
   if (isSolved(st.tiles)) finish(ms, false);
   else st.watch.start();
+  if (lost && !st.done) status(tx('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.', 'That photo is no longer on this device: this is one of our pictures.'));
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 }
 
 // ---------- building ----------
+
+/** The bar under the game: "Nieuwe puzzel" and, with the flag legpuzzel-foto, "Eigen foto" (foto-kaart.js). */
+function more() {
+  renderMore(st.ctx);
+  if (!st.foto) return;
+  fotoButton(() => ({
+    game: GAME, level: st.ctx.level, seed: st.ctx.pick.seed, key: SQUARE_KEY, shape: 'square',
+    intro: ['Maak een foto of kies er een uit je galerij, en schuif hem als puzzel.', 'Take a photo or choose one from your gallery, and slide it back together.'],
+  }));
+}
 
 function buildTiles() {
   const board = $('board');
@@ -107,7 +133,7 @@ function look() {
   if (!pic) { st.peek = false; return; }
   if (st.picture) return;
   st.picture = true;
-  const url = pictureUrl(st.pz.picture);
+  const url = st.pz.picture.url ?? pictureUrl(st.pz.picture);
   const img = new Image();
   img.addEventListener('error', () => {
     st.picture = false; // the next switch to the picture tries again
@@ -331,7 +357,7 @@ function finish(ms, fresh) {
   status('');
   render();
   bindLevels(ctx, SCHUIF_LABELS);
-  renderMore(ctx);
+  more();
   $('tools').hidden = true;
   if (fresh) {
     const name = st.mode === 'plaat' ? (lang() === 'en' ? pz.picture.en : pz.picture.nl) : '';

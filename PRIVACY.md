@@ -56,12 +56,12 @@ gegevens alleen om de code te laten werken en om te voorkomen dat een code einde
 (een code die op heel veel apparaten opduikt, wordt ingetrokken); ze zijn niet aan jou als persoon
 gekoppeld en we geven ze aan niemand.
 
-### Een eigen foto in de legpuzzel (nu alleen in testversies)
+### Een eigen foto in de legpuzzel en de schuifpuzzel (nu alleen in testversies)
 
-In testversies kun je in de legpuzzel een foto maken of er een uit je galerij kiezen. Die foto blijft
+In testversies kun je in de legpuzzel en de schuifpuzzel een foto maken of er een uit je galerij kiezen. Die foto blijft
 op je apparaat: hij wordt niet verstuurd, niet naar ons en niet naar anderen. De puzzel bewaart een
 verkleinde kopie op je apparaat, zodat je later verder kunt; een nieuwe foto komt in de plaats van de
-vorige. Kies je Foto maken, dan kan je telefoon vragen of de app de camera mag gebruiken.
+vorige (één per puzzel). Kies je Foto maken, dan kan je telefoon vragen of de app de camera mag gebruiken.
 
 ### Delen
 
@@ -138,11 +138,12 @@ We send no name, no email address and nothing about how you play. Our server use
 make the code work and to stop a code from being shared without end (a code that turns up on very
 many devices is revoked); it is not linked to you as a person and we give it to no one.
 
-### Your own photo in the jigsaw (only in test versions for now)
+### Your own photo in the jigsaw and the sliding puzzle (only in test versions for now)
 
-In test versions you can take a photo or choose one from your gallery in the jigsaw. That photo stays
+In test versions you can take a photo or choose one from your gallery in the jigsaw and the sliding
+puzzle. That photo stays
 on your device: it is not sent anywhere, not to us and not to others. The puzzle keeps a smaller copy
-on your device so you can carry on later; a new photo takes the place of the one before. If you choose
+on your device so you can carry on later; a new photo takes the place of the one before (one per puzzle). If you choose
 Take a photo, your phone may ask whether the app may use the camera.
 
 ### Sharing
