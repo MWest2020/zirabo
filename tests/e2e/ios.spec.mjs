@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import { installFakeApp } from '../fake-play.mjs';
 
-test.use({ serviceWorkers: 'block' });
+test.use({ serviceWorkers: 'block', locale: 'nl-NL' }); // the Dutch words below (taal-en follows the browser)
 test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'one browser is enough');
 
 const START = new Date('2026-12-20T09:00:00+01:00');
@@ -49,7 +49,8 @@ test('iOS: Instellingen sells through the App Store, with restore; the offer has
   await page.reload();
   await expect(page.locator('#full')).toContainText('gekocht via de App Store');
   await page.goto('/klassiek/sudoku/?niveau=moeilijk&nr=abcd1234');
-  await expect(page.locator('#meta')).toHaveText('Nieuwe puzzel');
+  await expect(page.locator('#levels [aria-pressed="true"]')).not.toHaveAttribute('data-locked', 'true');
+  await expect(page.locator('.kl-locked')).toHaveCount(0);
 });
 
 test('iOS: a locked puzzle offers Apple\'s purchase and restore only', async ({ page }) => {
