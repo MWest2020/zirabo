@@ -174,6 +174,15 @@ testing track only; `scripts/play-listing.py` writes the store listing and graph
 the upload key: [docs/how-to/android.md](docs/how-to/android.md). Listing texts, graphics and Mark's
 steps in Play Console with the form answers: [store/forms.md](store/forms.md).
 
+## iOS app
+
+The same app for iPhone and iPad, bundle ID `work.westerweel.zirabo` (Capacitor iOS, like Bazibo): the
+App Store in-app purchase `full_unlock` with restore, a code only in Instellingen, no data collected.
+`npm run ios:sync` builds the Xcode project (`ios/`); the workflow `ios` builds it for the simulator on
+pull requests and, started by hand from main, signs it and uploads it to TestFlight;
+`scripts/app-store.py` fills the App Store page from [store/app-store.md](store/app-store.md). Submit for
+Review is Mark's click. Everything: [docs/how-to/ios.md](docs/how-to/ios.md).
+
 ## Embed on westerweel.work
 
 ```html

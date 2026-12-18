@@ -2,7 +2,7 @@
 # An item is done only with evidence.
 project: zirabo
 phase: private-preview
-goal: Zirabo, a puzzle platform (Honeybomb, the daily honeycomb word game, plus Klassiek) with a free puzzle of the day and a €1 unlock, as an Android app on Google Play and on the web; Honeybomb live on https://honeybomb.westerweel.work, embedded on westerweel.work
+goal: Zirabo, a puzzle platform (Honeybomb, the daily honeycomb word game, plus Klassiek) with a free puzzle of the day and a €1 unlock, as an Android app on Google Play, an iOS app on the App Store and on the web; Honeybomb live on https://honeybomb.westerweel.work, embedded on westerweel.work
 items:
   - id: generator
     title: Puzzle generator + validator, 400 puzzles per language (EN, NL)
@@ -197,6 +197,10 @@ items:
   - id: about-approval
     title: Mark approves the /about text
     status: waiting-on-mark
+  - id: ios-app
+    title: "iOS app (Mark 17 Dec: \"an iOS build in App Store Connect, ready for my Submit for Review\"): Capacitor iOS like Bazibo, the App Store purchase full_unlock with restore, code entry in Instellingen only, privacy manifest (no data collected), the workflow ios (simulator build on PRs, signed TestFlight upload by hand from main), bundle ID and profile 'Zirabo App Store' made through the API; done when version 1.0 in App Store Connect has the build, texts, screenshots and the purchase, waiting only for Mark's Submit"
+    status: in-progress
+    evidence: "PR #48: tests/unit/ios.test.mjs (Info.plist, privacy manifest, signing, icon without alpha, workflow), tests/unit/app.test.mjs (App Store product, a start never relocks, restore), tests/e2e/ios.spec.mjs (stand-in iOS app: App Store wording, no code beside Apple's button, no Google); workflow ios job compile: BUILD SUCCEEDED for the simulator. Waits on Mark: the App Store Connect app record (docs/how-to/ios.md)"
   - id: live
     title: Live on honeybomb.westerweel.work (custom domain, launch date, LinkedIn/WhatsApp preview check)
     status: todo
