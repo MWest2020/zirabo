@@ -1,4 +1,4 @@
-// Kiezels (flag 'kiezels', 'preview': on at localhost): Zirabo's calm falling-pebbles game, groups of
+// Kiezels (flag 'kiezels', 'preview': on at localhost): Cortibo's calm falling-pebbles game, groups of
 // four pebbles in a tray of 11 by 18. The clock is Playwright's (page.clock), so every row falls when
 // the test says so; a localhost-only hook (window.__kzTest) sets a board and a group for the clears
 // and the end.

@@ -35,7 +35,7 @@ test('frame-ancestors: only /embed may be framed by Mark\'s site', () => {
 
 test('/privacy/: the Play privacy policy, linked from Instellingen, nothing the app may not show', () => {
   const html = read('privacy/index.html');
-  assert.match(html, /<title>Privacy · Zirabo<\/title>/);
+  assert.match(html, /<title>Privacy · Cortibo<\/title>/);
   assert.match(html, /lang="nl" id="nl"/);
   assert.match(html, /lang="en" id="en"/);
   assert.match(html, /mailto:mark@westerweel\.work/);

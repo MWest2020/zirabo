@@ -1,4 +1,4 @@
-// Builds Woordraden's word lists for the site, from Zirabo's own derived lists:
+// Builds Woordraden's word lists for the site, from Cortibo's own derived lists:
 //   node generator/woordraden.mjs   -> public/klassiek/woordraden/<lang>-<n>.json (n = 4, 5, 6)
 // answers: the common words of that length (data/<lang>/targets.txt: frequent in Tatoeba, no names,
 // no offensive words), in a fixed shuffled order (one per day from the launch date);

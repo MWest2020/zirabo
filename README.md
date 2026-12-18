@@ -1,12 +1,33 @@
-# Zirabo
+# Cortibo
 
 Puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klassiek**
 (woordzoeker, sudoku, the kruiswoordraadsel next), as often as you like: a puzzle of the day per
 game and endless new puzzles at the easiest level for free, every level and the archive with the €1
-full version. On the web and as the Android app Zirabo (`work.westerweel.zirabo`). Public site:
-https://zirabo.westerweel.work (landing page and the privacy policy
-[/privacy/](https://zirabo.westerweel.work/privacy/), also [PRIVACY.md](PRIVACY.md)). This repository was `MWest2020/honeybomb` until
+full version. On the web and as the Android app Cortibo (`work.westerweel.zirabo`). Public site:
+https://cortibo.nl (since 18 Dec 2026: the platform's production, privacy policy
+[/privacy/](https://cortibo.nl/privacy/)); the first public site https://zirabo.westerweel.work (landing page and privacy) stays; the policy also in [PRIVACY.md](PRIVACY.md). This repository was `MWest2020/honeybomb` until
 15 Dec 2026.
+
+## The name: Cortibo (since 18 Dec 2026)
+
+The platform was called Zirabo until 18 Dec 2026 (Mark: "Zirabo moet Cortibo gaan heten"). Everything a
+player or a store sees says Cortibo. These keep the old name on purpose, because they are ids that
+cannot change or that something else depends on:
+
+- the package and bundle ID `work.westerweel.zirabo` (Google Play and Apple tie the app to it), the
+  Apple bundle ID's registered name "Zirabo" and the provisioning profile "Zirabo App Store", the ASC
+  SKU `zirabo-ios`, the Java package `work.westerweel.zirabo` and `ZiraboViewController.swift`;
+- the app's name at the code issuer, `zirabo` (`devices.js` `APP`, `HOMES`; one code for every app, the
+  device limits at api.westerweel.work count per app id), named in the privacy policy as the old name;
+- storage keys (`zirabo:v1:device`, `honeybomb:v1:…`), `window.ziraboTheme`, CSS files and classes
+  (`zirabo.css`, `z-…`), `img/zirabo.svg`, the font files `zirabo-*.woff2`;
+- the repository `MWest2020/zirabo`, the Pages projects `honeybomb` and `zirabo`, the public site's
+  address `https://zirabo.westerweel.work` (the public site; Cortibo itself is on https://cortibo.nl), the
+  OpenBao path `kv/zirabo/play-upload`, `~/.config/zirabo/`, the secrets and variables `ZIRABO_*`, the
+  CI artifact `zirabo-aab`, the overview's project key `zirabo` in `docs/reference/roadmap.yml`;
+- history: Mark's quotes, PR titles and evidence, `docs/plans/`, the translation review.
+
+The icon lost its Z (a stopgap until the styling pass; docs/design.md, "Icon").
 
 ## Honeybomb
 
@@ -20,8 +41,8 @@ the time counts up, a fast word scores more, and the round ends when every word 
 player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026)).
 
 - Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
-- Zirabo, the puzzle platform (private preview on the web): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
-  and `/klassiek/sudoku/`. See [Zirabo](#zirabo-the-puzzle-platform-klassiek) below.
+- Cortibo, the puzzle platform (private preview on the web): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
+  and `/klassiek/sudoku/`. See [Cortibo](#cortibo-the-puzzle-platform-klassiek) below.
 - English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.
 - Three levels, picked on the start screen (default Normal, remembered on the device):
 
@@ -52,16 +73,16 @@ player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026))
 | `generator/` | Word lists, puzzle generator and validator ([generator/README.md](generator/README.md)) |
 | `data/` | Derived word lists (`targets.txt` common words, `dictionary.txt` every real word that counts) and their licences ([data/LICENSES.md](data/LICENSES.md)) |
 | `reports/validation-report.md` | Latest validator report (no words in it) |
-| `public/puzzels/`, `public/klassiek/` | The puzzle home (one big tile per puzzle: a tap plays a new puzzle, the badge today's; under the flag `kiss` no badge, a tap just plays; Instellingen behind the gear in `puzzels/instellingen/`) and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` with Zirabo's colours in `public/css/zirabo.css` (Honeybomb's own in `public/css/tokens.css`); look and choices: [docs/design.md](docs/design.md#zirabos-own-face-15-dec-2026) |
-| `public/fonts/`, `public/css/fonts.css` | Zirabo's fonts, Newsreader and Public Sans (SIL OFL 1.1, licences beside them and in `/licenses.txt`), cut by `scripts/subset-fonts.sh` |
+| `public/puzzels/`, `public/klassiek/` | The puzzle home (one big tile per puzzle: a tap plays a new puzzle, the badge today's; under the flag `kiss` no badge, a tap just plays; Instellingen behind the gear in `puzzels/instellingen/`) and the Klassiek games (Dutch); code in `public/js/klassiek/`, styles in `public/css/klassiek.css` with Cortibo's colours in `public/css/zirabo.css` (Honeybomb's own in `public/css/tokens.css`); look and choices: [docs/design.md](docs/design.md#cortibos-own-face-15-dec-2026) |
+| `public/fonts/`, `public/css/fonts.css` | Cortibo's fonts, Newsreader and Public Sans (SIL OFL 1.1, licences beside them and in `/licenses.txt`), cut by `scripts/subset-fonts.sh` |
 | `public/js/theme.js` | Light/dark as chosen under Instellingen, applied on every page before it paints |
 | `data/kruiswoord/nl.txt`, `en.txt` | Our own crossword words and clues; `node generator/kruiswoord.mjs` checks them and writes `public/klassiek/kruiswoord/woorden-<lang>.json` |
 | `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
 | `design/app/`, `store/` | The app icon's drawings (the three variants in `design/app/variants/`, contact sheet: `node scripts/icon-sheet.mjs`); the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
-| `public/privacy/`, `PRIVACY.md` | Zirabo's privacy policy (the page, and the same text on GitHub) |
-| `site/`, `scripts/build-site.mjs`, `scripts/deploy-site.sh` | Zirabo's public site on https://zirabo.westerweel.work: the landing page plus `/privacy/`, an allowlist without any puzzle or script ([docs/how-to/public-site.md](docs/how-to/public-site.md)) |
+| `public/privacy/`, `PRIVACY.md` | Cortibo's privacy policy (the page, and the same text on GitHub) |
+| `site/`, `scripts/build-site.mjs`, `scripts/deploy-site.sh` | Cortibo's public site on https://zirabo.westerweel.work: the landing page plus `/privacy/`, an allowlist without any puzzle or script ([docs/how-to/public-site.md](docs/how-to/public-site.md)) |
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
 | `docs/open-questions.md` | Open questions with their defaults |
@@ -124,9 +145,9 @@ addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy
    `https://honeybomb.westerweel.work/`, `/r/1?s=5-6-31-ggygyx&d=normal` (the preview tools of LinkedIn and
    WhatsApp) and the embed on westerweel.work.
 
-## Zirabo: the puzzle platform (Klassiek)
+## Cortibo: the puzzle platform (Klassiek)
 
-A home (`/puzzels/`, "Zirabo · Puzzels") in sections: **Woorden** (Honeybomb, woordzoeker, Kruiswoord, Woordraden),
+A home (`/puzzels/`, "Cortibo · Puzzels") in sections: **Woorden** (Honeybomb, woordzoeker, Kruiswoord, Woordraden),
 **Logica** (sudoku, Sterren), **Klassiekers** (Schenken: pour coloured layers until every tube holds one colour; Verdubbel, the sliding number game, id `tweeling`; Kiezels), later **Bordspellen**. Every new game is behind its own flag in
 `platform.flags` (`preview`: previews and app test builds only; `on`: everywhere, the app too) and has no tile until it is built. Since 18 Dec 2026 (the first Play production version, issue #46) the nine platform flags are `on`; only the three code flags below stay `preview`
 ([design](docs/design.md#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)). Free (since KISS, flag `kiss`): in every game new puzzles at the easiest
@@ -134,7 +155,7 @@ level as often as you like, and Honeybomb's honeycomb of the day at every level;
 device, so it works offline. Every level and the archive (30 days) belong to the full version (€1 once;
 [design](docs/design.md#kiss-17-dec-2026)). Design and rules: [docs/design.md](docs/design.md#puzzle-platform-klassiek-14-dec-2026).
 
-- **Kiezels** (section **Klassiekers**, flag `kiezels`, `/klassiek/kiezels/`): Zirabo's calm falling
+- **Kiezels** (section **Klassiekers**, flag `kiezels`, `/klassiek/kiezels/`): Cortibo's calm falling
   game. Groups of four pebbles, the seven classic shapes from a seeded bag of seven, fall into a tray of
   11 by 18; they turn (with small shifts against a wall), a full row clears and the rows above move
   down, more rows at once count more. Round pebbles in our own colours and marks, no landing shadow.
@@ -182,7 +203,7 @@ device, so it works offline. Every level and the archive (30 days) belong to the
 
 ## Android app
 
-The puzzle platform as the Android app **Zirabo**, `work.westerweel.zirabo` (Capacitor, like Bazibo): the same
+The puzzle platform as the Android app **Cortibo**, `work.westerweel.zirabo` (Capacitor, like Bazibo): the same
 pages from inside the app, offline, starting on `/puzzels/`; the full version as the Google Play
 in-app product `full_unlock` with restore, and a code the player already has. `npm run app:sync`
 builds the app's copy of the site (`app/www/`) and the native project; the workflow `android` builds

@@ -1,5 +1,5 @@
 // The layout grid (Mark, 17 Dec 2026: "Overal moet de app er echt beter uitzien ... Geen aligning van
-// CSS, schots en scheef"): every Zirabo page at four sizes (360×640, 390×844, 768×1024, 1280×800).
+// CSS, schots en scheef"): every Cortibo page at four sizes (360×640, 390×844, 768×1024, 1280×800).
 // Nothing sticks out of the window or out of its own box, the rows of buttons are as wide as the
 // header and their buttons share one top and one height, the play area stands in the middle.
 import { test, expect } from '@playwright/test';

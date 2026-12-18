@@ -105,7 +105,7 @@ async function boot() {
     $('app').setAttribute('data-kiss', '');
     initTips();
   }
-  // Honeybomb in Zirabo's family (style.css, the last section): with the flag the page takes Zirabo's
+  // Honeybomb in Cortibo's family (style.css, the last section): with the flag the page takes Cortibo's
   // paper and ink around its honey. Kept, so the next visit paints it at once (js/theme.js).
   document.documentElement.toggleAttribute('data-family', state.kiss);
   try {

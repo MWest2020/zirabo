@@ -1,9 +1,9 @@
 // The code and its devices (Mark, 16 Dec 2026: "Straks moet een aankoop overal onze apps kunnen
 // vrijgeven ... En we moeten een mechanisme hebben dat een code niet x keer gebruikt wordt, en daar
 // moeten we duidelijk over zijn."). One code (BZB1, from the website, Google Play or the App Store)
-// opens Bazibo and Zirabo. A code has a home app, where it was bought (kept by the issuer, not in the
+// opens Bazibo and Cortibo. A code has a home app, where it was bought (kept by the issuer, not in the
 // code): 10 devices there, 3 in each of our other apps (Mark, 16 Dec 2026). Every Bazibo code (bazibo.nl, the
-// Bazibo apps) is home bazibo: 10 in Bazibo, 3 here; a Zirabo store purchase gives a code with home
+// Bazibo apps) is home bazibo: 10 in Bazibo, 3 here; a Cortibo store purchase gives a code with home
 // zirabo: 10 here, 3 in Bazibo. The replies say "home" and the limit for this app; an older issuer
 // leaves "home" out (then: bazibo, what most codes entered here are). The issuer revokes a code by
 // itself at 50 activations in all. Three calls to the issuer (internetnl-cli, api.westerweel.work),
@@ -34,17 +34,17 @@ export const FLAG_URLS = Object.freeze({
   'code-ophalen': CLAIM_URL,
 });
 export const TIMEOUT_MS = 5000;
-/** This app's name at the issuer: the devices are counted per app (Bazibo 10, Zirabo 10). */
+/** This app's name at the issuer: the devices are counted per app (Bazibo 10, Cortibo 10). */
 export const APP = 'zirabo';
 export const HOMES = Object.freeze(['bazibo', 'zirabo']);
 /** A code's home app as the issuer said it, else bazibo (an older issuer; most codes are Bazibo's). */
 export const homeOf = (home) => (HOMES.includes(home) ? home : 'bazibo');
-/** localStorage key of the random device id: Zirabo's own, never Bazibo's, never in a save. */
+/** localStorage key of the random device id: Cortibo's own, never Bazibo's, never in a save. */
 export const DEVICE_KEY = 'zirabo:v1:device';
 
 /** The Android app's Google Play purchase (billing-native.js PRODUCT_ID). */
 export const PLAY = Object.freeze({ package: 'work.westerweel.zirabo', product: 'full_unlock' });
-/** The App Store purchase: there is no Zirabo iOS app yet. Fill in both when there is; until then an
+/** The App Store purchase: there is no Cortibo iOS app yet. Fill in both when there is; until then an
  *  Apple proof makes no call (claimBody returns null). */
 export const APPLE = Object.freeze({ bundle: null, product: null });
 
@@ -123,7 +123,7 @@ async function post(url, payload, { fetchFn = globalThis.fetch, timeoutMs = TIME
 /**
  * Counts this device for the code. Resolves { result, devices?, limit? }:
  *   'ok'       200 {"status":"ok","devices":n,"limit":10}
- *   'limit'    409 {"error":"limit"}: on 10 Zirabo devices already
+ *   'limit'    409 {"error":"limit"}: on 10 Cortibo devices already
  *   'revoked'  403 {"error":"revoked"}
  *   'invalid'  400 {"error":"invalid"}
  *   'offline'  anything else (no network, timeout, 429, 5xx, 503 "off", 403 "origin"): opens anyway.
@@ -144,7 +144,7 @@ function refusal(r) {
 export const SCOPES = Object.freeze(['others', 'this']);
 
 /**
- * Forgets devices of this code in Zirabo: scope "others" (every other device; this one stays) or
+ * Forgets devices of this code in Cortibo: scope "others" (every other device; this one stays) or
  * "this". Resolves { result, forgotten?, devices?, limit? }: 'ok', 'unknown' (404: this device was
  * never counted), 'limit' | 'revoked' | 'invalid' (as activate), else 'offline'.
  */
@@ -208,8 +208,8 @@ export function countLine({ devices, limit } = {}) {
 export function wording(home, { lang = 'nl', forget = true } = {}) {
   const own = homeOf(home) === APP;
   const t = lang === 'en'
-    ? (own ? ['Works on 10 devices in Zirabo. In our other apps, such as Bazibo, on 3 devices per app.'] : ['This Bazibo code works on 3 devices in Zirabo.'])
-    : (own ? ['Werkt op 10 apparaten in Zirabo. In onze andere apps, zoals Bazibo, op 3 apparaten per app.'] : ['Deze Bazibo-code werkt op 3 apparaten in Zirabo.']);
+    ? (own ? ['Works on 10 devices in Cortibo. In our other apps, such as Bazibo, on 3 devices per app.'] : ['This Bazibo code works on 3 devices in Cortibo.'])
+    : (own ? ['Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app.'] : ['Deze Bazibo-code werkt op 3 apparaten in Cortibo.']);
   if (forget) t.push(lang === 'en' ? 'You can remove old devices yourself.' : 'Je kunt oude apparaten zelf weghalen.');
   return t.join(' ');
 }

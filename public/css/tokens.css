@@ -1,5 +1,5 @@
-/* Honeybomb's colour tokens and Zirabo's fonts, for the game (style.css). Light by default, dark
-   when the system asks for it, unless Zirabo's Instellingen chose one (data-theme, js/theme.js).
+/* Honeybomb's colour tokens and Cortibo's fonts, for the game (style.css). Light by default, dark
+   when the system asks for it, unless Cortibo's Instellingen chose one (data-theme, js/theme.js).
    The puzzle home and the Klassiek games use zirabo.css. */
 
 @import url('fonts.css');
@@ -30,8 +30,8 @@
   --card: #fffaf0;
   --shadow: 0 2px 0 rgba(90, 58, 6, .25);
   --radius: 14px;
-  --font: "Zirabo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Zirabo Serif", Georgia, "Times New Roman", serif;
+  --font: "Cortibo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Cortibo Serif", Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
 

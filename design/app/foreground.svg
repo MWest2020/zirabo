@@ -1,19 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <!-- Zirabo app icon A "Raster", foreground (108x108, Android adaptive icon; inside the 66x66 safe zone).
-       A 4x4 puzzle grid whose filled cells spell a Z; the diagonal in honey, as a found word. Drawn for Zirabo. -->
+  <!-- Cortibo app icon, foreground (108x108, Android adaptive icon; inside the 66x66 safe zone).
+       A 4x4 puzzle grid with one diagonal in honey, as a found word; no letter (18 Dec 2026: the Z of the
+       old name taken out at the rename to Cortibo; the styling pass draws Cortibo its own icon). -->
   <rect x="29.0" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="42.2" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="55.4" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
-  <rect x="68.6" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
-  <rect x="29.6" y="42.800000000000004" width="9.200000000000001" height="9.200000000000001" rx="2" fill="none" stroke="#3e475e" stroke-width="1.2"/>
-  <rect x="42.800000000000004" y="42.800000000000004" width="9.200000000000001" height="9.200000000000001" rx="2" fill="none" stroke="#3e475e" stroke-width="1.2"/>
+  <rect x="68.6" y="29.0" width="10.4" height="10.4" rx="2.4" fill="#f0b54d"/>
+  <rect x="29.0" y="42.2" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
+  <rect x="42.2" y="42.2" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="55.4" y="42.2" width="10.4" height="10.4" rx="2.4" fill="#f0b54d"/>
-  <rect x="69.19999999999999" y="42.800000000000004" width="9.200000000000001" height="9.200000000000001" rx="2" fill="none" stroke="#3e475e" stroke-width="1.2"/>
-  <rect x="29.6" y="56.0" width="9.200000000000001" height="9.200000000000001" rx="2" fill="none" stroke="#3e475e" stroke-width="1.2"/>
+  <rect x="68.6" y="42.2" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
+  <rect x="29.0" y="55.4" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="42.2" y="55.4" width="10.4" height="10.4" rx="2.4" fill="#f0b54d"/>
-  <rect x="56.0" y="56.0" width="9.200000000000001" height="9.200000000000001" rx="2" fill="none" stroke="#3e475e" stroke-width="1.2"/>
-  <rect x="69.19999999999999" y="56.0" width="9.200000000000001" height="9.200000000000001" rx="2" fill="none" stroke="#3e475e" stroke-width="1.2"/>
-  <rect x="29.0" y="68.6" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
+  <rect x="55.4" y="55.4" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
+  <rect x="68.6" y="55.4" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
+  <rect x="29.0" y="68.6" width="10.4" height="10.4" rx="2.4" fill="#f0b54d"/>
   <rect x="42.2" y="68.6" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="55.4" y="68.6" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>
   <rect x="68.6" y="68.6" width="10.4" height="10.4" rx="2.4" fill="#f4f1ea"/>

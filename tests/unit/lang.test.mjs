@@ -1,5 +1,5 @@
 // The platform's language (flag taal-en, public/js/klassiek/lang.js): the choice, the swap of the
-// pages' fixed Dutch words, and that every visible word of every Zirabo page has its English.
+// pages' fixed Dutch words, and that every visible word of every Cortibo page has its English.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -38,9 +38,9 @@ test('every English line is a real translation: no Dutch key twice, no empty val
 });
 
 // words that are the same in both languages, or names
-const SAME = new Set(['Zirabo', 'Honeybomb', 'Sudoku', 'Privacy', 'Westerweel Works', 'NL', 'EN', 'Hint', 'Zirabo · Puzzels', 'English', 'Nederlands', 'Later']);
+const SAME = new Set(['Cortibo', 'Honeybomb', 'Sudoku', 'Privacy', 'Westerweel Works', 'NL', 'EN', 'Hint', 'Cortibo · Puzzels', 'English', 'Nederlands', 'Later']);
 
-test('every visible word of every Zirabo page has its English (EN in lang.js)', () => {
+test('every visible word of every Cortibo page has its English (EN in lang.js)', () => {
   const pages = ['public/puzzels/index.html', 'public/puzzels/instellingen/index.html',
     ...readdirSync(new URL('../../public/klassiek', import.meta.url)).filter((d) => statSync(new URL(`../../public/klassiek/${d}`, import.meta.url)).isDirectory())
       .map((d) => `public/klassiek/${d}/index.html`)];

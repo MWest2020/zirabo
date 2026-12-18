@@ -7,7 +7,7 @@
 //
 // Writes ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png (1024 x 1024, square: iOS
 // rounds the corners itself) and the three Splash.imageset/splash-2732x2732*.png (the icon in the
-// middle of Zirabo's paper colour). The App Store refuses an app icon with an alpha channel, so every
+// middle of Cortibo's paper colour). The App Store refuses an app icon with an alpha channel, so every
 // PNG is written as RGB (opaqueRgb below).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

@@ -1,4 +1,4 @@
-"""Zirabo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
+"""Cortibo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
 Never submits anything for review: that is Mark's click.
 
   uv run --with 'pyjwt[crypto]==2.10.1' --with requests==2.34.2 python -I scripts/app-store.py <step>...
@@ -31,7 +31,7 @@ STORE = ROOT / "store"
 BUNDLE = "work.westerweel.zirabo"
 VERSION = "1.0"
 PRODUCT = "full_unlock"
-SITE = "https://zirabo.westerweel.work/"
+SITE = "https://cortibo.nl/"
 LOCALES = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
 SHOT_SETS = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129"}
 BASE = "https://api.appstoreconnect.apple.com"

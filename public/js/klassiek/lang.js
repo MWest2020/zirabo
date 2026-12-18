@@ -1,5 +1,5 @@
 // The platform's language (flag 'taal-en'; Mark, 17 Dec 2026, after Chrome had machine-translated a
-// Dutch page into "Notes / Knowledge / Undone"): Dutch or English for every Zirabo page. Behind the
+// Dutch page into "Notes / Knowledge / Undone"): Dutch or English for every Cortibo page. Behind the
 // flag the pages pick English unless the player chose Dutch (Instellingen › Taal), Honeybomb's EN/NL
 // switch said Dutch, or the browser asks for Dutch. Flag off: Dutch, as before.
 //
@@ -42,7 +42,7 @@ export function chooseLang({ on = true, chosen = read(PREF), honeybomb = read(HB
 
 export const EN = {
   // home and Instellingen
-  'Zirabo · Puzzels': 'Zirabo · Puzzles',
+  'Cortibo · Puzzels': 'Cortibo · Puzzles',
   'Puzzels zonder reclame, zo vaak je wilt': 'Puzzles without ads, as often as you like',
   'Puzzels': 'Puzzles',
   'Woorden': 'Words',
@@ -59,7 +59,7 @@ export const EN = {
   'Legpuzzel': 'Jigsaw',
   'Schuifpuzzel': 'Sliding puzzle',
   'Instellingen': 'Settings',
-  'Instellingen · Zirabo': 'Settings · Zirabo',
+  'Instellingen · Cortibo': 'Settings · Cortibo',
   'Weergave': 'Appearance',
   'Automatisch': 'Automatic',
   'Licht': 'Light',
@@ -67,7 +67,7 @@ export const EN = {
   'Taal': 'Language',
   'Automatisch volgt je telefoon of computer. Geldt voor alle puzzels op dit apparaat.': 'Automatic follows your phone or computer. Applies to every puzzle on this device.',
   'Volgt je telefoon of computer': 'Follows your phone or computer',
-  'Over Zirabo': 'About Zirabo',
+  'Over Cortibo': 'About Cortibo',
   'Puzzels van': 'Puzzles by',
   '. Geen reclame, geen account: je voortgang blijft op dit apparaat.': '. No ads, no account: your progress stays on this device.',
   'Over Honeybomb': 'About Honeybomb',
@@ -80,7 +80,7 @@ export const EN = {
   'Dagpuzzel Woordraden': 'Daily Word Guess',
   'Dagpuzzel Sudoku': 'Daily Sudoku',
   'Dagpuzzel Sterren': 'Daily Stars',
-  'Zirabo: Honeybomb, woordzoeker en sudoku, zo vaak je wilt. Elke dag een dagpuzzel.': 'Zirabo: Honeybomb, word search, sudoku and more, as often as you like.',
+  'Cortibo: Honeybomb, woordzoeker en sudoku, zo vaak je wilt. Elke dag een dagpuzzel.': 'Cortibo: Honeybomb, word search, sudoku and more, as often as you like.',
   '0 zetten': '0 moves',
   '(klaar)': '(done)',
   '(volledige versie)': '(full version)',
@@ -123,12 +123,12 @@ export const EN = {
   'Vlot': 'Brisk',
   '4 kleuren': '4 colours',
   // Woordzoeker
-  'Woordzoeker · Zirabo': 'Word Search · Zirabo',
+  'Woordzoeker · Cortibo': 'Word Search · Cortibo',
   'Te vinden woorden': 'Words to find',
   'De woordzoeker heeft JavaScript nodig.': 'Word Search needs JavaScript.',
   'Elke dag een woordzoeker per thema, in drie formaten.': 'A themed word search, in three sizes.',
   // Sudoku
-  'Sudoku · Zirabo': 'Sudoku · Zirabo',
+  'Sudoku · Cortibo': 'Sudoku · Cortibo',
   '✎ Notities': '✎ Notes',
   'Notities': 'Notes',
   'Wissen': 'Erase',
@@ -138,7 +138,7 @@ export const EN = {
   'Elke dag een sudoku op drie niveaus, met één oplossing.': 'Sudoku at three levels, each with one solution.',
   'Alles is ingevuld, maar er zit nog een fout in.': 'Everything is filled in, but something is still wrong.',
   // Sterren
-  'Sterren · Zirabo': 'Stars · Zirabo',
+  'Sterren · Cortibo': 'Stars · Cortibo',
   '× Hulpkruisjes': '× Helper crosses',
   'Hulpkruisjes': 'Helper crosses',
   'Leeg': 'Clear',
@@ -151,7 +151,7 @@ export const EN = {
   'Het bord is leeg. Ongedaan zet alles terug.': 'The board is empty. Undo brings it all back.',
   'Twee sterren zitten elkaar in de weg (rood).': 'Two stars are in each other\'s way (red).',
   // Kruiswoord
-  'Kruiswoord · Zirabo': 'Crossword · Zirabo',
+  'Kruiswoord · Cortibo': 'Crossword · Cortibo',
   'Controleer': 'Check',
   'Hint: letter': 'Hint: letter',
   'Hint: een letter': 'Hint: one letter',
@@ -170,7 +170,7 @@ export const EN = {
   'Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.': 'Everything is filled in, but something is still wrong. Try Check.',
   'De woordenlijst kon niet laden. Herlaad de pagina.': 'The word list did not load. Reload the page.',
   // Woordraden
-  'Woordraden · Zirabo': 'Word Guess · Zirabo',
+  'Woordraden · Cortibo': 'Word Guess · Cortibo',
   'Taal van het woord': "The word's language",
   'Uitleg': 'Key',
   'Je pogingen': 'Your guesses',
@@ -184,7 +184,7 @@ export const EN = {
   'Woordraden heeft JavaScript nodig.': 'Word Guess needs JavaScript.',
   'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'A word to guess in six tries, in Dutch or English.',
   // Schenken
-  'Schenken · Zirabo': 'Pour · Zirabo',
+  'Schenken · Cortibo': 'Pour · Cortibo',
   'Tik een buis en dan een andere: de bovenste laagjes van één kleur gaan erheen, op een lege buis of op dezelfde kleur. Klaar als elke buis één kleur heeft.': 'Tap a tube, then another: the top layers of one colour pour over, into an empty tube or onto the same colour. Done when every tube holds one colour.',
   'Buizen. Pijltjes kiezen een buis, Enter of spatie pakt of giet, cijfers kiezen buis 1 tot 10.': 'Tubes. Arrows pick a tube, Enter or space picks up or pours, digits pick tubes 1 to 10.',
   'Schenken heeft JavaScript nodig.': 'Pour needs JavaScript.',
@@ -194,7 +194,7 @@ export const EN = {
   'Opnieuw begonnen. Ongedaan zet het terug.': 'Started over. Undo brings it back.',
   'Vast: geen giet meer mogelijk. Maak een zet ongedaan of begin opnieuw.': 'Stuck: no pours left. Undo a move or start over.',
   // Legpuzzel
-  'Legpuzzel · Zirabo': 'Jigsaw · Zirabo',
+  'Legpuzzel · Cortibo': 'Jigsaw · Cortibo',
   'Legpuzzel: leg de stukjes van een rustige plaat op hun plek.': 'Jigsaw: put the pieces of a calm picture in their places.',
   'Legpuzzel heeft JavaScript nodig.': 'Jigsaw needs JavaScript.',
   'Aantal stukjes': 'Number of pieces',
@@ -206,7 +206,7 @@ export const EN = {
   'Meer stukjes': 'More pieces',
   'Voorbeeld op de plaat': 'Faint picture on the board',
   // Schuifpuzzel
-  'Schuifpuzzel · Zirabo': 'Sliding puzzle · Zirabo',
+  'Schuifpuzzel · Cortibo': 'Sliding puzzle · Cortibo',
   'Schuifpuzzel: schuif de tegels in de goede volgorde.': 'Sliding puzzle: slide the tiles into the right order.',
   'Schuifpuzzel heeft JavaScript nodig.': 'Sliding puzzle needs JavaScript.',
   'Tik een tegel naast het lege vakje, of sleep hem erheen; een tegel verder in dezelfde rij of kolom neemt de tegels ertussen mee. Pijltjes schuiven ook. Klaar als alles op volgorde staat, het lege vakje rechtsonder.': 'Tap a tile next to the empty place, or drag it there; a tile further along the same row or column takes the tiles in between with it. The arrow keys slide too. Done when everything is in order, the empty place bottom right.',
@@ -214,7 +214,7 @@ export const EN = {
   'Voorbeeld bekijken': 'See the picture',
   'Cijfers': 'Numbers',
   // Verdubbel (the game's id stays 'tweeling')
-  'Verdubbel · Zirabo': 'Double Up · Zirabo',
+  'Verdubbel · Cortibo': 'Double Up · Cortibo',
   'Punten': 'Points',
   'Rijen': 'Rows',
   'Zetten': 'Moves',
@@ -228,7 +228,7 @@ export const EN = {
   'Verdubbel: schuif de tegels, twee gelijke worden er één. Zo lang als je wilt.': 'Double Up: slide the tiles, two matching ones become one. As long as you like.',
   'Verdubbel. Veeg, of gebruik de pijltjes of W A S D, om alle tegels te schuiven.': 'Double Up. Swipe, or use the arrows or W A S D, to slide all tiles.',
   // Kiezels
-  'Kiezels · Zirabo': 'Pebbles · Zirabo',
+  'Kiezels · Cortibo': 'Pebbles · Cortibo',
   'Punten:': 'Points:',
   'Hierna': 'Next',
   'Het bakje is vol': 'The tray is full',
@@ -293,7 +293,7 @@ export const EN = {
   'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.': 'Done: every puzzle is open on this device. The same code opens Bazibo too.',
   'Gelukt: alle puzzels zijn open op dit apparaat.': 'Done: every puzzle is open on this device.',
   'Een code invullen kan hier nog niet.': "Entering a code isn't possible here yet.",
-  'Deze code staat al op het hoogste aantal apparaten met Zirabo.': 'This code is already on the maximum number of devices allowed with Zirabo.',
+  'Deze code staat al op het hoogste aantal apparaten met Cortibo.': 'This code is already on the maximum number of devices allowed with Cortibo.',
   'Deze code wordt nu niet geaccepteerd. Probeer het later nog eens.': "This code isn't accepted right now. Try again later.",
   'Deze code is ingetrokken. Klopt dat niet? Mail mark@westerweel.work.': 'This code has been revoked. Not right? Email mark@westerweel.work.',
   'Deze browser is te oud voor codes; probeer Chrome, Firefox of Safari (bijgewerkt).': 'This browser is too old for codes; try an up-to-date Chrome, Firefox or Safari.',
@@ -321,7 +321,7 @@ export const EN = {
   // Instellingen
   'Kon niet laden. Herlaad de pagina.': "Couldn't load. Reload the page.",
   'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.': "Free: every game's puzzle of the day, and as many new puzzles as you like at the easiest level.",
-  'Je code is van dit apparaat gehaald: hij stond al op het hoogste aantal apparaten met Zirabo.': 'Your code was removed from this device: it was already on the maximum number of devices allowed with Zirabo.',
+  'Je code is van dit apparaat gehaald: hij stond al op het hoogste aantal apparaten met Cortibo.': 'Your code was removed from this device: it was already on the maximum number of devices allowed with Cortibo.',
   'Je code is van dit apparaat gehaald: hij is ingetrokken.': 'Your code was removed from this device: it has been revoked.',
   'Mijn code voor andere apparaten': 'My code for other devices',
   'Dit is de code bij je aankoop. Vul hem in op een ander apparaat.': 'This is the code for your purchase. Enter it on another device.',

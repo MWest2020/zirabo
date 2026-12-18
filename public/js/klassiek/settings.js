@@ -1,5 +1,5 @@
 // Instellingen (/puzzels/instellingen/), behind the gear on the home: Weergave (light, dark or the
-// system's), the full version (buy, restore, a code, what is free) and Over Zirabo (privacy, licences).
+// system's), the full version (buy, restore, a code, what is free) and Over Cortibo (privacy, licences).
 import {
   klassiekOpen, isUnlocked, unlockMode, previewLock, registerOffline, loadPref, savePref,
   unlockSource, storePrice, onUnlockChange, isNativeApp, isIosApp, byStore, flagOn, keptCode, codeRefusal, forgetCodeDevices, testBuildText,
@@ -96,7 +96,7 @@ function bindLang() {
 const FREE = 'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.';
 
 const REFUSED = {
-  limit: 'Je code is van dit apparaat gehaald: hij stond al op het hoogste aantal apparaten met Zirabo.',
+  limit: 'Je code is van dit apparaat gehaald: hij stond al op het hoogste aantal apparaten met Cortibo.',
   revoked: 'Je code is van dit apparaat gehaald: hij is ingetrokken.',
 };
 
@@ -143,7 +143,7 @@ function forgetButtons(cfg, host, { code, thisDevice }, again) {
  * named only once the code is shown, never on the button (Bazibo docs/reference/store-compliance.md).
  */
 function claimButton(cfg, host, again) {
-  // not in the iOS app: the issuer has no App Store claim for Zirabo (devices.js APPLE is empty)
+  // not in the iOS app: the issuer has no App Store claim for Cortibo (devices.js APPLE is empty)
   if (isIosApp() || !flagOn(cfg, 'code-ophalen', host)) return null;
   const btn = h('button', { type: 'button', class: 'kl-btn', id: 'claimBtn' }, 'Mijn code voor andere apparaten');
   btn.addEventListener('click', () => openGate(async () => {

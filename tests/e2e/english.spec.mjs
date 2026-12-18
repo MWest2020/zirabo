@@ -1,5 +1,5 @@
 // The platform in English (flag taal-en; Mark, 17 Dec 2026: his browser had machine-translated a Dutch
-// page into "Notes / Knowledge / Undone"). Every Zirabo page, the unlock card and the adult question in
+// page into "Notes / Knowledge / Undone"). Every Cortibo page, the unlock card and the adult question in
 // English, with no Dutch word left on the page or in a button's name; the choice in Instellingen › Taal;
 // the flag off keeps every page Dutch.
 import { test, expect } from '@playwright/test';
@@ -133,7 +133,7 @@ test.describe('flag taal-en off', () => {
 // The word list above only knows the Dutch words someone thought of. This one needs no list: each page and
 // each card (how-to, unlock, end card) is read in Dutch and in English, and a text that is the same in both
 // is a missing translation, unless it is a name or a word that both languages share (SAME).
-const SAME = /^(Zirabo|Honeybomb|Sudoku|Sudoku · Zirabo|Later|Westerweel Works|Privacy|Hints?|NL|EN|OK|Start|Normaal|Normal|Tempo|Nederlands|English|4 letters|Pauze?|Archief \(volledige versie\)|[\W\d_]*|[A-Z]|\d+[×x]\d+|\d+ ?(letters)?)$/;
+const SAME = /^(Cortibo|Honeybomb|Sudoku|Sudoku · Cortibo|Later|Westerweel Works|Privacy|Hints?|NL|EN|OK|Start|Normaal|Normal|Tempo|Nederlands|English|4 letters|Pauze?|Archief \(volledige versie\)|[\W\d_]*|[A-Z]|\d+[×x]\d+|\d+ ?(letters)?)$/;
 function shownTexts() {
   const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, #clue, .wr-board, .kw-keys, .sd-grid, .sd-pad, .st-grid, .tw-board, .kz-tray, .sc-tubes, .z-art, [data-no-swap], [lang="nl"]:not(html), .kl-timer, [hidden], script, style, noscript, option');
   const out = [];

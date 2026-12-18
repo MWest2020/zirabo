@@ -30,8 +30,8 @@ const row = (id) => {
     === chosen.replace(/<!--[\s\S]*?-->/g, '').trim();
   return `<section><h2>${NAMES[id] ?? id}${isChosen ? ' <em>gekozen (standaard)</em>' : ''}</h2>
   <div class="row">
-    <div class="wall light">${icon(id, 128, '50%')}${icon(id, 128, '30%')}${icon(id, 48, '50%')}<span>Zirabo</span></div>
-    <div class="wall dark">${icon(id, 128, '50%')}${icon(id, 128, '30%')}${icon(id, 48, '50%')}<span>Zirabo</span></div>
+    <div class="wall light">${icon(id, 128, '50%')}${icon(id, 128, '30%')}${icon(id, 48, '50%')}<span>Cortibo</span></div>
+    <div class="wall dark">${icon(id, 128, '50%')}${icon(id, 128, '30%')}${icon(id, 48, '50%')}<span>Cortibo</span></div>
     <div class="play">${icon(id, 192, '20%')}<small>Play 512 (verkleind)</small></div>
   </div></section>`;
 };
@@ -49,7 +49,7 @@ const html = `<!doctype html><meta charset="utf-8"><style>
   .play { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; background: #fff; border-radius: 18px; }
   .ic { position: relative; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.25); flex: none; }
   .ic img { position: absolute; display: block; }
-</style><h1>Zirabo · app-icoon, drie varianten</h1>${ids.map(row).join('')}`;
+</style><h1>Cortibo · app-icoon, drie varianten</h1>${ids.map(row).join('')}`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1156, height: 400 }, deviceScaleFactor: 1 });
