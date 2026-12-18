@@ -1,7 +1,8 @@
 // Legpuzzel (flag 'legpuzzel', 'preview': on at localhost): the tile in Klassiekers plays 16 pieces at
 // once; a 16-piece puzzle played to its end card by dragging (a piece let go far from its place stays
 // loose); tap a piece, then its place; the keys (arrows, Enter); progress survives a reload; the edge
-// filter and "Plaat bekijken"; 32 and 64 belong to the full version; flag off goes home.
+// filter and "Plaat bekijken"; 32 and 64 belong to the full version; a small screen never offers
+// pieces that get too small (64 on a phone); flag off goes home.
 import { test, expect } from '@playwright/test';
 import { generateLegpuzzel } from '../../public/js/klassiek/legpuzzel.js';
 import { picturesFromDisk } from './pictures.mjs';
@@ -14,6 +15,17 @@ async function open(page, path, flags) {
   await page.clock.install({ time: START });
   if (flags) await page.addInitScript((f) => { window.__zbTestFlags = f; }, flags);
   await page.goto(path);
+}
+
+/** The full version on this device (the preview's stub). */
+async function fullVersion(page) {
+  await page.route('**/config.json', async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    j.platform.unlock.mode = 'stub';
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:unlock', JSON.stringify({ kind: 'preview' })));
 }
 
 /** The picture fully in (the dev server does not like a transfer cut off by the next page). */
@@ -221,22 +233,16 @@ test('legpuzzel: only the edge pieces, and a look at the whole picture', async (
   await expect(page.locator('#ghostBtn')).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('legpuzzel: 64 pieces on a phone: the tray shows them in turns at a size a finger can take; a piece let go in the tray goes back', async ({ page }) => {
+test('legpuzzel: 32 pieces on a phone: the tray shows them in turns at a size a finger can take; a piece let go in the tray goes back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route('**/config.json', async (r) => {
-    const res = await r.fetch();
-    const j = await res.json();
-    j.platform.unlock.mode = 'stub';
-    await r.fulfill({ response: res, json: j });
-  });
-  await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:unlock', JSON.stringify({ kind: 'preview' })));
-  await open(page, '/klassiek/legpuzzel/?niveau=64&nr=beurt123');
-  const pz = generateLegpuzzel('beurt123', '64');
-  await expect(page.locator('.lp-piece')).toHaveCount(64);
+  await fullVersion(page);
+  await open(page, '/klassiek/legpuzzel/?niveau=32&nr=beurt123');
+  const pz = generateLegpuzzel('beurt123', '32');
+  await expect(page.locator('.lp-piece')).toHaveCount(32);
   await pictureIn(page);
   await expect(page.locator('#nextBtn')).toBeVisible();
   const shown = await page.locator('.lp-piece:visible').count();
-  expect(shown).toBeLessThan(64);
+  expect(shown).toBeLessThan(32);
   // a piece in the tray is at least 32px on its shorter side (its cell, without the tabs)
   const box = await page.locator('.lp-piece:visible').first().boundingBox();
   const board = await page.locator('#board').boundingBox();
@@ -260,11 +266,81 @@ test('legpuzzel: 64 pieces on a phone: the tray shows them in turns at a size a 
   expect(back.y).toBeGreaterThan(board.y + board.height);
 });
 
+test('legpuzzel: a phone never offers 64 pieces; a 64 begun on a bigger screen goes on there, on the phone as the same picture in 32', async ({ page }) => {
+  await fullVersion(page);
+  // a 64-piece puzzle with three pieces laid, kept on this device (once)
+  const key = 'honeybomb:v1:klassiek:p:legpuzzel:64:x-klein123';
+  await page.addInitScript((k) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem(k, JSON.stringify({ placed: [0, 1, 2], free: {}, ms: 5000 }));
+    localStorage.setItem('honeybomb:v1:klassiek:pref:extra:legpuzzel', JSON.stringify({ level: '64', seed: 'klein123' }));
+  }, key);
+  // a tablet offers 64 and goes on with it
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await open(page, '/klassiek/legpuzzel/?nieuw=1');
+  await expect(page).toHaveURL(/niveau=64&nr=klein123$/);
+  await expect(page.locator('.lp-piece')).toHaveCount(64);
+  await pictureIn(page);
+  await expect(page.locator('#levels button')).toHaveCount(3);
+  await expect(page.locator('#count')).toHaveText('3/64');
+  await expect(page.locator('#status')).toHaveText('');
+  // the window gets phone-sized mid-game: the switch keeps the size being played
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#levels button[aria-pressed="true"]')).toHaveAttribute('data-level', '64');
+  await expect(page.locator('#levels button')).toHaveCount(3);
+  // on the phone the tile goes on with the same picture in 32, and says why
+  await page.goto('/klassiek/legpuzzel/?nieuw=1');
+  await expect(page).toHaveURL(/niveau=32&nr=klein123$/);
+  await expect(page.locator('.lp-piece')).toHaveCount(32);
+  await pictureIn(page);
+  await expect(page.locator('#app')).toHaveAttribute('data-picture', generateLegpuzzel('klein123', '64').picture.id);
+  await expect(page.locator('#levels button')).toHaveCount(2);
+  await expect(page.locator('#levels button[data-level="64"]')).toHaveCount(0);
+  await expect(page.locator('#levels button[aria-pressed="true"]')).toHaveAttribute('data-level', '32');
+  await expect(page.locator('#status')).toHaveText('64 stukjes worden te klein op dit scherm: deze plaat in 32.');
+  await expect(page.locator('#count')).toHaveText('0/32');
+  // nothing laid yet: the 64 is still kept
+  expect(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), key)).placed).toEqual([0, 1, 2]);
+  // a piece laid: the 32 is now the puzzle the tile goes on with (one unfinished new puzzle per game, as everywhere)
+  const pz = generateLegpuzzel('klein123', '32');
+  await drag(page, pz.order[0], await placeOf(page, pz, pz.order[0]));
+  await expect(page.locator('#count')).toHaveText('1/32');
+  await page.waitForTimeout(100);
+  await page.goto('/klassiek/legpuzzel/?nieuw=1');
+  await expect(page).toHaveURL(/niveau=32&nr=klein123$/);
+  await pictureIn(page);
+  await expect(page.locator('#count')).toHaveText('1/32');
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+  // back on a big window the switch offers 64 again, and drops it on a small one
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.locator('#levels button')).toHaveCount(3);
+  await page.goto('/klassiek/legpuzzel/?niveau=16&nr=klein123');
+  await pictureIn(page);
+  await expect(page.locator('#levels button')).toHaveCount(3);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#levels button')).toHaveCount(2);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('#levels button')).toHaveCount(1);
+});
+
+test('legpuzzel: the smallest phone offers 16 pieces only', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await fullVersion(page);
+  await open(page, '/klassiek/legpuzzel/?niveau=32&nr=klein456');
+  await expect(page).toHaveURL(/niveau=16&nr=klein456$/);
+  await expect(page.locator('.lp-piece')).toHaveCount(16);
+  await pictureIn(page);
+  await expect(page.locator('#levels button')).toHaveCount(1);
+});
+
 test('legpuzzel: 32 and 64 pieces belong to the full version', async ({ page }) => {
   await open(page, '/klassiek/legpuzzel/?niveau=16&nr=lock1234');
+  await pictureIn(page);
+  // every level the screen holds above 16 is locked (a phone does not offer 64)
   await expect(page.locator('#levels button[data-level="32"]')).toHaveAttribute('data-locked', 'true');
-  await expect(page.locator('#levels button[data-level="64"]')).toHaveAttribute('data-locked', 'true');
-  await page.locator('#levels button[data-level="64"]').click();
+  await expect(page.locator('#levels button[data-level="64"]:not([data-locked="true"])')).toHaveCount(0);
+  await page.locator('#levels button[data-locked="true"]').last().click();
   await expect(page.locator('#unlockDialog')).toContainText('Volledige versie');
   await page.goto('/klassiek/legpuzzel/?niveau=64&nr=abcd1234');
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
