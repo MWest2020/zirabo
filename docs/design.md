@@ -1196,7 +1196,7 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
 - **The pieces** (`public/js/klassiek/legpuzzel.js`, pure): our own generator. Every inner edge is one curve
   shared by the two pieces beside it: a round head on a narrow neck on one side, the same curve as the blank
   on the other, its place along the edge, size and a slight wave from the seed (`rng.js`). Outer edges are
-  straight. A piece is an SVG: the picture clipped to its outline and the cut drawn over it.
+  straight. A piece is an SVG: its outline filled with the picture (one shared pattern, so the picture is fetched and decoded once) and the cut drawn over it.
 - **The table** (`tableLayout`): the board takes at most 60% of the table one way (under or beside it,
   whichever gives the bigger board); the tray is the rest. The tray packs its pieces row by row without gaps,
   centred (`trayFit`, `packTray`): as big as they fit (at most the board's size), never smaller than a cell

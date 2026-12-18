@@ -98,6 +98,15 @@ function buildPieces(url) {
   const { pz } = st;
   const box = $('pieces');
   box.textContent = '';
+  // the picture once, as a pattern every piece is filled with: one image for the whole puzzle, so the
+  // browser fetches and decodes it once (an <image> per piece made WebKit fetch it per piece)
+  const defs = document.createElementNS(SVGNS, 'svg');
+  defs.setAttribute('class', 'lp-defs');
+  defs.setAttribute('aria-hidden', 'true');
+  defs.setAttribute('focusable', 'false');
+  defs.innerHTML = `<defs><pattern id="lpPic" patternUnits="userSpaceOnUse" x="0" y="0" width="${pz.picture.w}" height="${pz.picture.h}">`
+    + `<image href="${url}" x="0" y="0" width="${pz.picture.w}" height="${pz.picture.h}" preserveAspectRatio="none"/></pattern></defs>`;
+  box.append(defs);
   st.els = pz.pieces.map((p) => {
     const b = pieceBox(pz, p.i);
     const d = piecePath(pz, p.i);
@@ -105,9 +114,7 @@ function buildPieces(url) {
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', `${r2(b.x)} ${r2(b.y)} ${r2(b.w)} ${r2(b.h)}`);
     svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><clipPath id="lpc${p.i}"><path d="${d}"/></clipPath></defs>`
-      + `<image href="${url}" x="0" y="0" width="${pz.picture.w}" height="${pz.picture.h}" preserveAspectRatio="none" clip-path="url(#lpc${p.i})"/>`
-      + `<path class="lp-cut" d="${d}"/>`;
+    svg.innerHTML = `<path class="lp-face" d="${d}" fill="url(#lpPic)"/><path class="lp-cut" d="${d}"/>`;
     el.append(svg);
     box.append(el);
     return el;

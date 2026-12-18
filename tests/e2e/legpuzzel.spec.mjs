@@ -60,8 +60,9 @@ test('legpuzzel: the tile in Klassiekers plays 16 pieces; dragged to its place a
   await expect(page.locator('#archive')).toHaveCount(0);
   await expect(page.locator('#app')).toHaveAttribute('data-picture', pz.picture.id);
   // every piece is a picture cut to its own shape
-  await expect(page.locator('.lp-piece svg image')).toHaveCount(16);
-  await expect(page.locator('.lp-piece svg clipPath path')).toHaveCount(16);
+  await expect(page.locator('.lp-piece svg path.lp-face[fill="url(#lpPic)"]')).toHaveCount(16);
+  // the picture is in the page once (a pattern), not once per piece
+  await expect(page.locator('svg image')).toHaveCount(1);
 
   // let go far from its place: no snap, it lies where it was let go
   const [first, second] = pz.order;

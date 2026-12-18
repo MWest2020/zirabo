@@ -1528,8 +1528,8 @@ dialog p { margin: 0 0 10px; }
 
 /* ---------- legpuzzel (a jigsaw of our own pictures: the board and the tray on one table) ----------
    The table fills the panel; legpuzzel-app.js measures it and lays out the board (with a faint picture)
-   and the tray with the loose pieces (tableLayout). Every piece is a button holding an SVG: the picture,
-   clipped to the piece's outline, and the cut drawn over it. Loose pieces lie a little smaller in the
+   and the tray with the loose pieces (tableLayout). Every piece is a button holding an SVG: its outline
+   filled with the picture (one shared pattern, #lpPic) and the cut drawn over it. Loose pieces lie a little smaller in the
    tray and take their full size when picked up; a piece never leaves the table. */
 .lp-main .lp-table {
   position: relative;
@@ -1568,17 +1568,18 @@ dialog p { margin: 0 0 10px; }
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3));
 }
 .lp-piece svg { display: block; width: 100%; height: 100%; overflow: hidden; }
-.lp-piece image { pointer-events: auto; cursor: grab; }
+.lp-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.lp-piece .lp-face { pointer-events: visiblePainted; cursor: grab; }
 .lp-piece .lp-cut { fill: none; stroke: rgb(255 255 255 / .5); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
-.lp-piece.dragging { transition: none; filter: drop-shadow(0 8px 8px rgb(0 0 0 / .3)); }
-.lp-piece.dragging image { cursor: grabbing; }
+.lp-piece.dragging { will-change: transform; transition: none; filter: drop-shadow(0 8px 8px rgb(0 0 0 / .3)); }
+.lp-piece.dragging .lp-face { cursor: grabbing; }
 .lp-piece.lp-jump { transition: none; }
 .lp-piece.picked .lp-cut { stroke: var(--accent); stroke-width: 3px; }
 .lp-piece:focus-visible .lp-cut { stroke: var(--z-focus); stroke-width: 3px; }
 .lp-piece.picked:focus-visible .lp-cut { stroke: var(--accent); stroke-width: 4px; }
 /* a piece in its place: part of the picture, no shadow, no longer to be picked */
 .lp-piece.placed { z-index: 1; filter: none; }
-.lp-piece.placed image { pointer-events: none; cursor: default; }
+.lp-piece.placed .lp-face { pointer-events: none; cursor: default; }
 .lp-piece.placed .lp-cut { stroke: rgb(255 255 255 / .18); }
 .lp-piece.snap { animation: lp-snap .35s ease; }
 @keyframes lp-snap { 40% { filter: brightness(1.18); } }
