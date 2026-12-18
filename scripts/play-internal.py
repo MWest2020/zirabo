@@ -7,7 +7,7 @@
       hand yet) or "no permission" (the service account has no access to this app yet).
   uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --next-code
       Prints the next version code (the highest Play knows + 1), for -PhbVersionCode.
-  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <file> --version-code <n> [--notes <file>] [--commit]
+  uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-internal.py --aab <file> --version-code <n> [--name <x.y.z>] [--notes <file>] [--commit]
       Uploads the AAB and puts it on the internal track as a draft release (Play only allows drafts
       until the app is published; roll it out to the testers in Play Console). Without --commit the
       edit is validated and deleted (a dry run). The commit asks for
@@ -136,6 +136,8 @@ def main():
         if got != code:
             sys.exit(f"the AAB is version code {got}, not {code}")
         release = {"versionCodes": [str(code)], "status": "draft"}
+        if arg("--name"):
+            release["name"] = arg("--name")  # else Play keeps an older draft's name
         if notes_file:
             notes = json.loads(Path(notes_file).read_text())
             release["releaseNotes"] = [{"language": k, "text": v} for k, v in notes.items()]

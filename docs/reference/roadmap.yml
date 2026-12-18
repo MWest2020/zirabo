@@ -1,7 +1,7 @@
 # Zirabo roadmap (the puzzle platform; Honeybomb is its word game): read by the overview at westerweel.work/nu/.
 # An item is done only with evidence.
 project: zirabo
-phase: private-preview
+phase: release
 goal: Zirabo, a puzzle platform (Honeybomb, the daily honeycomb word game, plus Klassiek) with a free puzzle of the day and a €1 unlock, as an Android app on Google Play, an iOS app on the App Store and on the web; Honeybomb live on https://honeybomb.westerweel.work, embedded on westerweel.work
 items:
   - id: generator
@@ -192,10 +192,12 @@ items:
     evidence: "PR #43 (0e42f53; agy reviewed three times, last 'no blocking findings'; CI green incl. Playwright on Chromium, Firefox, WebKit and the AAB check 'no test build in base/assets/public'); 17 Dec 2026 ~21:00 UTC: preview of main as branch testversie, Cloudflare API: deployment 4a0e051a, environment preview, commit 0e42f53, stage deploy success, alias https://testversie.honeybomb.pages.dev (behind Access); production deployment unchanged (29d597ff, 16 Dec); how: docs/how-to/test-build.md"
   - id: first-prod-flags
     title: "The first production version (Mark 17 Dec, issue #46): the nine platform flags 'on' (home-secties, kiss, taal-en, sterren, kruiswoord, woordraden, schenken, tweeling as Verdubbel, kiezels) on the website and in the app; the code flags stay 'preview'; store texts and screenshots show the current app in Dutch and English"
-    status: in-progress
+    status: done
+    evidence: "PR #47 (9066b3b; agy reviewed twice, fixes worked in; CI green: unit tests, Playwright on Chromium, Firefox, WebKit, signed AAB, emulator in Dutch/English); the AAB zirabo-1.1.0-3.aab (sha256 86112a44ae6cef858efd02845dc20806e19e108c423f38a3938797789ee97751) carries the nine flags on, the code flags off and no test build; Play API 18 Dec 2026: listing nl-NL/en-US with 8 phone + 8 tablet screenshots each and the new feature graphics; Pages production deployment 75062a05 (9066b3b)"
   - id: play-production
     title: "The app in production on Google Play (Mark 17 Dec: \"can go to the play store for a first prod version\"): version 1.1.0 from main on internal testing and production at 100%"
-    status: in-progress
+    status: waiting-on-mark
+    evidence: "Play API 18 Dec 2026: version code 3 (1.1.0, from 9066b3b) on internal (draft) and production (draft, release notes nl-NL/en-US); a completed production release is refused: \"Only releases with status draft may be created on draft app\". Mark sends it in Play Console (docs/how-to/android.md, Release to production); the product full_unlock is not in Play yet (store/forms.md step 3)"
   - id: about-approval
     title: Mark approves the /about text
     status: waiting-on-mark
