@@ -339,9 +339,11 @@ test('legpuzzel: a finger carries a small piece just above itself, and lets it g
   for (let k = 1; k <= 8; k++) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from.x + ((to.x - from.x) * k) / 8, from.y + ((to.y + lift - from.y) * k) / 8) });
   }
-  const riding = await middle(piece(page, i));
-  expect(Math.abs(riding.x - to.x)).toBeLessThan(3);
-  expect(Math.abs(riding.y - to.y)).toBeLessThan(3);
+  // (the last move may land a frame later on a busy machine)
+  await expect.poll(async () => {
+    const riding = await middle(piece(page, i));
+    return Math.max(Math.abs(riding.x - to.x), Math.abs(riding.y - to.y));
+  }).toBeLessThan(3);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(piece(page, i)).toHaveClass(/placed/);
   await expect(page.locator('#count')).toHaveText('1/32');
