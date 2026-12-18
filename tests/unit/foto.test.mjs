@@ -111,6 +111,9 @@ test('one photo per game: Schuifpuzzel\'s square never replaces Legpuzzel\'s pho
   st.setItem(SQUARE_KEY, JSON.stringify(record()));
   assert.equal(loadPhoto(st, SQUARE_KEY), null);
   assert.equal(validRecord(record({ w: 900, h: 900 }), SQUARE_KEY), true);
+  // base64 only: nothing that could break out of a CSS url("…")
+  assert.equal(validRecord(record({ data: 'data:image/jpeg;base64,/9j/AA")} body{x:url("' })), false);
+  assert.equal(validRecord(record({ data: 'data:image/jpeg;base64,/9j/AA==' })), true);
   assert.equal(validRecord(record(), SQUARE_KEY), false);
   forgetPhoto(st, SQUARE_KEY);
   assert.equal(st.getItem(SQUARE_KEY), null);

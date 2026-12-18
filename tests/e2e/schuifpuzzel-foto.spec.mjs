@@ -69,7 +69,7 @@ test('schuifpuzzel-foto: a photo from the gallery becomes the slider, upright an
   const away = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (u.protocol.startsWith('http') && (u.hostname !== 'localhost' || r.method() !== 'GET')) away.push(`${r.method()} ${r.url()}`);
+    if (u.protocol !== 'data:' && (u.hostname !== 'localhost' || r.method() !== 'GET')) away.push(`${r.method()} ${r.url()}`);
   });
   // a jigsaw photo kept before, and the numbers chosen as the look
   const jigsaw = JSON.stringify({ seed: 'fotolegp0001', data: 'data:image/jpeg;base64,/9j/AAAA', w: 1200, h: 900 });
@@ -101,7 +101,8 @@ test('schuifpuzzel-foto: a photo from the gallery becomes the slider, upright an
   const kept = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
   expect(kept.seed).toBe(seed);
   expect(kept.data.startsWith('data:image/jpeg;base64,')).toBe(true);
-  expect(kept.w).toBe(kept.h);
+  // the middle square of the upright 40 × 80, never made bigger
+  expect([kept.w, kept.h]).toEqual([40, 40]);
   const top = await colourAt(page, 0.5, 0.1);
   const bottom = await colourAt(page, 0.5, 0.9);
   expect(top.R).toBeGreaterThan(150);
@@ -158,4 +159,25 @@ test('schuifpuzzel-foto: flag off, no button; a photo puzzle whose photo is gone
   await expect(page.locator('#fotoBtn')).toHaveCount(0);
   await expect(page.locator('#app')).not.toHaveAttribute('data-picture', 'foto');
   await expect(page.locator('#status')).toHaveText('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.');
+});
+
+test('schuifpuzzel-foto: a photo puzzle whose photo a newer one replaced plays one of our pictures, as a picture, and says so (in English too)', async ({ page }) => {
+  const newer = JSON.stringify({ seed: 'fotonieuw001', data: 'data:image/jpeg;base64,/9j/AAAA', w: 900, h: 900 });
+  await open(page, '/klassiek/schuifpuzzel/?niveau=3&nr=fotooud00001', {
+    before: { [KEY]: newer, 'honeybomb:v1:klassiek:pref:schuifpuzzel:mode': '"cijfers"' },
+  });
+  await pictureIn(page);
+  await expect(page.locator('#app')).not.toHaveAttribute('data-picture', 'foto');
+  await expect(page.locator('#board')).toHaveAttribute('data-mode', 'plaat');
+  await expect(page.locator('#status')).toHaveText('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.');
+  // the newer photo is this game's last photo
+  await page.locator('#fotoBtn').click();
+  await expect(page.locator('#fotoVerder')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // English
+  await page.evaluate(() => localStorage.setItem('honeybomb:v1:klassiek:pref:taal', '"en"'));
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('That photo is no longer on this device: this is one of our pictures.');
+  await page.locator('#fotoBtn').click();
+  await expect(page.locator('#fotoDialog')).toContainText('Take a photo or choose one from your gallery, and slide it back together.');
 });

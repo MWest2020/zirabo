@@ -60,8 +60,8 @@ async function boot() {
   st.pz = pz;
   st.n = pz.n;
   st.tiles = pz.tiles.slice();
-  // the player's own photo shows as the picture (the numbers stay one tap away)
-  st.mode = pictures || loadPref(MODE, 'plaat') !== 'cijfers' ? 'plaat' : 'cijfers';
+  // a photo puzzle shows a picture (the photo, or ours in its place, as the line says); the numbers stay one tap away
+  st.mode = pictures || lost || loadPref(MODE, 'plaat') !== 'cijfers' ? 'plaat' : 'cijfers';
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   const count = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
   // a kept board must be one this puzzle can reach (a whole permutation that the parity allows)

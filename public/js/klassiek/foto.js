@@ -47,9 +47,12 @@ export function photoSeed(rand = (n) => crypto.getRandomValues(new Uint32Array(n
   return `foto${(a.toString(36) + b.toString(36)).slice(0, 8).padEnd(8, '0')}`;
 }
 
+const JPEG_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+
 /** A kept photo record is whole: its seed, a JPEG data URL and its size (under SQUARE_KEY: a square). */
 export function validRecord(r, key = KEY) {
-  return !!r && isPhotoSeed(r.seed) && typeof r.data === 'string' && r.data.startsWith('data:image/jpeg;base64,')
+  // the data URL is base64 only: it goes into a CSS url("…") and an <image href>, nothing may break out
+  return !!r && isPhotoSeed(r.seed) && typeof r.data === 'string' && JPEG_URL.test(r.data)
     && Number.isInteger(r.w) && Number.isInteger(r.h) && r.w > 0 && r.h > 0 && r.w <= MAX_SIDE && r.h <= MAX_SIDE
     && (key !== SQUARE_KEY || r.w === r.h);
 }

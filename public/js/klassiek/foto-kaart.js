@@ -3,7 +3,7 @@
 // the device has one), or go back to the last one. The photo is read, turned upright, cut and made smaller
 // on the device (foto.js) and kept in this device's storage under the game's own key; then the game opens
 // the puzzle of that photo (its seed). Nothing is sent anywhere.
-import { loadPhoto, savePhoto, processPhoto } from './foto.js';
+import { loadPhoto, savePhoto, processPhoto, KEY, SQUARE_KEY } from './foto.js';
 import { $, h, puzzleUrl } from './shell.js';
 import { tx } from './lang.js';
 
@@ -22,7 +22,7 @@ export function fotoButton(opts) {
  * Opens the card. opts: { game, level, seed (the puzzle being played), key (foto.js: KEY or SQUARE_KEY),
  * shape ('jigsaw' or 'square'), intro: [nl, en] (what the photo becomes) }.
  */
-export function openFotoCard({ game, level, seed, key, shape = 'jigsaw', intro }) {
+export function openFotoCard({ game, level, seed, shape = 'jigsaw', key = shape === 'square' ? SQUARE_KEY : KEY, intro }) {
   let dlg = $('fotoDialog');
   if (!dlg) {
     dlg = h('dialog', { id: 'fotoDialog', 'aria-labelledby': 'fotoTitle' });
