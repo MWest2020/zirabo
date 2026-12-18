@@ -290,22 +290,18 @@ export function targetCentre(pz, i, board) {
 }
 
 /**
- * How close a piece must come to its place to snap in: 45% of a cell's shorter side, 18 to 40 pixels. The
- * floor is a fingertip's error: 32 pieces on a phone have cells of 31-42 px, and the 12 px of 40% of such a
- * cell (the rule before) asked for more than a finger that covers the piece can give (Mark, 18 Dec
- * 2026: "32 stukjes werkt niet").
+ * How close a piece must come to its place to snap in: half a cell's shorter side, 40 px at most, and at
+ * least 18 px (but never more than 65% of the cell, so a tiny cell does not reach far into its neighbours).
+ * The floor is a fingertip's error: 32 pieces on a phone have cells of 31-42 px, and the 12-17 px of the rule
+ * before (40% of the cell) asked more than a finger can give (Mark, 18 Dec 2026: "32 stukjes werkt niet").
  */
 export function snapDistance(board, pz) {
   const cell = Math.min(board.w / pz.cols, board.h / pz.rows);
-  return Math.max(18, Math.min(40, cell * 0.45));
+  return Math.min(40, Math.max(cell * 0.5, Math.min(18, cell * 0.65)));
 }
 
-/**
- * True when a piece dropped with its middle at p snaps in: its middle on its own cell of the board, or close
- * enough to its place (snapDistance).
- */
+/** True when a piece dropped with its middle at p lies close enough to its place to snap in. */
 export function snaps(pz, i, p, board) {
-  if (cellAt(pz, p, board)?.i === i) return true;
   const t = targetCentre(pz, i, board);
   return Math.hypot(p.x - t.x, p.y - t.y) <= snapDistance(board, pz);
 }

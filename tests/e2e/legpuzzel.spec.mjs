@@ -267,8 +267,8 @@ test('legpuzzel: 32 pieces on a phone: the tray shows them in turns at a size a 
 });
 
 // Mark, 18 Dec 2026: "32 stukjes werkt niet". On a phone a piece of 32 is 31-42 px wide and lies under the
-// finger that drags it; the snap asked for 12-17 px. Every piece here is let go 42% of a cell off its place,
-// as a fingertip does (inside its own cell, beyond the old distance), half of them before a reload.
+// finger that drags it; the snap asked for 40% of a cell (12-17 px). Every piece here is let go between that
+// old distance and the new one (half a cell, at least 18 px), as a fingertip does; half before a reload.
 for (const [w, hh, seed] of [[390, 844, 'cseed123'], [360, 640, 'aseed123']]) {
   test(`legpuzzel: 32 pieces on a ${w}×${hh} phone, let go a fingertip off their places, snap in; played to the end card across a reload`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: hh });
@@ -279,21 +279,26 @@ for (const [w, hh, seed] of [[390, 844, 'cseed123'], [360, 640, 'aseed123']]) {
     await expect(page.locator('.lp-piece')).toHaveCount(32);
     await pictureIn(page);
     await expect(page.locator('#status')).toHaveText('');
+    const b = await page.locator('#board').boundingBox();
+    const cell = Math.min(b.width / pz.cols, b.height / pz.rows);
+    // the old distance and the new one (the rule in legpuzzel.js snapDistance, written out)
+    const old = Math.max(12, cell * 0.4);
+    const now = Math.min(40, Math.max(cell * 0.5, Math.min(18, cell * 0.65)));
+    expect(now - old).toBeGreaterThan(3);
+    const miss = (old + now) / 2;
+    const dirs = [[1, 0], [0, -1], [-1, 0], [0, 1], [0.7071, 0.7071], [-0.7071, 0.7071]];
     const off = async (i, k) => {
       const at = await placeOf(page, pz, i);
-      const b = await page.locator('#board').boundingBox();
-      const cw = b.width / pz.cols;
-      const ch = b.height / pz.rows;
-      const s = k % 2 ? -1 : 1;
-      return k % 4 < 2 ? { x: at.x + s * 0.42 * cw, y: at.y } : { x: at.x, y: at.y + s * 0.42 * ch };
+      const [dx, dy] = dirs[k % dirs.length];
+      return { x: at.x + dx * miss, y: at.y + dy * miss };
     };
-    const half = pz.order.slice(0, 16);
-    for (const [k, i] of half.entries()) {
+    const key = `honeybomb:v1:klassiek:p:legpuzzel:32:x-${seed}`;
+    for (const [k, i] of pz.order.slice(0, 16).entries()) {
       await drag(page, i, await off(i, k));
       await expect(piece(page, i)).toHaveClass(/placed/);
     }
     await expect(page.locator('#count')).toHaveText('16/32');
-    await page.waitForTimeout(100);
+    await expect.poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}').placed?.length, key)).toBe(16);
     await page.reload();
     await pictureIn(page);
     await expect(page.locator('#count')).toHaveText('16/32');
@@ -310,8 +315,37 @@ for (const [w, hh, seed] of [[390, 844, 'cseed123'], [360, 640, 'aseed123']]) {
     const c = await card.boundingBox();
     expect(c.x).toBeGreaterThanOrEqual(0);
     expect(c.x + c.width).toBeLessThanOrEqual(w + 1);
+    expect(c.y + c.height).toBeLessThanOrEqual(hh + 1);
   });
 }
+
+test('legpuzzel: a finger carries a small piece just above itself, and lets it go there', async ({ page }, info) => {
+  test.skip(!info.project.use.hasTouch || !info.project.name.includes('chromium'), 'touch through CDP: Chromium with touch only');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fullVersion(page);
+  await open(page, '/klassiek/legpuzzel/?niveau=32&nr=cseed123');
+  const pz = generateLegpuzzel('cseed123', '32');
+  await pictureIn(page);
+  const i = pz.order[0];
+  await reveal(page, i);
+  const from = await middle(piece(page, i));
+  const to = await placeOf(page, pz, i);
+  const b = await page.locator('#board').boundingBox();
+  const lift = b.height / pz.rows / 2 + 12;
+  const cdp = await page.context().newCDPSession(page);
+  const at = (x, y) => [{ x, y, id: 1, radiusX: 10, radiusY: 10, force: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from.x, from.y) });
+  // the finger goes to just below the place: the piece rides above it, on the place
+  for (let k = 1; k <= 8; k++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from.x + ((to.x - from.x) * k) / 8, from.y + ((to.y + lift - from.y) * k) / 8) });
+  }
+  const riding = await middle(piece(page, i));
+  expect(Math.abs(riding.x - to.x)).toBeLessThan(3);
+  expect(Math.abs(riding.y - to.y)).toBeLessThan(3);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(piece(page, i)).toHaveClass(/placed/);
+  await expect(page.locator('#count')).toHaveText('1/32');
+});
 
 test('legpuzzel: a phone never offers 64 pieces; a 64 begun on a bigger screen goes on there, on the phone as the same picture in 32', async ({ page }) => {
   await fullVersion(page);

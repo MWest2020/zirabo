@@ -1,6 +1,7 @@
 // Legpuzzel page (flag 'legpuzzel', 'preview'): a jigsaw of one of our own pictures in 16, 32 or 64
 // pieces. The table holds the board (with a faint picture, which can be switched off) and the tray with
-// the loose pieces, packed in rows. Drag a piece to its place: close enough, it snaps in. Let go on the
+// the loose pieces, packed in rows. Drag a piece to its place: close enough, it snaps in (a finger carries a
+// small piece just above itself, so it stays in sight). Let go on the
 // table it lies there at full size; let go in the tray it goes back into the tray. Or tap a piece and
 // then its place on the board. Keys: the arrows choose a loose piece, Enter or space picks it up, the
 // arrows then choose a place on the board and Enter lays it there (Escape puts it back). When the tray
@@ -22,6 +23,9 @@ const GAME = 'legpuzzel';
 const SVGNS = 'http://www.w3.org/2000/svg';
 // a pointer that moves less than this is a tap, not a drag; a fingertip rolls a little while it taps
 const TAP = { mouse: 6, pen: 6, touch: 10 };
+// a piece smaller than this (its cell's shorter side) hides under a fingertip: dragged by a finger it rides
+// just above it, so the player sees where it goes (32 pieces on a phone)
+const FINGER = 56;
 
 const st = {
   ctx: null,
@@ -431,7 +435,7 @@ function bindPointer() {
       e.preventDefault();
       const q = st.free.get(i) ?? st.tray.at.get(i);
       if (!q) return;
-      st.drag = { i, id: e.pointerId, tap: TAP[e.pointerType] ?? 6, from: p, off: { x: p.x - q.x, y: p.y - q.y }, at: q, moved: false };
+      st.drag = { i, id: e.pointerId, tap: TAP[e.pointerType] ?? 6, touch: e.pointerType === 'touch', from: p, off: { x: p.x - q.x, y: p.y - q.y }, at: q, moved: false };
       el.style.zIndex = String(++st.z);
       try { table.setPointerCapture(e.pointerId); } catch { /* the pointer is gone already */ }
       return;
@@ -449,6 +453,7 @@ function bindPointer() {
     if (!d.moved && Math.hypot(p.x - d.from.x, p.y - d.from.y) < d.tap) return;
     if (!d.moved) {
       d.moved = true;
+      if (d.touch && Math.min(st.cell.w, st.cell.h) < FINGER) d.off = { x: 0, y: st.cell.h / 2 + 12 };
       st.sel = -1;
       st.keys = false;
       st.peek = false;

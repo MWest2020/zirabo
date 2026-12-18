@@ -1205,12 +1205,14 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   whichever gives the bigger board); the tray is the rest. The tray packs its pieces row by row without gaps,
   centred (`trayFit`, `packTray`): as big as they fit (at most the board's size), never smaller than a cell
   of 32 px; a slot holds a piece's cell and a tab's reach, so a tab never lies on another face. When the
-  pieces do not all fit at that size (64 on a phone), the tray shows them in turns: **Meer stukjes** shows
+  pieces do not all fit at that size (32 and 64 on a phone), the tray shows them in turns: **Meer stukjes** shows
   the next turn, and the next one comes by itself once a turn is laid. A piece taken from the tray leaves its
   slot open, so nothing else moves; finished, the picture takes the whole table.
-- **Playing:** drag a piece; let go with its middle on its own cell, or within 45% of a cell's shorter side
-  (18-40 px: a fingertip's error, Mark 18 Dec: "32 stukjes werkt niet") of its place, and it snaps in
-  (`snaps`); a finger that moves less than 10 px is a tap (a mouse 6 px); let go on the table it lies there at full size (it keeps its share of the table after a
+- **Playing:** drag a piece; let go within half a cell's shorter side of its place (at most 40 px, at least
+  18 px but never more than 65% of the cell: a fingertip's error; Mark 18 Dec: "32 stukjes werkt niet", the
+  12-17 px of 40% was too tight on a phone) and it snaps in (`snaps`). A finger carries a piece smaller than
+  56 px just above itself (12 px over its top), so it stays in sight; a finger that moves less than 10 px is a
+  tap (a mouse 6 px); let go on the table it lies there at full size (it keeps its share of the table after a
   resize); let go in the tray it goes back into the tray. Or tap a piece and then its
   place ("Daar hoort dit stukje niet." for another one). Keys: Tab to the tray, the arrows choose a loose
   piece, Enter or space picks it up, the arrows move a ring over the board, Enter lays it, Escape puts it back.
