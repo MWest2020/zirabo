@@ -29,7 +29,7 @@ Google Play Billing through `cordova-plugin-purchase`, a code entry for a code t
 - **The back button** (`public/js/native.js`, Capacitor's App plugin): an open dialog closes, then the
   page before, then the app closes.
 - **Sharing a Honeybomb result** uses Android's share sheet (`@capacitor/share`); the link points to
-  `site.canonicalOrigin` (`https://honeybomb.westerweel.work`), which only works once the site is live.
+  `site.canonicalOrigin` (`https://cortibo.nl` since 18 Dec 2026: the Pages project honeybomb's custom domain; it works once the domain resolves).
 
 ## The full version in the app
 
