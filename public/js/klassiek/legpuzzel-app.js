@@ -72,7 +72,7 @@ async function boot() {
       for (const [k, v] of Object.entries(saved.free)) {
         const i = Number(k);
         if (Number.isInteger(i) && i >= 0 && i < pz.pieces.length && !st.placed.has(i) && Array.isArray(v)
-          && v.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) st.free.set(i, { u: v[0], v: v[1] });
+          && v.length === 2 && v.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) st.free.set(i, { u: v[0], v: v[1] });
       }
     }
     if (Number.isFinite(saved.ms) && saved.ms >= 0) ms = saved.ms;
@@ -177,6 +177,8 @@ function fillTray(keepPage = false) {
   const shown = tr.list.slice(tr.page * tr.perPage, (tr.page + 1) * tr.perPage);
   const at = packTray(shown.length, box, pieceDims(), tr.scale, st.W, st.H);
   shown.forEach((i, k) => tr.at.set(i, at[k]));
+  // a picked piece that is no longer in sight is put down
+  if (st.sel >= 0 && !st.free.has(st.sel) && !tr.at.has(st.sel)) { st.sel = -1; st.keys = false; status(''); }
 }
 
 // ---------- drawing ----------
@@ -204,9 +206,10 @@ function render(jump = false) {
       el.hidden = false;
       continue;
     }
-    const free = st.free.get(p.i);
+    // with the edge filter on, only edge pieces show, on the table too
+    const free = !st.edgesOnly || p.edge ? st.free.get(p.i) : null;
     const inTray = st.tray.at.get(p.i);
-    const shown = !!(free || inTray) || st.sel === p.i || dragging;
+    const shown = !!(free || inTray) || dragging;
     el.hidden = !shown;
     if (!dragging && free) move(el, free, 1);
     else if (!dragging && inTray) move(el, inTray, st.tray.scale);
@@ -228,7 +231,10 @@ function render(jump = false) {
   for (const id of ['peekBtn', 'edgeBtn', 'ghostBtn', 'nextBtn']) $(id).disabled = st.done;
   // "Meer stukjes" only while the tray shows its pieces in turns
   $('nextBtn').hidden = st.tray.pages < 2;
-  $('nextBtn').dataset.page = `${st.tray.page + 1}/${st.tray.pages}`;
+  const turn = `${st.tray.page + 1}/${st.tray.pages}`;
+  let mark = $('nextBtn').querySelector('.lp-turn');
+  if (!mark) { mark = h('span', { class: 'lp-turn', 'aria-hidden': 'true' }); $('nextBtn').append(mark); }
+  mark.textContent = turn;
   drawCursor();
 }
 
@@ -337,9 +343,8 @@ function drop(i, p) {
   if (snaps(pz, i, p, lay.board)) { placeIt(i); return; }
   status('');
   if (inBox(p, lay.trayBox) && !inBox(p, lay.board)) {
-    // back into the tray: the tray packs itself again
-    st.free.delete(i);
-    fillTray(true);
+    // back into the tray: from the table the tray packs itself again; from the tray it goes back to its slot
+    if (st.free.delete(i)) fillTray(true);
   } else {
     // on the table: its place in the tray stays open, so nothing else moves
     st.free.set(i, clampCentre(p, st.cell.w, st.cell.h, st.W, st.H));

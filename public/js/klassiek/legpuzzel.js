@@ -194,9 +194,9 @@ export function tableLayout(W, H, a, { gap = 12, done = false } = {}) {
   return side.board.w * side.board.h > below.board.w * below.board.h * 1.05 ? { ...side, dir: 'side' } : { ...below, dir: 'below' };
 }
 
-// A slot in the tray holds a piece's cell and a little more than one pad (where a tab reaches): a tab
-// never lies on another piece's face; two tabs that point at each other may just overlap.
-const SLOT_PAD = 1.2;
+// A slot in the tray holds a piece's cell and most of a pad on each side (a tab reaches 0.9 of a pad):
+// no tab lies on another piece's face, and two tabs that point at each other hardly touch.
+const SLOT_PAD = 1.7;
 /** The smallest a piece gets in the tray: its cell at least this many pixels on its shorter side. */
 export const MIN_CELL = 32;
 

@@ -1540,6 +1540,8 @@ dialog p { margin: 0 0 10px; }
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  /* the peek and the ring stay inside the table's own stacking */
+  isolation: isolate;
 }
 .lp-board {
   position: absolute;
@@ -1581,6 +1583,11 @@ dialog p { margin: 0 0 10px; }
 .lp-piece.snap { animation: lp-snap .35s ease; }
 @keyframes lp-snap { 40% { filter: brightness(1.18); } }
 [data-done="true"] .lp-piece.placed .lp-cut { stroke: transparent; }
+/* finished: the picture itself under the pieces, so no seam shows between them */
+[data-done="true"] .lp-ghost { opacity: 1; filter: none; }
+/* "Meer stukjes": which turn of the tray is shown */
+#nextBtn { gap: 4px; }
+#nextBtn .lp-turn { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .lp-piece, .lp-ghost { transition: none; }
   .lp-piece.snap { animation: none; }
