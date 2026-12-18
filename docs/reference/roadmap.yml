@@ -194,6 +194,10 @@ items:
     title: "The first production version (Mark 17 Dec, issue #46): the nine platform flags 'on' (home-secties, kiss, taal-en, sterren, kruiswoord, woordraden, schenken, tweeling as Verdubbel, kiezels) on the website and in the app; the code flags stay 'preview'; store texts and screenshots show the current app in Dutch and English"
     status: done
     evidence: "PR #47 (9066b3b; agy reviewed twice, fixes worked in; CI green: unit tests, Playwright on Chromium, Firefox, WebKit, signed AAB, emulator in Dutch/English); the AAB zirabo-1.1.0-3.aab (sha256 86112a44ae6cef858efd02845dc20806e19e108c423f38a3938797789ee97751) carries the nine flags on, the code flags off and no test build; Play API 18 Dec 2026: listing nl-NL/en-US with 8 phone + 8 tablet screenshots each and the new feature graphics; Pages production deployment 75062a05 (9066b3b)"
+  - id: legpuzzel
+    title: "Legpuzzel (Mark 18 Dec: \"Zirabo mag een preview legpuzzel krijgen met 16, 32 of 64 vlakjes. Kijken of dat werkt.\"): a jigsaw of six of our own pictures (Imagen via agy, provenance in data/legpuzzel/PROVENANCE.md) in 16, 32 or 64 real jigsaw pieces from our own generator; drag with snap, tap-and-tap, keys; peek, edge filter, faint picture; progress kept; 16 free, 32/64 full version; behind the flag legpuzzel ('preview'), production and the app unchanged; done when merged with every check green and a branch preview legpuzzel.honeybomb.pages.dev confirmed through the Cloudflare API"
+    status: in-progress
+    evidence: "tests/unit/legpuzzel.test.mjs, tests/e2e/legpuzzel.spec.mjs (a 16-piece puzzle played to its end card), layout.spec.mjs and english.spec.mjs with the page; shots in ~/.local/state/experiments/shots-zirabo-legpuzzel/"
   - id: play-production
     title: "The app in production on Google Play (Mark 17 Dec: \"can go to the play store for a first prod version\"): version 1.1.0 from main on internal testing and production at 100%"
     status: waiting-on-mark

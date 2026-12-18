@@ -47,8 +47,17 @@ jobs:
       - run: npm ci
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
+      # One run per browser, each with a fresh dev server: late in one long run (~1100 tests) the dev server
+      # (wrangler pages dev, workerd) stopped answering ("Connection refused" for every test after it).
       - name: Smoke tests (one browser at a time)
-        run: npx playwright test
+        run: |
+          fail=0
+          for project in desktop-chromium desktop-firefox android-chromium desktop-webkit iphone-webkit; do
+            echo "::group::$project"
+            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$project" npx playwright test --project="$project" --output="test-results/$project" || fail=1
+            echo "::endgroup::"
+          done
+          exit $fail
       - name: Upload Playwright report
         if: failure()
         continue-on-error: true

@@ -142,6 +142,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   `public/js/klassiek/kiezels.js`, page `kiezels-app.js`; what keeps it our own:
   [docs/design.md](docs/design.md#kiezels-17-dec-2026).
 
+- **Legpuzzel** (preview; section **Klassiekers**, flag `legpuzzel` = `"preview"`, `/klassiek/legpuzzel/`): a
+  jigsaw of six of our own pictures (`public/klassiek/legpuzzel/img/`, provenance in
+  `data/legpuzzel/PROVENANCE.md`) in 16, 32 or 64 pieces cut by our own generator. Drag a piece to its
+  place (it snaps in when close), or tap a piece and then its place, or use the keys; a look at the whole
+  picture, only the edge pieces, a faint picture on the board. 16 pieces free, 32 and 64 in the full
+  version. Off on the public domain and in the app. Rules `public/js/klassiek/legpuzzel.js`, page
+  `legpuzzel-app.js`: [docs/design.md](docs/design.md#legpuzzel-18-dec-2026).
+
 - **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
   the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;
   previews and localhost show them. Honeybomb can go live without Klassiek.

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Legpuzzel · Zirabo</title>
+  <meta name="description" content="Legpuzzel: leg de stukjes van een rustige plaat op hun plek.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/legpuzzel-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="legpuzzel">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#legpuzzel"/></svg>
+      <h1>Legpuzzel</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Aantal stukjes" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <p class="st-rules" id="rules">Sleep elk stukje naar zijn plek; dichtbij klikt het vast. Of kies een stukje en tik zijn plek. Toetsen: pijltjes kiezen een stukje, Enter pakt het, pijltjes kiezen een plek, Enter legt het neer.</p>
+    <main>
+      <div class="kl-panel lp-main">
+        <div class="lp-table" id="table" role="group" aria-label="De tafel met de plaat en de losse stukjes. Pijltjes kiezen een stukje, Enter of spatie pakt het; dan kiezen de pijltjes een plek op de plaat en legt Enter het neer. Escape legt het terug.">
+          <div class="lp-board" id="board">
+            <div class="lp-ghost" id="ghost" aria-hidden="true"></div>
+            <div class="lp-cursor" id="cursor" hidden aria-hidden="true"></div>
+          </div>
+          <div class="lp-pieces" id="pieces"></div>
+          <div class="lp-peek" id="peek" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <span class="sc-moves lp-count" id="count" aria-live="off">0/16</span>
+      <button type="button" class="kl-btn" id="peekBtn" data-icon="peek" data-label="Plaat bekijken" aria-pressed="false">Plaat bekijken</button>
+      <button type="button" class="kl-btn" id="edgeBtn" data-icon="edges" data-label="Alleen randstukjes" aria-pressed="false">Alleen randstukjes</button>
+      <button type="button" class="kl-btn" id="nextBtn" data-icon="more" data-label="Meer stukjes" hidden>Meer stukjes</button>
+      <button type="button" class="kl-btn" id="ghostBtn" data-icon="ghost" data-label="Voorbeeld op de plaat" aria-pressed="true">Voorbeeld op de plaat</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Legpuzzel heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

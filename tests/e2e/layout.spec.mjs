@@ -3,6 +3,10 @@
 // Nothing sticks out of the window or out of its own box, the rows of buttons are as wide as the
 // header and their buttons share one top and one height, the play area stands in the middle.
 import { test, expect } from '@playwright/test';
+import { picturesFromDisk } from './pictures.mjs';
+
+// Legpuzzel's pictures from disk in every test here (tests/e2e/pictures.mjs)
+test.beforeEach(({ context }) => picturesFromDisk(context));
 
 const SIZES = [
   { width: 360, height: 640 },
@@ -28,6 +32,8 @@ const PAGES = [
   ['schenken-10', '/klassiek/schenken/?niveau=10&nr=layout01'],
   ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
+  ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
+  ['legpuzzel-64', '/klassiek/legpuzzel/?niveau=64&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
 ];
 
@@ -155,7 +161,7 @@ function layoutProblems({ rows, columnRows }) {
       }
     }
     // the play area in the middle of its panel, the panel in the middle of the stage, and inside it
-    const board = document.querySelector('.sd-grid, .st-grid, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes');
+    const board = document.querySelector('.sd-grid, .st-grid, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes, .lp-table');
     if (board && shown(board) && panel) {
       const b = board.getBoundingClientRect();
       const pr = panel.getBoundingClientRect();
@@ -292,7 +298,8 @@ for (const size of SIZES) {
       test(`${page}: nothing off screen, spilling or cut off, rows aligned, centred`, async ({ page: p, browserName }) => {
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
-        if (page.endsWith('-10')) await fullVersion(p);
+        if (page.endsWith('-10') || page.endsWith('-64')) await fullVersion(p);
+        if (page.startsWith('legpuzzel')) await picturesFromDisk(p.context());
         if (size.lang) {
           await p.addInitScript((l) => {
             localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify(l));
@@ -304,7 +311,9 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
+        // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
+        if (page.startsWith('legpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
           await p.locator('#levels [data-locked="true"]').first().click();
           await expect(p.locator('#unlockDialog[open]')).toBeVisible();
@@ -391,13 +400,15 @@ test.describe('fits without scrolling', () => {
   const scrolls = () => false; // every game fits, Kruiswoord on the smallest phone too
   for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]]) {
     test(`every game at ${w}×${h}`, async ({ page }) => {
+      await picturesFromDisk(page.context());
       await page.setViewportSize({ width: w, height: h });
       for (const [name, path] of GAMES) {
         if (scrolls(name, w, h)) continue;
-        if (name.endsWith('-10')) continue; // needs the full version: covered by its own rows test
+        if (name.endsWith('-10') || name.endsWith('-64')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
+        if (name.startsWith('legpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
         expect(over, `${name} at ${w}×${h} scrolls by ${over}px`).toBeLessThanOrEqual(0);
@@ -406,10 +417,12 @@ test.describe('fits without scrolling', () => {
   }
 
   test('a wide screen: the board on the left, the controls in a rail on the right, the board as high as the window allows', async ({ page }) => {
+    await picturesFromDisk(page.context());
     await page.setViewportSize({ width: 1280, height: 800 });
-    for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10'))) {
+    for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10') && !n.endsWith('-64'))) {
       await page.goto(path);
       await expect(page.locator('.kl-panel')).toBeVisible();
+      if (name.startsWith('legpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
       await page.evaluate(() => document.fonts.ready);
       // the board has taken its room (the stage settles a frame after the rows around it)
       await expect.poll(() => page.evaluate(() => { const r = document.querySelector('.kl-panel').getBoundingClientRect(); return Math.max(r.width, r.height); }), { message: `${name}: the panel uses the room` }).toBeGreaterThan(560);

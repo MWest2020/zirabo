@@ -30,3 +30,10 @@ licence). Word frequencies from the sentences of Tatoeba (CC BY 2.0 FR).*
 Tatoeba keeps no old exports, so rebuilding the lists later uses a newer snapshot and may
 shift a few words; `node generator/wordlists.mjs --accept-new-tatoeba` does that and prints the
 new checksum. Puzzles already generated do not change unless they are regenerated.
+
+## Legpuzzel pictures
+
+The six pictures of Legpuzzel (`public/klassiek/legpuzzel/img/*.jpg`) are Zirabo's own: made for this
+project on 18 Dec 2026 with Imagen through the Antigravity CLI, from prompts that ask for original work
+(no stock photo, no existing artwork, no brand). Prompts, checksums and how they were made:
+[legpuzzel/PROVENANCE.md](legpuzzel/PROVENANCE.md).

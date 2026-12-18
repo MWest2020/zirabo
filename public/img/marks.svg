@@ -69,4 +69,8 @@
     <circle cx="24.5" cy="18.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
     <circle cx="16" cy="18.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/>
   </symbol>
+  <symbol id="legpuzzel" viewBox="0 0 48 48">
+    <path d="M9 14 H19 C17 9.5 20 6 24 6 C28 6 31 9.5 29 14 H39 V24 C43 22 46 25 46 28.5 C46 32 43 35 39 33 V43 H9 V33 C13 35 16 32 16 28.5 C16 25 13 22 9 24 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14 38 L21 30 L26 35 L30 31 L35 38 Z" fill="currentColor" opacity=".45"/>
+  </symbol>
 </svg>

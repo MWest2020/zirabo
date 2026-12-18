@@ -3,6 +3,10 @@
 // English, with no Dutch word left on the page or in a button's name; the choice in Instellingen › Taal;
 // the flag off keeps every page Dutch.
 import { test, expect } from '@playwright/test';
+import { picturesFromDisk } from './pictures.mjs';
+
+// Legpuzzel's pictures from disk in every test here (tests/e2e/pictures.mjs)
+test.beforeEach(({ context }) => picturesFromDisk(context));
 
 const PAGES = [
   ['home', '/puzzels/'],
@@ -15,6 +19,7 @@ const PAGES = [
   ['schenken', '/klassiek/schenken/?niveau=4&nr=layout01'],
   ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
+  ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 
@@ -160,6 +165,25 @@ const STATES = [
     await page.keyboard.type(answer.toLowerCase());
     await expect(page.locator('#endCard')).toBeVisible();
   }],
+  // Legpuzzel: fifteen pieces laid (kept on the device), the last one laid with the keys
+  ['end card (legpuzzel)', '/klassiek/legpuzzel/?niveau=16&nr=layout01', async (page) => {
+    const { generateLegpuzzel } = await import('../../public/js/klassiek/legpuzzel.js');
+    const pz = generateLegpuzzel('layout01', '16');
+    const last = pz.order[0];
+    // written as the next page starts (the page itself saves its own state as it goes)
+    await page.addInitScript((placed) => {
+      if (sessionStorage.getItem('zb-lp')) return;
+      sessionStorage.setItem('zb-lp', '1');
+      localStorage.setItem('honeybomb:v1:klassiek:p:legpuzzel:16:x-layout01', JSON.stringify({ placed, ms: 61000 }));
+    }, pz.pieces.map((p) => p.i).filter((i) => i !== last));
+    await page.reload();
+    await expect(page.locator('#count')).toHaveText('15/16');
+    await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
+    await page.locator(`.lp-piece[data-i="${last}"]`).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#endCard')).toBeVisible();
+  }],
   ...[['tweeling', 'endCard'], ['kiezels', 'end'], ['schenken', 'doneCard']].map(([g, id]) => [`end card (${g})`, `/klassiek/${g}/?niveau=${g === 'kiezels' ? 'rustig' : '4'}&nr=layout01`, async (page) => {
     await page.evaluate((i) => { document.getElementById(i).hidden = false; }, id);
   }]),
@@ -170,6 +194,7 @@ for (const [name, path, open] of STATES) {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'read once, in desktop Chromium');
     const read = async (lang) => {
       const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json' });
+      await picturesFromDisk(ctx);
       const page = await ctx.newPage();
       await page.addInitScript((l) => {
         if (sessionStorage.getItem('zb-l')) return;
@@ -183,6 +208,7 @@ for (const [name, path, open] of STATES) {
       else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
       else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
       else await expect(page.locator('#levels button').first()).toBeVisible();
+      if (path.includes('/legpuzzel/')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
       if (open) await open(page);
       await page.waitForTimeout(300);
       const texts = await page.evaluate(shownTexts);
