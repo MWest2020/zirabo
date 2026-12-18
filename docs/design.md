@@ -877,6 +877,23 @@ keep the fuse until Mark says live.
   Dutch, Vrij spel, flag off via the config: the fuse still ends the round). `tests/e2e/game.spec.mjs`
   plays the live fuse with `kiss: false`.
 
+### Honeybomb: the words in the result card (18 Dec 2026)
+
+Mark, 18 Dec (mail 19:42): "honeybomb ook na afloop de woorden laten zien". Behind the flag
+`honeybomb-woorden` (**'preview'**: previews and localhost; Honeybomb is live in the app and on the public
+domain, so their card stays as it is until Mark's word; then 'on').
+
+- **What it shows.** Under the numbers the card lists **Gevonden woorden** (in the order found), **Gemiste
+  woorden** (short to long; a tap shows the word's place on the comb, as the pills did) and, when there are
+  any, **Bonuswoorden**, each with its count, as quiet pills (found: a soft green rim, missed: the outlined
+  pill, bonus: a honey tint), 14 px bold capitals. A group without words is left out. A reload (one play
+  per day) shows the same words.
+- **Once.** While the card is up, the pill row above the comb steps aside (`data-end-words`), so every
+  word stands once and the card fits a phone better.
+- **Tests:** `tests/e2e/honeybomb-woorden.spec.mjs` (found, missed in order, bonus, the pill row hidden, a
+  tap on a missed word, inside the window and no word cut off at 360×640, 390×844, 768×1024 and 1280×800,
+  a reload, Dutch, flag off), `tests/unit/honeybomb-woorden.test.mjs` (the flag, the strings, the wiring).
+
 ## Kiezels (17 Dec 2026)
 
 Mark, 17 Dec: "Dat soort klassiekers wil je." A calm falling game for the new section
