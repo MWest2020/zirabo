@@ -190,11 +190,22 @@ test('legpuzzel: only the edge pieces, and a look at the whole picture', async (
   await open(page, '/klassiek/legpuzzel/?niveau=16&nr=rand1234');
   await expect(page.locator('.lp-piece')).toHaveCount(16);
   await pictureIn(page);
+  const pz = generateLegpuzzel('rand1234', '16');
+  const shown = async () => Promise.all((await page.locator('.lp-piece:visible').all()).map(async (l) => Number(await l.getAttribute('data-i'))));
+  const before = (await shown()).length;
   await page.locator('#edgeBtn').click();
   await expect(page.locator('#edgeBtn')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.lp-piece:visible')).toHaveCount(12);
+  // only edge pieces in the tray; all twelve at once where the tray holds them (a small phone shows them in turns)
+  await expect.poll(async () => (await shown()).every((i) => pz.pieces[i].edge)).toBe(true);
+  const edges = new Set();
+  for (let turn = 0; turn < 4 && edges.size < 12; turn++) {
+    for (const i of await shown()) edges.add(i);
+    if (await page.locator('#nextBtn').isVisible()) { await page.locator('#nextBtn').click(); await page.waitForTimeout(250); } else break;
+  }
+  expect(edges.size).toBe(12);
+  expect([...edges].every((i) => pz.pieces[i].edge)).toBe(true);
   await page.locator('#edgeBtn').click();
-  await expect(page.locator('.lp-piece:visible')).toHaveCount(16);
+  await expect(page.locator('.lp-piece:visible')).toHaveCount(before);
   await expect(page.locator('#peek')).toBeHidden();
   await page.locator('#peekBtn').click();
   await expect(page.locator('#peek')).toBeVisible();
