@@ -36,10 +36,10 @@ test('the app\'s name is Cortibo on Android, iOS, the web app and the stores (nl
   assert.equal(manifest.short_name, 'Cortibo');
   for (const lang of ['nl', 'en']) {
     const md = read(`store/listing-${lang}.md`);
-    assert.match(md, /^## Title\n\nCortibo\n/m, `listing-${lang}.md title`);
+    assert.match(md, /^## Title\n\nCortibo: puzz(els & spellen|les & games)\n/m, `listing-${lang}.md title (Mark's in Play Console, 18 Dec 2026)`);
     assert.match(md, /^## Full description\n\nCortibo: /m, `listing-${lang}.md names the app`);
   }
-  assert.equal((read('store/app-store.md').match(/^- Name: Cortibo$/gm) ?? []).length, 2, 'App Store name, nl and en');
+  assert.equal((read('store/app-store.md').match(/^- Name: Cortibo: /gm) ?? []).length, 2, 'App Store name, nl and en');
   const notes = JSON.parse(read('store/release/1.1.0.json'));
   assert.match(notes['nl-NL'], /Cortibo/);
   assert.match(notes['en-US'], /Cortibo/);

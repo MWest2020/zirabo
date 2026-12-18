@@ -6,7 +6,7 @@ the description says so.
 
 ## Title
 
-Cortibo
+Cortibo: puzzles & games
 
 ## Short description
 

@@ -11,7 +11,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 ## nl-NL
 
-- Name: Cortibo
+- Name: Cortibo: puzzels & spellen
 - Subtitle: Rustige puzzels zonder reclame
 - Keywords: puzzel,sudoku,woordzoeker,kruiswoord,woordspel,woorden,logica,breinbreker,honingraat,denkspel
 - Promotional text: Negen rustige puzzels en spellen in één app, in het Nederlands en het Engels. Zo vaak je wilt, zonder reclame en zonder account.
@@ -20,7 +20,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 ## en-US
 
-- Name: Cortibo
+- Name: Cortibo: puzzles & games
 - Subtitle: Calm puzzles without ads
 - Keywords: puzzle,sudoku,word search,crossword,word game,words,logic,brain teaser,honeycomb,daily
 - Promotional text: Nine calm puzzles and games in one app, in English and Dutch. Play as often as you like, with no ads and no account.

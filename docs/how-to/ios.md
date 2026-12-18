@@ -101,7 +101,7 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
 2. Click **+**, then **New App**.
 3. Fill in:
    - Platforms: **iOS**
-   - Name: `Cortibo` (if Apple says the name is taken: `Cortibo: puzzels & woordspellen`, and the same as "Name" in store/app-store.md)
+   - Name: `Cortibo` (`scripts/app-store.py texts` then sets "Name" from store/app-store.md: `Cortibo: puzzels & spellen`, Mark's Play title)
    - Primary Language: **Dutch**
    - Bundle ID: `Zirabo - work.westerweel.zirabo` (the bundle ID keeps its registered name)
    - SKU: `zirabo-ios`

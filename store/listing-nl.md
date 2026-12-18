@@ -5,7 +5,7 @@ Cortibo, package `work.westerweel.zirabo`. Limits: title 30, short description 8
 
 ## Title
 
-Cortibo
+Cortibo: puzzels & spellen
 
 ## Short description
 
