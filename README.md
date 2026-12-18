@@ -4,8 +4,8 @@ Puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klass
 (woordzoeker, sudoku, the kruiswoordraadsel next), as often as you like: a puzzle of the day per
 game and endless new puzzles at the easiest level for free, every level and the archive with the €1
 full version. On the web and as the Android app Cortibo (`work.westerweel.zirabo`). Public site:
-https://zirabo.westerweel.work (landing page and the privacy policy
-[/privacy/](https://zirabo.westerweel.work/privacy/), also [PRIVACY.md](PRIVACY.md)). This repository was `MWest2020/honeybomb` until
+https://cortibo.nl (since 18 Dec 2026; also https://zirabo.westerweel.work) (landing page and the privacy policy
+[/privacy/](https://cortibo.nl/privacy/), also [PRIVACY.md](PRIVACY.md)). This repository was `MWest2020/honeybomb` until
 15 Dec 2026.
 
 ## The name: Cortibo (since 18 Dec 2026)
@@ -22,7 +22,7 @@ cannot change or that something else depends on:
 - storage keys (`zirabo:v1:device`, `honeybomb:v1:…`), `window.ziraboTheme`, CSS files and classes
   (`zirabo.css`, `z-…`), `img/zirabo.svg`, the font files `zirabo-*.woff2`;
 - the repository `MWest2020/zirabo`, the Pages projects `honeybomb` and `zirabo`, the public site's
-  address `https://zirabo.westerweel.work` (a new address is a DNS and Pages change for later), the
+  old address `https://zirabo.westerweel.work` (kept beside https://cortibo.nl, the canonical address), the
   OpenBao path `kv/zirabo/play-upload`, `~/.config/zirabo/`, the secrets and variables `ZIRABO_*`, the
   CI artifact `zirabo-aab`, the overview's project key `zirabo` in `docs/reference/roadmap.yml`;
 - history: Mark's quotes, PR titles and evidence, `docs/plans/`, the translation review.
@@ -112,7 +112,7 @@ On a host without root, WebKit's system libraries can be missing; CI installs th
 Two Cloudflare Pages projects (direct upload), details and rollback in
 [docs/how-to/public-site.md](docs/how-to/public-site.md):
 
-- **`zirabo`, public:** https://zirabo.westerweel.work, the landing page and the privacy policy only
+- **`zirabo`, public:** https://cortibo.nl (and https://zirabo.westerweel.work), the landing page and the privacy policy only
   (`scripts/deploy-site.sh`). No puzzle goes there.
 - **`honeybomb`, the acceptance site (private):** the whole platform, below.
 

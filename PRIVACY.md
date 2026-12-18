@@ -1,6 +1,6 @@
 # Privacy policy of Cortibo / Privacybeleid van Cortibo
 
-The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.html`). [Nederlands](#privacybeleid-van-cortibo) · [English](#cortibo-privacy-policy)
+The same text as https://cortibo.nl/privacy/ (`public/privacy/index.html`). [Nederlands](#privacybeleid-van-cortibo) · [English](#cortibo-privacy-policy)
 
 ## Privacybeleid van Cortibo
 

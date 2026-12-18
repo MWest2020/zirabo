@@ -1,5 +1,5 @@
 """Cortibo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL and
-en-US (store/listing-*.md), the contact details (e-mail and the website https://zirabo.westerweel.work/,
+en-US (store/listing-*.md), the contact details (e-mail and the website https://cortibo.nl/,
 which must answer 200 first, as must its /privacy/), and the graphics (icon, feature graphic, phone
 and tablet screenshots, each language its own). Never a release or a track.
 
@@ -25,7 +25,7 @@ play = import_module("play-internal")
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "store"
-SITE = "https://zirabo.westerweel.work/"
+SITE = "https://cortibo.nl/"
 # Cortibo's public site (docs/how-to/public-site.md). The privacy policy URL, SITE + "privacy/", is set
 # in Play Console under App content (store/forms.md step 6): the Play API has no field for it.
 PRIVACY = SITE + "privacy/"

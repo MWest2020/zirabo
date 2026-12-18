@@ -65,7 +65,7 @@ test('the landing page: what Cortibo is, "binnenkort in Google Play", no store b
   for (const page of ['index.html', '404.html']) {
     const h = readFileSync(new URL(`../../site/${page}`, import.meta.url), 'utf8');
     for (const [, s] of h.matchAll(/(?:src|href)="([^"]+)"/g)) {
-      if (/^https?:/.test(s)) assert.match(s, /^https:\/\/(westerweel\.work|zirabo\.westerweel\.work\/)/, `${page}: ${s}`);
+      if (/^https?:/.test(s)) assert.match(s, /^https:\/\/(westerweel\.work|zirabo\.westerweel\.work\/|cortibo\.nl\/)/, `${page}: ${s}`);
     }
   }
 });

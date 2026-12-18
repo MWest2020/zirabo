@@ -1,4 +1,4 @@
-# Cortibo's public site (zirabo.westerweel.work): only the landing page and the privacy policy.
+# Cortibo's public site (https://cortibo.nl, also zirabo.westerweel.work): only the landing page and the privacy policy.
 # Built by scripts/build-site.mjs into dist/site/; docs/how-to/public-site.md. No script on the site.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'none'; connect-src 'none'; object-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
@@ -8,7 +8,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
 
-# the project's own *.pages.dev addresses are a mirror: not indexed (zirabo.westerweel.work is)
+# the project's own *.pages.dev addresses are a mirror: not indexed (cortibo.nl is the canonical address)
 https://zirabo.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 

@@ -29,8 +29,8 @@ primary language Dutch, SKU `zirabo-ios`.
 
 ## Everything else
 
-- URLs (both languages): support `https://zirabo.westerweel.work/`, marketing
-  `https://zirabo.westerweel.work/`, privacy policy `https://zirabo.westerweel.work/privacy/` (the same
+- URLs (both languages): support `https://cortibo.nl/`, marketing
+  `https://cortibo.nl/`, privacy policy `https://cortibo.nl/privacy/` (the same
   page as on Google Play, store/forms.md step 6).
 - Category: Games, subcategories Puzzle and Word.
 - Copyright: 2026 Westerweel Works

@@ -40,7 +40,7 @@ answer is a single "No", so the Console is quicker).
 5. **On the phone**, from the testing link: buy, restart (also offline), `Aankoop herstellen` after a
    reinstall, a Bazibo code through `Al een code?`, the Sudoku and Woordzoeker archive open.
 6. **Privacy policy.** Policy › App content › Privacy policy › URL:
-   `https://zirabo.westerweel.work/privacy/`
+   `https://cortibo.nl/privacy/` (until 18 Dec 2026 `https://zirabo.westerweel.work/privacy/`, which keeps working)
    (Cortibo's public site, live since 16 Dec 2026: the page `public/privacy/`, Dutch and English;
    docs/how-to/public-site.md). If you already entered the GitHub address, replace it with this one:
    Play asks for a plain, non-editable page, and a GitHub file view is not always accepted by review.
@@ -99,7 +99,7 @@ answer is a single "No", so the Console is quicker).
 13. **Store settings.** Grow users › Store presence › Store settings:
     - App or game: `Game`; Category: `Word`
     - Tags: `Puzzle`, `Word`, `Sudoku` (as far as Play offers them)
-    - E-mail: `mark@westerweel.work`; Website: `https://zirabo.westerweel.work/` (`scripts/play-listing.py`
+    - E-mail: `mark@westerweel.work`; Website: `https://cortibo.nl/` (`scripts/play-listing.py`
       sets it too)
 14. **Store listing** (only if the agent reports the API could not do it): the texts in
     `store/listing-nl.md` (Dutch, default) and `store/listing-en.md` (English); graphics:
