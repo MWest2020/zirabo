@@ -6,8 +6,8 @@ The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.
 
 Laatst bijgewerkt: 16 december 2026.
 
-Zirabo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android
-en op de site. Zirabo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
+Zirabo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android,
+iPhone en iPad, en op de site. Zirabo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
 Kort gezegd: **Zirabo verzamelt geen gegevens over jou.**
 
 ### Wat we niet doen
@@ -31,6 +31,10 @@ In de Android-app koop je de volledige versie via Google Play. De betaling regel
 eigen privacybeleid van Google; de app hoort alleen of de aankoop van jou is. Een code die je al hebt,
 controleert de app of de site op je apparaat zelf: in de gewone app en op de site gaat de code niet over
 internet.
+
+In de iPhone- en iPad-app koop je de volledige versie via de App Store. De betaling regelt Apple onder
+het eigen privacybeleid van Apple; de app hoort alleen of de aankoop van jou is. Ook daar blijft je
+voortgang op je toestel.
 
 ### Een code op meer apparaten (nu alleen in testversies)
 
@@ -78,8 +82,8 @@ browsergegevens te wissen. Verandert dit beleid, dan staat de nieuwe versie hier
 
 Last updated: 16 December 2026.
 
-Zirabo is a set of daily puzzles (Honeybomb, word search, sudoku), as an Android app and on the
-site. Zirabo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
+Zirabo is a set of daily puzzles (Honeybomb, word search, sudoku), as an app for Android,
+iPhone and iPad, and on the site. Zirabo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
 **Zirabo collects no data about you.**
 
 ### What we don't do
@@ -103,6 +107,10 @@ In the Android app you buy the full version through Google Play. Google handles 
 Google's own privacy policy; the app only learns whether you own the purchase. A code you already
 have is checked by the app or the site on your device itself: in the regular app and on the site the
 code is not sent over the internet.
+
+In the iPhone and iPad app you buy the full version through the App Store. Apple handles the payment
+under Apple's own privacy policy; the app only learns whether you own the purchase. There too your
+progress stays on your device.
 
 ### A code on more devices (only in test versions for now)
 

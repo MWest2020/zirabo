@@ -15,7 +15,9 @@
     "deploy": "scripts/deploy.sh",
     "app:build": "node scripts/build-app.mjs",
     "app:sync": "node scripts/build-app.mjs && cap sync android",
-    "app:icons": "node scripts/app-icons.mjs"
+    "app:icons": "node scripts/app-icons.mjs",
+    "ios:icons": "node scripts/ios-icons.mjs",
+    "ios:sync": "node scripts/build-app.mjs && cap sync ios"
   },
   "engines": {
     "node": ">=20"
@@ -29,6 +31,7 @@
     "@capacitor/android": "8.6.0",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.0",
+    "@capacitor/ios": "8.6.0",
     "@capacitor/share": "8.0.3",
     "cordova-plugin-purchase": "13.20.0"
   }

@@ -4,8 +4,13 @@
 // the home sells nothing), every how-to card already seen, the platform in Dutch (nl) or English (en).
 //   phone   1080×1920 (360×640 at 3×), 9:16 as Play asks for phone screenshots
 //   tablet  1920×1200 (1280×800 at 1.5×), landscape; used for both 7-inch and 10-inch tablets
+// With --ios: the App Store's sizes for the iOS app (docs/how-to/ios.md), the stand-in in its iOS form
+// (tests/fake-play.mjs platform 'ios', the full version kept), into store/app-store/<lang>/<device>/:
+//   iphone  1320×2868 (440×956 at 3×), the 6.9-inch iPhone
+//   ipad    2064×2752 (1032×1376 at 2×), the 13-inch iPad
+// and store/app-store/iap-review.png, the offer as a buyer sees it (the in-app purchase's review screenshot).
 // Needs a running server (npm run dev) or HB_URL.
-//   node scripts/store-screenshots.mjs [out-dir]
+//   node scripts/store-screenshots.mjs [--ios] [out-dir]
 // Fixed seeds and a fixed day far from today, so two runs show the same boards and no shot spoils a
 // puzzle someone is about to play.
 import { chromium } from '@playwright/test';
@@ -14,7 +19,8 @@ import { installFakeApp } from '../tests/fake-play.mjs';
 import { puzzleNumber, backlogIndex } from '../public/js/daily.js';
 import { gameConfig, puzzleFileName } from '../public/js/difficulty.js';
 
-const out = process.argv[2] || 'store/screenshots';
+const IOS = process.argv.includes('--ios');
+const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || (IOS ? 'store/app-store' : 'store/screenshots');
 const base = process.env.HB_URL || 'http://localhost:8788';
 const cfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url)));
 const when = new Date('2027-01-14T10:00:00+01:00');
@@ -23,6 +29,10 @@ const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'w
 export const DEVICES = {
   phone: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   tablet: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, isMobile: false, hasTouch: true },
+};
+export const IOS_DEVICES = {
+  iphone: { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+  ipad: { viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 
 // The shots, in the order Play shows them. Names are the file names (without .png).
@@ -33,6 +43,8 @@ function storage(lang) {
   for (const g of GAMES) kv[`honeybomb:v1:klassiek:how:${g}`] = '1';
   kv['honeybomb:v1:klassiek:pref:kruiswoord:taal'] = JSON.stringify(lang);
   kv['honeybomb:v1:klassiek:pref:woordraden:taal'] = JSON.stringify(lang);
+  // the iOS app keeps the App Store's last "owned" (StoreKit reports no earlier purchase at a start)
+  if (IOS) kv['honeybomb:v1:klassiek:store'] = JSON.stringify({ owned: true, at: '2027-01-10' });
   return kv;
 }
 
@@ -71,7 +83,7 @@ async function honeybomb(p, lang, dir) {
 
 const b = await chromium.launch();
 for (const lang of ['nl', 'en']) {
-  for (const [device, opts] of Object.entries(DEVICES)) {
+  for (const [device, opts] of Object.entries(IOS ? IOS_DEVICES : DEVICES)) {
     const dir = `${out}/${lang}/${device}`;
     mkdirSync(dir, { recursive: true });
     const ctx = await b.newContext({ ...opts, locale: lang === 'en' ? 'en-GB' : 'nl-NL', serviceWorkers: 'block' });
@@ -80,7 +92,7 @@ for (const lang of ['nl', 'en']) {
       sessionStorage.setItem('zb-store-shots', '1');
       for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v);
     }, storage(lang));
-    await ctx.addInitScript(installFakeApp, { owned: true });
+    await ctx.addInitScript(installFakeApp, IOS ? { owned: true, platform: 'ios', price: '€ 0,99' } : { owned: true });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => console.log(`pageerror ${lang}/${device}:`, e.message));
     await p.clock.install({ time: when });
@@ -131,5 +143,21 @@ for (const lang of ['nl', 'en']) {
     await ctx.close();
     console.log(`${dir}: ${SHOTS.length} shots`);
   }
+}
+if (IOS) {
+  // the purchase's review screenshot: the offer in the iPhone app, Dutch, nothing bought yet
+  const ctx = await b.newContext({ ...IOS_DEVICES.iphone, locale: 'nl-NL', serviceWorkers: 'block' });
+  await ctx.addInitScript((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, { 'honeybomb:v1:klassiek:pref:taal': '"nl"' });
+  await ctx.addInitScript(installFakeApp, { platform: 'ios', price: '€ 0,99' });
+  const p = await ctx.newPage();
+  await p.clock.install({ time: when });
+  await p.goto(`${base}/puzzels/instellingen/`);
+  await ready(p);
+  await p.locator('#fullBtn').click();
+  await p.locator('#storeBuy').waitFor();
+  await p.clock.runFor(600);
+  await p.screenshot({ path: `${out}/iap-review.png` });
+  await ctx.close();
+  console.log(`${out}/iap-review.png`);
 }
 await b.close();

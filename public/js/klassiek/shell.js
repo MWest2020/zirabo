@@ -5,7 +5,7 @@
 import {
   klassiekOpen, unlockMode, isUnlocked, previewUnlock, archiveDates, dateLabel, pickPuzzle, needsUnlock,
   today, doneEntry, formatTime, registerOffline, loadPref, savePref, loadUnlock, redeemCode,
-  startStore, buyStore, restoreStore, storePrice, onUnlockChange, isNativeApp, freeLevel, lastExtra,
+  startStore, buyStore, restoreStore, storePrice, onUnlockChange, isNativeApp, isIosApp, byStore, freeLevel, lastExtra,
   rememberExtra, forgetExtra, flagOn, forgetCodeDevices,
 } from './platform.js';
 import { countLine, wording } from './devices.js';
@@ -194,7 +194,10 @@ const APP_CODE_PROBLEM = {
   unsupported: 'Deze versie van Android System WebView is te oud voor codes. Werk "Android System WebView" bij via Google Play.',
   storage: 'De app kan de code nu niet bewaren. Probeer het nog eens.',
 };
-const codeProblem = (reason) => (isNativeApp() ? APP_CODE_PROBLEM[reason] : null)
+// The iOS app: Ed25519 in WKWebView's WebCrypto needs iOS 17 or newer (the app runs from iOS 16).
+const IOS_UNSUPPORTED = 'Werk je iPhone of iPad bij naar iOS 17 of nieuwer om een code te gebruiken.';
+const codeProblem = (reason) => (isIosApp() && reason === 'unsupported' ? IOS_UNSUPPORTED : null)
+  ?? (isNativeApp() ? APP_CODE_PROBLEM[reason] : null)
   ?? CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
 
 /** The line about the device limits for a code's home app, wherever a code is entered or shown; '' while codes are not counted. */
@@ -543,14 +546,18 @@ export function openUnlock(ctx, { after } = {}) {
   ];
   const actions = h('div', { class: 'kl-actions' });
   if (mode === 'store') {
-    const buy = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'storeBuy' }, 'Kopen via Google Play');
+    const buy = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'storeBuy' }, byStore('Kopen via Google Play', 'Kopen via de App Store'));
     buy.addEventListener('click', () => openGate(() => runStore(ctx, 'buy', { after })));
     const restore = h('button', { type: 'button', class: 'kl-btn', id: 'storeRestore' }, 'Aankoop herstellen');
     restore.addEventListener('click', () => openGate(() => runStore(ctx, 'restore', { after })));
     actions.append(buy, restore);
-    const code = h('button', { type: 'button', class: 'kl-link', id: 'appCodeBtn' }, 'Al een code? Vul hem hier in');
-    code.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
-    body.push(h('p', {}, code));
+    // the iOS app: nothing stands next to Apple's buy button; a code only in Instellingen
+    // (App Store Review Guidelines 3.1.1 and 3.1.3(b), docs/how-to/ios.md)
+    if (!isIosApp()) {
+      const code = h('button', { type: 'button', class: 'kl-link', id: 'appCodeBtn' }, 'Al een code? Vul hem hier in');
+      code.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
+      body.push(h('p', {}, code));
+    }
   } else if (mode === 'code') {
     if (!kiss) body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeStart' }, 'Kopen of code invullen');
@@ -598,7 +605,8 @@ export async function runStore(ctx, action, { after } = {}) {
   }
   let text;
   if (r.ok && r.pending) {
-    text = 'De betaling wacht nog op Google Play. Zodra die rond is, gaat alles vanzelf open.';
+    text = byStore('De betaling wacht nog op Google Play. Zodra die rond is, gaat alles vanzelf open.',
+      'De betaling wacht nog op de App Store. Zodra die rond is, gaat alles vanzelf open.');
     // the purchase arrives later: say so in this dialog when it does (closing it then reloads or calls `after`)
     const stop = onUnlockChange((open) => {
       if (!open) return;
@@ -606,16 +614,19 @@ export async function runStore(ctx, action, { after } = {}) {
       if (dlg.open) showLinkResult(ctx, { ok: true }, after, 'Gelukt: alle puzzels zijn open op dit apparaat.');
     });
   }
-  else if (r.ok) text = 'Er is geen aankoop gevonden bij dit Google-account. Heb je al een code? Vul hem hier in.';
-  else if (r.reason === 'failed') text = 'Kopen via Google Play lukte nu niet. Probeer het later nog eens.';
-  else text = 'Google Play is nu niet bereikbaar op dit apparaat (geen internet, of een profiel zonder Google Play). Heb je al een code? Die kun je hier invullen.';
+  else if (r.ok) text = byStore('Er is geen aankoop gevonden bij dit Google-account. Heb je al een code? Vul hem hier in.',
+    'Er is geen aankoop gevonden bij dit Apple Account.');
+  else if (r.reason === 'failed') text = byStore('Kopen via Google Play lukte nu niet. Probeer het later nog eens.',
+    action === 'restore' ? 'Herstellen via de App Store lukte nu niet. Probeer het later nog eens.' : 'Kopen via de App Store lukte nu niet. Probeer het later nog eens.');
+  else text = byStore('Google Play is nu niet bereikbaar op dit apparaat (geen internet, of een profiel zonder Google Play). Heb je al een code? Die kun je hier invullen.',
+    'De App Store is nu niet bereikbaar. Kijk of je internet hebt en probeer het later nog eens.');
   dlg.textContent = '';
   const code = h('button', { type: 'button', class: 'kl-btn', id: 'storeCode' }, 'Code invullen');
   code.addEventListener('click', () => openCodeCard(ctx, { after }));
   const close = h('button', { type: 'button', class: 'kl-btn', id: 'storeClose' }, 'Sluiten');
   close.addEventListener('click', () => dlg.close());
   dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'storeStatus', role: 'status' }, text),
-    h('div', { class: 'kl-actions' }, ...(r.ok && r.pending ? [] : [code]), close));
+    h('div', { class: 'kl-actions' }, ...((r.ok && r.pending) || isIosApp() ? [] : [code]), close));
   showDialog(dlg);
   return r;
 }

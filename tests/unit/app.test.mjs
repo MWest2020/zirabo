@@ -95,9 +95,65 @@ test('in the app: Klassiek open, the store mode on every host, never the stub or
   const off = structuredClone(cfg);
   off.platform.unlock.app = 'off';
   assert.equal(unlockMode(off, 'localhost'), 'off');
-  // an iOS bridge is not this app
+  // the iOS app is an app too (docs/how-to/ios.md); any other bridge is not
   globalThis.window.Capacitor.getPlatform = () => 'ios';
+  assert.equal(isNativeApp(), true);
+  assert.equal(unlockMode(cfg, 'localhost'), 'store');
+  globalThis.window.Capacitor.getPlatform = () => 'electron';
   assert.equal(isNativeApp(), false);
+  delete globalThis.window;
+});
+
+test('the iOS app: the App Store product, a start never relocks a purchase, a restore that finds nothing does', async () => {
+  const storage = memoryStorage();
+  const win = app({ platform: 'ios' }, storage);
+  await loadUnlock(cfg, 'localhost');
+  await startStoreFresh(cfg, win);
+  assert.equal(isUnlocked(cfg, 'localhost'), false);
+  assert.deepEqual(win.__fakePlay.registered, [{ id: PRODUCT_ID, type: 'non consumable', platform: 'ios-appstore' }]);
+  assert.deepEqual(win.__fakePlay.initialized, [{ platform: 'ios-appstore', options: { needAppReceipt: false } }]);
+
+  // bought on this device: open, and kept
+  const fresh = await import(`../../public/js/klassiek/platform.js?ios=${Math.random()}`);
+  const billing = await import(`../../public/js/klassiek/billing-native.js?ios=${Math.random()}`);
+  await fresh.loadUnlock(cfg, 'localhost');
+  await fresh.startStore(cfg, 'localhost', billing.createNativeBilling(win));
+  const r = await fresh.buyStore();
+  assert.equal(r.owned, true);
+  await loadUnlock(cfg, 'localhost');
+  assert.equal(isUnlocked(cfg, 'localhost'), true);
+
+  // the next start: StoreKit does not report the earlier purchase, the kept answer stays
+  const win2 = app({ platform: 'ios', owned: true }, storage); // the account owns it
+  await startStoreFresh(cfg, win2);
+  assert.equal(isUnlocked(cfg, 'localhost'), true, 'a start in the iOS app never relocks');
+
+  // "Aankoop herstellen" finds it (StoreKit hands it over): still open
+  const f2 = await import(`../../public/js/klassiek/platform.js?ios2=${Math.random()}`);
+  const b2 = await import(`../../public/js/klassiek/billing-native.js?ios2=${Math.random()}`);
+  await f2.loadUnlock(cfg, 'localhost');
+  await f2.startStore(cfg, 'localhost', b2.createNativeBilling(win2));
+  assert.equal((await f2.restoreStore()).store, true);
+
+  // a refund: the restore finds nothing and closes it again
+  win2.__fakePlay.owned = false;
+  const f3 = await import(`../../public/js/klassiek/platform.js?ios3=${Math.random()}`);
+  const b3 = await import(`../../public/js/klassiek/billing-native.js?ios3=${Math.random()}`);
+  await f3.loadUnlock(cfg, 'localhost');
+  await f3.startStore(cfg, 'localhost', b3.createNativeBilling(win2, { orderWaitMs: 50 }));
+  assert.equal((await f3.restoreStore()).store, false);
+  await loadUnlock(cfg, 'localhost');
+  assert.equal(isUnlocked(cfg, 'localhost'), false);
+  delete globalThis.window;
+});
+
+test('the iOS app: cancelling the sign-in of a restore is no failure; on Android it stays "failed"', async () => {
+  for (const [platform, reason] of [['ios', 'cancelled'], ['android', 'failed']]) {
+    const win = app({ platform, restore: 'cancel' });
+    const billing = createNativeBilling(win);
+    await billing.start();
+    assert.deepEqual(await billing.restore(), { ok: false, reason });
+  }
   delete globalThis.window;
 });
 

@@ -6,7 +6,10 @@
 //          { product: false } the store answers but has no product (offline);
 //          { owned: true } the account owns the product; { order: 'ok' | 'cancel' | 'fail' | 'pending' };
 //          { price: '€ 1,00' }; { arriveMs: 300 } how long after the order the purchase arrives;
-//          { token: '…' } the purchase token the store-claim sends.
+//          { token: '…' } the purchase token the store-claim sends;
+//          { restore: 'cancel' } the restore's sign-in is cancelled;
+//          { platform: 'ios' } the iOS app (the App Store): like StoreKit without a receipt server, a
+//          start never reports an earlier purchase (only an order or a restore does).
 export function installFakeApp(options = {}, win = globalThis.window) {
   const o = { play: true, product: true, owned: false, order: 'ok', price: '€ 1,00', ...options };
   // what the account owns survives a reload (sessionStorage), as it would at Google Play
@@ -28,7 +31,7 @@ export function installFakeApp(options = {}, win = globalThis.window) {
   save();
   win.Capacitor = {
     isNativePlatform: () => true,
-    getPlatform: () => 'android',
+    getPlatform: () => o.platform ?? 'android',
     Plugins: {},
   };
   // cordova's deviceready is sticky: a listener added after it fired is called at once
@@ -60,12 +63,15 @@ export function installFakeApp(options = {}, win = globalThis.window) {
       };
       return chain;
     },
-    async initialize() {
+    async initialize(platforms) {
+      shared.initialized = platforms;
       ready = true;
+      // StoreKit hands over an earlier purchase only through a restore (or a new order)
+      if (o.platform === 'ios') shared.known = false;
       return [];
     },
     async update() {},
-    owned: ({ id }) => ready && id === 'full_unlock' && shared.owned === true,
+    owned: ({ id }) => ready && id === 'full_unlock' && shared.owned === true && shared.known !== false,
     get: (id) => (ready && o.product && id === 'full_unlock' ? product : undefined),
     async order() {
       shared.orders += 1;
@@ -76,6 +82,7 @@ export function installFakeApp(options = {}, win = globalThis.window) {
       // like Google Play: the order answers first, the purchase arrives a moment later
       setTimeout(() => {
         shared.owned = true;
+        shared.known = true;
         save();
         fire('approved', { finish: () => fire('finished', {}) });
       }, o.arriveMs ?? 300);
@@ -88,6 +95,8 @@ export function installFakeApp(options = {}, win = globalThis.window) {
       ? { purchaseId: o.token ?? 'fake-purchase-token', products: [{ id: 'full_unlock' }] } : undefined),
     async restorePurchases() {
       shared.restores += 1;
+      if (o.restore === 'cancel') return { code: 6777006 }; // the sign-in the App Store asks for, cancelled
+      if (shared.owned) shared.known = true;
       save();
       return undefined;
     },
@@ -95,7 +104,7 @@ export function installFakeApp(options = {}, win = globalThis.window) {
   win.CdvPurchase = {
     store,
     LogLevel: { WARNING: 2 },
-    Platform: { GOOGLE_PLAY: 'android-playstore' },
+    Platform: { GOOGLE_PLAY: 'android-playstore', APPLE_APPSTORE: 'ios-appstore' },
     ProductType: { NON_CONSUMABLE: 'non consumable' },
     ErrorCode: { PAYMENT_CANCELLED: 6777006 },
   };

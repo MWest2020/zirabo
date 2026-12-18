@@ -25,12 +25,29 @@ const DAY_MS = 86400000;
 const normHost = (h) => String(h ?? '').toLowerCase().replace(/\.$/, '');
 
 /**
- * The Android app (Capacitor, docs/how-to/android.md): the same pages, served from inside the app
- * at https://localhost. Its bridge says so before any module runs.
+ * Which of Zirabo's apps this page runs in (Capacitor; the bridge says so before any module runs):
+ * 'android' (docs/how-to/android.md, the pages at https://localhost) or 'ios' (docs/how-to/ios.md,
+ * capacitor://localhost); null on the website and in any other shell.
  */
-export function isNativeApp(win = globalThis.window) {
-  return !!win?.Capacitor?.isNativePlatform?.() && win.Capacitor.getPlatform?.() === 'android';
+export function appPlatform(win = globalThis.window) {
+  if (!win?.Capacitor?.isNativePlatform?.()) return null;
+  const p = win.Capacitor.getPlatform?.();
+  return p === 'android' || p === 'ios' ? p : null;
 }
+
+/** The Android or the iOS app: the same pages, served from inside the app. */
+export function isNativeApp(win = globalThis.window) {
+  return appPlatform(win) !== null;
+}
+
+/** The iOS app (App Store rules: docs/how-to/ios.md). */
+export const isIosApp = (win = globalThis.window) => appPlatform(win) === 'ios';
+
+/**
+ * The app's words for its store: `android` in the Android app (Google Play), `ios` in the iOS app
+ * (the App Store). Outside the apps `android`, as before.
+ */
+export const byStore = (android, ios) => (isIosApp() ? ios : android);
 
 /** Local and preview hosts (Cloudflare Pages previews sit behind Access). Everything else counts as public. */
 export function isPreviewHost(hostname) {
@@ -38,7 +55,7 @@ export function isPreviewHost(hostname) {
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.pages.dev');
 }
 
-/** True when the Klassiek pages may show: on previews and in the Android app always, elsewhere only once klassiekPublic is true. */
+/** True when the Klassiek pages may show: on previews and in the apps always, elsewhere only once klassiekPublic is true. */
 export function klassiekOpen(cfg, hostname) {
   return cfg.platform?.klassiekPublic === true || isPreviewHost(hostname) || isNativeApp();
 }
@@ -248,9 +265,10 @@ export function forgetExtra(game) {
 //           true; anywhere else, before that, it behaves as "off".
 // No payment runs on this site: the code is bought through Bazibo's Stripe Payment Link.
 //
-// The Android app is always "store" (unless `unlock.app` is "off"): the Google Play in-app product
-// (billing-native.js), plus a code the player already has, checked offline as on the site. Never the
-// stub, never the site's payment link (Google Play's Payments policy, docs/how-to/android.md).
+// The apps are always "store" (unless `unlock.app` is "off"): the in-app product (billing-native.js;
+// Google Play in the Android app, the App Store in the iOS app), plus a code the player already has,
+// checked offline as on the site. Never the stub, never the site's payment link (Google Play's
+// Payments policy, docs/how-to/android.md; App Store Review Guideline 3.1.1, docs/how-to/ios.md).
 
 export function unlockMode(cfg, hostname) {
   const unlock = cfg.platform?.unlock ?? {};
@@ -493,12 +511,22 @@ export async function startStore(cfg, hostname, adapter) {
   if (unlockMode(cfg, hostname) !== 'store' || !adapter) return { ok: false, reason: 'off' };
   if (billing) return { ok: true, owned: storeOwned };
   billing = adapter;
-  adapter.onOwnedChange(setStoreOwned);
+  adapter.onOwnedChange((owned) => { if (storeSays(owned)) setStoreOwned(owned); });
   const r = await adapter.start().catch(() => ({ ok: false, reason: 'error' }));
   // no store (offline, a profile without Google Play): the kept answer stays as it is
-  if (r.ok) setStoreOwned(r.owned);
+  if (r.ok && storeSays(r.owned)) setStoreOwned(r.owned);
   return r;
 }
+
+/**
+ * Whether the store's answer outside a restore counts. Google Play lists what the account owns at
+ * every start, so "not owned" there is a refund. StoreKit (the plugin's StoreKit 1 bridge, no receipt
+ * server) only reports transactions it hands the app: after a restart it does not know an earlier
+ * purchase until "Aankoop herstellen", so in the iOS app only "owned" counts, and only a restore that
+ * finds nothing closes the full version again. So an App Store refund is not taken back on a device
+ * that is open already (docs/how-to/ios.md): a € 0,99 risk, against never relocking a buyer.
+ */
+const storeSays = (owned) => owned === true || !isIosApp();
 
 /** Buy the in-app product through Google Play. Resolves { ok, owned?, pending?, reason? }. */
 export async function buyStore() {
