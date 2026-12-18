@@ -28,6 +28,8 @@ const PAGES = [
   ['schenken-10', '/klassiek/schenken/?niveau=10&nr=layout01'],
   ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
+  ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
+  ['legpuzzel-64', '/klassiek/legpuzzel/?niveau=64&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
 ];
 
@@ -155,7 +157,7 @@ function layoutProblems({ rows, columnRows }) {
       }
     }
     // the play area in the middle of its panel, the panel in the middle of the stage, and inside it
-    const board = document.querySelector('.sd-grid, .st-grid, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes');
+    const board = document.querySelector('.sd-grid, .st-grid, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes, .lp-table');
     if (board && shown(board) && panel) {
       const b = board.getBoundingClientRect();
       const pr = panel.getBoundingClientRect();
@@ -292,7 +294,7 @@ for (const size of SIZES) {
       test(`${page}: nothing off screen, spilling or cut off, rows aligned, centred`, async ({ page: p, browserName }) => {
         const errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
-        if (page.endsWith('-10')) await fullVersion(p);
+        if (page.endsWith('-10') || page.endsWith('-64')) await fullVersion(p);
         if (size.lang) {
           await p.addInitScript((l) => {
             localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify(l));
@@ -304,7 +306,7 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
         if (page === 'unlock') {
           await p.locator('#levels [data-locked="true"]').first().click();
           await expect(p.locator('#unlockDialog[open]')).toBeVisible();

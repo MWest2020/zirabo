@@ -12,7 +12,7 @@ const PREVIEW = 'https://feat-test-unlock.honeybomb.pages.dev';
 // every game, with its highest level (never free: the first level is)
 const GAMES = {
   woordzoeker: 'groot', sudoku: 'moeilijk', sterren: '10', kruiswoord: 'groot',
-  woordraden: '6', schenken: '10', tweeling: '6', kiezels: 'vlot',
+  woordraden: '6', schenken: '10', tweeling: '6', kiezels: 'vlot', legpuzzel: '64',
 };
 
 test.use({ serviceWorkers: 'block' });

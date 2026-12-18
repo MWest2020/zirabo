@@ -47,6 +47,10 @@ export const HOWTO = {
     nl: ['Vul rijen met groepjes van vier kiezels.', 'Meer rijen tegelijk tellen meer.', 'Tik: draai. Sleep: opzij. Veeg omlaag: val.'],
     en: ['Fill rows with groups of four pebbles.', 'More rows at once score more.', 'Tap: turn. Drag: move. Swipe down: drop.'],
   },
+  legpuzzel: {
+    nl: ['Sleep elk stukje naar zijn plek.', 'Dichtbij klikt het vast.', 'Het oog: de hele plaat even zien.'],
+    en: ['Drag each piece to its place.', 'Close by, it clicks into place.', 'The eye: see the whole picture.'],
+  },
 };
 
 const UI = {
@@ -185,6 +189,9 @@ const ICONS = {
   drop: '<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M6 20h12"/>',
   pause: '<path d="M9 6v12M15 6v12"/>',
   restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/>',
+  peek: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  edges: '<path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h8v8H8z" stroke-dasharray="2 2.4"/>',
+  ghost: '<path d="M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M3.5 16.5l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/>',
 };
 
 /**

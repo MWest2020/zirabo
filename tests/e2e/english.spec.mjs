@@ -15,6 +15,7 @@ const PAGES = [
   ['schenken', '/klassiek/schenken/?niveau=4&nr=layout01'],
   ['tweeling', '/klassiek/tweeling/?niveau=4&nr=layout01'],
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
+  ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 
@@ -158,6 +159,24 @@ const STATES = [
       return answerFor(d.answers, { kind: 'extra', seed: 'layout01' }, '2026-12-05');
     });
     await page.keyboard.type(answer.toLowerCase());
+    await expect(page.locator('#endCard')).toBeVisible();
+  }],
+  // Legpuzzel: fifteen pieces laid (kept on the device), the last one laid with the keys
+  ['end card (legpuzzel)', '/klassiek/legpuzzel/?niveau=16&nr=layout01', async (page) => {
+    const { generateLegpuzzel } = await import('../../public/js/klassiek/legpuzzel.js');
+    const pz = generateLegpuzzel('layout01', '16');
+    const last = pz.order[0];
+    // written as the next page starts (the page itself saves its own state as it goes)
+    await page.addInitScript((placed) => {
+      if (sessionStorage.getItem('zb-lp')) return;
+      sessionStorage.setItem('zb-lp', '1');
+      localStorage.setItem('honeybomb:v1:klassiek:p:legpuzzel:16:x-layout01', JSON.stringify({ placed, ms: 61000 }));
+    }, pz.pieces.map((p) => p.i).filter((i) => i !== last));
+    await page.reload();
+    await expect(page.locator('#count')).toHaveText('15/16');
+    await page.locator(`.lp-piece[data-i="${last}"]`).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
     await expect(page.locator('#endCard')).toBeVisible();
   }],
   ...[['tweeling', 'endCard'], ['kiezels', 'end'], ['schenken', 'doneCard']].map(([g, id]) => [`end card (${g})`, `/klassiek/${g}/?niveau=${g === 'kiezels' ? 'rustig' : '4'}&nr=layout01`, async (page) => {

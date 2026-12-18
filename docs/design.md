@@ -1178,3 +1178,48 @@ the site, so the app's CSP stays `connect-src 'self'` and the Play Data safety a
   `"preview"` until the Data safety form is changed first (store/forms.md step 11).
 - **The test build** stays out: `scripts/check-no-test-build.mjs` runs on `public/`, `app/www/` and
   the AAB as before (docs/how-to/test-build.md).
+
+## Legpuzzel (18 Dec 2026)
+
+Mark, 18 Dec (mail, 10:04): "Zirabo mag een preview legpuzzel krijgen met 16, 32 of 64 vlakjes. Kijken of
+dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'preview'**: the branch previews,
+`honeybomb.pages.dev` and localhost; off on the public domain and in the app, `scripts/build-app.mjs`), in
+**Klassiekers**. English name: Jigsaw.
+
+- **Levels: 16, 32, 64 pieces.** 4×4; 8×4 on a wide picture and 4×8 on a tall one; 8×8. Endless
+  (`startPage({ archive: false })`): 16 free as often as you like, 32 and 64 in the full version (`needsUnlock`,
+  the same rule as every game).
+- **Pictures** (`public/klassiek/legpuzzel/img/`): six of our own, 4:3 or 3:4 (a polder, a still life, a dune
+  path, painted tiles, a beech wood, a flower stall), made with Imagen through agy for this project; prompts,
+  checksums and how: `data/legpuzzel/PROVENANCE.md` (also in `data/LICENSES.md`). No stock photo, no artist's
+  style, no brand. 180-330 KB each; the service worker caches a picture once it is seen.
+- **The pieces** (`public/js/klassiek/legpuzzel.js`, pure): our own generator. Every inner edge is one curve
+  shared by the two pieces beside it: a round head on a narrow neck on one side, the same curve as the blank
+  on the other, its place along the edge, size and a slight wave from the seed (`rng.js`). Outer edges are
+  straight. A piece is an SVG: the picture clipped to its outline and the cut drawn over it.
+- **The table** (`tableLayout`): the board takes at most 60% of the table one way (under or beside it,
+  whichever gives the bigger board); the loose pieces lie around it in a grid of slots that keeps clear of the
+  board (`scatter`), a little smaller than on the board when the room asks for it (never below 0.3), and
+  take their full size when picked up. A piece never leaves the table.
+- **Playing:** drag a piece; let go within 40% of a cell's shorter side (12-40 px) of its place and it snaps
+  in (`snaps`), else it lies where it was let go (on the board at full size). Or tap a piece and then its
+  place ("Daar hoort dit stukje niet." for another one). Keys: Tab to the tray, the arrows choose a loose
+  piece, Enter or space picks it up, the arrows move a ring over the board, Enter lays it, Escape puts it back.
+  A piece's name says only its number in the tray and whether it is an edge piece.
+- **Tools** (icon buttons with a popover): the count (3/16), **Plaat bekijken** (the whole picture over the
+  board until pressed again), **Alleen randstukjes** (only edge pieces in the tray; off by itself once they
+  all lie), **Voorbeeld op de plaat** (the faint picture on the board, on by default, kept on the device).
+- **The end:** the shared end card over the board ("Klaar", pieces, time, the picture's name), "Bord bekijken"
+  shows the finished picture. Progress (the pieces laid, where the loose ones lie for the same table size,
+  the time) is kept per puzzle on the device.
+- **Look:** its own colour (`--z-jig`, a warm wood brown, light and dark, AA), its own mark and tile (a board
+  with a picture and one piece lifted out), the shared panel, rail, header and tool row.
+- **Tests:** `tests/unit/legpuzzel.test.mjs` (grids per picture, determinism, the pieces tile the picture
+  exactly by area, tab and blank on every inner edge and straight outer edges, interlocking, edge counts,
+  layout, scatter on the table and off the board, the snap, the pictures' size and provenance, free and €1,
+  the flag, wiring); `tests/e2e/legpuzzel.spec.mjs` (tile, a 16-piece puzzle dragged to its end card, a
+  piece let go elsewhere stays loose, tap and tap, the keys, a reload, edge filter, peek, faint picture,
+  locked 32/64, flag off); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
+  end card in both languages).
+- **Not (yet):** pieces do not join each other off the board (only onto it); no rotation; on a 360×640
+  phone the 64 pieces are small (about 25 px a cell).
