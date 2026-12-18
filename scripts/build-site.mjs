@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zirabo's PUBLIC site, https://zirabo.westerweel.work (Cloudflare Pages project "zirabo";
+// Cortibo's PUBLIC site, https://zirabo.westerweel.work (Cloudflare Pages project "zirabo";
 // docs/how-to/public-site.md): the landing page and the privacy policy, nothing else.
 //
 //   node scripts/build-site.mjs            writes dist/site/ (generated, gitignored)
@@ -40,8 +40,8 @@ export const FILES = [
 export function publicPrivacy(html) {
   const swaps = [
     ['  <script src="/js/theme.js"></script>\n', ''],
-    ['<a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">', '<a class="kl-back" href="/" aria-label="Naar de voorpagina van Zirabo">'],
-    ['· <a href="/puzzels/">Puzzels</a>', '· <a href="/">Zirabo</a>'],
+    ['<a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">', '<a class="kl-back" href="/" aria-label="Naar de voorpagina van Cortibo">'],
+    ['· <a href="/puzzels/">Puzzels</a>', '· <a href="/">Cortibo</a>'],
   ];
   for (const [from, to] of swaps) {
     if (html.split(from).length !== 2) throw new Error(`public/privacy/index.html: expected exactly one ${JSON.stringify(from)}`);

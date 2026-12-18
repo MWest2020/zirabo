@@ -1,6 +1,6 @@
-# Zirabo in Play Console: Mark's steps and the form answers
+# Cortibo in Play Console: Mark's steps and the form answers
 
-The app: **Zirabo**, package `work.westerweel.zirabo` (Mark made it in Play Console on 15 Dec 2026).
+The app: **Cortibo**, package `work.westerweel.zirabo` (Mark made it in Play Console on 15 Dec 2026).
 These answers match what the app does: no ads, no account, no tracking, nothing sent over the
 internet by the app, one non-consumable purchase (`full_unlock`) through Google Play behind an adult
 question, a code the player already has checked on the device. If the app changes, check these again.
@@ -15,7 +15,7 @@ answer is a single "No", so the Console is quicker).
 ## The steps, in order
 
 1. **API access.** Users and permissions › `bazibo-release@bazibo-release.iam.gserviceaccount.com`
-   › App permissions › Add app › `Zirabo` › tick:
+   › App permissions › Add app › `Cortibo` › tick:
    - `View app information (read-only)`
    - `Manage store presence`
    - `Release apps to testing tracks`
@@ -25,7 +25,7 @@ answer is a single "No", so the Console is quicker).
    by API (step 2).
 2. **First upload** (only if the agent reports the API could not do it). Test and release › Testing ›
    Internal testing › Create new release › upload `zirabo-1.0.0-1.aab` (draft release `android-1.0.0`
-   in MWest2020/zirabo, "Zirabo Android 1.0.0") › Release name `1.0.0` › Next › Save. Play App
+   in MWest2020/zirabo, "Cortibo Android 1.0.0") › Release name `1.0.0` › Next › Save. Play App
    Signing: accept "Google manages the app signing key".
 3. **Product.** Monetise with Play › Products › One-time products › Create one-time product:
    - Product ID: `full_unlock`
@@ -34,14 +34,14 @@ answer is a single "No", so the Console is quicker).
    - Purchase option: `Buy`, backwards compatible
    - Price: `EUR 1,00` (let Play convert the other countries)
    - Activate.
-4. **Testers.** Internal testing › Testers › Create email list `Zirabo testers` with your own Google
+4. **Testers.** Internal testing › Testers › Create email list `Cortibo testers` with your own Google
    account › Save. Settings (of the developer account) › License testing: the same account (test
    purchases, no money moves). Then Internal testing › the 1.0.0 release › Roll out to internal testing.
 5. **On the phone**, from the testing link: buy, restart (also offline), `Aankoop herstellen` after a
    reinstall, a Bazibo code through `Al een code?`, the Sudoku and Woordzoeker archive open.
 6. **Privacy policy.** Policy › App content › Privacy policy › URL:
-   `https://zirabo.westerweel.work/privacy/`
-   (Zirabo's public site, live since 16 Dec 2026: the page `public/privacy/`, Dutch and English;
+   `https://cortibo.nl/privacy/` (until 18 Dec 2026 `https://zirabo.westerweel.work/privacy/`, which keeps working)
+   (Cortibo's public site, live since 16 Dec 2026: the page `public/privacy/`, Dutch and English;
    docs/how-to/public-site.md). If you already entered the GitHub address, replace it with this one:
    Play asks for a plain, non-editable page, and a GitHub file view is not always accepted by review.
 7. **App access.** App content › App access › `All functionality in my app is available without any access restrictions`.
@@ -99,7 +99,7 @@ answer is a single "No", so the Console is quicker).
 13. **Store settings.** Grow users › Store presence › Store settings:
     - App or game: `Game`; Category: `Word`
     - Tags: `Puzzle`, `Word`, `Sudoku` (as far as Play offers them)
-    - E-mail: `mark@westerweel.work`; Website: `https://zirabo.westerweel.work/` (`scripts/play-listing.py`
+    - E-mail: `mark@westerweel.work`; Website: `https://cortibo.nl/` (`scripts/play-listing.py`
       sets it too)
 14. **Store listing** (only if the agent reports the API could not do it): the texts in
     `store/listing-nl.md` (Dutch, default) and `store/listing-en.md` (English); graphics:

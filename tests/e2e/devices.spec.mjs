@@ -55,7 +55,7 @@ async function openSite(page, path, flags) {
 
 const ON = { 'code-tellen': true, 'apparaten-vergeten': true, 'code-ophalen': true };
 const OFF = { 'code-tellen': false, 'apparaten-vergeten': false, 'code-ophalen': false };
-const BAZIBO_LINE = 'Deze Bazibo-code werkt op 3 apparaten in Zirabo. Je kunt oude apparaten zelf weghalen.';
+const BAZIBO_LINE = 'Deze Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt oude apparaten zelf weghalen.';
 
 async function enterCode(page, code) {
   await page.locator('#codeBtn').click();
@@ -113,7 +113,7 @@ test('code-tellen: on 3 devices already (409) the code is refused, and forgettin
   const code = await signCode(22);
   await openSite(page, '/puzzels/instellingen/', ON);
   await enterCode(page, code);
-  await expect(page.locator('#codeResult')).toHaveText('Deze code staat al op 3 apparaten met Zirabo.');
+  await expect(page.locator('#codeResult')).toHaveText('Deze code staat al op 3 apparaten met Cortibo.');
   await expect(page.locator('#codeWording')).toHaveText(BAZIBO_LINE);
   await expect(page.locator('#forgetThis')).toHaveCount(0);
   await page.locator('#forgetOthers').click();
@@ -168,7 +168,7 @@ test('app, code-ophalen: a Google Play buyer gets the code as plain text; no lin
   await page.locator('#claimBtn').click();
   await passGate(page);
   await expect(page.locator('#claimCode')).toHaveValue(code);
-  await expect(page.locator('#claimWording')).toHaveText('Werkt op 10 apparaten in Zirabo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
+  await expect(page.locator('#claimWording')).toHaveText('Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
   expect(calls).toEqual([{ path: 'store-claim', body: { store: 'play', package: 'work.westerweel.zirabo', product: 'full_unlock', token: 'tok-play-1' } }]);
   const dialog = page.locator('#unlockDialog');
   await expect(dialog.locator('a')).toHaveCount(0);

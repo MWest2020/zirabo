@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Screenshots for Zirabo's Play listing (store/screenshots/<lang>/<device>/), the pages as the app shows
+// Screenshots for Cortibo's Play listing (store/screenshots/<lang>/<device>/), the pages as the app shows
 // them: tests/fake-play.mjs stands in for the app with the full version owned (so no level is locked and
 // the home sells nothing), every how-to card already seen, the platform in Dutch (nl) or English (en).
 //   phone   1080×1920 (360×640 at 3×), 9:16 as Play asks for phone screenshots

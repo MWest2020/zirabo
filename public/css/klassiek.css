@@ -1,4 +1,4 @@
-/* Zirabo's pages: the puzzle home (/puzzels/) and the Klassiek games. Colours and fonts in
+/* Cortibo's pages: the puzzle home (/puzzels/) and the Klassiek games. Colours and fonts in
    zirabo.css: warm paper, dark ink, one colour per puzzle (data-game). Calm: no fuse, no flashing,
    room to think. One header, one button and one switch for every puzzle. */
 
@@ -497,7 +497,7 @@ dialog p { margin: 0 0 10px; }
 :is(.kl-code textarea, .kl-gate input):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
 .kl-preview-note { font-size: .87rem; color: var(--z-ink-soft); border-left: 3px solid var(--z-line-strong); padding-left: 10px; }
 
-/* ---------- home: one big tile per puzzle (the feel of Bazibo's home, Zirabo's calm colours) ---------- */
+/* ---------- home: one big tile per puzzle (the feel of Bazibo's home, Cortibo's calm colours) ---------- */
 
 .z-home {
   position: relative;
@@ -1344,7 +1344,7 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-glyph { fill: var(--z-ink); }
 .z-art .a-hole { fill: none; stroke: var(--z-ink); stroke-width: 1.6; }
 
-/* ---------- kiezels (groups of four pebbles in a tray of 11 by 18: Zirabo's calm falling game) ---------- */
+/* ---------- kiezels (groups of four pebbles in a tray of 11 by 18: Cortibo's calm falling game) ---------- */
 
 /* the tray is tall and narrow: as high as the stage allows under "Hierna" (52px), the panel hugs it */
 .kz-main .kz-tray {

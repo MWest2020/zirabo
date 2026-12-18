@@ -1,4 +1,4 @@
-// Kiezels: Zirabo's calm falling-pebbles game (rules only, no DOM; kiezels-app.js draws it).
+// Kiezels: Cortibo's calm falling-pebbles game (rules only, no DOM; kiezels-app.js draws it).
 //
 // The rules (docs/design.md#kiezels-17-dec-2026):
 // - Groups of FOUR pebbles fall into a tray 11 wide and 18 high: the seven ways four cells can join

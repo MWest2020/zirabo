@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Zirabo's two fonts (public/fonts/), made from the upstream variable fonts in google/fonts:
-#   Newsreader (headings, served as "Zirabo Serif"): optical size pinned at 36, weight 500-700
-#   Public Sans (text and puzzles, served as "Zirabo Sans"): weight 400-800
+# Cortibo's two fonts (public/fonts/), made from the upstream variable fonts in google/fonts:
+#   Newsreader (headings, served as "Cortibo Serif"): optical size pinned at 36, weight 500-700
+#   Public Sans (text and puzzles, served as "Cortibo Sans"): weight 400-800
 # both cut to Latin-1 plus the punctuation, arrows and euro sign the pages use. SIL OFL 1.1; the
 # licences sit beside the fonts (public/fonts/OFL-*.txt) and in /licenses.txt.
 #

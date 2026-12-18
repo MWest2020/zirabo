@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys Zirabo's PUBLIC site (the landing page and the privacy policy, scripts/build-site.mjs) to the
+# Deploys Cortibo's PUBLIC site (the landing page and the privacy policy, scripts/build-site.mjs) to the
 # Cloudflare Pages project "zirabo": https://zirabo.westerweel.work (docs/how-to/public-site.md).
 # The puzzles never go here: they stay on the acceptance site (project "honeybomb", behind Access,
 # scripts/deploy.sh).

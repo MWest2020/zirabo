@@ -32,7 +32,7 @@ test('the host rule: one label before honeybomb.pages.dev, nothing else', () => 
   ];
   const no = [
     'honeybomb.pages.dev', // the production deployment (behind Access, but it is production)
-    'honeybomb.westerweel.work', // production's own domain
+    'honeybomb.westerweel.work', 'cortibo.nl', 'www.cortibo.nl', // production's own domains
     'zirabo.westerweel.work', 'zirabo.pages.dev', 'x.zirabo.pages.dev', // the public site
     'x.honeybomb.pages.dev.evil.com',
     'a.b.honeybomb.pages.dev', // two labels

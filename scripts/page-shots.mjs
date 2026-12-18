@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Screenshots of every Zirabo page at four sizes, light and dark, Dutch and English, for a visual
+// Screenshots of every Cortibo page at four sizes, light and dark, Dutch and English, for a visual
 // review (alignment, spacing, overflow). Needs a running server (npm run dev) or ZB_URL.
 //   node scripts/page-shots.mjs <out-dir> [page-filter]
 // ZB_SIZES=s360,s1280 ZB_THEMES=light ZB_LANGS=nl narrow it down.

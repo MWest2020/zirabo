@@ -33,7 +33,7 @@ new checksum. Puzzles already generated do not change unless they are regenerate
 
 ## Legpuzzel pictures
 
-The six pictures of Legpuzzel (`public/klassiek/legpuzzel/img/*.jpg`) are Zirabo's own: made for this
+The six pictures of Legpuzzel (`public/klassiek/legpuzzel/img/*.jpg`) are Cortibo's own: made for this
 project on 18 Dec 2026 with Imagen through the Antigravity CLI, from prompts that ask for original work
 (no stock photo, no existing artwork, no brand). Prompts, checksums and how they were made:
 [legpuzzel/PROVENANCE.md](legpuzzel/PROVENANCE.md).
