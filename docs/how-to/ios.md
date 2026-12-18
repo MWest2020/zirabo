@@ -15,7 +15,7 @@ App Review from here: **Submit for Review is Mark's click**.
 | What | Value |
 | --- | --- |
 | Team ID | `3FWK4VPKK8` (Mark Westerweel, individual; the same team as Bazibo and Nines) |
-| Bundle ID | `work.westerweel.zirabo`, registered through the API as "Cortibo" (id `9TLG7ZLRJK`, In-App Purchase on) |
+| Bundle ID | `work.westerweel.zirabo`, registered through the API as "Zirabo" (kept at the rename) (id `9TLG7ZLRJK`, In-App Purchase on) |
 | Certificate | Apple Distribution: Mark Westerweel (id `KP395V3XTH`, until 2 Dec 2027; Bazibo's) |
 | Profile | "Zirabo App Store", App Store distribution (id `R3TSX6D63V`, until 2 Dec 2027) |
 | App Store Connect app | Mark creates it once by hand (below); the API cannot |

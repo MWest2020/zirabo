@@ -1,6 +1,6 @@
 # Cortibo's public site and the acceptance site
 
-Two Cloudflare Pages projects in Mark's account, kept apart on purpose (Mark, 15 Dec 2026: "zirabo.westerweel.work
+Two Cloudflare Pages projects in Mark's account, kept apart on purpose (Mark, 15 Dec 2026: "Zirabo.westerweel.work
 was ook goed. Beter zelfs"):
 
 | | Public site | Acceptance site |
