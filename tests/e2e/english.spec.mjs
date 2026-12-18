@@ -174,6 +174,7 @@ const STATES = [
     await page.addInitScript((placed) => {
       if (sessionStorage.getItem('zb-lp')) return;
       sessionStorage.setItem('zb-lp', '1');
+      localStorage.setItem('honeybomb:v1:klassiek:how:legpuzzel', '1');
       localStorage.setItem('honeybomb:v1:klassiek:p:legpuzzel:16:x-layout01', JSON.stringify({ placed, ms: 61000 }));
     }, pz.pieces.map((p) => p.i).filter((i) => i !== last));
     await page.reload();

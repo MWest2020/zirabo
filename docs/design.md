@@ -1225,7 +1225,10 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   the flag, wiring); `tests/e2e/legpuzzel.spec.mjs` (tile, a 16-piece puzzle dragged to its end card, a
   piece let go elsewhere stays loose, tap and tap, the keys, a reload, edge filter, peek, faint picture,
   locked 32/64, 32 on a phone in turns and a piece back into the tray, a phone that never offers 64 and plays a
-  64 begun elsewhere as 32, the smallest phone with 16 only, flag off); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
+  64 begun elsewhere as 32, the smallest phone with 16 only, flag off); `tests/unit/foto.test.mjs` and
+  `tests/e2e/legpuzzel-foto.spec.mjs` (a JPEG with EXIF orientation 6 comes out upright and 3:4, red on top,
+  kept on the device, no request leaves the page, reload, the last photo back, a file that is no picture, the
+  camera input, flag off and a photo that is gone); `layout.spec.mjs` (16 and 64 at six sizes), `english.spec.mjs` (the page and its
   end card in both languages).
 - **Reviewed** by agy (Gemini): code and shots. Taken: the packed tray in turns (no holes at the start, no
   pieces in thin strips beside the board, none smaller than 32 px), peek off when a piece is picked, placed
@@ -1241,4 +1244,21 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   new puzzle, the tile then goes on with that one (the platform keeps one unfinished new puzzle per game). A
   window made smaller mid-game keeps the size being played in the switch; the switch follows the table on every
   resize.
+- **Your own photo** (flag `legpuzzel-foto`, 'preview'; Mark, 18 Dec: "een leuke feature is een foto maken en
+  die puzzlen? Of uit gallery"): **Eigen foto** under the game opens a card with **Foto maken** (`<input type=file
+  accept="image/*" capture="environment">`: the camera where there is one) and **Uit galerij kiezen** (the same
+  without `capture`: the browser's or the app's own picker). The project has no Capacitor camera plugin, so the
+  app uses the same inputs in its WebView: on Android Capacitor's file chooser starts the camera app by an intent
+  through the existing FileProvider, without the `CAMERA` permission (which stays undeclared; the manifest's `<queries>`
+  for `IMAGE_CAPTURE` lets Android 11+ show it the camera app); iOS builds never
+  carry the flag (no test builds), so `Info.plist` declares no camera yet (docs/how-to/ios.md has the NL/EN usage
+  strings for the day it goes on; `tests/unit/foto.test.mjs` guards both). The photo (`public/js/klassiek/foto.js`) is read as a
+  data URL (the pages' policy allows `data:` images, not `blob:`), decoded by an `<img>` (the browser turns it
+  upright by its EXIF orientation), cut to 4:3 or 3:4 from the middle, at most 1200 px, a JPEG at 0.82, and kept
+  in this device's storage only (one photo; a new one takes its place). Nothing is uploaded or sent: no request
+  in the code, checked by the tests (no request leaves the page while a photo is chosen). Its puzzle has a seed
+  of its own (`foto` and eight characters, which `randomSeed()` never makes), so the address, a reload and the
+  tile go on with it; **Je vorige foto** brings it back from another puzzle. A photo puzzle whose photo is gone
+  plays one of our pictures and says so; a saved game belongs to its picture (`pic`). The privacy page says it
+  ("nu alleen in testversies").
 - **Not (yet):** pieces do not join each other off the board (only onto it); no rotation.

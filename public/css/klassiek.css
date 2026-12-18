@@ -1686,3 +1686,9 @@ dialog p { margin: 0 0 10px; }
 }
 :where(:root[data-theme="dark"]) .kl[data-game="kruiswoord"] .kl-panel { background: var(--z-surface); }
 :where(:root[data-theme="dark"]) .kw-cell { background: var(--z-surface-2); }
+
+/* Legpuzzel's "Eigen foto" card: like the unlock card, its buttons one under the other at every size */
+#fotoDialog { width: min(380px, calc(100vw - 32px)); }
+#fotoDialog h2 { font-family: var(--font-display); }
+#fotoDialog .kl-actions { flex-direction: column; }
+#fotoDialog .kl-actions > .kl-btn { width: 100%; }

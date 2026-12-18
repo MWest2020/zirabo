@@ -148,7 +148,9 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   place (it snaps in when close), or tap a piece and then its place, or use the keys; a look at the whole
   picture, only the edge pieces, a faint picture on the board. 16 pieces free, 32 and 64 in the full
   version. Off on the public domain and in the app. Rules `public/js/klassiek/legpuzzel.js`, page
-  `legpuzzel-app.js`: [docs/design.md](docs/design.md#legpuzzel-18-dec-2026).
+  `legpuzzel-app.js`: [docs/design.md](docs/design.md#legpuzzel-18-dec-2026). A small screen never offers
+  sizes whose pieces get too small. With the flag `legpuzzel-foto` (preview) **Eigen foto**: take a photo or pick
+  one from the gallery and do it as a jigsaw; the photo stays on the device (`public/js/klassiek/foto.js`).
 
 - **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
   the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;

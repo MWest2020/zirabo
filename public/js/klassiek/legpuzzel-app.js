@@ -12,7 +12,8 @@ import {
   generateLegpuzzel, LEG_LEVELS, LEG_LABELS, pictureUrl, piecePath, pieceBox, tableLayout, trayFit, packTray,
   inBox, clampCentre, targetCentre, snaps, cellAt, validPlaced, levelsThatFit, fallbackLevel,
 } from './legpuzzel.js';
-import { loadProgress, saveProgress, formatTime, loadPref, savePref, rememberExtra } from './platform.js';
+import { loadProgress, saveProgress, formatTime, loadPref, savePref, rememberExtra, flagOn } from './platform.js';
+import { isPhotoSeed, loadPhoto, savePhoto, photoPicture, processPhoto } from './foto.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
@@ -48,15 +49,18 @@ const st = {
   offered: '', // the levels the switch offers now (levelsThatFit)
   smaller: '', // why the level asked for was not played
   remember: false, // a smaller size than asked for: it becomes the tile's puzzle once a piece is laid
+  foto: false, // flag legpuzzel-foto: the player's own photo as the picture
+  lost: false, // a photo puzzle whose photo is gone: nothing is saved until a piece is laid
 };
 
 async function boot() {
   const ctx = await startPage({ game: GAME, levels: LEG_LEVELS, defaultLevel: '16', flag: 'legpuzzel', archive: false });
   if (!ctx) return;
   st.ctx = ctx;
+  st.foto = flagOn(ctx.cfg, 'legpuzzel-foto', ctx.host);
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, LEG_LABELS);
-  renderMore(ctx);
+  more();
   // a level whose pieces would be too small on this screen is never offered; asked for (a link, the
   // tile's remembered level, a puzzle left unfinished on a bigger screen), the same picture comes in
   // the biggest size that fits. The saved game of the size asked for stays until a piece is laid here
@@ -75,9 +79,18 @@ async function boot() {
       `${was} pieces get too small on this screen: this picture in ${ctx.level}.`);
   }
   offerLevels(fits);
-  const pz = generateLegpuzzel(ctx.pick.seed, ctx.level);
+  // a photo puzzle (its seed starts with "foto"): the photo kept on this device for that seed. Gone (a
+  // newer photo took its place, the flag is off, the storage was cleared): one of our pictures, afresh.
+  let pictures;
+  let lost = false;
+  if (isPhotoSeed(ctx.pick.seed)) {
+    const photo = st.foto ? loadPhoto() : null;
+    if (photo?.seed === ctx.pick.seed) pictures = [photoPicture(photo)];
+    else lost = true;
+  }
+  const pz = generateLegpuzzel(ctx.pick.seed, ctx.level, pictures);
   st.pz = pz;
-  const url = pictureUrl(pz.picture);
+  const url = pz.picture.url ?? pictureUrl(pz.picture);
   $('app').dataset.picture = pz.picture.id;
   // the picture is fetched once: the board's faint picture, the peek and the pieces' pattern take it
   // when it is in (several requests at once for the same file each went over the wire in WebKit)
@@ -90,7 +103,11 @@ async function boot() {
   }, { once: true });
   img.src = url;
 
-  const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  // a saved game belongs to its picture (a game kept for a photo that is gone is not this one)
+  let saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  if (saved?.pic && saved.pic !== pz.picture.id) saved = null;
+  st.lost = lost;
+  if (lost && !saved) st.smaller = (st.smaller ? `${st.smaller} ` : '') + tx('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.', 'That photo is no longer on this device: this is one of our pictures.');
   let ms = 0;
   if (saved && validPlaced(saved.placed, pz)) {
     for (const i of saved.placed) st.placed.add(i);
@@ -153,6 +170,79 @@ function buildPieces() {
 
 const r2 = (x) => Math.round(x * 100) / 100;
 
+/** The bar under the game: "Nieuwe puzzel" and, with the flag legpuzzel-foto, "Eigen foto". */
+function more() {
+  renderMore(st.ctx);
+  if (!st.foto) return;
+  const b = h('button', { type: 'button', class: 'kl-btn', id: 'fotoBtn' }, tx('Eigen foto', 'Your own photo'));
+  b.addEventListener('click', openFoto);
+  $('newPuzzle')?.after(b);
+}
+
+/**
+ * "Eigen foto": take a photo or pick one from the gallery (the browser's or the app's own picker; the
+ * capture input asks for the camera where the device has one). The photo stays on this device.
+ */
+function openFoto() {
+  let dlg = $('fotoDialog');
+  if (!dlg) {
+    dlg = h('dialog', { id: 'fotoDialog', 'aria-labelledby': 'fotoTitle' });
+    $('app').append(dlg);
+  }
+  dlg.textContent = '';
+  const camera = h('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'fotoCamera', hidden: true });
+  const pick = h('input', { type: 'file', accept: 'image/*', id: 'fotoKies', hidden: true });
+  const note = h('p', { class: 'kl-hint', id: 'fotoStatus', role: 'status' });
+  const take = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fotoMaken' }, tx('Foto maken', 'Take a photo'));
+  const gallery = h('button', { type: 'button', class: 'kl-btn', id: 'fotoGalerij' }, tx('Uit galerij kiezen', 'Choose from gallery'));
+  const cancel = h('button', { type: 'button', class: 'kl-btn', id: 'fotoAnnuleren' }, tx('Annuleren', 'Cancel'));
+  take.addEventListener('click', () => camera.click());
+  gallery.addEventListener('click', () => pick.click());
+  cancel.addEventListener('click', () => dlg.close());
+  const kept = loadPhoto();
+  const again = kept && kept.seed !== st.ctx.pick.seed
+    ? h('button', { type: 'button', class: 'kl-btn', id: 'fotoVerder' }, tx('Je vorige foto', 'Your last photo'))
+    : null;
+  again?.addEventListener('click', () => location.replace(puzzleUrl(GAME, st.ctx.level, { seed: kept.seed })));
+  // a photo still being read when the card closes is dropped (it never replaces the kept one)
+  let turn = 0;
+  dlg.addEventListener('close', () => { turn += 1; }, { once: true });
+  const chosen = async (input) => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const mine = turn;
+    note.textContent = tx('Even geduld…', 'One moment…');
+    for (const b of [take, gallery, again]) if (b) b.disabled = true;
+    try {
+      let photo = await processPhoto(file);
+      // a busy photo that does not fit the storage: once more, smaller
+      if (mine === turn && !savePhoto(photo)) {
+        photo = await processPhoto(file, { seed: photo.seed, max: 900, quality: 0.7 });
+        if (mine === turn && !savePhoto(photo)) throw new Error('storage');
+      }
+      if (mine !== turn) return;
+      location.replace(puzzleUrl(GAME, st.ctx.level, { seed: photo.seed }));
+    } catch (e) {
+      if (mine !== turn) return;
+      note.textContent = e?.message === 'storage'
+        ? tx('Er is op dit apparaat geen plek om de foto te bewaren.', 'There is no room on this device to keep the photo.')
+        : tx('Deze foto kan de puzzel niet lezen. Kies een andere.', 'The puzzle cannot read this photo. Choose another one.');
+      for (const b of [take, gallery, again]) if (b) b.disabled = false;
+    }
+  };
+  camera.addEventListener('change', () => chosen(camera));
+  pick.addEventListener('change', () => chosen(pick));
+  dlg.append(
+    h('h2', { id: 'fotoTitle' }, tx('Eigen foto', 'Your own photo')),
+    h('p', {}, tx('Maak een foto of kies er een uit je galerij, en leg hem als puzzel.', 'Take a photo or choose one from your gallery, and do it as a jigsaw.')),
+    h('p', { class: 'kl-hint' }, tx('De foto blijft op dit apparaat. Hij wordt nergens heen gestuurd.', 'The photo stays on this device. It is never sent anywhere.')),
+    note, camera, pick,
+    h('div', { class: 'kl-actions' }, take, gallery, again, cancel),
+  );
+  dlg.showModal();
+}
+
 /**
  * The level switch offers the levels this table holds (and the one being played, after a turn of the
  * phone). Drawn again only when that changes; the switch keeps its height, so the table does not change.
@@ -165,7 +255,7 @@ function offerLevels(fits) {
   st.offered = key;
   ctx.levels = levels;
   bindLevels(ctx, LEG_LABELS);
-  renderMore(ctx);
+  more();
 }
 
 /** Measures the table and lays out the board, the tray and every piece (again after a resize). */
@@ -588,7 +678,7 @@ function finish(ms, fresh) {
   // the finished picture takes the whole table
   layout(true);
   bindLevels(ctx, LEG_LABELS);
-  renderMore(ctx);
+  more();
   $('tools').hidden = true;
   if (fresh) {
     showEnd({ title: tx('Klaar', 'Done'), lines: [[tx('Stukjes', 'Pieces'), pz.pieces.length], [tx('Tijd', 'Time'), formatTime(ms)]], note: name });
@@ -598,9 +688,10 @@ function finish(ms, fresh) {
 function persist() {
   const { ctx, pz } = st;
   if (!ctx || !pz || !st.watch || !st.W) return;
+  if (st.lost && !st.placed.size && !st.free.size) return;
   const free = {};
   for (const [i, q] of st.free) free[i] = [Math.round((q.x / st.W) * 1000) / 1000, Math.round((q.y / st.H) * 1000) / 1000];
-  saveProgress(GAME, ctx.level, ctx.pick.id, { placed: [...st.placed], free, ms: Math.round(st.watch.value()) });
+  saveProgress(GAME, ctx.level, ctx.pick.id, { pic: pz.picture.id, placed: [...st.placed], free, ms: Math.round(st.watch.value()) });
 }
 
 boot();
