@@ -27,12 +27,17 @@ test('the strings: the groups in English and Dutch', () => {
   assert.equal(STRINGS.nl.missed, 'Gemiste woorden');
   assert.equal(STRINGS.en.theWords, 'The words');
   assert.equal(STRINGS.nl.theWords, 'De woorden');
+  assert.equal(STRINGS.en.showWord, '{w}: show it on the comb');
+  assert.equal(STRINGS.nl.showWord, '{w}: toon het op de raat');
 });
 
 test('wiring: the flag, the card\'s groups, the pill row steps aside', () => {
   const app = read('public/js/app.js');
   assert.match(app, /state\.endWords = flagOn\(state\.cfg, 'honeybomb-woorden', location\.hostname\)/);
   assert.match(app, /if \(state\.endWords\) box\.appendChild\(endWords\(entry\)\)/);
+  // the old lines step aside for the card's words
+  assert.match(app, /if \(!state\.endWords && entry\.missed\?\.length\)/);
+  assert.match(app, /if \(!state\.endWords && entry\.bonus\?\.length\)/);
   for (const g of ["group('found'", "group('missed'", "group('bonus'"]) assert.ok(app.includes(g), g);
   const css = read('public/css/style.css');
   assert.match(css, /\.app\[data-end-words\]:has\(> \.result:not\(\[hidden\]\)\) > \.slots \{ display: none; \}/);

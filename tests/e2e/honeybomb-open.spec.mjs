@@ -163,8 +163,9 @@ test.describe('Honeybomb: the open clock (flag kiss on)', () => {
     await expect(page.locator('#resFound b')).toHaveText(`1/${puzzle.words.length}`);
     await expect(page.locator('#resTime b')).toHaveText(/^0:4[12]$/);
     await expect(page.locator('.slot.missed')).toHaveCount(puzzle.words.length - 1);
-    await expect(page.locator('#result .missed')).toContainText('Missed words');
-    for (const x of puzzle.words.slice(1)) await expect(page.locator('#result .missed')).toContainText(x.word.toUpperCase());
+    // the missed words in the card (flag honeybomb-woorden, on at localhost; off: the line '#result .missed')
+    await expect(page.locator('#result #resWords .ew-missed h3')).toContainText('Missed words');
+    for (const x of puzzle.words.slice(1)) await expect(page.locator('#result #resWords .ew-missed')).toContainText(x.word.toUpperCase());
     await expect(page.locator('#result .emoji-row')).toHaveText(new RegExp(`^🟩⬛{${puzzle.words.length - 1}}$`, 'u'));
     // the clock stands still now
     const shown = await page.locator('#clock').textContent();

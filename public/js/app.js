@@ -942,19 +942,20 @@ function showResult(entry, stats, revisit) {
   row.setAttribute('aria-hidden', 'true');
   box.appendChild(row);
 
-  if (entry.missed?.length) {
+  // the words in the card (flag honeybomb-woorden) take the place of the two lines below
+  if (state.endWords) box.appendChild(endWords(entry));
+  if (!state.endWords && entry.missed?.length) {
     const p = document.createElement('p');
     p.className = 'missed';
     p.textContent = `${t(L, 'missed')}: ${entry.missed.map((w) => w.toUpperCase()).join(', ')}`;
     box.appendChild(p);
   }
-  if (entry.bonus?.length) {
+  if (!state.endWords && entry.bonus?.length) {
     const p = document.createElement('p');
     p.className = 'bonus-list';
     p.textContent = `${t(L, 'bonusFound')}: ${entry.bonus.map((w) => w.toUpperCase()).join(', ')}`;
     box.appendChild(p);
   }
-  if (state.endWords) box.appendChild(endWords(entry));
 
   if (state.practice) {
     showPracticeActions(box);
@@ -1047,16 +1048,19 @@ function showResult(entry, stats, revisit) {
 
 /**
  * The round's words for the result card (flag honeybomb-woorden): found (in the order found), missed (short
- * to long; a tap shows its place on the comb) and the bonus words, each group only when it has a word.
+ * to long) and the bonus words, each group only when it has a word. Where the comb stands beside the card
+ * (a wide screen), a missed word is a button that shows its place on the comb; on a phone the card lies
+ * over the comb, so there it is a plain word.
  */
 function endWords(entry) {
   const L = state.lang;
   const all = state.puzzle.words.map((w) => w.word);
-  const missed = (entry.missed ?? []).filter((w) => all.includes(w));
+  const missed = [...new Set(entry.missed ?? [])].filter((w) => all.includes(w));
   const order = state.round?.found?.length ? state.round.found.map((f) => f.word) : all;
-  const found = [...new Set(order)].filter((w) => all.includes(w) && !missed.includes(w));
-  for (const w of all) if (!missed.includes(w) && !found.includes(w)) found.push(w);
+  const found = entry.found === 0 ? [] : [...new Set(order)].filter((w) => all.includes(w) && !missed.includes(w));
+  if (entry.found !== 0) for (const w of all) if (!missed.includes(w) && !found.includes(w)) found.push(w);
   const byLength = (a, b) => a.length - b.length || a.localeCompare(b);
+  const combInSight = window.matchMedia?.('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches ?? false;
   const sec = document.createElement('section');
   sec.className = 'end-words';
   sec.id = 'resWords';
@@ -1072,12 +1076,14 @@ function endWords(entry) {
     n.textContent = String(words.length);
     h.append(`${title} `, n);
     const ul = document.createElement('ul');
+    ul.setAttribute('role', 'list'); // a list without bullets is still a list (Safari)
     ul.setAttribute('aria-labelledby', h.id);
     for (const w of words) {
       const li = document.createElement('li');
       const x = document.createElement(button ? 'button' : 'span');
       if (button) {
         x.type = 'button';
+        x.setAttribute('aria-label', t(L, 'showWord', { w: w.toUpperCase() }));
         x.addEventListener('click', () => showWordPath(w));
       }
       x.textContent = w.toUpperCase();
@@ -1088,7 +1094,7 @@ function endWords(entry) {
     sec.appendChild(g);
   };
   group('found', t(L, 'foundWords'), found);
-  group('missed', t(L, 'missed'), missed.slice().sort(byLength), true);
+  group('missed', t(L, 'missed'), missed.sort(byLength), combInSight);
   group('bonus', t(L, 'bonusFound'), [...new Set(entry.bonus ?? [])]);
   return sec;
 }

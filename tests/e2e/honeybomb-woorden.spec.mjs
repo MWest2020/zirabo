@@ -111,14 +111,24 @@ test('honeybomb-woorden: after Finish the card shows the words found, missed and
   const missed = puzzle.words.slice(1).map((x) => x.word).sort((a, b) => a.length - b.length || a.localeCompare(b));
   await expect(words.locator('.ew-missed h3')).toHaveText(`Missed words ${missed.length}`);
   await expect(words.locator('.ew-missed li')).toHaveText(missed.map((x) => x.toUpperCase()));
-  await expect(words.locator('.ew-missed li button')).toHaveCount(missed.length);
   if (bonus) await expect(words.locator('.ew-bonus li')).toHaveText([bonus.toUpperCase()]);
   else await expect(words.locator('.ew-bonus')).toHaveCount(0);
-  // every word stands once: the pill row above the comb steps aside
+  // every word stands once: the pill row above the comb steps aside, the old lines are gone
   await expect(page.locator('#slots')).toBeHidden();
-  // a missed word shows its place on the comb
-  await words.locator('.ew-missed li button').first().click();
-  await expect(page.locator('#app')).toHaveAttribute('data-phase', 'over');
+  await expect(card.locator('p.missed, p.bonus-list')).toHaveCount(0);
+  const vp = page.viewportSize();
+  if (vp.width >= 960 && vp.width / vp.height >= 5 / 4) {
+    // the comb beside the card: a missed word is a button that shows its place on the comb
+    const first = puzzle.words.find((x) => x.word === missed[0]);
+    const b = words.locator('.ew-missed li button').first();
+    await expect(words.locator('.ew-missed li button')).toHaveCount(missed.length);
+    await expect(b).toHaveAttribute('aria-label', `${missed[0].toUpperCase()}: show it on the comb`);
+    await b.click();
+    await expect(page.locator('.tile.active')).toHaveCount(new Set(first.path).size);
+  } else {
+    // the card lies over the comb: plain words
+    await expect(words.locator('.ew-missed li button')).toHaveCount(0);
+  }
   // readable at four sizes: inside the window, no word cut off
   for (const [vw, vh] of [[360, 640], [390, 844], [768, 1024], [1280, 800]]) {
     await page.setViewportSize({ width: vw, height: vh });
@@ -129,7 +139,7 @@ test('honeybomb-woorden: after Finish the card shows the words found, missed and
     const cut = await words.locator('li > *').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
     expect(cut, `${vw}×${vh}`).toBe(0);
     const size = await words.locator('li > *').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-    expect(size).toBeGreaterThanOrEqual(14);
+    expect(size).toBeGreaterThanOrEqual(15);
   }
   // one play per day: a reload shows the card with the same words
   await page.reload();
@@ -152,6 +162,22 @@ test('honeybomb-woorden: in Dutch', async ({ page }, info) => {
   await expect(words).toHaveAttribute('aria-label', 'De woorden');
   await expect(words.locator('.ew-found h3')).toHaveText('Gevonden woorden 1');
   await expect(words.locator('.ew-missed h3')).toHaveText(`Gemiste woorden ${puzzle.words.length - 1}`);
+});
+
+test('honeybomb-woorden: no word found: the missed words only', async ({ page }) => {
+  const { puzzle } = puzzleFor('en');
+  await open(page, BASE);
+  await toGo(page);
+  await page.locator('#stopBtn').click();
+  await page.clock.runFor(G.endRevealDelayMs + 100);
+  const words = page.locator('#result #resWords');
+  await expect(words.locator('.ew-found')).toHaveCount(0);
+  await expect(words.locator('.ew-missed li')).toHaveCount(puzzle.words.length);
+  // the same after a reload (the stored result)
+  await page.reload();
+  await page.locator('.tile').first().waitFor();
+  await expect(page.locator('#result #resWords .ew-found')).toHaveCount(0);
+  await expect(page.locator('#result #resWords .ew-missed li')).toHaveCount(puzzle.words.length);
 });
 
 test('honeybomb-woorden: flag off, the card as before and the pill row stays', async ({ page }) => {
