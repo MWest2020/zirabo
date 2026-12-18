@@ -9,7 +9,7 @@ export const LEG_LEVELS = ['16', '32', '64'];
 export const LEG_LABELS = { 16: '16 stukjes', 32: '32', 64: '64' };
 
 /**
- * Our own pictures (made for Zirabo with Imagen through agy, 18 Dec 2026; prompts and provenance in
+ * Our own pictures (made for Cortibo with Imagen through agy, 18 Dec 2026; prompts and provenance in
  * data/legpuzzel/PROVENANCE.md). w and h: the file's size in pixels, 4:3 or 3:4.
  */
 export const PICTURES = [

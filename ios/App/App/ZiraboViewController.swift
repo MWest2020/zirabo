@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 import Capacitor
 
-/// Zirabo's iOS app (docs/how-to/ios.md): the puzzle pages from inside the app, at capacitor://localhost.
+/// Cortibo's iOS app (docs/how-to/ios.md): the puzzle pages from inside the app, at capacitor://localhost.
 ///
 /// The site has several pages in folders (/puzzels/, /klassiek/sudoku/, /about), as Cloudflare Pages
 /// serves them. Capacitor's own router answers every path without a file extension with the root

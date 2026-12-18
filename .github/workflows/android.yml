@@ -1,4 +1,4 @@
-# Zirabo's Android app (docs/how-to/android.md): the signed release AAB for Google Play, and the
+# Cortibo's Android app (docs/how-to/android.md): the signed release AAB for Google Play, and the
 # app tried on an emulator.
 #
 #   - pull request: the AAB, unsigned (a pull request's code never sees the upload key), and the debug

@@ -1,5 +1,5 @@
 // Woordraden: the marks (also with letters that occur twice), the keyboard's marks, the word of
-// the day, and the lists built from Zirabo's own word lists.
+// the day, and the lists built from Cortibo's own word lists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

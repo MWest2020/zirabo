@@ -1,6 +1,6 @@
 # Legpuzzel pictures: where they come from
 
-The six pictures in `public/klassiek/legpuzzel/img/` were made for Zirabo on 18 Dec 2026 with Google's
+The six pictures in `public/klassiek/legpuzzel/img/` were made for Cortibo on 18 Dec 2026 with Google's
 image model (Imagen) through the Antigravity CLI (`agy` 1.6.0, its `generate_image` tool, called by the
 `agy:image` wrapper; no permission-skipping flags), on Mark's own subscription. No stock photo, no
 existing artwork, no franchise or brand: every prompt asks for original work and names no artist. Each

@@ -1,7 +1,7 @@
 # The iOS app: build, TestFlight and the App Store
 
-Zirabo for iPhone and iPad (Mark, 17 Dec 2026: "an iOS build of Zirabo in App Store Connect, ready
-for my Submit for Review"). Bundle ID `work.westerweel.zirabo`, name "Zirabo". Built the way Bazibo
+Cortibo for iPhone and iPad (Mark, 17 Dec 2026: "an iOS build of Zirabo in App Store Connect, ready
+for my Submit for Review"). Bundle ID `work.westerweel.zirabo`, name "Cortibo". Built the way Bazibo
 builds its iOS app (MWest2020/bazibo `docs/how-to/ios.md`): Capacitor around the same pages as the
 Android app ([android.md](android.md)), Apple's In-App Purchase through `cordova-plugin-purchase`.
 
@@ -15,7 +15,7 @@ App Review from here: **Submit for Review is Mark's click**.
 | What | Value |
 | --- | --- |
 | Team ID | `3FWK4VPKK8` (Mark Westerweel, individual; the same team as Bazibo and Nines) |
-| Bundle ID | `work.westerweel.zirabo`, registered through the API as "Zirabo" (id `9TLG7ZLRJK`, In-App Purchase on) |
+| Bundle ID | `work.westerweel.zirabo`, registered through the API as "Cortibo" (id `9TLG7ZLRJK`, In-App Purchase on) |
 | Certificate | Apple Distribution: Mark Westerweel (id `KP395V3XTH`, until 2 Dec 2027; Bazibo's) |
 | Profile | "Zirabo App Store", App Store distribution (id `R3TSX6D63V`, until 2 Dec 2027) |
 | App Store Connect app | Mark creates it once by hand (below); the API cannot |
@@ -93,7 +93,7 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
   (`code-tellen`, `code-ophalen`, `apparaten-vergeten`) are off in store builds. Turning one on for iOS
   means: declare what it sends in `PrivacyInfo.xcprivacy` and change App Privacy first
   (`tests/unit/ios.test.mjs` fails otherwise). `code-ophalen` stays off in the iOS app anyway: the issuer
-  has no App Store claim for Zirabo (`devices.js` `APPLE` is empty).
+  has no App Store claim for Cortibo (`devices.js` `APPLE` is empty).
 
 ## Mark, once: create the app in App Store Connect
 
@@ -101,9 +101,9 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
 2. Click **+**, then **New App**.
 3. Fill in:
    - Platforms: **iOS**
-   - Name: `Zirabo: puzzels & woordspellen`
+   - Name: `Cortibo` (if Apple says the name is taken: `Cortibo: puzzels & woordspellen`, and the same as "Name" in store/app-store.md)
    - Primary Language: **Dutch**
-   - Bundle ID: `Zirabo - work.westerweel.zirabo`
+   - Bundle ID: `Zirabo - work.westerweel.zirabo` (the bundle ID keeps its registered name)
    - SKU: `zirabo-ios`
    - User Access: **Full Access**
 4. Click **Create**.
@@ -139,13 +139,13 @@ Screenshots: `node scripts/store-screenshots.mjs --ios` (with `npm run dev`) wri
 13-inch iPad), with the full version, and `store/app-store/iap-review.png` (the offer, for the purchase's
 review).
 
-What only App Store Connect's website can do, so Mark: **App Privacy** (App Store Connect › Zirabo ›
+What only App Store Connect's website can do, so Mark: **App Privacy** (App Store Connect › Cortibo ›
 App Privacy › Get Started › "No, we do not collect data from this app" › Save › Publish), and **Submit
 for Review**. A first in-app purchase goes to review together with the version: on the version page,
 under "In-App Purchases and Subscriptions", select `full_unlock`.
 
 ## Renewing
 
-The certificate and the profile run out on 2 Dec 2027 (Bazibo's how-to has the steps; for Zirabo the
+The certificate and the profile run out on 2 Dec 2027 (Bazibo's how-to has the steps; for Cortibo the
 profile is "Zirabo App Store" on bundle ID `9TLG7ZLRJK`). After a new profile: `gh secret set IOS_PROFILE
 -R MWest2020/zirabo -e ios` with its base64.

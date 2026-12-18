@@ -25,7 +25,7 @@ const DAY_MS = 86400000;
 const normHost = (h) => String(h ?? '').toLowerCase().replace(/\.$/, '');
 
 /**
- * Which of Zirabo's apps this page runs in (Capacitor; the bridge says so before any module runs):
+ * Which of Cortibo's apps this page runs in (Capacitor; the bridge says so before any module runs):
  * 'android' (docs/how-to/android.md, the pages at https://localhost) or 'ios' (docs/how-to/ios.md,
  * capacitor://localhost); null on the website and in any other shell.
  */
@@ -483,7 +483,7 @@ export async function claimStoreCode(cfg, hostname, { fetchFn } = {}) {
   if (r.result !== 'ok') return r;
   const v = await verifyCode(r.code, codeOptions(hostname));
   if (!v.ok) return { result: v.reason === 'unsupported' ? 'unsupported' : 'offline' };
-  // a Zirabo purchase's code is at home here, also when an older issuer does not say so
+  // a Cortibo purchase's code is at home here, also when an older issuer does not say so
   const home = { home: HOMES.includes(r.home) ? r.home : APP };
   write('claim', { code: v.code, ...home });
   return { result: 'ok', code: v.code, ...home };

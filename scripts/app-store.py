@@ -1,4 +1,4 @@
-"""Zirabo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
+"""Cortibo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
 Never submits anything for review: that is Mark's click.
 
   uv run --with 'pyjwt[crypto]==2.10.1' --with requests==2.34.2 python -I scripts/app-store.py <step>...

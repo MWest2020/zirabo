@@ -1,4 +1,4 @@
-// Zirabo's public site (zirabo.westerweel.work, scripts/build-site.mjs): the landing page and the
+// Cortibo's public site (zirabo.westerweel.work, scripts/build-site.mjs): the landing page and the
 // privacy policy only. The puzzles stay on the acceptance site behind Cloudflare Access.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,7 +54,7 @@ test('the privacy page on the public site: same text, no script, links home inst
   assert.throws(() => publicPrivacy(src.replace('<a href="/puzzels/">Puzzels</a>', '')), /expected exactly one/);
 });
 
-test('the landing page: what Zirabo is, "binnenkort in Google Play", no store badge, nothing from elsewhere', () => {
+test('the landing page: what Cortibo is, "binnenkort in Google Play", no store badge, nothing from elsewhere', () => {
   const html = readFileSync(new URL('../../site/index.html', import.meta.url), 'utf8');
   assert.match(html, /<html lang="nl">/);
   assert.match(html, /Binnenkort in Google Play/);

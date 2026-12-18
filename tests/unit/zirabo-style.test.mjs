@@ -1,4 +1,4 @@
-// Zirabo's look (public/css/zirabo.css): every text colour pair keeps WCAG AA (4.5:1), lines and
+// Cortibo's look (public/css/zirabo.css): every text colour pair keeps WCAG AA (4.5:1), lines and
 // marks 3:1, in light and in dark; the chosen dark set equals the system's dark set; the fonts are
 // served from this site with their licences.
 import { test } from 'node:test';
@@ -156,7 +156,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
   assert.deepEqual([flagged.hidden, b.hidden, root.attrs.has('data-flat')], [false, false, true]);
 });
 
-test('every Zirabo page sets the theme before it paints and uses Zirabo\'s styles', () => {
+test('every Cortibo page sets the theme before it paints and uses Cortibo\'s styles', () => {
   for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');

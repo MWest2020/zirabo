@@ -1,14 +1,14 @@
-# Privacy policy of Zirabo / Privacybeleid van Zirabo
+# Privacy policy of Cortibo / Privacybeleid van Cortibo
 
-The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.html`). [Nederlands](#privacybeleid-van-zirabo) · [English](#zirabo-privacy-policy)
+The same text as https://zirabo.westerweel.work/privacy/ (`public/privacy/index.html`). [Nederlands](#privacybeleid-van-cortibo) · [English](#cortibo-privacy-policy)
 
-## Privacybeleid van Zirabo
+## Privacybeleid van Cortibo
 
 Laatst bijgewerkt: 16 december 2026.
 
-Zirabo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android,
-iPhone en iPad, en op de site. Zirabo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
-Kort gezegd: **Zirabo verzamelt geen gegevens over jou.**
+Cortibo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android,
+iPhone en iPad, en op de site. Cortibo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
+Kort gezegd: **Cortibo verzamelt geen gegevens over jou.**
 
 ### Wat we niet doen
 
@@ -38,13 +38,13 @@ voortgang op je toestel.
 
 ### Een code op meer apparaten (nu alleen in testversies)
 
-In testversies van de app en de site, nog niet in de gewone app of op de openbare site, telt Zirabo
+In testversies van de app en de site, nog niet in de gewone app of op de openbare site, telt Cortibo
 op hoeveel apparaten een code wordt gebruikt. Een code werkt op 10 apparaten in de app waar hij
 gekocht is en op 3 apparaten in elk van onze andere apps; een Bazibo-code dus op 3 apparaten in
-Zirabo. Je kunt oude apparaten zelf weghalen.
+Cortibo. Je kunt oude apparaten zelf weghalen.
 
 Daarvoor stuurt de app of de site één keer de code, een willekeurig apparaatnummer en de naam van de
-app ("zirabo") naar onze server, api.westerweel.work. Het apparaatnummer maakt de app zelf met
+app ("zirabo", de eerdere naam van Cortibo) naar onze server, api.westerweel.work. Het apparaatnummer maakt de app zelf met
 toeval; het zegt niets over je apparaat of over jou. Haal je apparaten weg ("Andere apparaten
 vergeten" of "Dit apparaat vergeten"), dan gaan dezelfde gegevens mee met wat je wilt weghalen. Is
 de volledige versie via Google Play gekocht, dan kun je in de app onder Instellingen de code bij die
@@ -70,7 +70,7 @@ telefoon zelf, niet van de site.
 
 ### Kinderen
 
-Zirabo is gemaakt voor iedereen vanaf 13 jaar. Ook voor jongere spelers verzamelen we niets.
+Cortibo is gemaakt voor iedereen vanaf 13 jaar. Ook voor jongere spelers verzamelen we niets.
 
 ### Vragen
 
@@ -78,13 +78,13 @@ Mail [mark@westerweel.work](mailto:mark@westerweel.work). Omdat we geen gegevens
 ook niets op te vragen of te wissen; je eigen voortgang wis je zelf door de app te verwijderen of je
 browsergegevens te wissen. Verandert dit beleid, dan staat de nieuwe versie hier, met de datum bovenaan.
 
-## Zirabo privacy policy
+## Cortibo privacy policy
 
 Last updated: 16 December 2026.
 
-Zirabo is a set of daily puzzles (Honeybomb, word search, sudoku), as an app for Android,
-iPhone and iPad, and on the site. Zirabo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
-**Zirabo collects no data about you.**
+Cortibo is a set of daily puzzles (Honeybomb, word search, sudoku), as an app for Android,
+iPhone and iPad, and on the site. Cortibo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
+**Cortibo collects no data about you.**
 
 ### What we don't do
 
@@ -114,13 +114,13 @@ progress stays on your device.
 
 ### A code on more devices (only in test versions for now)
 
-In test versions of the app and the site, not yet in the regular app or on the public site, Zirabo
+In test versions of the app and the site, not yet in the regular app or on the public site, Cortibo
 counts on how many devices a code is used. A code works on 10 devices in the app where it was bought
-and on 3 devices in each of our other apps; so a Bazibo code works on 3 devices in Zirabo. You can
+and on 3 devices in each of our other apps; so a Bazibo code works on 3 devices in Cortibo. You can
 remove old devices yourself.
 
 For this the app or the site sends, once, the code, a random device number and the app's name
-("zirabo") to our server, api.westerweel.work. The app makes the device number itself, at random; it
+("zirabo", Cortibo's earlier name) to our server, api.westerweel.work. The app makes the device number itself, at random; it
 says nothing about your device or about you. When you remove devices ("Andere apparaten vergeten" or
 "Dit apparaat vergeten"), the same data goes along with what you want removed. If the full version
 was bought through Google Play, you can ask for the code that belongs to that purchase under
@@ -145,7 +145,7 @@ the site.
 
 ### Children
 
-Zirabo is made for everyone aged 13 and over. We collect nothing from younger players either.
+Cortibo is made for everyone aged 13 and over. We collect nothing from younger players either.
 
 ### Questions
 

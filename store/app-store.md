@@ -1,4 +1,4 @@
-# App Store: Zirabo for iPhone and iPad
+# App Store: Cortibo for iPhone and iPad
 
 The iOS app's page in App Store Connect (docs/how-to/ios.md). `scripts/app-store.py` sets everything
 here through the App Store Connect API; the description comes from the Play listing
@@ -11,7 +11,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 ## nl-NL
 
-- Name: Zirabo: puzzels & woordspellen
+- Name: Cortibo
 - Subtitle: Rustige puzzels zonder reclame
 - Keywords: puzzel,sudoku,woordzoeker,kruiswoord,woordspel,woorden,logica,breinbreker,honingraat,denkspel
 - Promotional text: Negen rustige puzzels en spellen in één app, in het Nederlands en het Engels. Zo vaak je wilt, zonder reclame en zonder account.
@@ -20,7 +20,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 ## en-US
 
-- Name: Zirabo: puzzles & word games
+- Name: Cortibo
 - Subtitle: Calm puzzles without ads
 - Keywords: puzzle,sudoku,word search,crossword,word game,words,logic,brain teaser,honeycomb,daily
 - Promotional text: Nine calm puzzles and games in one app, in English and Dutch. Play as often as you like, with no ads and no account.
@@ -54,7 +54,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 No account and no login: every part of the app works without one.
 
-Zirabo is a set of puzzles (Honeybomb, Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Double Up, Pebbles). Free: a new puzzle in every game at the easiest level, as often as you like, and the honeycomb of the day at every level. The full version is one Non-Consumable in-app purchase, "full_unlock" (Full version / Volledige versie): every level in every game and the archive.
+Cortibo is a set of puzzles (Honeybomb, Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Double Up, Pebbles). Free: a new puzzle in every game at the easiest level, as often as you like, and the honeycomb of the day at every level. The full version is one Non-Consumable in-app purchase, "full_unlock" (Full version / Volledige versie): every level in every game and the archive.
 
 Where to buy: Settings (the gear on the home screen) > "Open everything for €0.99", or tap a locked level or the archive in any game. Before buying or restoring, the app asks an adult question: a multiplication written in words, answered in digits (for example "seven times eight" = 56; in Dutch "zeven keer acht"). "Restore purchase" sits next to the buy button, in Settings and in every offer.
 

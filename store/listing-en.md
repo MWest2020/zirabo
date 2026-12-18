@@ -6,15 +6,15 @@ the description says so.
 
 ## Title
 
-Zirabo: puzzles & word games
+Cortibo
 
 ## Short description
 
-Nine puzzles and games, in English and Dutch. No ads, no account.
+Nine puzzles and word games, in English and Dutch. No ads, no account.
 
 ## Full description
 
-Nine calm puzzles and games in one app, in English and Dutch. Play as often as you like.
+Cortibo: nine calm puzzles and games in one app, in English and Dutch. Play as often as you like.
 
 Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
 faster you find them, the more points. Word Search: a theme, words in eight directions (Dutch words).

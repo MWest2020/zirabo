@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Zirabo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/></svg>.
+  <!-- Cortibo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/></svg>.
        Two tones from the page: the strong lines take `color` (currentColor), the filled parts
-       inherit `fill`. Drawn for Zirabo. -->
+       inherit `fill`. Drawn for Cortibo. -->
   <symbol id="honeybomb" viewBox="0 0 48 48">
     <path d="M24 13 L36 20 V34 L24 41 L12 34 V20 Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
     <path d="M24 13 V9.5 C24 6 28 4.5 31 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
