@@ -1208,8 +1208,9 @@ dat werkt." A jigsaw of our own pictures, behind the flag `legpuzzel` (**'previe
   pieces do not all fit at that size (64 on a phone), the tray shows them in turns: **Meer stukjes** shows
   the next turn, and the next one comes by itself once a turn is laid. A piece taken from the tray leaves its
   slot open, so nothing else moves; finished, the picture takes the whole table.
-- **Playing:** drag a piece; let go within 40% of a cell's shorter side (12-40 px) of its place and it snaps
-  in (`snaps`); let go on the table it lies there at full size (it keeps its share of the table after a
+- **Playing:** drag a piece; let go with its middle on its own cell, or within 45% of a cell's shorter side
+  (18-40 px: a fingertip's error, Mark 18 Dec: "32 stukjes werkt niet") of its place, and it snaps in
+  (`snaps`); a finger that moves less than 10 px is a tap (a mouse 6 px); let go on the table it lies there at full size (it keeps its share of the table after a
   resize); let go in the tray it goes back into the tray. Or tap a piece and then its
   place ("Daar hoort dit stukje niet." for another one). Keys: Tab to the tray, the arrows choose a loose
   piece, Enter or space picks it up, the arrows move a ring over the board, Enter lays it, Escape puts it back.

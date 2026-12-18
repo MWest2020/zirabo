@@ -20,7 +20,8 @@ import { showEnd } from './endcard.js';
 
 const GAME = 'legpuzzel';
 const SVGNS = 'http://www.w3.org/2000/svg';
-const TAP = 6; // a pointer that moves less than this is a tap, not a drag
+// a pointer that moves less than this is a tap, not a drag; a fingertip rolls a little while it taps
+const TAP = { mouse: 6, pen: 6, touch: 10 };
 
 const st = {
   ctx: null,
@@ -430,7 +431,7 @@ function bindPointer() {
       e.preventDefault();
       const q = st.free.get(i) ?? st.tray.at.get(i);
       if (!q) return;
-      st.drag = { i, id: e.pointerId, from: p, off: { x: p.x - q.x, y: p.y - q.y }, at: q, moved: false };
+      st.drag = { i, id: e.pointerId, tap: TAP[e.pointerType] ?? 6, from: p, off: { x: p.x - q.x, y: p.y - q.y }, at: q, moved: false };
       el.style.zIndex = String(++st.z);
       try { table.setPointerCapture(e.pointerId); } catch { /* the pointer is gone already */ }
       return;
@@ -445,7 +446,7 @@ function bindPointer() {
     const d = st.drag;
     if (!d || e.pointerId !== d.id) return;
     const p = point(e);
-    if (!d.moved && Math.hypot(p.x - d.from.x, p.y - d.from.y) < TAP) return;
+    if (!d.moved && Math.hypot(p.x - d.from.x, p.y - d.from.y) < d.tap) return;
     if (!d.moved) {
       d.moved = true;
       st.sel = -1;

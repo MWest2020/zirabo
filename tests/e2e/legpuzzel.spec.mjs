@@ -266,6 +266,53 @@ test('legpuzzel: 32 pieces on a phone: the tray shows them in turns at a size a 
   expect(back.y).toBeGreaterThan(board.y + board.height);
 });
 
+// Mark, 18 Dec 2026: "32 stukjes werkt niet". On a phone a piece of 32 is 31-42 px wide and lies under the
+// finger that drags it; the snap asked for 12-17 px. Every piece here is let go 42% of a cell off its place,
+// as a fingertip does (inside its own cell, beyond the old distance), half of them before a reload.
+for (const [w, hh, seed] of [[390, 844, 'cseed123'], [360, 640, 'aseed123']]) {
+  test(`legpuzzel: 32 pieces on a ${w}×${hh} phone, let go a fingertip off their places, snap in; played to the end card across a reload`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: hh });
+    await fullVersion(page);
+    await open(page, `/klassiek/legpuzzel/?niveau=32&nr=${seed}`);
+    const pz = generateLegpuzzel(seed, '32');
+    await expect(page).toHaveURL(new RegExp(`niveau=32&nr=${seed}$`));
+    await expect(page.locator('.lp-piece')).toHaveCount(32);
+    await pictureIn(page);
+    await expect(page.locator('#status')).toHaveText('');
+    const off = async (i, k) => {
+      const at = await placeOf(page, pz, i);
+      const b = await page.locator('#board').boundingBox();
+      const cw = b.width / pz.cols;
+      const ch = b.height / pz.rows;
+      const s = k % 2 ? -1 : 1;
+      return k % 4 < 2 ? { x: at.x + s * 0.42 * cw, y: at.y } : { x: at.x, y: at.y + s * 0.42 * ch };
+    };
+    const half = pz.order.slice(0, 16);
+    for (const [k, i] of half.entries()) {
+      await drag(page, i, await off(i, k));
+      await expect(piece(page, i)).toHaveClass(/placed/);
+    }
+    await expect(page.locator('#count')).toHaveText('16/32');
+    await page.waitForTimeout(100);
+    await page.reload();
+    await pictureIn(page);
+    await expect(page.locator('#count')).toHaveText('16/32');
+    for (const [k, i] of pz.order.slice(16).entries()) {
+      await drag(page, i, await off(i, k));
+      await expect(piece(page, i)).toHaveClass(/placed/);
+    }
+    await expect(page.locator('#count')).toHaveText('32/32');
+    const card = page.locator('#endCard');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('32');
+    await expect(card).toContainText(pz.picture.nl);
+    // the card lies inside the window
+    const c = await card.boundingBox();
+    expect(c.x).toBeGreaterThanOrEqual(0);
+    expect(c.x + c.width).toBeLessThanOrEqual(w + 1);
+  });
+}
+
 test('legpuzzel: a phone never offers 64 pieces; a 64 begun on a bigger screen goes on there, on the phone as the same picture in 32', async ({ page }) => {
   await fullVersion(page);
   // a 64-piece puzzle with three pieces laid, kept on this device (once)
