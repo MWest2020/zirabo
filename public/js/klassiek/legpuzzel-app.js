@@ -10,10 +10,10 @@
 // device.
 import {
   generateLegpuzzel, LEG_LEVELS, LEG_LABELS, pictureUrl, piecePath, pieceBox, tableLayout, trayFit, packTray,
-  inBox, clampCentre, targetCentre, snaps, cellAt, validPlaced,
+  inBox, clampCentre, targetCentre, snaps, cellAt, validPlaced, levelsThatFit, fallbackLevel,
 } from './legpuzzel.js';
-import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './platform.js';
-import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
+import { loadProgress, saveProgress, formatTime, loadPref, savePref, rememberExtra } from './platform.js';
+import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
@@ -45,6 +45,9 @@ const st = {
   peek: false,
   watch: null,
   done: false,
+  offered: '', // the levels the switch offers now (levelsThatFit)
+  smaller: '', // why the level asked for was not played
+  remember: false, // a smaller size than asked for: it becomes the tile's puzzle once a piece is laid
 };
 
 async function boot() {
@@ -54,6 +57,24 @@ async function boot() {
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, LEG_LABELS);
   renderMore(ctx);
+  // a level whose pieces would be too small on this screen is never offered; asked for (a link, the
+  // tile's remembered level, a puzzle left unfinished on a bigger screen), the same picture comes in
+  // the biggest size that fits. The saved game of the size asked for stays until a piece is laid here
+  // (then this one is the new puzzle the tile goes on with, and the platform keeps one per game).
+  // A table not laid out yet (a hidden tab, a WebView not shown) decides nothing: every level stays.
+  const tw = $('table').clientWidth;
+  const th = $('table').clientHeight;
+  const fits = tw && th ? levelsThatFit(tw, th) : LEG_LEVELS;
+  if (!fits.includes(ctx.level)) {
+    const was = ctx.level;
+    ctx.level = fallbackLevel(was, fits);
+    const extra = ctx.pick.kind === 'extra';
+    history.replaceState(history.state, '', puzzleUrl(GAME, ctx.level, extra ? { seed: ctx.pick.seed } : {}) + location.hash);
+    if (extra) st.remember = true;
+    st.smaller = tx(`${was} stukjes worden te klein op dit scherm: deze plaat in ${ctx.level}.`,
+      `${was} pieces get too small on this screen: this picture in ${ctx.level}.`);
+  }
+  offerLevels(fits);
   const pz = generateLegpuzzel(ctx.pick.seed, ctx.level);
   st.pz = pz;
   const url = pictureUrl(pz.picture);
@@ -94,6 +115,7 @@ async function boot() {
   layout();
   if (st.done) finish(ms, false);
   else st.watch.start();
+  if (st.smaller && !st.done) status(st.smaller);
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 }
@@ -131,12 +153,28 @@ function buildPieces() {
 
 const r2 = (x) => Math.round(x * 100) / 100;
 
+/**
+ * The level switch offers the levels this table holds (and the one being played, after a turn of the
+ * phone). Drawn again only when that changes; the switch keeps its height, so the table does not change.
+ */
+function offerLevels(fits) {
+  const { ctx } = st;
+  const levels = LEG_LEVELS.filter((l) => fits.includes(l) || l === ctx.level);
+  const key = levels.join(',');
+  if (key === st.offered) return;
+  st.offered = key;
+  ctx.levels = levels;
+  bindLevels(ctx, LEG_LABELS);
+  renderMore(ctx);
+}
+
 /** Measures the table and lays out the board, the tray and every piece (again after a resize). */
 function layout(force = false) {
   const t = $('table');
   const W = t.clientWidth;
   const H = t.clientHeight;
   if (!W || !H || (!force && Math.abs(W - st.W) < 1 && Math.abs(H - st.H) < 1)) return;
+  if (!st.done) offerLevels(levelsThatFit(W, H));
   cancelDrag();
   const old = st.W ? { W: st.W, H: st.H } : null;
   // the pieces on the table keep their share of it
@@ -350,8 +388,16 @@ function bindPointer() {
   table.addEventListener('lostpointercapture', end);
 }
 
+/** The player did something on a size played instead of the one asked for: from now on it is the tile's puzzle. */
+function played() {
+  if (!st.remember) return;
+  st.remember = false;
+  rememberExtra(GAME, st.ctx.level, st.ctx.pick.seed);
+}
+
 /** A piece let go with its middle at p: in its place when close enough; in the tray back into it; else it lies there. */
 function drop(i, p) {
+  played();
   const { pz, lay } = st;
   if (snaps(pz, i, p, lay.board)) { placeIt(i); return; }
   status('');
@@ -401,6 +447,7 @@ function layAt(i, cell) {
 }
 
 function placeIt(i) {
+  played();
   const keyed = document.activeElement?.classList?.contains('lp-piece');
   st.placed.add(i);
   st.free.delete(i);

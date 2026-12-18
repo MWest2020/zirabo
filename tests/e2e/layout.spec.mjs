@@ -311,7 +311,7 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible').first()).toBeVisible();
         // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
         if (page.startsWith('legpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
@@ -407,7 +407,7 @@ test.describe('fits without scrolling', () => {
         if (name.endsWith('-10') || name.endsWith('-64')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible').first()).toBeVisible();
         if (name.startsWith('legpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
