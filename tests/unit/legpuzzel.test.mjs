@@ -252,16 +252,29 @@ test('the snap: close to its place it snaps in, further away it does not; the ce
   const { col, row } = pz.pieces[5];
   assert.deepEqual(t, { x: 10 + (col + 0.5) * 80, y: 20 + (row + 0.5) * 60 });
   const d = snapDistance(board, pz);
-  assert.equal(d, 24, '40% of a 60px cell');
+  assert.equal(d, 30, 'half a 60px cell');
   assert.ok(snaps(pz, 5, t, board));
-  assert.ok(snaps(pz, 5, { x: t.x + 16, y: t.y - 16 }, board));
-  assert.ok(!snaps(pz, 5, { x: t.x + 20, y: t.y + 20 }, board));
+  assert.ok(snaps(pz, 5, { x: t.x + 20, y: t.y - 20 }, board));
+  assert.ok(!snaps(pz, 5, { x: t.x + 22, y: t.y + 22 }, board));
   assert.ok(!snaps(pz, 6, t, board), 'another piece\'s place');
-  // small cells still get 12px, big ones at most 40px
-  assert.equal(snapDistance({ x: 0, y: 0, w: 160, h: 120 }, generateLegpuzzel('x', '64')), 12);
+  // small cells get 18 px (a fingertip's error) but never more than 65% of the cell; big ones at most 40 px
+  assert.equal(snapDistance({ x: 0, y: 0, w: 248, h: 248 }, generateLegpuzzel('x', '64')), 18, '31 px cells');
+  assert.equal(snapDistance({ x: 0, y: 0, w: 160, h: 120 }, generateLegpuzzel('x', '64')), 15 * 0.65, '15 px cells');
   assert.equal(snapDistance({ x: 0, y: 0, w: 1200, h: 900 }, pz), 40);
   assert.deepEqual(cellAt(pz, { x: 10 + 85, y: 20 + 125 }, board), { col: 1, row: 2, i: 9 });
   assert.equal(cellAt(pz, { x: 5, y: 30 }, board), null);
+  // 32 pieces on a phone (Mark, 18 Dec 2026: "32 stukjes werkt niet"): a 334 × 250 board of 8 × 4 has cells of
+  // 41.75 × 62.5 px; the old 40% (16.7 px) missed a finger that lands 19 px off, now it snaps in
+  const p32 = generateLegpuzzel('cseed123', '32');
+  assert.deepEqual([p32.cols, p32.rows], [8, 4]);
+  const b32 = { x: 0, y: 0, w: 334, h: 250 };
+  const t32 = targetCentre(p32, 9, b32);
+  assert.equal(snapDistance(b32, p32), 334 / 8 / 2);
+  assert.ok(snaps(p32, 9, { x: t32.x + 19, y: t32.y }, b32), 'a fingertip off');
+  assert.ok(snaps(p32, 9, { x: t32.x, y: t32.y - 20 }, b32));
+  assert.ok(!snaps(p32, 9, { x: t32.x + 30, y: t32.y }, b32), 'well into the next cell');
+  // a 312 × 234 board of 4 × 8 (a tall picture on a 360 px phone): cells of 31 px get the 18 px floor
+  assert.equal(snapDistance({ x: 0, y: 0, w: 124, h: 248 }, generateLegpuzzel('aseed123', '32')), 18);
   assert.equal(cellAt(pz, { x: 10 + 320, y: 30 }, board), null);
 });
 
