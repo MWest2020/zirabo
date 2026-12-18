@@ -174,6 +174,7 @@ const STATES = [
     }, pz.pieces.map((p) => p.i).filter((i) => i !== last));
     await page.reload();
     await expect(page.locator('#count')).toHaveText('15/16');
+    await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
     await page.locator(`.lp-piece[data-i="${last}"]`).focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
@@ -202,6 +203,7 @@ for (const [name, path, open] of STATES) {
       else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
       else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
       else await expect(page.locator('#levels button').first()).toBeVisible();
+      if (path.includes('/legpuzzel/')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
       if (open) await open(page);
       await page.waitForTimeout(300);
       const texts = await page.evaluate(shownTexts);

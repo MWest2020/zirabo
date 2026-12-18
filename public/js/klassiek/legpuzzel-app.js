@@ -58,9 +58,15 @@ async function boot() {
   st.pz = pz;
   const url = pictureUrl(pz.picture);
   $('app').dataset.picture = pz.picture.id;
-  for (const id of ['ghost', 'peek']) $(id).style.backgroundImage = `url("${url}")`;
+  // the picture is fetched once: the board's faint picture, the peek and the pieces' pattern take it
+  // when it is in (several requests at once for the same file each went over the wire in WebKit)
   const img = new Image();
   img.addEventListener('error', () => status(tx('De plaat kon niet laden. Herlaad de pagina.', 'The picture could not load. Reload the page.')));
+  img.addEventListener('load', () => {
+    for (const id of ['ghost', 'peek']) $(id).style.backgroundImage = `url("${url}")`;
+    document.getElementById('lpPicImage')?.setAttribute('href', url);
+    $('app').dataset.pictureReady = 'true';
+  }, { once: true });
   img.src = url;
 
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
@@ -80,7 +86,7 @@ async function boot() {
   st.ghost = loadPref('legpuzzel:ghost', true) !== false;
   st.done = st.placed.size === pz.pieces.length;
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
-  buildPieces(url);
+  buildPieces();
   bindTools();
   bindPointer();
   bindKeys();
@@ -94,7 +100,7 @@ async function boot() {
 
 // ---------- building ----------
 
-function buildPieces(url) {
+function buildPieces() {
   const { pz } = st;
   const box = $('pieces');
   box.textContent = '';
@@ -105,7 +111,7 @@ function buildPieces(url) {
   defs.setAttribute('aria-hidden', 'true');
   defs.setAttribute('focusable', 'false');
   defs.innerHTML = `<defs><pattern id="lpPic" patternUnits="userSpaceOnUse" x="0" y="0" width="${pz.picture.w}" height="${pz.picture.h}">`
-    + `<image href="${url}" x="0" y="0" width="${pz.picture.w}" height="${pz.picture.h}" preserveAspectRatio="none"/></pattern></defs>`;
+    + `<image id="lpPicImage" x="0" y="0" width="${pz.picture.w}" height="${pz.picture.h}" preserveAspectRatio="none"/></pattern></defs>`;
   box.append(defs);
   st.els = pz.pieces.map((p) => {
     const b = pieceBox(pz, p.i);

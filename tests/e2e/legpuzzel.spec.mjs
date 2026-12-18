@@ -14,6 +14,8 @@ async function open(page, path, flags) {
   await page.goto(path);
 }
 
+/** The picture fully in (the dev server does not like a transfer cut off by the next page). */
+const pictureIn = (page) => expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
 const piece = (page, i) => page.locator(`.lp-piece[data-i="${i}"]`);
 const seedOf = (url) => new URL(url).searchParams.get('nr');
 
@@ -55,6 +57,7 @@ test('legpuzzel: the tile in Klassiekers plays 16 pieces; dragged to its place a
   await expect(page).toHaveURL(/\/klassiek\/legpuzzel\/\?niveau=16&nr=[a-z0-9]+$/);
   const pz = generateLegpuzzel(seedOf(page.url()), '16');
   await expect(page.locator('.lp-piece')).toHaveCount(16);
+  await pictureIn(page);
   await expect(page.locator('#levels button[aria-pressed="true"]')).toHaveText(/16 stukjes/);
   await expect(page.locator('#count')).toHaveText('0/16');
   await expect(page.locator('#archive')).toHaveCount(0);
@@ -106,6 +109,7 @@ test('legpuzzel: the tile in Klassiekers plays 16 pieces; dragged to its place a
   await page.locator('#newPuzzle').click();
   await expect(page).toHaveURL(/niveau=16&nr=[a-z0-9]+$/);
   await expect(page.locator('#count')).toHaveText('0/16');
+  await pictureIn(page);
 });
 
 test('legpuzzel: on a phone the corner pieces reach their places at the table\'s edge', async ({ page }) => {
@@ -114,6 +118,7 @@ test('legpuzzel: on a phone the corner pieces reach their places at the table\'s
   const pz = generateLegpuzzel('hoek1234', '16');
   expect(pz.picture.w).toBeGreaterThan(pz.picture.h); // a wide picture: the board spans the table
   await expect(page.locator('.lp-piece')).toHaveCount(16);
+  await pictureIn(page);
   await page.evaluate(() => document.fonts.ready);
   const corners = [0, pz.cols - 1, (pz.rows - 1) * pz.cols, pz.rows * pz.cols - 1];
   for (const i of corners) {
@@ -127,6 +132,7 @@ test('legpuzzel: tap a piece, then its place; another place says so', async ({ p
   await open(page, '/klassiek/legpuzzel/?niveau=16&nr=tik12345');
   const pz = generateLegpuzzel('tik12345', '16');
   await expect(page.locator('.lp-piece')).toHaveCount(16);
+  await pictureIn(page);
   const [a, b] = pz.order;
   await reveal(page, a);
   await piece(page, a).click({ position: { x: (await piece(page, a).boundingBox()).width / 2, y: (await piece(page, a).boundingBox()).height / 2 } });
@@ -146,6 +152,7 @@ test('legpuzzel: the keys pick a piece and lay it; progress survives a reload', 
   await open(page, '/klassiek/legpuzzel/?niveau=16&nr=keys1234');
   const pz = generateLegpuzzel('keys1234', '16');
   await expect(page.locator('.lp-piece')).toHaveCount(16);
+  await pictureIn(page);
   // the tab stop sits on the first loose piece of the tray
   const first = pz.order[0];
   await piece(page, first).focus();
@@ -172,6 +179,7 @@ test('legpuzzel: the keys pick a piece and lay it; progress survives a reload', 
   await expect(page.locator('.lp-piece.picked')).toHaveCount(0);
   await page.waitForTimeout(100);
   await page.reload();
+  await pictureIn(page);
   await expect(page.locator('#count')).toHaveText('1/16');
   await expect(piece(page, second)).toHaveClass(/placed/);
 });
@@ -179,6 +187,7 @@ test('legpuzzel: the keys pick a piece and lay it; progress survives a reload', 
 test('legpuzzel: only the edge pieces, and a look at the whole picture', async ({ page }) => {
   await open(page, '/klassiek/legpuzzel/?niveau=16&nr=rand1234');
   await expect(page.locator('.lp-piece')).toHaveCount(16);
+  await pictureIn(page);
   await page.locator('#edgeBtn').click();
   await expect(page.locator('#edgeBtn')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.lp-piece:visible')).toHaveCount(12);
@@ -195,6 +204,7 @@ test('legpuzzel: only the edge pieces, and a look at the whole picture', async (
   await page.locator('#ghostBtn').click();
   await expect(page.locator('#ghost')).not.toHaveClass(/on/);
   await page.reload();
+  await pictureIn(page);
   await expect(page.locator('#ghostBtn')).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -210,6 +220,7 @@ test('legpuzzel: 64 pieces on a phone: the tray shows them in turns at a size a 
   await open(page, '/klassiek/legpuzzel/?niveau=64&nr=beurt123');
   const pz = generateLegpuzzel('beurt123', '64');
   await expect(page.locator('.lp-piece')).toHaveCount(64);
+  await pictureIn(page);
   await expect(page.locator('#nextBtn')).toBeVisible();
   const shown = await page.locator('.lp-piece:visible').count();
   expect(shown).toBeLessThan(64);

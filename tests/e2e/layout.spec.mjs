@@ -307,6 +307,8 @@ for (const size of SIZES) {
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
         else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
+        // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
+        if (page.startsWith('legpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
           await p.locator('#levels [data-locked="true"]').first().click();
           await expect(p.locator('#unlockDialog[open]')).toBeVisible();
@@ -400,6 +402,7 @@ test.describe('fits without scrolling', () => {
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
         else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece').first()).toBeVisible();
+        if (name.startsWith('legpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
         expect(over, `${name} at ${w}×${h} scrolls by ${over}px`).toBeLessThanOrEqual(0);
@@ -412,6 +415,7 @@ test.describe('fits without scrolling', () => {
     for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10') && !n.endsWith('-64'))) {
       await page.goto(path);
       await expect(page.locator('.kl-panel')).toBeVisible();
+      if (name.startsWith('legpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
       await page.evaluate(() => document.fonts.ready);
       // the board has taken its room (the stage settles a frame after the rows around it)
       await expect.poll(() => page.evaluate(() => { const r = document.querySelector('.kl-panel').getBoundingClientRect(); return Math.max(r.width, r.height); }), { message: `${name}: the panel uses the room` }).toBeGreaterThan(560);
