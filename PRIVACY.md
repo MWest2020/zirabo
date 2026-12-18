@@ -4,7 +4,7 @@ The same text as https://cortibo.nl/privacy/ (`public/privacy/index.html`). [Ned
 
 ## Privacybeleid van Cortibo
 
-Laatst bijgewerkt: 16 december 2026.
+Laatst bijgewerkt: 18 december 2026.
 
 Cortibo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android,
 iPhone en iPad, en op de site. Cortibo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
@@ -56,6 +56,13 @@ gegevens alleen om de code te laten werken en om te voorkomen dat een code einde
 (een code die op heel veel apparaten opduikt, wordt ingetrokken); ze zijn niet aan jou als persoon
 gekoppeld en we geven ze aan niemand.
 
+### Een eigen foto in de legpuzzel (nu alleen in testversies)
+
+In testversies kun je in de legpuzzel een foto maken of er een uit je galerij kiezen. Die foto blijft
+op je apparaat: hij wordt niet verstuurd, niet naar ons en niet naar anderen. De puzzel bewaart een
+verkleinde kopie op je apparaat, zodat je later verder kunt; een nieuwe foto komt in de plaats van de
+vorige. Kies je Foto maken, dan kan je telefoon vragen of de app de camera mag gebruiken.
+
 ### Delen
 
 Deel je een uitslag van Honeybomb, dan kies je zelf met wie. De tekst en de link bevatten je score,
@@ -80,7 +87,7 @@ browsergegevens te wissen. Verandert dit beleid, dan staat de nieuwe versie hier
 
 ## Cortibo privacy policy
 
-Last updated: 16 December 2026.
+Last updated: 18 December 2026.
 
 Cortibo is a set of daily puzzles (Honeybomb, word search, sudoku), as an app for Android,
 iPhone and iPad, and on the site. Cortibo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
@@ -130,6 +137,13 @@ our server, which asks Google whether the purchase was paid.
 We send no name, no email address and nothing about how you play. Our server uses this data only to
 make the code work and to stop a code from being shared without end (a code that turns up on very
 many devices is revoked); it is not linked to you as a person and we give it to no one.
+
+### Your own photo in the jigsaw (only in test versions for now)
+
+In test versions you can take a photo or choose one from your gallery in the jigsaw. That photo stays
+on your device: it is not sent anywhere, not to us and not to others. The puzzle keeps a smaller copy
+on your device so you can carry on later; a new photo takes the place of the one before. If you choose
+Take a photo, your phone may ask whether the app may use the camera.
 
 ### Sharing
 

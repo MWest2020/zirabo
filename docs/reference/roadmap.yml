@@ -205,7 +205,7 @@ items:
   - id: puzzels2
     title: "Puzzels 2 (Mark 18 Dec: \"Ik bedoelde ook een slider puzzle, maar deze zeker houden. En een leuke feature is een foto maken en die puzzlen? Of uit gallery\"; on 64 tiny pieces: \"iets van een herkenning van device? en dan die puzzles nooit tonen?\"): Legpuzzel never offers sizes whose pieces get too small on the screen it runs on; Legpuzzel with your own photo (flag legpuzzel-foto, the photo stays on the device); Schuifpuzzel, the sliding tile puzzle 3x3/4x4/5x5 with our pictures or numbers (flag schuifpuzzel); all 'preview', production and the app unchanged; done when merged with every check green and a branch preview puzzels2.honeybomb.pages.dev confirmed through the Cloudflare API"
     status: in-progress
-    evidence: "PR #56 merged (9004479: Legpuzzel never offers sizes too small for the screen; CI green on Chromium, Firefox, WebKit, Android, iOS compile); PR #57 Schuifpuzzel"
+    evidence: "PR #56 merged (9004479: Legpuzzel never offers sizes too small for the screen; CI green on Chromium, Firefox, WebKit, Android, iOS compile); PR #57 merged (78230d3: Schuifpuzzel, CI green); PR #59 Legpuzzel with your own photo"
   - id: play-production
     title: "The app in production on Google Play (Mark 17 Dec: \"can go to the play store for a first prod version\"): version 1.1.0 from main on internal testing and production at 100%"
     status: waiting-on-mark

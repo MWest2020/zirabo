@@ -94,6 +94,16 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
   means: declare what it sends in `PrivacyInfo.xcprivacy` and change App Privacy first
   (`tests/unit/ios.test.mjs` fails otherwise). `code-ophalen` stays off in the iOS app anyway: the issuer
   has no App Store claim for Cortibo (`devices.js` `APPLE` is empty).
+- **Legpuzzel's own photo** (flag `legpuzzel-foto`, `preview`): iOS builds never carry test flags, so the
+  photo button never shows in the iOS app and `Info.plist` declares no camera. Before the flag may be `on`,
+  add `NSCameraUsageDescription` (WKWebView's "Take Photo" in a file input needs it; the photo library
+  picker needs no key) with `InfoPlist.strings` in `en.lproj` and `nl.lproj`
+  (`tests/unit/foto.test.mjs` fails otherwise):
+  - en: `Take a photo to do it as a jigsaw. The photo stays on your device.`
+  - nl: `Maak een foto om als legpuzzel te leggen. De foto blijft op je apparaat.`
+  Android needs no permission: Capacitor's file chooser starts the camera app through an intent and the
+  existing FileProvider, without the `CAMERA` permission (which the manifest must keep undeclared); the
+  manifest only says it looks for a camera app (`<queries>` for `IMAGE_CAPTURE`, needed from Android 11).
 
 ## Mark, once: create the app in App Store Connect
 

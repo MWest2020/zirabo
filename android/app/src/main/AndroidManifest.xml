@@ -35,6 +35,14 @@
         </provider>
     </application>
 
+    <!-- Legpuzzel's "Foto maken" (flag legpuzzel-foto): Capacitor's file chooser starts the camera app through this
+         intent; Android 11+ only lets the app see a camera app when it says so here. A query, not a permission. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
