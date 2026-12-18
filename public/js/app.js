@@ -53,6 +53,10 @@ const state = {
   // snel oplossen in plaats van sluiten"): no fuse ends the round; a clock counts up, a fast word
   // scores more, the round ends when every word is found or the player taps Afronden. Off: the fuse.
   openClock: false,
+  // The words in the result card (flag 'honeybomb-woorden', 'preview'; Mark, 18 Dec 2026: "honeybomb ook na
+  // afloop de woorden laten zien"): the words found, the words missed (tap one: its place on the comb) and
+  // the bonus words, in the card itself; the row of word pills above the comb steps aside then.
+  endWords: false,
 };
 
 /** The level whose new puzzles are free (platform.js freeLevel: the easiest). */
@@ -114,6 +118,8 @@ async function boot() {
   } catch { /* storage blocked: the colours follow once the config is read */ }
   state.openClock = state.kiss;
   if (state.openClock) buildClock();
+  state.endWords = flagOn(state.cfg, 'honeybomb-woorden', location.hostname);
+  $('app').toggleAttribute('data-end-words', state.endWords);
   bindStatic();
   const shown = await loadPuzzle();
   // once, before the first play: not over a load error or today's result
@@ -936,13 +942,18 @@ function showResult(entry, stats, revisit) {
   row.setAttribute('aria-hidden', 'true');
   box.appendChild(row);
 
-  if (entry.missed?.length) {
+  // the words in the card (flag honeybomb-woorden) take the place of the two lines below
+  if (state.endWords) {
+    state.endEntry = entry;
+    box.appendChild(endWords(entry));
+  }
+  if (!state.endWords && entry.missed?.length) {
     const p = document.createElement('p');
     p.className = 'missed';
     p.textContent = `${t(L, 'missed')}: ${entry.missed.map((w) => w.toUpperCase()).join(', ')}`;
     box.appendChild(p);
   }
-  if (entry.bonus?.length) {
+  if (!state.endWords && entry.bonus?.length) {
     const p = document.createElement('p');
     p.className = 'bonus-list';
     p.textContent = `${t(L, 'bonusFound')}: ${entry.bonus.map((w) => w.toUpperCase()).join(', ')}`;
@@ -1036,6 +1047,68 @@ function showResult(entry, stats, revisit) {
       document.scrollingElement.scrollTo({ top: window.scrollY + rect.top - 8, behavior });
     }
   }
+}
+
+/**
+ * The round's words for the result card (flag honeybomb-woorden): found (in the order found), missed (short
+ * to long) and the bonus words, each group only when it has a word. Where the comb stands beside the card
+ * (a wide screen), a missed word is a button that shows its place on the comb; on a phone the card lies
+ * over the comb, so there it is a plain word.
+ */
+function endWords(entry) {
+  const L = state.lang;
+  const all = state.puzzle.words.map((w) => w.word);
+  const missed = [...new Set(entry.missed ?? [])].filter((w) => all.includes(w));
+  const order = state.round?.found?.length ? state.round.found.map((f) => f.word) : all;
+  const found = entry.found === 0 ? [] : [...new Set(order)].filter((w) => all.includes(w) && !missed.includes(w));
+  if (entry.found !== 0) for (const w of all) if (!missed.includes(w) && !found.includes(w)) found.push(w);
+  const byLength = (a, b) => a.length - b.length || a.localeCompare(b);
+  const wide = window.matchMedia?.('(min-width: 960px) and (min-aspect-ratio: 5/4)');
+  const combInSight = wide?.matches ?? false;
+  // a turned tablet or a resized window: the words again, buttons where the comb is in sight
+  if (wide && !state.endWordsWatch) {
+    state.endWordsWatch = true;
+    wide.addEventListener('change', () => {
+      const shown = $('resWords');
+      if (shown && state.endEntry) shown.replaceChildren(...endWords(state.endEntry).childNodes);
+    });
+  }
+  const sec = document.createElement('section');
+  sec.className = 'end-words';
+  sec.id = 'resWords';
+  sec.setAttribute('aria-label', t(L, 'theWords'));
+  const group = (kind, title, words, button = false) => {
+    if (!words.length) return;
+    const g = document.createElement('div');
+    g.className = `ew-group ew-${kind}`;
+    const h = document.createElement('h3');
+    h.id = `resWords-${kind}`;
+    const n = document.createElement('span');
+    n.className = 'ew-n';
+    n.textContent = String(words.length);
+    h.append(`${title} `, n);
+    const ul = document.createElement('ul');
+    ul.setAttribute('role', 'list'); // a list without bullets is still a list (Safari)
+    ul.setAttribute('aria-labelledby', h.id);
+    for (const w of words) {
+      const li = document.createElement('li');
+      const x = document.createElement(button ? 'button' : 'span');
+      if (button) {
+        x.type = 'button';
+        x.setAttribute('aria-label', t(L, 'showWord', { w: w.toUpperCase() }));
+        x.addEventListener('click', () => showWordPath(w));
+      }
+      x.textContent = w.toUpperCase();
+      li.appendChild(x);
+      ul.appendChild(li);
+    }
+    g.append(h, ul);
+    sec.appendChild(g);
+  };
+  group('found', t(L, 'foundWords'), found);
+  group('missed', t(L, 'missed'), missed.sort(byLength), combInSight);
+  group('bonus', t(L, 'bonusFound'), [...new Set(entry.bonus ?? [])]);
+  return sec;
 }
 
 /** The end of a Vrij spel round: another one at once, or today's puzzle. */
