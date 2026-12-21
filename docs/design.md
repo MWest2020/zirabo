@@ -860,9 +860,18 @@ keep the fuse until Mark says live.
   level's `perWordTimerMs`), full at once, nothing from 18 / 14 / 10 s on, never negative. Bonus words
   score `bonusWordPoints` as before.
 - **The end.** The round ends when every hidden word is found ("Alle woorden gevonden!") or when the
-  player taps **Afronden** / **Finish** (beside the clock while a round runs; "Geef op" was too harsh,
-  and "Klaar" is already the Ready callout). Afronden shows the missed words, as the bomb did. The result
-  card shows the words, the round's whole time (instead of the average per word) and the points.
+  player taps **Afronden** / **Finish** (while a round runs; "Geef op" was too harsh, and "Klaar" is
+  already the Ready callout). Afronden shows the missed words, as the bomb did. The result card shows the
+  words, the round's whole time (instead of the average per word) and the points. Since 21 Dec 2026
+  Afronden is a honey pill (the chosen language's yellow) in the header's second row, in the corner beside
+  the number and the level, and the bar is just the time and the points (Mark, 21 Dec 2026: "zet deze in
+  de hoek naast '#17 Easy' in een gele kleur ... zodat het opvalt"; it sat between the two cells and
+  looked like one of them). On a wide screen it follows the level in the header's one row.
+- **The "?" mid-round** (21 Dec 2026; Mark: "Tooltip werkt niet bij Honey", tapped during a round): the
+  "?" opens the how-to card during a round too, and the round waits while it is open (`Round.pause` /
+  `resume`: the countdown, the clock and the next word's speed bonus stand still). Before, the "?" did
+  nothing mid-round, a rule from the fuse (which would have burned on); with the fuse it still does
+  nothing mid-round.
 - **The rest as before.** Ready… Set… Go! and the false start stay: the penalty goes on the clock (and
   on the first word's time, so on its bonus), "Valse start! +2s op de klok". The share line and the
   /r/ link keep their format (`s=found-total-avg-statuses`; 🟩 under `fastWordMs`, 🟨 slower, ⬛ only

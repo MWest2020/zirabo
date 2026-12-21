@@ -229,6 +229,85 @@ test.describe('Honeybomb: the open clock (flag kiss on)', () => {
   });
 });
 
+// Mark, 21 Dec 2026 (screenshots on cortibo.nl, iPhone): Finish in the corner beside '#17 · Easy', in honey
+// yellow, so it stands out; the "?" did nothing during a round.
+test.describe('Honeybomb: Finish in the header, the "?" mid-round (Mark, 21 Dec 2026)', () => {
+  const press = (loc, info) => (info.project.use.hasTouch ? loc.tap() : loc.click());
+
+  test('the "?" during a round opens the card; the clock waits while it is open, then goes on', async ({ page }, info) => {
+    const { puzzle } = puzzleFor('en');
+    await open(page);
+    await toGo(page);
+    await page.clock.runFor(3000);
+    await expect(page.locator('#clock')).toHaveText('0:03');
+    await press(page.locator('#aboutLink'), info);
+    const card = page.locator('#howDialog');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Find them all, or tap Finish.');
+    await page.clock.runFor(60_000); // a minute reading the card
+    await expect(page.locator('#clock')).toHaveText('0:03');
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
+    await press(page.locator('#howOk'), info);
+    await expect(card).toBeHidden();
+    await page.clock.runFor(2000);
+    await expect(page.locator('#clock')).toHaveText('0:05');
+    // the round goes on: a word still counts, and its speed does not include the minute with the card
+    await swipe(page, puzzle.words[0].path, info.project);
+    await expect(page.locator('.slot.found')).toHaveCount(1);
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
+  });
+
+  test('the "?" during Ready/Set holds the countdown', async ({ page }, info) => {
+    await open(page);
+    await page.locator('#playBtn').click();
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'ready');
+    await press(page.locator('#aboutLink'), info);
+    await expect(page.locator('#howDialog')).toBeVisible();
+    await page.clock.runFor(G.previewReadyMs + G.previewSetMs + 5000);
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'ready');
+    await press(page.locator('#howOk'), info);
+    await page.clock.runFor(G.previewReadyMs + G.previewSetMs + 50);
+    await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
+    await expect(page.locator('#clock')).toHaveText('0:00');
+  });
+
+  for (const width of [320, 360, 375, 390, 412]) {
+    test(`Finish at ${width} px: a honey pill in the header's second row, in the corner; the bar is time and points`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 760 });
+      await open(page, '/honeybomb/?lang=nl');
+      await toGo(page);
+      const stop = page.locator('#stopBtn');
+      await expect(stop).toBeVisible();
+      await expect(stop).toHaveText('Afronden');
+      expect(await stop.evaluate((b) => b.parentElement.classList.contains('top'))).toBe(true);
+      const box = async (sel) => page.locator(sel).boundingBox();
+      const [s, no, badge, about, lang, clock, score] = await Promise.all(
+        ['#stopBtn', '#puzzleNo', '#levelBadge', '#aboutLink', '#langSwitch', '.clock', '.score'].map(box));
+      const mid = (b) => b.y + b.height / 2;
+      // the second row: the number and the level on the left, Finish in the right corner
+      expect(Math.abs(mid(s) - mid(no)), 'Finish on the row of the number').toBeLessThan(14);
+      expect(Math.abs(mid(s) - mid(badge)), 'Finish on the row of the level').toBeLessThan(14);
+      expect(s.x, 'Finish right of the level').toBeGreaterThan(badge.x + badge.width);
+      expect(s.x + s.width, 'Finish inside the window').toBeLessThanOrEqual(width - 8);
+      expect(Math.abs((s.x + s.width) - (about.x + about.width)), 'Finish under the "?" corner').toBeLessThan(2);
+      // the first row keeps back, the name, NL/EN and "?", all inside the window
+      expect(about.y + about.height, 'the "?" above Finish').toBeLessThanOrEqual(s.y);
+      expect(Math.abs(mid(lang) - mid(about)), 'NL/EN on the first row').toBeLessThan(6);
+      expect(lang.x + lang.width).toBeLessThanOrEqual(about.x);
+      expect(about.x + about.width).toBeLessThanOrEqual(width);
+      // the bar under it: the time and the points side by side, inside the window
+      expect(Math.abs(mid(clock) - mid(score))).toBeLessThan(4);
+      expect(clock.x).toBeGreaterThanOrEqual(0);
+      expect(score.x + score.width).toBeLessThanOrEqual(width);
+      // honey, as the chosen language
+      const bg = await stop.evaluate((b) => getComputedStyle(b).backgroundColor);
+      expect(bg).toBe(await page.locator('#langSwitch button[aria-pressed="true"]').evaluate((b) => getComputedStyle(b).backgroundColor));
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
 test('flag kiss off (config): the fuse ends the round as before, no clock, no Finish', async ({ page }) => {
   // the public domain's behaviour: the config with the flag off (no network detour: the file on disk)
   const off = structuredClone(cfg);
