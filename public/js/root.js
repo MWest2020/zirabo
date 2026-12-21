@@ -7,5 +7,8 @@
   var q = location.search;
   var p = new URLSearchParams(q);
   var honeybomb = p.has('lang') || p.has('d') || p.has('nieuw');
-  location.replace((honeybomb ? '/honeybomb/' : '/puzzels/') + q + location.hash);
+  var to = honeybomb ? '/honeybomb/' : '/puzzels/';
+  // never onto itself (a server or an app that ever answered /puzzels/ with this page would loop)
+  if (location.pathname === to || location.pathname === to + 'index.html') return;
+  location.replace(to + q + location.hash);
 })();

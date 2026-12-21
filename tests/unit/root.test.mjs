@@ -8,9 +8,9 @@ import { runInNewContext } from 'node:vm';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-function forward(search, hash = '') {
+function forward(search, hash = '', pathname = '/') {
   let to = null;
-  const location = { search, hash, replace(u) { to = u; } };
+  const location = { pathname, search, hash, replace(u) { to = u; } };
   runInNewContext(read('public/js/root.js'), { location, URLSearchParams });
   return to;
 }
@@ -32,6 +32,11 @@ test('/ goes to the home; a link with Honeybomb\'s own query goes to Honeybomb, 
   assert.equal(forward('?d=easy'), '/honeybomb/?d=easy');
   assert.equal(forward('?lang=en&nieuw=1'), '/honeybomb/?lang=en&nieuw=1');
   assert.equal(forward('?utm=x'), '/puzzels/?utm=x');
+  // an unknown path in the app (Capacitor answers it with this page) goes home too
+  assert.equal(forward('', '', '/nergens/'), '/puzzels/');
+  // never onto itself
+  assert.equal(forward('', '', '/puzzels/'), null);
+  assert.equal(forward('?lang=nl', '', '/honeybomb/index.html'), null);
 });
 
 test('no link of the site still means Honeybomb by "/" or "/?…"', () => {
