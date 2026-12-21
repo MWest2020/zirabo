@@ -87,6 +87,7 @@ player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026))
 | `docs/design.md` | Design note: algorithm, bonus words, OG option, word lists and licences |
 | `docs/about-draft.md` | The /about text, for Mark's review |
 | `docs/open-questions.md` | Open questions with their defaults |
+| `docs/reference/status-2026-12.md` | What is open (21 Dec 2026): games live / asked, missing puzzles, stores, gaps |
 
 ## Run it locally
 
