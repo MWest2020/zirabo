@@ -11,7 +11,7 @@ import { appConfig } from '../../scripts/build-app.mjs';
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const cfg = JSON.parse(read('public/config.json'));
 const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'schenken', 'kiezels', 'tweeling', 'legpuzzel', 'schuifpuzzel'];
-const PAGES = ['index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html',
+const PAGES = ['honeybomb/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html',
   ...GAMES.filter((g) => g !== 'honeybomb').map((g) => `klassiek/${g}/index.html`)];
 
 test("the flag 'kiss' is 'on': previews, localhost, the public domain and the app", () => {
@@ -92,11 +92,11 @@ test('KISS step 2: simplifyTiles takes every Dagpuzzel badge off and points Hone
   const html = read('public/puzzels/index.html');
   const badges = [...html.matchAll(/<a class="z-daily" id="(\w+)"/g)].map((m) => ({ id: m[1], removed: false, remove() { this.removed = true; } }));
   assert.ok(badges.length >= 2);
-  const hb = { href: '/?lang=nl&nieuw=1', setAttribute(k, v) { this[k] = v; } };
+  const hb = { href: '/honeybomb/?lang=nl&nieuw=1', setAttribute(k, v) { this[k] = v; } };
   const root = { querySelectorAll: (q) => (q === '.z-daily' ? badges : []), querySelector: (q) => (q === '#tileHoneybomb' ? hb : null) };
   simplifyTiles(root);
   assert.ok(badges.every((b) => b.removed));
-  assert.equal(hb.href, '/?lang=nl');
+  assert.equal(hb.href, '/honeybomb/?lang=nl');
   // the hub runs it only under the flag; without it the home is as before (the badges stay in the HTML)
   assert.match(read('public/js/klassiek/hub.js'), /if \(kissOn\(cfg, host\)\) \{\n\s+simplifyTiles\(\$\('app'\)\);/);
 });

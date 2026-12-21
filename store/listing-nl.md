@@ -9,14 +9,14 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Negen puzzels en woordspellen, Nederlands en Engels. Geen reclame, geen account.
+Elf puzzels en woordspellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: negen rustige puzzels en spellen in één app, in het Nederlands en het Engels. Speel zo vaak je wilt.
+Cortibo: elf rustige puzzels en spellen in één app, in het Nederlands en het Engels. Speel zo vaak je wilt.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
-sneller je ze vindt, hoe meer punten. Woordzoeker: een thema, woorden in acht richtingen (Nederlandse
+sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een thema, woorden in acht richtingen (Nederlandse
 woorden). Kruiswoord: een kruiswoordpuzzel met onze eigen omschrijvingen. Woordraden: raad het woord in
 zes beurten.
 
@@ -24,7 +24,9 @@ Logica. Sudoku: één oplossing, altijd op te lossen zonder gokken, met notities
 Sterren: één ster in elke rij, kolom en kleur, en nooit naast elkaar.
 
 Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
-twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels.
+twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels. Legpuzzel:
+een rustige plaat in 16, 32 of 64 stukjes. Schuifpuzzel: schuif de tegels op hun plek. Beide ook met je
+eigen foto; die blijft op je telefoon.
 
 Gratis: in elk spel zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau, en de honingraat van
 de dag op elk niveau. De volledige versie koop je één keer in de app: elk niveau in elk spel en het

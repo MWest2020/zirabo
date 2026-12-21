@@ -72,8 +72,10 @@ code in the Android app", checked 3 Dec 2026). The same reading here:
 ### The flags in the app
 
 The platform's own flags (`home-secties`, `kiss`, `taal-en` and one per game) are `"on"` since 18 Dec
-2026 (the first production version, issue #46): every build has them, and they call nothing outside
-the app. The app speaks the device's language (Dutch or English) unless Instellingen › Taal says
+2026 (the first production version, issue #46); `legpuzzel`, `schuifpuzzel`, `legpuzzel-foto` and
+`honeybomb-woorden` since 21 Dec 2026 (Mark, 19 Dec: "mooi werk, mag maandag live"): every build has
+them, and they call nothing outside the app. The own photo needs no permission on Android (the camera
+app through Capacitor's file chooser, docs/how-to/ios.md). The app speaks the device's language (Dutch or English) unless Instellingen › Taal says
 otherwise; the emulator check (`scripts/android-emulator.mjs`) accepts both.
 
 #### The code's flags (16 Dec 2026)

@@ -7,29 +7,31 @@ import {
 
 const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
 
-test('Klassiek is open on previews, closed on the public domain until klassiekPublic', () => {
-  assert.equal(cfg.platform.klassiekPublic, false, 'stays false until Mark says live');
-  assert.ok(klassiekOpen(cfg, 'localhost'));
-  assert.ok(klassiekOpen(cfg, 'feat-klassiek.honeybomb.pages.dev'));
-  assert.ok(!klassiekOpen(cfg, 'honeybomb.westerweel.work'));
+test('Klassiek is public since 21 Dec 2026 (cortibo.nl is the platform); with klassiekPublic false only previews show it', () => {
+  assert.equal(cfg.platform.klassiekPublic, true, 'Mark, 20 Dec 2026: the platform on cortibo.nl');
+  for (const h of ['cortibo.nl', 'www.cortibo.nl', 'localhost', 'feat-klassiek.honeybomb.pages.dev']) assert.ok(klassiekOpen(cfg, h), h);
+  const closed = { ...cfg, platform: { ...cfg.platform, klassiekPublic: false } };
+  assert.ok(klassiekOpen(closed, 'localhost'));
+  assert.ok(klassiekOpen(closed, 'feat-klassiek.honeybomb.pages.dev'));
+  assert.ok(!klassiekOpen(closed, 'cortibo.nl'));
   // Fails closed: any other public name, odd spellings, an empty host.
-  for (const h of ['HONEYBOMB.westerweel.work.', 'www.honeybomb.westerweel.work', 'example.com', '']) assert.ok(!klassiekOpen(cfg, h), h);
-  assert.ok(klassiekOpen(cfg, '127.0.0.1'));
-  assert.ok(klassiekOpen({ ...cfg, platform: { ...cfg.platform, klassiekPublic: true } }, 'honeybomb.westerweel.work'));
+  for (const h of ['CORTIBO.nl.', 'www.cortibo.nl', 'example.com', '']) assert.ok(!klassiekOpen(closed, h), h);
+  assert.ok(klassiekOpen(closed, '127.0.0.1'));
 });
 
-test('the code unlock works on previews only until codePublic; the stub never on the public domain', () => {
+test('the code unlock: on previews, and on the public domain since codePublic (21 Dec 2026); the stub never on the public domain', () => {
   assert.equal(cfg.platform.unlock.mode, 'code');
-  assert.equal(cfg.platform.unlock.codePublic, false, 'stays false until Mark says live');
+  assert.equal(cfg.platform.unlock.codePublic, true, 'Mark, 20 Dec 2026: the paywall on the web as in the app');
   assert.match(cfg.platform.unlock.payUrl, /^https:\/\/buy\.stripe\.com\/(?!test_)[A-Za-z0-9]+$/, 'the live link, never a test-mode one');
   assert.equal(unlockMode(cfg, 'localhost'), 'code');
   assert.equal(unlockMode(cfg, 'feat-een-code.honeybomb.pages.dev'), 'code');
-  for (const h of ['honeybomb.westerweel.work', 'honeybomb.westerweel.work.', 'www.honeybomb.westerweel.work', 'westerweel.work', '']) assert.equal(unlockMode(cfg, h), 'off', h);
-  const pub = { ...cfg, platform: { ...cfg.platform, unlock: { ...cfg.platform.unlock, codePublic: true } } };
-  assert.equal(unlockMode(pub, 'honeybomb.westerweel.work'), 'code');
+  assert.equal(unlockMode(cfg, 'cortibo.nl'), 'code');
+  const priv = { ...cfg, platform: { ...cfg.platform, unlock: { ...cfg.platform.unlock, codePublic: false } } };
+  for (const h of ['cortibo.nl', 'cortibo.nl.', 'www.cortibo.nl', 'westerweel.work', '']) assert.equal(unlockMode(priv, h), 'off', h);
+  assert.equal(unlockMode(priv, 'localhost'), 'code');
   const stub = { ...cfg, platform: { ...cfg.platform, unlock: { mode: 'stub', codePublic: true } } };
   assert.equal(unlockMode(stub, 'localhost'), 'stub');
-  assert.equal(unlockMode(stub, 'honeybomb.westerweel.work'), 'off', 'codePublic never opens the stub');
+  assert.equal(unlockMode(stub, 'cortibo.nl'), 'off', 'codePublic never opens the stub');
   assert.equal(unlockMode({ ...cfg, platform: { ...cfg.platform, unlock: { mode: 'nope' } } }, 'localhost'), 'off');
 });
 

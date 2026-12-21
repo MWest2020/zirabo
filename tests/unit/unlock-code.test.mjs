@@ -155,8 +155,9 @@ test('platform: redeem keeps the code, every start checks it again, a bad kept c
     assert.deepEqual(await loadUnlock(cfg, 'localhost'), { owned: false, reason: 'revoked' });
     assert.equal(store.has(KEY), false);
     delete globalThis.window.__hbUnlockTestRevoked;
-    // Off on the public domain: nothing is checked or kept.
-    assert.equal((await redeemCode(cfg, 'honeybomb.westerweel.work', code)).reason, 'off');
+    // Off on the public domain while codePublic is false (true since 21 Dec 2026): nothing is checked or kept.
+    const priv = { ...cfg, platform: { ...cfg.platform, unlock: { ...cfg.platform.unlock, codePublic: false } } };
+    assert.equal((await redeemCode(priv, 'cortibo.nl', code)).reason, 'off');
     assert.equal(store.has(KEY), false);
     // The stub's flag never counts in code mode.
     store.set(KEY, JSON.stringify({ kind: 'preview' }));

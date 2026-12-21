@@ -24,7 +24,7 @@ const ctx = await b.newContext({ ...devices['Pixel 7'], colorScheme: process.env
 const p = await ctx.newPage();
 p.on('pageerror', (e) => console.log('pageerror:', e.message));
 await p.clock.install({ time: when });
-await p.goto(`${base}/?lang=${lang}&d=${level}`);
+await p.goto(`${base}/honeybomb/?lang=${lang}&d=${level}`);
 await p.waitForSelector('.tile');
 await p.clock.pauseAt(new Date(when.getTime() + 3000));
 await p.screenshot({ path: `${out}/1-start.png` });

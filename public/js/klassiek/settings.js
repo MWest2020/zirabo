@@ -27,7 +27,7 @@ async function boot() {
   startLang(langOn);
   if (langOn) bindLang();
   if (!klassiekOpen(cfg, host)) {
-    location.replace('/');
+    location.replace('/honeybomb/');
     return;
   }
   registerOffline();

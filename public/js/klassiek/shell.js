@@ -72,7 +72,7 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
   // the platform's language (flag taal-en): Dutch, or English, before anything is drawn
   startLang(flagOn(cfg, 'taal-en', host));
   if (!klassiekOpen(cfg, host)) {
-    fatal('Klassiek is nog niet open. Speel zolang Honeybomb.', '/');
+    fatal('Klassiek is nog niet open. Speel zolang Honeybomb.', '/honeybomb/');
     return null;
   }
   // a new game behind its flag (platform.flags): where it is off, the page sends the player home

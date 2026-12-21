@@ -1,89 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Honeybomb · daily word game</title>
-  <meta name="description" content="Honeybomb: a daily honeycomb word game. Sniff out the words before it blows.">
-  <meta name="theme-color" content="#f5b428">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Honeybomb · daily word game">
-  <meta property="og:description" content="Sniff out the words before it blows. A new puzzle every day, the same for everyone.">
-  <meta property="og:image" content="https://cortibo.nl/img/og-default.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="627">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <script src="/js/theme.js"></script>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/kiss.css">
-  <script type="module" src="/js/app.js"></script>
+  <title>Cortibo · Puzzels</title>
+  <meta name="description" content="Cortibo: Honeybomb, woordzoeker, sudoku, legpuzzel en meer, zo vaak je wilt. Elke dag een dagpuzzel.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <script src="/js/root.js"></script>
+  <noscript><meta http-equiv="refresh" content="0; url=/puzzels/"></noscript>
 </head>
 <body>
-  <div class="app" id="app" data-phase="loading">
-    <h1 class="sr-only">Honeybomb</h1>
-    <header class="top">
-      <a class="hb-back" id="backLink" href="/puzzels/" aria-label="Terug naar de puzzels" hidden>←</a>
-      <a class="brand" href="/" aria-label="Honeybomb home">
-        <img src="/img/logo.svg" alt="" width="36" height="36">
-        <span class="wordmark">Honeybomb</span>
-      </a>
-      <span class="puzzle-no" id="puzzleNo"></span>
-      <span class="level-badge" id="levelBadge"></span>
-      <div class="top-actions">
-        <div class="lang" role="group" aria-label="Language" id="langSwitch">
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
-          <button type="button" data-lang="nl" aria-pressed="false">NL</button>
-        </div>
-        <a class="about-link" id="aboutLink" href="/about" aria-label="About Honeybomb">?</a>
-      </div>
-    </header>
-
-    <section class="hud" aria-live="off">
-      <svg class="fuse" id="fuse" viewBox="0 0 320 44" aria-hidden="true">
-        <path class="fuse-track" d="M40 22 C 80 6, 110 38, 150 22 S 220 6, 260 22 S 300 34, 312 22"/>
-        <path class="fuse-cord" id="fuseCord" d="M40 22 C 80 6, 110 38, 150 22 S 220 6, 260 22 S 300 34, 312 22"/>
-        <g class="spark" id="spark"><circle r="7"/><circle class="spark-core" r="3"/></g>
-        <g class="bomb" id="bomb" transform="translate(22 24)">
-          <path d="M0 -15 L13 -7.5 L13 7.5 L0 15 L-13 7.5 L-13 -7.5 Z"/>
-          <rect x="-4" y="-20" width="8" height="6" rx="1.5"/>
-        </g>
-      </svg>
-      <div class="score"><span id="score">0</span><small id="scoreLabel">points</small></div>
-    </section>
-
-    <div class="slots" id="slots" aria-label="Hidden words"></div>
-
-    <main class="board">
-      <svg class="grid" id="grid" role="group" aria-label="Letter grid"></svg>
-      <div class="callout" id="callout" aria-live="assertive"></div>
-      <div class="intro" id="intro">
-        <p class="tagline" id="tagline">Sniff out the words before it blows.</p>
-        <p class="howto" id="howto"></p>
-        <div class="levels" role="group" aria-label="Level" id="levelSwitch">
-          <button type="button" data-level="easy" aria-pressed="false">Easy</button>
-          <button type="button" data-level="normal" aria-pressed="true">Normal</button>
-          <button type="button" data-level="hard" aria-pressed="false">Hard</button>
-        </div>
-        <p class="level-info" id="levelInfo"></p>
-        <p class="note" id="practiceNote" role="status"></p>
-        <button type="button" class="btn-play" id="playBtn">Play</button>
-      </div>
-    </main>
-
-    <div class="word-line" id="wordLine" aria-live="polite"></div>
-    <p class="toast" id="toast" role="status" aria-live="polite"></p>
-
-    <section class="result" id="result" hidden></section>
-
-    <p class="note" id="storageNote" hidden></p>
-
-    <footer class="foot" id="foot">
-      <span id="madeBy">Made by</span> <a href="https://westerweel.work" id="makerLink">Westerweel Works</a>
-      ·&nbsp;<a href="/about" id="aboutFoot">About</a>
-      <span id="moreFoot" hidden>·&nbsp;<a href="/puzzels/" id="moreLink">More puzzles</a></span>
-    </footer>
-  </div>
-  <noscript><p class="noscript">Honeybomb needs JavaScript to play. See <a href="/about">About</a>.</p></noscript>
+  <p><a href="/puzzels/">Cortibo · Puzzels</a> · <a href="/honeybomb/">Honeybomb</a></p>
 </body>
 </html>

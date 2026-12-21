@@ -19,7 +19,7 @@ function puzzleFor(lang, level = 'normal') {
   return { n, puzzle: data.puzzles[backlogIndex(n, data.count)] };
 }
 
-async function open(page, path = '/?lang=en') {
+async function open(page, path = '/honeybomb/?lang=en') {
   await page.clock.install({ time: START });
   await page.goto(path);
   await page.locator('.tile').first().waitFor();
@@ -80,7 +80,7 @@ async function swipe(page, path, project) {
   }
 }
 
-const BASE = '/?lang=en';
+const BASE = '/honeybomb/?lang=en';
 
 test('honeybomb-woorden: after Finish the card shows the words found, missed and bonus; inside the window at four sizes; a reload too', async ({ page }, info) => {
   const { puzzle } = puzzleFor('en');
@@ -157,7 +157,7 @@ test('honeybomb-woorden: after Finish the card shows the words found, missed and
 
 test('honeybomb-woorden: in Dutch', async ({ page }, info) => {
   const { puzzle } = puzzleFor('nl');
-  await open(page, '/?lang=nl');
+  await open(page, '/honeybomb/?lang=nl');
   await toGo(page);
   await page.clock.runFor(1500);
   await swipe(page, puzzle.words[0].path, info.project);

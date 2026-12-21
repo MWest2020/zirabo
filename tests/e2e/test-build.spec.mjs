@@ -74,34 +74,32 @@ test('a branch preview with the test build: the badge, every game at every level
   await expect(page.locator('#levels button').first()).toBeVisible();
   await expect(page.locator('.kl-locked')).toHaveCount(0);
   // Honeybomb's Vrij spel: every level
-  await page.goto(`${PREVIEW}/?lang=nl&nieuw=1`);
+  await page.goto(`${PREVIEW}/honeybomb/?lang=nl&nieuw=1`);
   await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
   await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true');
   await expect(badge(page)).toBeVisible();
 });
 
-for (const [name, origin] of [['honeybomb.pages.dev (production)', 'https://honeybomb.pages.dev'], ['honeybomb.westerweel.work', 'https://honeybomb.westerweel.work']]) {
+for (const [name, origin] of [['honeybomb.pages.dev (production)', 'https://honeybomb.pages.dev'], ['cortibo.nl', 'https://cortibo.nl']]) {
   test(`${name}: the test build itself opens nothing there, whatever the address says`, async ({ page }) => {
     await as(page, origin, { on: true });
-    await page.goto(`${origin}/?lang=nl&nieuw=1&test=1&testversie=1#testversie`);
+    await page.goto(`${origin}/honeybomb/?lang=nl&nieuw=1&test=1&testversie=1#testversie`);
     await expect(page.locator('#playBtn')).toBeVisible();
     await expect(badge(page)).toHaveCount(0);
-    if (origin.endsWith('.pages.dev')) {
-      await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
-      await page.goto(`${origin}/klassiek/woordzoeker/?niveau=groot&nr=abcd1234&test=1`);
-      await expect(page.locator('.kl-locked')).toBeVisible();
-      await page.goto(`${origin}/klassiek/sudoku/?niveau=moeilijk`);
-      await expect(page).toHaveURL(/niveau=makkelijk&nr=[a-z0-9]+/);
-      await expect(badge(page)).toHaveCount(0);
-      await page.goto(`${origin}/puzzels/instellingen/`);
-      await expect(page.locator('#fullBtn')).toBeVisible();
-      await expect(page.locator('#testBuildNote')).toHaveCount(0);
-    } else {
-      // Klassiek is not public there yet: the pages go back to Honeybomb
-      await page.goto(`${origin}/puzzels/`);
-      await expect(page).toHaveURL(`${origin}/`);
-      await expect(badge(page)).toHaveCount(0);
-    }
+    // Klassiek is public on cortibo.nl since 21 Dec 2026: the same locks as production
+    await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
+    await page.goto(`${origin}/klassiek/woordzoeker/?niveau=groot&nr=abcd1234&test=1`);
+    await expect(page.locator('.kl-locked')).toBeVisible();
+    await page.goto(`${origin}/klassiek/sudoku/?niveau=moeilijk`);
+    await expect(page).toHaveURL(/niveau=makkelijk&nr=[a-z0-9]+/);
+    await expect(badge(page)).toHaveCount(0);
+    await page.goto(`${origin}/puzzels/instellingen/`);
+    await expect(page.locator('#fullBtn')).toBeVisible();
+    await expect(page.locator('#testBuildNote')).toHaveCount(0);
+    // the address itself is the home
+    await page.goto(`${origin}/`);
+    await expect(page).toHaveURL(`${origin}/puzzels/`);
+    await expect(badge(page)).toHaveCount(0);
   });
 }
 

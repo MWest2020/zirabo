@@ -4,8 +4,9 @@ Puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klass
 (woordzoeker, sudoku, the kruiswoordraadsel next), as often as you like: a puzzle of the day per
 game and endless new puzzles at the easiest level for free, every level and the archive with the €1
 full version. On the web and as the Android app Cortibo (`work.westerweel.zirabo`). Public site:
-https://cortibo.nl (since 18 Dec 2026: the platform's production, privacy policy
-[/privacy/](https://cortibo.nl/privacy/)); the first public site https://zirabo.westerweel.work (landing page and privacy) stays; the policy also in [PRIVACY.md](PRIVACY.md). This repository was `MWest2020/honeybomb` until
+https://cortibo.nl (since 18 Dec 2026 the platform's production, privacy policy
+[/privacy/](https://cortibo.nl/privacy/); since 21 Dec 2026 the whole platform, as in the apps: the address
+goes to the home `/puzzels/`, Honeybomb is at `/honeybomb/`); the first public site https://zirabo.westerweel.work (landing page and privacy) stays; the policy also in [PRIVACY.md](PRIVACY.md). This repository was `MWest2020/honeybomb` until
 15 Dec 2026.
 
 ## The name: Cortibo (since 18 Dec 2026)
@@ -40,8 +41,8 @@ takes a minute or two. Under the flag `kiss` (on since 18 Dec 2026) the clock st
 the time counts up, a fast word scores more, and the round ends when every word is found or the
 player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026)).
 
-- Game: `/` · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
-- Cortibo, the puzzle platform (private preview on the web): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
+- Game: `/honeybomb/` (since 21 Dec 2026; `/` is Cortibo's home, and an old `/?lang=…`, `?d=…` or `?nieuw=…` link still opens Honeybomb) · About: `/about` · Shared result: `/r/<n>?s=…` · Embeddable: `/embed/`
+- Cortibo, the puzzle platform (public on https://cortibo.nl since 21 Dec 2026): home `/puzzels/`, section Klassiek with `/klassiek/woordzoeker/`
   and `/klassiek/sudoku/`. See [Cortibo](#cortibo-the-puzzle-platform-klassiek) below.
 - English and Dutch, each with its own puzzles; the browser language decides, the EN/NL switch overrides.
 - Three levels, picked on the start screen (default Normal, remembered on the device):
@@ -65,7 +66,7 @@ player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026))
 | Path | What |
 |---|---|
 | `public/config.json` | **The one config file**: shared timings (`previewReadyMs`, `previewSetMs`, …), the levels under `difficulties` (grid, words per puzzle, word length, `perWordTimerMs`, `falseStartPenaltyMs` per level), daily settings, generator settings. The game reads it at runtime: change a timing and redeploy, no code change. |
-| `public/` | The static site: `index.html` (game), `embed/`, `about/`, `js/`, `css/`, `img/`, `puzzles/<lang>-<level>.json` |
+| `public/` | The static site: `index.html` (the address itself: on to `/puzzels/`, `js/root.js`), `honeybomb/` (the game), `embed/`, `about/`, `js/`, `css/`, `img/`, `puzzles/<lang>-<level>.json` |
 | `public/js/difficulty.js` | Level ids, their names in EN/NL, and the helpers shared by game, generator and functions |
 | `public/_headers`, `public/_routes.json` | Security headers (CSP, `frame-ancestors`) and which paths run Functions |
 | `functions/r/[n].js` | Teaser page for shared results, with Open Graph tags in the HTML |
@@ -114,10 +115,11 @@ Two Cloudflare Pages projects (direct upload), details and rollback in
 
 - **`zirabo`, public:** https://zirabo.westerweel.work, the landing page and the privacy policy only
   (`scripts/deploy-site.sh`). No puzzle goes there.
-- **`honeybomb`, the acceptance site (private):** the whole platform, below.
+- **`honeybomb`, the platform:** production (branch `main`) is public on **https://cortibo.nl** and
+  `www.cortibo.nl` (custom domains); `honeybomb.pages.dev` and the branch previews stay behind Access.
 
 ```sh
-scripts/deploy.sh            # production branch (main): https://honeybomb.pages.dev
+scripts/deploy.sh            # production branch (main): https://cortibo.nl (and honeybomb.pages.dev)
 scripts/deploy.sh preview    # preview of the current branch: https://<branch>.honeybomb.pages.dev
 ```
 
@@ -128,11 +130,11 @@ A branch preview is the **test build**: every level, the archive and every game 
 The script reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (or
 `~/.config/cloudflare/worldofnines.env`). Before it uploads, it runs the validator and the unit tests.
 
-**Now (preview, private):** `honeybomb.pages.dev` and `*.honeybomb.pages.dev` sit behind a
+**The previews (private):** `honeybomb.pages.dev` and `*.honeybomb.pages.dev` sit behind a
 Cloudflare Access application ("honeybomb preview (private)"). It lets in only Mark's own
 addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy-wood-e123.cloudflareaccess.com`.
 
-**Going live on https://honeybomb.westerweel.work** (only after Mark says "live"):
+**Going live on https://honeybomb.westerweel.work** (never done: the platform went public on https://cortibo.nl instead, 18 and 21 Dec 2026; kept for reference):
 
 1. In the Pages project, add the custom domain `honeybomb.westerweel.work`. Cloudflare creates the
    `CNAME honeybomb → honeybomb.pages.dev` record in the westerweel.work zone (same account) and issues
@@ -149,7 +151,7 @@ addresses, with an emailed one-time code. Anonymous requests get a 302 to `raspy
 
 A home (`/puzzels/`, "Cortibo · Puzzels") in sections: **Woorden** (Honeybomb, woordzoeker, Kruiswoord, Woordraden),
 **Logica** (sudoku, Sterren), **Klassiekers** (Schenken: pour coloured layers until every tube holds one colour; Verdubbel, the sliding number game, id `tweeling`; Kiezels), later **Bordspellen**. Every new game is behind its own flag in
-`platform.flags` (`preview`: previews and app test builds only; `on`: everywhere, the app too) and has no tile until it is built. Since 18 Dec 2026 (the first Play production version, issue #46) the nine platform flags are `on`; only the three code flags below stay `preview`
+`platform.flags` (`preview`: previews and app test builds only; `on`: everywhere, the app too) and has no tile until it is built. Since 18 Dec 2026 (the first Play production version, issue #46) the nine platform flags are `on`, since 21 Dec 2026 also `legpuzzel`, `schuifpuzzel`, `legpuzzel-foto` and `honeybomb-woorden` (Mark, 19 Dec: "mooi werk, mag maandag live"); only the three code flags below stay `preview`
 ([design](docs/design.md#the-home-in-sections-and-new-games-behind-flags-16-dec-2026)). Free (since KISS, flag `kiss`): in every game new puzzles at the easiest
 level as often as you like, and Honeybomb's honeycomb of the day at every level; puzzles are made on the
 device, so it works offline. Every level and the archive (30 days) belong to the full version (€1 once;
@@ -163,35 +165,37 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   `public/js/klassiek/kiezels.js`, page `kiezels-app.js`; what keeps it our own:
   [docs/design.md](docs/design.md#kiezels-17-dec-2026).
 
-- **Legpuzzel** (preview; section **Klassiekers**, flag `legpuzzel` = `"preview"`, `/klassiek/legpuzzel/`): a
+- **Legpuzzel** (section **Klassiekers**, flag `legpuzzel` = `"on"` since 21 Dec 2026, `/klassiek/legpuzzel/`): a
   jigsaw of six of our own pictures (`public/klassiek/legpuzzel/img/`, provenance in
   `data/legpuzzel/PROVENANCE.md`) in 16, 32 or 64 pieces cut by our own generator. Drag a piece to its
   place (it snaps in when close), or tap a piece and then its place, or use the keys; a look at the whole
   picture, only the edge pieces, a faint picture on the board. 16 pieces free, 32 and 64 in the full
-  version. Off on the public domain and in the app. Rules `public/js/klassiek/legpuzzel.js`, page
+  version. Rules `public/js/klassiek/legpuzzel.js`, page
   `legpuzzel-app.js`: [docs/design.md](docs/design.md#legpuzzel-18-dec-2026). A small screen never offers
-  sizes whose pieces get too small. With the flag `legpuzzel-foto` (preview) **Eigen foto**: take a photo or pick
+  sizes whose pieces get too small. With the flag `legpuzzel-foto` (`"on"` since 21 Dec 2026; the iOS app asks for the camera with `NSCameraUsageDescription`) **Eigen foto**: take a photo or pick
   one from the gallery and do it as a jigsaw; the photo stays on the device (`public/js/klassiek/foto.js`).
 
-- **Schuifpuzzel** (preview; section **Klassiekers**, flag `schuifpuzzel` = `"preview"`,
+- **Schuifpuzzel** (section **Klassiekers**, flag `schuifpuzzel` = `"on"` since 21 Dec 2026,
   `/klassiek/schuifpuzzel/`): the sliding tile puzzle in 3×3, 4×4 or 5×5 with one empty place, always a
   solvable deal (the parity rule). The tiles show one of Legpuzzel's six pictures, cut to a square, or
   numbers. Tap, drag or the arrow keys; a move counter, undo, a look at the whole picture. 3×3 free, 4×4
-  and 5×5 in the full version. Off on the public domain and in the app. Rules
+  and 5×5 in the full version. Rules
   `public/js/klassiek/schuifpuzzel.js`, page `schuifpuzzel-app.js`:
   [docs/design.md](docs/design.md#schuifpuzzel-18-dec-2026).
 
-- **Private until Mark says so.** `platform.klassiekPublic: false` in `public/config.json` keeps
-  the Klassiek pages and Honeybomb's "Meer puzzels" link off `honeybomb.westerweel.work`;
-  previews and localhost show them. Honeybomb can go live without Klassiek.
+- **Public since 21 Dec 2026** (Mark, 20 Dec: "De Cortibo uit de store moet op cortibo.nl, net als
+  bazibo"). `platform.klassiekPublic: true` in `public/config.json`: https://cortibo.nl is the
+  platform, as in the apps. `false` would keep the Klassiek pages and Honeybomb's "Meer puzzels" link
+  off the public domain again (previews and localhost always show them).
 - **One code for everything** (Mark, 15 Dec 2026). `platform.unlock.mode: "code"`: Bazibo's €1
   web code (`BZB1.…`, signed by the issuer in internetnl-cli) opens the full version here too,
   checked offline with the same public key (`public/js/klassiek/unlock-code.js`). Every code a
   Bazibo buyer already has works. Entry: "Ik heb al een code" on `/puzzels/` or "Kopen of code
   invullen" on a locked part, both behind an adult question; or the link
   `/puzzels/#unlock=<code>` (no question; the address is cleaned at once). Buying goes through
-  Bazibo's Stripe Payment Link (`unlock.payUrl`); no payment runs on this site. Preview and
-  localhost only until `unlock.codePublic` is `true`; on the public domain it acts as `"off"`.
+  Bazibo's Stripe Payment Link (`unlock.payUrl`); no payment runs on this site. On the public
+  domain since 21 Dec 2026 (`unlock.codePublic: true`): the web's way to the full version, as Google Play
+  and the App Store are the apps'; with `false` it acts as `"off"` there.
   Details: [docs/design.md](docs/design.md#one-code-for-everything-15-dec-2026). The old
   `"stub"` mode (a button that opens everything without paying) still exists for previews.
 - **The code's devices** (Mark, 16 Dec 2026, issue #13): a code counts its devices per app (10 in

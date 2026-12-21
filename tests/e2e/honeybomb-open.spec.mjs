@@ -18,7 +18,7 @@ function puzzleFor(lang, level = 'normal') {
   return { n, puzzle: data.puzzles[backlogIndex(n, data.count)] };
 }
 
-async function open(page, path = '/?lang=en') {
+async function open(page, path = '/honeybomb/?lang=en') {
   await page.clock.install({ time: START });
   await page.goto(path);
   await page.locator('.tile').first().waitFor();
@@ -191,7 +191,7 @@ test.describe('Honeybomb: the open clock (flag kiss on)', () => {
 
   test('Dutch: Afronden, the time label and the false start on the clock', async ({ page }, info) => {
     const { puzzle } = puzzleFor('nl');
-    await open(page, '/?lang=nl');
+    await open(page, '/honeybomb/?lang=nl');
     await page.locator('#playBtn').click();
     await page.clock.runFor(G.previewReadyMs + 100);
     await expect(page.locator('#app')).toHaveAttribute('data-phase', 'set');
@@ -210,7 +210,7 @@ test.describe('Honeybomb: the open clock (flag kiss on)', () => {
   });
 
   test('Vrij spel works the same: no end by the clock, Afronden, then another puzzle', async ({ page }, info) => {
-    await open(page, '/?lang=nl&nieuw=1');
+    await open(page, '/honeybomb/?lang=nl&nieuw=1');
     await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
     const grid = (await page.locator('.tile text').allTextContents()).join('').toLowerCase();
     const data = JSON.parse(readFileSync(new URL(`../../public/puzzles/${puzzleFileName('nl', 'easy')}`, import.meta.url)));

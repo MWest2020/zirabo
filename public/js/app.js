@@ -1015,7 +1015,7 @@ function showResult(entry, stats, revisit) {
     const again = document.createElement('a');
     again.className = 'btn-share btn-again';
     again.id = 'practiceBtn';
-    again.href = `/?lang=${L}&nieuw=1`;
+    again.href = `/honeybomb/?lang=${L}&nieuw=1`;
     again.textContent = t(L, 'newPuzzle');
     box.appendChild(replacing(again));
   }
@@ -1128,7 +1128,7 @@ function showPracticeActions(box) {
   const daily = document.createElement('a');
   daily.className = 'btn-again';
   daily.id = 'dailyLink';
-  daily.href = `/?lang=${L}`;
+  daily.href = `/honeybomb/?lang=${L}`;
   daily.textContent = t(L, 'dailyPuzzle');
   // KISS (Mark, 17 Dec 2026: "Dagpuzzel mag ook weg"): just another one; today's is the tile's
   if (state.kiss) row.append(again);

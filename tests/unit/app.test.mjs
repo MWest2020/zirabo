@@ -80,8 +80,11 @@ function app(options = {}, storage = memoryStorage()) {
 test('outside the app nothing changes: the website keeps its modes', () => {
   delete globalThis.window;
   assert.equal(isNativeApp(), false);
-  assert.equal(unlockMode(cfg, 'honeybomb.westerweel.work'), 'off');
+  assert.equal(unlockMode(cfg, 'cortibo.nl'), 'code');
   assert.equal(unlockMode(cfg, 'feat-x.honeybomb.pages.dev'), 'code');
+  const priv = structuredClone(cfg);
+  priv.platform.unlock.codePublic = false;
+  assert.equal(unlockMode(priv, 'cortibo.nl'), 'off');
 });
 
 test('in the app: Klassiek open, the store mode on every host, never the stub or the website code', () => {
