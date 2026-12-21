@@ -54,6 +54,7 @@ export class Round {
   /** Advances phases to `now`. Returns the list of phase changes that happened. */
   update(now) {
     const changes = [];
+    if (this.pausedAt !== undefined) return changes; // the how-to card is open: time stands still
     if (this.phase === 'ready' && now >= this.setAt) {
       this.phase = 'set';
       changes.push('set');
@@ -137,16 +138,38 @@ export class Round {
   /** The open clock: the player stops the round (any time before it is over). Returns true when it ended. */
   stop(now) {
     if (!this.openClock || !['ready', 'set', 'go'].includes(this.phase)) return false;
+    this.resume(now);
     this.update(now);
     if (this.phase === 'over') return false;
     this.end('stopped', now);
     return true;
   }
 
+  /**
+   * The open clock: the round waits (the "?" opened the how-to card mid-round; Mark, 21 Dec 2026). Nothing
+   * moves until resume(): not the countdown, not the clock, not a word's speed. Returns true when it paused.
+   */
+  pause(now) {
+    if (!this.openClock || this.pausedAt !== undefined || !['ready', 'set', 'go'].includes(this.phase)) return false;
+    this.update(now);
+    this.pausedAt = now;
+    return true;
+  }
+
+  /** Ends a pause: every moment of the round moves on by the time it waited. */
+  resume(now) {
+    if (this.pausedAt === undefined) return;
+    const waited = Math.max(0, now - this.pausedAt);
+    this.pausedAt = undefined;
+    for (const k of ['readyAt', 'setAt', 'goAt', 'fuseStart', 'lastFindAt', 'clockStart']) {
+      if (this[k] !== undefined) this[k] += waited;
+    }
+  }
+
   /** The open clock: time since Go (plus a false start's penalty); 0 before Go, fixed once over. */
   elapsed(now) {
     if (this.clockStart === undefined) return 0;
-    const to = this.phase === 'over' ? this.endedAt : now;
+    const to = this.phase === 'over' ? this.endedAt : (this.pausedAt ?? now);
     return Math.max(0, to - this.clockStart);
   }
 

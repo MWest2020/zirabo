@@ -240,3 +240,36 @@ test('formatClock: m:ss, whole seconds, minutes past an hour', () => {
   assert.equal(formatClock(75 * 60_000 + 3000), '75:03');
   assert.equal(formatClock(-5), '0:00');
 });
+
+// ---------- the "?" mid-round (Mark, 21 Dec 2026: "Tooltip werkt niet bij Honey"): the round waits ----------
+
+test('open clock: a pause stops the clock and the speed bonus; resume moves on from where it stood', () => {
+  const r = open(0);
+  r.update(goAt);
+  assert.equal(r.pause(goAt + 2000), true);
+  assert.equal(r.pause(goAt + 2500), false, 'already paused');
+  assert.equal(r.elapsed(goAt + 60_000), 2000, 'the clock stands still while the card is open');
+  r.resume(goAt + 62_000);
+  assert.equal(r.elapsed(goAt + 63_000), 3000, 'the minute with the card open does not count');
+  const a = r.submit('honey', goAt + 63_000);
+  assert.equal(a.points, 5 * cfg.pointsPerLetter + speedBonus(3000, cfg), 'the word took 3 s, not 63 s');
+});
+
+test('open clock: a pause during the countdown holds Ready/Set; Finish while paused still ends the round', () => {
+  const r = open(0);
+  assert.equal(r.pause(100), true);
+  assert.deepEqual(r.update(goAt + 10_000), [], 'no phase moves while paused');
+  assert.equal(r.phase, 'ready');
+  r.resume(10_100);
+  assert.deepEqual(r.update(10_000 + goAt), ['set', 'go']);
+  assert.equal(r.pause(goAt + 20_000), true);
+  assert.equal(r.stop(goAt + 30_000), true);
+  assert.equal(r.phase, 'over');
+  assert.equal(r.pausedAt, undefined);
+});
+
+test('fuse (no open clock): pause does nothing, the fuse burns on', () => {
+  const r = started(0);
+  assert.equal(r.pause(100), false);
+  assert.deepEqual(r.update(goAt), ['set', 'go']);
+});

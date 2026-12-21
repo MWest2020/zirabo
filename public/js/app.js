@@ -316,19 +316,25 @@ function bindStatic() {
   }
   $('playBtn').addEventListener('click', startRound);
   if (state.kiss) {
-    // the "?" opens the how-to card (About stays in the footer); never during a round: the fuse burns on
+    // the "?" opens the how-to card (About stays in the footer). Mid-round too, with the open clock: the
+    // round waits while the card is open (Mark, 21 Dec 2026: "Tooltip werkt niet bij Honey", tapped
+    // during a round); with the fuse (no open clock) never mid-round: the fuse burns on
     const help = $('aboutLink');
     help.setAttribute('role', 'button');
     const busy = () => ['ready', 'set', 'go'].includes(state.round?.phase);
+    const ask = () => {
+      if (!busy()) openHowTo();
+      else if (state.openClock) openHowToMidRound();
+    };
     help.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      if (!busy()) openHowTo();
+      ask();
     });
     help.addEventListener('keydown', (e) => {
       if (e.key !== ' ') return;
       e.preventDefault();
-      if (!busy()) openHowTo();
+      ask();
     });
   }
   bindLevelButtons($('levelSwitch'));
@@ -404,9 +410,25 @@ function syncLevelButtons(group, stats = loadStats(state.lang)) {
   }
 }
 
-function openHowTo(auto = false) {
+function openHowTo(auto = false, onClose = null) {
   // Honeybomb's own start card has Spelen already: this card's button is OK
-  showHowTo('honeybomb', { lang: state.lang, okLabel: 'gotIt', auto });
+  return showHowTo('honeybomb', { lang: state.lang, okLabel: 'gotIt', auto, onClose });
+}
+
+/** The "?" during a round (the open clock): the round waits while the card is open, then goes on. */
+function openHowToMidRound() {
+  const r = state.round;
+  if ($('howDialog')?.open || !r?.pause(performance.now())) return;
+  // a swipe in progress ends here: the card takes the screen
+  state.pointer = null;
+  clearPath();
+  const done = () => {
+    r.resume(performance.now());
+    $('app').removeAttribute('data-paused');
+    tick();
+  };
+  $('app').setAttribute('data-paused', '');
+  if (!openHowTo(false, done)) done();
 }
 
 function bindLevelButtons(group) {
@@ -552,7 +574,10 @@ function buildClock() {
   stop.hidden = true;
   stop.addEventListener('click', stopRound);
   hud.insertBefore(clock, $('fuse'));
-  hud.insertBefore(stop, hud.querySelector('.score'));
+  // Finish in the header's second row, in the corner beside the number and the level, a honey pill
+  // (Mark, 21 Dec 2026: "zet deze in de hoek naast '#17 Easy' in een gele kleur ... zodat het opvalt");
+  // the bar under it is the time and the points
+  $('levelBadge').after(stop);
   $('app').dataset.clock = 'open';
 }
 
