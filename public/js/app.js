@@ -422,10 +422,13 @@ function openHowToMidRound() {
   // a swipe in progress ends here: the card takes the screen
   state.pointer = null;
   clearPath();
-  if (!openHowTo(false, () => {
+  const done = () => {
     r.resume(performance.now());
+    $('app').removeAttribute('data-paused');
     tick();
-  })) r.resume(performance.now());
+  };
+  $('app').setAttribute('data-paused', '');
+  if (!openHowTo(false, done)) done();
 }
 
 function bindLevelButtons(group) {

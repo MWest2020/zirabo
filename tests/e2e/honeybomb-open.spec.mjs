@@ -244,11 +244,13 @@ test.describe('Honeybomb: Finish in the header, the "?" mid-round (Mark, 21 Dec 
     const card = page.locator('#howDialog');
     await expect(card).toBeVisible();
     await expect(card).toContainText('Find them all, or tap Finish.');
+    await expect(page.locator('#grid')).toBeHidden(); // no free look at the comb while the clock waits
     await page.clock.runFor(60_000); // a minute reading the card
     await expect(page.locator('#clock')).toHaveText('0:03');
     await expect(page.locator('#app')).toHaveAttribute('data-phase', 'go');
     await press(page.locator('#howOk'), info);
     await expect(card).toBeHidden();
+    await expect(page.locator('#grid')).toBeVisible();
     await page.clock.runFor(2000);
     await expect(page.locator('#clock')).toHaveText('0:05');
     // the round goes on: a word still counts, and its speed does not include the minute with the card
