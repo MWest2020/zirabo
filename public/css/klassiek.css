@@ -491,8 +491,11 @@ dialog p { margin: 0 0 10px; }
   background: var(--z-bg);
   color: var(--z-ink);
   font: inherit;
+  font-family: ui-monospace, monospace;
+  font-size: .85rem;
+  word-break: break-all;
+  resize: vertical;
 }
-.kl-code textarea { font-family: ui-monospace, monospace; font-size: .85rem; word-break: break-all; resize: vertical; }
 .kl-code textarea:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
 .kl-preview-note { font-size: .87rem; color: var(--z-ink-soft); border-left: 3px solid var(--z-line-strong); padding-left: 10px; }
 

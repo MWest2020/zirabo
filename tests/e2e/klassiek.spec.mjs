@@ -102,7 +102,7 @@ test('Instellingen: "Ik heb al een code" opens the code field at once, no adult 
   await expect(page.locator('#gateQuestion')).toHaveCount(0);
 });
 
-test('the #unlock= link opens a locked puzzle without the question and leaves the address clean', async ({ page }) => {
+test('the #unlock= link opens a locked puzzle and leaves the address clean', async ({ page }) => {
   const code = await signCode(9);
   await open(page, `/klassiek/sudoku/?datum=2026-12-18#unlock=${code}`);
   await expect(page.locator('#codeResult')).toContainText('Gelukt');
