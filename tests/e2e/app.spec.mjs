@@ -114,7 +114,7 @@ test('app: the gear leads to Instellingen; Honeybomb\'s Vrij spel opens every le
   // the tile opens today's honeycomb (flag kiss); Vrij spel is the new-puzzle address
   await page.locator('#tileHoneybomb').click();
   await expect(page.locator('#puzzleNo')).toHaveText(/^#\d+$/);
-  await page.goto('/?lang=nl&nieuw=1');
+  await page.goto('/honeybomb/?lang=nl&nieuw=1');
   await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
   await expect(page.locator('#levelSwitch [data-level="hard"]')).not.toHaveAttribute('data-locked', 'true');
   await page.locator('#levelSwitch [data-level="hard"]').click();
@@ -122,7 +122,7 @@ test('app: the gear leads to Instellingen; Honeybomb\'s Vrij spel opens every le
 });
 
 test('app: Vrij spel without the full version keeps the easiest level, and opens when Google Play answers late', async ({ page }) => {
-  await openApp(page, '/?lang=nl&nieuw=1');
+  await openApp(page, '/honeybomb/?lang=nl&nieuw=1');
   await expect(page.locator('#levelSwitch [data-level="hard"]')).toHaveAttribute('data-locked', 'true');
   await page.locator('#levelSwitch [data-level="hard"]').click();
   await expect(page.locator('#practiceNote')).toContainText('horen bij de volledige versie');

@@ -17,7 +17,7 @@ function puzzleFor(lang, when = START, level = 'normal') {
   return { n, puzzle: data.puzzles[backlogIndex(n, data.count)] };
 }
 
-async function open(page, lang = 'en', path = '/') {
+async function open(page, lang = 'en', path = '/honeybomb/') {
   await page.clock.install({ time: START });
   // the fuse is the live behaviour: flag kiss off (its open clock: honeybomb-open.spec.mjs). A test's own flags, set before, stay.
   await page.addInitScript(() => { window.__zbTestFlags = { kiss: false, ...(window.__zbTestFlags ?? {}) }; });
@@ -214,7 +214,7 @@ test.describe('Honeybomb', () => {
     const html = await res.text();
     expect(html).toContain('<meta property="og:image" content="http://localhost:8788/og/12.png?s=6-8-38-ggygggxx&amp;d=hard&amp;l=nl">');
     expect(html).toContain('<h1>Honeybomb #12 · Moeilijk</h1>');
-    expect(html).toContain('href="/?lang=nl&amp;d=hard"');
+    expect(html).toContain('href="/honeybomb/?lang=nl&amp;d=hard"');
     expect(html).toContain('Play today’s Honeybomb');
     const img = await request.get('/og/12.png?s=6-8-38-ggygggxx&d=hard&l=nl');
     expect(img.status()).toBe(200);
@@ -344,7 +344,7 @@ test.describe('Honeybomb', () => {
 
   test('a shared link opens the game at the shared level (?d=)', async ({ page }) => {
     await page.clock.install({ time: START });
-    await page.goto('/?lang=nl&d=hard');
+    await page.goto('/honeybomb/?lang=nl&d=hard');
     await page.locator('.tile').first().waitFor();
     await expect(page.locator('#levelBadge')).toHaveText('Moeilijk');
     await expect(page.locator('.tile')).toHaveCount(37);

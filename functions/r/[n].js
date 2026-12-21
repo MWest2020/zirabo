@@ -36,7 +36,7 @@ export function teaserHtml({ origin, n, result, lang: rawLang = 'en', level: raw
     : `${head}: can you beat it?`;
   const description = 'A daily honeycomb word game. Sniff out the words before it blows.';
   const playQuery = [lang !== 'en' ? `lang=${lang}` : '', level ? `d=${level}` : ''].filter(Boolean).join('&');
-  const playHref = playQuery ? `/?${playQuery}` : '/';
+  const playHref = playQuery ? `/honeybomb/?${playQuery}` : '/honeybomb/';
   const card = result
     ? `<p class="big">${result.found}/${result.total}</p>
         <p>${result.found ? `${esc(formatAvg(result.avgMs))} average per word` : 'No words this time'}</p>
@@ -70,7 +70,7 @@ export function teaserHtml({ origin, n, result, lang: rawLang = 'en', level: raw
 </head>
 <body>
   <main class="page teaser">
-    <p><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="44" height="44"> <span class="wordmark">Honeybomb</span></a></p>
+    <p><a class="brand" href="/honeybomb/"><img src="/img/logo.svg" alt="" width="44" height="44"> <span class="wordmark">Honeybomb</span></a></p>
     <h1>${esc(head)}</h1>
     <div class="tile-card">
       ${card}

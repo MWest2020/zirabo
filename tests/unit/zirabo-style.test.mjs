@@ -164,7 +164,7 @@ test('every Cortibo page sets the theme before it paints and uses Cortibo\'s sty
     assert.ok(theme < html.indexOf('/css/zirabo.css'), `${p}: theme.js after the styles`);
     assert.doesNotMatch(html, /tokens\.css/, `${p}: Honeybomb's tokens`);
   }
-  for (const p of ['index.html', 'embed/index.html', 'about/index.html']) {
+  for (const p of ['honeybomb/index.html', 'embed/index.html', 'about/index.html']) {
     assert.match(read(`public/${p}`), /<script src="\/js\/theme\.js"><\/script>\n {2}<link rel="stylesheet" href="\/css\/style\.css">/, p);
   }
 });
@@ -183,7 +183,7 @@ test('the home: one big tile per puzzle with its own picture, no state lines, th
   // a game that is not built yet has no tile at all (no "Binnenkort")
   assert.doesNotMatch(html, /Binnenkort|class="z-tile soon"/);
   // a tap plays at once (a new puzzle); the badge opens today's puzzle
-  assert.match(html, /id="tileHoneybomb" href="\/\?lang=nl&amp;nieuw=1"/);
+  assert.match(html, /id="tileHoneybomb" href="\/honeybomb\/\?lang=nl&amp;nieuw=1"/);
   assert.match(html, /id="tileWoordzoeker" href="\/klassiek\/woordzoeker\/\?nieuw=1"/);
   assert.match(html, /id="tileSudoku" href="\/klassiek\/sudoku\/\?nieuw=1"/);
   // every tile but the endless games in Klassiekers (no puzzle of the day) carries the badge

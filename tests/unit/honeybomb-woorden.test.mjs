@@ -10,14 +10,15 @@ import { appConfig } from '../../scripts/build-app.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test("the flag 'honeybomb-woorden' is 'preview': previews and localhost, never the public domain or the app", () => {
+test("the flag 'honeybomb-woorden' is 'on' since 21 Dec 2026 (Mark, 19 Dec: 'mooi werk, mag maandag live'): the website and the apps", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags['honeybomb-woorden'], 'preview');
-  assert.equal(flagOn(cfg, 'honeybomb-woorden', 'puzzels2.honeybomb.pages.dev'), true);
-  assert.equal(flagOn(cfg, 'honeybomb-woorden', 'localhost'), true);
-  assert.equal(flagOn(cfg, 'honeybomb-woorden', 'honeybomb.westerweel.work'), false);
-  assert.equal(flagOn(cfg, 'honeybomb-woorden', 'cortibo.nl'), false);
-  assert.equal(appConfig(cfg).platform.flags['honeybomb-woorden'], 'off');
+  assert.equal(cfg.platform.flags['honeybomb-woorden'], 'on');
+  for (const h of ['puzzels2.honeybomb.pages.dev', 'localhost', 'cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'honeybomb-woorden', h), true, h);
+  assert.equal(appConfig(cfg).platform.flags['honeybomb-woorden'], 'on');
+  const preview = structuredClone(cfg);
+  preview.platform.flags['honeybomb-woorden'] = 'preview';
+  assert.equal(flagOn(preview, 'honeybomb-woorden', 'cortibo.nl'), false, "'preview' never on the public domain");
+  assert.equal(appConfig(preview).platform.flags['honeybomb-woorden'], 'off');
 });
 
 test('the strings: the groups in English and Dutch', () => {

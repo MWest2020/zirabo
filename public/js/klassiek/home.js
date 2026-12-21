@@ -20,5 +20,5 @@ export function layoutHome(root, cfg, host) {
 export function simplifyTiles(root) {
   for (const badge of root.querySelectorAll('.z-daily')) badge.remove();
   const hb = root.querySelector('#tileHoneybomb');
-  if (hb) hb.setAttribute('href', '/?lang=nl');
+  if (hb) hb.setAttribute('href', '/honeybomb/?lang=nl');
 }

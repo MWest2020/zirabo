@@ -155,13 +155,15 @@ test('the photo goes nowhere: foto.js has no network call, the page keeps it in 
   assert.match(read('public/_headers'), /img-src 'self' data:;/);
 });
 
-test("the flag 'legpuzzel-foto' is 'preview': previews and localhost, never the public domain or the app", () => {
+test("the flag 'legpuzzel-foto' is 'on' since 21 Dec 2026 (Mark, 19 Dec: 'mooi werk, mag maandag live'): the website and the apps", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags['legpuzzel-foto'], 'preview');
-  assert.equal(flagOn(cfg, 'legpuzzel-foto', 'puzzels2.honeybomb.pages.dev'), true);
-  assert.equal(flagOn(cfg, 'legpuzzel-foto', 'localhost'), true);
-  assert.equal(flagOn(cfg, 'legpuzzel-foto', 'honeybomb.westerweel.work'), false);
-  assert.equal(appConfig(cfg).platform.flags['legpuzzel-foto'], 'off');
+  assert.equal(cfg.platform.flags['legpuzzel-foto'], 'on');
+  for (const h of ['puzzels2.honeybomb.pages.dev', 'localhost', 'cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'legpuzzel-foto', h), true, h);
+  assert.equal(appConfig(cfg).platform.flags['legpuzzel-foto'], 'on');
+  const preview = structuredClone(cfg);
+  preview.platform.flags['legpuzzel-foto'] = 'preview';
+  assert.equal(flagOn(preview, 'legpuzzel-foto', 'cortibo.nl'), false, "'preview' never on the public domain");
+  assert.equal(appConfig(preview).platform.flags['legpuzzel-foto'], 'off');
 });
 
 test('the app\'s permissions: Android declares no CAMERA (Capacitor then uses the camera app) and keeps its FileProvider; iOS asks for the camera only once the flag is on', () => {

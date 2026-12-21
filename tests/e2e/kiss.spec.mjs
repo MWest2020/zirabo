@@ -147,7 +147,7 @@ test('sterren and kruiswoord: rules on the card, the clue list folded', async ({
 });
 
 test('honeybomb: the "?" opens the card instead of About; the level details in the popover', async ({ page }) => {
-  await open(page, '/?lang=nl');
+  await open(page, '/honeybomb/?lang=nl');
   const card = page.locator('#howDialog');
   await expect(card).toBeVisible();
   await expect(card).toContainText('De klok loopt: hoe sneller, hoe meer punten.'); // the open clock
@@ -204,7 +204,7 @@ test('flag off: the pages as before (no card, no "?", captions and small print)'
   await expect(page.locator('#noteBtn')).toHaveText('✎ Notities');
   await expect(page.locator('.kl-more .kl-hint')).toBeVisible();
   await expect(page.locator('#status')).toContainText('cijfers gegeven');
-  await page.goto('/?lang=nl');
+  await page.goto('/honeybomb/?lang=nl');
   await expect(page.locator('#playBtn')).toBeVisible();
   await expect(page.locator('#howDialog')).toHaveCount(0);
   await expect(page.locator('#levelInfo')).toBeVisible();
@@ -228,7 +228,7 @@ test('KISS step 2: no Dagpuzzel on the home; a tile tap plays; Honeybomb\'s tile
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('.z-daily')).toHaveCount(0);
   await expect(page.getByText('Dagpuzzel')).toHaveCount(0);
-  await expect(page.locator('#tileHoneybomb')).toHaveAttribute('href', '/?lang=nl');
+  await expect(page.locator('#tileHoneybomb')).toHaveAttribute('href', '/honeybomb/?lang=nl');
   await page.locator('#tileSudoku').click();
   await expect(page).toHaveURL(/\/klassiek\/sudoku\/\?niveau=makkelijk&nr=[a-z0-9]+$/);
   await page.locator('#howOk').click();
@@ -239,7 +239,7 @@ test('KISS step 2: no Dagpuzzel on the home; a tile tap plays; Honeybomb\'s tile
   await expect(page.getByText('Puzzel van vandaag')).toHaveCount(0);
   await page.goBack();
   await page.locator('#tileHoneybomb').click();
-  await expect(page).toHaveURL(/\/\?lang=nl$/);
+  await expect(page).toHaveURL(/\/honeybomb\/\?lang=nl$/);
   await expect(page.locator('#puzzleNo')).toHaveText(/^#\d+$/);
 });
 
@@ -264,7 +264,7 @@ test('KISS step 2: a bare game address plays a new puzzle; a higher level stays 
 });
 
 test('KISS step 2: the end of a Vrij spel round offers another puzzle only', async ({ page }) => {
-  await open(page, '/?lang=nl&nieuw=1');
+  await open(page, '/honeybomb/?lang=nl&nieuw=1');
   await page.locator('#howOk').click();
   await expect(page.locator('#puzzleNo')).toHaveText('Vrij spel');
   await page.locator('#playBtn').click();

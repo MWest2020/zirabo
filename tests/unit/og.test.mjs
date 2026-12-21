@@ -67,7 +67,7 @@ test('teaser page names the level and links to it', () => {
   assert.match(html, /og:title" content="Honeybomb #12 · Moeilijk: 6\/8 in 3.8s avg. Can you beat it\?"/);
   assert.match(html, /og:image" content="https:\/\/h.example\/og\/12.png\?s=6-8-38-ggygggxx&amp;d=hard&amp;l=nl"/);
   assert.match(html, /og:url" content="https:\/\/h.example\/r\/12\?s=6-8-38-ggygggxx&amp;d=hard&amp;l=nl"/);
-  assert.match(html, /href="\/\?lang=nl&amp;d=hard"/);
+  assert.match(html, /href="\/honeybomb\/\?lang=nl&amp;d=hard"/);
 });
 
 test('teaser page has OG tags in the HTML and escapes everything', () => {
@@ -78,7 +78,7 @@ test('teaser page has OG tags in the HTML and escapes everything', () => {
   assert.match(html, /Play today’s Honeybomb/);
   const none = teaserHtml({ origin: 'https://h.example', n: 3, result: null, lang: 'nl' });
   assert.match(none, /og\/3.png"/);
-  assert.match(none, /href="\/\?lang=nl"/);
+  assert.match(none, /href="\/honeybomb\/\?lang=nl"/);
   assert.equal(parsePuzzleNumber('0'), null);
   assert.equal(parsePuzzleNumber('12a'), null);
   assert.equal(parsePuzzleNumber('123456'), null);
@@ -91,7 +91,7 @@ test('resultQuery and teaserHtml keep only valid level and language values', () 
   assert.equal(resultQuery(null, 'easy', 'nl'), '?d=easy&l=nl');
   const html = teaserHtml({ origin: 'https://h.example', n: 2, result: r, level: '<x>' });
   assert.doesNotMatch(html, /lang=undefined|l=undefined|d=&lt;x/);
-  assert.match(html, /href="\/"/);
+  assert.match(html, /href="\/honeybomb\/"/);
 });
 
 test('teaser function: missing or unknown d leaves the level out; d and l=nl name it in Dutch', async () => {

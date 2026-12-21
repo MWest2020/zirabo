@@ -7,7 +7,7 @@ was ook goed. Beter zelfs"):
 |---|---|---|
 | Address | **https://zirabo.westerweel.work** (also `zirabo.pages.dev`, `noindex`) | `honeybomb.pages.dev`, `<branch>.honeybomb.pages.dev`; and since 18 Dec 2026 the custom domains **https://cortibo.nl** and `www.cortibo.nl` (public, not behind Access: production, `site.canonicalOrigin`, the store listings' website and privacy URL `https://cortibo.nl/privacy/`) |
 | Pages project | `zirabo` | `honeybomb` (cannot be renamed) |
-| What | the landing page (`site/index.html`) and the privacy policy (`/privacy/`, nl + en) | the whole platform: Honeybomb, `/puzzels/`, Klassiek, previews |
+| What | the landing page (`site/index.html`) and the privacy policy (`/privacy/`, nl + en) | the whole platform: since 21 Dec 2026 on cortibo.nl exactly as in the apps (`klassiekPublic`, `unlock.codePublic` true; `/` goes to the home `/puzzels/`, Honeybomb at `/honeybomb/`), previews |
 | Who | everyone | Mark only: Cloudflare Access app "honeybomb preview (private)" on `honeybomb.pages.dev` and `*.honeybomb.pages.dev` |
 | Build | `node scripts/build-site.mjs` → `dist/site/` (an allowlist, no script, no Function) | `public/` + `functions/` |
 | Deploy | `scripts/deploy-site.sh` | `scripts/deploy.sh [preview]` |

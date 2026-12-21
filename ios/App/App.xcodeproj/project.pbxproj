@@ -17,6 +17,7 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		2B1A7E012FF1000100A1C0DE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2B1A7E022FF1000100A1C0DE /* PrivacyInfo.xcprivacy */; };
+		3C2B8F112FF2000100A1C0DE /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3C2B8F122FF2000100A1C0DE /* InfoPlist.strings */; };
 		2B1A7E032FF1000100A1C0DE /* ZiraboViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B1A7E042FF1000100A1C0DE /* ZiraboViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -33,6 +34,8 @@
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		2B1A7E022FF1000100A1C0DE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		3C2B8F132FF2000100A1C0DE /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		3C2B8F142FF2000100A1C0DE /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2B1A7E042FF1000100A1C0DE /* ZiraboViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZiraboViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -71,6 +74,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				2B1A7E042FF1000100A1C0DE /* ZiraboViewController.swift */,
 				2B1A7E022FF1000100A1C0DE /* PrivacyInfo.xcprivacy */,
+				3C2B8F122FF2000100A1C0DE /* InfoPlist.strings */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -156,6 +160,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				2B1A7E012FF1000100A1C0DE /* PrivacyInfo.xcprivacy in Resources */,
+				3C2B8F112FF2000100A1C0DE /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -189,6 +194,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		3C2B8F122FF2000100A1C0DE /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				3C2B8F132FF2000100A1C0DE /* en */,
+				3C2B8F142FF2000100A1C0DE /* nl */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

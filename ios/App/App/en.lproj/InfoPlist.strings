@@ -1,0 +1,2 @@
+/* The camera for Legpuzzel and Schuifpuzzel with your own photo (docs/how-to/ios.md) */
+"NSCameraUsageDescription" = "Take a photo to do it as a jigsaw. The photo stays on your device.";

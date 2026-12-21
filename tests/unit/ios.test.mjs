@@ -10,12 +10,14 @@ const manifest = read('ios/App/App/PrivacyInfo.xcprivacy');
 const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
 const key = (xml, k) => new RegExp(`<key>${k}</key>\\s*(<array>[\\s\\S]*?</array>|<[a-z]+/>|<([a-z]+)>[^<]*</\\2>)`).exec(xml)?.[1];
 
-test('Info.plist: Cortibo, Dutch and English, no encryption to declare, no tracking or device permissions', () => {
+test('Info.plist: Cortibo, Dutch and English, no encryption to declare, no tracking, only the camera for the own photo', () => {
   assert.equal(key(plist, 'CFBundleDisplayName'), '<string>Cortibo</string>');
   const langs = [...key(plist, 'CFBundleLocalizations').matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1]);
   assert.deepEqual(langs.sort(), ['en', 'nl']);
   assert.equal(key(plist, 'ITSAppUsesNonExemptEncryption'), '<false/>');
-  for (const k of ['NSUserTrackingUsageDescription', 'SKAdNetworkItems', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription',
+  // the camera only for Legpuzzel's and Schuifpuzzel's own photo (flag legpuzzel-foto, on since 21 Dec 2026; tests/unit/foto.test.mjs)
+  assert.match(key(plist, 'NSCameraUsageDescription'), /<string>Take a photo to do it as a jigsaw\. The photo stays on your device\.<\/string>/);
+  for (const k of ['NSUserTrackingUsageDescription', 'SKAdNetworkItems', 'NSMicrophoneUsageDescription',
     'NSLocationWhenInUseUsageDescription', 'NSPhotoLibraryUsageDescription', 'NSContactsUsageDescription']) {
     assert.ok(!plist.includes(`<key>${k}</key>`), `Info.plist asks for ${k}`);
   }

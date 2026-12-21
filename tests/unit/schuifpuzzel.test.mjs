@@ -186,13 +186,15 @@ test('free and €1: 3×3 free as often as you like, 4×4 and 5×5 in the full v
   assert.equal(needsUnlock(extra, '5', SCHUIF_LEVELS), true);
 });
 
-test("the flag 'schuifpuzzel' is 'preview': previews and localhost, never the public domain or the app", () => {
+test("the flag 'schuifpuzzel' is 'on' since 21 Dec 2026 (Mark, 19 Dec: 'mooi werk, mag maandag live'): the website and the apps", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.schuifpuzzel, 'preview');
-  assert.equal(flagOn(cfg, 'schuifpuzzel', 'puzzels2.honeybomb.pages.dev'), true);
-  assert.equal(flagOn(cfg, 'schuifpuzzel', 'localhost'), true);
-  assert.equal(flagOn(cfg, 'schuifpuzzel', 'honeybomb.westerweel.work'), false);
-  assert.equal(appConfig(cfg).platform.flags.schuifpuzzel, 'off');
+  assert.equal(cfg.platform.flags.schuifpuzzel, 'on');
+  for (const h of ['puzzels2.honeybomb.pages.dev', 'localhost', 'cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'schuifpuzzel', h), true, h);
+  assert.equal(appConfig(cfg).platform.flags.schuifpuzzel, 'on');
+  const preview = structuredClone(cfg);
+  preview.platform.flags['schuifpuzzel'] = 'preview';
+  assert.equal(flagOn(preview, 'schuifpuzzel', 'cortibo.nl'), false, "'preview' never on the public domain");
+  assert.equal(appConfig(preview).platform.flags.schuifpuzzel, 'off');
 });
 
 test('wiring: the page, its tile in Klassiekers, offline, its mark and colour, the how-to card, the tools', () => {

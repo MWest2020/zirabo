@@ -143,7 +143,7 @@ test('a link with a forged code opens nothing', async ({ page }) => {
 });
 
 test('Honeybomb links to the puzzles on a preview host', async ({ page }) => {
-  await open(page, '/?lang=nl');
+  await open(page, '/honeybomb/?lang=nl');
   await expect(page.locator('#moreLink')).toHaveText('Meer puzzels');
   await expect(page.locator('#moreFoot')).toBeVisible();
 });
@@ -322,7 +322,7 @@ test('Instellingen: light or dark on every puzzle page, kept on this device', as
   expect(await bg()).not.toBe(lightBg);
   await page.goto('/klassiek/sudoku/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.goto('/?lang=nl');
+  await page.goto('/honeybomb/?lang=nl');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#backLink')).toBeVisible();
   await page.goto('/puzzels/');
@@ -453,11 +453,11 @@ test('Honeybomb from the tile: Vrij spel at the easiest level, not counted, anot
   await expect(page.locator('#playBtn')).toBeVisible();
   await expect(page.locator('#dailyLink')).toBeHidden();
   // the day's own puzzle: its result offers Vrij spel
-  await page.goto('/?lang=nl&d=easy');
+  await page.goto('/honeybomb/?lang=nl&d=easy');
   await page.locator('#playBtn').click();
   await page.clock.runFor(120_000);
   await expect(page.locator('#shareBtn')).toBeVisible();
-  await expect(page.locator('#practiceBtn')).toHaveAttribute('href', '/?lang=nl&nieuw=1');
+  await expect(page.locator('#practiceBtn')).toHaveAttribute('href', '/honeybomb/?lang=nl&nieuw=1');
 });
 
 test('Honeybomb Vrij spel: today\'s puzzle and back go home; never in the embed', async ({ page }) => {

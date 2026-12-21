@@ -59,7 +59,7 @@ async function honeybomb(p, lang, dir) {
   const data = JSON.parse(readFileSync(new URL(`../public/puzzles/${puzzleFileName(lang, level)}`, import.meta.url)));
   const G = gameConfig(cfg, level);
   const puzzle = data.puzzles[backlogIndex(puzzleNumber(when.getTime(), cfg.daily), data.count)];
-  await p.goto(`${base}/?lang=${lang}&d=${level}`);
+  await p.goto(`${base}/honeybomb/?lang=${lang}&d=${level}`);
   await p.waitForSelector('.tile');
   await ready(p);
   await p.click('#playBtn');

@@ -86,7 +86,8 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
 ## Privacy and export compliance
 
 - `Info.plist`: `ITSAppUsesNonExemptEncryption = false` (only the encryption built into iOS), Dutch and
-  English (`CFBundleLocalizations`), no tracking keys, no camera, microphone or location.
+  English (`CFBundleLocalizations`), no tracking keys, no microphone or location; the camera only for the
+  own photo (below).
 - `PrivacyInfo.xcprivacy`: no tracking, no tracking domains, no collected data, no required-reason API
   in the app's own code (Capacitor's frameworks carry their own manifests).
 - App Privacy in App Store Connect: **"Data Not Collected"**. True while the code's flags
@@ -94,11 +95,11 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
   means: declare what it sends in `PrivacyInfo.xcprivacy` and change App Privacy first
   (`tests/unit/ios.test.mjs` fails otherwise). `code-ophalen` stays off in the iOS app anyway: the issuer
   has no App Store claim for Cortibo (`devices.js` `APPLE` is empty).
-- **Legpuzzel's own photo** (flag `legpuzzel-foto`, `preview`): iOS builds never carry test flags, so the
-  photo button never shows in the iOS app and `Info.plist` declares no camera. Before the flag may be `on`,
-  add `NSCameraUsageDescription` (WKWebView's "Take Photo" in a file input needs it; the photo library
-  picker needs no key) with `InfoPlist.strings` in `en.lproj` and `nl.lproj`
-  (`tests/unit/foto.test.mjs` fails otherwise):
+- **Legpuzzel's and Schuifpuzzel's own photo** (flag `legpuzzel-foto`, `on` since 21 Dec 2026): `Info.plist`
+  has `NSCameraUsageDescription` (WKWebView's "Take Photo" in a file input needs it; the photo library
+  picker needs no key), translated in `en.lproj/InfoPlist.strings` and `nl.lproj/InfoPlist.strings`
+  (a variant group in the Xcode project's resources; `tests/unit/foto.test.mjs` and `ios.test.mjs` check
+  it). The photo stays on the device, so App Privacy stays "Data Not Collected":
   - en: `Take a photo to do it as a jigsaw. The photo stays on your device.`
   - nl: `Maak een foto om als legpuzzel te leggen. De foto blijft op je apparaat.`
   Android needs no permission: Capacitor's file chooser starts the camera app through an intent and the

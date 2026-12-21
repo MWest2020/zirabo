@@ -111,6 +111,15 @@ answer is a single "No", so the Console is quicker).
     that is already on Google Play on the production track with the release notes. Trader status (EU
     DSA) is set for the developer account (as for Bazibo: trader).
 
+## Checked again for Legpuzzel, Schuifpuzzel and the own photo (21 Dec 2026)
+
+`legpuzzel`, `schuifpuzzel`, `legpuzzel-foto` and `honeybomb-woorden` went `"on"`. The own photo is taken
+with the camera app or picked from the gallery, made smaller on the device and kept in the app's local
+storage; it is never uploaded (no request, CSP `connect-src 'self'`). Android declares no `CAMERA`
+permission. So **Data safety** stays `No` (data processed only on the device is not "collected"),
+**content rating** is unchanged (pictures of our own, or the player's own photo that only they see:
+no sharing, no user interaction), and App Privacy on iOS stays "Data Not Collected".
+
 ## Checked again for the first production version (18 Dec 2026)
 
 The nine platform flags went `"on"` (home in sections, how-to cards, English, Sterren, Kruiswoord,

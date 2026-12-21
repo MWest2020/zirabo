@@ -24,7 +24,7 @@ async function boot() {
   const host = location.hostname;
   startLang(flagOn(cfg, 'taal-en', host));
   if (!klassiekOpen(cfg, host)) {
-    location.replace('/');
+    location.replace('/honeybomb/');
     return;
   }
   layoutHome($('app'), cfg, host);
@@ -34,7 +34,7 @@ async function boot() {
     $('gear').dataset.tip = 'Instellingen';
   }
   // Honeybomb opens in the platform's language
-  for (const a of document.querySelectorAll('a[href^="/?lang="]')) a.href = a.getAttribute('href').replace(/lang=nl/, `lang=${lang()}`);
+  for (const a of document.querySelectorAll('a[href^="/honeybomb/?lang="]')) a.href = a.getAttribute('href').replace(/lang=nl/, `lang=${lang()}`);
   registerOffline();
   // the code from the buyer's mail (#unlock=) may land here: say what it did
   const linked = await startUnlock(cfg, host);

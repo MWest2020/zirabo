@@ -21,8 +21,8 @@ const SIZES = [
 const PAGES = [
   ['home', '/puzzels/'],
   ['instellingen', '/puzzels/instellingen/'],
-  ['honeybomb', '/?lang=nl'],
-  ['honeybomb-vrij', '/?lang=nl&nieuw=1'],
+  ['honeybomb', '/honeybomb/?lang=nl'],
+  ['honeybomb-vrij', '/honeybomb/?lang=nl&nieuw=1'],
   ['woordzoeker', '/klassiek/woordzoeker/?niveau=klein&nr=layout01'],
   ['sudoku', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
   ['sterren', '/klassiek/sterren/?niveau=6&nr=layout01'],

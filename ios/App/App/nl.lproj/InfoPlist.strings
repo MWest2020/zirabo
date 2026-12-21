@@ -1,0 +1,2 @@
+/* De camera voor Legpuzzel en Schuifpuzzel met je eigen foto (docs/how-to/ios.md) */
+"NSCameraUsageDescription" = "Maak een foto om als legpuzzel te leggen. De foto blijft op je apparaat.";
