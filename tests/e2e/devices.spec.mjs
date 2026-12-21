@@ -23,13 +23,6 @@ async function signCode(id = 7) {
   return `BZB1.${b64urlEncode(payload)}.${b64urlEncode(sig)}`;
 }
 
-const NUMBERS = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
-async function passGate(page) {
-  const text = await page.locator('#gateQuestion').textContent();
-  const [, a, b] = /Hoeveel is (\S+) keer (\S+)\?/.exec(text);
-  await page.locator('#gateAnswer').fill(String(NUMBERS.indexOf(a) * NUMBERS.indexOf(b)));
-  await page.locator('#gateOk').click();
-}
 
 /** The issuer, mocked: `answers[path]` is a list of [status, body] used in turn (the last one repeats). */
 async function mockIssuer(page, answers) {
@@ -59,7 +52,6 @@ const BAZIBO_LINE = 'Deze Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt o
 
 async function enterCode(page, code) {
   await page.locator('#codeBtn').click();
-  await passGate(page);
   await expect(page.locator('#codeWording')).toHaveText(BAZIBO_LINE);
   await page.locator('#codeInput').fill(code);
   await page.locator('#codeSubmit').click();
@@ -92,13 +84,11 @@ test('code-tellen: a code counts this device once, says "1 van N", and Instellin
   await expect(page.locator('#forgetOthers')).toBeVisible();
   expect(calls).toHaveLength(1); // a counted code is never sent again
   await page.locator('#forgetOthers').click();
-  await passGate(page);
   await expect(page.locator('#forgetResult')).toHaveText('1 ander apparaat is vergeten. Dit apparaat is 1 van 1 (max 3).');
   expect(calls[1]).toEqual({ path: 'devices/forget', body: { code, device: calls[0].body.device, app: 'zirabo', scope: 'others' } });
   await page.locator('#dialogClose').click();
   await expect(page.locator('#fullCount')).toHaveText('Dit apparaat is 1 van 1 (max 3).');
   await page.locator('#forgetThis').click();
-  await passGate(page);
   await expect(page.locator('#forgetResult')).toContainText('Dit apparaat is vergeten');
   expect(calls[2].body.scope).toBe('this');
   await page.locator('#dialogClose').click();
@@ -137,7 +127,6 @@ test('flags off: a code opens with no call to the issuer, no line and no forget 
   page.on('request', (r) => { if (!r.url().startsWith('http://localhost')) requests.push(r.url()); });
   await openSite(page, '/puzzels/instellingen/', OFF);
   await page.locator('#codeBtn').click();
-  await passGate(page);
   await expect(page.locator('#codeWording')).toHaveCount(0);
   await page.locator('#codeInput').fill(await signCode(24));
   await page.locator('#codeSubmit').click();
@@ -166,7 +155,6 @@ test('app, code-ophalen: a Google Play buyer gets the code as plain text; no lin
   await expect(page.locator('#full')).toContainText('gekocht via Google Play', { timeout: 15_000 });
   await expect(page.locator('#claimBtn')).toHaveText('Mijn code voor andere apparaten');
   await page.locator('#claimBtn').click();
-  await passGate(page);
   await expect(page.locator('#claimCode')).toHaveValue(code);
   await expect(page.locator('#claimWording')).toHaveText('Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
   expect(calls).toEqual([{ path: 'store-claim', body: { store: 'play', package: 'work.westerweel.zirabo', product: 'full_unlock', token: 'tok-play-1' } }]);
@@ -179,7 +167,6 @@ test('app, code-ophalen: a Google Play buyer gets the code as plain text; no lin
   // the same code again without a second call
   await page.locator('#dialogClose').click();
   await page.locator('#claimBtn').click();
-  await passGate(page);
   await expect(page.locator('#claimCode')).toHaveValue(code);
   expect(calls).toHaveLength(1);
 });
@@ -188,7 +175,6 @@ test('app, code-ophalen: a refunded purchase gets a plain sentence, never the is
   await mockIssuer(page, { 'store-claim': [[410, { error: 'refunded' }]] });
   await openApp(page, '/puzzels/instellingen/', ON, { owned: true });
   await page.locator('#claimBtn').click({ timeout: 15_000 });
-  await passGate(page);
   await expect(page.locator('#claimStatus')).toHaveText('Deze aankoop is terugbetaald; er hoort geen code meer bij.');
 });
 
@@ -196,7 +182,6 @@ test('app: the empty code field names no other app, only the neutral line; the a
   await mockIssuer(page, { activate: [[200, { status: 'ok', devices: 1, limit: 3, home: 'bazibo' }]] });
   await openApp(page, '/puzzels/instellingen/', ON);
   await page.locator('#codeBtn').click({ timeout: 15_000 });
-  await passGate(page);
   await expect(page.locator('#codeWording')).toHaveText('Je kunt oude apparaten zelf weghalen.');
   await expect(page.locator('#unlockDialog')).not.toContainText('Bazibo');
   await page.locator('#codeInput').fill(await signCode(32));

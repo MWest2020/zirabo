@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { chooseLang, english, EN, tx, word } from '../../public/js/klassiek/lang.js';
-import { makeQuestion } from '../../public/js/klassiek/gate.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -56,13 +55,6 @@ test('every visible word of every Cortibo page has its English (EN in lang.js)',
     }
   }
   assert.deepEqual(missing, []);
-});
-
-test('the adult question in English', () => {
-  const q = makeQuestion(() => 0, 'en');
-  assert.equal(q.text, 'What is six times three?');
-  assert.equal(q.answer, 18);
-  assert.equal(makeQuestion(() => 0, 'nl').text, 'Hoeveel is zes keer drie?');
 });
 
 test('the flag taal-en: on in the config, and every page starts its language after the config', () => {

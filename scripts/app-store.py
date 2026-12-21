@@ -245,8 +245,7 @@ def upload(path, reserve_path, reserve_body, commit_type):
 def step_iap(aid, v):
     have = [x for x in get(f"/v1/apps/{aid}/inAppPurchasesV2")["data"] if x["attributes"]["productId"] == PRODUCT]
     note = ("Open Settings (the gear on the home screen) and tap 'Open everything for ...' (Dutch: 'Alles open voor ...'), "
-            "or tap a locked level in any game. The adult question is a multiplication written in words, for example "
-            "'seven times eight' = 56 (Dutch: 'zeven keer acht'). 'Restore purchase' is next to the buy button. "
+            "or tap a locked level in any game. 'Restore purchase' is next to the buy button. "
             "The app follows the device language (Dutch or English); Settings > Language switches it.")
     if have:
         iap = have[0]

@@ -71,7 +71,8 @@ The same as on Google Play: one Non-Consumable in-app purchase, **`full_unlock`*
   would fix it if it ever matters.
 - **Where:** Instellingen (the gear) has "Alles open voor € 0,99", "Aankoop herstellen" and "Al een
   code? Vul hem hier in"; a locked level or the archive opens the offer with "Kopen via de App Store",
-  "Aankoop herstellen" and "Later". Buying and restoring go through the adult question.
+  "Aankoop herstellen" and "Later". Buying and restoring go straight to Apple's own purchase sheet (no
+  adult question since 21 Dec 2026: Cortibo is for grown-ups, not in the Kids category).
 - **A code** (App Store Review Guideline 3.1.3(b), multiplatform services; Bazibo
   `docs/reference/store-compliance.md`): content bought elsewhere may open the app as long as the same
   item is an in-app purchase. So the code entry is in Instellingen only: never under Apple's buy button,

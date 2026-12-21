@@ -1,5 +1,5 @@
 // One code for everything: Bazibo's signed web code opens the puzzles (public/js/klassiek/unlock-code.js,
-// the code part of platform.js, the adult question in gate.js). Every code here is signed with a key
+// the code part of platform.js). Every code here is signed with a key
 // made in this test or a published test seed; the real private key is never near this repo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,6 @@ import {
   takeUnlockParam,
 } from '../../public/js/klassiek/unlock-code.js';
 import { REVOKED } from '../../public/js/klassiek/revoked.js';
-import { makeQuestion, isAnswer, MAX_TRIES } from '../../public/js/klassiek/gate.js';
 
 const subtle = globalThis.crypto.subtle;
 const ED = { name: 'Ed25519' };
@@ -103,19 +102,13 @@ test('the revocation list is empty or well-formed', () => {
   for (const id of REVOKED) assert.match(id, /^[0-9a-f]{20}$/);
 });
 
-test('the adult question: a multiplication in Dutch words, typed in digits', () => {
-  const q = makeQuestion(() => 0.5);
-  assert.equal(q.text, 'Hoeveel is negen keer zes?');
-  assert.equal(q.answer, 54);
-  assert.ok(isAnswer(q, ' 54 '));
-  assert.ok(!isAnswer(q, '55'));
-  assert.ok(!isAnswer(q, '54abc'));
-  assert.ok(!isAnswer(q, ''));
-  for (let i = 0; i < 200; i++) {
-    const r = makeQuestion();
-    assert.ok(r.answer >= 18 && r.answer <= 108);
+test('no adult question: Cortibo is for grown-ups, so buying, restoring and a code open at once (Mark, 21 Dec 2026)', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  assert.throws(() => read('public/js/klassiek/gate.js'), /ENOENT/);
+  for (const p of ['public/js/klassiek/shell.js', 'public/js/klassiek/settings.js', 'public/js/klassiek/lang.js', 'public/sw.js']) {
+    const src = read(p);
+    for (const w of [/openGate/, /gate\.js/, /Voor volwassenen/, /gateQuestion/, /Hoeveel is/]) assert.doesNotMatch(src, w, `${p}: ${w}`);
   }
-  assert.equal(MAX_TRIES, 3);
 });
 
 test('the code mode never shows a test key outside localhost, and no payment link but Stripe', () => {

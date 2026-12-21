@@ -1,9 +1,9 @@
 # Cortibo
 
 Puzzles by Westerweel Works: **Honeybomb**, the honeycomb word game, and **Klassiek**
-(woordzoeker, sudoku, the kruiswoordraadsel next), as often as you like: a puzzle of the day per
-game and endless new puzzles at the easiest level for free, every level and the archive with the €1
-full version. On the web and as the Android app Cortibo (`work.westerweel.zirabo`). Public site:
+(woordzoeker, sudoku, the kruiswoordraadsel next), calm and without ads: free are Honeybomb's
+honeycomb of the day at every level and endless new puzzles at each game's easiest level; every level
+and the archive come with the one-time €1 full version. On the web and as the Android app Cortibo (`work.westerweel.zirabo`). Public site:
 https://cortibo.nl (since 18 Dec 2026 the platform's production, privacy policy
 [/privacy/](https://cortibo.nl/privacy/); since 21 Dec 2026 the whole platform, as in the apps: the address
 goes to the home `/puzzels/`, Honeybomb is at `/honeybomb/`); the first public site https://zirabo.westerweel.work (landing page and privacy) stays; the policy also in [PRIVACY.md](PRIVACY.md). This repository was `MWest2020/honeybomb` until
@@ -192,7 +192,7 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   web code (`BZB1.…`, signed by the issuer in internetnl-cli) opens the full version here too,
   checked offline with the same public key (`public/js/klassiek/unlock-code.js`). Every code a
   Bazibo buyer already has works. Entry: "Ik heb al een code" on `/puzzels/` or "Kopen of code
-  invullen" on a locked part, both behind an adult question; or the link
+  invullen" on a locked part (no adult question since 21 Dec 2026: Cortibo is for grown-ups); or the link
   `/puzzels/#unlock=<code>` (no question; the address is cleaned at once). Buying goes through
   Bazibo's Stripe Payment Link (`unlock.payUrl`); no payment runs on this site. On the public
   domain since 21 Dec 2026 (`unlock.codePublic: true`): the web's way to the full version, as Google Play

@@ -28,19 +28,6 @@ async function signCode(id = 7) {
   return `BZB1.${b64urlEncode(payload)}.${b64urlEncode(sig)}`;
 }
 
-const NUMBERS = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
-/** Answers the adult question ("Hoeveel is zeven keer acht?"), first wrongly when `wrongFirst`. */
-async function passGate(page, wrongFirst = false) {
-  if (wrongFirst) {
-    await page.locator('#gateAnswer').fill('1');
-    await page.locator('#gateOk').click();
-    await expect(page.locator('#gateStatus')).toContainText('klopt niet');
-  }
-  const text = await page.locator('#gateQuestion').textContent();
-  const [, a, b] = /Hoeveel is (\S+) keer (\S+)\?/.exec(text);
-  await page.locator('#gateAnswer').fill(String(NUMBERS.indexOf(a) * NUMBERS.indexOf(b)));
-  await page.locator('#gateOk').click();
-}
 
 async function open(page, path) {
   await page.clock.install({ time: START });
@@ -75,7 +62,6 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await page.locator('#fullBtn').click();
   await expect(page.locator('#unlockDialog')).toContainText('opent ook de volledige versie van Bazibo');
   await page.locator('#codeStart').click();
-  await passGate(page, true);
   await expect(page.locator('#payLink')).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//);
   await expect(page.locator('#payLink')).toHaveAttribute('target', '_blank');
   await page.locator('#codeInput').fill('BZB1.dit-is-geen-code');
@@ -108,16 +94,12 @@ test('home: with the flag home-secties off, one grid of tiles without headings',
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('Instellingen: "Ik heb al een code" asks the adult question first; three wrong answers close it', async ({ page }) => {
+test('Instellingen: "Ik heb al een code" opens the code field at once, no adult question (Mark, 21 Dec 2026)', async ({ page }) => {
   await open(page, '/puzzels/instellingen/');
   await page.locator('#codeBtn').click();
-  await expect(page.locator('#unlockDialog')).toContainText('Voor volwassenen');
-  for (let i = 0; i < 3; i++) {
-    await page.locator('#gateAnswer').fill('1');
-    await page.locator('#gateOk').click();
-  }
-  await expect(page.locator('#unlockDialog')).not.toBeVisible();
-  await expect(page.locator('#codeInput')).toHaveCount(0);
+  await expect(page.locator('#codeInput')).toBeVisible();
+  await expect(page.locator('#unlockDialog')).not.toContainText('Voor volwassenen');
+  await expect(page.locator('#gateQuestion')).toHaveCount(0);
 });
 
 test('the #unlock= link opens a locked puzzle without the question and leaves the address clean', async ({ page }) => {
@@ -230,7 +212,6 @@ test('woordzoeker: the archive and new puzzles wait for the full version', async
   await expect(page.locator('.kl-locked')).toContainText('volledige versie');
   await page.getByRole('button', { name: 'Volledige versie' }).click();
   await page.locator('#codeStart').click();
-  await passGate(page);
   await page.locator('#codeInput').fill(await signCode(5));
   await page.locator('#codeSubmit').click();
   await page.locator('#codeDone').click();
@@ -418,7 +399,6 @@ test('a new puzzle above the easiest level is locked without the full version, o
   await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:pref:extra:woordzoeker', 'null'));
   await page.goto('/puzzels/instellingen/');
   await page.locator('#codeBtn').click();
-  await passGate(page);
   await page.locator('#codeInput').fill(await signCode(11));
   await page.locator('#codeSubmit').click();
   await page.locator('#codeDone').click();

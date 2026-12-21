@@ -43,7 +43,7 @@ export function chooseLang({ on = true, chosen = read(PREF), honeybomb = read(HB
 export const EN = {
   // home and Instellingen
   'Cortibo · Puzzels': 'Cortibo · Puzzles',
-  'Puzzels zonder reclame, zo vaak je wilt': 'Puzzles without ads, as often as you like',
+  'Rustige puzzels zonder reclame': 'Calm puzzles, no ads',
   'Puzzels': 'Puzzles',
   'Woorden': 'Words',
   'Logica': 'Logic',
@@ -80,7 +80,7 @@ export const EN = {
   'Dagpuzzel Woordraden': 'Daily Word Guess',
   'Dagpuzzel Sudoku': 'Daily Sudoku',
   'Dagpuzzel Sterren': 'Daily Stars',
-  'Cortibo: Honeybomb, woordzoeker en sudoku, zo vaak je wilt. Elke dag een dagpuzzel.': 'Cortibo: Honeybomb, word search, sudoku and more, as often as you like.',
+  'Cortibo: rustige puzzels zonder reclame. Honeybomb, woordzoeker, sudoku en meer.': 'Cortibo: calm puzzles, no ads. Honeybomb, word search, sudoku and more.',
   '0 zetten': '0 moves',
   '(klaar)': '(done)',
   '(volledige versie)': '(full version)',
@@ -250,7 +250,7 @@ export const EN = {
   'Kiezels: laat groepjes van vier kiezels vallen, maak rijen vol. In je eigen tempo.': 'Pebbles: drop groups of four pebbles, fill rows. At your own pace.',
   'Groepjes van vier kiezels vallen. Een volle rij verdwijnt; meer rijen tegelijk tellen meer. Tik: draaien, sleep: opzij, veeg omlaag: laten vallen.': 'Groups of four pebbles fall. A full row clears; more rows at once score more. Tap: turn, drag: move, swipe down: drop.',
   'Het bakje met kiezels, 11 breed en 18 hoog. Pijltjes links en rechts: opzij, pijltje omhoog of X: draaien, Z: andersom draaien, pijltje omlaag: een rij omlaag, spatie: laten vallen, P: pauze.': 'The tray of pebbles, 11 wide and 18 high. Left and right arrows: move, up arrow or X: turn, Z: turn the other way, down arrow: one row down, space: drop, P: pause.',
-  // the unlock card, the adult question, the code (shell.js, settings.js)
+  // the unlock card, the code (shell.js, settings.js)
   'Later': 'Later',
   'Sluiten': 'Close',
   'Verder': 'Continue',
@@ -282,9 +282,6 @@ export const EN = {
   'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.': 'One code for everything: the code opens the puzzles and Bazibo. A Bazibo code you already have works here too.',
   'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.': 'One code for everything: the same code also opens the full version of Bazibo, and a Bazibo code you already have opens the puzzles too.',
   'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.': 'One code for everything: if you bought Bazibo with a code, that code opens the puzzles too.',
-  'Voor volwassenen': 'For grown-ups',
-  'Beantwoord eerst deze vraag, in cijfers.': 'First answer this question, in digits.',
-  'Dat klopt niet. Hier is een nieuwe vraag.': "That's not right. Here is a new question.",
   'Binnenkort te koop.': 'Available to buy soon.',
   'Open alles (preview)': 'Open everything (preview)',
   'Preview: betalen is nog niet ingebouwd. Deze knop opent alles op dit apparaat, zonder te betalen.': "Preview: paying isn't built in yet. This button opens everything on this device, without paying.",

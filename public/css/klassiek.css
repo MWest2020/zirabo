@@ -482,7 +482,7 @@ dialog p { margin: 0 0 10px; }
 .kl-steps { margin: 0 0 10px; padding-left: 1.3em; }
 .kl-steps li { margin-bottom: 4px; }
 .kl-code label { display: block; font-weight: 700; margin: 10px 0 4px; }
-:is(.kl-code textarea, .kl-gate input) {
+.kl-code textarea {
   box-sizing: border-box;
   width: 100%;
   padding: 8px 10px;
@@ -493,8 +493,7 @@ dialog p { margin: 0 0 10px; }
   font: inherit;
 }
 .kl-code textarea { font-family: ui-monospace, monospace; font-size: .85rem; word-break: break-all; resize: vertical; }
-.kl-gate input { max-width: 8em; font-size: 1.2rem; margin-bottom: 8px; }
-:is(.kl-code textarea, .kl-gate input):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.kl-code textarea:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
 .kl-preview-note { font-size: .87rem; color: var(--z-ink-soft); border-left: 3px solid var(--z-line-strong); padding-left: 10px; }
 
 /* ---------- home: one big tile per puzzle (the feel of Bazibo's home, Cortibo's calm colours) ---------- */

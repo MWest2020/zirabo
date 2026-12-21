@@ -6,7 +6,7 @@ import {
   claimStoreCode,
 } from './platform.js';
 import {
-  $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openGate, openCodeCard, runStore,
+  $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openCodeCard, runStore,
   wordingLine, forgetText, kissOn, markKiss,
 } from './shell.js';
 import { countLine } from './devices.js';
@@ -112,19 +112,19 @@ function dialogWith(title, ...content) {
 }
 
 /**
- * Forget devices (flag apparaten-vergeten), behind the adult question: "Andere apparaten vergeten"
+ * Forget devices (flag apparaten-vergeten): "Andere apparaten vergeten"
  * (this device stays) and, for a code kept on this device, "Dit apparaat vergeten".
  */
 function forgetButtons(cfg, host, { code, thisDevice }, again) {
   if (!flagOn(cfg, 'apparaten-vergeten', host)) return null;
-  const run = (scope) => openGate(async () => {
+  const run = async (scope) => {
     const status = h('p', { id: 'forgetResult', role: 'status' }, 'Even bezig…');
     dialogWith(scope === 'this' ? 'Dit apparaat vergeten' : 'Andere apparaten vergeten', status);
     const r = await forgetCodeDevices(cfg, host, scope, { code });
     again();
     if (!status.isConnected) return;
     status.textContent = forgetText(scope, r);
-  });
+  };
   const others = h('button', { type: 'button', class: 'kl-btn', id: 'forgetOthers' }, 'Andere apparaten vergeten');
   others.addEventListener('click', () => run('others'));
   const row = h('div', { class: 'kl-actions' }, others);
@@ -146,7 +146,7 @@ function claimButton(cfg, host, again) {
   // not in the iOS app: the issuer has no App Store claim for Cortibo (devices.js APPLE is empty)
   if (isIosApp() || !flagOn(cfg, 'code-ophalen', host)) return null;
   const btn = h('button', { type: 'button', class: 'kl-btn', id: 'claimBtn' }, 'Mijn code voor andere apparaten');
-  btn.addEventListener('click', () => openGate(async () => {
+  btn.addEventListener('click', async () => {
     const status = h('p', { id: 'claimStatus', role: 'status' }, 'Even ophalen…');
     const dlg = dialogWith('Je code', status);
     const r = await claimStoreCode(cfg, host);
@@ -170,7 +170,7 @@ function claimButton(cfg, host, again) {
     status.after(field, h('div', { class: 'kl-actions' }, copy), copied, ...(line ? [h('p', { class: 'kl-hint', id: 'claimWording' }, line)] : []));
     const forget = forgetButtons(cfg, host, { code: r.code, thisDevice: false }, again);
     if (forget) dlg.querySelector('.kl-actions:last-child').before(forget);
-  }));
+  });
   return btn;
 }
 
@@ -246,9 +246,9 @@ function renderFull(cfg, host) {
   if (mode === 'store') {
     // the app: Google Play first; a code the player already has as a quiet way in (never a price or a link for it)
     const restore = h('button', { type: 'button', class: 'kl-btn', id: 'restoreBtn' }, 'Aankoop herstellen');
-    restore.addEventListener('click', () => openGate(() => runStore({ cfg, host }, 'restore', { after: again })));
+    restore.addEventListener('click', () => runStore({ cfg, host }, 'restore', { after: again }));
     const has = h('button', { type: 'button', class: 'kl-link', id: 'codeBtn' }, 'Al een code? Vul hem hier in');
-    has.addEventListener('click', () => openGate(() => openCodeCard({ cfg, host }, { after: again })));
+    has.addEventListener('click', () => openCodeCard({ cfg, host }, { after: again }));
     box.append(h('div', { class: 'kl-actions' }, btn, restore), h('p', {}, has));
     return;
   }
@@ -256,7 +256,7 @@ function renderFull(cfg, host) {
     // KISS: for the eye in the popover of "Ik heb al een code"; a screen reader still hears it
     box.append(h('p', { class: kiss ? 'kl-hint sr-only' : 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
     const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? 'Ook een Bazibo-code' : null }, 'Ik heb al een code');
-    has.addEventListener('click', () => openGate(() => openCodeCard({ cfg, host }, { after: again })));
+    has.addEventListener('click', () => openCodeCard({ cfg, host }, { after: again }));
     box.append(h('div', { class: 'kl-actions' }, btn, has));
     return;
   }

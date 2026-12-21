@@ -24,13 +24,6 @@ async function expectSrOnly(locator) {
   expect(box.width * box.height).toBeLessThanOrEqual(1);
 }
 
-const NUMBERS = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
-async function passGate(page) {
-  const text = await page.locator('#gateQuestion').textContent();
-  const [, a, b] = /Hoeveel is (\S+) keer (\S+)\?/.exec(text);
-  await page.locator('#gateAnswer').fill(String(NUMBERS.indexOf(a) * NUMBERS.indexOf(b)));
-  await page.locator('#gateOk').click();
-}
 
 test('sudoku: the card once before the first play, the clock waits, "?" opens it again', async ({ page }) => {
   await open(page, '/klassiek/sudoku/');
@@ -188,7 +181,6 @@ test('the unlock card and the code card are short', async ({ page }) => {
   await expect(dlg).toContainText('Eén keer €1: elk niveau en het archief, in elk spel.');
   await expect(dlg.locator('p')).toHaveCount(1);
   await page.locator('#codeStart').click();
-  await passGate(page);
   await expect(dlg.locator('.kl-steps li')).toHaveText(['Betaal €1 bij Stripe.', 'Je code staat op het scherm en in je mail.', 'Plak hem hieronder.']);
   await expect(dlg).toContainText('Een Bazibo-code werkt ook.');
   await expect(dlg.locator('#payLink')).toBeVisible();
