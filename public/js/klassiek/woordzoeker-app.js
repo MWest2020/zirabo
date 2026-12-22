@@ -332,8 +332,8 @@ function finish(ms, fresh) {
 
 // ---------- the solution: the letters no word uses (flag 'woordzoeker-oplossing') ----------
 
-/** The letter slots of the solution, a gap between its words: "_ _ _ _ _ _ _ _ _   _ _ _ _". */
-const pattern = (solution) => solution.split(' ').map((w) => [...w].map(() => '_').join(' ')).join('   ');
+/** The letter slots of the solution, one group per word ("_ _ _ _"), so a long phrase wraps between words. */
+const pattern = (solution) => solution.split(' ').map((w) => h('span', { class: 'ws-sol-word' }, [...w].map(() => '_').join(' ')));
 
 /** Every word found: the leftover letters light up and the solution can be typed in. */
 function askSolution() {
@@ -342,7 +342,7 @@ function askSolution() {
   $('app').dataset.rest = 'true';
   markRest();
   box.hidden = false;
-  $('solutionPattern').textContent = pattern(st.puzzle.solution);
+  $('solutionPattern').replaceChildren(...pattern(st.puzzle.solution));
   $('solutionInput').maxLength = st.puzzle.solution.length + 8;
   $('solutionInput').setAttribute('aria-label', tx(
     `Oplossing, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'woorden' : 'woord'}`,

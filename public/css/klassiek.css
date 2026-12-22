@@ -773,12 +773,14 @@ dialog p { margin: 0 0 10px; }
 /* the solution (flag 'woordzoeker-oplossing'): once every word is found, the letters no word uses light up;
    read row by row they spell it, and it is typed in under the grid */
 .ws-cell.rest { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); }
-.ws-solution { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.ws-solution { display: grid; gap: 8px; justify-items: center; text-align: center; width: 100%; min-width: 0; }
 .ws-solution[hidden] { display: none; }
 .ws-sol-head { margin: 0; font-weight: 650; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; }
-.ws-sol-pattern { font-variant-numeric: tabular-nums; letter-spacing: .06em; white-space: pre-wrap; color: var(--z-ink-soft); }
+.ws-sol-pattern { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 .9em; max-width: 100%; font-variant-numeric: tabular-nums; letter-spacing: .06em; color: var(--z-ink-soft); }
+.ws-sol-word { white-space: nowrap; }
 .ws-sol-hint { margin: 0; }
-.ws-sol-row { display: flex; gap: 8px; width: min(100%, 420px); }
+.ws-sol-row { display: flex; gap: 8px; width: min(100%, 420px); min-width: 0; }
+.ws-sol-row .kl-btn { flex: none; }
 .ws-sol-row input {
   flex: 1;
   min-width: 0;

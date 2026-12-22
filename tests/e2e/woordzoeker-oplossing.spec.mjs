@@ -63,7 +63,7 @@ test('Klein: every word found, the rest lights up; a wrong solution is refused, 
   await expect(page.locator('#app')).not.toHaveAttribute('data-done', 'true');
   await expect(page.locator('.ws-cell.rest')).toHaveCount(p.rest.length);
   await expect(page.locator('#solution')).toBeVisible();
-  await expect(page.locator('#solutionPattern')).toHaveText(p.solution.split(' ').map((w) => [...w].map(() => '_').join(' ')).join('   '));
+  await expect(page.locator('#solutionPattern .ws-sol-word')).toHaveText(p.solution.split(' ').map((w) => [...w].map(() => '_').join(' ')));
   // a wrong answer
   await page.locator('#solutionInput').fill('verkeerd');
   await page.locator('#solutionCheck').click();
@@ -132,6 +132,11 @@ for (const screen of [S23, { width: 390, height: 844 }]) {
         await expect(page.locator('#solution')).toBeVisible();
         await page.locator('#solutionInput').scrollIntoViewIfNeeded();
         await expect(page.locator('#solutionInput')).toBeInViewport();
+        // the field, its button and the letter slots fit the width (a long phrase wraps between its words)
+        const wide = await page.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth, btn: document.getElementById('solutionCheck').getBoundingClientRect().right, slots: document.getElementById('solutionPattern').getBoundingClientRect().right }));
+        expect(wide.page, 'no sideways scrolling').toBeLessThanOrEqual(0);
+        expect(wide.btn).toBeLessThanOrEqual(screen.width);
+        expect(wide.slots).toBeLessThanOrEqual(screen.width);
         await page.locator('#solutionInput').fill(p.solution.toLowerCase());
         await page.locator('#solutionCheck').click();
         await expect(page.locator('#endCard')).toContainText(p.solution);
