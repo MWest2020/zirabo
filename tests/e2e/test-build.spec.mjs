@@ -62,7 +62,8 @@ test('a branch preview with the test build: the badge, every game at every level
     await page.goto(`${PREVIEW}/klassiek/${game}/?niveau=${level}`);
     // Legpuzzel offers 64 only where the screen holds it (a phone plays 32)
     await expect(page, game).toHaveURL(new RegExp(`niveau=${game === 'legpuzzel' ? '(64|32)' : level}&nr=[a-z0-9]+`));
-    await expect(page.locator('#levels button').first(), game).toBeVisible();
+    // (attached: on a preview host the focus layout keeps the switch in the menu while playing)
+    await expect(page.locator('#levels button').first(), game).toBeAttached();
     await expect(page.locator('#levels [data-locked]'), game).toHaveCount(0);
     await expect(page.locator('.kl-locked'), game).toHaveCount(0);
     await expect(badge(page), game).toBeVisible();
@@ -75,7 +76,7 @@ test('a branch preview with the test build: the badge, every game at every level
   await expect(page.locator('.ws-cell').first()).toBeVisible();
   await expect(page.locator('.kl-locked')).toHaveCount(0);
   await page.goto(`${PREVIEW}/klassiek/sudoku/?niveau=moeilijk&datum=2026-12-01`);
-  await expect(page.locator('#levels button').first()).toBeVisible();
+  await expect(page.locator('#levels button').first()).toBeAttached();
   await expect(page.locator('.kl-locked')).toHaveCount(0);
   // Honeybomb's Vrij spel: every level
   await page.goto(`${PREVIEW}/honeybomb/?lang=nl&nieuw=1`);
