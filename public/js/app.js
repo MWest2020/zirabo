@@ -120,6 +120,9 @@ async function boot() {
   if (state.openClock) buildClock();
   state.endWords = flagOn(state.cfg, 'honeybomb-woorden', location.hostname);
   $('app').toggleAttribute('data-end-words', state.endWords);
+  // focus (Mark, 22 Dec 2026, every game: "met de game bezig zijn moet enkel de game tonen"): during a round
+  // the number, the level and EN/NL step aside (style.css); they are back when the round is over
+  $('app').toggleAttribute('data-focus', !embed && flagOn(state.cfg, 'focus', location.hostname));
   bindStatic();
   const shown = await loadPuzzle();
   // once, before the first play: not over a load error or today's result

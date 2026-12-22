@@ -16,8 +16,9 @@ export const HOWTO = {
     en: ['Swipe or type words in the honeycomb.', 'The clock runs: the faster, the more points.', 'Find them all, or tap Finish.'],
   },
   woordzoeker: {
-    nl: ['Zoek de woorden uit de lijst.', 'Veeg van eerste naar laatste letter.', 'Ze lopen alle kanten op, ook schuin.'],
-    en: ['Find the words from the list.', 'Swipe from first to last letter.', 'They run in any direction, even diagonally.'],
+    // Mark, 22 Dec 2026: Klein reads the usual way only, Middel also backwards, Groot every way (wordsearch.js)
+    nl: ['Zoek de woorden uit de lijst.', 'Veeg van eerste naar laatste letter.', 'Recht, omlaag, schuin; groter ook achteruit.'],
+    en: ['Find the words from the list.', 'Swipe from first to last letter.', 'Across, down, diagonal; big: also reversed.'],
   },
   sudoku: {
     nl: ['Vul elk vakje met 1 tot 9.', '1–9 één keer per rij, kolom en blok.', 'Het potlood: notities aan of uit.'],

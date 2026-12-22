@@ -5,6 +5,10 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const ON = readFileSync(new URL('../../scripts/test-build.on.js', import.meta.url), 'utf8');
 const LOCAL = `http://localhost:${Number(process.env.HB_PORT) || 8788}`;
@@ -56,9 +60,11 @@ test('a branch preview with the test build: the badge, every game at every level
   // every game plays a new puzzle at its highest level (without the full version: the easiest), no level locked
   for (const [game, level] of Object.entries(GAMES)) {
     await page.goto(`${PREVIEW}/klassiek/${game}/?niveau=${level}`);
-    // Legpuzzel offers 64 only where the screen holds it (a phone plays 32)
-    await expect(page, game).toHaveURL(new RegExp(`niveau=${game === 'legpuzzel' ? '(64|32)' : level}&nr=[a-z0-9]+`));
-    await expect(page.locator('#levels button').first(), game).toBeVisible();
+    // Legpuzzel offers 64 only where the screen holds it (a phone plays 32); a phone has no Woordzoeker Groot
+    const asked = { legpuzzel: '(64|32)', woordzoeker: '(groot|middel)' }[game] ?? level;
+    await expect(page, game).toHaveURL(new RegExp(`niveau=${asked}&nr=[a-z0-9]+`));
+    // (attached: on a preview host the focus layout keeps the switch in the menu while playing)
+    await expect(page.locator('#levels button').first(), game).toBeAttached();
     await expect(page.locator('#levels [data-locked]'), game).toHaveCount(0);
     await expect(page.locator('.kl-locked'), game).toHaveCount(0);
     await expect(badge(page), game).toBeVisible();
@@ -71,7 +77,7 @@ test('a branch preview with the test build: the badge, every game at every level
   await expect(page.locator('.ws-cell').first()).toBeVisible();
   await expect(page.locator('.kl-locked')).toHaveCount(0);
   await page.goto(`${PREVIEW}/klassiek/sudoku/?niveau=moeilijk&datum=2026-12-01`);
-  await expect(page.locator('#levels button').first()).toBeVisible();
+  await expect(page.locator('#levels button').first()).toBeAttached();
   await expect(page.locator('.kl-locked')).toHaveCount(0);
   // Honeybomb's Vrij spel: every level
   await page.goto(`${PREVIEW}/honeybomb/?lang=nl&nieuw=1`);

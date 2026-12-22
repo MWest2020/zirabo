@@ -994,3 +994,8 @@ button { font: inherit; }
   .app[data-kiss] :is(.btn-play, .btn-share) { min-height: 46px; }
   .app[data-kiss] > .foot { display: none; }
 }
+
+/* focus (flag 'focus', Mark 22 Dec 2026: "met de game bezig zijn moet enkel de game tonen"): during a round
+   only the round: the puzzle's number, its level and EN/NL step aside; Afronden, the time and the points stay */
+.app[data-focus]:is([data-phase="ready"], [data-phase="set"], [data-phase="go"]) :is(.puzzle-no, .level-badge, .lang) { display: none; }
+.app[data-focus]:is([data-phase="ready"], [data-phase="set"], [data-phase="go"]) .btn-stop { margin-left: auto; }

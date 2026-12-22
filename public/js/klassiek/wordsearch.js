@@ -1,9 +1,9 @@
 // Woordzoeker (word search): grid generator and selection checks. Pure functions, no DOM.
 //
-// A puzzle is { size, grid: [rows of letters], words: [{ word, r, c, dr, dc }], theme }.
-// Words run in any of the 8 directions. Every hidden word appears exactly once in the grid
-// (the generator re-checks the whole grid after the fillers went in), and no hidden word
-// contains another one, so a found word is never ambiguous.
+// A puzzle is { rows, cols, size, grid: [rows of letters], words: [{ word, r, c, dr, dc }], theme }
+// (size: the longer side). Words run in the level's directions (DIRECTION_SETS). Every hidden word
+// appears exactly once in the grid (the generator re-checks the whole grid, all 8 directions, after
+// the fillers went in), and no hidden word contains another one, so a found word is never ambiguous.
 
 import { makeRng } from './rng.js';
 
@@ -13,13 +13,71 @@ export const DIRECTIONS = [
   [1, 1], [-1, -1], [1, -1], [-1, 1],
 ];
 
-/** Sizes the player can pick: grid edge, number of words, longest word. */
+/**
+ * The directions a level hides its words in (Mark, 22 Dec 2026: "Meeste woorden is de hele rij
+ * horizontaal"). Klein: read the usual way only (across, down, and the two diagonals that run left to
+ * right); Middel adds backwards across and up; Groot every direction.
+ */
+export const DIRECTION_SETS = {
+  vooruit: [[0, 1], [1, 0], [1, 1], [-1, 1]],
+  zes: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0]],
+  alle: DIRECTIONS,
+};
+
+/**
+ * Sizes the player can pick: grid edge, number of words, directions. `phone`: the same level on a phone
+ * (wsShape): nine letters across, so a letter stays big on an ordinary phone (Mark, 22 Dec 2026: "Test op
+ * een normale s23 of zo. Groter is altijd beter": a Galaxy S23 is 360 px wide, a cell there about 33 px),
+ * and the grid grows downwards instead. Groot has no phone shape: sixteen rows of readable letters do not
+ * fit a phone, so a phone does not offer it (wsLevels).
+ */
 export const WS_SIZES = {
-  klein: { size: 10, words: 10, label: 'Klein' },
-  middel: { size: 13, words: 14, label: 'Middel' },
-  groot: { size: 16, words: 18, label: 'Groot' },
+  klein: { size: 10, words: 10, dirs: 'vooruit', phone: { rows: 10, cols: 9, words: 9 }, label: 'Klein' },
+  middel: { size: 13, words: 14, dirs: 'zes', phone: { rows: 13, cols: 9, words: 12 }, label: 'Middel' },
+  groot: { size: 16, words: 18, dirs: 'alle', phone: null, label: 'Groot' },
 };
 export const WS_SIZE_IDS = Object.keys(WS_SIZES);
+
+/** Below this width (CSS px) of the screen's short side a screen counts as a phone. */
+export const WS_NARROW = 600;
+
+/** 'upright', 'side' (a phone on its side) or null (a tablet or a computer) for a screen of width x height. */
+export function wsPhone({ width = 1024, height = 768 } = {}) {
+  if (width < WS_NARROW && height >= width) return 'upright';
+  if (height < WS_NARROW && width > height) return 'side';
+  return null;
+}
+
+/** The levels this screen offers: every level on a tablet or a computer; on a phone the ones with a phone shape. */
+export function wsLevels(screen) {
+  return wsPhone(screen) ? WS_SIZE_IDS.filter((id) => WS_SIZES[id].phone) : WS_SIZE_IDS;
+}
+
+/**
+ * The grid a level gets on a screen of `width` x `height` CSS px: { rows, cols, words, dirs, shape }.
+ * Square on a tablet or a computer; on a phone held upright the level's phone shape (nine across, taller);
+ * on a phone on its side the same shape turned (nine high, wider), so it fills the room beside the words.
+ */
+export function wsShape(id, screen = {}) {
+  const s = WS_SIZES[id] ?? WS_SIZES.klein;
+  const dirs = DIRECTION_SETS[s.dirs] ?? DIRECTIONS;
+  const square = { rows: s.size, cols: s.size, words: s.words, dirs, shape: `${s.size}x${s.size}` };
+  const phone = wsPhone(screen);
+  if (!s.phone || !phone) return square;
+  const { rows, cols, words } = s.phone;
+  return phone === 'upright'
+    ? { rows, cols, words, dirs, shape: `${rows}x${cols}` }
+    : { rows: cols, cols: rows, words, dirs, shape: `${cols}x${rows}` };
+}
+
+/** A shape kept with a puzzle's progress ("13x10"), back as { rows, cols }; null when it is no shape. */
+export function parseShape(text) {
+  const m = /^(\d{1,2})x(\d{1,2})$/.exec(String(text ?? ''));
+  if (!m) return null;
+  const rows = Number(m[1]);
+  const cols = Number(m[2]);
+  return rows >= 5 && cols >= 5 && rows <= 20 && cols <= 20 ? { rows, cols } : null;
+}
 
 // Filler letters follow Dutch letter frequency (rounded per mille), so the fillers do not
 // stand out. Q, X and Y stay rare.
@@ -40,16 +98,17 @@ export function cellsOf({ word, r, c, dr, dc }) {
 
 /** Every place where `word` can be read in `grid` (8 directions); a palindrome counts once. */
 export function occurrences(grid, word) {
-  const n = grid.length;
+  const rows = grid.length;
+  const cols = grid[0]?.length ?? 0;
   const found = [];
   const seen = new Set();
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
       if (grid[r][c] !== word[0]) continue;
       for (const [dr, dc] of DIRECTIONS) {
         const er = r + dr * (word.length - 1);
         const ec = c + dc * (word.length - 1);
-        if (er < 0 || er >= n || ec < 0 || ec >= n) continue;
+        if (er < 0 || er >= rows || ec < 0 || ec >= cols) continue;
         let ok = true;
         for (let k = 1; k < word.length && ok; k++) ok = grid[r + dr * k][c + dc * k] === word[k];
         if (!ok) continue;
@@ -70,55 +129,145 @@ function compatible(word, chosen) {
   return chosen.every((w) => !w.includes(word) && !word.includes(w) && !w.includes(rev) && !rev.includes(w));
 }
 
+/** The kind of a direction: across (h), down (v) or diagonal (d). */
+export const dirKind = ([dr, dc]) => (dr === 0 ? 'h' : dc === 0 ? 'v' : 'd');
+
+/** How many cells a line in direction [dr, dc] has at most in a rows x cols grid. */
+const lineLength = ([dr, dc], rows, cols) => (dr === 0 ? cols : dc === 0 ? rows : Math.min(rows, cols));
+
 /**
- * Generates a woordzoeker. `words` is the theme's word list (any case); `seed` makes it
- * deterministic. Returns the puzzle or throws when no grid could be made.
+ * How likely a word is picked, by its length against the grid's short side: words of a third to three
+ * quarters of the side are the bulk, short ones season it, long ones are rare (a word may never fill a
+ * whole line: placeWord). Before 22 Dec 2026 the longest words of a theme were picked first, so on Klein
+ * most words ran across almost the whole row.
  */
-export function generateWordSearch({ words, size, count, seed, theme = '' }) {
-  const rng = makeRng(`woordzoeker:${size}:${count}:${seed}`);
-  const pool = [...new Set(words.map(normalizeWord))].filter((w) => w.length >= 3 && w.length <= size);
-  for (let attempt = 1; attempt <= 40; attempt++) {
-    const grid = Array.from({ length: size }, () => new Array(size).fill(''));
-    const placed = [];
-    // Long words first: they are the hardest to fit.
-    const order = rng.shuffle(pool).sort((a, b) => b.length - a.length);
-    for (const word of order) {
-      if (placed.length >= count) break;
-      if (!compatible(word, placed.map((p) => p.word))) continue;
-      const spot = findSpot(grid, word, rng);
-      if (!spot) continue;
-      for (const [k, [r, c]] of cellsOf(spot).entries()) grid[r][c] = word[k];
-      placed.push(spot);
-    }
-    if (placed.length < Math.min(count, pool.length)) continue;
-    if (!fillGrid(grid, placed, rng)) continue;
-    placed.sort((a, b) => a.word.localeCompare(b.word, 'nl'));
-    return { size, grid: grid.map((row) => row.join('')), words: placed, theme, attempts: attempt };
-  }
-  throw new Error(`no woordzoeker for ${theme} ${size} ${seed}`);
+function lengthWeight(len, side) {
+  if (len <= 3) return 0.3;
+  const r = len / side;
+  if (r <= 0.4) return 0.7;
+  if (r <= 0.75) return 1;
+  return 0.3;
 }
 
-/** A random spot for `word`, preferring spots that cross letters already placed. */
-function findSpot(grid, word, rng) {
-  const n = grid.length;
+/**
+ * Generates a woordzoeker. `words` is the theme's word list (any case); `seed` makes it
+ * deterministic. A square grid of `size`, or `rows` x `cols`; `dirs` the directions it may use
+ * (default all 8). Returns the puzzle or throws when no grid could be made.
+ *
+ * Variety (tests/unit/wordsearch.test.mjs checks it over many seeds): no word fills a whole row,
+ * column or diagonal; the words are a mix of lengths; across, down and diagonal each get about a
+ * third of the words (as far as the directions allow); start cells are drawn evenly over every cell
+ * where the word fits.
+ */
+export function generateWordSearch({ words, size, rows = size, cols = size, count, seed, theme = '', dirs = DIRECTIONS }) {
+  const rng = makeRng(`woordzoeker:${rows}x${cols}:${count}:${seed}`);
+  const longest = Math.max(...dirs.map((d) => lineLength(d, rows, cols)));
+  const side = Math.min(rows, cols);
+  // never a word as long as its whole line: it must fit a direction with room to spare
+  const pool = [...new Set(words.map(normalizeWord))].filter((w) => w.length >= 3 && w.length < longest);
+  const kinds = [...new Set(dirs.map(dirKind))];
+  const want = Math.min(count, pool.length);
+  // at most a quarter of the words long (over three quarters of the short side)
+  const longCap = Math.max(1, Math.ceil(count / 4));
+  for (let attempt = 1; attempt <= 60; attempt++) {
+    const grid = Array.from({ length: rows }, () => new Array(cols).fill(''));
+    // A weighted draw without replacement (Efraimidis-Spirakis): each word's key is u^(1/weight).
+    const order = pool
+      .map((w) => ({ w, key: ((rng.next() + 1) / 4294967297) ** (1 / lengthWeight(w.length, side)) }))
+      .sort((a, b) => b.key - a.key)
+      .map((x) => x.w);
+    const chosen = [];
+    let long = 0;
+    for (const word of order) {
+      if (chosen.length >= want) break;
+      const isLong = word.length / side > 0.75;
+      if (isLong && long >= longCap) continue;
+      if (!compatible(word, chosen)) continue;
+      chosen.push(word);
+      if (isLong) long++;
+    }
+    // Long words first: they are the hardest to fit. A word that finds no place is swapped for the next one.
+    const spare = order.filter((w) => !chosen.includes(w));
+    const placed = [];
+    const used = Object.fromEntries(kinds.map((k) => [k, 0]));
+    // how many words lie along each row (across) and each column (down): at most two, so they do not pile up
+    const lines = new Map();
+    const queue = chosen.sort((a, b) => b.length - a.length);
+    while (queue.length && placed.length < want) {
+      const word = queue.shift();
+      const spot = placeWord(grid, word, dirs, kinds, used, lines, rng);
+      if (spot) {
+        for (const [k, [r, c]] of cellsOf(spot).entries()) grid[r][c] = word[k];
+        placed.push(spot);
+        const key = lineKey(spot);
+        if (key) lines.set(key, (lines.get(key) ?? 0) + 1);
+        used[dirKind([spot.dr, spot.dc])]++;
+        continue;
+      }
+      const next = spare.findIndex((w) => compatible(w, [...placed.map((p) => p.word), ...queue]) && (w.length / side <= 0.75 || long < longCap));
+      if (next >= 0) queue.push(spare.splice(next, 1)[0]);
+    }
+    if (placed.length < want) continue;
+    // every kind of direction the level has, more than once in a grid of eight words or more
+    const least = want >= 8 ? Math.max(2, Math.floor(want / 5)) : 0;
+    if (kinds.some((k) => used[k] < least)) continue;
+    if (!fillGrid(grid, placed, rng)) continue;
+    placed.sort((a, b) => a.word.localeCompare(b.word, 'nl'));
+    return { size: Math.max(rows, cols), rows, cols, grid: grid.map((row) => row.join('')), words: placed, theme, attempts: attempt };
+  }
+  throw new Error(`no woordzoeker for ${theme} ${rows}x${cols} ${seed}`);
+}
+
+/**
+ * A place for `word`: the least used kind of direction first (across, down, diagonal; ties at random),
+ * then the next kind when it does not fit; a line with two cells to spare before one with a single one.
+ */
+function placeWord(grid, word, dirs, kinds, used, lines, rng) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const order = rng.shuffle(kinds).sort((a, b) => used[a] - used[b]);
+  // first with two cells to spare on its line (a word one short of the edge reads as the whole row), then one
+  for (const spare of [2, 1]) {
+    for (const kind of order) {
+      const options = dirs.filter((d) => dirKind(d) === kind && word.length <= lineLength(d, rows, cols) - spare);
+      if (!options.length) continue;
+      const spot = findSpot(grid, word, options, lines, rng);
+      if (spot) return spot;
+    }
+  }
+  return null;
+}
+
+/** The row of a word across ("h3") or the column of a word down ("v7"); null for a diagonal. */
+const lineKey = ({ r, c, dr, dc }) => (dr === 0 ? `h${r}` : dc === 0 ? `v${c}` : null);
+
+/** A random spot for `word` in one of `dirs`, preferring spots that cross letters already placed. */
+function findSpot(grid, word, dirs, lines, rng) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const len = word.length;
+  // the start cells from which the word stays inside the grid, per direction: drawn evenly
+  const range = (d, n) => (d > 0 ? [0, n - len] : d < 0 ? [len - 1, n - 1] : [0, n - 1]);
   let best = null;
   let bestScore = -1;
-  for (let tries = 0; tries < 120; tries++) {
-    const [dr, dc] = rng.pick(DIRECTIONS);
-    const r = rng.int(n);
-    const c = rng.int(n);
-    const er = r + dr * (word.length - 1);
-    const ec = c + dc * (word.length - 1);
-    if (er < 0 || er >= n || ec < 0 || ec >= n) continue;
+  for (let tries = 0; tries < 160; tries++) {
+    const [dr, dc] = rng.pick(dirs);
+    const [r0, r1] = range(dr, rows);
+    const [c0, c1] = range(dc, cols);
+    if (r1 < r0 || c1 < c0) continue;
+    const r = r0 + rng.int(r1 - r0 + 1);
+    const c = c0 + rng.int(c1 - c0 + 1);
+    const key = lineKey({ r, c, dr, dc });
+    if (key && (lines.get(key) ?? 0) >= 2) continue;
     let overlap = 0;
     let ok = true;
-    for (let k = 0; k < word.length && ok; k++) {
+    for (let k = 0; k < len && ok; k++) {
       const cur = grid[r + dr * k][c + dc * k];
       if (cur === word[k]) overlap++;
       else if (cur) ok = false;
     }
     // A word lying entirely on another one is no placement.
-    if (!ok || overlap === word.length) continue;
+    if (!ok || overlap === len) continue;
     // Some crossing is nice; too much makes words hard to tell apart.
     const score = Math.min(overlap, 2) * 10 + rng.int(10);
     if (score > bestScore) { best = { word, r, c, dr, dc }; bestScore = score; }
@@ -130,7 +279,7 @@ function findSpot(grid, word, rng) {
 /** Fills the empty cells; retries the fillers until every hidden word appears exactly once. */
 function fillGrid(grid, placed, rng) {
   const empty = [];
-  for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid.length; c++) if (!grid[r][c]) empty.push([r, c]);
+  for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[r].length; c++) if (!grid[r][c]) empty.push([r, c]);
   for (const [r, c] of empty) grid[r][c] = FILL_POOL[rng.int(FILL_POOL.length)];
   for (let round = 0; round < 30; round++) {
     const dupes = placed.filter((p) => occurrences(grid, p.word).length !== 1);
@@ -153,6 +302,8 @@ function fillGrid(grid, placed, rng) {
  * cells. Used while dragging: the selection always is a valid line.
  */
 export function lineCells(a, b, size) {
+  // a square grid's edge, or { rows, cols }
+  const [rows, cols] = typeof size === 'number' ? [size, size] : [size.rows, size.cols];
   const dr0 = b[0] - a[0];
   const dc0 = b[1] - a[1];
   if (!dr0 && !dc0) return [a];
@@ -165,7 +316,7 @@ export function lineCells(a, b, size) {
   while (len > 0) {
     const er = a[0] + dr * len;
     const ec = a[1] + dc * len;
-    if (er >= 0 && er < size && ec >= 0 && ec < size) break;
+    if (er >= 0 && er < rows && ec >= 0 && ec < cols) break;
     len--;
   }
   return Array.from({ length: len + 1 }, (_, k) => [a[0] + dr * k, a[1] + dc * k]);

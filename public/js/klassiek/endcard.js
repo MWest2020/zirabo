@@ -17,11 +17,26 @@ const el = (tag, attrs = {}, ...kids) => {
 export function decorateEnd(card, kind = 'won') {
   card.classList.add('z-end');
   card.dataset.kind = kind;
+  endMenu(card);
   if (card.querySelector('.z-end-top')) return card;
   const top = el('div', { class: 'z-end-top', 'aria-hidden': 'true' }, el('span', { class: 'z-end-medal' }));
   for (let i = 0; i < 8; i++) top.append(el('i', { class: `z-end-dot z-end-dot${i}` }));
   card.prepend(top);
   return card;
+}
+
+/**
+ * Focus (flag 'focus', shell.js): the page's switch and bar stay out of view while the card is open, so nothing
+ * moves when a game ends; the card offers them instead, under its main button: "Niveau en meer" opens the
+ * page's menu (the levels, a new puzzle, the archive). Only where the page has the menu.
+ */
+function endMenu(card) {
+  const menu = document.getElementById('menuBtn');
+  if (!menu || card.querySelector('.z-end-menu')) return;
+  const b = el('button', { type: 'button', class: 'kl-btn z-end-menu', id: card.id ? `${card.id}Menu` : null }, tx('Niveau en meer', 'Level and more'));
+  b.addEventListener('click', () => menu.click());
+  const main = card.querySelector('.kl-primary');
+  if (main) main.after(b); else card.append(b);
 }
 
 /**
