@@ -1,12 +1,12 @@
-// Dammen (flag 'dammen', 'preview'; Mark, 22 Dec 2026): the international rules on 10×10 and 8×8, the computer
-// at three levels for grown-ups, the worker wrapper, the page's pure helpers, and the game's place in the
-// platform (flag, tile, offline, licence). Rules, computer and worker come from Bazibo (MIT, same maker); many
-// of these tests are Bazibo's, moved to the international rules on both boards.
+// Dammen (flag 'dammen', 'preview'; Mark, 22 Dec 2026): 8×8 only ("dammen 8 x 8. niet 10x10") with the
+// international rules on that board (Brazilian draughts), the computer at three levels for grown-ups, the worker
+// wrapper, the page's pure helpers, and the game's place in the platform (flag, tile, offline, licence). Rules,
+// computer and worker come from Bazibo (MIT, same maker); many of these tests are Bazibo's, moved to these rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  VARIANTS, BOARDS, QUIET_LIMIT, initialBoard, boardFrom, legalMoves, applyMove, newGame, play, countPieces, isDark, sameMove,
+  VARIANTS, BOARD, RULES_NAME, QUIET_LIMIT, initialBoard, boardFrom, legalMoves, applyMove, newGame, play, countPieces, isDark, sameMove,
   pickTargets, validSaved,
 } from '../../public/js/klassiek/dammen.js';
 import { LEVELS, SEARCH, THINK_MS, chooseMove, mulberry32, seedOf } from '../../public/js/klassiek/dammen-ai.js';
@@ -16,7 +16,6 @@ import { appConfig } from '../../scripts/build-app.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const S = VARIANTS['8'];
-const B = VARIANTS['10'];
 const sq = (cfg, r, c) => r * cfg.size + c;
 const empty = (cfg) => new Array(cfg.size * cfg.size).fill(0);
 const put = (cfg, pieces) => {
@@ -31,18 +30,18 @@ const tos = (moves) => moves.map((m) => m.to).sort((a, b) => a - b);
 
 // ---------- the rules ----------
 
-test('two boards, one rule set: 10×10 with 20 men each and 8×8 with 12, both international (flying kings, take the most)', () => {
-  assert.deepEqual(BOARDS, ['10', '8']);
-  for (const [cfg, n] of [[B, 20], [S, 12]]) {
-    assert.equal(cfg.flying, true);
-    assert.equal(cfg.maxCapture, true);
-    const board = initialBoard(cfg);
-    assert.deepEqual(countPieces(board), [0, n, n]);
-    board.forEach((v, i) => v && assert.ok(isDark(cfg, i)));
-  }
-  assert.equal(legalMoves(initialBoard(S), S, 1).length, 7);
-  assert.equal(legalMoves(initialBoard(B), B, 1).length, 9);
-  assert.equal(legalMoves(initialBoard(B), B, 2).length, 9);
+test('one board: 8×8 with 12 men each, the international rules on it (Brazilian draughts: flying kings, take the most); no 10×10', () => {
+  assert.deepEqual(Object.keys(VARIANTS), ['8']);
+  assert.equal(BOARD, S);
+  assert.equal(S.size, 8);
+  assert.equal(S.flying, true);
+  assert.equal(S.maxCapture, true);
+  assert.deepEqual(RULES_NAME, { nl: 'Braziliaans dammen', en: 'Brazilian draughts' });
+  const board = initialBoard(S);
+  assert.deepEqual(countPieces(board), [0, 12, 12]);
+  board.forEach((v, i) => v && assert.ok(isDark(S, i)));
+  assert.equal(legalMoves(board, S, 1).length, 7);
+  assert.equal(legalMoves(board, S, 2).length, 7);
 });
 
 test('boardFrom reads a picture of the board', () => {
@@ -52,26 +51,22 @@ test('boardFrom reads a picture of the board', () => {
 });
 
 test('a man moves one step diagonally forward, never back', () => {
-  for (const cfg of [S, B]) {
-    const b = put(cfg, [[5, 2, 1], [2, 3, 2]]);
-    assert.deepEqual(tos(legalMoves(b, cfg, 1)), [sq(cfg, 4, 1), sq(cfg, 4, 3)]);
-    assert.deepEqual(tos(legalMoves(b, cfg, 2)), [sq(cfg, 3, 2), sq(cfg, 3, 4)]);
-    assert.deepEqual(tos(legalMoves(put(cfg, [[5, 0, 1]]), cfg, 1)), [sq(cfg, 4, 1)]);
-  }
+  const b = put(S, [[5, 2, 1], [2, 3, 2]]);
+  assert.deepEqual(tos(legalMoves(b, S, 1)), [sq(S, 4, 1), sq(S, 4, 3)]);
+  assert.deepEqual(tos(legalMoves(b, S, 2)), [sq(S, 3, 2), sq(S, 3, 4)]);
+  assert.deepEqual(tos(legalMoves(put(S, [[5, 0, 1]]), S, 1)), [sq(S, 4, 1)]);
 });
 
 test('capturing is compulsory: only the capture is legal', () => {
-  for (const cfg of [S, B]) {
-    const b = put(cfg, [[5, 2, 1], [4, 3, 2], [5, 6, 1]]);
-    const moves = legalMoves(b, cfg, 1);
-    assert.equal(moves.length, 1);
-    assert.equal(moves[0].from, sq(cfg, 5, 2));
-    assert.equal(moves[0].to, sq(cfg, 3, 4));
-    assert.deepEqual(moves[0].captured, [sq(cfg, 4, 3)]);
-    const after = applyMove(b, cfg, moves[0]);
-    assert.equal(after[sq(cfg, 4, 3)], 0);
-    assert.equal(after[sq(cfg, 3, 4)], 1);
-  }
+  const b = put(S, [[5, 2, 1], [4, 3, 2], [5, 6, 1]]);
+  const moves = legalMoves(b, S, 1);
+  assert.equal(moves.length, 1);
+  assert.equal(moves[0].from, sq(S, 5, 2));
+  assert.equal(moves[0].to, sq(S, 3, 4));
+  assert.deepEqual(moves[0].captured, [sq(S, 4, 3)]);
+  const after = applyMove(b, S, moves[0]);
+  assert.equal(after[sq(S, 4, 3)], 0);
+  assert.equal(after[sq(S, 3, 4)], 1);
 });
 
 test('a man captures backwards too', () => {
@@ -89,24 +84,24 @@ test('a multi-capture is one move and must go on to the end', () => {
   assert.deepEqual(countPieces(applyMove(b, S, moves[0])), [0, 1, 1]);
 });
 
-test('majority capture: you must take the most, on both boards (a branch that takes fewer is not offered)', () => {
+test('majority capture: you must take the most (a branch that takes fewer is not offered)', () => {
   // from (7,2): over (6,1) to (5,0) takes one; over (6,3) to (5,4) and on over (4,5) to (3,6) takes two
   const b = put(S, [[7, 2, 1], [6, 1, 2], [6, 3, 2], [4, 5, 2]]);
   const moves = legalMoves(b, S, 1);
   assert.deepEqual(moves.map((m) => m.captured.length), [2]);
   // two men: the one that takes more must move
   const pieces = [[6, 1, 1], [5, 2, 2], [6, 5, 1], [5, 6, 2], [3, 6, 2]];
-  for (const cfg of [S, B]) {
-    const most = legalMoves(put(cfg, pieces), cfg, 1);
-    assert.ok(most.length >= 1);
-    for (const m of most) {
-      assert.equal(m.from, sq(cfg, 6, 5));
-      assert.equal(m.captured.length, 2);
-    }
+  const most = legalMoves(put(S, pieces), S, 1);
+  assert.ok(most.length >= 1);
+  for (const m of most) {
+    assert.equal(m.from, sq(S, 6, 5));
+    assert.equal(m.captured.length, 2);
   }
   // a king counts as one piece: taking two men beats taking one king
-  const kv = put(B, [[6, 1, 1], [5, 2, 4], [6, 5, 1], [5, 6, 2], [3, 6, 2]]);
-  for (const m of legalMoves(kv, B, 1)) assert.equal(m.captured.length, 2);
+  const kv = put(S, [[6, 1, 1], [5, 2, 4], [6, 5, 1], [5, 6, 2], [3, 6, 2]]);
+  const kvm = legalMoves(kv, S, 1);
+  assert.ok(kvm.length >= 1);
+  for (const m of kvm) assert.equal(m.captured.length, 2);
 });
 
 test('jumped men stay until the move ends: never jumped twice', () => {
@@ -127,38 +122,33 @@ test('kings: a man is crowned on the far row; one that passes it during a captur
   assert.equal(applyMove(b, S, m)[sq(S, 0, 3)], 3);
   const [down] = legalMoves(put(S, [[6, 1, 2]]), S, 2).filter((x) => x.to === sq(S, 7, 0));
   assert.equal(applyMove(put(S, [[6, 1, 2]]), S, down)[sq(S, 7, 0)], 4);
-  for (const cfg of [S, B]) {
-    const pass = put(cfg, [[2, 1, 1], [1, 2, 2], [1, 4, 2]]);
-    const moves = legalMoves(pass, cfg, 1);
-    assert.equal(moves.length, 1);
-    assert.deepEqual(moves[0].path, [sq(cfg, 0, 3), sq(cfg, 2, 5)]);
-    assert.equal(moves[0].promote, false);
-  }
+  const pass = put(S, [[2, 1, 1], [1, 2, 2], [1, 4, 2]]);
+  const moves = legalMoves(pass, S, 1);
+  assert.equal(moves.length, 1);
+  assert.deepEqual(moves[0].path, [sq(S, 0, 3), sq(S, 2, 5)]);
+  assert.equal(moves[0].promote, false);
 });
 
-test('kings fly on both boards: any distance along a free diagonal', () => {
-  assert.equal(legalMoves(put(B, [[9, 0, 3]]), B, 1).length, 9);
-  assert.equal(legalMoves(put(B, [[5, 4, 3]]), B, 1).length, 17);
+test('kings fly: any distance along a free diagonal', () => {
   assert.equal(legalMoves(put(S, [[7, 0, 3]]), S, 1).length, 7);
-  assert.equal(legalMoves(put(B, [[9, 0, 3], [6, 3, 1]]), B, 1).filter((m) => m.from === sq(B, 9, 0)).length, 2);
+  assert.equal(legalMoves(put(S, [[4, 3, 3]]), S, 1).length, 13);
+  assert.equal(legalMoves(put(S, [[7, 0, 3], [4, 3, 1]]), S, 1).filter((m) => m.from === sq(S, 7, 0)).length, 2);
 });
 
 test('a flying king captures from afar, lands on any free square beyond, and must pick the landing that goes on', () => {
-  const b = put(B, [[9, 0, 3], [5, 4, 2]]);
-  const moves = legalMoves(b, B, 1);
-  assert.deepEqual(tos(moves), [sq(B, 0, 9), sq(B, 1, 8), sq(B, 2, 7), sq(B, 3, 6), sq(B, 4, 5)].sort((a, c) => a - c));
-  for (const m of moves) assert.deepEqual(m.captured, [sq(B, 5, 4)]);
-  assert.equal(legalMoves(put(B, [[9, 0, 3], [5, 4, 2], [4, 5, 2]]), B, 1).every((m) => !m.captured.length), true);
-  const king = put(B, [[9, 0, 3], [6, 3, 2], [3, 4, 2]]);
-  const km = legalMoves(king, B, 1);
+  const b = put(S, [[7, 0, 3], [4, 3, 2]]);
+  const moves = legalMoves(b, S, 1);
+  assert.deepEqual(tos(moves), [sq(S, 0, 7), sq(S, 1, 6), sq(S, 2, 5), sq(S, 3, 4)].sort((a, c) => a - c));
+  for (const m of moves) assert.deepEqual(m.captured, [sq(S, 4, 3)]);
+  assert.equal(legalMoves(put(S, [[7, 0, 3], [4, 3, 2], [3, 4, 2]]), S, 1).every((m) => !m.captured.length), true);
+  // over (5,2): only the landing on (3,4) goes on, over (2,3)
+  const king = put(S, [[7, 0, 3], [5, 2, 2], [2, 3, 2]]);
+  const km = legalMoves(king, S, 1);
   assert.ok(km.length >= 1);
   for (const m of km) {
     assert.equal(m.captured.length, 2);
-    assert.equal(m.path[0], sq(B, 4, 5));
+    assert.equal(m.path[0], sq(S, 3, 4));
   }
-  // the same on 8×8 (one rule set)
-  const small = legalMoves(put(S, [[7, 0, 3], [4, 3, 2]]), S, 1);
-  assert.deepEqual(tos(small), [sq(S, 0, 7), sq(S, 1, 6), sq(S, 2, 5), sq(S, 3, 4)].sort((a, c) => a - c));
 });
 
 test('a player who cannot move loses; one with no men too', () => {
@@ -193,9 +183,9 @@ test('draws: the same position a third time; QUIET_LIMIT king moves without a ca
 });
 
 test('play() leaves the old game as it was (undo keeps snapshots)', () => {
-  const g = newGame(B);
+  const g = newGame(S);
   const before = g.board.slice();
-  play(g, B, legalMoves(g.board, B, 1)[0]);
+  play(g, S, legalMoves(g.board, S, 1)[0]);
   assert.deepEqual(g.board, before);
   assert.equal(g.turn, 1);
 });
@@ -203,33 +193,35 @@ test('play() leaves the old game as it was (undo keeps snapshots)', () => {
 // ---------- the page's pure helpers ----------
 
 test('pickTargets: the next squares to tap, jump by jump; with "take the most" only the longest way', () => {
-  const b = put(B, [[9, 2, 1], [8, 1, 2], [8, 3, 2], [6, 5, 2], [8, 7, 2]]);
-  const moves = legalMoves(b, B, 1);
-  const first = pickTargets(moves, sq(B, 9, 2), []);
-  assert.deepEqual(first.targets, [sq(B, 7, 4)]);
-  const mid = pickTargets(moves, sq(B, 9, 2), [sq(B, 7, 4)]);
+  const b = put(S, [[7, 2, 1], [6, 1, 2], [6, 3, 2], [4, 5, 2], [6, 7, 2]]);
+  const moves = legalMoves(b, S, 1);
+  const first = pickTargets(moves, sq(S, 7, 2), []);
+  assert.deepEqual(first.targets, [sq(S, 5, 4)]);
+  const mid = pickTargets(moves, sq(S, 7, 2), [sq(S, 5, 4)]);
   assert.ok(mid.done || mid.targets.length);
-  let steps = [sq(B, 7, 4)];
+  let steps = [sq(S, 5, 4)];
   let r = mid;
-  while (!r.done) { steps = [...steps, r.targets[0]]; r = pickTargets(moves, sq(B, 9, 2), steps); }
+  while (!r.done) { steps = [...steps, r.targets[0]]; r = pickTargets(moves, sq(S, 7, 2), steps); }
   assert.ok(moves.some((m) => sameMove(m, r.done)));
-  assert.deepEqual(pickTargets(moves, sq(B, 9, 2), [sq(B, 0, 0)]), { targets: [], done: null });
+  assert.deepEqual(pickTargets(moves, sq(S, 7, 2), [sq(S, 0, 0)]), { targets: [], done: null });
 });
 
-test('validSaved: a kept game comes back as it was; anything that does not fit is dropped', () => {
-  const g = play(newGame(B), B, legalMoves(initialBoard(B), B, 1)[0]);
-  const back = validSaved({ bord: '10', g: { board: g.board, turn: g.turn, seen: g.seen, quiet: g.quiet } });
-  assert.equal(back.cfg, B);
+test('validSaved: a kept game comes back as it was; anything that does not fit (a game on the old 10×10 board too) is dropped', () => {
+  const g = play(newGame(S), S, legalMoves(initialBoard(S), S, 1)[0]);
+  const back = validSaved({ bord: '8', g: { board: g.board, turn: g.turn, seen: g.seen, quiet: g.quiet } });
+  assert.equal(back.cfg, S);
   assert.deepEqual(back.game.board, g.board);
   assert.equal(back.game.turn, 2);
   assert.equal(back.game.over, null);
   assert.equal(validSaved(null), null);
   assert.equal(validSaved({ bord: '12', g }), null);
-  assert.equal(validSaved({ bord: '8', g }), null, 'a 10×10 board is not an 8×8 one');
+  assert.equal(validSaved({ bord: '10', g }), null, 'no 10×10 any more');
+  assert.equal(validSaved({ bord: '10', g: { board: new Array(100).fill(0), turn: 1 } }), null, 'a kept 10×10 game is dropped');
+  assert.equal(validSaved({ bord: '8', g: { ...g, board: new Array(100).fill(0) } }), null, 'a 10×10 board is not an 8×8 one');
   const bad = g.board.slice();
   bad[0] = 1; // a light square
-  assert.equal(validSaved({ bord: '10', g: { ...g, board: bad } }), null);
-  assert.equal(validSaved({ bord: '10', g: { ...g, turn: 3 } }), null);
+  assert.equal(validSaved({ bord: '8', g: { ...g, board: bad } }), null);
+  assert.equal(validSaved({ bord: '8', g: { ...g, turn: 3 } }), null);
 });
 
 // ---------- the computer ----------
@@ -259,10 +251,10 @@ test('three levels for grown-ups: Makkelijk looks two moves ahead with some nois
   assert.equal(seedOf('abc', 1), seedOf('abc', 1));
 });
 
-test('every level plays only legal moves, on both boards', () => {
+test('every level plays only legal moves', () => {
   for (let seed = 1; seed <= 3; seed++) {
     playOut(S, { 1: 'makkelijk', 2: 'normaal' }, seed, 100, { 2: { nodes: 4000 } });
-    playOut(B, { 1: 'makkelijk', 2: 'sterk' }, seed, 40, { 2: { nodes: 3000 } });
+    playOut(S, { 1: 'makkelijk', 2: 'sterk' }, seed, 40, { 2: { nodes: 3000 } });
   }
 });
 
@@ -284,17 +276,17 @@ test('Normaal beats Makkelijk on 8×8', () => {
   assert.ok(points >= 3, `Normaal scored ${points} of 4`);
 });
 
-test('the computer answers within its budget: Sterk on the full 10×10 opening stops at THINK_MS', () => {
+test('the computer answers within its budget: Sterk on the full opening stops at THINK_MS', () => {
   assert.ok(THINK_MS <= 2500);
-  const board = initialBoard(B);
+  const board = initialBoard(S);
   const t0 = performance.now();
-  const m = chooseMove(board, B, 1, 'sterk', mulberry32(1));
+  const m = chooseMove(board, S, 1, 'sterk', mulberry32(1));
   const took = performance.now() - t0;
   assert.ok(took < THINK_MS + 800, `took ${Math.round(took)} ms`);
-  assert.ok(legalMoves(board, B, 1).some((x) => sameMove(x, m)));
+  assert.ok(legalMoves(board, S, 1).some((x) => sameMove(x, m)));
   // and a short limit is kept as well
   const t1 = performance.now();
-  chooseMove(board, B, 1, 'sterk', mulberry32(1), { nodes: 1e9, ms: 150 });
+  chooseMove(board, S, 1, 'sterk', mulberry32(1), { nodes: 1e9, ms: 150 });
   assert.ok(performance.now() - t1 < 1000);
 });
 
@@ -432,4 +424,8 @@ test('the page, its tile in Bordspellen, offline, the mark, the colour and the l
   for (const f of ['dammen.js', 'dammen-ai.js', 'dammen-worker.js', 'think.js']) assert.match(read(`public/js/klassiek/${f}`), /Bazibo[\s\S]{0,120}MIT/, f);
   const page = read('public/klassiek/dammen/index.html');
   assert.match(page, /<div class="kl" id="app" data-game="dammen">/);
+  // one board: no switch, no 10×10 anywhere on the page or in its texts
+  assert.doesNotMatch(page, /data-board|id="boards"|10 ?[×x] ?10/);
+  assert.doesNotMatch(app, /bindBoards|BOARDS|'10'/);
+  assert.doesNotMatch(read('public/js/klassiek/lang.js'), /10 × 10 of 8 × 8/);
 });

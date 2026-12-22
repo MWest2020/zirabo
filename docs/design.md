@@ -1379,22 +1379,23 @@ tools and "Nieuwe puzzel" were below the fold and the board was cut.
 
 Mark, 22 Dec 2026: "pick up all open work"; the design card and mockup in
 [plans/new-games-2026-12.md](plans/new-games-2026-12.md#2-dammen--en-draughts--dammen), issue #72's defaults (the
-international rules on both boards). Behind the flag `dammen` (`preview`: previews and localhost; not on
+international rules). The same evening: "dammen 8 x 8. niet 10x10. Cortibo gewoon de spellen hoe ze zijn in dit
+geval." So one board, 8×8; the 10×10 board and its switch are gone (23 Dec). Behind the flag `dammen` (`preview`: previews and localhost; not on
 cortibo.nl, not in the apps), the first game of the section **Bordspellen** on the home.
 
-- **Rules** (`public/js/klassiek/dammen.js`): the international game on 10×10 (twenty men each) and the same
-  rules on 8×8 (twelve each): men step diagonally forward, capture compulsory and also backwards, a
+- **Rules** (`public/js/klassiek/dammen.js`): 8×8, twelve men each, with the international rules on that board,
+  the rule set known as **Brazilian draughts** (Braziliaans dammen; `RULES_NAME`): men step diagonally forward, capture compulsory and also backwards, a
   multi-capture is one move, you must take the most pieces (a king counts as one), jumped men stay until the
   move ends and are never jumped twice, a man that passes the far row during a capture stays a man, kings fly.
   A player who cannot move loses; a draw by the third repetition or 25 moves each with only kings and nothing
   taken. You play the light men and move first.
 - **Reused from Bazibo** (MIT, same maker; credited in each file and in `/licenses.txt` item 5): the rules
   module, the computer (`dammen-ai.js`), its worker (`dammen-worker.js`) and the worker wrapper (`think.js`:
-  cancel, timeout, fall back to the page). Changed for Cortibo: one rule set for both boards; levels for
+  cancel, timeout, fall back to the page). Changed for Cortibo: one board (8×8) with the grown-up rules; levels for
   grown-ups (Bazibo's easy is random): **Makkelijk** 2 plies with noise (it picks among moves at most 60 points,
   about half a man, worse than its best), **Normaal** 4 plies, **Sterk** deepening to 8 plies with 150,000
   positions; every search also stops at 2 s, in a worker, so a slow phone never stalls.
-- **Free and full:** Makkelijk on both boards is free, new games as often as you like; Normaal and Sterk with
+- **Free and full:** Makkelijk is free, new games as often as you like; Normaal and Sterk with
   the full version (the shell's `needsUnlock`, as every game). No game of the day, no archive.
 - **Screen:** the board in two tones of Dammen's green (`--z-draughts`, AA-checked in `zirabo-style.test.mjs`),
   flat round men with a ring and a pressed edge, a king with a drawn crown; above the board the computer
@@ -1402,11 +1403,11 @@ cortibo.nl, not in the apps), the first game of the section **Bordspellen** on t
   lit with a ring; a picked man's squares get a dot; a multi-capture is tapped jump by jump, its stops ringed
   and the men it takes faded; the last move is tinted. Keys: arrows over the dark squares, Enter or space taps.
 - **Tools:** undo (your move and the computer's answer), Hint (the move Normaal would play, counted in the
-  end card), Opgeven (two taps). The switch row: the computer's level and the board (10×10 / 8×8; another
-  board starts a new game). The bar says "Nieuw spel".
+  end card), Opgeven (two taps). The switch row: the computer's level (no board switch: one board). A game kept
+  on the old 10×10 board is dropped and a new 8×8 game starts. The bar says "Nieuw spel".
 - **Kept:** the game (board, turn, repetitions, the last 20 positions for undo, time, hints) per level and
   game in the device's storage, so it goes on after a reload or offline; a finished game shows its end.
-- **Tests:** `tests/unit/dammen.test.mjs` (rules on both boards incl. compulsory, majority and multi-capture,
+- **Tests:** `tests/unit/dammen.test.mjs` (rules on 8×8 incl. compulsory, majority and multi-capture,
   flying kings, crowning, draws; the computer only plays legal moves, never gives a man away, Normaal beats
   Makkelijk, Sterk stops at its time limit; the worker wrapper; the flag, tile, offline list, mark, colour and
   licence) and `tests/e2e/dammen.spec.mjs` (a move and the computer's answer, compulsory and majority capture

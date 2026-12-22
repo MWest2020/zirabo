@@ -2041,7 +2041,6 @@ dialog p { margin: 0 0 10px; }
 .dm-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes dm-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dm-dots i { animation: none; opacity: .7; } }
-.kl-switches .dm-boards button { min-width: 56px; }
 @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
   [data-game="dammen"] { --dm-side-h: 32px; }
   .dm-side { font-size: 17px; }

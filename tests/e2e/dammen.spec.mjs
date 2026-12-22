@@ -1,7 +1,7 @@
-// Dammen (flag 'dammen', 'preview'; Mark, 22 Dec 2026): the page plays against the computer with the
-// international rules. A move by tapping, the computer's answer from its worker, compulsory capture with the
-// lit men, a multi-capture tapped jump by jump, undo, the game kept on the device, the 8×8 board, the end card,
-// the locked levels. Positions are laid in through the kept game (the page's own save).
+// Dammen (flag 'dammen', 'preview'; Mark, 22 Dec 2026): the page plays against the computer on 8×8 only ("dammen
+// 8 x 8. niet 10x10") with the international rules (Brazilian draughts). A move by tapping, the computer's answer
+// from its worker, compulsory capture with the lit men, a multi-capture tapped jump by jump, undo, the game kept
+// on the device, no board switch, the end card, the locked levels. Positions are laid in through the kept game (the page's own save).
 import { test, expect } from '@playwright/test';
 
 const KEY = (level, seed) => `honeybomb:v1:klassiek:p:dammen:${level}:x-${seed}`;
@@ -29,101 +29,96 @@ const sq = (n, r, c) => `#board [data-i="${r * n + c}"]`;
 test.describe('Dammen', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('a new game on 10×10: twenty men each; a tap picks a man, a tap moves it; the computer answers from its worker', async ({ page }) => {
+  test('a new game on 8×8: twelve men each, no board switch; a tap picks a man, a tap moves it; the computer answers from its worker', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(URL('makkelijk', 'e2eone'));
-    await expect(page.locator('#board .dm-man')).toHaveCount(40);
-    await expect(page.locator('#board .dm-man.dm-light')).toHaveCount(20);
+    await expect(page.locator('#board .dm-sq')).toHaveCount(64);
+    await expect(page.locator('#board .dm-man')).toHaveCount(24);
+    await expect(page.locator('#board .dm-man.dm-light')).toHaveCount(12);
+    await expect(page.locator('#boards')).toHaveCount(0);
     await expect(page.locator('#yourTurn')).toBeVisible();
-    await expect(page.locator('#boards [data-board="10"]')).toHaveAttribute('aria-pressed', 'true');
-    // your man on (6,1) to (5,0)
-    await page.locator(sq(10, 6, 1)).click();
-    await expect(page.locator(`${sq(10, 6, 1)} .dm-man.picked`)).toBeVisible();
+    // your man on (5,2) to (4,1)
+    await page.locator(sq(8, 5, 2)).click();
+    await expect(page.locator(`${sq(8, 5, 2)} .dm-man.picked`)).toBeVisible();
     await expect(page.locator('#board .dm-sq.target')).toHaveCount(2);
-    await page.locator(sq(10, 5, 0)).click();
-    await expect(page.locator(`${sq(10, 5, 0)} .dm-man.dm-light`)).toBeVisible();
-    await expect(page.locator(`${sq(10, 6, 1)} .dm-man`)).toHaveCount(0);
+    await page.locator(sq(8, 4, 1)).click();
+    await expect(page.locator(`${sq(8, 4, 1)} .dm-man.dm-light`)).toBeVisible();
+    await expect(page.locator(`${sq(8, 5, 2)} .dm-man`)).toHaveCount(0);
     // the computer: thinking, then one of its men has moved and it is your move again
     await expect(page.locator('#yourTurn')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('#thinking')).toBeHidden();
     await expect(page.locator('#board .dm-sq.last')).toHaveCount(2);
     const darkTop = await page.locator('#board .dm-man.dm-dark').evaluateAll((els) => els.map((e) => Number(e.parentElement.dataset.i)));
-    expect(darkTop.some((i) => Math.floor(i / 10) === 4), 'a dark man stepped forward').toBe(true);
+    expect(darkTop.some((i) => Math.floor(i / 8) === 3), 'a dark man stepped forward').toBe(true);
     expect(errors).toEqual([]);
   });
 
   test('compulsory capture: the man that must take is lit, another man cannot move, and the capture takes the man', async ({ page }) => {
-    await lay(page, 'e2etake', '10', [
-      '. . . . . . . . . .',
-      'b . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . b . . . . .',
-      '. . . w . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . w . .',
-      '. . . . . . . . . .',
+    await lay(page, 'e2etake', '8', [
+      '. . . . . . . .',
+      'b . . . . . . .',
+      '. . . . . . . .',
+      '. . . . b . . .',
+      '. . . w . . . .',
+      '. . . . . . . .',
+      '. . . . . . . w',
+      '. . . . . . . .',
     ]);
     await page.goto(URL('makkelijk', 'e2etake'));
-    await expect(page.locator(`${sq(10, 6, 3)} .dm-man.must`)).toBeVisible();
+    await expect(page.locator(`${sq(8, 4, 3)} .dm-man.must`)).toBeVisible();
     await expect(page.locator('#status')).toContainText('Slaan is verplicht');
-    await page.locator(sq(10, 8, 7)).click();
-    await expect(page.locator(`${sq(10, 8, 7)} .dm-man.picked`)).toHaveCount(0);
+    await page.locator(sq(8, 6, 7)).click();
+    await expect(page.locator(`${sq(8, 6, 7)} .dm-man.picked`)).toHaveCount(0);
     await expect(page.locator('#status')).toContainText('oplichtende');
-    await page.locator(sq(10, 6, 3)).click();
-    await expect(page.locator(sq(10, 4, 5))).toHaveClass(/target/);
-    await page.locator(sq(10, 4, 5)).click();
-    await expect(page.locator(`${sq(10, 5, 4)} .dm-man`)).toHaveCount(0);
+    await page.locator(sq(8, 4, 3)).click();
+    await expect(page.locator(sq(8, 2, 5))).toHaveClass(/target/);
+    await page.locator(sq(8, 2, 5)).click();
+    await expect(page.locator(`${sq(8, 3, 4)} .dm-man`)).toHaveCount(0);
     await expect(page.locator('#themCount')).toHaveText('1 schijf');
   });
 
   test('majority capture tapped jump by jump: only the longest ways are offered, the taken men fade, an unambiguous rest completes itself', async ({ page }) => {
-    // (9,2) must take two: over (8,3) to (7,4), then over (6,5) to (5,6) or over (6,3) to (5,2);
-    // over (8,1) to (7,0) would take only one and is not offered
-    await lay(page, 'e2emulti', '10', [
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . b . b . . . .',
-      '. . . . . . . . . .',
-      '. b . b . . . . . .',
-      '. . w . . . . . . .',
+    // (7,2) must take two: over (6,3) to (5,4), then over (4,5) to (3,6) or over (4,3) to (3,2);
+    // over (6,1) to (5,0) would take only one and is not offered
+    await lay(page, 'e2emulti', '8', [
+      '. . . . . . . .',
+      '. . . . . . . .',
+      '. . . . . . . .',
+      '. . . . . . . .',
+      '. . . b . b . .',
+      '. . . . . . . .',
+      '. b . b . . . .',
+      '. . w . . . . .',
     ]);
     await page.goto(URL('makkelijk', 'e2emulti'));
-    await page.locator(sq(10, 9, 2)).click();
+    await page.locator(sq(8, 7, 2)).click();
     await expect(page.locator('#board .dm-sq.target')).toHaveCount(1);
-    await expect(page.locator(sq(10, 7, 4))).toHaveClass(/target/);
-    await page.locator(sq(10, 7, 4)).click();
-    await expect(page.locator(`${sq(10, 8, 3)} .dm-man.taken`)).toBeVisible();
-    await expect(page.locator(sq(10, 7, 4))).toHaveClass(/step/);
+    await expect(page.locator(sq(8, 5, 4))).toHaveClass(/target/);
+    await page.locator(sq(8, 5, 4)).click();
+    await expect(page.locator(`${sq(8, 6, 3)} .dm-man.taken`)).toBeVisible();
+    await expect(page.locator(sq(8, 5, 4))).toHaveClass(/step/);
     await expect(page.locator('#board .dm-sq.target')).toHaveCount(2);
-    await page.locator(sq(10, 5, 6)).click();
-    await expect(page.locator(`${sq(10, 5, 6)} .dm-man.dm-light`)).toBeVisible();
+    await page.locator(sq(8, 3, 6)).click();
+    await expect(page.locator(`${sq(8, 3, 6)} .dm-man.dm-light`)).toBeVisible();
     await expect(page.locator('#themCount')).toHaveText('2 schijven');
   });
 
   test('a multi-capture with one way left plays itself after the first tap', async ({ page }) => {
-    await lay(page, 'e2eone2', '10', [
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . . . . . .',
-      '. . . . . b . . . .',
-      '. . . . . . . . . .',
-      '. b . b . . . . . .',
-      '. . w . . . . . . .',
+    await lay(page, 'e2eone2', '8', [
+      '. . . . . . . .',
+      '. . . . . . . .',
+      '. . . . . . . .',
+      '. . . . . . . .',
+      '. . . . . b . .',
+      '. . . . . . . .',
+      '. b . b . . . .',
+      '. . w . . . . .',
     ]);
     await page.goto(URL('makkelijk', 'e2eone2'));
-    await page.locator(sq(10, 9, 2)).click();
-    await page.locator(sq(10, 7, 4)).click();
-    await expect(page.locator(`${sq(10, 5, 6)} .dm-man.dm-light`)).toBeVisible();
+    await page.locator(sq(8, 7, 2)).click();
+    await page.locator(sq(8, 5, 4)).click();
+    await expect(page.locator(`${sq(8, 3, 6)} .dm-man.dm-light`)).toBeVisible();
     await expect(page.locator('#themCount')).toHaveText('1 schijf');
   });
 
@@ -155,24 +150,24 @@ test.describe('Dammen', () => {
   test('undo takes back your move and the answer; the game is kept on the device and goes on after a reload', async ({ page }) => {
     await page.goto(URL('makkelijk', 'e2ekeep'));
     await expect(page.locator('#undoBtn')).toBeDisabled();
-    await page.locator(sq(10, 6, 3)).click();
-    await page.locator(sq(10, 5, 4)).click();
+    await page.locator(sq(8, 5, 2)).click();
+    await page.locator(sq(8, 4, 3)).click();
     await expect(page.locator('#yourTurn')).toBeVisible({ timeout: 10_000 });
     const after = await page.locator('#board .dm-man').evaluateAll((els) => els.map((e) => `${e.parentElement.dataset.i}${e.className}`).join());
     await page.reload();
-    await expect(page.locator('#board .dm-man')).toHaveCount(40);
+    await expect(page.locator('#board .dm-man')).toHaveCount(24);
     expect(await page.locator('#board .dm-man').evaluateAll((els) => els.map((e) => `${e.parentElement.dataset.i}${e.className}`).join())).toBe(after);
     await page.locator('#undoBtn').click();
-    await expect(page.locator(`${sq(10, 6, 3)} .dm-man.dm-light`)).toBeVisible();
-    await expect(page.locator(`${sq(10, 5, 4)} .dm-man`)).toHaveCount(0);
+    await expect(page.locator(`${sq(8, 5, 2)} .dm-man.dm-light`)).toBeVisible();
+    await expect(page.locator(`${sq(8, 4, 3)} .dm-man`)).toHaveCount(0);
     await expect(page.locator('#undoBtn')).toBeDisabled();
   });
 
-  test('the 8×8 board: twelve men each; the hint shows a move; resigning takes two taps', async ({ page }) => {
+  test('a game kept on the old 10×10 board is not resumed: a new 8×8 game starts; the hint shows a move; resigning takes two taps', async ({ page }) => {
+    await lay(page, 'e2esmall', '10', Array.from({ length: 10 }, (_, r) => (r === 9 ? 'w . . . . . . . . .' : r === 0 ? 'b . . . . . . . . .' : '. . . . . . . . . .')));
     await page.goto(URL('makkelijk', 'e2esmall'));
-    await page.locator('#boards [data-board="8"]').click();
+    await expect(page.locator('#board .dm-sq')).toHaveCount(64);
     await expect(page.locator('#board .dm-man')).toHaveCount(24);
-    await expect(page.locator('#boards [data-board="8"]')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#hintBtn').click();
     await expect(page.locator('#board .dm-sq.hint')).toHaveCount(2);
     await expect(page.locator('#status')).toContainText('Hint:');
@@ -183,7 +178,7 @@ test.describe('Dammen', () => {
     await expect(page.locator('#endCard')).toContainText('Hints');
   });
 
-  test('Normaal and Sterk belong to the full version; Makkelijk is free on both boards', async ({ page }) => {
+  test('Normaal and Sterk belong to the full version; Makkelijk is free', async ({ page }) => {
     await page.goto(URL('makkelijk', 'e2elock'));
     await expect(page.locator('#levels [data-level="makkelijk"]')).not.toHaveAttribute('data-locked', 'true');
     await expect(page.locator('#levels [data-level="normaal"]')).toHaveAttribute('data-locked', 'true');
