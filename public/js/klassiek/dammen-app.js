@@ -11,7 +11,7 @@ import { LEVELS, LABELS, chooseMove, mulberry32, seedOf, PAGE_NODES } from './da
 import { createThinker } from './think.js';
 import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx } from './lang.js';
+import { tx, word } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'dammen';
@@ -77,7 +77,7 @@ async function boot() {
     onPage: (r) => chooseMove(r.board, VARIANTS[r.variant], r.player, r.level, mulberry32(r.seed), { nodes: PAGE_NODES }),
   });
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
-  $('themName').textContent = `${tx('Computer', 'Computer')} · ${LABELS[ctx.level]}`;
+  $('themName').textContent = `Computer · ${word(LABELS[ctx.level])}`;
   $('youName').textContent = tx('Jij', 'You');
   bindBoards();
   bindTools();
@@ -99,7 +99,7 @@ async function boot() {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(tx('Nieuwe puzzel', 'New puzzle'), tx('Nieuw spel', 'New game'));
+  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, tx('Nieuw spel', 'New game'));
 }
 
 /** The board switch: another board starts a new game there (the same level). */
@@ -171,7 +171,7 @@ function render() {
     el.tabIndex = i === st.cursor ? 0 : -1;
     el.textContent = '';
     // the moving man stands where the taps took it
-    const shown = st.sel && i === st.sel.from && st.sel.steps.length ? 0 : (at && st.sel?.steps.length ? board[st.sel.from] : v);
+    const shown = at && st.sel?.steps.length ? board[st.sel.from] : st.sel && i === st.sel.from && st.sel.steps.length ? 0 : v;
     if (shown) {
       const who = owner(shown) === YOU ? 'light' : 'dark';
       el.append(h('span', { class: `dm-man dm-${who}${isKing(shown) ? ' king' : ''}${at ? ' picked' : ''}${taking.has(i) ? ' taken' : ''}${!st.sel && mustTake && movable.has(i) ? ' must' : ''}`, 'aria-hidden': 'true' }));
@@ -186,7 +186,7 @@ function render() {
   $('undoBtn').disabled = st.done || !st.history.length;
   $('hintBtn').disabled = st.done || st.busy || st.g.turn !== YOU;
   $('resignBtn').disabled = st.done;
-  if (!st.done && !st.busy && st.g.turn === YOU && mustTake && !st.sel) {
+  if (!st.done && !st.busy && st.g.turn === YOU && mustTake && !st.sel && !st.hint && !st.resignArmed) {
     const most = mine[0].captured.length;
     status(most === 1 ? tx('Slaan is verplicht.', 'You must capture.') : tx(`Slaan is verplicht: je slaat ${most} schijven.`, `You must capture: you take ${most} men.`));
   }
@@ -305,8 +305,8 @@ function bindTools() {
     st.hints += 1;
     st.hint = move;
     st.sel = null;
-    status(tx(`Hint: ${squareName(move.from)} naar ${squareName(move.to)}.`, `Hint: ${squareName(move.from)} to ${squareName(move.to)}.`));
     render();
+    status(tx(`Hint: ${squareName(move.from)} naar ${squareName(move.to)}.`, `Hint: ${squareName(move.from)} to ${squareName(move.to)}.`));
     persist();
   });
   $('resignBtn').addEventListener('click', () => {

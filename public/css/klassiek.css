@@ -1987,8 +1987,7 @@ dialog p { margin: 0 0 10px; }
   display: grid;
   grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr));
   aspect-ratio: 1;
-  border-radius: 4px;
-  overflow: hidden;
+  /* no clipping: a man's pressed edge on the last row stays whole */
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-ink) 55%, var(--z-surface));
 }
 .dm-sq { position: relative; display: block; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--dm-light); font: inherit; }
@@ -2051,3 +2050,14 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-dm-light { fill: var(--z-surface); stroke: var(--z-ink); stroke-width: 2.4; }
 .z-art .a-dm-path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1 6.5; }
 .z-art .a-dm-stop { fill: var(--accent); }
+/* Dammen on a phone on its side: the board as high as the panel, the two sides in a narrow column beside it
+   (the computer at the top, you at the foot) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dm-main { display: grid; grid-template-columns: auto 118px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
+  .kl-panel.dm-main > .dm-board { grid-column: 1; grid-row: 1 / 3; width: min(var(--bh), calc(var(--bw) - 128px)); }
+  .dm-main > .dm-them { grid-column: 2; grid-row: 1; align-self: start; }
+  .dm-main > .dm-you { grid-column: 2; grid-row: 2; align-self: end; }
+  .dm-main > .dm-side { flex-wrap: wrap; align-content: flex-start; width: auto; min-width: 0; height: auto; gap: 6px 8px; font-size: 14px; line-height: 1.2; white-space: normal; }
+  .dm-main > .dm-side .dm-count { flex: 1 0 100%; margin-left: 0; }
+  .dm-main > .dm-you { flex-direction: row; align-content: flex-end; }
+}
