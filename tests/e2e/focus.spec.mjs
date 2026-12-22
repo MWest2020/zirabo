@@ -17,6 +17,8 @@ const { themes } = JSON.parse(readFileSync(new URL('../../public/klassiek/woordz
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(({ context }) => picturesFromDisk(context));
+// Woordzoeker's grid with fillers, as it is live (the solution word: woordzoeker-oplossing.spec.mjs, focus on there too)
+test.beforeEach(({ context }) => context.addInitScript(() => { window.__zbTestFlags = { 'woordzoeker-oplossing': false, ...(window.__zbTestFlags ?? {}) }; }));
 
 // every game page, at its free level (a new puzzle of its own)
 const GAMES = [

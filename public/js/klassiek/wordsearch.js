@@ -1,7 +1,9 @@
 // Woordzoeker (word search): grid generator and selection checks. Pure functions, no DOM.
 //
 // A puzzle is { rows, cols, size, grid: [rows of letters], words: [{ word, r, c, dr, dc }], theme }
-// (size: the longer side). Words run in the level's directions (DIRECTION_SETS). Every hidden word
+// (size: the longer side), and with a solution word (flag 'woordzoeker-oplossing') also
+// { solution: 'SMAKELIJK ETEN', rest: [[r, c], ...] }: the cells no word uses, read left to right and top to
+// bottom, spell the solution without its spaces (the classic ending; generateWithSolution). Words run in the level's directions (DIRECTION_SETS). Every hidden word
 // appears exactly once in the grid (the generator re-checks the whole grid, all 8 directions, after
 // the fillers went in), and no hidden word contains another one, so a found word is never ambiguous.
 
@@ -32,9 +34,10 @@ export const DIRECTION_SETS = {
  * fit a phone, so a phone does not offer it (wsLevels).
  */
 export const WS_SIZES = {
-  klein: { size: 10, words: 10, dirs: 'vooruit', phone: { rows: 10, cols: 9, words: 9 }, label: 'Klein' },
-  middel: { size: 13, words: 14, dirs: 'zes', phone: { rows: 13, cols: 9, words: 12 }, label: 'Middel' },
-  groot: { size: 16, words: 18, dirs: 'alle', phone: null, label: 'Groot' },
+  klein: { size: 10, words: 10, dirs: 'vooruit', phone: { rows: 10, cols: 9, words: 9 }, label: 'Klein', solution: [5, 14] },
+  middel: { size: 13, words: 14, dirs: 'zes', phone: { rows: 13, cols: 9, words: 12 }, label: 'Middel', solution: [6, 22] },
+  // Groot keeps its filler letters: a theme's ~30 words (about 200 letters) cannot fill 256 cells
+  groot: { size: 16, words: 18, dirs: 'alle', phone: null, label: 'Groot', solution: null },
 };
 export const WS_SIZE_IDS = Object.keys(WS_SIZES);
 
@@ -61,13 +64,14 @@ export function wsLevels(screen) {
 export function wsShape(id, screen = {}) {
   const s = WS_SIZES[id] ?? WS_SIZES.klein;
   const dirs = DIRECTION_SETS[s.dirs] ?? DIRECTIONS;
-  const square = { rows: s.size, cols: s.size, words: s.words, dirs, shape: `${s.size}x${s.size}` };
+  const solution = s.solution ?? null;
+  const square = { rows: s.size, cols: s.size, words: s.words, dirs, solution, shape: `${s.size}x${s.size}` };
   const phone = wsPhone(screen);
   if (!s.phone || !phone) return square;
   const { rows, cols, words } = s.phone;
   return phone === 'upright'
-    ? { rows, cols, words, dirs, shape: `${rows}x${cols}` }
-    : { rows: cols, cols: rows, words, dirs, shape: `${cols}x${rows}` };
+    ? { rows, cols, words, dirs, solution, shape: `${rows}x${cols}` }
+    : { rows: cols, cols: rows, words, dirs, solution, shape: `${cols}x${rows}` };
 }
 
 /** A shape kept with a puzzle's progress ("13x10"), back as { rows, cols }; null when it is no shape. */
@@ -216,6 +220,166 @@ export function generateWordSearch({ words, size, rows = size, cols = size, coun
     return { size: Math.max(rows, cols), rows, cols, grid: grid.map((row) => row.join('')), words: placed, theme, attempts: attempt };
   }
   throw new Error(`no woordzoeker for ${theme} ${rows}x${cols} ${seed}`);
+}
+
+/** A solution's letters as they go into the grid: upper case A-Z, without spaces or accents. */
+export const solutionLetters = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+
+/** Whether what the player typed is the solution: only the letters count (no case, spaces or accents). */
+export const solutionMatches = (typed, solution) => solutionLetters(typed).length > 0 && solutionLetters(typed) === solutionLetters(solution);
+
+/** The cells no word of `words` uses, left to right and top to bottom. */
+export function restCells(rows, cols, words) {
+  const used = new Set(words.flatMap((w) => cellsOf(w).map(([r, c]) => r * cols + c)));
+  const out = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (!used.has(r * cols + c)) out.push([r, c]);
+  return out;
+}
+
+/**
+ * A woordzoeker with the classic ending (Mark, 22 Dec 2026: "normaal zit er nog een paar woorden in, zodat de
+ * opgeloste puzzel vol zit, of zelf een woord spelt"): no filler letters. The words fill the grid until the
+ * cells left over are exactly as many as the letters of a solution, and those cells, read left to right and
+ * top to bottom, spell it. The solution is one of the theme's own phrases (`solutions`) or one of its words
+ * that is not in the list. `range`: [fewest, most] letters of the solution; `min`: words at least.
+ *
+ * The same rules as generateWordSearch (the level's directions, never a whole line, at most two words along a
+ * row or column, no word inside another, every kind of direction more than once, every word exactly once in
+ * the finished grid), but the words cross more (more letters shared) so the grid fills up, and the number of
+ * words follows from the grid (Klein about 13 on a phone, Middel about 15 on a phone and 24 square).
+ */
+/** The share of long words a full grid may have (a grid with filler letters: a quarter). */
+export const LONG_SHARE = 0.5;
+
+export function generateWithSolution({ words, solutions = [], size, rows = size, cols = size, min = 8, range, seed, theme = '', dirs = DIRECTIONS }) {
+  const [lo, hi] = range;
+  const rng = makeRng(`woordzoeker-oplossing:${rows}x${cols}:${seed}`);
+  const longest = Math.max(...dirs.map((d) => lineLength(d, rows, cols)));
+  const side = Math.min(rows, cols);
+  const pool = [...new Set(words.map(normalizeWord))].filter((w) => w.length >= 3 && w.length < longest);
+  const phrases = [...new Set(solutions.map((x) => normalizeWord(x).trim().replace(/\s+/g, ' ')))]
+    .filter((x) => solutionLetters(x).length >= lo && solutionLetters(x).length <= hi);
+  const kinds = [...new Set(dirs.map(dirKind))];
+  for (let attempt = 1; attempt <= 80; attempt++) {
+    // stop once the cells left are at most `goal` (drawn per attempt, so solutions vary in length)
+    const goal = lo + rng.int(hi - lo + 1);
+    const grid = Array.from({ length: rows }, () => new Array(cols).fill(''));
+    // longer words first (they fill the grid; short ones fill the gaps last), with some chance in it
+    const order = pool
+      .map((w) => ({ w, key: w.length + rng.int(4) }))
+      .sort((a, b) => b.key - a.key)
+      .map((x) => x.w);
+    const placed = [];
+    const used = Object.fromEntries(kinds.map((k) => [k, 0]));
+    const lines = new Map();
+    let free = rows * cols;
+    let long = 0;
+    // enough words, every kind of direction more than once, a rest within the range
+    const ready = () => free >= lo && free <= hi && placed.length >= min
+      && kinds.every((k) => used[k] >= (placed.length >= 8 ? Math.max(2, Math.floor(placed.length / 5)) : 0));
+    // the theme's phrases, and its words that are not in the list (never a word of the list itself)
+    const solutionsOf = (n) => [
+      ...phrases.filter((x) => solutionLetters(x).length === n && !placed.some((p) => p.word === solutionLetters(x))),
+      ...pool.filter((w) => w.length === n && !placed.some((p) => p.word === w)),
+    ];
+    // a word that does not fit yet (too many long words so far, no room) gets another turn later
+    let queue = order;
+    let solved = null;
+    for (let pass = 0; pass < 3 && queue.length && !solved; pass++) {
+      const later = [];
+      for (const word of queue) {
+        const isLong = word.length / side > 0.75;
+        // at most LONG_SHARE of the words long (over three quarters of the short side)
+        if (isLong && long >= Math.max(1, Math.floor((placed.length + 1) * LONG_SHARE))) { later.push(word); continue; }
+        if (!compatible(word, placed.map((p) => p.word))) continue;
+        const spot = denseSpot(grid, word, dirs, kinds, used, lines, { free, lo, goal, fits: (n) => solutionsOf(n).length > 0 }, rng);
+        if (!spot) { later.push(word); continue; }
+        for (const [k, [r, c]] of cellsOf({ ...spot, word }).entries()) grid[r][c] = word[k];
+        free -= spot.fresh;
+        placed.push({ word, r: spot.r, c: spot.c, dr: spot.dr, dc: spot.dc });
+        const key = lineKey(spot);
+        if (key) lines.set(key, (lines.get(key) ?? 0) + 1);
+        used[dirKind([spot.dr, spot.dc])]++;
+        if (isLong) long++;
+        if (free > goal || !ready()) continue;
+        solved = fillSolution(grid, placed, rng.shuffle(solutionsOf(free)));
+        if (solved) break;
+      }
+      queue = later;
+    }
+    // no word fits any more: a rest over `goal` but within the range still makes a solution
+    if (!solved && free <= hi && ready()) solved = fillSolution(grid, placed, rng.shuffle(solutionsOf(free)));
+    if (solved) {
+      placed.sort((a, b) => a.word.localeCompare(b.word, 'nl'));
+      return {
+        size: Math.max(rows, cols), rows, cols, grid: grid.map((row) => row.join('')), words: placed, theme,
+        solution: solved, rest: restCells(rows, cols, placed), attempts: attempt,
+      };
+    }
+  }
+  throw new Error(`no woordzoeker with a solution for ${theme} ${rows}x${cols} ${seed}`);
+}
+
+/**
+ * A place for `word` in the dense fill: the least used kind of direction first, a line with two cells to spare
+ * before one with a single one, at most two words along a row or column. Never so many new cells that fewer
+ * than `lo` stay free; a spot that leaves a number of cells a solution has (`fits`) at or under `goal` wins;
+ * else the spot that shares the most letters (ties at random). Returns { r, c, dr, dc, fresh } or null.
+ */
+function denseSpot(grid, word, dirs, kinds, used, lines, { free, lo, goal, fits }, rng) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const len = word.length;
+  const order = rng.shuffle(kinds).sort((a, b) => used[a] - used[b]);
+  for (const spare of [2, 1]) {
+    for (const kind of order) {
+      const options = dirs.filter((d) => dirKind(d) === kind && len <= lineLength(d, rows, cols) - spare);
+      let best = null;
+      let bestScore = -1;
+      for (const [dr, dc] of options) {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const er = r + dr * (len - 1);
+            const ec = c + dc * (len - 1);
+            if (er < 0 || er >= rows || ec < 0 || ec >= cols) continue;
+            const key = lineKey({ r, c, dr, dc });
+            if (key && (lines.get(key) ?? 0) >= 2) continue;
+            let overlap = 0;
+            let ok = true;
+            for (let k = 0; k < len && ok; k++) {
+              const cur = grid[r + dr * k][c + dc * k];
+              if (cur === word[k]) overlap++;
+              else if (cur) ok = false;
+            }
+            if (!ok || overlap === len) continue;
+            const fresh = len - overlap;
+            const left = free - fresh;
+            if (left < lo) continue;
+            const hit = left <= goal && fits(left);
+            // a solution's length reached first; then shared letters, which fill the grid; then chance
+            const score = (hit ? 1000 : 0) + Math.min(overlap, 3) * 10 + rng.int(12);
+            if (score > bestScore) { best = { r, c, dr, dc, fresh }; bestScore = score; }
+          }
+        }
+      }
+      if (best) return best;
+    }
+  }
+  return null;
+}
+
+/** Writes the first of `candidates` that keeps every word unique into the free cells; returns it, or null. */
+function fillSolution(grid, placed, candidates) {
+  const rest = [];
+  for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[r].length; c++) if (!grid[r][c]) rest.push([r, c]);
+  for (const candidate of candidates) {
+    const letters = solutionLetters(candidate);
+    if (letters.length !== rest.length) continue;
+    rest.forEach(([r, c], k) => { grid[r][c] = letters[k]; });
+    if (placed.every((p) => occurrences(grid, p.word).length === 1)) return candidate;
+  }
+  for (const [r, c] of rest) grid[r][c] = '';
+  return null;
 }
 
 /**

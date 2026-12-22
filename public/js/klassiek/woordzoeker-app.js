@@ -1,7 +1,13 @@
 // Woordzoeker page: generates the puzzle from the date (or an extra seed), lets the player drag
 // from the first to the last letter of a word (or tap both ends), and keeps the time.
-import { generateWordSearch, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate, wsShape, parseShape, wsLevels } from './wordsearch.js';
-import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
+// With the flag 'woordzoeker-oplossing' (Mark, 22 Dec 2026: the classic ending) Klein and Middel have no filler
+// letters: once every word is found, the letters left over, read left to right and top to bottom, spell the
+// solution, which the player types in (or asks to see); the end card shows it. Groot keeps its fillers.
+import {
+  generateWordSearch, generateWithSolution, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate,
+  wsShape, parseShape, wsLevels, solutionMatches, solutionLetters,
+} from './wordsearch.js';
+import { loadProgress, saveProgress, markDone, doneEntry, formatTime, flagOn } from './platform.js';
 import { makeRng } from './rng.js';
 import {
   $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl,
@@ -22,7 +28,11 @@ const st = {
   drag: null, // { id, moved }
   sel: [],
   watch: null,
+  sol: '', // the solution: '' (none yet), 'solved' (typed in) or 'shown' (asked to see)
 };
+
+/** The flag for the classic ending (a solution word in the letters left over). */
+const SOLUTION_FLAG = 'woordzoeker-oplossing';
 
 async function boot() {
   const ctx = await startPage({ game: GAME, levels: WS_SIZE_IDS, defaultLevel: 'middel' });
@@ -56,7 +66,7 @@ async function boot() {
   // readable); a puzzle already begun keeps the shape it was begun in, also after turning the phone.
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   const shape = shapeFor(ctx.level, saved);
-  st.puzzle = generateWordSearch({ words: theme.words, rows: shape.rows, cols: shape.cols, count: shape.words, seed: ctx.pick.seed, theme: theme.id, dirs: shape.dirs });
+  st.puzzle = makePuzzle(ctx, theme, shape);
   st.shape = shape.shape;
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
@@ -67,6 +77,7 @@ async function boot() {
 
   const words = new Set(st.puzzle.words.map((w) => w.word));
   if (saved && Array.isArray(saved.found)) for (const w of saved.found) if (words.has(w)) st.found.add(w);
+  if (st.puzzle.solution && st.found.size === words.size && (saved?.sol === 'solved' || saved?.sol === 'shown')) st.sol = saved.sol;
   const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
 
@@ -74,13 +85,33 @@ async function boot() {
   drawWords();
   drawMarks();
   bindInput();
-  if (st.found.size === words.size) {
+  bindSolution();
+  if (st.found.size === words.size && st.puzzle.solution && !st.sol) {
+    // every word found earlier, the solution not yet: the clock goes on
+    st.watch.start();
+    askSolution();
+  } else if (st.found.size === words.size) {
     finish(done?.ms ?? (Number(saved?.ms) || 0), false);
   } else {
     st.watch.start();
     status(note || tx(`${st.found.size} van ${words.size} woorden gevonden.`, `${st.found.size} of ${words.size} words found.`));
   }
   window.addEventListener('pagehide', persist);
+}
+
+/**
+ * The puzzle: with the flag 'woordzoeker-oplossing', a level that has a solution range and a theme with
+ * solutions, the full grid whose leftover letters spell the solution; else (or if no such grid is found, which
+ * the tests never saw happen) the grid with filler letters, as before.
+ */
+function makePuzzle(ctx, theme, shape) {
+  const base = { words: theme.words, rows: shape.rows, cols: shape.cols, seed: ctx.pick.seed, theme: theme.id, dirs: shape.dirs };
+  if (shape.solution && theme.solutions?.length && flagOn(ctx.cfg, SOLUTION_FLAG, ctx.host)) {
+    try {
+      return generateWithSolution({ ...base, solutions: theme.solutions, min: shape.words, range: shape.solution });
+    } catch { /* the grid with fillers below */ }
+  }
+  return generateWordSearch({ ...base, count: shape.words });
 }
 
 /** The window's size; a window not laid out yet (a WebView not shown) decides nothing: square, every size. */
@@ -274,7 +305,8 @@ function tryWord(sel) {
   drawWords();
   persist();
   const total = st.puzzle.words.length;
-  if (st.found.size === total) finish(st.watch.stop(), true);
+  if (st.found.size === total && st.puzzle.solution && !st.sol) askSolution();
+  else if (st.found.size === total) finish(st.watch.stop(), true);
   else status(tx(`${hit.word.toLowerCase()}: ${st.found.size} van ${total} gevonden.`, `${hit.word.toLowerCase()}: ${st.found.size} of ${total} found.`));
 }
 
@@ -286,10 +318,77 @@ function finish(ms, fresh) {
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
-  status(tx(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`, `All ${st.puzzle.words.length} words found in ${formatTime(ms)}.`));
+  status(st.puzzle.solution
+    ? tx(`Opgelost in ${formatTime(ms)}. De oplossing: ${st.puzzle.solution.toLowerCase()}.`, `Solved in ${formatTime(ms)}. Solution: ${st.puzzle.solution.toLowerCase()}.`)
+    : tx(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`, `All ${st.puzzle.words.length} words found in ${formatTime(ms)}.`));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
-  if (fresh) showEnd({ title: tx('Alles gevonden', 'All found'), lines: [[tx('Woorden', 'Words'), st.puzzle.words.length], [tx('Tijd', 'Time'), formatTime(ms)]] });
+  const sol = st.puzzle.solution;
+  if (sol) showSolution();
+  const lines = [[tx('Woorden', 'Words'), st.puzzle.words.length], [tx('Tijd', 'Time'), formatTime(ms)]];
+  if (sol) lines.push([st.sol === 'shown' ? tx('Oplossing (getoond)', 'Solution (revealed)') : tx('Oplossing', 'Solution'), sol]);
+  if (fresh) showEnd({ title: tx('Alles gevonden', 'All found'), lines });
+}
+
+// ---------- the solution: the letters no word uses (flag 'woordzoeker-oplossing') ----------
+
+/** The letter slots of the solution, a gap between its words: "_ _ _ _ _ _ _ _ _   _ _ _ _". */
+const pattern = (solution) => solution.split(' ').map((w) => [...w].map(() => '_').join(' ')).join('   ');
+
+/** Every word found: the leftover letters light up and the solution can be typed in. */
+function askSolution() {
+  const box = $('solution');
+  if (!box) return;
+  $('app').dataset.rest = 'true';
+  markRest();
+  box.hidden = false;
+  $('solutionPattern').textContent = pattern(st.puzzle.solution);
+  $('solutionInput').maxLength = st.puzzle.solution.length + 8;
+  $('solutionInput').setAttribute('aria-label', tx(
+    `Oplossing, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'woorden' : 'woord'}`,
+    `Solution, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'words' : 'word'}`));
+  status(tx('Alle woorden gevonden. De letters die over zijn vormen de oplossing.', 'All words found. The letters left over spell the solution.'));
+  persist();
+}
+
+/** The leftover cells, lit (in reading order they spell the solution). */
+function markRest() {
+  for (const [r, c] of st.puzzle.rest ?? []) cellEl([r, c])?.classList.add('rest');
+}
+
+/** After the end: the solution written out under the grid. */
+function showSolution() {
+  const box = $('solution');
+  if (!box) return;
+  $('app').dataset.rest = 'true';
+  markRest();
+  box.hidden = false;
+  box.dataset.done = st.sol || 'solved';
+  $('solutionPattern').textContent = st.puzzle.solution;
+  $('solutionPattern').removeAttribute('aria-hidden');
+}
+
+function bindSolution() {
+  const box = $('solution');
+  if (!box) return;
+  box.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (box.dataset.done) return;
+    const typed = $('solutionInput').value;
+    if (!solutionLetters(typed)) return;
+    if (!solutionMatches(typed, st.puzzle.solution)) {
+      status(tx('Dat is het nog niet. Lees de lichte letters van links naar rechts, rij voor rij.', 'Not quite. Read the highlighted letters left to right, row by row.'));
+      $('solutionInput').select();
+      return;
+    }
+    st.sol = 'solved';
+    finish(st.watch.stop(), true);
+  });
+  $('solutionShow').addEventListener('click', () => {
+    if (box.dataset.done) return;
+    st.sol = 'shown';
+    finish(st.watch.stop(), true);
+  });
 }
 
 function status(text) { $('status').textContent = text; }
@@ -297,7 +396,7 @@ function status(text) { $('status').textContent = text; }
 function persist() {
   const { ctx } = st;
   if (!ctx || !st.puzzle) return;
-  saveProgress(GAME, ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape });
+  saveProgress(GAME, ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape, ...(st.puzzle.solution ? { sol: st.sol } : {}) });
 }
 
 boot();
