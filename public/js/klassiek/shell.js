@@ -108,7 +108,7 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
     : levels.includes(saved) ? saved : defaultLevel;
   const date = today(cfg);
   const pick = pickPuzzle(params, date, days);
-  const ctx = { cfg, host, game, level, levels, date, pick, kiss, archive, daily };
+  const ctx = { cfg, host, game, level, levels, date, pick, kiss, archive, daily, focus: focusOn(cfg, host) };
   watchUnlockLink(ctx);
   // ctx's level and levels: a game may play another level than asked for (Legpuzzel on a small screen)
   const locked = () => needsUnlock(pick, ctx.level, ctx.levels);
@@ -126,6 +126,7 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
     // once, before the first play; never on top of what a code from a link did
     if (!linked && !howSeen(game)) showHowTo(game, { auto: true });
   }
+  if (ctx.focus) startFocus(ctx);
   onUnlockChange((open) => {
     // Google Play said "not owned" after the page opened (a refund): a paid puzzle closes again
     if (!open && locked()) { location.reload(); return; }
@@ -422,7 +423,8 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
     group.append(b);
   }
   savePref(`level:${ctx.game}`, ctx.level);
-  levelChip(ctx, labels, group);
+  // focus (the menu holds the switch): no chip
+  if (!ctx.focus) levelChip(ctx, labels, group);
 }
 
 // ---------- a phone on its side (klassiek.css, "short landscape") ----------
@@ -506,6 +508,100 @@ function moreButton(container) {
   folding(more, container);
 }
 
+// ---------- focus: while a game is played, only the game (Mark, 22 Dec 2026; flag 'focus') ----------
+// "Met de game bezig zijn moet enkel de game tonen. Niet moeilijkheidsgraad of whatever. Keyboard, evt
+// timer. Tooltip. Rest kan met een keer terug of na het spel." While a game is in progress the page shows
+// the header (back, name, timer, "?"), the board and the game's own controls (keys, digits, tools, word
+// list). The level switch, the line above the board and the bar under the game (Nieuwe puzzel, Archief,
+// Eigen foto) wait behind one menu button in the header's corner; when the game is over
+// (`#app[data-done]`) they stand on the page again, under the end card. The CSS hides them
+// (klassiek.css, "focus"); the menu borrows the very same nodes while it is open, so every game keeps its
+// own switch, ids and handlers. It replaces the level chip and "Meer" of a phone on its side.
+
+/** The page plays with only the game in view (flag 'focus'). */
+export const focusOn = (cfg, host) => flagOn(cfg, 'focus', host);
+
+const MENU_ICON = '<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>';
+const CLOSE_ICON = '<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
+/** The parts of the page that wait in the menu while a game is played (in their order there). */
+function menuParts() {
+  const app = $('app');
+  return [
+    app.querySelector(':scope > .kl-meta'),
+    app.querySelector(':scope > .kl-switches') ?? app.querySelector(':scope > .kl-levels'),
+    app.querySelector(':scope > .kl-more'),
+  ].filter((el) => el && !el.hidden);
+}
+
+/** Marks the page for focus and puts the menu button in the header's corner (after the "?"). */
+function startFocus(ctx) {
+  const app = $('app');
+  const top = app.querySelector('.kl-top');
+  if (!top || $('menuBtn')) return;
+  app.setAttribute('data-focus', '');
+  const label = tx('Menu: niveau en nieuwe puzzel', 'Menu: level and new puzzle');
+  const btn = h('button', {
+    type: 'button', class: 'kl-back kl-menu-btn', id: 'menuBtn', 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
+    'aria-controls': 'gameMenu', 'aria-label': label, 'data-tip': tx('Menu', 'Menu'),
+  });
+  btn.innerHTML = MENU_ICON;
+  top.append(btn);
+  const dlg = h('dialog', { id: 'gameMenu', class: 'z-menu', 'aria-labelledby': 'menuTitle' });
+  app.append(dlg);
+  btn.addEventListener('click', () => openMenu(ctx));
+}
+
+/** Opens the menu: the game's switch, the line about the puzzle and the bar, then Instellingen. */
+export function openMenu(ctx) {
+  const dlg = $('gameMenu');
+  const btn = $('menuBtn');
+  if (!dlg || dlg.open) return;
+  dlg.textContent = '';
+  const close = h('button', { type: 'button', class: 'kl-back z-menu-close', id: 'menuClose', 'aria-label': tx('Menu sluiten', 'Close the menu') });
+  close.innerHTML = CLOSE_ICON;
+  const title = document.querySelector('.kl-top h1')?.textContent ?? '';
+  const body = h('div', { class: 'z-menu-body' });
+  const kept = [];
+  for (const part of menuParts()) {
+    const mark = document.createComment('menu');
+    part.before(mark);
+    kept.push([part, mark]);
+    body.append(part);
+  }
+  const links = h('p', { class: 'z-menu-links' },
+    h('a', { href: '/puzzels/instellingen/', id: 'menuSettings' }, tx('Instellingen', 'Settings')));
+  dlg.append(h('div', { class: 'z-menu-head' }, h('h2', { id: 'menuTitle' }, title), close), body, links);
+
+  const done = () => {
+    // every part back in its own place on the page
+    for (const [part, mark] of kept) mark.replaceWith(part);
+    kept.length = 0;
+    btn.setAttribute('aria-expanded', 'false');
+    document.dispatchEvent(new CustomEvent('zb:how', { detail: 'close' }));
+    if (!document.querySelector('dialog[open]')) btn.focus({ preventScroll: true });
+  };
+  const shut = () => { if (dlg.open) dlg.close(); };
+  dlg.addEventListener('close', done, { once: true });
+  close.addEventListener('click', shut);
+  // a tap beside the card (on the backdrop) closes it
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) shut(); });
+  // a choice closes it: a level goes to its puzzle, a locked one opens the unlock card over the page
+  body.addEventListener('click', (e) => { if (e.target.closest('button, a')) setTimeout(shut, 0); });
+  body.addEventListener('change', (e) => { if (e.target.closest('select')) setTimeout(shut, 0); });
+  btn.setAttribute('aria-expanded', 'true');
+  // the card under its button (a phone held upright shows it as a sheet from the bottom: klassiek.css)
+  const r = btn.getBoundingClientRect();
+  dlg.style.setProperty('--menu-top', `${Math.round(r.bottom + 8)}px`);
+  dlg.style.setProperty('--menu-right', `${Math.max(8, Math.round(document.documentElement.clientWidth - r.right))}px`);
+  // the clock and a falling game wait while the menu is open, as for the how-to card
+  document.dispatchEvent(new CustomEvent('zb:how', { detail: 'open' }));
+  showDialog(dlg);
+  // the chosen level first, else the first thing in the card
+  const first = body.querySelector('.kl-levels button[aria-pressed="true"]') ?? body.querySelector('button, a, select') ?? close;
+  first.focus({ preventScroll: true });
+}
+
 
 /** A small drawn lock for a level button (the emoji differs per phone and is too big beside the label). */
 export function lockIcon() {
@@ -526,7 +622,8 @@ export function lockIcon() {
  * `archive: false`).
  */
 export function renderMore(ctx, container = $('more')) {
-  moreButton(container);
+  // focus (the menu holds the bar): no "Meer"
+  if (!ctx.focus) moreButton(container);
   const unlocked = isUnlocked(ctx.cfg, ctx.host);
   const free = freeLevel(ctx.levels);
   container.textContent = '';

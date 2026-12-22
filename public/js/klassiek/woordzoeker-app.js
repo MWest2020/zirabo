@@ -1,6 +1,6 @@
 // Woordzoeker page: generates the puzzle from the date (or an extra seed), lets the player drag
 // from the first to the last letter of a word (or tap both ends), and keeps the time.
-import { generateWordSearch, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate } from './wordsearch.js';
+import { generateWordSearch, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate, wsShape, parseShape } from './wordsearch.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
 import { makeRng } from './rng.js';
 import {
@@ -35,18 +35,22 @@ async function boot() {
     $('status').textContent = 'De woordenlijst kon niet laden. Herlaad de pagina.';
     return;
   }
-  const size = WS_SIZES[ctx.level];
   const theme = ctx.pick.kind === 'extra'
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
-  st.puzzle = generateWordSearch({ words: theme.words, size: size.size, count: size.words, seed: ctx.pick.seed, theme: theme.id });
+  // The grid's shape follows the screen (wordsearch.js wsShape: ten letters across on a phone, so they stay
+  // readable); a puzzle already begun keeps the shape it was begun in, also after turning the phone.
+  const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  const shape = shapeFor(ctx.level, saved);
+  st.puzzle = generateWordSearch({ words: theme.words, rows: shape.rows, cols: shape.cols, count: shape.words, seed: ctx.pick.seed, theme: theme.id, dirs: shape.dirs });
+  st.shape = shape.shape;
+  $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
   $('meta').append(...(title ? [`${title} · `] : []), `${tx('Thema', 'Theme (Dutch words)')}: `, h('span', { lang: 'nl' }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
-  const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   const words = new Set(st.puzzle.words.map((w) => w.word));
   if (saved && Array.isArray(saved.found)) for (const w of saved.found) if (words.has(w)) st.found.add(w);
   const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
@@ -65,17 +69,35 @@ async function boot() {
   window.addEventListener('pagehide', persist);
 }
 
+/** The shape for this screen, or the one a begun puzzle was played in (kept with its progress). */
+function shapeFor(level, saved) {
+  const here = wsShape(level, { width: window.innerWidth, height: window.innerHeight });
+  const kept = saved?.found?.length ? parseShape(saved.shape) : null;
+  if (!kept || (kept.rows === here.rows && kept.cols === here.cols)) return here;
+  const s = WS_SIZES[level];
+  // only a shape this level really has (its square, or its phone shape either way round)
+  const ok = [[s.size, s.size], s.phone && [s.phone.rows, s.phone.cols], s.phone && [s.phone.cols, s.phone.rows]]
+    .some((x) => x && x[0] === kept.rows && x[1] === kept.cols);
+  if (!ok) return here;
+  const words = kept.rows === kept.cols ? s.words : s.phone.words;
+  return { ...here, rows: kept.rows, cols: kept.cols, words, shape: `${kept.rows}x${kept.cols}` };
+}
+
 // ---------- drawing ----------
 
 function drawGrid() {
-  const { size, grid } = st.puzzle;
+  const { rows, cols, grid } = st.puzzle;
   const box = $('grid');
   box.textContent = '';
-  box.style.setProperty('--n', size);
-  box.setAttribute('aria-label', tx(`Letterrooster van ${size} bij ${size}. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.`, `Letter grid, ${size} by ${size}. Drag from the first to the last letter of a word, or tap both. With the keyboard: arrows, Enter on the first and on the last letter.`));
-  for (let r = 0; r < size; r++) {
+  for (const el of [box, $('board')]) {
+    el.style.setProperty('--n', cols);
+    el.style.setProperty('--rows', rows);
+    el.style.setProperty('--cols', cols);
+  }
+  box.setAttribute('aria-label', tx(`Letterrooster van ${rows} rijen en ${cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.`, `Letter grid, ${rows} rows by ${cols} columns. Drag from the first to the last letter of a word, or tap both. With the keyboard: arrows, Enter on the first and on the last letter.`));
+  for (let r = 0; r < rows; r++) {
     const row = h('div', { class: 'ws-row', role: 'row' });
-    for (let c = 0; c < size; c++) {
+    for (let c = 0; c < cols; c++) {
       row.append(h('span', {
         class: 'ws-cell', role: 'gridcell', id: `ws-${r}-${c}`, 'data-r': r, 'data-c': c,
         'aria-label': tx(`${grid[r][c]}, rij ${r + 1}, kolom ${c + 1}`, `${grid[r][c]}, row ${r + 1}, column ${c + 1}`),
@@ -85,7 +107,7 @@ function drawGrid() {
   }
   box.setAttribute('aria-activedescendant', 'ws-0-0');
   const svg = $('marks');
-  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
 }
 
 function drawWords() {
@@ -134,10 +156,10 @@ const cellEl = ([r, c]) => document.getElementById(`ws-${r}-${c}`);
 
 function cellAt(x, y) {
   const rect = $('grid').getBoundingClientRect();
-  const n = st.puzzle.size;
-  const c = Math.floor(((x - rect.left) / rect.width) * n);
-  const r = Math.floor(((y - rect.top) / rect.height) * n);
-  if (r < 0 || r >= n || c < 0 || c >= n) return null;
+  const { rows, cols } = st.puzzle;
+  const c = Math.floor(((x - rect.left) / rect.width) * cols);
+  const r = Math.floor(((y - rect.top) / rect.height) * rows);
+  if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
   return [r, c];
 }
 
@@ -155,7 +177,7 @@ function bindInput() {
     if (st.anchor && !st.drag) {
       // Second tap: the selection runs from the anchor to here.
       st.drag = { id: e.pointerId, moved: true, tap: true };
-      st.sel = lineCells(st.anchor, cell, st.puzzle.size);
+      st.sel = lineCells(st.anchor, cell, st.puzzle);
     } else {
       st.anchor = cell;
       st.drag = { id: e.pointerId, moved: false };
@@ -167,7 +189,7 @@ function bindInput() {
     if (!st.drag || st.drag.id !== e.pointerId || !st.anchor) return;
     const cell = cellAt(e.clientX, e.clientY);
     if (!cell) return;
-    const sel = lineCells(st.anchor, cell, st.puzzle.size);
+    const sel = lineCells(st.anchor, cell, st.puzzle);
     if (sel.length > 1) st.drag.moved = true;
     st.sel = sel;
     drawMarks();
@@ -200,13 +222,13 @@ function bindInput() {
   // Keyboard: arrows move, Enter or Space on the first letter and again on the last one.
   $('grid').addEventListener('keydown', (e) => {
     if (st.watch.stopped || st.drag || e.ctrlKey || e.metaKey || e.altKey) return;
-    const n = st.puzzle.size;
-    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Home: [0, -n], End: [0, n] };
+    const { rows, cols } = st.puzzle;
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Home: [0, -cols], End: [0, cols] };
     if (e.key in moves) {
       e.preventDefault();
       const [dr, dc] = moves[e.key];
-      st.cursor = [Math.min(n - 1, Math.max(0, st.cursor[0] + dr)), Math.min(n - 1, Math.max(0, st.cursor[1] + dc))];
-      st.sel = st.anchor ? lineCells(st.anchor, st.cursor, n) : [];
+      st.cursor = [Math.min(rows - 1, Math.max(0, st.cursor[0] + dr)), Math.min(cols - 1, Math.max(0, st.cursor[1] + dc))];
+      st.sel = st.anchor ? lineCells(st.anchor, st.cursor, st.puzzle) : [];
       drawMarks();
       return;
     }
@@ -217,7 +239,7 @@ function bindInput() {
         st.sel = [];
         status(tx(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`, `Starting at ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Go to the last letter and press Enter again.`));
       } else {
-        const sel = lineCells(st.anchor, st.cursor, n);
+        const sel = lineCells(st.anchor, st.cursor, st.puzzle);
         st.anchor = null;
         st.sel = [];
         if (sel.length > 1) tryWord(sel);
@@ -258,7 +280,7 @@ function status(text) { $('status').textContent = text; }
 function persist() {
   const { ctx } = st;
   if (!ctx || !st.puzzle) return;
-  saveProgress(GAME, ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()) });
+  saveProgress(GAME, ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape });
 }
 
 boot();

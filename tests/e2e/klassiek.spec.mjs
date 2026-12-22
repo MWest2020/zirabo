@@ -2,7 +2,7 @@
 // same puzzle as the page (same generator, same date) and play it with real input.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { generateWordSearch, WS_SIZES, themeForDate, cellsOf } from '../../public/js/klassiek/wordsearch.js';
+import { generateWordSearch, WS_SIZES, themeForDate, cellsOf, wsShape } from '../../public/js/klassiek/wordsearch.js';
 import { generateSudoku } from '../../public/js/klassiek/sudoku.js';
 import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
 
@@ -408,7 +408,9 @@ test('a new puzzle above the easiest level is locked without the full version, o
   await page.goto('/puzzels/');
   await page.locator('#tileWoordzoeker').click();
   await expect(page).toHaveURL(/niveau=groot&nr=[a-z0-9]+$/);
-  await expect(page.locator('.ws-cell')).toHaveCount(WS_SIZES.groot.size ** 2);
+  // the grid's shape follows the screen: ten letters across on a phone (wordsearch.js wsShape)
+  const groot = wsShape('groot', page.viewportSize());
+  await expect(page.locator('.ws-cell')).toHaveCount(groot.rows * groot.cols);
   await expect(page.locator('#levels [data-locked]')).toHaveCount(0);
 });
 
