@@ -140,7 +140,7 @@ test.describe('flag taal-en off', () => {
 // The word list above only knows the Dutch words someone thought of. This one needs no list: each page and
 // each card (how-to, unlock, end card) is read in Dutch and in English, and a text that is the same in both
 // is a missing translation, unless it is a name or a word that both languages share (SAME).
-const SAME = /^(Cortibo|Honeybomb|Sudoku|Sudoku · Cortibo|Later|Westerweel Works|Privacy|Hints?|NL|EN|OK|Start|Normaal|Normal|Tempo|Nederlands|English|4 letters|Pauze?|Archief \(volledige versie\)|[\W\d_]*|[A-Z]|\d+[×x]\d+|\d+ ?(letters)?)$/;
+const SAME = /^(Cortibo|Honeybomb|Sudoku|Sudoku · Cortibo|Later|Menu|Westerweel Works|Privacy|Hints?|NL|EN|OK|Start|Normaal|Normal|Tempo|Nederlands|English|4 letters|Pauze?|Archief \(volledige versie\)|[\W\d_]*|[A-Z]|\d+[×x]\d+|\d+ ?(letters)?)$/;
 function shownTexts() {
   const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, #clue, .wr-board, .kw-keys, .sd-grid, .sd-pad, .st-grid, .tw-board, .kz-tray, .sc-tubes, .z-art, [data-no-swap], [lang="nl"]:not(html), .kl-timer, [hidden], script, style, noscript, option');
   const out = [];

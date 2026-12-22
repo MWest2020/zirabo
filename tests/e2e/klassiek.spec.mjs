@@ -161,7 +161,7 @@ test('woordzoeker: find every word of the day, the time stops and stays after a 
   await open(page, '/klassiek/woordzoeker/?niveau=klein');
   const s = WS_SIZES.klein;
   const theme = themeForDate(themes, DATE);
-  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id });
+  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id, dirs: wsShape('klein').dirs });
   await expect(page.locator('.ws-cell')).toHaveCount(s.size * s.size);
   // The page shows the same grid as the generator here.
   const letters = await page.locator('.ws-cell').allTextContents();
@@ -194,7 +194,7 @@ test('woordzoeker: a word can be marked with the keyboard alone', async ({ page 
   await open(page, '/klassiek/woordzoeker/?niveau=klein');
   const s = WS_SIZES.klein;
   const theme = themeForDate(themes, DATE);
-  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id });
+  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id, dirs: wsShape('klein').dirs });
   const cells = cellsOf(p.words[0]);
   await page.locator('#grid').focus();
   const go = async ([r, c], from) => {
