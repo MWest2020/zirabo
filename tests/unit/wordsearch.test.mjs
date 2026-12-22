@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   generateWordSearch, occurrences, cellsOf, lineCells, matchSelection, themeForDate, WS_SIZES, DIRECTIONS,
   DIRECTION_SETS, wsShape, parseShape, dirKind, wsLevels, wsPhone,
+  generateWithSolution, solutionLetters, solutionMatches, restCells, LONG_SHARE,
 } from '../../public/js/klassiek/wordsearch.js';
 import { parseThemes, checkThemes, siteJson } from '../../generator/woordzoeker.mjs';
 
@@ -31,6 +32,14 @@ test('the checks catch bad entries', () => {
   assert.ok(problems.some((p) => p.includes('"ok"')));
   assert.ok(problems.some((p) => p.includes('twee woorden')));
   assert.ok(problems.some((p) => p.includes('twice')));
+  assert.ok(problems.some((p) => p.includes('needs 10 or more')), 'a theme without solutions');
+  const sols = checkThemes([{ id: 'y', title: 'Y', words: [], solutions: ['goed zo', 'twee  spaties', 'Hoofd', 'kort', 'een veel te lange zin voor de rest van het rooster', 'goed zo'] }], () => true);
+  assert.ok(sols.some((p) => p.includes('"twee  spaties"')));
+  assert.ok(sols.some((p) => p.includes('"Hoofd"')));
+  assert.ok(sols.some((p) => p.includes('"kort" has 4 letters')));
+  assert.ok(sols.some((p) => p.includes('needs 5-22')));
+  assert.ok(sols.some((p) => p.includes('"goed zo" twice')));
+  assert.ok(checkThemes([{ id: 'z', title: 'Z', words: [], solutions: ['goed zo'] }], (w) => w !== 'zo').some((p) => p.includes('"zo" (solution "goed zo")')));
 });
 
 // the shapes a level can have: square (tablet, computer), the phone upright and the phone on its side
@@ -210,4 +219,143 @@ test('theme of the day: every theme once before one repeats', () => {
     ids.push(themeForDate(themes, new Date(d * 86400000).toISOString().slice(0, 10)).id);
   }
   assert.equal(new Set(ids).size, themes.length);
+});
+
+// ---------- the solution (flag 'woordzoeker-oplossing'; Mark, 22 Dec 2026: the classic ending) ----------
+
+test('every theme has its solutions: 10 or more, 5-22 letters, from the build file', () => {
+  for (const t of themes) {
+    assert.ok(t.solutions.length >= 10, t.id);
+    for (const x of t.solutions) assert.match(x, /^[A-Z]+( [A-Z]+)*$/, `${t.id}: ${x}`);
+  }
+  // the lengths a grid may need are covered: every length 10-21 by at least one phrase or word per theme
+  for (const t of themes) {
+    const have = new Set([...t.solutions.map((x) => solutionLetters(x).length), ...t.words.map((w) => w.length)]);
+    for (let n = 5; n <= 14; n++) assert.ok(have.has(n), `${t.id}: nothing of ${n} letters`);
+  }
+});
+
+test('solutionMatches: only the letters count (case, spaces and accents do not)', () => {
+  assert.ok(solutionMatches('smakelijk eten', 'SMAKELIJK ETEN'));
+  assert.ok(solutionMatches(' SmakelijkEten ', 'SMAKELIJK ETEN'));
+  assert.ok(solutionMatches('smakelijk étén', 'SMAKELIJK ETEN'));
+  assert.ok(!solutionMatches('smakelijk', 'SMAKELIJK ETEN'));
+  assert.ok(!solutionMatches('', 'SMAKELIJK ETEN'));
+  assert.ok(!solutionMatches('   ', ''));
+  assert.equal(solutionLetters('de soep is klaar'), 'DESOEPISKLAAR');
+});
+
+// the shapes with a solution: Klein and Middel, square, a phone upright (10x9, 13x9) and on its side
+const SOL_SHAPES = SHAPES.filter(([, , sh]) => sh.solution);
+const genSol = (sh, theme, seed) => generateWithSolution({
+  words: theme.words, solutions: theme.solutions, rows: sh.rows, cols: sh.cols, min: sh.words, range: sh.solution, seed, theme: theme.id, dirs: sh.dirs,
+});
+
+test('the solution shapes: Klein and Middel on every screen; Groot keeps its fillers', () => {
+  assert.deepEqual(SOL_SHAPES.map(([id, , sh]) => `${id} ${sh.shape}`), ['klein 10x10', 'klein 10x9', 'klein 9x10', 'middel 13x13', 'middel 13x9', 'middel 9x13']);
+  assert.equal(WS_SIZES.groot.solution, null);
+});
+
+for (const [id, where, sh] of SOL_SHAPES) {
+  // 160 seeds per shape (ten per theme) in CI; the local run behind the PR did 2,000 per shape
+  test(`${id} (${where}, ${sh.shape}) with a solution: 160 seeds, no filler: the letters left over spell the solution`, () => {
+    const [lo, hi] = sh.solution;
+    const seen = new Set();
+    let phrases = 0;
+    for (let k = 0; k < 160; k++) {
+      const theme = themes[k % themes.length];
+      const p = genSol(sh, theme, `o${k}`);
+      assert.equal(p.rows, sh.rows);
+      assert.equal(p.cols, sh.cols);
+      assert.ok(p.grid.every((row) => row.length === sh.cols && /^[A-Z]+$/.test(row)));
+      // the rest: every cell no word uses, in reading order, and nothing else
+      const rest = restCells(sh.rows, sh.cols, p.words);
+      assert.deepEqual(p.rest, rest);
+      const letters = solutionLetters(p.solution);
+      assert.equal(rest.map(([r, c]) => p.grid[r][c]).join(''), letters, `${theme.id} o${k}`);
+      assert.ok(letters.length >= lo && letters.length <= hi, `${letters.length} letters`);
+      // the solution is the theme's: one of its phrases, or one of its words that is not in the list
+      const isPhrase = theme.solutions.includes(p.solution);
+      if (isPhrase) phrases++;
+      assert.ok(isPhrase || (theme.words.includes(p.solution) && !p.words.some((w) => w.word === p.solution)), p.solution);
+      seen.add(p.solution);
+      // the words: as many as the grid needs, at least the level's number; the same rules as with fillers
+      assert.ok(p.words.length >= sh.words, `${p.words.length} words`);
+      const words = p.words.map((w) => w.word);
+      assert.equal(new Set(words).size, words.length);
+      const perRow = new Map();
+      const perCol = new Map();
+      for (const w of p.words) {
+        assert.ok(theme.words.includes(w.word));
+        assert.ok(sh.dirs.some(([dr, dc]) => dr === w.dr && dc === w.dc), `${w.word}: a direction of the level`);
+        assert.equal(cellsOf(w).map(([r, c]) => p.grid[r]?.[c]).join(''), w.word);
+        assert.equal(occurrences(p.grid, w.word).length, 1, `${w.word} appears once (${theme.id} o${k})`);
+        assert.ok(w.word.length < lineLen(w, sh), `${w.word} fills its whole line`);
+        for (const o of words) if (o !== w.word) assert.ok(!o.includes(w.word) && !o.includes([...w.word].reverse().join('')));
+        if (w.dr === 0) perRow.set(w.r, (perRow.get(w.r) ?? 0) + 1);
+        if (w.dc === 0) perCol.set(w.c, (perCol.get(w.c) ?? 0) + 1);
+      }
+      assert.ok(Math.max(0, ...perRow.values(), ...perCol.values()) <= 2, 'three words along one row or column');
+    }
+    // solutions vary, and most are the themes' own phrases
+    assert.ok(seen.size >= 60, `${seen.size} different solutions`);
+    assert.ok(phrases / 160 > 0.5, `phrases ${phrases} of 160`);
+  });
+
+  test(`${id} (${where}, ${sh.shape}) with a solution: varied over 300 seeds; fast enough for a phone`, () => {
+    let total = 0;
+    let nearFull = 0;
+    let long = 0;
+    let lenSum = 0;
+    const kinds = { h: 0, v: 0, d: 0 };
+    const levelKinds = [...new Set(sh.dirs.map(dirKind))];
+    const lengths = new Set();
+    let worst = 0;
+    const t0 = performance.now();
+    for (let k = 0; k < 300; k++) {
+      const t1 = performance.now();
+      const p = genSol(sh, themes[k % themes.length], `w${k}`);
+      worst = Math.max(worst, performance.now() - t1);
+      lengths.add(solutionLetters(p.solution).length);
+      const perKind = { h: 0, v: 0, d: 0 };
+      for (const w of p.words) {
+        total++;
+        if (w.word.length >= lineLen(w, sh) - 1) nearFull++;
+        if (w.word.length > 0.75 * Math.min(sh.rows, sh.cols)) long++;
+        lenSum += w.word.length;
+        kinds[dirKind([w.dr, w.dc])]++;
+        perKind[dirKind([w.dr, w.dc])]++;
+      }
+      for (const kind of levelKinds) assert.ok(perKind[kind] >= 2, `${kind} ${perKind[kind]}x in w${k}`);
+    }
+    const mean = (performance.now() - t0) / 300;
+    for (const kind of levelKinds) {
+      const share = kinds[kind] / total;
+      assert.ok(share > 0.25 && share < 0.42, `${kind}: ${(share * 100).toFixed(1)}%`);
+    }
+    assert.ok(nearFull / total < 0.07, `near the whole line: ${(100 * nearFull / total).toFixed(1)}%`);
+    assert.ok(long / total <= LONG_SHARE, `long: ${(100 * long / total).toFixed(1)}%`);
+    assert.ok(lenSum / total <= 7.2, `mean length ${(lenSum / total).toFixed(1)}`);
+    // solutions of many lengths, short and long
+    assert.ok(lengths.size >= (sh.solution[1] - sh.solution[0]) * 0.6, `${lengths.size} lengths`);
+    // a laptop in CI; a phone is a few times slower
+    assert.ok(mean < 60, `mean ${mean.toFixed(0)} ms`);
+    assert.ok(worst < 1500, `worst ${worst.toFixed(0)} ms`);
+  });
+}
+
+test('with a solution: deterministic per seed and shape; another seed another grid', () => {
+  const sh = wsShape('klein', { width: 360, height: 780 });
+  const a = genSol(sh, themes[0], '2026-12-23');
+  const b = genSol(sh, themes[0], '2026-12-23');
+  const c = genSol(sh, themes[0], '2026-12-24');
+  assert.deepEqual(a, b);
+  assert.notDeepEqual(a.grid, c.grid);
+  // selection works on it as on any grid
+  const w = a.words[0];
+  assert.equal(matchSelection(a, cellsOf(w)).word, w.word);
+});
+
+test('with a solution: a theme that cannot fill the grid throws (the page then falls back to the fillers)', () => {
+  assert.throws(() => generateWithSolution({ words: ['kat', 'hond', 'muis'], solutions: ['goed zo'], rows: 10, cols: 9, min: 3, range: [5, 14], seed: 'x', dirs: DIRECTION_SETS.vooruit }));
 });

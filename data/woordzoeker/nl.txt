@@ -1,7 +1,10 @@
 # Woordzoeker: Dutch word lists by theme. Our own lists (Westerweel Works), written for
 # Honeybomb Klassiek; every word is checked against the OpenTaal list (data/nl/dictionary.txt)
 # by tests/unit/wordsearch.test.mjs. Format: "## <id> | <title>" starts a theme, then one word
-# per line (lowercase, letters a-z only). Build the site file with: node generator/woordzoeker.mjs
+# per line (lowercase, letters a-z only). Lines "= <words>" are the theme's solutions (Mark, 22 Dec 2026:
+# the classic ending, where the letters no word uses spell a word or a short phrase): lowercase words a-z
+# with single spaces, every word in OpenTaal; the grid takes one with as many letters as it has cells left
+# (or a theme word that is not in the list). Build the site file with: node generator/woordzoeker.mjs
 
 ## keuken | In de keuken
 pan
@@ -36,6 +39,38 @@ spatel
 ovenwant
 aanrecht
 koelkast
+pot
+kom
+glas
+mok
+wok
+kan
+zout
+peper
+mixer
+tafel
+= eet smakelijk
+= smakelijk eten
+= aan tafel
+= het eten is klaar
+= de soep is klaar
+= koken met liefde
+= een kopje thee
+= vers brood
+= de afwas doen
+= de oven staat aan
+= wat schaft de pot
+= appeltaart met slagroom
+= pannenkoeken bakken
+= het water kookt
+= de tafel dekken
+= de waterkoker fluit
+= wie kookt er vanavond
+= verse soep op het vuur
+= de koelkast is leeg
+= het eten staat op tafel
+= een kopje koffie zetten
+= wie wil er nog thee
 
 ## tuin | In de tuin
 schoffel
@@ -68,6 +103,38 @@ vogelhuisje
 regenton
 tuinhek
 terras
+roos
+mol
+slak
+plant
+zaad
+boom
+mier
+bij
+tulp
+worm
+= groene vingers
+= het gras maaien
+= de rozen bloeien
+= onkruid wieden
+= de tuin in
+= de tuin is mooi
+= zaaien en oogsten
+= de lente komt
+= bloemen water geven
+= koffie in de zon
+= zon op het terras
+= de appels zijn rijp
+= tuinieren
+= de vogels fluiten
+= een bankje in de zon
+= de tuin in bloei
+= een mooie zomeravond
+= lekker buiten zitten
+= de heg moet geknipt
+= bloemen in de border
+= een kopje koffie in de tuin
+= de zon schijnt op het gras
 
 ## weer | Het weer
 regen
@@ -100,6 +167,34 @@ nevel
 dauw
 rijp
 orkaan
+ijs
+kou
+warm
+nat
+droog
+smog
+guur
+zwoel
+hoos
+klam
+= na regen komt zon
+= het regent pijpenstelen
+= mooi weer
+= de zon schijnt
+= het waait hard
+= een frisse wind
+= witte kerst
+= het sneeuwt
+= onweer op komst
+= lekker weertje
+= zomerse dag
+= de barometer stijgt
+= het vriest dat het kraakt
+= de zon komt door
+= een frisse ochtend
+= het wordt een warme dag
+= regen in de avond
+= het regent de hele dag
 
 ## muziek | Muziek
 piano
@@ -134,6 +229,38 @@ partituur
 toonladder
 refrein
 couplet
+lied
+dans
+solo
+duet
+trio
+jazz
+rock
+pop
+zang
+hit
+= muziek maken
+= de maat houden
+= zingen in het koor
+= een mooi lied
+= vals spelen
+= noten lezen
+= applaus
+= het orkest speelt
+= op de piano spelen
+= toegift
+= dansen op muziek
+= muziek in je oren
+= een vrolijk deuntje
+= een liedje zingen
+= het concert begint
+= zingen in de regen
+= luisteren naar muziek
+= een mooie melodie
+= zingen in de badkamer
+= de band speelt vanavond
+= de dirigent geeft de maat
+= het lied is mooi
 
 ## sport | Sport
 voetbal
@@ -168,6 +295,39 @@ wedstrijd
 training
 kampioen
 toernooi
+ronde
+team
+sprint
+ski
+yoga
+race
+darts
+coach
+start
+finish
+= sportief
+= winnen of verliezen
+= op de fiets
+= de bal is rond
+= in de benen
+= de eindstreep halen
+= een gouden medaille
+= fit en gezond
+= sporten maakt blij
+= topsport
+= de wedstrijd winnen
+= spelen met de bal
+= op het sportveld
+= trainen voor de marathon
+= de scheidsrechter fluit
+= een goede wedstrijd
+= aan de start staan
+= de bal gaat erin
+= een rondje hardlopen
+= op de fiets naar school
+= het team heeft gewonnen
+= sporten in de buitenlucht
+= goed gespeeld
 
 ## gereedschap | Gereedschap
 hamer
@@ -200,6 +360,35 @@ nietpistool
 slijptol
 soldeerbout
 bankschroef
+hout
+verf
+schop
+priem
+draad
+kit
+tape
+nagel
+beugel
+= zelf klussen
+= meten is weten
+= een plank zagen
+= de spijker op zijn kop
+= klussen in huis
+= schroeven en bouten
+= de gereedschapskist
+= een gat boren
+= schuren en verven
+= doe het zelf
+= de werkbank
+= handig zijn
+= een schroef vastdraaien
+= zelf een kast bouwen
+= de muur verven
+= meten en zagen
+= werken met hout
+= de deur in de verf zetten
+= een gat in de muur
+= een ladder
 
 ## kleding | Kleding
 jas
@@ -234,6 +423,35 @@ mantel
 coltrui
 kousen
 pantoffel
+top
+cape
+polo
+kraag
+mouw
+knoop
+rits
+zoom
+kilt
+toga
+= nieuwe kleding
+= een warme jas
+= mooi aangekleed
+= de was doen
+= jas aan
+= de kleertjes passen
+= een das om
+= strijken en vouwen
+= zondagse kleding
+= warme sokken
+= een nieuwe trui
+= de kast vol truien
+= een mooie zomerjurk
+= je beste kleding aan
+= warm aangekleed gaan
+= een jas met capuchon
+= kleding in de kast
+= nieuwe schoenen kopen
+= de sokken liggen in de la
 
 ## vogels | Vogels
 merel
@@ -268,6 +486,33 @@ aalscholver
 ijsvogel
 winterkoning
 vink
+kip
+haan
+kauw
+roek
+snip
+pauw
+raaf
+fuut
+emoe
+= vogels kijken
+= de lente is er
+= vroege vogels
+= een nest bouwen
+= fluiten in de boom
+= trekvogels
+= vogelzang
+= vliegen naar het zuiden
+= de eerste zwaluw
+= een vogel in de hand
+= veren en vleugels
+= broedseizoen
+= een vogel op het dak
+= vogels voeren in de winter
+= de merel zingt
+= een nest vol eieren
+= de zwaluwen zijn terug
+= de meeuwen boven de haven
 
 ## bomen | Bomen en planten
 eik
@@ -302,6 +547,37 @@ riet
 lelie
 tulp
 narcis
+tak
+blad
+stam
+bast
+kruin
+twijg
+knop
+noot
+hars
+zaad
+= door het bos
+= bladeren vallen
+= de herfst komt
+= een oude eik
+= hoge bomen
+= in de schaduw
+= het hout groeit
+= jaarringen tellen
+= groene blaadjes
+= een boom planten
+= wortels en takken
+= de boomgaard
+= wandelen tussen de bomen
+= de blaadjes vallen
+= een hoge oude boom
+= groen in de lente
+= een boomhut bouwen
+= een eik van honderd jaar
+= de bomen worden weer groen
+= een appel uit de boom
+= een boom vol met appels
 
 ## beroepen | Beroepen
 bakker
@@ -336,6 +612,35 @@ boer
 visser
 kok
 ober
+smid
+imker
+gids
+juf
+agent
+coach
+koster
+dokter
+acteur
+= aan het werk
+= een goede baan
+= vakmanschap
+= elk vak heeft zijn eer
+= werken voor de kost
+= de werkdag begint
+= met pensioen
+= loon naar werken
+= collega
+= een nieuwe baan
+= hard werken
+= vrij hebben
+= naar je werk gaan
+= een vak leren
+= de bakker bakt brood
+= de dokter komt langs
+= aan de slag gaan
+= de kapper knipt je haar
+= de postbode brengt de post
+= de juf leest een boek voor
 
 ## reizen | Op reis
 koffer
@@ -368,6 +673,37 @@ aankomst
 bagage
 instappen
 overstap
+taxi
+auto
+fiets
+metro
+tram
+route
+visum
+cruise
+motel
+= goede reis
+= op vakantie
+= de koffer pakken
+= een kaartje kopen
+= welkom thuis
+= naar het buitenland
+= de wereld rond
+= op reis gaan
+= verre landen
+= de trein missen
+= het vliegtuig landt
+= weer naar huis
+= de wereld ontdekken
+= met de trein naar zee
+= een verre reis maken
+= de grens over
+= een stad bezoeken
+= de trein heeft vertraging
+= de koffers staan klaar
+= de zon in het zuiden
+= een nacht in een hotel
+= het vliegtuig vertrekt
 
 ## zee | Zee en strand
 golf
@@ -402,6 +738,37 @@ dijk
 wad
 kustlijn
 zeewier
+vis
+boot
+zeil
+rif
+haai
+rob
+schip
+duiker
+zout
+= naar het strand
+= zon zee en strand
+= de golven breken
+= eb en vloed
+= zout water
+= schelpen zoeken
+= een frisse duik
+= de vuurtoren
+= zandkastelen bouwen
+= de zee is wild
+= aan de kust
+= meeuwen boven zee
+= pootjebaden in de zee
+= een dag aan het strand
+= de wind in je haren
+= zeilen op open zee
+= de zon gaat onder
+= een schelp op het strand
+= de golven zijn hoog
+= een boot op het water
+= krabben vangen op de pier
+= aan het strand
 
 ## huis | In huis
 deur
@@ -436,6 +803,31 @@ radiator
 deurmat
 brievenbus
 sleutel
+hal
+hek
+tuin
+vaas
+klok
+kachel
+bel
+zeep
+stoep
+= huisje boompje beestje
+= welkom thuis
+= oost west thuis best
+= eigen haard is goud waard
+= de deur op slot
+= een warm huis
+= de bel gaat
+= gezellig thuis
+= het huis opruimen
+= de trap op
+= een dak boven je hoofd
+= de sleutel kwijt
+= de lamp gaat aan
+= een kamer opruimen
+= thuis is het fijn wonen
+= een nieuwe bank in de kamer
 
 ## kantoor | Op kantoor
 bureau
@@ -468,6 +860,40 @@ planning
 kalender
 collega
 pauze
+mail
+baas
+lunch
+chef
+stift
+inkt
+kopie
+fax
+= aan het werk
+= koffie en overleg
+= een drukke dag
+= de printer is stuk
+= vergaderen
+= thuiswerken
+= de post lezen
+= op tijd klaar
+= lunchpauze
+= de mail lezen
+= een vrije dag
+= fijn weekend
+= de baas komt
+= werk in uitvoering
+= een volle agenda
+= vergadering om negen uur
+= de computer staat aan
+= pen en papier
+= op het werk
+= een lange werkdag
+= tijd voor de lunch
+= het werk is af
+= goedemorgen collega
+= het weekend begint
+= de agenda is vol
+= de printer is weer stuk
 
 ## groente | Groente en fruit
 appel
@@ -504,6 +930,35 @@ biet
 radijs
 knolselderij
 pompoen
+erwt
+boon
+mais
+olijf
+linze
+dadel
+vijg
+peen
+limoen
+= eet je groente
+= gezond eten
+= vers van het land
+= uit eigen tuin
+= verse soep
+= vitaminen
+= de moestuin in
+= groente uit de tuin
+= een bord vol groente
+= rauwkost
+= oogsten in de herfst
+= stamppot met worst
+= een gezonde maaltijd
+= groente uit de moestuin
+= fruit als toetje
+= een appel per dag
+= een salade maken
+= soep van verse groente
+= verse groente op de markt
+= een rijpe appel
 
 ## bos | In het bos
 eekhoorn
@@ -536,3 +991,31 @@ wandelpad
 bladeren
 schors
 wortels
+mos
+eik
+hol
+tak
+wolf
+beer
+lynx
+spoor
+kever
+mier
+= een boswandeling
+= door het bos
+= paddenstoelen zoeken
+= frisse lucht
+= het pad volgen
+= de vos en de haas
+= in het donkere bos
+= dennennaalden
+= een hert in het bos
+= verdwalen
+= vogels en bomen
+= stilte in het bos
+= een wandeling door het bos
+= de geur van het bos
+= sporen in de modder
+= een vos in het bos
+= de vos sluipt door het bos
+= het bos ruikt naar regen

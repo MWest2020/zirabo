@@ -36,6 +36,15 @@
       </div>
     </main>
     <p class="kl-status" id="status" aria-live="polite"></p>
+    <form class="ws-solution" id="solution" hidden autocomplete="off">
+      <p class="ws-sol-head"><label for="solutionInput">Oplossing</label> <span class="ws-sol-pattern" id="solutionPattern" aria-hidden="true"></span></p>
+      <p class="ws-sol-hint" id="solutionHint">Lees de lichte letters, rij voor rij.</p>
+      <div class="ws-sol-row">
+        <input id="solutionInput" type="text" aria-describedby="solutionHint" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button type="submit" class="kl-btn kl-primary" id="solutionCheck">Controleer</button>
+      </div>
+      <button type="button" class="kl-link" id="solutionShow">Laat zien</button>
+    </form>
     <ul class="ws-words" id="words" aria-label="Te vinden woorden"></ul>
     <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
     <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
