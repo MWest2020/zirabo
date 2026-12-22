@@ -50,7 +50,7 @@ const PAGES = [
 // (Kruiswoord's tools share their row with the folded clue list on a phone, so they are half the column)
 // rows whose buttons must line up: one top and one height on a line, as wide as the column
 const ROWS = ['.kl-levels', '.kl-switches', '.sd-tools', '.sd-pad', '.kl-more', '.tw-bar', '.kw-clue', 'dialog[open] .kl-actions', '.z-card .kl-actions'];
-const COLUMN_ROWS = ['.kl-top', '.kl-switches', '.kl > .kl-levels', '.kl:not([data-game="kruiswoord"]) > .sd-tools', '.kl > .sd-pad', '.kl > .kl-more', '.tw-bar', '.kw-clue'];
+const COLUMN_ROWS = ['.kl-top', '.kl > .kl-switches', '.kl > .kl-levels', '.kl:not([data-game="kruiswoord"]) > .sd-tools', '.kl > .sd-pad', '.kl > .kl-more', '.tw-bar', '.kw-clue'];
 
 /** Everything wrong with the page's layout, as a list of lines (empty = fine). Runs in the page. */
 function layoutProblems({ rows, columnRows }) {
@@ -467,6 +467,9 @@ test.describe('fits without scrolling', () => {
   }
 
   test('a wide screen: the board on the left, the controls in a rail on the right, the board as high as the window allows', async ({ page }) => {
+    // the switch and the bar in the rail: the page with the focus layout off (with it on they are in the menu,
+    // tests/e2e/focus.spec.mjs; the rest of this suite runs with it on)
+    await page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), focus: false }; });
     await picturesFromDisk(page.context());
     await page.setViewportSize({ width: 1280, height: 800 });
     for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10') && !n.endsWith('-64') && !n.endsWith('-5'))) {
