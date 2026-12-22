@@ -413,7 +413,7 @@ here: Glazuur's tools now in the shared order (undo before hint). For the build,
 
 ## Questions for Mark
 
-Also as one issue labelled `waiting-on-mark`, with these defaults; work goes on with the defaults.
+Also as issue #72 (`waiting-on-mark`), with these defaults; work goes on with the defaults.
 
 1. **The order:** the phone on its side first, then Dammen, Trapjes, Groeiwoord, Schaak, Kluis,
    Rekenpuzzel, Speurwerk, Backgammon, Glazuur, Bagh-chal? Default: yes, each behind its own flag
