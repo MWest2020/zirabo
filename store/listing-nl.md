@@ -13,7 +13,7 @@ Elf puzzels en woordspellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: elf rustige puzzels en spellen in één app, in het Nederlands en het Engels. Speel zo vaak je wilt.
+Cortibo: elf rustige puzzels en spellen in één app, in het Nederlands en het Engels.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een thema, woorden in acht richtingen (Nederlandse

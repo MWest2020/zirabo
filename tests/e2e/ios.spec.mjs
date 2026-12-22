@@ -9,13 +9,6 @@ test.use({ serviceWorkers: 'block', locale: 'nl-NL' }); // the Dutch words below
 test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'one browser is enough');
 
 const START = new Date('2026-12-20T09:00:00+01:00');
-const NUMBERS = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
-async function passGate(page) {
-  const text = await page.locator('#gateQuestion').textContent();
-  const [, a, b] = /Hoeveel is (\S+) keer (\S+)\?/.exec(text);
-  await page.locator('#gateAnswer').fill(String(NUMBERS.indexOf(a) * NUMBERS.indexOf(b)));
-  await page.locator('#gateOk').click();
-}
 async function openIos(page, path, options = {}) {
   await page.clock.install({ time: START });
   await page.addInitScript(installFakeApp, { platform: 'ios', price: '€ 0,99', ...options });
@@ -41,7 +34,6 @@ test('iOS: Instellingen sells through the App Store, with restore; the offer has
   await expect(page.locator('#appCodeBtn')).toHaveCount(0);
   await noOtherStore(page);
   await page.locator('#storeBuy').click();
-  await passGate(page);
   await expect(page.locator('#codeResult')).toHaveText('Gelukt: alle puzzels zijn open op dit apparaat.');
   await page.locator('#codeDone').click();
   await expect(page.locator('#full')).toContainText('gekocht via de App Store');
@@ -64,7 +56,6 @@ test('iOS: a locked puzzle offers Apple\'s purchase and restore only', async ({ 
 test('iOS: a restore that finds nothing says so, with no code and no payment', async ({ page }) => {
   await openIos(page, '/puzzels/instellingen/');
   await page.locator('#restoreBtn').click();
-  await passGate(page);
   await expect(page.locator('#storeStatus')).toHaveText('Er is geen aankoop gevonden bij dit Apple Account.', { timeout: 30_000 });
   await expect(page.locator('#storeCode')).toHaveCount(0);
   await noOtherStore(page);
@@ -74,7 +65,6 @@ test('iOS: without the App Store the offer says so, with no code and no payment'
   await openIos(page, '/puzzels/instellingen/', { play: false });
   await page.locator('#fullBtn').click();
   await page.locator('#storeBuy').click();
-  await passGate(page);
   await expect(page.locator('#storeStatus')).toContainText('De App Store is nu niet bereikbaar', { timeout: 30_000 });
   await expect(page.locator('#storeCode')).toHaveCount(0);
   await noOtherStore(page);

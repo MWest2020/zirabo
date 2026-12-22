@@ -316,13 +316,13 @@ game at every level (today's puzzle is always free). Honeybomb's own daily game 
 
 **Entry.**
 - On `/puzzels/`: "Ik heb al een code"; on a locked part (the archive, "Nieuwe puzzel"): "Kopen of
-  code invullen". Both first ask the adult question (`gate.js`, Bazibo's parental-gate style: a
-  multiplication in Dutch words, typed in digits; a wrong answer brings a new one, three wrong
-  answers close it). The code card then shows how to buy (four steps, "Naar betalen (€1)" to
+  code invullen". Both open the code card at once: no adult question since 21 Dec 2026 (Mark:
+  "die hoeft natuurlijk niet, Cortibo is voor volwassenen"; until then `gate.js`, Bazibo's
+  parental-gate style). The code card shows how to buy (four steps, "Naar betalen (€1)" to
   `unlock.payUrl`, Bazibo's live Stripe Payment Link, in a new tab without opener; only
   `https://buy.stripe.com/` links are shown) and a field for the code or the mail's link.
 - The link `https://<host>/puzzels/#unlock=<code>` (also on any Klassiek page, also `?unlock=`):
-  no adult question, like Bazibo (whoever opens it took it from the buyer's mail). The code is taken
+  like Bazibo (whoever opens it took it from the buyer's mail). The code is taken
   from the address and the address cleaned (`history.replaceState`) before anything else runs; a
   tab that already shows a page handles it on `hashchange`. The code is never logged.
 
@@ -520,12 +520,12 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   kunt oude apparaten zelf weghalen." (English in `devices.js` `wording` and on the privacy page).
   Without the forget flag the last sentence is left out. When the answer carries counts: "Dit apparaat
   is 1 van N (max M)", M being this app's limit from the answer.
-- **Forgetting devices** (Instellingen, behind the adult question): "Andere apparaten vergeten"
+- **Forgetting devices** (Instellingen): "Andere apparaten vergeten"
   (scope `others`: this device stays) and, for a code kept here, "Dit apparaat vergeten" (scope `this`:
   the code is also removed from this device, since it no longer counts). On the 409 message:
   "Andere apparaten vergeten", after which this device is counted again at once. "Dit apparaat
   vergeten" is not offered there: a refused device was never counted (the issuer would answer 404).
-- **A store buyer's code** (the app, a Google Play purchase, Instellingen, behind the adult question):
+- **A store buyer's code** (the app, a Google Play purchase, Instellingen):
   "Mijn code voor andere apparaten" shows the code as plain, copyable text with the
   wording line. Store rules (Google Play Payments policy; Apple 3.1.1 and 3.1.3(b) for a later iOS
   app; Bazibo's compliance note:
@@ -1181,14 +1181,13 @@ machine-translated the Dutch page ("Wissen" read as German). The platform's own 
   flashes Dutch; with the flag off nothing waits. Instellingen › Taal › Automatisch clears Honeybomb's
   choice too; a page brought back by the back button in an older language reloads.
 - **Content:** Kruiswoord and Woordraden start in the platform's language (their own NL/EN switch
-  still picks the words); the adult question is asked in English words ("What is seven times
-  eight?"); dates use `en-GB`. Woordzoeker's word lists are Dutch only (a known gap: an English theme
+  still picks the words); dates use `en-GB`. Woordzoeker's word lists are Dutch only (a known gap: an English theme
   list is still to be written).
 - **English names** of the games: Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Pebbles,
   Double Up (Twins until 18 Dec 2026; Honeybomb stays Honeybomb); sections Words, Logic, Classics.
 - **Tests:** `tests/unit/lang.test.mjs` (the choice, the swap, every visible line of every Cortibo page
-  has its English, the adult question, the flag); `tests/e2e/english.spec.mjs` (every page, the locked
-  page, the unlock card, the adult question in English without a Dutch word left on the page or in a
+  has its English, the flag); `tests/e2e/english.spec.mjs` (every page, the locked
+  page, the unlock card and the code card in English without a Dutch word left on the page or in a
   button's name; Instellingen › Taal both ways; flag off stays Dutch). The rest of the suite plays in
   Dutch (`pref:taal` in `tests/e2e/how-seen.json`).
 

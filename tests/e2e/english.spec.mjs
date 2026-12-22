@@ -1,5 +1,5 @@
 // The platform in English (flag taal-en; Mark, 17 Dec 2026: his browser had machine-translated a Dutch
-// page into "Notes / Knowledge / Undone"). Every Cortibo page, the unlock card and the adult question in
+// page into "Notes / Knowledge / Undone"). Every Cortibo page, the unlock card and the code card in
 // English, with no Dutch word left on the page or in a button's name; the choice in Instellingen › Taal;
 // the flag off keeps every page Dutch.
 import { test, expect } from '@playwright/test';
@@ -76,7 +76,7 @@ for (const [name, path] of PAGES) {
   });
 }
 
-test('English: the unlock card, the adult question and the code card', async ({ page }) => {
+test('English: the unlock card and the code card', async ({ page }) => {
   await english(page);
   await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
   await page.locator('#levels [data-locked="true"]').first().click();
@@ -84,8 +84,8 @@ test('English: the unlock card, the adult question and the code card', async ({ 
   await expect(dlg.locator('h2')).toHaveText('Full version');
   await expect(dlg).toContainText('every level and the archive, in every game');
   await dlg.locator('#codeStart').click();
-  await expect(dlg.locator('h2')).toHaveText('For grown-ups');
-  await expect(dlg.locator('#gateQuestion')).toHaveText(/^What is [a-z]+ times [a-z]+\?$/);
+  await expect(dlg.locator('h2')).toHaveText('Enter a code');
+  await expect(dlg.locator('#codeInput')).toBeVisible();
   const left = await page.evaluate(dutchLeft, DUTCH.source);
   expect(left).toEqual([]);
 });

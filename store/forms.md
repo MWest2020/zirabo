@@ -2,8 +2,8 @@
 
 The app: **Cortibo**, package `work.westerweel.zirabo` (Mark made it in Play Console on 15 Dec 2026).
 These answers match what the app does: no ads, no account, no tracking, nothing sent over the
-internet by the app, one non-consumable purchase (`full_unlock`) through Google Play behind an adult
-question, a code the player already has checked on the device. If the app changes, check these again.
+internet by the app, one non-consumable purchase (`full_unlock`) through Google Play (no adult question
+since 21 Dec 2026: Cortibo is for grown-ups, not for children), a code the player already has checked on the device. If the app changes, check these again.
 The Console's wording changes now and then; the answers below are the facts to map onto it.
 
 What the Play API can fill (`scripts/play-listing.py`, `scripts/play-internal.py`) once the service

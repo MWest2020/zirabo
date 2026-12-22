@@ -102,7 +102,7 @@ for (const [d, k] of Object.entries(DENSITIES)) {
 for (const [dir, [w, h]] of Object.entries(SPLASH)) await shoot(page, splash(w, h), w, h, join(RES, `${dir}/splash.png`));
 await shoot(page, icon(512, 'full').replace(/border-radius:[^;]+;/, ''), 512, 512, join(ROOT, 'store/play-icon-512.png'));
 }
-await shoot(page, feature('Negen puzzels, zo vaak je wilt, zonder reclame', ['Honeybomb', 'Kruiswoord', 'Woordraden', 'Sterren', 'Schenken', 'Verdubbel']), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
-await shoot(page, feature('Nine puzzles, as often as you like, no ads', ['Honeybomb', 'Crossword', 'Word Guess', 'Stars', 'Pour', 'Double Up']), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
+await shoot(page, feature('Rustige puzzels zonder reclame', ['Honeybomb', 'Kruiswoord', 'Woordraden', 'Sterren', 'Schenken', 'Verdubbel']), 1024, 500, join(ROOT, 'store/feature-graphic-1024x500.png'));
+await shoot(page, feature('Calm puzzles, no ads', ['Honeybomb', 'Crossword', 'Word Guess', 'Stars', 'Pour', 'Double Up']), 1024, 500, join(ROOT, 'store/feature-graphic-en-1024x500.png'));
 await browser.close();
 console.log('icons, launch screens, Play icon and feature graphic written');

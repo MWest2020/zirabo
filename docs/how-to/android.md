@@ -45,7 +45,8 @@ Google Play Billing through `cordova-plugin-purchase`, a code entry for a code t
   checked offline exactly as on the site. A code never relocks a purchase and Play never relocks a code.
 - **Where:** the home's full-version card ("Alles open voor <Play's price>", "Aankoop herstellen",
   "Al een code? Vul hem hier in") and a locked part ("Kopen via Google Play", "Aankoop herstellen",
-  "Al een code?"). Buying, restoring and entering a code sit behind the adult question (`gate.js`).
+  "Al een code?"). Buying, restoring and entering a code open at once (no adult question since 21 Dec
+  2026: Cortibo is for grown-ups; Google Play's own purchase sheet confirms a buy).
 - **Without Google Play** (offline, a profile without Play) a buy or restore says so and offers the
   code field; a cancelled purchase just closes; a pending payment says it waits for Play.
 

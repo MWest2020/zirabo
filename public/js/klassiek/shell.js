@@ -12,7 +12,6 @@ import { countLine, wording } from './devices.js';
 import { createNativeBilling } from './billing-native.js';
 import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
-import { makeQuestion, isAnswer, MAX_TRIES } from './gate.js';
 import { showHowTo, howSeen, helpButton, iconize, initTips } from './howto.js';
 import { startLang, tx, word, lang } from './lang.js';
 
@@ -156,13 +155,12 @@ function replacing(a) {
   return a;
 }
 
-// ---------- the code: the link from the mail, the adult question, the code card ----------
+// ---------- the code: the link from the mail, the code card ----------
 
 /**
  * Every Klassiek page start: the `#unlock=` link taken from the address first (before anything else
- * reads it), then the kept code checked offline, then the linked code redeemed. The link needs no
- * adult question: whoever opens it took it from the buyer's mail or the claim page. Resolves the
- * linked code's result, or null when the address had none.
+ * reads it), then the kept code checked offline, then the linked code redeemed. Resolves the linked
+ * code's result, or null when the address had none.
  */
 export async function startUnlock(cfg, host, { onStore } = {}) {
   const linked = takeUnlockParam(window);
@@ -303,40 +301,7 @@ export function showLinkResult(ctx, r, after, okText) {
 }
 
 /**
- * The adult question, in the unlock dialog: a multiplication in words, typed in digits. Passing
- * calls `onPass`; after MAX_TRIES wrong answers the dialog closes.
- */
-export function openGate(onPass) {
-  const dlg = $('unlockDialog');
-  let tries = 0;
-  let q = makeQuestion();
-  dlg.textContent = '';
-  const ask = h('p', { id: 'gateQuestion' }, q.text);
-  const input = h('input', { id: 'gateAnswer', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'aria-labelledby': 'gateQuestion' });
-  const note = h('p', { class: 'kl-hint', id: 'gateStatus', role: 'status' });
-  const cancel = h('button', { type: 'button', class: 'kl-btn' }, 'Annuleren');
-  cancel.addEventListener('click', () => dlg.close());
-  const form = h('form', { class: 'kl-gate' },
-    h('h2', {}, 'Voor volwassenen'), h('p', {}, 'Beantwoord eerst deze vraag, in cijfers.'), ask, input, note,
-    h('div', { class: 'kl-actions' }, h('button', { type: 'submit', class: 'kl-btn kl-primary', id: 'gateOk' }, 'Verder'), cancel));
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (isAnswer(q, input.value)) { onPass(); return; }
-    tries += 1;
-    if (tries >= MAX_TRIES) { dlg.close(); return; }
-    q = makeQuestion();
-    ask.textContent = q.text;
-    input.value = '';
-    note.textContent = 'Dat klopt niet. Hier is een nieuwe vraag.';
-    input.focus();
-  });
-  dlg.append(form);
-  showDialog(dlg);
-  input.focus();
-}
-
-/**
- * The code card (after the adult question): how to buy, and the field for a code or its link. In the
+ * The code card: how to buy, and the field for a code or its link. In the
  * Android app (store mode) only the field: no price, no steps, no payment link, no website (Google
  * Play's Payments policy: the app never leads to buying outside Google Play).
  */
@@ -548,21 +513,21 @@ export function openUnlock(ctx, { after } = {}) {
   const actions = h('div', { class: 'kl-actions' });
   if (mode === 'store') {
     const buy = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'storeBuy' }, byStore('Kopen via Google Play', 'Kopen via de App Store'));
-    buy.addEventListener('click', () => openGate(() => runStore(ctx, 'buy', { after })));
+    buy.addEventListener('click', () => runStore(ctx, 'buy', { after }));
     const restore = h('button', { type: 'button', class: 'kl-btn', id: 'storeRestore' }, 'Aankoop herstellen');
-    restore.addEventListener('click', () => openGate(() => runStore(ctx, 'restore', { after })));
+    restore.addEventListener('click', () => runStore(ctx, 'restore', { after }));
     actions.append(buy, restore);
     // the iOS app: nothing stands next to Apple's buy button; a code only in Instellingen
     // (App Store Review Guidelines 3.1.1 and 3.1.3(b), docs/how-to/ios.md)
     if (!isIosApp()) {
       const code = h('button', { type: 'button', class: 'kl-link', id: 'appCodeBtn' }, 'Al een code? Vul hem hier in');
-      code.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
+      code.addEventListener('click', () => openCodeCard(ctx, { after }));
       body.push(h('p', {}, code));
     }
   } else if (mode === 'code') {
     if (!kiss) body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeStart' }, 'Kopen of code invullen');
-    go.addEventListener('click', () => openGate(() => openCodeCard(ctx, { after })));
+    go.addEventListener('click', () => openCodeCard(ctx, { after }));
     actions.append(go);
   } else if (mode === 'stub') {
     body.push(h('p', { class: 'kl-preview-note' }, 'Preview: betalen is nog niet ingebouwd. Deze knop opent alles op dit apparaat, zonder te betalen.'));
@@ -586,7 +551,7 @@ export function openUnlock(ctx, { after } = {}) {
 }
 
 /**
- * The app: buy or restore through Google Play (after the adult question), with what happened in the
+ * The app: buy or restore through Google Play, with what happened in the
  * unlock dialog. Never a way to buy outside Google Play; a store that cannot be reached offers the
  * code field for a code the player already has.
  */
