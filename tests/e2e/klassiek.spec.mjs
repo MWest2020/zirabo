@@ -51,7 +51,7 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   // sections (flag home-secties is 'preview': on here): Woorden, then Logica; no tile for a game not built
   await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica', 'Klassiekers', 'Bordspellen']);
   await expect(page.locator('[data-section="bordspellen"] .z-tile:visible')).toHaveCount(1); // dammen (flag 'preview': on here)
-  await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(4); // + kruiswoord, woordraden (flags 'preview')
+  await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(5); // + kruiswoord, woordraden, groeiwoord (flags 'preview'/'on')
   await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(2); // sudoku, sterren (flag 'preview')
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
   // the endless games in Klassiekers have no puzzle of the day, so no badge

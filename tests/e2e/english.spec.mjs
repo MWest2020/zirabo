@@ -21,6 +21,7 @@ const PAGES = [
   ['kiezels', '/klassiek/kiezels/?niveau=rustig&nr=layout01'],
   ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=layout01'],
   ['schuifpuzzel', '/klassiek/schuifpuzzel/?niveau=3&nr=layout01'],
+  ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 
@@ -38,7 +39,7 @@ const english = async (page) => {
 /** Every Dutch-looking text a player sees or a screen reader reads, outside the puzzle's own words. */
 function dutchLeft(src) {
   const re = new RegExp(src, 'i');
-  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, #clue, .wr-board, [data-no-swap], [lang="nl"]:not(html), .sr-only');
+  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, #clue, .wr-board, .gw-ladder, .gw-pool, [data-no-swap], [lang="nl"]:not(html), .sr-only');
   const out = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {

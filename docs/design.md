@@ -1415,6 +1415,54 @@ cortibo.nl, not in the apps), the first game of the section **Bordspellen** on t
   pass on the pieces (agy's review item 3), the capture path drawn as a dotted line across the board (the stops
   and faded men show it now).
 
+## Groeiwoord (23 Dec 2026)
+
+Mark, mail of 22 Dec 2026: "goede games zsm online brengen, met de unlock combo van bazibo". The design card and
+mockup: [plans/new-games-2026-12.md](plans/new-games-2026-12.md#10-groeiwoord--en-growing-words--anagram-ladder--groeiwoord).
+Behind the flag `groeiwoord` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in
+**Woorden**; page `/klassiek/groeiwoord/`; EN name *Growing Words*.
+
+- **Rules:** a ladder of words that grows one letter a rung. The first rung is given; every next rung uses all
+  letters of the word above plus one new letter (shown: "nieuwe letter: M"), shuffled. Any real word with
+  exactly those letters counts (OVER, OEVER, VOERDE, VERMOED, MEERVOUD).
+- **Levels:** 4 tot 7 (free), 4 tot 8 and 5 tot 9 (full version: Bazibo's code or the store purchase, as every
+  game; the archive too). NL and EN ladders: the puzzle's language has its own switch (as Kruiswoord), its
+  first choice the platform's language; progress is kept per language.
+- **The ladders** (`generator/groeiwoord.mjs`, run by hand; the tests check the built files equal the build):
+  the rungs are common words (`data/<lang>/targets.txt`: OpenTaal (BSD) or 12dicts (public domain), frequent
+  in Tatoeba (CC BY 2.0 FR, counts only), no names, offensive words out by `generator/blocklist/<lang>.txt`);
+  a step never just puts a letter in front or behind (OVER to OVERS is no puzzle), and no rung contains an
+  earlier rung whole. Every such chain is found by a full search; for variety a start word and a last word are
+  used at most five times per level (twelve where a level has few chains). What else counts on a rung: every
+  word of `data/<lang>/dictionary.txt` with its letters, shipped per rung (`accept`), so the page needs no
+  dictionary. An agy (Gemini) read of every word in the built files (23 Dec) found a few that are fine words but
+  not for a ladder (drugs, the body, swearing, slavery); they are kept out by the game's own `OUT` list.
+
+  | | 4 tot 7 | 4 tot 8 | 5 tot 9 |
+  |---|---|---|---|
+  | NL: ladders shipped (of all chains) | 561 (1,967) | 295 (1,306) | 164 (213) |
+  | EN: ladders shipped (of all chains) | 565 (2,378) | 178 (972) | 54 (74) |
+
+  Files: `nl.json` 60 kB, `en.json` 46 kB, cached for offline.
+- **A puzzle** (`public/js/klassiek/groeiwoord.js`): a date or a new puzzle's seed picks a ladder and shuffles
+  each rung's letters (never in the answer's order), the same in every browser.
+- **Play:** tap the letters into the rung's places (or type them; Backspace takes the last back); a tap on a
+  laid letter takes it back. A full rung is checked at once: a word that counts lights the rung (its new letter
+  on the strong colour) and the next rung opens; any other shakes and says so ("… kennen we niet als woord").
+  **Hussel** reorders the keys, **Wissen** takes the laid letters back, **Hint** puts the first wrong or empty
+  place right (that letter stays; the end card counts hints).
+- **Screen:** the ladder grows to the right like a flight of steps; the tile follows the stage (`--len` across
+  at the longest rung, `--rows` high, at most 68 px); the keys one row under it. Colour `--z-grow` (`#c2560e`),
+  AA-checked in `zirabo-style.test.mjs`.
+- **Tests:** `tests/unit/groeiwoord.test.mjs` (the built files equal the build; every ladder a valid path of
+  common words with no plain front/back step and no rung inside a later one; nothing offensive in the ladders
+  or the accepted words; at least 400/150/40 ladders a level; puzzles deterministic, their letters a shuffle;
+  another real word counts, a non-word does not; hints), `tests/e2e/groeiwoord.spec.mjs` (tile, a non-word,
+  Wissen, Hussel, a hint, the ladder climbed to the end card by taps and keys, resume, another real word
+  counting, the English ladder, locked 5 tot 9, flag off), and the layout, focus and English suites.
+- **Not yet:** a hand-checked answer list (verb forms such as VOERDE feel less fair than nouns: the same gap
+  as Woordraden's); only 54 English ladders at 5 tot 9 (they repeat sooner); Dutch IJ is two letters here.
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig
