@@ -162,20 +162,18 @@ function render() {
     const i = Number(el.dataset.i);
     const v = board[i];
     const at = st.sel && (st.sel.steps.length ? st.sel.steps[st.sel.steps.length - 1] : st.sel.from) === i;
-    el.className = 'dm-sq dm-d';
-    el.classList.toggle('last', lastSq.has(i));
-    el.classList.toggle('target', targets.has(i));
-    el.classList.toggle('step', stepped.has(i));
-    el.classList.toggle('hint', hintSq.has(i));
-    el.classList.toggle('kb', i === st.cursor && document.activeElement?.closest?.('#board') !== null);
-    el.tabIndex = i === st.cursor ? 0 : -1;
-    el.textContent = '';
+    // only what changed is touched: a square's content swapped during a tap makes mobile Safari drop the click
+    const cls = ['dm-sq', 'dm-d', lastSq.has(i) && 'last', targets.has(i) && 'target', stepped.has(i) && 'step', hintSq.has(i) && 'hint'].filter(Boolean).join(' ');
+    if (el.className !== cls) el.className = cls;
+    const tab = i === st.cursor ? 0 : -1;
+    if (el.tabIndex !== tab) el.tabIndex = tab;
     // the moving man stands where the taps took it
     const shown = at && st.sel?.steps.length ? board[st.sel.from] : st.sel && i === st.sel.from && st.sel.steps.length ? 0 : v;
-    if (shown) {
-      const who = owner(shown) === YOU ? 'light' : 'dark';
-      el.append(h('span', { class: `dm-man dm-${who}${isKing(shown) ? ' king' : ''}${at ? ' picked' : ''}${taking.has(i) ? ' taken' : ''}${!st.sel && mustTake && movable.has(i) ? ' must' : ''}`, 'aria-hidden': 'true' }));
-    }
+    const man = shown ? `dm-man dm-${owner(shown) === YOU ? 'light' : 'dark'}${isKing(shown) ? ' king' : ''}${at ? ' picked' : ''}${taking.has(i) ? ' taken' : ''}${!st.sel && mustTake && movable.has(i) ? ' must' : ''}` : '';
+    const cur = el.firstElementChild;
+    if (!man) { if (cur) cur.remove(); }
+    else if (!cur) el.append(h('span', { class: man, 'aria-hidden': 'true' }));
+    else if (cur.className !== man) cur.className = man;
     el.setAttribute('aria-label', label(i, shown, targets.has(i), movable.has(i)));
   }
   const [, you, them] = countPieces(board);
@@ -328,7 +326,6 @@ function bindTools() {
 
 function bindKeys() {
   const board = $('board');
-  board.addEventListener('focusin', () => render());
   board.addEventListener('keydown', (e) => {
     const n = st.cfg.size;
     const k = e.key;
