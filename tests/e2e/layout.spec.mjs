@@ -557,6 +557,7 @@ test.describe('a phone on its side', () => {
 
   for (const [w, h] of [[640, 360], [844, 390]]) {
     test(`${w}×${h}: the level chip and "Meer" open their cards inside the window, for every game`, async ({ page }) => {
+      test.setTimeout(240_000); // every game in one test: a slow browser needs more than the default minute
       await picturesFromDisk(page.context());
       await page.setViewportSize({ width: w, height: h });
       for (const [name, path] of GAMES) {
