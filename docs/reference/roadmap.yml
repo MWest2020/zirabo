@@ -177,7 +177,7 @@ items:
   - id: new-games-design
     title: "Design round for the asked games (Mark 22 Dec: designs first for big new things): one card each for Schaak, Dammen, Backgammon, Bagh-chal, Glazuur (own tile matching), Speurwerk (logic riddles), Rekenpuzzel, Trapjes (inequality grid), Kluis (codebreaker), Groeiwoord (anagram ladder), with a mockup at 390 and 1280 in Cortibo's design system, engine licences checked, a build order, and the phone-on-its-side fix; done when merged with every check green"
     status: done
-    evidence: "docs/plans/new-games-2026-12.md and its contact sheet new-games-2026-12.png; mockups design/new-games-2026-12/ (Fable); agy reviewed concepts and sheet (6.5/10, list in the note); the landscape rule proven on the real Legpuzzel and Sudoku pages (landscape-proof.mjs)"
+    evidence: "PR #71: docs/plans/new-games-2026-12.md and its contact sheet new-games-2026-12.png; mockups design/new-games-2026-12/ (Fable); agy reviewed concepts and sheet (6.5/10, list in the note); the landscape rule proven on the real Legpuzzel and Sudoku pages (landscape-proof.mjs)"
   - id: landscape-phone
     title: "A phone on its side (640x360 to 932x430): slim header with a level chip, the board as high as the window, the tools as a 44px icon rail, the bar behind 'Meer'; every game page fits without scrolling; layout.spec.mjs at 640x360, 740x360, 844x390, 915x412"
     status: todo
