@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sudoku liggend · Cortibo (ontwerp)</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <!-- Short landscape: the same rule on Sudoku (640x360): the board a square as high as the stage, the
+       digits as a pad of three by three with the status line over it, the tools in the 44px rail.
+       Sudoku's own markup and styles, untouched; only the layout rule in the style below is new. -->
+  <style>
+    /* =====================================================================================================
+       THE PROPOSED RULE: "short landscape" (a phone on its side) for every game page.
+       Landscape and at most 500px high. The page is exactly the window: a slim header, the stage (the
+       board, as high as the window allows) on the left, and the tools as one vertical rail of 44px icon
+       buttons on the right. The level switch folds into a chip in the header, the bar under the game
+       ("Nieuwe puzzel", "Eigen foto", "Archief") folds behind one "Meer" button at the foot of the rail.
+       A game with keys (Sudoku's digits) gets a third column between the board and the rail.
+       Would live at the end of public/css/klassiek.css, after the wide layout (which starts at 960px wide,
+       so an 844 or 932 wide phone never reaches it).
+       ===================================================================================================== */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .kl[data-game] {
+        --pp: 6px;
+        --gap: 6px;
+        --z-head-h: 40px;
+        --z-btn-h: 44px;
+        --ls-rail: 44px;
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--ls-rail);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "top top" "stage rail";
+        gap: 6px 8px;
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        /* a phone on its side has its notch and its home bar left and right */
+        padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .kl[data-game] > .kl-top { grid-area: top; gap: 8px; }
+      .kl[data-game] > .kl-top h1 { font-size: 1.3rem; }
+      .kl[data-game] > .kl-top .kl-mark { display: block; width: 26px; height: 26px; }
+      .kl[data-game] > .kl-top .kl-timer { height: 34px; min-width: 54px; padding: 0 12px; font-size: 1rem; }
+      .kl[data-game] > main { grid-area: stage; min-height: 0; }
+      /* the tools: one column of icon buttons (their names stay as aria-label and as the popover) */
+      .kl[data-game] > .sd-tools { grid-area: rail; display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding-bottom: 3px; }
+      .kl[data-game] > .sd-tools > * { flex: none; width: var(--ls-rail); height: 44px; min-width: 0; min-height: 0; padding: 0; border-radius: var(--z-radius-s); }
+      .kl[data-game] > .sd-tools > .sc-moves { height: 34px; font-size: 15px; letter-spacing: -.02em; }
+      .kl[data-game] > .sd-tools > .ls-more { margin-top: auto; }
+      /* folded away: the switch (it is the chip in the header), the small lines */
+      .kl[data-game] > :is(.kl-levels, .kl-switches, .kl-meta, .st-rules) { display: none; }
+      .kl[data-game] > .kl-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      /* the bar under the game: a small card that opens from "Meer", beside the rail */
+      .kl[data-game] > .kl-more { display: none; }
+      .kl[data-game] > .kl-more:target, .kl[data-game] > .kl-more[data-open] {
+        position: absolute;
+        right: calc(max(10px, env(safe-area-inset-right)) + var(--ls-rail) + 8px);
+        bottom: max(6px, env(safe-area-inset-bottom));
+        z-index: 5;
+        display: grid;
+        gap: 8px;
+        width: 220px;
+        padding: 10px;
+        border-radius: var(--z-radius-l);
+        background: var(--z-surface);
+        box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 36px -12px var(--z-shade);
+      }
+      .kl[data-game] > .kl-more > :is(.kl-btn, select) { flex: none; width: 100%; justify-content: flex-start; gap: 10px; text-align: left; text-align-last: left; }
+
+      /* a game with keys: the board a square as high as the stage, the keys beside it, the status line
+         over the keys; the three stand together in the middle of the window */
+      .kl[data-game]:has(> .sd-pad) {
+        --ls-stage: calc(100dvh - 61px);
+        grid-template-columns: var(--ls-stage) minmax(132px, 200px) var(--ls-rail);
+        grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+        grid-template-areas: "top top top" "stage . rail" "stage status rail" "stage keys rail" "stage . rail";
+        justify-content: center;
+        column-gap: 10px;
+      }
+      .kl[data-game]:has(> .sd-pad) > .kl-status { grid-area: status; position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; min-height: 0; font-size: 15px; }
+      .kl[data-game] > .sd-pad { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .kl[data-game] > .sd-pad .sd-num { grid-column: auto; min-height: 50px; font-size: 1.4rem; border-radius: var(--z-radius-s); }
+    }
+    /* the level chip in the header (shown only in the short landscape layout): the chosen level and a
+       chevron; it opens the same levels as a small menu */
+    .ls-chip { display: none; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .ls-chip {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 36px;
+        padding: 0 8px 0 12px;
+        border: 0;
+        border-radius: var(--z-radius-s);
+        background: var(--z-surface);
+        box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+        font-size: 15px;
+        font-weight: 650;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .ls-chip .kl-ico { width: 18px; height: 18px; stroke-width: 2.4; color: var(--z-ink-soft); }
+    }
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="sudoku" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="#" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/public/img/marks.svg#sudoku"/></svg>
+      <h1>Sudoku</h1>
+      <!-- the level switch, folded: the same #levels, shown as a chip that opens a small menu -->
+      <button type="button" class="ls-chip" aria-haspopup="menu" aria-label="Niveau: Makkelijk">Makkelijk<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span class="kl-timer" role="timer" aria-label="Tijd">7:05</span>
+      <button type="button" class="kl-back kl-help" aria-label="Uitleg" data-tip="Uitleg">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="true">Makkelijk</button><button type="button" aria-pressed="false" data-locked="true">Normaal<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">Moeilijk<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <main>
+      <div class="kl-panel">
+        <div class="sd-grid" role="group" aria-label="Sudoku, 9 bij 9.">
+          <button type="button" class="sd-cell given" data-r="0" data-c="0" tabindex="-1" aria-label="rij 1, kolom 1: 5, gegeven">5</button><button type="button" class="sd-cell" data-r="0" data-c="1" tabindex="-1" aria-label="rij 1, kolom 2: 3">3</button><button type="button" class="sd-cell given" data-r="0" data-c="2" tabindex="-1" aria-label="rij 1, kolom 3: 7, gegeven">7</button><button type="button" class="sd-cell" data-r="0" data-c="3" tabindex="-1" aria-label="rij 1, kolom 4: leeg"></button><button type="button" class="sd-cell given peer" data-r="0" data-c="4" tabindex="-1" aria-label="rij 1, kolom 5: 4, gegeven">4</button><button type="button" class="sd-cell given" data-r="0" data-c="5" tabindex="-1" aria-label="rij 1, kolom 6: 6, gegeven">6</button><button type="button" class="sd-cell given" data-r="0" data-c="6" tabindex="-1" aria-label="rij 1, kolom 7: 9, gegeven">9</button><button type="button" class="sd-cell" data-r="0" data-c="7" tabindex="-1" aria-label="rij 1, kolom 8: leeg"></button><button type="button" class="sd-cell given" data-r="0" data-c="8" tabindex="-1" aria-label="rij 1, kolom 9: 2, gegeven">2</button>
+          <button type="button" class="sd-cell" data-r="1" data-c="0" tabindex="-1" aria-label="rij 2, kolom 1: leeg"></button><button type="button" class="sd-cell given" data-r="1" data-c="1" tabindex="-1" aria-label="rij 2, kolom 2: 4, gegeven">4</button><button type="button" class="sd-cell given" data-r="1" data-c="2" tabindex="-1" aria-label="rij 2, kolom 3: 1, gegeven">1</button><button type="button" class="sd-cell" data-r="1" data-c="3" tabindex="-1" aria-label="rij 2, kolom 4: leeg"></button><button type="button" class="sd-cell given peer" data-r="1" data-c="4" tabindex="-1" aria-label="rij 2, kolom 5: 5, gegeven">5</button><button type="button" class="sd-cell" data-r="1" data-c="5" tabindex="-1" aria-label="rij 2, kolom 6: leeg"></button><button type="button" class="sd-cell given" data-r="1" data-c="6" tabindex="-1" aria-label="rij 2, kolom 7: 8, gegeven">8</button><button type="button" class="sd-cell" data-r="1" data-c="7" tabindex="-1" aria-label="rij 2, kolom 8: leeg"></button><button type="button" class="sd-cell given" data-r="1" data-c="8" tabindex="-1" aria-label="rij 2, kolom 9: 6, gegeven">6</button>
+          <button type="button" class="sd-cell" data-r="2" data-c="0" tabindex="-1" aria-label="rij 3, kolom 1: leeg"></button><button type="button" class="sd-cell" data-r="2" data-c="1" tabindex="-1" aria-label="rij 3, kolom 2: leeg"></button><button type="button" class="sd-cell given" data-r="2" data-c="2" tabindex="-1" aria-label="rij 3, kolom 3: 2, gegeven">2</button><button type="button" class="sd-cell given" data-r="2" data-c="3" tabindex="-1" aria-label="rij 3, kolom 4: 3, gegeven">3</button><button type="button" class="sd-cell peer" data-r="2" data-c="4" tabindex="-1" aria-label="rij 3, kolom 5: leeg"></button><button type="button" class="sd-cell" data-r="2" data-c="5" tabindex="-1" aria-label="rij 3, kolom 6: leeg"></button><button type="button" class="sd-cell" data-r="2" data-c="6" tabindex="-1" aria-label="rij 3, kolom 7: leeg"></button><button type="button" class="sd-cell given" data-r="2" data-c="7" tabindex="-1" aria-label="rij 3, kolom 8: 4, gegeven">4</button><button type="button" class="sd-cell" data-r="2" data-c="8" tabindex="-1" aria-label="rij 3, kolom 9: leeg"></button>
+          <button type="button" class="sd-cell peer" data-r="3" data-c="0" tabindex="-1" aria-label="rij 4, kolom 1: 7">7</button><button type="button" class="sd-cell peer" data-r="3" data-c="1" tabindex="-1" aria-label="rij 4, kolom 2: leeg"></button><button type="button" class="sd-cell peer" data-r="3" data-c="2" tabindex="-1" aria-label="rij 4, kolom 3: leeg"></button><button type="button" class="sd-cell given peer" data-r="3" data-c="3" tabindex="-1" aria-label="rij 4, kolom 4: 2, gegeven">2</button><button type="button" class="sd-cell sel" data-r="3" data-c="4" tabindex="-1" aria-label="rij 4, kolom 5: leeg"></button><button type="button" class="sd-cell peer" data-r="3" data-c="5" tabindex="-1" aria-label="rij 4, kolom 6: leeg"></button><button type="button" class="sd-cell peer" data-r="3" data-c="6" tabindex="-1" aria-label="rij 4, kolom 7: leeg"></button><button type="button" class="sd-cell peer" data-r="3" data-c="7" tabindex="-1" aria-label="rij 4, kolom 8: leeg"></button><button type="button" class="sd-cell given peer" data-r="3" data-c="8" tabindex="-1" aria-label="rij 4, kolom 9: 1, gegeven">1</button>
+          <button type="button" class="sd-cell" data-r="4" data-c="0" tabindex="-1" aria-label="rij 5, kolom 1: leeg"></button><button type="button" class="sd-cell given" data-r="4" data-c="1" tabindex="-1" aria-label="rij 5, kolom 2: 9, gegeven">9</button><button type="button" class="sd-cell given" data-r="4" data-c="2" tabindex="-1" aria-label="rij 5, kolom 3: 5, gegeven">5</button><button type="button" class="sd-cell given peer" data-r="4" data-c="3" tabindex="-1" aria-label="rij 5, kolom 4: 6, gegeven">6</button><button type="button" class="sd-cell given peer" data-r="4" data-c="4" tabindex="-1" aria-label="rij 5, kolom 5: 7, gegeven">7</button><button type="button" class="sd-cell given peer" data-r="4" data-c="5" tabindex="-1" aria-label="rij 5, kolom 6: 4, gegeven">4</button><button type="button" class="sd-cell given" data-r="4" data-c="6" tabindex="-1" aria-label="rij 5, kolom 7: 3, gegeven">3</button><button type="button" class="sd-cell given" data-r="4" data-c="7" tabindex="-1" aria-label="rij 5, kolom 8: 2, gegeven">2</button><button type="button" class="sd-cell" data-r="4" data-c="8" tabindex="-1" aria-label="rij 5, kolom 9: leeg"></button>
+          <button type="button" class="sd-cell given" data-r="5" data-c="0" tabindex="-1" aria-label="rij 6, kolom 1: 6, gegeven">6</button><button type="button" class="sd-cell" data-r="5" data-c="1" tabindex="-1" aria-label="rij 6, kolom 2: leeg"></button><button type="button" class="sd-cell" data-r="5" data-c="2" tabindex="-1" aria-label="rij 6, kolom 3: 4">4</button><button type="button" class="sd-cell peer" data-r="5" data-c="3" tabindex="-1" aria-label="rij 6, kolom 4: leeg"></button><button type="button" class="sd-cell peer" data-r="5" data-c="4" tabindex="-1" aria-label="rij 6, kolom 5: leeg"></button><button type="button" class="sd-cell given peer" data-r="5" data-c="5" tabindex="-1" aria-label="rij 6, kolom 6: 3, gegeven">3</button><button type="button" class="sd-cell" data-r="5" data-c="6" tabindex="-1" aria-label="rij 6, kolom 7: leeg"></button><button type="button" class="sd-cell" data-r="5" data-c="7" tabindex="-1" aria-label="rij 6, kolom 8: leeg"></button><button type="button" class="sd-cell" data-r="5" data-c="8" tabindex="-1" aria-label="rij 6, kolom 9: leeg"></button>
+          <button type="button" class="sd-cell" data-r="6" data-c="0" tabindex="-1" aria-label="rij 7, kolom 1: leeg"></button><button type="button" class="sd-cell given" data-r="6" data-c="1" tabindex="-1" aria-label="rij 7, kolom 2: 7, gegeven">7</button><button type="button" class="sd-cell" data-r="6" data-c="2" tabindex="-1" aria-label="rij 7, kolom 3: leeg"></button><button type="button" class="sd-cell" data-r="6" data-c="3" tabindex="-1" aria-label="rij 7, kolom 4: leeg"></button><button type="button" class="sd-cell peer" data-r="6" data-c="4" tabindex="-1" aria-label="rij 7, kolom 5: leeg"></button><button type="button" class="sd-cell given" data-r="6" data-c="5" tabindex="-1" aria-label="rij 7, kolom 6: 1, gegeven">1</button><button type="button" class="sd-cell given" data-r="6" data-c="6" tabindex="-1" aria-label="rij 7, kolom 7: 6, gegeven">6</button><button type="button" class="sd-cell" data-r="6" data-c="7" tabindex="-1" aria-label="rij 7, kolom 8: leeg"></button><button type="button" class="sd-cell" data-r="6" data-c="8" tabindex="-1" aria-label="rij 7, kolom 9: leeg"></button>
+          <button type="button" class="sd-cell given" data-r="7" data-c="0" tabindex="-1" aria-label="rij 8, kolom 1: 2, gegeven">2</button><button type="button" class="sd-cell" data-r="7" data-c="1" tabindex="-1" aria-label="rij 8, kolom 2: leeg"></button><button type="button" class="sd-cell given" data-r="7" data-c="2" tabindex="-1" aria-label="rij 8, kolom 3: 6, gegeven">6</button><button type="button" class="sd-cell" data-r="7" data-c="3" tabindex="-1" aria-label="rij 8, kolom 4: leeg"></button><button type="button" class="sd-cell given peer" data-r="7" data-c="4" tabindex="-1" aria-label="rij 8, kolom 5: 3, gegeven">3</button><button type="button" class="sd-cell" data-r="7" data-c="5" tabindex="-1" aria-label="rij 8, kolom 6: leeg"></button><button type="button" class="sd-cell given" data-r="7" data-c="6" tabindex="-1" aria-label="rij 8, kolom 7: 7, gegeven">7</button><button type="button" class="sd-cell given" data-r="7" data-c="7" tabindex="-1" aria-label="rij 8, kolom 8: 8, gegeven">8</button><button type="button" class="sd-cell" data-r="7" data-c="8" tabindex="-1" aria-label="rij 8, kolom 9: leeg"></button>
+          <button type="button" class="sd-cell given" data-r="8" data-c="0" tabindex="-1" aria-label="rij 9, kolom 1: 4, gegeven">4</button><button type="button" class="sd-cell" data-r="8" data-c="1" tabindex="-1" aria-label="rij 9, kolom 2: leeg"></button><button type="button" class="sd-cell given" data-r="8" data-c="2" tabindex="-1" aria-label="rij 9, kolom 3: 9, gegeven">9</button><button type="button" class="sd-cell given" data-r="8" data-c="3" tabindex="-1" aria-label="rij 9, kolom 4: 7, gegeven">7</button><button type="button" class="sd-cell given peer" data-r="8" data-c="4" tabindex="-1" aria-label="rij 9, kolom 5: 6, gegeven">6</button><button type="button" class="sd-cell" data-r="8" data-c="5" tabindex="-1" aria-label="rij 9, kolom 6: leeg"></button><button type="button" class="sd-cell given" data-r="8" data-c="6" tabindex="-1" aria-label="rij 9, kolom 7: 2, gegeven">2</button><button type="button" class="sd-cell" data-r="8" data-c="7" tabindex="-1" aria-label="rij 9, kolom 8: leeg"></button><button type="button" class="sd-cell given" data-r="8" data-c="8" tabindex="-1" aria-label="rij 9, kolom 9: 3, gegeven">3</button>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite">39 vakjes te gaan.</p>
+    <div class="sd-pad" role="group" aria-label="Cijfers"><button type="button" class="sd-num">1</button><button type="button" class="sd-num">2</button><button type="button" class="sd-num">3</button><button type="button" class="sd-num">4</button><button type="button" class="sd-num">5</button><button type="button" class="sd-num">6</button><button type="button" class="sd-num">7</button><button type="button" class="sd-num">8</button><button type="button" class="sd-num">9</button></div>
+    <div class="sd-tools" data-icons>
+      <button type="button" class="kl-btn" data-icon="note" aria-label="Notities" data-tip="Notities" aria-pressed="false"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1 10.6-10.6-3.2-3.2L5 15.8z"/><path d="M14 7l3 3"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="erase" aria-label="Wissen" data-tip="Wissen"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <a class="kl-btn ls-more" href="#meer" role="button" aria-haspopup="menu" aria-label="Meer" data-tip="Meer"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/></svg></a>
+    </div>
+    <section class="kl-more" id="meer" aria-label="Meer puzzels"><button type="button" class="kl-btn kl-primary"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nieuwe puzzel</button><select aria-label="Archief (volledige versie): kies een dag" data-locked><option>Archief</option></select></section>
+  </div>
+</body>
+</html>

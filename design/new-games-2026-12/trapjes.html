@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trapjes · Cortibo (ontwerp)</title>
+  <meta name="description" content="Elk cijfer één keer per rij en kolom, en de tekens tussen de vakjes kloppen.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <!-- Trapjes: design mockup (static, no game logic). 5 x 5 as a player with the full version sees it
+       (4 x 4 is the free level). The digits fit one real solution; the 4 and 3 in row 3 are the player's
+       mistake: the sign between them says "smaller than", so the sign and both squares turn the bad colour. -->
+  <style>
+    /* ---- the puzzle's colour (would move to public/css/zirabo.css): strong, soft, ink (text on soft), on (text on strong) ---- */
+    :root { --z-trapjes: #4b7a1c; --z-trapjes-soft: #e2efd0; --z-trapjes-ink: #33560f; --z-trapjes-on: #ffffff; }
+    /* dark: proposed values, not looked at in this round */
+    :root[data-theme="dark"] { --z-trapjes: #a3d16b; --z-trapjes-soft: #232f14; --z-trapjes-ink: #cbe8a4; --z-trapjes-on: #13161d; }
+    [data-game="trapjes"] { --accent: var(--z-trapjes); --accent-soft: var(--z-trapjes-soft); --accent-ink: var(--z-trapjes-ink); --accent-on: var(--z-trapjes-on); }
+    /* mockup only: the home tile, shown with #tegel behind the address */
+    .mk-tile { display: none; }
+    .mk-tile:target { display: grid; place-items: center; position: fixed; inset: 0; z-index: 20; background: var(--z-bg); }
+    .mk-tile .z-tile { width: 180px; }
+
+    /* ---- Trapjes: N x N squares with room between them for the signs. Every square is a quiet sunk
+       cell; a sign is a small drawn chevron that opens toward the bigger digit. ---- */
+    .kl-panel > .tr-grid { width: min(var(--bw), var(--bh), var(--board-max, 620px)); flex: none; container-type: inline-size; }
+    .tr-grid {
+      --n: 5;
+      display: grid;
+      /* a square, a gap for a sign, a square, ... */
+      grid-template-columns: repeat(calc(var(--n) - 1), minmax(0, 1fr) minmax(0, .34fr)) minmax(0, 1fr);
+      grid-template-rows: repeat(calc(var(--n) - 1), minmax(0, 1fr) minmax(0, .34fr)) minmax(0, 1fr);
+      aspect-ratio: 1;
+    }
+    .tr-c {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--z-radius-xs);
+      background: var(--z-surface);
+      box-shadow: inset 0 0 0 1.5px var(--z-line), inset 0 3px 4px -3px var(--z-shade);
+      font-size: 9cqw;
+      font-weight: 500;
+      color: var(--accent-ink);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .tr-c.given { background: color-mix(in srgb, var(--z-surface-2) 70%, var(--z-surface)); color: var(--z-ink); font-weight: 700; }
+    .tr-c.sel { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); }
+    .tr-c.conflict { color: var(--z-bad); box-shadow: inset 0 0 0 2.5px var(--z-bad); }
+    .tr-c .sd-notes { font-size: max(9px, 3.4cqw); padding: 10%; }
+    /* the signs: one chevron, turned four ways */
+    .tr-s { position: relative; min-width: 0; min-height: 0; color: var(--accent); }
+    .tr-s svg { position: absolute; inset: 0; margin: auto; width: 2.9cqw; height: 4.8cqw; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .tr-s.gt svg { transform: scaleX(-1); }
+    .tr-s.up svg { transform: rotate(90deg); }
+    .tr-s.dn svg { transform: rotate(-90deg); }
+    /* a sign that does not hold: the bad colour, on a small plate so it reads without the colour too */
+    .tr-s.conflict { color: var(--z-bad); }
+    .tr-s.conflict svg { stroke-width: 4; }
+    .tr-s.conflict { margin: 18% 0; border-radius: 6px; background: color-mix(in srgb, var(--z-bad) 14%, var(--z-surface)); }
+
+    /* the pad: 1 to N in one row (also in the rail on a wide screen) */
+    .kl[data-game="trapjes"] > .sd-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .kl[data-game="trapjes"] > .sd-pad .sd-num { grid-column: auto; }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="trapjes" data-kiss data-notes="false">
+    <header class="kl-top">
+      <a class="kl-back" href="#" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="4.5" y="15" width="16" height="18" rx="4.5" stroke="currentColor" stroke-width="3"/><rect x="29.5" y="15" width="16" height="18" rx="4.5" fill="currentColor" opacity=".3" stroke="none"/><rect x="29.5" y="15" width="16" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M27 19.5L23 24l4 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1>Trapjes</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">3:08</span>
+      <button type="button" class="kl-back kl-help" aria-label="Uitleg" data-tip="Uitleg">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="false">4 × 4</button><button type="button" aria-pressed="true">5 × 5</button><button type="button" aria-pressed="false" data-locked="true">6 × 6<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">7 × 7<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <main>
+      <div class="kl-panel">
+        <div class="tr-grid" style="--n: 5" role="group" aria-label="Trapjes, 5 bij 5. Pijltjes verplaatsen, cijfers vullen in, N wisselt het potlood.">
+          <button type="button" class="tr-c" style="grid-area: 1 / 1" aria-label="rij 1, kolom 1: 3">3</button>
+          <span class="tr-s gt" style="grid-area: 1 / 2" role="img" aria-label="groter dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <span class="tr-s v up" style="grid-area: 2 / 1" role="img" aria-label="boven kleiner dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 1 / 3" aria-label="rij 1, kolom 2: 1">1</button>
+          <button type="button" class="tr-c given" style="grid-area: 1 / 5" aria-label="rij 1, kolom 3: 4, gegeven">4</button>
+          <span class="tr-s lt" style="grid-area: 1 / 6" role="img" aria-label="kleiner dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 1 / 7" aria-label="rij 1, kolom 4: 5">5</button>
+          <span class="tr-s v dn" style="grid-area: 2 / 7" role="img" aria-label="boven groter dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 1 / 9" aria-label="rij 1, kolom 5: leeg"></button>
+          <button type="button" class="tr-c" style="grid-area: 3 / 1" aria-label="rij 2, kolom 1: 5">5</button>
+          <button type="button" class="tr-c given" style="grid-area: 3 / 3" aria-label="rij 2, kolom 2: 4, gegeven">4</button>
+          <span class="tr-s gt" style="grid-area: 3 / 4" role="img" aria-label="groter dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 3 / 5" aria-label="rij 2, kolom 3: leeg"></button>
+          <span class="tr-s v up" style="grid-area: 4 / 5" role="img" aria-label="boven kleiner dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 3 / 7" aria-label="rij 2, kolom 4: potlood 1 en 2"><span class="sd-notes"><span>1</span><span>2</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></button>
+          <span class="tr-s lt" style="grid-area: 3 / 8" role="img" aria-label="kleiner dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 3 / 9" aria-label="rij 2, kolom 5: leeg"></button>
+          <button type="button" class="tr-c given" style="grid-area: 5 / 1" aria-label="rij 3, kolom 1: 1, gegeven">1</button>
+          <button type="button" class="tr-c" style="grid-area: 5 / 3" aria-label="rij 3, kolom 2: 2">2</button>
+          <span class="tr-s v up" style="grid-area: 6 / 3" role="img" aria-label="boven kleiner dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 5 / 5" aria-label="rij 3, kolom 3: 5">5</button>
+          <button type="button" class="tr-c conflict" style="grid-area: 5 / 7" aria-label="rij 3, kolom 4: 4, klopt niet met het teken">4</button>
+          <span class="tr-s lt conflict" style="grid-area: 5 / 8" role="img" aria-label="kleiner dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c conflict" style="grid-area: 5 / 9" aria-label="rij 3, kolom 5: 3, klopt niet met het teken">3</button>
+          <span class="tr-s v dn" style="grid-area: 6 / 9" role="img" aria-label="boven groter dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 7 / 1" aria-label="rij 4, kolom 1: leeg"></button>
+          <span class="tr-s lt" style="grid-area: 7 / 2" role="img" aria-label="kleiner dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c sel" style="grid-area: 7 / 3" aria-label="rij 4, kolom 2: leeg"></button>
+          <button type="button" class="tr-c" style="grid-area: 7 / 5" aria-label="rij 4, kolom 3: leeg"></button>
+          <span class="tr-s v dn" style="grid-area: 8 / 5" role="img" aria-label="boven groter dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 7 / 7" aria-label="rij 4, kolom 4: leeg"></button>
+          <span class="tr-s v up" style="grid-area: 8 / 7" role="img" aria-label="boven kleiner dan onder"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c given" style="grid-area: 7 / 9" aria-label="rij 4, kolom 5: 1, gegeven">1</button>
+          <button type="button" class="tr-c" style="grid-area: 9 / 1" aria-label="rij 5, kolom 1: leeg"></button>
+          <button type="button" class="tr-c" style="grid-area: 9 / 3" aria-label="rij 5, kolom 2: leeg"></button>
+          <button type="button" class="tr-c" style="grid-area: 9 / 5" aria-label="rij 5, kolom 3: 1">1</button>
+          <span class="tr-s lt" style="grid-area: 9 / 6" role="img" aria-label="kleiner dan"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M9.5 3L2.5 10l7 7"/></svg></span>
+          <button type="button" class="tr-c" style="grid-area: 9 / 7" aria-label="rij 5, kolom 4: leeg"></button>
+          <button type="button" class="tr-c given" style="grid-area: 9 / 9" aria-label="rij 5, kolom 5: 5, gegeven">5</button>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite">4 is niet kleiner dan 3.</p>
+    <div class="sd-pad" role="group" aria-label="Cijfers"><button type="button" class="sd-num">1</button><button type="button" class="sd-num">2</button><button type="button" class="sd-num">3</button><button type="button" class="sd-num">4</button><button type="button" class="sd-num">5</button></div>
+    <div class="sd-tools" data-icons>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="note" aria-label="Potlood" data-tip="Potlood" aria-pressed="false"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1 10.6-10.6-3.2-3.2L5 15.8z"/><path d="M14 7l3 3"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="erase" aria-label="Wissen" data-tip="Wissen"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+    </div>
+    <section class="kl-more" aria-label="Meer puzzels"><button type="button" class="kl-btn kl-primary">Nieuwe puzzel</button><select aria-label="Archief (volledige versie): kies een dag" data-locked><option>Archief</option></select></section>
+  </div>
+  <!-- mockup only: the home tile with the puzzle's drawing (open the page with #tegel) -->
+  <aside class="mk-tile" id="tegel" data-game="trapjes"><div class="z-tile"><a class="z-play" href="#"><svg class="z-art" viewBox="0 0 120 120" aria-hidden="true"><rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/><rect class="a-paper" x="20" y="20" width="32" height="32" rx="8"/><rect class="a-paper" x="68" y="20" width="32" height="32" rx="8"/><rect class="a-paper" x="20" y="68" width="32" height="32" rx="8"/><rect class="a-pick" x="68" y="68" width="32" height="32" rx="8"/><rect class="a-frame" x="20" y="20" width="32" height="32" rx="8"/><rect class="a-frame" x="68" y="20" width="32" height="32" rx="8"/><rect class="a-frame" x="20" y="68" width="32" height="32" rx="8"/><rect class="a-frame" x="68" y="68" width="32" height="32" rx="8"/><path class="a-trail" style="opacity:1" d="M63.5 29l-7 7 7 7M29 56.5l7 7 7-7M63.5 77l-7 7 7 7"/><g class="a-letter"><text x="36" y="37">2</text><text x="84" y="37">4</text><text x="36" y="85">1</text><text x="84" y="85" class="a-hot">3</text></g></svg><span class="z-name">Trapjes</span></a></div></aside>
+</body>
+</html>

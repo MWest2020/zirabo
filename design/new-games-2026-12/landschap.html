@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Legpuzzel liggend · Cortibo (ontwerp)</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <!-- Short landscape: design mockup of Legpuzzel on a phone on its side (640x360, 844x390). Static: the
+       pieces are simple shapes (one round knob per side) cut from the real picture; the layout rule in the
+       first block of the style is the proposal, the second block is only this mockup's table.
+       Today the same page is 562px high in a 360px window: the tools and the bar are below the fold.
+       Open with #meer to see the "Meer" card. -->
+  <style>
+    /* =====================================================================================================
+       THE PROPOSED RULE: "short landscape" (a phone on its side) for every game page.
+       Landscape and at most 500px high. The page is exactly the window: a slim header, the stage (the
+       board, as high as the window allows) on the left, and the tools as one vertical rail of 44px icon
+       buttons on the right. The level switch folds into a chip in the header, the bar under the game
+       ("Nieuwe puzzel", "Eigen foto", "Archief") folds behind one "Meer" button at the foot of the rail.
+       A game with keys (Sudoku's digits) gets a third column between the board and the rail.
+       Would live at the end of public/css/klassiek.css, after the wide layout (which starts at 960px wide,
+       so an 844 or 932 wide phone never reaches it).
+       ===================================================================================================== */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .kl[data-game] {
+        --pp: 6px;
+        --gap: 6px;
+        --z-head-h: 40px;
+        --z-btn-h: 44px;
+        --ls-rail: 44px;
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--ls-rail);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "top top" "stage rail";
+        gap: 6px 8px;
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        /* a phone on its side has its notch and its home bar left and right */
+        padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .kl[data-game] > .kl-top { grid-area: top; gap: 8px; }
+      .kl[data-game] > .kl-top h1 { font-size: 1.3rem; }
+      .kl[data-game] > .kl-top .kl-mark { display: block; width: 26px; height: 26px; }
+      .kl[data-game] > .kl-top .kl-timer { height: 34px; min-width: 54px; padding: 0 12px; font-size: 1rem; }
+      .kl[data-game] > main { grid-area: stage; min-height: 0; }
+      /* the tools: one column of icon buttons (their names stay as aria-label and as the popover) */
+      .kl[data-game] > .sd-tools { grid-area: rail; display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding-bottom: 3px; }
+      .kl[data-game] > .sd-tools > * { flex: none; width: var(--ls-rail); height: 44px; min-width: 0; min-height: 0; padding: 0; border-radius: var(--z-radius-s); }
+      .kl[data-game] > .sd-tools > .sc-moves { height: 34px; font-size: 15px; letter-spacing: -.02em; }
+      .kl[data-game] > .sd-tools > .ls-more { margin-top: auto; }
+      /* folded away: the switch (it is the chip in the header), the small lines */
+      .kl[data-game] > :is(.kl-levels, .kl-switches, .kl-meta, .st-rules) { display: none; }
+      .kl[data-game] > .kl-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      /* the bar under the game: a small card that opens from "Meer", beside the rail */
+      .kl[data-game] > .kl-more { display: none; }
+      .kl[data-game] > .kl-more:target, .kl[data-game] > .kl-more[data-open] {
+        position: absolute;
+        right: calc(max(10px, env(safe-area-inset-right)) + var(--ls-rail) + 8px);
+        bottom: max(6px, env(safe-area-inset-bottom));
+        z-index: 5;
+        display: grid;
+        gap: 8px;
+        width: 220px;
+        padding: 10px;
+        border-radius: var(--z-radius-l);
+        background: var(--z-surface);
+        box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 36px -12px var(--z-shade);
+      }
+      .kl[data-game] > .kl-more > :is(.kl-btn, select) { flex: none; width: 100%; justify-content: flex-start; gap: 10px; text-align: left; text-align-last: left; }
+
+      /* a game with keys: the board a square as high as the stage, the keys beside it, the status line
+         over the keys; the three stand together in the middle of the window */
+      .kl[data-game]:has(> .sd-pad) {
+        --ls-stage: calc(100dvh - 61px);
+        grid-template-columns: var(--ls-stage) minmax(132px, 200px) var(--ls-rail);
+        grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+        grid-template-areas: "top top top" "stage . rail" "stage status rail" "stage keys rail" "stage . rail";
+        justify-content: center;
+        column-gap: 10px;
+      }
+      .kl[data-game]:has(> .sd-pad) > .kl-status { grid-area: status; position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; min-height: 0; font-size: 15px; }
+      .kl[data-game] > .sd-pad { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .kl[data-game] > .sd-pad .sd-num { grid-column: auto; min-height: 50px; font-size: 1.4rem; border-radius: var(--z-radius-s); }
+    }
+    /* the level chip in the header (shown only in the short landscape layout): the chosen level and a
+       chevron; it opens the same levels as a small menu */
+    .ls-chip { display: none; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .ls-chip {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 36px;
+        padding: 0 8px 0 12px;
+        border: 0;
+        border-radius: var(--z-radius-s);
+        background: var(--z-surface);
+        box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+        font-size: 15px;
+        font-weight: 650;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .ls-chip .kl-ico { width: 18px; height: 18px; stroke-width: 2.4; color: var(--z-ink-soft); }
+    }
+
+    /* ---- mockup only: a simple table for Legpuzzel (the real one lays its pieces out in script). The
+       board takes the stage's full height on the left, the loose pieces lie beside it. ---- */
+    .ls-table { --u: .25cqh; display: flex; gap: 10px; width: var(--bw); height: var(--bh); container-type: size; }
+    .ls-table > .ls-board { position: relative; flex: none; height: 100cqh; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 2px; background: var(--z-surface-2); box-shadow: inset 0 0 0 1px var(--z-rim), inset 0 2px 6px -3px var(--z-shade); }
+    .ls-ghost { position: absolute; inset: 0; background: url("/public/klassiek/legpuzzel/img/bos.jpg") center / 100% 100% no-repeat; opacity: .24; filter: saturate(.6); border-radius: 2px; }
+    .ls-piece { --k: 1; flex: none; width: calc(115 * var(--u) * var(--k)); height: calc(140 * var(--u) * var(--k)); filter: drop-shadow(0 2px 2px rgb(0 0 0 / .28)); cursor: grab; }
+    .ls-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .ls-piece .lp-cut { fill: none; stroke: rgb(255 255 255 / .5); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+    .ls-piece.placed { position: absolute; filter: none; }
+    .ls-piece.placed .lp-cut { stroke: rgb(255 255 255 / .18); }
+    .ls-piece.picked .lp-cut { stroke: var(--accent); stroke-width: 3px; }
+    .ls-tray { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0; }
+    .ls-tray .ls-piece { --k: .9; margin: calc(-7 * var(--u) * var(--k)) calc(-6 * var(--u) * var(--k)); }
+    .ls-defs { position: absolute; width: 0; height: 0; }
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="legpuzzel" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="#" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/public/img/marks.svg#legpuzzel"/></svg>
+      <h1>Legpuzzel</h1>
+      <!-- the level switch, folded: the same #levels, shown as a chip that opens a small menu -->
+      <button type="button" class="ls-chip" aria-haspopup="menu" aria-label="Niveau: 16 stukjes">16 stukjes<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span class="kl-timer" role="timer" aria-label="Tijd">3:12</span>
+      <button type="button" class="kl-back kl-help" aria-label="Uitleg" data-tip="Uitleg">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Aantal stukjes"><button type="button" aria-pressed="true">16 stukjes</button><button type="button" aria-pressed="false" data-locked="true">32<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <main>
+      <div class="kl-panel lp-main">
+        <svg class="ls-defs" aria-hidden="true" focusable="false"><defs><pattern id="lsPic" patternUnits="userSpaceOnUse" x="0" y="0" width="300" height="400"><image x="0" y="0" width="300" height="400" preserveAspectRatio="none" href="/public/klassiek/legpuzzel/img/bos.jpg"/></pattern></defs></svg>
+        <div class="ls-table" role="group" aria-label="De tafel met de plaat en de losse stukjes.">
+          <div class="ls-board">
+            <div class="ls-ghost" aria-hidden="true"></div>
+            <div class="ls-piece placed" role="button" tabindex="-1" aria-label="Stukje 1 van 16" style="left: calc(-20 * var(--u)); top: calc(-20 * var(--u))"><svg viewBox="-20 -20 115 140" aria-hidden="true"><path class="lp-face" d="M0 0L75 0L75 43 A10 10 0 1 0 75 57 L75 100L44.5 100 A10 10 0 1 1 30.5 100 L0 100L0 0Z" fill="url(#lsPic)"/><path class="lp-cut" d="M0 0L75 0L75 43 A10 10 0 1 0 75 57 L75 100L44.5 100 A10 10 0 1 1 30.5 100 L0 100L0 0Z"/></svg></div>
+            <div class="ls-piece placed" role="button" tabindex="-1" aria-label="Stukje 2 van 16" style="left: calc(55 * var(--u)); top: calc(-20 * var(--u))"><svg viewBox="55 -20 115 140" aria-hidden="true"><path class="lp-face" d="M75 0L150 0L150 43 A10 10 0 1 1 150 57 L150 100L119.5 100 A10 10 0 1 1 105.5 100 L75 100L75 57 A10 10 0 1 1 75 43 L75 0Z" fill="url(#lsPic)"/><path class="lp-cut" d="M75 0L150 0L150 43 A10 10 0 1 1 150 57 L150 100L119.5 100 A10 10 0 1 1 105.5 100 L75 100L75 57 A10 10 0 1 1 75 43 L75 0Z"/></svg></div>
+            <div class="ls-piece placed" role="button" tabindex="-1" aria-label="Stukje 5 van 16" style="left: calc(-20 * var(--u)); top: calc(80 * var(--u))"><svg viewBox="-20 80 115 140" aria-hidden="true"><path class="lp-face" d="M0 100L30.5 100 A10 10 0 1 0 44.5 100 L75 100L75 143 A10 10 0 1 0 75 157 L75 200L44.5 200 A10 10 0 1 1 30.5 200 L0 200L0 100Z" fill="url(#lsPic)"/><path class="lp-cut" d="M0 100L30.5 100 A10 10 0 1 0 44.5 100 L75 100L75 143 A10 10 0 1 0 75 157 L75 200L44.5 200 A10 10 0 1 1 30.5 200 L0 200L0 100Z"/></svg></div>
+            <div class="ls-piece placed" role="button" tabindex="-1" aria-label="Stukje 16 van 16" style="left: calc(205 * var(--u)); top: calc(280 * var(--u))"><svg viewBox="205 280 115 140" aria-hidden="true"><path class="lp-face" d="M225 300L255.5 300 A10 10 0 1 0 269.5 300 L300 300L300 400L225 400L225 357 A10 10 0 1 0 225 343 L225 300Z" fill="url(#lsPic)"/><path class="lp-cut" d="M225 300L255.5 300 A10 10 0 1 0 269.5 300 L300 300L300 400L225 400L225 357 A10 10 0 1 0 225 343 L225 300Z"/></svg></div>
+            <div class="ls-piece placed" role="button" tabindex="-1" aria-label="Stukje 15 van 16" style="left: calc(130 * var(--u)); top: calc(280 * var(--u))"><svg viewBox="130 280 115 140" aria-hidden="true"><path class="lp-face" d="M150 300L180.5 300 A10 10 0 1 0 194.5 300 L225 300L225 343 A10 10 0 1 1 225 357 L225 400L150 400L150 357 A10 10 0 1 0 150 343 L150 300Z" fill="url(#lsPic)"/><path class="lp-cut" d="M150 300L180.5 300 A10 10 0 1 0 194.5 300 L225 300L225 343 A10 10 0 1 1 225 357 L225 400L150 400L150 357 A10 10 0 1 0 150 343 L150 300Z"/></svg></div>
+            <div class="ls-piece placed" role="button" tabindex="-1" aria-label="Stukje 12 van 16" style="left: calc(205 * var(--u)); top: calc(180 * var(--u))"><svg viewBox="205 180 115 140" aria-hidden="true"><path class="lp-face" d="M225 200L255.5 200 A10 10 0 1 1 269.5 200 L300 200L300 300L269.5 300 A10 10 0 1 1 255.5 300 L225 300L225 257 A10 10 0 1 0 225 243 L225 200Z" fill="url(#lsPic)"/><path class="lp-cut" d="M225 200L255.5 200 A10 10 0 1 1 269.5 200 L300 200L300 300L269.5 300 A10 10 0 1 1 255.5 300 L225 300L225 257 A10 10 0 1 0 225 243 L225 200Z"/></svg></div>
+          </div>
+          <div class="ls-tray">
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 11 van 16"><svg viewBox="130 180 115 140" aria-hidden="true"><path class="lp-face" d="M150 200L180.5 200 A10 10 0 1 0 194.5 200 L225 200L225 243 A10 10 0 1 1 225 257 L225 300L194.5 300 A10 10 0 1 1 180.5 300 L150 300L150 257 A10 10 0 1 0 150 243 L150 200Z" fill="url(#lsPic)"/><path class="lp-cut" d="M150 200L180.5 200 A10 10 0 1 0 194.5 200 L225 200L225 243 A10 10 0 1 1 225 257 L225 300L194.5 300 A10 10 0 1 1 180.5 300 L150 300L150 257 A10 10 0 1 0 150 243 L150 200Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 3 van 16"><svg viewBox="130 -20 115 140" aria-hidden="true"><path class="lp-face" d="M150 0L225 0L225 43 A10 10 0 1 1 225 57 L225 100L194.5 100 A10 10 0 1 0 180.5 100 L150 100L150 57 A10 10 0 1 0 150 43 L150 0Z" fill="url(#lsPic)"/><path class="lp-cut" d="M150 0L225 0L225 43 A10 10 0 1 1 225 57 L225 100L194.5 100 A10 10 0 1 0 180.5 100 L150 100L150 57 A10 10 0 1 0 150 43 L150 0Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 4 van 16"><svg viewBox="205 -20 115 140" aria-hidden="true"><path class="lp-face" d="M225 0L300 0L300 100L269.5 100 A10 10 0 1 1 255.5 100 L225 100L225 57 A10 10 0 1 0 225 43 L225 0Z" fill="url(#lsPic)"/><path class="lp-cut" d="M225 0L300 0L300 100L269.5 100 A10 10 0 1 1 255.5 100 L225 100L225 57 A10 10 0 1 0 225 43 L225 0Z"/></svg></div>
+            <div class="ls-piece picked" role="button" tabindex="-1" aria-label="Stukje 6 van 16"><svg viewBox="55 80 115 140" aria-hidden="true"><path class="lp-face" d="M75 100L105.5 100 A10 10 0 1 0 119.5 100 L150 100L150 143 A10 10 0 1 0 150 157 L150 200L119.5 200 A10 10 0 1 1 105.5 200 L75 200L75 157 A10 10 0 1 1 75 143 L75 100Z" fill="url(#lsPic)"/><path class="lp-cut" d="M75 100L105.5 100 A10 10 0 1 0 119.5 100 L150 100L150 143 A10 10 0 1 0 150 157 L150 200L119.5 200 A10 10 0 1 1 105.5 200 L75 200L75 157 A10 10 0 1 1 75 143 L75 100Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 14 van 16"><svg viewBox="55 280 115 140" aria-hidden="true"><path class="lp-face" d="M75 300L105.5 300 A10 10 0 1 0 119.5 300 L150 300L150 343 A10 10 0 1 1 150 357 L150 400L75 400L75 357 A10 10 0 1 0 75 343 L75 300Z" fill="url(#lsPic)"/><path class="lp-cut" d="M75 300L105.5 300 A10 10 0 1 0 119.5 300 L150 300L150 343 A10 10 0 1 1 150 357 L150 400L75 400L75 357 A10 10 0 1 0 75 343 L75 300Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 8 van 16"><svg viewBox="205 80 115 140" aria-hidden="true"><path class="lp-face" d="M225 100L255.5 100 A10 10 0 1 0 269.5 100 L300 100L300 200L269.5 200 A10 10 0 1 0 255.5 200 L225 200L225 157 A10 10 0 1 0 225 143 L225 100Z" fill="url(#lsPic)"/><path class="lp-cut" d="M225 100L255.5 100 A10 10 0 1 0 269.5 100 L300 100L300 200L269.5 200 A10 10 0 1 0 255.5 200 L225 200L225 157 A10 10 0 1 0 225 143 L225 100Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 7 van 16"><svg viewBox="130 80 115 140" aria-hidden="true"><path class="lp-face" d="M150 100L180.5 100 A10 10 0 1 1 194.5 100 L225 100L225 143 A10 10 0 1 1 225 157 L225 200L194.5 200 A10 10 0 1 1 180.5 200 L150 200L150 157 A10 10 0 1 1 150 143 L150 100Z" fill="url(#lsPic)"/><path class="lp-cut" d="M150 100L180.5 100 A10 10 0 1 1 194.5 100 L225 100L225 143 A10 10 0 1 1 225 157 L225 200L194.5 200 A10 10 0 1 1 180.5 200 L150 200L150 157 A10 10 0 1 1 150 143 L150 100Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 9 van 16"><svg viewBox="-20 180 115 140" aria-hidden="true"><path class="lp-face" d="M0 200L30.5 200 A10 10 0 1 0 44.5 200 L75 200L75 243 A10 10 0 1 1 75 257 L75 300L44.5 300 A10 10 0 1 0 30.5 300 L0 300L0 200Z" fill="url(#lsPic)"/><path class="lp-cut" d="M0 200L30.5 200 A10 10 0 1 0 44.5 200 L75 200L75 243 A10 10 0 1 1 75 257 L75 300L44.5 300 A10 10 0 1 0 30.5 300 L0 300L0 200Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 10 van 16"><svg viewBox="55 180 115 140" aria-hidden="true"><path class="lp-face" d="M75 200L105.5 200 A10 10 0 1 0 119.5 200 L150 200L150 243 A10 10 0 1 1 150 257 L150 300L119.5 300 A10 10 0 1 1 105.5 300 L75 300L75 257 A10 10 0 1 0 75 243 L75 200Z" fill="url(#lsPic)"/><path class="lp-cut" d="M75 200L105.5 200 A10 10 0 1 0 119.5 200 L150 200L150 243 A10 10 0 1 1 150 257 L150 300L119.5 300 A10 10 0 1 1 105.5 300 L75 300L75 257 A10 10 0 1 0 75 243 L75 200Z"/></svg></div>
+            <div class="ls-piece" role="button" tabindex="-1" aria-label="Stukje 13 van 16"><svg viewBox="-20 280 115 140" aria-hidden="true"><path class="lp-face" d="M0 300L30.5 300 A10 10 0 1 1 44.5 300 L75 300L75 343 A10 10 0 1 1 75 357 L75 400L0 400L0 300Z" fill="url(#lsPic)"/><path class="lp-cut" d="M0 300L30.5 300 A10 10 0 1 1 44.5 300 L75 300L75 343 A10 10 0 1 1 75 357 L75 400L0 400L0 300Z"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite"></p>
+    <div class="sd-tools" data-icons>
+      <span class="sc-moves lp-count" aria-label="6 van de 16 stukjes gelegd">6/16</span>
+      <button type="button" class="kl-btn" data-icon="peek" aria-label="De plaat bekijken" data-tip="De plaat bekijken" aria-pressed="false"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="edges" aria-label="Alleen randstukjes" data-tip="Alleen randstukjes" aria-pressed="false"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h8v8H8z" stroke-dasharray="2 2.4"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="ghost" aria-label="Vage plaat op het bord" data-tip="Vage plaat op het bord" aria-pressed="true"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M3.5 16.5l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg></button>
+      <a class="kl-btn ls-more" href="#meer" role="button" aria-haspopup="menu" aria-label="Meer" data-tip="Meer"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/></svg></a>
+    </div>
+    <!-- the bar under the game: in the short landscape layout a card that opens from "Meer" (#meer here) -->
+    <section class="kl-more" id="meer" aria-label="Meer puzzels"><button type="button" class="kl-btn kl-primary"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nieuwe puzzel</button><button type="button" class="kl-btn"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h3l1.5-2h6l1.5 2h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Eigen foto</button></section>
+  </div>
+</body>
+</html>

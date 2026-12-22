@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Backgammon · Cortibo (mockup)</title>
+  <meta name="robots" content="noindex">
+  <!-- Static mockup, design round 22 Dec 2026: no game logic.  -->
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <style>
+  /* ---- Backgammon: its colour (would move to zirabo.css) ---- */
+  :root { --z-backgammon: #783383; --z-backgammon-soft: #f1e1f3; --z-backgammon-ink: #56225f; --z-backgammon-on: #ffffff; }
+  :root[data-theme="dark"] { --z-backgammon: #d9a0e2; --z-backgammon-soft: #33203a; --z-backgammon-ink: #ecc8f1; --z-backgammon-on: #13161d; }
+  [data-game="backgammon"] { --accent: var(--z-backgammon); --accent-soft: var(--z-backgammon-soft); --accent-ink: var(--z-backgammon-ink); --accent-on: var(--z-backgammon-on); }
+
+  /* ---- shared by the board-game mockups of this round (would move to klassiek.css) ---- */
+  /* a quiet label in front of a switch ("Speel als", "Bord", "Partij") */
+  .bs-switch { display: flex; align-items: center; gap: 8px; }
+  .bs-switch > span { flex: none; font-size: 15px; font-weight: 650; color: var(--z-ink-soft); }
+  .bs-switch > .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; }
+  /* on a phone the panel is as wide as the rows around it, whatever the board's shape */
+  @media (max-width: 959px) { .kl[data-game] .kl-panel { min-width: 100%; } }
+  /* the two sides, above and under the board inside the panel: who, and what they hold */
+  .bs-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--side-h, 26px); font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+  .bs-side .bs-who { display: inline-flex; align-items: center; gap: 6px; }
+  .bs-side .bs-sub { color: var(--z-ink-soft); font-weight: 600; }
+  .bs-side .bs-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bs-chip { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--z-ink); }
+  .bs-chip.dark { background: var(--pc-dark); } .bs-chip.light { background: var(--pc-light); }
+  /* whose turn: a small pill in the side's line; "denkt na…" with three slow dots */
+  .bs-turn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+  .bs-dots { display: inline-flex; gap: 3px; }
+  .bs-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: bs-dot 1.2s ease-in-out infinite; }
+  .bs-dots i:nth-child(2) { animation-delay: .2s; } .bs-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes bs-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bs-dots i { animation: none; opacity: .7; } }
+  /* a quiet sunk cell for a number that only tells (like Schuifpuzzel's move counter) */
+  .bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bs-cell b { font-weight: 750; font-size: 17px; }
+  .bs-cells { display: flex; gap: 8px; }
+  .bs-cells > .bs-cell { flex: 1 1 0; }
+  /* a tool's small count ("1×") */
+  .kl-btn { position: relative; }
+  .bs-badge { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 750; line-height: 20px; text-align: center; }
+  .sd-tools[data-icons] .sc-moves { font-size: 15px; }
+
+  /* ---- Backgammon: the board ---- */
+
+  /* On a phone the board is turned a quarter: its long side (twelve points, the bar and the tray) takes
+     the phone's height and a point becomes a wide row for the thumb. Lying down in a 390px column a
+     checker would be 22px; turned it is 26px and the page still fits 390x844 without scrolling.
+     A wide screen shows the board lying down, as on a table. The same drawing, written twice. */
+  [data-game="backgammon"] { --pc-light: #fffdf8; --pc-dark: #2a2438; --pc-line: #151927;
+    --bg-a: color-mix(in srgb, var(--accent) 58%, var(--z-surface));
+    --bg-b: color-mix(in srgb, var(--accent) 22%, #ebe3d3); }
+  .bg-board { flex: none; width: min(var(--bw), calc(var(--bh) * 554 / 688)); aspect-ratio: 554 / 688; }
+  .bg-svg { display: block; width: 100%; height: 100%; }
+  .bg-landscape { display: none; }
+  .bg-frame { fill: color-mix(in srgb, var(--accent) 34%, #e6dccd); stroke: color-mix(in srgb, var(--accent-ink) 60%, var(--z-surface)); stroke-width: 2.500; }
+  .bg-field { fill: color-mix(in srgb, var(--accent-soft) 40%, #f8f2e7); }
+  .bg-tray { fill: color-mix(in srgb, var(--accent-ink) 30%, transparent); }
+  .bg-pt.a { fill: var(--bg-a); } .bg-pt.b { fill: var(--bg-b); }
+  .bg-pt.bg-go { fill: #e6bc50; }
+  .w { --top: var(--pc-light); --edge: #b9b3a2; --ring: #151927; }
+  .b { --top: var(--pc-dark); --edge: #05070d; --ring: #d8cfe0; }
+  .bg-top { fill: var(--top); stroke: var(--pc-line); stroke-width: 4; }
+  .bg-edge { fill: var(--edge); stroke: var(--pc-line); stroke-width: 4; }
+  .bg-ring { fill: none; stroke: var(--ring); stroke-width: 4; opacity: .7; }
+  .bg-selring { fill: none; stroke: var(--accent); stroke-width: 5; }
+  .bg-ghost { fill: color-mix(in srgb, var(--z-surface) 45%, transparent); stroke: var(--z-ink); stroke-width: 2.500; stroke-dasharray: 6 5; }
+  .bg-die { fill: var(--pc-light); stroke: var(--pc-line); stroke-width: 2.500; }
+  .bg-die-edge { fill: #b9b3a2; stroke: var(--pc-line); stroke-width: 2.500; }
+  .bg-pip { fill: var(--pc-line); }
+  /* the roll, with each side's pip count in a quiet cell beside it */
+  .bg-turn { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .bg-turn > .bs-cell:first-child { justify-self: start; } .bg-turn > .bs-cell:last-child { justify-self: end; }
+  .bg-turn .bs-chip { width: 16px; height: 16px; }
+  .bg-turn .bs-cell { padding: 0 10px; gap: 5px; }
+  @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+    .bg-board { width: min(var(--bw), calc(var(--bh) * 688 / 554)); aspect-ratio: 688 / 554; }
+    .bg-portrait { display: none; } .bg-landscape { display: block; }
+  }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="backgammon" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/><path d="M9.500 7 L13.500 24 L17.500 7 Z M30.500 7 L34.500 24 L38.500 7 Z" fill="currentColor"/><path d="M20 7 L24 24 L28 7 Z" fill="currentColor" opacity=".35"/><circle cx="24" cy="33" r="6" fill="currentColor"/><circle cx="24" cy="33" r="2.600" fill="none" stroke="var(--z-surface)" stroke-width="1.400"/></svg>
+      <h1>Backgammon</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">6:31</span>
+      <button type="button" class="kl-back kl-help" aria-label="Zo werkt het" data-tip="Zo werkt het">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="true">Makkelijk</button><button type="button" aria-pressed="false" data-locked="true">Normaal<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">Sterk<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <div class="bs-switch"><span>Partij</span><div class="kl-levels" role="group" aria-label="Partij"><button type="button" aria-pressed="true">Eén spel</button><button type="button" aria-pressed="false">Tot 5 punten</button></div></div>
+    <main>
+      <div class="kl-panel">
+        <div class="bg-board"><svg class="bg-svg bg-landscape" viewBox="0 0 688 554" role="img" aria-label="Backgammonbord. Jij gooit 5 en 3; de schijf op punt 13 is gekozen, ze kan naar punt 10, 8 of 5."><defs><symbol id="bg-ch" viewBox="0 0 100 100"><circle class="bg-edge" cx="50" cy="54" r="44"/><circle class="bg-top" cx="50" cy="48" r="44"/><circle class="bg-ring" cx="50" cy="48" r="29"/></symbol></defs><rect class="bg-frame" x="1.2" y="1.2" width="685.5" height="551.5" rx="16"/><rect class="bg-field" x="10" y="10" width="288" height="534" rx="8"/><rect class="bg-field" x="334" y="10" width="288" height="534" rx="8"/><rect class="bg-tray" x="632" y="10" width="46" height="236" rx="8"/><rect class="bg-tray" x="632" y="308" width="46" height="236" rx="8"/><path class="bg-pt a" d="M579 544 L594 312 A4 4 0 0 1 602 312 L617 544 Z"/><path class="bg-pt b" d="M531 544 L546 312 A4 4 0 0 1 554 312 L569 544 Z"/><path class="bg-pt a" d="M483 544 L498 312 A4 4 0 0 1 506 312 L521 544 Z"/><path class="bg-pt b" d="M435 544 L450 312 A4 4 0 0 1 458 312 L473 544 Z"/><path class="bg-pt a" d="M387 544 L402 312 A4 4 0 0 1 410 312 L425 544 Z"/><path class="bg-pt b" d="M339 544 L354 312 A4 4 0 0 1 362 312 L377 544 Z"/><path class="bg-pt a" d="M255 544 L270 312 A4 4 0 0 1 278 312 L293 544 Z"/><path class="bg-pt b" d="M207 544 L222 312 A4 4 0 0 1 230 312 L245 544 Z"/><path class="bg-pt a" d="M159 544 L174 312 A4 4 0 0 1 182 312 L197 544 Z"/><path class="bg-pt b" d="M111 544 L126 312 A4 4 0 0 1 134 312 L149 544 Z"/><path class="bg-pt a" d="M63 544 L78 312 A4 4 0 0 1 86 312 L101 544 Z"/><path class="bg-pt b" d="M15 544 L30 312 A4 4 0 0 1 38 312 L53 544 Z"/><path class="bg-pt a" d="M15 10 L30 242 A4 4 0 0 0 38 242 L53 10 Z"/><path class="bg-pt b" d="M63 10 L78 242 A4 4 0 0 0 86 242 L101 10 Z"/><path class="bg-pt a" d="M111 10 L126 242 A4 4 0 0 0 134 242 L149 10 Z"/><path class="bg-pt b" d="M159 10 L174 242 A4 4 0 0 0 182 242 L197 10 Z"/><path class="bg-pt a" d="M207 10 L222 242 A4 4 0 0 0 230 242 L245 10 Z"/><path class="bg-pt b" d="M255 10 L270 242 A4 4 0 0 0 278 242 L293 10 Z"/><path class="bg-pt a" d="M339 10 L354 242 A4 4 0 0 0 362 242 L377 10 Z"/><path class="bg-pt b" d="M387 10 L402 242 A4 4 0 0 0 410 242 L425 10 Z"/><path class="bg-pt a" d="M435 10 L450 242 A4 4 0 0 0 458 242 L473 10 Z"/><path class="bg-pt b" d="M483 10 L498 242 A4 4 0 0 0 506 242 L521 10 Z"/><path class="bg-pt a" d="M531 10 L546 242 A4 4 0 0 0 554 242 L569 10 Z"/><path class="bg-pt b" d="M579 10 L594 242 A4 4 0 0 0 602 242 L617 10 Z"/><path class="bg-pt bg-go" d="M111 544 L126 312 A4 4 0 0 1 134 312 L149 544 Z"/><path class="bg-pt bg-go" d="M207 544 L222 312 A4 4 0 0 1 230 312 L245 544 Z"/><path class="bg-pt bg-go" d="M387 544 L402 312 A4 4 0 0 1 410 312 L425 544 Z"/><use href="#bg-ch" class="w" x="479" y="495" width="46" height="46"/><use href="#bg-ch" class="w" x="431" y="495" width="46" height="46"/><use href="#bg-ch" class="w" x="431" y="449" width="46" height="46"/><use href="#bg-ch" class="w" x="383" y="495" width="46" height="46"/><use href="#bg-ch" class="w" x="383" y="449" width="46" height="46"/><use href="#bg-ch" class="w" x="383" y="403" width="46" height="46"/><use href="#bg-ch" class="w" x="335" y="495" width="46" height="46"/><use href="#bg-ch" class="w" x="335" y="449" width="46" height="46"/><use href="#bg-ch" class="w" x="335" y="403" width="46" height="46"/><use href="#bg-ch" class="w" x="335" y="357" width="46" height="46"/><use href="#bg-ch" class="w" x="203" y="495" width="46" height="46"/><use href="#bg-ch" class="w" x="203" y="449" width="46" height="46"/><use href="#bg-ch" class="w" x="203" y="403" width="46" height="46"/><use href="#bg-ch" class="w" x="155" y="495" width="46" height="46"/><use href="#bg-ch" class="w bg-sel" x="11" y="13" width="46" height="46"/><use href="#bg-ch" class="b" x="575" y="495" width="46" height="46"/><use href="#bg-ch" class="b" x="155" y="13" width="46" height="46"/><use href="#bg-ch" class="b" x="203" y="13" width="46" height="46"/><use href="#bg-ch" class="b" x="203" y="59" width="46" height="46"/><use href="#bg-ch" class="b" x="203" y="105" width="46" height="46"/><use href="#bg-ch" class="b" x="203" y="151" width="46" height="46"/><use href="#bg-ch" class="b" x="335" y="13" width="46" height="46"/><use href="#bg-ch" class="b" x="335" y="59" width="46" height="46"/><use href="#bg-ch" class="b" x="335" y="105" width="46" height="46"/><use href="#bg-ch" class="b" x="335" y="151" width="46" height="46"/><use href="#bg-ch" class="b" x="383" y="13" width="46" height="46"/><use href="#bg-ch" class="b" x="383" y="59" width="46" height="46"/><use href="#bg-ch" class="b" x="383" y="105" width="46" height="46"/><use href="#bg-ch" class="b" x="431" y="13" width="46" height="46"/><use href="#bg-ch" class="b" x="431" y="59" width="46" height="46"/><circle class="bg-selring" cx="34" cy="35" r="26"/><circle class="bg-ghost" cx="130" cy="518" r="20"/><circle class="bg-ghost" cx="226" cy="380" r="20"/><circle class="bg-ghost" cx="406" cy="380" r="20"/><g transform="translate(426 255)"><rect class="bg-die-edge" y="3" width="44" height="44" rx="10"/><rect class="bg-die" width="44" height="44" rx="10"/><circle class="bg-pip" cx="11.9" cy="11.9" r="3.7"/><circle class="bg-pip" cx="11.9" cy="32.1" r="3.7"/><circle class="bg-pip" cx="22" cy="22" r="3.7"/><circle class="bg-pip" cx="32.1" cy="11.9" r="3.7"/><circle class="bg-pip" cx="32.1" cy="32.1" r="3.7"/></g><g transform="translate(486 255)"><rect class="bg-die-edge" y="3" width="44" height="44" rx="10"/><rect class="bg-die" width="44" height="44" rx="10"/><circle class="bg-pip" cx="11.9" cy="11.9" r="3.7"/><circle class="bg-pip" cx="22" cy="22" r="3.7"/><circle class="bg-pip" cx="32.1" cy="32.1" r="3.7"/></g></svg><svg class="bg-svg bg-portrait" viewBox="0 0 554 688" role="img" aria-label="Backgammonbord. Jij gooit 5 en 3; de schijf op punt 13 is gekozen, ze kan naar punt 10, 8 of 5."><rect class="bg-frame" x="1.2" y="1.2" width="551.5" height="685.5" rx="16"/><rect class="bg-field" x="10" y="10" width="534" height="288" rx="8"/><rect class="bg-field" x="10" y="334" width="534" height="288" rx="8"/><rect class="bg-tray" x="10" y="632" width="236" height="46" rx="8"/><rect class="bg-tray" x="308" y="632" width="236" height="46" rx="8"/><path class="bg-pt a" d="M544 579 L312 594 A4 4 0 0 0 312 602 L544 617 Z"/><path class="bg-pt b" d="M544 531 L312 546 A4 4 0 0 0 312 554 L544 569 Z"/><path class="bg-pt a" d="M544 483 L312 498 A4 4 0 0 0 312 506 L544 521 Z"/><path class="bg-pt b" d="M544 435 L312 450 A4 4 0 0 0 312 458 L544 473 Z"/><path class="bg-pt a" d="M544 387 L312 402 A4 4 0 0 0 312 410 L544 425 Z"/><path class="bg-pt b" d="M544 339 L312 354 A4 4 0 0 0 312 362 L544 377 Z"/><path class="bg-pt a" d="M544 255 L312 270 A4 4 0 0 0 312 278 L544 293 Z"/><path class="bg-pt b" d="M544 207 L312 222 A4 4 0 0 0 312 230 L544 245 Z"/><path class="bg-pt a" d="M544 159 L312 174 A4 4 0 0 0 312 182 L544 197 Z"/><path class="bg-pt b" d="M544 111 L312 126 A4 4 0 0 0 312 134 L544 149 Z"/><path class="bg-pt a" d="M544 63 L312 78 A4 4 0 0 0 312 86 L544 101 Z"/><path class="bg-pt b" d="M544 15 L312 30 A4 4 0 0 0 312 38 L544 53 Z"/><path class="bg-pt a" d="M10 15 L242 30 A4 4 0 0 1 242 38 L10 53 Z"/><path class="bg-pt b" d="M10 63 L242 78 A4 4 0 0 1 242 86 L10 101 Z"/><path class="bg-pt a" d="M10 111 L242 126 A4 4 0 0 1 242 134 L10 149 Z"/><path class="bg-pt b" d="M10 159 L242 174 A4 4 0 0 1 242 182 L10 197 Z"/><path class="bg-pt a" d="M10 207 L242 222 A4 4 0 0 1 242 230 L10 245 Z"/><path class="bg-pt b" d="M10 255 L242 270 A4 4 0 0 1 242 278 L10 293 Z"/><path class="bg-pt a" d="M10 339 L242 354 A4 4 0 0 1 242 362 L10 377 Z"/><path class="bg-pt b" d="M10 387 L242 402 A4 4 0 0 1 242 410 L10 425 Z"/><path class="bg-pt a" d="M10 435 L242 450 A4 4 0 0 1 242 458 L10 473 Z"/><path class="bg-pt b" d="M10 483 L242 498 A4 4 0 0 1 242 506 L10 521 Z"/><path class="bg-pt a" d="M10 531 L242 546 A4 4 0 0 1 242 554 L10 569 Z"/><path class="bg-pt b" d="M10 579 L242 594 A4 4 0 0 1 242 602 L10 617 Z"/><path class="bg-pt bg-go" d="M544 111 L312 126 A4 4 0 0 0 312 134 L544 149 Z"/><path class="bg-pt bg-go" d="M544 207 L312 222 A4 4 0 0 0 312 230 L544 245 Z"/><path class="bg-pt bg-go" d="M544 387 L312 402 A4 4 0 0 0 312 410 L544 425 Z"/><use href="#bg-ch" class="w" x="495" y="479" width="46" height="46"/><use href="#bg-ch" class="w" x="495" y="431" width="46" height="46"/><use href="#bg-ch" class="w" x="449" y="431" width="46" height="46"/><use href="#bg-ch" class="w" x="495" y="383" width="46" height="46"/><use href="#bg-ch" class="w" x="449" y="383" width="46" height="46"/><use href="#bg-ch" class="w" x="403" y="383" width="46" height="46"/><use href="#bg-ch" class="w" x="495" y="335" width="46" height="46"/><use href="#bg-ch" class="w" x="449" y="335" width="46" height="46"/><use href="#bg-ch" class="w" x="403" y="335" width="46" height="46"/><use href="#bg-ch" class="w" x="357" y="335" width="46" height="46"/><use href="#bg-ch" class="w" x="495" y="203" width="46" height="46"/><use href="#bg-ch" class="w" x="449" y="203" width="46" height="46"/><use href="#bg-ch" class="w" x="403" y="203" width="46" height="46"/><use href="#bg-ch" class="w" x="495" y="155" width="46" height="46"/><use href="#bg-ch" class="w bg-sel" x="13" y="11" width="46" height="46"/><use href="#bg-ch" class="b" x="495" y="575" width="46" height="46"/><use href="#bg-ch" class="b" x="13" y="155" width="46" height="46"/><use href="#bg-ch" class="b" x="13" y="203" width="46" height="46"/><use href="#bg-ch" class="b" x="59" y="203" width="46" height="46"/><use href="#bg-ch" class="b" x="105" y="203" width="46" height="46"/><use href="#bg-ch" class="b" x="151" y="203" width="46" height="46"/><use href="#bg-ch" class="b" x="13" y="335" width="46" height="46"/><use href="#bg-ch" class="b" x="59" y="335" width="46" height="46"/><use href="#bg-ch" class="b" x="105" y="335" width="46" height="46"/><use href="#bg-ch" class="b" x="151" y="335" width="46" height="46"/><use href="#bg-ch" class="b" x="13" y="383" width="46" height="46"/><use href="#bg-ch" class="b" x="59" y="383" width="46" height="46"/><use href="#bg-ch" class="b" x="105" y="383" width="46" height="46"/><use href="#bg-ch" class="b" x="13" y="431" width="46" height="46"/><use href="#bg-ch" class="b" x="59" y="431" width="46" height="46"/><circle class="bg-selring" cx="35" cy="34" r="26"/><circle class="bg-ghost" cx="518" cy="130" r="20"/><circle class="bg-ghost" cx="380" cy="226" r="20"/><circle class="bg-ghost" cx="380" cy="406" r="20"/><g transform="translate(255 426)"><rect class="bg-die-edge" y="3" width="44" height="44" rx="10"/><rect class="bg-die" width="44" height="44" rx="10"/><circle class="bg-pip" cx="11.9" cy="11.9" r="3.7"/><circle class="bg-pip" cx="11.9" cy="32.1" r="3.7"/><circle class="bg-pip" cx="22" cy="22" r="3.7"/><circle class="bg-pip" cx="32.1" cy="11.9" r="3.7"/><circle class="bg-pip" cx="32.1" cy="32.1" r="3.7"/></g><g transform="translate(255 486)"><rect class="bg-die-edge" y="3" width="44" height="44" rx="10"/><rect class="bg-die" width="44" height="44" rx="10"/><circle class="bg-pip" cx="11.9" cy="11.9" r="3.7"/><circle class="bg-pip" cx="22" cy="22" r="3.7"/><circle class="bg-pip" cx="32.1" cy="32.1" r="3.7"/></g></svg></div>
+      </div>
+    </main>
+    <div class="bg-turn">
+      <span class="bs-cell" aria-label="Computer: 112 pips"><i class="bs-chip dark"></i><b>112</b> pips</span>
+      <p class="kl-status" aria-live="polite">Jij gooit 5 en 3</p>
+      <span class="bs-cell" aria-label="Jij: 96 pips"><i class="bs-chip light"></i><b>96</b> pips</span>
+    </div>
+    <div class="sd-tools" data-icons>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.7.6-1 1.2-1 2V17H9.2v-.5c0-.8-.3-1.4-1-2z"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="flag" aria-label="Opgeven" data-tip="Opgeven"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/></svg></button>
+    </div>
+    <section class="kl-more" aria-label="Meer"><button type="button" class="kl-btn kl-primary">Nieuw spel</button></section>
+  </div>
+
+</body>
+</html>

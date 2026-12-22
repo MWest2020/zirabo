@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kluis · Cortibo (ontwerp)</title>
+  <meta name="description" content="Kraak de code: vier symbolen, tien pogingen, na elke poging een aanwijzing.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <!-- Kluis: design mockup (static, no game logic). Our own codebreaker: six symbols that differ in colour
+       and in shape, and our own answer marks (a filled dot, an open ring). The answers shown are computed
+       from one hidden code (vierkant, ster, cirkel, zeshoek). -->
+  <style>
+    /* ---- the puzzle's colour (would move to public/css/zirabo.css): strong, soft, ink (text on soft), on (text on strong) ---- */
+    :root { --z-kluis: #47677a; --z-kluis-soft: #dde8ee; --z-kluis-ink: #2e4858; --z-kluis-on: #ffffff; }
+    /* dark: proposed values, not looked at in this round */
+    :root[data-theme="dark"] { --z-kluis: #9dbccd; --z-kluis-soft: #1f2c34; --z-kluis-ink: #c5dbe6; --z-kluis-on: #13161d; }
+    [data-game="kluis"] { --accent: var(--z-kluis); --accent-soft: var(--z-kluis-soft); --accent-ink: var(--z-kluis-ink); --accent-on: var(--z-kluis-on); }
+    /* mockup only: the home tile, shown with #tegel behind the address */
+    .mk-tile { display: none; }
+    .mk-tile:target { display: grid; place-items: center; position: fixed; inset: 0; z-index: 20; background: var(--z-bg); }
+    .mk-tile .z-tile { width: 180px; }
+
+    /* ---- Kluis: six symbols, each a colour AND a shape (so the shape alone tells them apart) ---- */
+    :root { --ks-a: #b3563f; --ks-b: #1f63a0; --ks-c: #a86b08; --ks-d: #2e7d5b; --ks-e: #7b4fa3; --ks-f: #9c3d6b; }
+    .ks-sym { display: block; flex: none; width: calc(.62 * var(--s)); height: calc(.62 * var(--s)); }
+    .ks-sym.a { fill: var(--ks-a); } .ks-sym.b { fill: var(--ks-b); } .ks-sym.c { fill: var(--ks-c); }
+    .ks-sym.d { fill: var(--ks-d); } .ks-sym.e { fill: var(--ks-e); } .ks-sym.f { fill: var(--ks-f); }
+
+    /* ---- the board: ten rows of four places with the row's answer beside it. One size (--s, a place)
+       follows the stage; the row being played is a size up. ---- */
+    .ks-board {
+      --g: 6px;
+      --s: min((var(--bh) - 9 * var(--g) - 16px) / 10.3, (var(--bw) - 5 * var(--g) - 16px) / 6.3, 54px);
+      display: grid;
+      gap: var(--g);
+      flex: none;
+    }
+    .ks-row { display: grid; grid-template-columns: calc(.55 * var(--s)) repeat(4, var(--s)) calc(1.75 * var(--s)); gap: var(--g); align-items: center; height: var(--s); }
+    .ks-n { font-size: 15px; font-weight: 650; color: var(--z-ink-soft); text-align: center; letter-spacing: -.02em; }
+    /* a place: a quiet sunk hole; with a symbol in it, a raised chip */
+    .ks-slot { display: grid; place-items: center; width: var(--s); height: var(--s); padding: 0; border: 0; border-radius: 50%; background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); }
+    .ks-slot.set { background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge); }
+    .ks-row.todo .ks-slot { opacity: .55; }
+    .ks-row.todo .ks-n { opacity: .6; }
+    /* the row being played: on the soft colour, the next place ringed */
+    .ks-row.now { height: calc(1.3 * var(--s)); margin: 0 -8px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+    .ks-row.now .ks-n { color: var(--accent-ink); font-weight: 750; }
+    .ks-row.now .ks-slot:not(.set) { background: var(--z-surface); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1.5px var(--z-line); cursor: pointer; }
+    .ks-row.now .ks-slot.next:not(.set) { box-shadow: inset 0 0 0 2.5px var(--accent); }
+    /* the answer: our own marks, the filled ones first (never in the order of the places) */
+    .ks-fb { display: flex; align-items: center; justify-content: center; gap: calc(.13 * var(--s)); height: calc(.7 * var(--s)); border-radius: 999px; background: var(--z-surface-2); }
+    .ks-row.now .ks-fb, .ks-row.todo .ks-fb { background: transparent; box-shadow: inset 0 0 0 1.5px var(--z-line); }
+    .ks-row.todo .ks-fb { opacity: .55; }
+    .ks-m { flex: none; width: calc(.26 * var(--s)); height: calc(.26 * var(--s)); min-width: 9px; min-height: 9px; border-radius: 50%; }
+    .ks-m.on { background: var(--z-ink); }
+    .ks-m.ring { box-shadow: inset 0 0 0 2.5px var(--z-ink); }
+    .ks-m.off { width: 4px; height: 4px; min-width: 0; min-height: 0; margin: 0 calc(.13 * var(--s) - 2px); background: var(--z-line-strong); opacity: .6; }
+
+    /* the legend, in the status line's place */
+    .ks-legend { display: flex; align-items: center; justify-content: center; gap: 6px 18px; flex-wrap: wrap; font-size: 15px; font-weight: 600; }
+    .ks-legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .ks-legend .ks-m { width: 12px; height: 12px; }
+
+    /* the tray: the six symbols as raised keys; one already in the row is faded (no symbol twice at this level) */
+    .ks-tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .ks-key { display: grid; place-items: center; min-width: 0; height: var(--z-btn-h, 48px); padding: 0; border: 0; border-radius: var(--z-radius-s); background: var(--z-surface); box-shadow: var(--z-raised); cursor: pointer; }
+    .ks-key .ks-sym { width: 30px; height: 30px; }
+    .ks-key.used { opacity: .35; }
+    .ks-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: 8px; }
+    .ks-tools .kl-btn { height: var(--z-btn-h, 48px); padding: 0 12px; }
+    @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+      /* a narrow board: the stage as wide as its panel, so board and rail stand together in the middle */
+      .kl[data-game="kluis"] { --stage: 440px; }
+      .ks-board { --g: 8px; }
+      .ks-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ks-key { height: 68px; border-radius: var(--z-radius); }
+      .ks-key .ks-sym { width: 38px; height: 38px; }
+      .ks-legend { font-size: 1rem; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="kluis" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="#" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="8" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="currentColor" opacity=".3" stroke="none"/><circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M24 24l5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.2" fill="currentColor"/><path d="M24 10.5v2.5M24 35v2.5M10.5 24H13M35 24h2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <h1>Kluis</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">2:51</span>
+      <button type="button" class="kl-back kl-help" aria-label="Uitleg" data-tip="Uitleg">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="true">4 uit 6</button><button type="button" aria-pressed="false" data-locked="true">5 uit 7<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">6 uit 8<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <!-- "6 uit 8" reads "6 uit 8, met herhaling" for screen readers and in the how-to card -->
+    <main>
+      <div class="kl-panel">
+        <div class="ks-board" role="group" aria-label="De pogingen: 5 van de 10 gebruikt.">
+          <div class="ks-row" role="group" aria-label="Poging 1"><span class="ks-n">1</span><span class="ks-slot set"><svg class="ks-sym a" viewBox="0 0 24 24" role="img" aria-label="cirkel"><circle cx="12" cy="12" r="9.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym b" viewBox="0 0 24 24" role="img" aria-label="vierkant"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym c" viewBox="0 0 24 24" role="img" aria-label="driehoek"><path d="M12 2.6c.8 0 1.5.4 1.9 1.1l8 14c.8 1.4-.2 3.1-1.9 3.1H4c-1.7 0-2.7-1.7-1.9-3.1l8-14c.4-.7 1.1-1.1 1.9-1.1z"/></svg></span><span class="ks-slot set"><svg class="ks-sym d" viewBox="0 0 24 24" role="img" aria-label="ruit"><path d="M12 1.8c.6 0 1.1.2 1.5.7l8 8.1c.8.8.8 2 0 2.8l-8 8.1c-.8.9-2.2.9-3 0l-8-8.1c-.8-.8-.8-2 0-2.8l8-8.1c.4-.5.9-.7 1.5-.7z"/></svg></span><span class="ks-fb" role="img" aria-label="0 op de juiste plek, 2 op een andere plek"><i class="ks-m ring"></i><i class="ks-m ring"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row" role="group" aria-label="Poging 2"><span class="ks-n">2</span><span class="ks-slot set"><svg class="ks-sym c" viewBox="0 0 24 24" role="img" aria-label="driehoek"><path d="M12 2.6c.8 0 1.5.4 1.9 1.1l8 14c.8 1.4-.2 3.1-1.9 3.1H4c-1.7 0-2.7-1.7-1.9-3.1l8-14c.4-.7 1.1-1.1 1.9-1.1z"/></svg></span><span class="ks-slot set"><svg class="ks-sym a" viewBox="0 0 24 24" role="img" aria-label="cirkel"><circle cx="12" cy="12" r="9.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym b" viewBox="0 0 24 24" role="img" aria-label="vierkant"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym e" viewBox="0 0 24 24" role="img" aria-label="zeshoek"><path d="M10.9 2.3c.7-.4 1.5-.4 2.2 0l7 4c.7.4 1.1 1.1 1.1 1.9v7.6c0 .8-.4 1.5-1.1 1.9l-7 4c-.7.4-1.5.4-2.2 0l-7-4c-.7-.4-1.1-1.1-1.1-1.9V8.2c0-.8.4-1.5 1.1-1.9z"/></svg></span><span class="ks-fb" role="img" aria-label="1 op de juiste plek, 2 op een andere plek"><i class="ks-m on"></i><i class="ks-m ring"></i><i class="ks-m ring"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row" role="group" aria-label="Poging 3"><span class="ks-n">3</span><span class="ks-slot set"><svg class="ks-sym b" viewBox="0 0 24 24" role="img" aria-label="vierkant"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym c" viewBox="0 0 24 24" role="img" aria-label="driehoek"><path d="M12 2.6c.8 0 1.5.4 1.9 1.1l8 14c.8 1.4-.2 3.1-1.9 3.1H4c-1.7 0-2.7-1.7-1.9-3.1l8-14c.4-.7 1.1-1.1 1.9-1.1z"/></svg></span><span class="ks-slot set"><svg class="ks-sym a" viewBox="0 0 24 24" role="img" aria-label="cirkel"><circle cx="12" cy="12" r="9.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym d" viewBox="0 0 24 24" role="img" aria-label="ruit"><path d="M12 1.8c.6 0 1.1.2 1.5.7l8 8.1c.8.8.8 2 0 2.8l-8 8.1c-.8.9-2.2.9-3 0l-8-8.1c-.8-.8-.8-2 0-2.8l8-8.1c.4-.5.9-.7 1.5-.7z"/></svg></span><span class="ks-fb" role="img" aria-label="2 op de juiste plek, 0 op een andere plek"><i class="ks-m on"></i><i class="ks-m on"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row" role="group" aria-label="Poging 4"><span class="ks-n">4</span><span class="ks-slot set"><svg class="ks-sym b" viewBox="0 0 24 24" role="img" aria-label="vierkant"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym d" viewBox="0 0 24 24" role="img" aria-label="ruit"><path d="M12 1.8c.6 0 1.1.2 1.5.7l8 8.1c.8.8.8 2 0 2.8l-8 8.1c-.8.9-2.2.9-3 0l-8-8.1c-.8-.8-.8-2 0-2.8l8-8.1c.4-.5.9-.7 1.5-.7z"/></svg></span><span class="ks-slot set"><svg class="ks-sym a" viewBox="0 0 24 24" role="img" aria-label="cirkel"><circle cx="12" cy="12" r="9.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym f" viewBox="0 0 24 24" role="img" aria-label="ster"><path d="M12 1.8l2.9 6.4 7 .8-5.2 4.7 1.5 6.9L12 17.1l-6.2 3.5 1.5-6.9L2.1 9l7-.8z" stroke-linejoin="round" stroke-width="1.6" style="stroke:inherit"/></svg></span><span class="ks-fb" role="img" aria-label="2 op de juiste plek, 1 op een andere plek"><i class="ks-m on"></i><i class="ks-m on"></i><i class="ks-m ring"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row" role="group" aria-label="Poging 5"><span class="ks-n">5</span><span class="ks-slot set"><svg class="ks-sym b" viewBox="0 0 24 24" role="img" aria-label="vierkant"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym e" viewBox="0 0 24 24" role="img" aria-label="zeshoek"><path d="M10.9 2.3c.7-.4 1.5-.4 2.2 0l7 4c.7.4 1.1 1.1 1.1 1.9v7.6c0 .8-.4 1.5-1.1 1.9l-7 4c-.7.4-1.5.4-2.2 0l-7-4c-.7-.4-1.1-1.1-1.1-1.9V8.2c0-.8.4-1.5 1.1-1.9z"/></svg></span><span class="ks-slot set"><svg class="ks-sym a" viewBox="0 0 24 24" role="img" aria-label="cirkel"><circle cx="12" cy="12" r="9.5"/></svg></span><span class="ks-slot set"><svg class="ks-sym f" viewBox="0 0 24 24" role="img" aria-label="ster"><path d="M12 1.8l2.9 6.4 7 .8-5.2 4.7 1.5 6.9L12 17.1l-6.2 3.5 1.5-6.9L2.1 9l7-.8z" stroke-linejoin="round" stroke-width="1.6" style="stroke:inherit"/></svg></span><span class="ks-fb" role="img" aria-label="2 op de juiste plek, 2 op een andere plek"><i class="ks-m on"></i><i class="ks-m on"></i><i class="ks-m ring"></i><i class="ks-m ring"></i></span></div>
+          <div class="ks-row now" role="group" aria-label="Poging 6, nu aan de beurt"><span class="ks-n">6</span><button type="button" class="ks-slot set" aria-label="plek 1: vierkant"><svg class="ks-sym b" viewBox="0 0 24 24" role="img" aria-label="vierkant"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></button><button type="button" class="ks-slot set" aria-label="plek 2: ster"><svg class="ks-sym f" viewBox="0 0 24 24" role="img" aria-label="ster"><path d="M12 1.8l2.9 6.4 7 .8-5.2 4.7 1.5 6.9L12 17.1l-6.2 3.5 1.5-6.9L2.1 9l7-.8z" stroke-linejoin="round" stroke-width="1.6" style="stroke:inherit"/></svg></button><button type="button" class="ks-slot next" aria-label="plek 3: leeg"></button><button type="button" class="ks-slot" aria-label="plek 4: leeg"></button><span class="ks-fb" aria-hidden="true"><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row todo" aria-hidden="true"><span class="ks-n">7</span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-fb"><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row todo" aria-hidden="true"><span class="ks-n">8</span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-fb"><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row todo" aria-hidden="true"><span class="ks-n">9</span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-fb"><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+          <div class="ks-row todo" aria-hidden="true"><span class="ks-n">10</span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-slot"></span><span class="ks-fb"><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i><i class="ks-m off"></i></span></div>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status ks-legend"><span><i class="ks-m on"></i>juiste plek</span><span><i class="ks-m ring"></i>andere plek</span></p>
+    <div class="ks-tray" role="group" aria-label="Symbolen"><button type="button" class="ks-key" aria-label="cirkel"><svg class="ks-sym a" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/></svg></button><button type="button" class="ks-key used" aria-label="vierkant"><svg class="ks-sym b" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/></svg></button><button type="button" class="ks-key" aria-label="driehoek"><svg class="ks-sym c" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c.8 0 1.5.4 1.9 1.1l8 14c.8 1.4-.2 3.1-1.9 3.1H4c-1.7 0-2.7-1.7-1.9-3.1l8-14c.4-.7 1.1-1.1 1.9-1.1z"/></svg></button><button type="button" class="ks-key" aria-label="ruit"><svg class="ks-sym d" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.6 0 1.1.2 1.5.7l8 8.1c.8.8.8 2 0 2.8l-8 8.1c-.8.9-2.2.9-3 0l-8-8.1c-.8-.8-.8-2 0-2.8l8-8.1c.4-.5.9-.7 1.5-.7z"/></svg></button><button type="button" class="ks-key" aria-label="zeshoek"><svg class="ks-sym e" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.9 2.3c.7-.4 1.5-.4 2.2 0l7 4c.7.4 1.1 1.1 1.1 1.9v7.6c0 .8-.4 1.5-1.1 1.9l-7 4c-.7.4-1.5.4-2.2 0l-7-4c-.7-.4-1.1-1.1-1.1-1.9V8.2c0-.8.4-1.5 1.1-1.9z"/></svg></button><button type="button" class="ks-key used" aria-label="ster"><svg class="ks-sym f" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.4 7 .8-5.2 4.7 1.5 6.9L12 17.1l-6.2 3.5 1.5-6.9L2.1 9l7-.8z" stroke-linejoin="round" stroke-width="1.6" style="stroke:inherit"/></svg></button></div>
+    <div class="ks-tools">
+      <button type="button" class="kl-btn" data-icon="erase" aria-label="Wissen" data-tip="Wissen"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+      <button type="button" class="kl-btn kl-primary" disabled>Probeer</button>
+    </div>
+    <section class="kl-more" aria-label="Meer puzzels"><button type="button" class="kl-btn kl-primary">Nieuwe puzzel</button><select aria-label="Archief (volledige versie): kies een dag" data-locked><option>Archief</option></select></section>
+  </div>
+  <!-- mockup only: the home tile with the puzzle's drawing (open the page with #tegel) -->
+  <aside class="mk-tile" id="tegel" data-game="kluis"><div class="z-tile"><a class="z-play" href="#"><svg class="z-art" viewBox="0 0 120 120" aria-hidden="true"><rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/><rect class="a-paper" x="20" y="20" width="80" height="80" rx="12"/><rect class="a-frame" x="20" y="20" width="80" height="80" rx="12"/><circle class="a-pick" cx="60" cy="50" r="19"/><circle cx="60" cy="50" r="19" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M60 50l9-9M60 25.5v4.5M60 70v4.5M35.5 50H40M80 50h4.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle class="a-block" cx="60" cy="50" r="4"/><circle cx="36" cy="86" r="5.5" fill="var(--z-cross)"/><rect x="48" y="80.5" width="11" height="11" rx="2.5" fill="var(--z-slide)"/><path d="M72 80l6.5 11.5h-13z" fill="var(--z-honey)" stroke="var(--z-honey)" stroke-width="2" stroke-linejoin="round"/><path d="M85 79.5l6.5 6.5-6.5 6.5-6.5-6.5z" fill="var(--z-words)" stroke="var(--z-words)" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="z-name">Kluis</span></a></div></aside>
+</body>
+</html>

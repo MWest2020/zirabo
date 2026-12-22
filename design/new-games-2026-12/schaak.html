@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schaak · Cortibo (mockup)</title>
+  <meta name="robots" content="noindex">
+  <!-- Static mockup, design round 22 Dec 2026: no game logic. Two states: schaak.html (your move, a piece chosen) and schaak.html?denkt (the computer thinks). -->
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <style>
+  /* ---- Schaak: its colour (would move to zirabo.css) ---- */
+  :root { --z-schaak: #8f2536; --z-schaak-soft: #f5dfe0; --z-schaak-ink: #661825; --z-schaak-on: #ffffff; }
+  :root[data-theme="dark"] { --z-schaak: #ee93a0; --z-schaak-soft: #3d2126; --z-schaak-ink: #f7c1c8; --z-schaak-on: #13161d; }
+  [data-game="schaak"] { --accent: var(--z-schaak); --accent-soft: var(--z-schaak-soft); --accent-ink: var(--z-schaak-ink); --accent-on: var(--z-schaak-on); }
+
+  /* ---- shared by the board-game mockups of this round (would move to klassiek.css) ---- */
+  /* a quiet label in front of a switch ("Speel als", "Bord", "Partij") */
+  .bs-switch { display: flex; align-items: center; gap: 8px; }
+  .bs-switch > span { flex: none; font-size: 15px; font-weight: 650; color: var(--z-ink-soft); }
+  .bs-switch > .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; }
+  /* on a phone the panel is as wide as the rows around it, whatever the board's shape */
+  @media (max-width: 959px) { .kl[data-game] .kl-panel { min-width: 100%; } }
+  /* the two sides, above and under the board inside the panel: who, and what they hold */
+  .bs-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--side-h, 26px); font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+  .bs-side .bs-who { display: inline-flex; align-items: center; gap: 6px; }
+  .bs-side .bs-sub { color: var(--z-ink-soft); font-weight: 600; }
+  .bs-side .bs-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bs-chip { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--z-ink); }
+  .bs-chip.dark { background: var(--pc-dark); } .bs-chip.light { background: var(--pc-light); }
+  /* whose turn: a small pill in the side's line; "denkt na…" with three slow dots */
+  .bs-turn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+  .bs-dots { display: inline-flex; gap: 3px; }
+  .bs-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: bs-dot 1.2s ease-in-out infinite; }
+  .bs-dots i:nth-child(2) { animation-delay: .2s; } .bs-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes bs-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bs-dots i { animation: none; opacity: .7; } }
+  /* a quiet sunk cell for a number that only tells (like Schuifpuzzel's move counter) */
+  .bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bs-cell b { font-weight: 750; font-size: 17px; }
+  .bs-cells { display: flex; gap: 8px; }
+  .bs-cells > .bs-cell { flex: 1 1 0; }
+  /* a tool's small count ("1×") */
+  .kl-btn { position: relative; }
+  .bs-badge { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 750; line-height: 20px; text-align: center; }
+  .sd-tools[data-icons] .sc-moves { font-size: 15px; }
+
+  /* ---- Schaak: the board ---- */
+
+  [data-game="schaak"] { --pc-light: #fffdf8; --pc-dark: #262c3f; --pc-line: #151927;
+    --sk-light: color-mix(in srgb, var(--accent-soft) 30%, #f7f1e6);
+    --sk-dark: color-mix(in srgb, var(--accent) 36%, #efe4d6);
+    --side-h: 26px; }
+  /* the board: as big as the stage allows, less the two sides' lines inside the panel */
+  .kl-panel > .sk-board { width: min(var(--bw), calc(var(--bh) - 2 * (var(--side-h) + 8px)), 760px); aspect-ratio: 1; flex: none; }
+  .sk-frame { fill: none; stroke: color-mix(in srgb, var(--accent-ink) 55%, var(--z-surface)); stroke-width: 2.5; }
+  /* four levels in one switch on a phone: tighter segments, so the last lock stays inside */
+  @media (max-width: 480px) { .kl-levels:has(> :nth-child(4)) button { min-width: 0; padding: 0 4px; } }
+  .sk-svg { display: block; width: 100%; height: 100%; }
+  .sk-light { fill: var(--sk-light); } .sk-dark { fill: var(--sk-dark); }
+  .sk-last { fill: #e4bd5a; opacity: .42; }
+  .sk-sel { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: 6; }
+  .sk-dot { fill: var(--z-ink); opacity: .32; }
+  .sk-co { font: 650 27px var(--font); fill: var(--z-ink-soft); }
+  /* the pieces: one body colour and one line colour per side */
+  .w { --pf: var(--pc-light); --ps: var(--pc-line); --pd: var(--pc-line); }
+  .b { --pf: var(--pc-dark); --ps: var(--pc-line); --pd: var(--pc-light); }
+  .pc { fill: var(--pf); stroke: var(--ps); stroke-width: 3.6; stroke-linejoin: round; }
+  .pl { fill: none; stroke: var(--pd); stroke-width: 3.6; stroke-linecap: round; }
+  .pd { fill: var(--pd); }
+  .sk-taken { display: inline-flex; align-items: center; }
+  .sk-taken svg { width: 22px; height: 22px; margin-left: -3px; }
+  .bs-side .sk-plus { color: var(--z-ink-soft); font-weight: 600; }
+  /* the move list: one quiet line on a phone (the last moves), a small sheet in the rail */
+  .sk-moves { display: flex; justify-content: flex-end; gap: 14px; margin: 0; padding: 0 12px; height: 36px; align-items: center; overflow: hidden; list-style: none; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
+  .sk-moves li { display: inline-flex; gap: 6px; flex: none; }
+  .sk-n { color: var(--z-ink-soft); font-weight: 600; }
+  .sk-lastmove { margin: -2px -5px; padding: 2px 5px; border-radius: 6px; background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim); font-weight: 750; }
+  /* the two states of this mockup: your move (default), and schaak.html?denkt (the computer thinks) */
+  [data-state="jij"] .st-denkt, [data-state="denkt"] .st-jij { display: none; }
+  [data-state="denkt"] .st-jij-mark { margin: 0; padding: 0; background: none; box-shadow: none; font-weight: 600; }
+  [data-state="denkt"] .sd-tools .kl-btn:not([data-icon="flip"]) { opacity: .45; }
+  @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+    [data-game="schaak"] { --side-h: 32px; }
+    .bs-side { font-size: 17px; }
+    .sk-taken svg { width: 28px; height: 28px; }
+    .sk-moves { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(8, auto); justify-content: stretch; gap: 2px 24px; height: auto; padding: 12px 16px; font-size: 16px; -webkit-mask-image: none; mask-image: none; border-radius: var(--z-radius); }
+    .sk-moves li { display: grid; grid-template-columns: 30px 1fr 1fr; gap: 4px; line-height: 1.5; }
+    .sk-lastmove { justify-self: start; }
+  }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="schaak" data-kiss data-state="jij">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/><path d="M24 6.500 H36 A5.500 5.500 0 0 1 41.500 12 V24 H24 Z M6.500 24 H24 V41.500 H12 A5.500 5.500 0 0 1 6.500 36 Z" fill="currentColor" opacity=".3"/><path d="M17.500 37 H30.500 V34 H28.800 C27.600 31.500 26.800 29 26.600 26.500 H28.500 V23.800 H26.700 A5.200 5.200 0 1 0 21.300 23.800 H19.500 V26.500 H21.400 C21.200 29 20.400 31.500 19.200 34 H17.500 Z" fill="currentColor"/></svg>
+      <h1>Schaak</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">12:48</span>
+      <button type="button" class="kl-back kl-help" aria-label="Zo werkt het" data-tip="Zo werkt het">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="true">Makkelijk</button><button type="button" aria-pressed="false" data-locked="true">Normaal<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">Sterk<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">Meester<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <main>
+      <div class="kl-panel">
+        <div class="bs-side">
+          <span class="bs-who"><i class="bs-chip dark"></i>Computer <span class="bs-sub">· Makkelijk</span></span>
+          <span class="bs-turn st-denkt">denkt na<span class="bs-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+          <span class="bs-right"><span class="sk-taken" aria-label="Geslagen: loper, pion"><svg viewBox="8 6 84 84" aria-hidden="true"><use href="#pc-b" class="w"/></svg><svg viewBox="8 6 84 84" aria-hidden="true"><use href="#pc-p" class="w"/></svg></span></span>
+        </div>
+        <div class="sk-board"><svg class="sk-svg" viewBox="-36 0 836 836" role="img" aria-label="Schaakbord, wit onder. Wit aan zet: paard g3 gekozen."><defs><symbol id="pc-p" viewBox="0 0 100 100"><path class="pc" d="M37 77 C43 66 45 58 45 50 H55 C55 58 57 66 63 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><rect class="pc" x="38" y="46" width="24" height="7" rx="3.5"/><circle class="pc" cx="50" cy="33" r="12.5"/></symbol><symbol id="pc-r" viewBox="0 0 100 100"><path class="pc" d="M33 77 L36 44 H64 L67 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><path class="pc" d="M29 46 V22 H40 V30 H45 V22 H55 V30 H60 V22 H71 V46 Z"/></symbol><symbol id="pc-n" viewBox="0 0 100 100"><path class="pc" d="M31 77 C31 61 45 56 43 44 L32 50 L26 42 L41 25 L42 13 L52 20 C67 25 73 44 69 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><circle class="pd" cx="45" cy="32" r="2.6"/></symbol><symbol id="pc-b" viewBox="0 0 100 100"><path class="pc" d="M35 77 C42 68 44 62 44 56 H56 C56 62 58 68 65 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><rect class="pc" x="36" y="51" width="28" height="7" rx="3.5"/><path class="pc" d="M50 15 C62 27 65 36 65 41 C65 49 59 53 50 53 C41 53 35 49 35 41 C35 36 38 27 50 15 Z"/><path class="pl" d="M55 27 L46 39"/><circle class="pc" cx="50" cy="13" r="4.5"/></symbol><symbol id="pc-q" viewBox="0 0 100 100"><path class="pc" d="M33 77 C40 66 41 56 39 47 H61 C59 56 60 66 67 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><path class="pc" d="M26 24 L37 49 H63 L74 24 L60 37 L50 17 L40 37 Z"/><circle class="pc" cx="26" cy="23" r="4.5"/><circle class="pc" cx="50" cy="15" r="4.5"/><circle class="pc" cx="74" cy="23" r="4.5"/></symbol><symbol id="pc-k" viewBox="0 0 100 100"><path class="pc" d="M33 77 C40 66 41 56 39 47 H61 C59 56 60 66 67 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><path class="pc" d="M46.500 32 V24 H40 V17 H46.500 V10 H53.500 V17 H60 V24 H53.500 V32 Z"/><path class="pc" d="M37 49 C29 40 33 29 50 29 C67 29 71 40 63 49 Z"/></symbol><clipPath id="sk-clip"><rect width="800" height="800" rx="14"/></clipPath></defs><g clip-path="url(#sk-clip)"><rect class="sk-light" width="800" height="800"/><path class="sk-dark" d="M100 0h100v100h-100zM300 0h100v100h-100zM500 0h100v100h-100zM700 0h100v100h-100zM0 100h100v100h-100zM200 100h100v100h-100zM400 100h100v100h-100zM600 100h100v100h-100zM100 200h100v100h-100zM300 200h100v100h-100zM500 200h100v100h-100zM700 200h100v100h-100zM0 300h100v100h-100zM200 300h100v100h-100zM400 300h100v100h-100zM600 300h100v100h-100zM100 400h100v100h-100zM300 400h100v100h-100zM500 400h100v100h-100zM700 400h100v100h-100zM0 500h100v100h-100zM200 500h100v100h-100zM400 500h100v100h-100zM600 500h100v100h-100zM100 600h100v100h-100zM300 600h100v100h-100zM500 600h100v100h-100zM700 600h100v100h-100zM0 700h100v100h-100zM200 700h100v100h-100zM400 700h100v100h-100zM600 700h100v100h-100z"/><rect class="sk-last st-jij" x="500" y="200" width="100" height="100"/><rect class="sk-last st-jij" x="300" y="300" width="100" height="100"/><rect class="sk-last st-denkt" x="600" y="500" width="100" height="100"/><rect class="sk-last st-denkt" x="400" y="400" width="100" height="100"/></g><rect class="sk-frame" x="1" y="1" width="798" height="798" rx="13"/><rect class="sk-sel st-jij" x="604" y="504" width="92" height="92" rx="10"/><text class="sk-co" x="50" y="827" text-anchor="middle">a</text><text class="sk-co" x="150" y="827" text-anchor="middle">b</text><text class="sk-co" x="250" y="827" text-anchor="middle">c</text><text class="sk-co" x="350" y="827" text-anchor="middle">d</text><text class="sk-co" x="450" y="827" text-anchor="middle">e</text><text class="sk-co" x="550" y="827" text-anchor="middle">f</text><text class="sk-co" x="650" y="827" text-anchor="middle">g</text><text class="sk-co" x="750" y="827" text-anchor="middle">h</text><text class="sk-co" x="-19" y="59" text-anchor="middle">8</text><text class="sk-co" x="-19" y="159" text-anchor="middle">7</text><text class="sk-co" x="-19" y="259" text-anchor="middle">6</text><text class="sk-co" x="-19" y="359" text-anchor="middle">5</text><text class="sk-co" x="-19" y="459" text-anchor="middle">4</text><text class="sk-co" x="-19" y="559" text-anchor="middle">3</text><text class="sk-co" x="-19" y="659" text-anchor="middle">2</text><text class="sk-co" x="-19" y="759" text-anchor="middle">1</text><use href="#pc-k" class="w" x="597" y="694" width="106" height="106"/><use href="#pc-q" class="w" x="297" y="694" width="106" height="106"/><use href="#pc-r" class="w" x="-3" y="694" width="106" height="106"/><use href="#pc-r" class="w" x="397" y="694" width="106" height="106"/><use href="#pc-b" class="w" x="197" y="694" width="106" height="106"/><use href="#pc-n" class="w" x="497" y="494" width="106" height="106"/><use href="#pc-p" class="w" x="-3" y="594" width="106" height="106"/><use href="#pc-p" class="w" x="97" y="594" width="106" height="106"/><use href="#pc-p" class="w" x="197" y="494" width="106" height="106"/><use href="#pc-p" class="w" x="297" y="494" width="106" height="106"/><use href="#pc-p" class="w" x="497" y="594" width="106" height="106"/><use href="#pc-p" class="w" x="597" y="594" width="106" height="106"/><use href="#pc-p" class="w" x="697" y="494" width="106" height="106"/><use href="#pc-k" class="b" x="597" y="-6" width="106" height="106"/><use href="#pc-q" class="b" x="297" y="-6" width="106" height="106"/><use href="#pc-r" class="b" x="-3" y="-6" width="106" height="106"/><use href="#pc-r" class="b" x="397" y="194" width="106" height="106"/><use href="#pc-b" class="b" x="-3" y="94" width="106" height="106"/><use href="#pc-n" class="b" x="197" y="194" width="106" height="106"/><use href="#pc-n" class="b" x="297" y="294" width="106" height="106"/><use href="#pc-p" class="b" x="-3" y="194" width="106" height="106"/><use href="#pc-p" class="b" x="97" y="94" width="106" height="106"/><use href="#pc-p" class="b" x="197" y="94" width="106" height="106"/><use href="#pc-p" class="b" x="397" y="294" width="106" height="106"/><use href="#pc-p" class="b" x="497" y="94" width="106" height="106"/><use href="#pc-p" class="b" x="597" y="94" width="106" height="106"/><use href="#pc-p" class="b" x="697" y="194" width="106" height="106"/><use href="#pc-n" x="597" y="494" width="106" height="106" class="w st-jij"/><use href="#pc-n" x="397" y="394" width="106" height="106" class="w st-denkt"/><circle class="sk-dot st-jij" cx="450" cy="650" r="14"/><circle class="sk-dot st-jij" cx="450" cy="450" r="14"/><circle class="sk-dot st-jij" cx="550" cy="350" r="14"/><circle class="sk-dot st-jij" cx="750" cy="350" r="14"/><circle class="sk-dot st-jij" cx="550" cy="750" r="14"/><circle class="sk-dot st-jij" cx="750" cy="750" r="14"/></svg></div>
+        <div class="bs-side">
+          <span class="bs-who"><i class="bs-chip light"></i>Jij</span>
+          <span class="bs-turn st-jij">aan zet</span>
+          <span class="bs-right"><span class="sk-taken" aria-label="Geslagen: loper, pion"><svg viewBox="8 6 84 84" aria-hidden="true"><use href="#pc-b" class="b"/></svg><svg viewBox="8 6 84 84" aria-hidden="true"><use href="#pc-p" class="b"/></svg></span></span>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite"><span class="st-jij">Paard g3: kies een veld.</span><span class="st-denkt">Zet 15 · Pe4</span></p>
+    <ol class="sk-moves" aria-label="Zetten"><li><span class="sk-n">1.</span><span>e4</span><span>e5</span></li><li><span class="sk-n">2.</span><span>Pf3</span><span>Pc6</span></li><li><span class="sk-n">3.</span><span>Lc4</span><span>Lc5</span></li><li><span class="sk-n">4.</span><span>c3</span><span>Pf6</span></li><li><span class="sk-n">5.</span><span>d3</span><span>d6</span></li><li><span class="sk-n">6.</span><span>0-0</span><span>0-0</span></li><li><span class="sk-n">7.</span><span>Te1</span><span>a6</span></li><li><span class="sk-n">8.</span><span>Lb3</span><span>La7</span></li><li><span class="sk-n">9.</span><span>h3</span><span>h6</span></li><li><span class="sk-n">10.</span><span>Pbd2</span><span>Te8</span></li><li><span class="sk-n">11.</span><span>Pf1</span><span>Le6</span></li><li><span class="sk-n">12.</span><span>Lxe6</span><span>Txe6</span></li><li><span class="sk-n">13.</span><span>Pg3</span><span>d5</span></li><li><span class="sk-n">14.</span><span>exd5</span><span class="sk-lastmove st-jij-mark">Pxd5</span></li><li class="st-denkt"><span class="sk-n">15.</span><span class="sk-lastmove">Pe4</span><span></span></li></ol>
+    <div class="sd-tools" data-icons>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.7.6-1 1.2-1 2V17H9.2v-.5c0-.8-.3-1.4-1-2z"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="flip" aria-label="Draai bord" data-tip="Draai bord"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v15"/><path d="M3.5 15.5L7 19l3.5-3.5"/><path d="M17 20V5"/><path d="M13.5 8.5L17 5l3.5 3.5"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="flag" aria-label="Opgeven" data-tip="Opgeven"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/></svg></button>
+    </div>
+    <section class="kl-more" aria-label="Meer"><button type="button" class="kl-btn kl-primary">Nieuw spel</button></section>
+  </div>
+  <script>/* mockup only: ?denkt shows the state while the computer thinks */
+    document.getElementById('app').dataset.state = location.search.includes('denkt') ? 'denkt' : 'jij';</script>
+</body>
+</html>

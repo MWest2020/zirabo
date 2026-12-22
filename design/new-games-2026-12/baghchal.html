@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bagh-chal · Cortibo (mockup)</title>
+  <meta name="robots" content="noindex">
+  <!-- Static mockup, design round 22 Dec 2026: no game logic.  -->
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <style>
+  /* ---- Bagh-chal: its colour (would move to zirabo.css) ---- */
+  :root { --z-baghchal: #846800; --z-baghchal-soft: #f3ecc4; --z-baghchal-ink: #5c4900; --z-baghchal-on: #ffffff; }
+  :root[data-theme="dark"] { --z-baghchal: #dcc05a; --z-baghchal-soft: #332d14; --z-baghchal-ink: #efdd96; --z-baghchal-on: #13161d; }
+  [data-game="baghchal"] { --accent: var(--z-baghchal); --accent-soft: var(--z-baghchal-soft); --accent-ink: var(--z-baghchal-ink); --accent-on: var(--z-baghchal-on); }
+
+  /* ---- shared by the board-game mockups of this round (would move to klassiek.css) ---- */
+  /* a quiet label in front of a switch ("Speel als", "Bord", "Partij") */
+  .bs-switch { display: flex; align-items: center; gap: 8px; }
+  .bs-switch > span { flex: none; font-size: 15px; font-weight: 650; color: var(--z-ink-soft); }
+  .bs-switch > .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; }
+  /* on a phone the panel is as wide as the rows around it, whatever the board's shape */
+  @media (max-width: 959px) { .kl[data-game] .kl-panel { min-width: 100%; } }
+  /* the two sides, above and under the board inside the panel: who, and what they hold */
+  .bs-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--side-h, 26px); font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+  .bs-side .bs-who { display: inline-flex; align-items: center; gap: 6px; }
+  .bs-side .bs-sub { color: var(--z-ink-soft); font-weight: 600; }
+  .bs-side .bs-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bs-chip { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--z-ink); }
+  .bs-chip.dark { background: var(--pc-dark); } .bs-chip.light { background: var(--pc-light); }
+  /* whose turn: a small pill in the side's line; "denkt na…" with three slow dots */
+  .bs-turn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+  .bs-dots { display: inline-flex; gap: 3px; }
+  .bs-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: bs-dot 1.2s ease-in-out infinite; }
+  .bs-dots i:nth-child(2) { animation-delay: .2s; } .bs-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes bs-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bs-dots i { animation: none; opacity: .7; } }
+  /* a quiet sunk cell for a number that only tells (like Schuifpuzzel's move counter) */
+  .bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bs-cell b { font-weight: 750; font-size: 17px; }
+  .bs-cells { display: flex; gap: 8px; }
+  .bs-cells > .bs-cell { flex: 1 1 0; }
+  /* a tool's small count ("1×") */
+  .kl-btn { position: relative; }
+  .bs-badge { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 750; line-height: 20px; text-align: center; }
+  .sd-tools[data-icons] .sc-moves { font-size: 15px; }
+
+  /* ---- Bagh-chal: the board ---- */
+
+  [data-game="baghchal"] { --pc-light: #fffdf8; --pc-line: #151927; --pc-dark: color-mix(in srgb, var(--accent-ink) 78%, #151927); }
+  .kl-panel > .bc-board { width: min(var(--bw), var(--bh), 720px); aspect-ratio: 1; flex: none; }
+  .bc-svg { display: block; width: 100%; height: 100%; }
+  .bc-ground { fill: color-mix(in srgb, var(--accent-soft) 55%, var(--z-surface)); stroke: color-mix(in srgb, var(--accent) 55%, var(--z-surface)); stroke-width: 3; }
+  .bc-lines { fill: none; stroke: color-mix(in srgb, var(--accent) 70%, var(--z-surface)); stroke-width: 4; stroke-linecap: round; }
+  /* a free point: a small sunk cell you can put a goat on */
+  .bc-node { fill: var(--z-surface); stroke: color-mix(in srgb, var(--accent) 70%, var(--z-surface)); stroke-width: 4; }
+  .bc-from { fill: #e9c25c; stroke: none; opacity: .6; }
+  .bc-moved { fill: #e9c25c; opacity: .6; }
+  /* the tokens: the tiger a dark disc with a light head, the goat a light disc with a dark head */
+  .tiger { --top: var(--pc-dark); --edge: #151927; --head: #f6e7b4; --cut: var(--pc-dark); }
+  .goat { --top: var(--pc-light); --edge: #b9b3a2; --head: #2b3145; --cut: var(--pc-light); }
+  .bc-top { fill: var(--top); stroke: var(--pc-line); stroke-width: 3.500; }
+  .bc-edge { fill: var(--edge); stroke: var(--pc-line); stroke-width: 3.500; }
+  .bc-fill { fill: var(--head); }
+  .bc-horn { fill: none; stroke: var(--head); stroke-width: 5.500; stroke-linecap: round; }
+  .bc-cut { fill: none; stroke: var(--cut); stroke-width: 3.400; stroke-linecap: round; stroke-linejoin: round; }
+  .bc-eye { fill: var(--cut); }
+  .bc-mini { width: 22px; height: 22px; flex: none; }
+  .bc-count .bs-cell { gap: 8px; padding: 0 8px; }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="baghchal" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/><path d="M24 6.500 V41.500 M6.500 24 H41.500 M7.500 7.500 L40.500 40.500 M40.500 7.500 L7.500 40.500" stroke="currentColor" stroke-width="1.800" opacity=".55"/><circle cx="24" cy="24" r="6.500" fill="currentColor"/><circle cx="13" cy="13" r="3.600" stroke="currentColor" stroke-width="2"/><circle cx="35" cy="35" r="3.600" stroke="currentColor" stroke-width="2"/></svg>
+      <h1>Bagh-chal</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">4:17</span>
+      <button type="button" class="kl-back kl-help" aria-label="Zo werkt het" data-tip="Zo werkt het">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="true">Makkelijk</button><button type="button" aria-pressed="false" data-locked="true">Normaal<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">Sterk<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <div class="bs-switch"><span>Speel als</span><div class="kl-levels" role="group" aria-label="Speel als"><button type="button" aria-pressed="true">Geiten</button><button type="button" aria-pressed="false">Tijgers</button></div></div>
+    <main>
+      <div class="kl-panel">
+        <div class="bc-board"><svg class="bc-svg" viewBox="0 0 560 560" role="img" aria-label="Bagh-chal, vijf bij vijf punten: vier tijgers, negen geiten."><defs><symbol id="bc-tiger" viewBox="0 0 100 100"><circle class="bc-edge" cx="50" cy="54" r="42"/><circle class="bc-top" cx="50" cy="48" r="42"/><path class="bc-fill" d="M27 33 C24 22 33 19 39 26 Z M73 33 C76 22 67 19 61 26 Z"/><path class="bc-fill" d="M50 24 C66 24 76 35 76 49 C76 62 64 73 50 73 C36 73 24 62 24 49 C24 35 34 24 50 24 Z"/><path class="bc-cut" d="M50 25 V38 M41 27 L43 36 M59 27 L57 36 M25 46 L35 48 M26 55 L35 54 M75 46 L65 48 M74 55 L65 54"/><circle class="bc-eye" cx="41" cy="47" r="3.200"/><circle class="bc-eye" cx="59" cy="47" r="3.200"/><path class="bc-eye" d="M45.500 56 H54.500 L50 61.500 Z"/><path class="bc-cut" d="M50 61 V66"/></symbol><symbol id="bc-goat" viewBox="0 0 100 100"><circle class="bc-edge" cx="50" cy="54" r="42"/><circle class="bc-top" cx="50" cy="48" r="42"/><path class="bc-horn" d="M43 33 C41 22 33 17 25 21 M57 33 C59 22 67 17 75 21"/><path class="bc-fill" d="M37 41 L20 38 C21 46 28 50 38 48 Z M63 41 L80 38 C79 46 72 50 62 48 Z"/><path class="bc-fill" d="M38 34 C44 30 56 30 62 34 C64 46 60 60 57 67 C54 72 46 72 43 67 C40 60 36 46 38 34 Z"/><path class="bc-fill" d="M46 71 L50 82 L54 71 Z"/><circle class="bc-eye" cx="44" cy="46" r="2.800"/><circle class="bc-eye" cx="56" cy="46" r="2.800"/><path class="bc-cut" d="M46.500 63 H53.500"/></symbol></defs><rect class="bc-ground" x="1.500" y="1.500" width="557" height="557" rx="22"/><path class="bc-lines" d="M60 60 V500 M60 60 H500 M170 60 V500 M60 170 H500 M280 60 V500 M60 280 H500 M390 60 V500 M60 390 H500 M500 60 V500 M60 500 H500 M60 60 L170 170 M170 170 L60 280 M60 280 L170 390 M170 390 L60 500 M280 60 L170 170 M170 170 L280 280 M280 280 L170 390 M170 390 L280 500 M280 60 L390 170 M390 170 L280 280 M280 280 L390 390 M390 390 L280 500 M500 60 L390 170 M390 170 L500 280 M500 280 L390 390 M390 390 L500 500 "/><circle class="bc-node" cx="60" cy="390" r="13"/><circle class="bc-node" cx="170" cy="60" r="13"/><circle class="bc-node" cx="170" cy="170" r="13"/><circle class="bc-node bc-from" cx="170" cy="280" r="26"/><circle class="bc-node" cx="170" cy="280" r="13"/><circle class="bc-node" cx="170" cy="390" r="13"/><circle class="bc-node" cx="170" cy="500" r="13"/><circle class="bc-node" cx="280" cy="60" r="13"/><circle class="bc-node" cx="280" cy="170" r="13"/><circle class="bc-node" cx="280" cy="390" r="13"/><circle class="bc-node" cx="280" cy="500" r="13"/><circle class="bc-node" cx="390" cy="170" r="13"/><circle class="bc-node" cx="390" cy="390" r="13"/><circle class="bc-moved" cx="280" cy="279" r="50"/><use href="#bc-goat" class="goat" x="345" y="15" width="90" height="90"/><use href="#bc-goat" class="goat" x="455" y="15" width="90" height="90"/><use href="#bc-goat" class="goat" x="15" y="455" width="90" height="90"/><use href="#bc-goat" class="goat" x="455" y="455" width="90" height="90"/><use href="#bc-goat" class="goat" x="15" y="235" width="90" height="90"/><use href="#bc-goat" class="goat" x="455" y="345" width="90" height="90"/><use href="#bc-goat" class="goat" x="455" y="125" width="90" height="90"/><use href="#bc-goat" class="goat" x="455" y="235" width="90" height="90"/><use href="#bc-goat" class="goat" x="15" y="125" width="90" height="90"/><use href="#bc-tiger" class="tiger" x="235" y="235" width="90" height="90"/><use href="#bc-tiger" class="tiger" x="345" y="455" width="90" height="90"/><use href="#bc-tiger" class="tiger" x="345" y="235" width="90" height="90"/><use href="#bc-tiger" class="tiger" x="15" y="15" width="90" height="90"/></svg></div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite">Zet een geit op een vrij punt.</p>
+    <div class="bs-cells bc-count">
+      <span class="bs-cell"><svg class="bc-mini" viewBox="6 4 88 94" aria-hidden="true"><use href="#bc-goat" class="goat"/></svg>Geiten te plaatsen <b>9</b></span>
+      <span class="bs-cell">Geslagen <b>2</b></span>
+    </div>
+    <div class="sd-tools" data-icons>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.7.6-1 1.2-1 2V17H9.2v-.5c0-.8-.3-1.4-1-2z"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="flag" aria-label="Opgeven" data-tip="Opgeven"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/></svg></button>
+    </div>
+    <section class="kl-more" aria-label="Meer"><button type="button" class="kl-btn kl-primary">Nieuw spel</button></section>
+  </div>
+
+</body>
+</html>

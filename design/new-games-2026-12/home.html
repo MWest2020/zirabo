@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cortibo · Puzzels (mockup)</title>
+  <!-- Static mockup, design round 22 Dec 2026: the real home (public/puzzels/index.html) with a new section
+       "Bordspellen" (Schaak, Dammen, Backgammon, Bagh-chal) and Glazuur added to "Klassiekers". -->
+  <meta name="description" content="Cortibo: rustige puzzels zonder reclame. Honeybomb, woordzoeker, sudoku en meer.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/public/img/zirabo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <style>
+  /* ---- the new games' colours (would move to zirabo.css) ---- */
+  :root { --z-schaak: #8f2536; --z-schaak-soft: #f5dfe0; --z-schaak-ink: #661825; --z-schaak-on: #ffffff; }
+  [data-game="schaak"] { --accent: var(--z-schaak); --accent-soft: var(--z-schaak-soft); --accent-ink: var(--z-schaak-ink); --accent-on: var(--z-schaak-on); }
+  :root { --z-dammen: #3f7a26; --z-dammen-soft: #e1efd6; --z-dammen-ink: #2a5518; --z-dammen-on: #ffffff; }
+  [data-game="dammen"] { --accent: var(--z-dammen); --accent-soft: var(--z-dammen-soft); --accent-ink: var(--z-dammen-ink); --accent-on: var(--z-dammen-on); }
+  :root { --z-backgammon: #783383; --z-backgammon-soft: #f1e1f3; --z-backgammon-ink: #56225f; --z-backgammon-on: #ffffff; }
+  [data-game="backgammon"] { --accent: var(--z-backgammon); --accent-soft: var(--z-backgammon-soft); --accent-ink: var(--z-backgammon-ink); --accent-on: var(--z-backgammon-on); }
+  :root { --z-baghchal: #846800; --z-baghchal-soft: #f3ecc4; --z-baghchal-ink: #5c4900; --z-baghchal-on: #ffffff; }
+  [data-game="baghchal"] { --accent: var(--z-baghchal); --accent-soft: var(--z-baghchal-soft); --accent-ink: var(--z-baghchal-ink); --accent-on: var(--z-baghchal-on); }
+  :root { --z-glazuur: #1c40a6; --z-glazuur-soft: #dbe5f8; --z-glazuur-ink: #142e7c; --z-glazuur-on: #ffffff; }
+  [data-game="glazuur"] { --accent: var(--z-glazuur); --accent-soft: var(--z-glazuur-soft); --accent-ink: var(--z-glazuur-ink); --accent-on: var(--z-glazuur-on); }
+
+  /* ---- the new tiles' pictures (would move to klassiek.css, with the other .z-art rules) ---- */
+  .z-art { --pc-light: #fffdf8; --pc-dark: #262c3f; --pc-line: #151927; }
+  /* Schaak: our own pieces */
+  .z-art .w { --pf: var(--pc-light); --ps: var(--pc-line); --pd: var(--pc-line); }
+  .z-art .b { --pf: var(--pc-dark); --ps: var(--pc-line); --pd: var(--pc-light); }
+  .z-art .pc { fill: var(--pf); stroke: var(--ps); stroke-width: 3.6; stroke-linejoin: round; }
+  .z-art .pl { fill: none; stroke: var(--pd); stroke-width: 3.6; stroke-linecap: round; }
+  .z-art .pd { fill: var(--pd); }
+  /* Dammen and Backgammon: flat men with a ring */
+  .z-art .lt { --top: var(--pc-light); --edge: #b9b3a2; --ring: #151927; }
+  .z-art .dk { --top: var(--pc-dark); --edge: #05070d; --ring: #cfc8b6; }
+  .z-art .a-dm-top { fill: var(--top); stroke: var(--pc-line); stroke-width: 1.2; }
+  .z-art .a-dm-edge { fill: var(--edge); stroke: var(--pc-line); stroke-width: 1.2; }
+  .z-art .a-dm-ring { fill: none; stroke: var(--ring); stroke-width: 1.1; opacity: .8; }
+  .z-art .a-dm-crown { fill: var(--ring); }
+  .z-art .a-bg-frame { fill: color-mix(in srgb, var(--accent) 34%, #e6dccd); stroke: var(--accent); stroke-width: 2.4; }
+  .z-art .a-bg-a { fill: color-mix(in srgb, var(--accent) 58%, var(--z-surface)); }
+  .z-art .a-bg-b { fill: color-mix(in srgb, var(--accent) 22%, #ebe3d3); }
+  .z-art .a-die { fill: var(--pc-light); stroke: var(--pc-line); stroke-width: 1.4; } .z-art .a-pip { fill: var(--pc-line); }
+  /* Bagh-chal: the lines, a tiger, three goats */
+  .z-art .a-bc-line { fill: none; stroke: color-mix(in srgb, var(--accent) 70%, var(--z-surface)); stroke-width: 2; stroke-linejoin: round; }
+  .z-art .a-bc-node { fill: var(--z-surface); stroke: color-mix(in srgb, var(--accent) 70%, var(--z-surface)); stroke-width: 1.6; }
+  .z-art .tiger { --top: color-mix(in srgb, var(--accent-ink) 78%, #151927); --edge: #151927; --head: #f6e7b4; --cut: color-mix(in srgb, var(--accent-ink) 78%, #151927); }
+  .z-art .goat { --top: var(--pc-light); --edge: #b9b3a2; --head: #2b3145; --cut: var(--pc-light); }
+  .z-art .bc-top { fill: var(--top); stroke: var(--pc-line); stroke-width: 3.5; }
+  .z-art .bc-edge { fill: var(--edge); stroke: var(--pc-line); stroke-width: 3.5; }
+  .z-art .bc-fill { fill: var(--head); }
+  .z-art .bc-horn { fill: none; stroke: var(--head); stroke-width: 5.5; stroke-linecap: round; }
+  .z-art .bc-cut { fill: none; stroke: var(--cut); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .z-art .bc-eye { fill: var(--cut); }
+  /* Glazuur: four glazed tiles, two of them a pair */
+  .z-art .g-k { --g: #1c40a6; } .z-art .g-c { --g: #2c7f63; } .z-art .g-o { --g: #a96a10; }
+  .z-art .gt-face { fill: color-mix(in srgb, var(--g) 9%, #fdfcf6); stroke: color-mix(in srgb, var(--g) 55%, #6b6558); stroke-width: 1.6; }
+  .z-art .gt-edge { fill: color-mix(in srgb, var(--g) 50%, #cdc4b0); }
+  .z-art .gt-line { fill: none; stroke: var(--g); stroke-width: 1.8; opacity: .5; }
+  .z-art .gt-glint { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
+  .z-art .gk { fill: var(--g); opacity: .8; } .z-art .gkl { fill: none; stroke: var(--g); stroke-width: 4.5; stroke-linecap: round; opacity: .8; }
+  .z-art .gm { fill: var(--g); } .z-art .gs { fill: none; stroke: var(--g); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .z-art .gc { fill: none; stroke: color-mix(in srgb, var(--g) 9%, #fdfcf6); stroke-width: 3.2; stroke-linecap: round; }
+  .z-art .gh { fill: color-mix(in srgb, var(--g) 9%, #fdfcf6); }
+  </style>
+</head>
+<body>
+  <div class="z-home" id="app" data-kiss data-ready="true">
+    <header class="z-hero">
+      <a class="z-gear" id="gear" href="/puzzels/instellingen/" aria-label="Instellingen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 9.40 L21.94 9.71 L21.94 14.29 L19.14 14.60 L18.89 15.21 L20.65 17.41 L17.41 20.65 L15.21 18.89 L14.60 19.14 L14.29 21.94 L9.71 21.94 L9.40 19.14 L8.79 18.89 L6.59 20.65 L3.35 17.41 L5.11 15.21 L4.86 14.60 L2.06 14.29 L2.06 9.71 L4.86 9.40 L5.11 8.79 L3.35 6.59 L6.59 3.35 L8.79 5.11 L9.40 4.86 L9.71 2.06 L14.29 2.06 L14.60 4.86 L15.21 5.11 L17.41 3.35 L20.65 6.59 L18.89 8.79 Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </a>
+      <img src="/public/img/zirabo.svg" alt="" width="56" height="56">
+      <h1 class="z-wordmark">Cortibo</h1>
+      <p class="z-tagline">Rustige puzzels zonder reclame</p>
+    </header>
+
+    <main>
+      <nav class="z-sections" id="sections" aria-label="Puzzels">
+        <section class="z-section" data-section="woorden">
+          <h2 class="z-section-title" id="secWoorden">Woorden</h2>
+          <div class="z-tiles">
+            <div class="z-tile" data-game="honeybomb">
+              <a class="z-play" id="tileHoneybomb" href="/honeybomb/?lang=nl&amp;nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <path class="a-cord" d="M73.4 26.3 C 75.4 18.3, 87.4 14.3, 95.4 18.3"/>
+                  <circle class="a-spark" cx="97.4" cy="19.3" r="4.5"/>
+                  <g class="a-hex">
+                    <path class="a-hex-hot" d="M60.0 49.6 L72.5 56.8 L72.5 71.2 L60.0 78.4 L47.5 71.2 L47.5 56.8 Z"/>
+                    <path class="a-hex-hot" d="M86.8 49.6 L99.3 56.8 L99.3 71.2 L86.8 78.4 L74.4 71.2 L74.4 56.8 Z"/>
+                    <path d="M33.2 49.6 L45.6 56.8 L45.6 71.2 L33.2 78.4 L20.7 71.2 L20.7 56.8 Z"/>
+                    <path d="M73.4 26.3 L85.9 33.5 L85.9 48.0 L73.4 55.2 L60.9 48.0 L60.9 33.5 Z"/>
+                    <path class="a-hex-hot" d="M46.6 26.3 L59.1 33.5 L59.1 48.0 L46.6 55.2 L34.1 48.0 L34.1 33.5 Z"/>
+                    <path d="M73.4 72.8 L85.9 80.0 L85.9 94.5 L73.4 101.7 L60.9 94.5 L60.9 80.0 Z"/>
+                    <path d="M46.6 72.8 L59.1 80.0 L59.1 94.5 L46.6 101.7 L34.1 94.5 L34.1 80.0 Z"/>
+                  </g>
+                  <path class="a-trail" d="M46.6 40.8 L60.0 64.0 L86.8 64.0"/>
+                  <g class="a-letter">
+                    <text x="60.0" y="64.0">O</text><text x="86.8" y="64.0">N</text><text x="33.2" y="64.0">B</text><text x="73.4" y="40.8">E</text><text x="46.6" y="40.8">Z</text><text x="73.4" y="87.2">K</text><text x="46.6" y="87.2">M</text>
+                  </g>
+                </svg>
+                <span class="z-name">Honeybomb</span>
+              </a>
+            </div>
+
+            <div class="z-tile" data-game="woordzoeker">
+              <a class="z-play" id="tileWoordzoeker" href="/klassiek/woordzoeker/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="18" y="18" width="84" height="84" rx="12"/>
+                  <rect class="a-found" x="21" y="21" width="78" height="18" rx="9"/>
+                  <rect class="a-found" x="61" y="21" width="18" height="78" rx="9"/>
+                  <g class="a-letter a-small"><text x="30" y="30">Z</text><text x="50" y="30">O</text><text x="70" y="30">E</text><text x="90" y="30">K</text><text x="30" y="50">A</text><text x="50" y="50">R</text><text x="70" y="50">Z</text><text x="90" y="50">T</text><text x="30" y="70">M</text><text x="50" y="70">I</text><text x="70" y="70">E</text><text x="90" y="70">N</text><text x="30" y="90">S</text><text x="50" y="90">D</text><text x="70" y="90">L</text><text x="90" y="90">U</text></g>
+                </svg>
+                <span class="z-name">Woordzoeker</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="kruiswoord" data-flag="kruiswoord">
+              <a class="z-play" id="tileKruiswoord" href="/klassiek/kruiswoord/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="21" y="21" width="78" height="78" rx="10"/>
+                  <path class="a-block" d="M47 47 H73 V73 H47 Z M21 73 H47 V99 H31 A10 10 0 0 1 21 89 Z M73 21 H89 A10 10 0 0 1 99 31 V47 H73 Z"/>
+                  <path class="a-thin" d="M47 21 V99 M73 21 V99 M21 47 H99 M21 73 H99"/>
+                  <rect class="a-frame" x="21" y="21" width="78" height="78" rx="10"/>
+                  <g class="a-letter">
+                    <text x="34" y="35">J</text><text x="60" y="35">A</text>
+                    <text x="34" y="61">E</text><text x="86" y="61">K</text><text x="60" y="87">O</text><text x="86" y="87">S</text>
+                  </g>
+                  <text class="a-num" x="25" y="30">1</text>
+                </svg>
+                <span class="z-name">Kruiswoord</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="woordraden" data-flag="woordraden">
+              <a class="z-play" id="tileWoordraden" href="/klassiek/woordraden/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="16" y="26" width="88" height="68" rx="10"/>
+                  <rect class="a-block" x="22" y="33" width="22" height="22" rx="3"/>
+                  <circle class="a-ring" cx="60" cy="44" r="10.5"/>
+                  <rect class="a-dim" x="76" y="33" width="22" height="22" rx="5"/>
+                  <rect class="a-empty" x="22" y="63" width="22" height="22" rx="5"/>
+                  <rect class="a-empty" x="49" y="63" width="22" height="22" rx="5"/>
+                  <rect class="a-empty" x="76" y="63" width="22" height="22" rx="5"/>
+                  <g class="a-letter"><text x="33" y="44" class="a-on">Z</text><text x="60" y="44" class="a-hot">O</text><text x="87" y="44">N</text></g>
+                </svg>
+                <span class="z-name">Woordraden</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="z-section" data-section="logica">
+          <h2 class="z-section-title" id="secLogica">Logica</h2>
+          <div class="z-tiles">
+            <div class="z-tile" data-game="sudoku">
+              <a class="z-play" id="tileSudoku" href="/klassiek/sudoku/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="21" y="21" width="78" height="78" rx="10"/>
+                  <rect class="a-pick" x="47" y="47" width="26" height="26"/>
+                  <path class="a-thin" d="M47 21 V99 M73 21 V99 M21 47 H99 M21 73 H99"/>
+                  <rect class="a-frame" x="21" y="21" width="78" height="78" rx="10"/>
+                  <g class="a-letter">
+                    <text x="34" y="34">5</text><text x="86" y="34">3</text><text x="60" y="60" class="a-hot">7</text>
+                    <text x="34" y="86">8</text><text x="86" y="60">1</text><text x="60" y="86">4</text>
+                  </g>
+                </svg>
+                <span class="z-name">Sudoku</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="sterren" data-flag="sterren">
+              <a class="z-play" id="tileSterren" href="/klassiek/sterren/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <clipPath id="sterrenBoard"><rect x="21" y="21" width="78" height="78" rx="10"/></clipPath>
+                  <g clip-path="url(#sterrenBoard)">
+                    <rect class="a-rg1" x="21" y="21" width="39" height="39"/>
+                    <rect class="a-rg4" x="60" y="21" width="39" height="52"/>
+                    <rect class="a-rg8" x="21" y="60" width="39" height="39"/>
+                    <rect class="a-rg5" x="60" y="73" width="39" height="26"/>
+                  </g>
+                  <path class="a-thin" d="M34 21 V99 M47 21 V99 M73 21 V99 M86 21 V99 M21 34 H99 M21 47 H99 M21 73 H99 M21 86 H99"/>
+                  <path class="a-edge" d="M60 21 V99 M21 60 H60 M60 73 H99"/>
+                  <path class="a-star" d="M40.5 30.5 L43.1 36.9 L50.0 37.4 L44.8 41.9 L46.4 48.6 L40.5 45.0 L34.6 48.6 L36.2 41.9 L31.0 37.4 L37.9 36.9 Z"/>
+                  <path class="a-star" d="M79.5 45.0 L81.7 50.4 L87.6 50.9 L83.1 54.7 L84.5 60.4 L79.5 57.3 L74.5 60.4 L75.9 54.7 L71.4 50.9 L77.3 50.4 Z"/>
+                  <path class="a-star" d="M40.5 71.0 L42.7 76.4 L48.6 76.9 L44.1 80.7 L45.5 86.4 L40.5 83.3 L35.5 86.4 L36.9 80.7 L32.4 76.9 L38.3 76.4 Z"/>
+                  <rect class="a-frame" x="21" y="21" width="78" height="78" rx="10"/>
+                </svg>
+                <span class="z-name">Sterren</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="z-section" data-section="klassiekers">
+          <h2 class="z-section-title" id="secKlassiekers">Klassiekers</h2>
+          <div class="z-tiles">
+            <div class="z-tile" data-game="schenken" data-flag="schenken">
+              <a class="z-play" id="tileSchenken" href="/klassiek/schenken/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-tube" x="21" y="26" width="22" height="70" rx="9"/>
+                  <rect class="a-pr0" x="24" y="78" width="16" height="14" rx="5"/>
+                  <circle class="a-glyph" cx="32" cy="85" r="2.6"/>
+                  <rect class="a-pr6" x="24" y="63" width="16" height="14" rx="3"/>
+                  <circle class="a-glyph a-hole" cx="32" cy="70" r="2.6"/>
+                  <rect class="a-pr0" x="24" y="48" width="16" height="14" rx="3"/>
+                  <circle class="a-glyph" cx="32" cy="55" r="2.6"/>
+                  <rect class="a-pr3" x="24" y="33" width="16" height="14" rx="3"/>
+                  <path class="a-glyph" d="M32 36.8 L35.2 40 L32 43.2 L28.8 40 Z"/>
+                  <rect class="a-tube" x="49" y="26" width="22" height="70" rx="9"/>
+                  <rect class="a-pr6" x="52" y="78" width="16" height="14" rx="5"/>
+                  <circle class="a-glyph a-hole" cx="60" cy="85" r="2.6"/>
+                  <rect class="a-pr6" x="52" y="63" width="16" height="14" rx="3"/>
+                  <circle class="a-glyph a-hole" cx="60" cy="70" r="2.6"/>
+                  <rect class="a-pr6" x="52" y="48" width="16" height="14" rx="3"/>
+                  <circle class="a-glyph a-hole" cx="60" cy="55" r="2.6"/>
+                  <rect class="a-tube" x="77" y="26" width="22" height="70" rx="9"/>
+                  <rect class="a-pr3" x="80" y="78" width="16" height="14" rx="5"/>
+                  <path class="a-glyph" d="M88 81.8 L91.2 85 L88 88.2 L84.8 85 Z"/>
+                  <rect class="a-pr3" x="80" y="63" width="16" height="14" rx="3"/>
+                  <path class="a-glyph" d="M88 66.8 L91.2 70 L88 73.2 L84.8 70 Z"/>
+                  <rect class="a-pr0" x="80" y="48" width="16" height="14" rx="3"/>
+                  <circle class="a-glyph" cx="88" cy="55" r="2.6"/>
+                </svg>
+                <span class="z-name">Schenken</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="kiezels" data-flag="kiezels">
+              <a class="z-play" id="tileKiezels" href="/klassiek/kiezels/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-tray" x="30" y="18" width="60" height="84" rx="14"/>
+                  <!-- groups of four: a straight four standing up, a bent four on the floor, one falling -->
+                  <circle class="a-kz1 a-pebble" cx="78" cy="90" r="5.4"/>
+                  <circle class="a-inkmark" cx="78" cy="90" r="1.7"/>
+                  <circle class="a-kz1 a-pebble" cx="78" cy="78" r="5.4"/>
+                  <circle class="a-inkmark" cx="78" cy="78" r="1.7"/>
+                  <circle class="a-kz1 a-pebble" cx="78" cy="66" r="5.4"/>
+                  <circle class="a-inkmark" cx="78" cy="66" r="1.7"/>
+                  <circle class="a-kz1 a-pebble" cx="78" cy="54" r="5.4"/>
+                  <circle class="a-inkmark" cx="78" cy="54" r="1.7"/>
+                  <circle class="a-kz7 a-pebble" cx="42" cy="90" r="5.4"/>
+                  <path class="a-inkmark" d="M42 87.8 L44.2 90 L42 92.2 L39.8 90 Z"/>
+                  <circle class="a-kz7 a-pebble" cx="54" cy="90" r="5.4"/>
+                  <path class="a-inkmark" d="M54 87.8 L56.2 90 L54 92.2 L51.8 90 Z"/>
+                  <circle class="a-kz7 a-pebble" cx="66" cy="90" r="5.4"/>
+                  <path class="a-inkmark" d="M66 87.8 L68.2 90 L66 92.2 L63.8 90 Z"/>
+                  <circle class="a-kz7 a-pebble" cx="66" cy="78" r="5.4"/>
+                  <path class="a-inkmark" d="M66 75.8 L68.2 78 L66 80.2 L63.8 78 Z"/>
+                  <circle class="a-kz3 a-pebble" cx="42" cy="34" r="5.4"/>
+                  <rect class="a-inkmark" x="39.4" y="33.1" width="5.2" height="1.8" rx=".6"/>
+                  <circle class="a-kz3 a-pebble" cx="54" cy="34" r="5.4"/>
+                  <rect class="a-inkmark" x="51.4" y="33.1" width="5.2" height="1.8" rx=".6"/>
+                  <circle class="a-kz3 a-pebble" cx="66" cy="34" r="5.4"/>
+                  <rect class="a-inkmark" x="63.4" y="33.1" width="5.2" height="1.8" rx=".6"/>
+                  <circle class="a-kz3 a-pebble" cx="54" cy="46" r="5.4"/>
+                  <rect class="a-inkmark" x="51.4" y="45.1" width="5.2" height="1.8" rx=".6"/>
+                </svg>
+                <span class="z-name">Kiezels</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="tweeling" data-flag="tweeling">
+              <a class="z-play" id="tileTweeling" href="/klassiek/tweeling/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="19" y="19" width="82" height="82" rx="14"/>
+                  <rect class="a-tw" x="24" y="24" width="22" height="22" rx="6"/>
+                  <rect class="a-tw" x="49" y="24" width="22" height="22" rx="6"/>
+                  <rect class="a-tw-empty" x="74" y="24" width="22" height="22" rx="6"/>
+                  <rect class="a-tw-empty" x="24" y="49" width="22" height="22" rx="6"/>
+                  <rect class="a-tw-empty" x="49" y="49" width="22" height="22" rx="6"/>
+                  <rect class="a-tw-hot" x="74" y="49" width="22" height="22" rx="6"/>
+                  <rect class="a-tw" x="24" y="74" width="22" height="22" rx="6"/>
+                  <rect class="a-tw-empty" x="49" y="74" width="22" height="22" rx="6"/>
+                  <rect class="a-tw-empty" x="74" y="74" width="22" height="22" rx="6"/>
+                  <g class="a-letter"><text x="35" y="35">2</text><text x="60" y="35">2</text><text x="85" y="60" class="a-on">4</text><text x="35" y="85">8</text></g>
+                </svg>
+                <span class="z-name">Verdubbel</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="legpuzzel" data-flag="legpuzzel">
+              <a class="z-play" id="tileLegpuzzel" href="/klassiek/legpuzzel/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="16" y="22" width="88" height="68" rx="8"/>
+                  <path class="a-lp-hill" d="M16 72 C32 58 48 60 62 68 C76 76 90 68 104 60 V82 A8 8 0 0 1 96 90 H24 A8 8 0 0 1 16 82 Z"/>
+                  <circle class="a-lp-sun" cx="38" cy="42" r="8"/>
+                  <path class="a-lp-hole" d="M60 30 H86 V39 C90 37 94 40 94 43.5 C94 47 90 50 86 48 V56 H77 C79 60 76 64 73 64 C70 64 67 60 69 56 H60 Z"/>
+                  <path class="a-lp-piece" d="M68 62 H94 V71 C98 69 102 72 102 75.5 C102 79 98 82 94 80 V88 H85 C87 92 84 96 81 96 C78 96 75 92 77 88 H68 Z"/>
+                </svg>
+                <span class="z-name">Legpuzzel</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="schuifpuzzel" data-flag="schuifpuzzel">
+              <a class="z-play" id="tileSchuifpuzzel" href="/klassiek/schuifpuzzel/?nieuw=1">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="16" y="16" width="88" height="88" rx="10"/>
+                  <rect class="a-sp-tile" x="20" y="20" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-tile2" x="48" y="20" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-tile" x="76" y="20" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-tile2" x="20" y="48" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-tile" x="48" y="48" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-tile2" x="76" y="48" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-tile" x="20" y="76" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-hole" x="76" y="76" width="24" height="24" rx="5"/>
+                  <rect class="a-sp-move" x="57" y="76" width="24" height="24" rx="5"/>
+                  <path class="a-sp-arrow" d="M63 88 H74 M70 84 L74 88 L70 92"/>
+                </svg>
+                <span class="z-name">Schuifpuzzel</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="glazuur" data-new>
+              <a class="z-play" href="glazuur.html">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="16" y="16" width="88" height="88" rx="12"/><svg class="gz-t g-k" x="20" y="20" width="39" height="39" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gk" d="M11 21 A10 10 0 0 0 21 11 L11 11 Z"/><path class="gk" d="M79 11 A10 10 0 0 0 89 21 L89 11 Z"/><path class="gk" d="M21 89 A10 10 0 0 0 11 79 L11 89 Z"/><path class="gk" d="M89 79 A10 10 0 0 0 79 89 L89 89 Z"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/><svg x="8" y="6.5" width="84" height="84" viewBox="0 0 100 100"><path class="gm" d="M36 30 L43 40 L50 27 L57 40 L64 30 V44 A14 14 0 0 1 36 44 Z"/><path class="gs" d="M50 58 V80"/><path class="gm" d="M50 78 C40 76 34 69 33 60 C42 62 48 68 50 78 Z M50 78 C60 76 66 69 67 60 C58 62 52 68 50 78 Z"/></svg></svg><svg class="gz-t g-c" x="61" y="20" width="39" height="39" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gkl" d="M12 21 L21 12 M88 21 L79 12 M12 79 L21 88 M88 79 L79 88"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/><svg x="8" y="6.5" width="84" height="84" viewBox="0 0 100 100"><path class="gm" d="M20 50 C31 34 53 34 64 50 C53 66 31 66 20 50 Z M60 50 L80 35 V65 Z"/><circle class="gh" cx="34" cy="46" r="3.400"/></svg></svg><svg class="gz-t g-o" x="20" y="61" width="39" height="39" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gk" d="M17 11.5 L22.5 17 L17 22.5 L11.5 17 Z"/><path class="gk" d="M83 11.5 L88.5 17 L83 22.5 L77.5 17 Z"/><path class="gk" d="M17 77.5 L22.5 83 L17 88.5 L11.5 83 Z"/><path class="gk" d="M83 77.5 L88.5 83 L83 88.5 L77.5 83 Z"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/><svg x="8" y="6.5" width="84" height="84" viewBox="0 0 100 100"><path class="gm" d="M50 20 L57.700 38.500 L76.900 31.500 L68 50 L76.900 68.500 L57.700 61.500 L50 80 L42.300 61.500 L23.100 68.500 L32 50 L23.100 31.500 L42.300 38.500 Z"/><circle class="gh" cx="50" cy="50" r="5"/></svg></svg><svg class="gz-t g-k" x="61" y="61" width="39" height="39" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gk" d="M11 21 A10 10 0 0 0 21 11 L11 11 Z"/><path class="gk" d="M79 11 A10 10 0 0 0 89 21 L89 11 Z"/><path class="gk" d="M21 89 A10 10 0 0 0 11 79 L11 89 Z"/><path class="gk" d="M89 79 A10 10 0 0 0 79 89 L89 89 Z"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/><svg x="8" y="6.5" width="84" height="84" viewBox="0 0 100 100"><path class="gm" d="M36 30 L43 40 L50 27 L57 40 L64 30 V44 A14 14 0 0 1 36 44 Z"/><path class="gs" d="M50 58 V80"/><path class="gm" d="M50 78 C40 76 34 69 33 60 C42 62 48 68 50 78 Z M50 78 C60 76 66 69 67 60 C58 62 52 68 50 78 Z"/></svg></svg>
+                </svg>
+                <span class="z-name">Glazuur</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="z-section" data-section="bordspellen">
+          <h2 class="z-section-title" id="secBordspellen">Bordspellen</h2>
+          <div class="z-tiles">
+            <div class="z-tile" data-game="schaak" data-new>
+              <a class="z-play" href="schaak.html">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <clipPath id="schaakBoard"><rect x="21" y="21" width="78" height="78" rx="10"/></clipPath><rect class="a-paper" x="21" y="21" width="78" height="78" rx="10"/><path class="a-pick" clip-path="url(#schaakBoard)" d="M40.5 21h19.5v19.5h-19.5zM79.5 21h19.5v19.5h-19.5zM21 40.5h19.5v19.5h-19.5zM60 40.5h19.5v19.5h-19.5zM40.5 60h19.5v19.5h-19.5zM79.5 60h19.5v19.5h-19.5zM21 79.5h19.5v19.5h-19.5zM60 79.5h19.5v19.5h-19.5z"/><rect class="a-frame" x="21" y="21" width="78" height="78" rx="10"/><svg class="w" x="60" y="56" width="40" height="40" viewBox="0 0 100 100"><path class="pc" d="M37 77 C43 66 45 58 45 50 H55 C55 58 57 66 63 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><rect class="pc" x="38" y="46" width="24" height="7" rx="3.5"/><circle class="pc" cx="50" cy="33" r="12.5"/></svg><svg class="b" x="17" y="38" width="60" height="60" viewBox="0 0 100 100"><path class="pc" d="M31 77 C31 61 45 56 43 44 L32 50 L26 42 L41 25 L42 13 L52 20 C67 25 73 44 69 77 Z"/><rect class="pc" x="23" y="76" width="54" height="11" rx="4.5"/><circle class="pd" cx="45" cy="32" r="2.6"/></svg>
+                </svg>
+                <span class="z-name">Schaak</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="dammen" data-new>
+              <a class="z-play" href="dammen.html">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <clipPath id="dammenBoard"><rect x="21" y="21" width="78" height="78" rx="10"/></clipPath><rect class="a-paper" x="21" y="21" width="78" height="78" rx="10"/><path class="a-pick" clip-path="url(#dammenBoard)" d="M40.5 21h19.5v19.5h-19.5zM79.5 21h19.5v19.5h-19.5zM21 40.5h19.5v19.5h-19.5zM60 40.5h19.5v19.5h-19.5zM40.5 60h19.5v19.5h-19.5zM79.5 60h19.5v19.5h-19.5zM21 79.5h19.5v19.5h-19.5zM60 79.5h19.5v19.5h-19.5z"/><rect class="a-frame" x="21" y="21" width="78" height="78" rx="10"/><circle class="a-dm-edge dk" cx="50.25" cy="32.35" r="7.8"/><circle class="a-dm-top dk" cx="50.25" cy="30.75" r="7.8"/><circle class="a-dm-ring dk" cx="50.25" cy="30.75" r="4.4"/><circle class="a-dm-edge dk" cx="69.75" cy="51.85" r="7.8"/><circle class="a-dm-top dk" cx="69.75" cy="50.25" r="7.8"/><circle class="a-dm-ring dk" cx="69.75" cy="50.25" r="4.4"/><circle class="a-dm-edge lt" cx="50.25" cy="71.35" r="7.8"/><circle class="a-dm-top lt" cx="50.25" cy="69.75" r="7.8"/><circle class="a-dm-ring lt" cx="50.25" cy="69.75" r="4.4"/><circle class="a-dm-edge lt" cx="30.75" cy="90.85" r="7.8"/><circle class="a-dm-top lt" cx="30.75" cy="89.25" r="7.8"/><circle class="a-dm-ring lt" cx="30.75" cy="89.25" r="4.4"/><circle class="a-dm-edge lt" cx="89.25" cy="71.35" r="7.8"/><circle class="a-dm-top lt" cx="89.25" cy="69.75" r="7.8"/><circle class="a-dm-ring lt" cx="89.25" cy="69.75" r="5.6"/><path class="a-dm-crown lt" d="M84.85 67.15 L87.05 70.15 L89.25 66.35 L91.45 70.15 L93.65 67.15 L92.85 72.95 H85.65 Z"/>
+                </svg>
+                <span class="z-name">Dammen</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="backgammon" data-new>
+              <a class="z-play" href="backgammon.html">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-bg-frame" x="14" y="24" width="92" height="72" rx="9"/><rect class="a-paper" x="18" y="28" width="38" height="64" rx="4"/><rect class="a-paper" x="64" y="28" width="38" height="64" rx="4"/><path class="a-bg-a" d="M19.5 28 L24.1 54 H25.5 L30.1 28 Z"/><path class="a-bg-b" d="M19.5 92 L24.1 66 H25.5 L30.1 92 Z"/><path class="a-bg-b" d="M31.7 28 L36.3 54 H37.7 L42.3 28 Z"/><path class="a-bg-a" d="M31.7 92 L36.3 66 H37.7 L42.3 92 Z"/><path class="a-bg-a" d="M43.9 28 L48.5 54 H49.9 L54.5 28 Z"/><path class="a-bg-b" d="M43.9 92 L48.5 66 H49.9 L54.5 92 Z"/><path class="a-bg-a" d="M65.5 28 L70.1 54 H71.5 L76.1 28 Z"/><path class="a-bg-b" d="M65.5 92 L70.1 66 H71.5 L76.1 92 Z"/><path class="a-bg-b" d="M77.7 28 L82.3 54 H83.7 L88.3 28 Z"/><path class="a-bg-a" d="M77.7 92 L82.3 66 H83.7 L88.3 92 Z"/><path class="a-bg-a" d="M89.9 28 L94.5 54 H95.9 L100.5 28 Z"/><path class="a-bg-b" d="M89.9 92 L94.5 66 H95.9 L100.5 92 Z"/><circle class="a-dm-top lt" cx="24.8" cy="86" r="5.4"/><circle class="a-dm-ring lt" cx="24.8" cy="86" r="2.6"/><circle class="a-dm-top lt" cx="24.8" cy="75.4" r="5.4"/><circle class="a-dm-ring lt" cx="24.8" cy="75.4" r="2.6"/><circle class="a-dm-top lt" cx="96" cy="86" r="5.4"/><circle class="a-dm-ring lt" cx="96" cy="86" r="2.6"/><circle class="a-dm-top dk" cx="37" cy="34" r="5.4"/><circle class="a-dm-ring dk" cx="37" cy="34" r="2.6"/><circle class="a-dm-top dk" cx="37" cy="44.6" r="5.4"/><circle class="a-dm-ring dk" cx="37" cy="44.6" r="2.6"/><circle class="a-dm-top dk" cx="83.8" cy="34" r="5.4"/><circle class="a-dm-ring dk" cx="83.8" cy="34" r="2.6"/><rect class="a-die" x="74" y="52" width="16" height="16" rx="4"/><circle class="a-pip" cx="78.5" cy="56.5" r="1.5"/><circle class="a-pip" cx="82" cy="60" r="1.5"/><circle class="a-pip" cx="85.5" cy="63.5" r="1.5"/>
+                </svg>
+                <span class="z-name">Backgammon</span>
+              </a>
+            </div>
+            <div class="z-tile" data-game="baghchal" data-new>
+              <a class="z-play" href="baghchal.html">
+                <svg class="z-art" viewBox="0 0 120 120" aria-hidden="true">
+                  <rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/>
+                  <rect class="a-paper" x="16" y="16" width="88" height="88" rx="12"/><path class="a-bc-line" d="M34 34 H86 V86 H34 Z M60 34 V86 M34 60 H86 M34 34 L86 86 M86 34 L34 86 M60 34 L86 60 L60 86 L34 60 Z"/><circle class="a-bc-node" cx="34" cy="34" r="3.4"/><circle class="a-bc-node" cx="34" cy="60" r="3.4"/><circle class="a-bc-node" cx="34" cy="86" r="3.4"/><circle class="a-bc-node" cx="60" cy="34" r="3.4"/><circle class="a-bc-node" cx="60" cy="60" r="3.4"/><circle class="a-bc-node" cx="60" cy="86" r="3.4"/><circle class="a-bc-node" cx="86" cy="34" r="3.4"/><circle class="a-bc-node" cx="86" cy="60" r="3.4"/><circle class="a-bc-node" cx="86" cy="86" r="3.4"/><svg class="tiger" x="44" y="44" width="32" height="32" viewBox="2 0 96 100"><circle class="bc-edge" cx="50" cy="54" r="42"/><circle class="bc-top" cx="50" cy="48" r="42"/><path class="bc-fill" d="M27 33 C24 22 33 19 39 26 Z M73 33 C76 22 67 19 61 26 Z"/><path class="bc-fill" d="M50 24 C66 24 76 35 76 49 C76 62 64 73 50 73 C36 73 24 62 24 49 C24 35 34 24 50 24 Z"/><path class="bc-cut" d="M50 25 V38 M41 27 L43 36 M59 27 L57 36 M25 46 L35 48 M26 55 L35 54 M75 46 L65 48 M74 55 L65 54"/><circle class="bc-eye" cx="41" cy="47" r="3.200"/><circle class="bc-eye" cx="59" cy="47" r="3.200"/><path class="bc-eye" d="M45.500 56 H54.500 L50 61.500 Z"/><path class="bc-cut" d="M50 61 V66"/></svg><svg class="goat" x="21.5" y="21.5" width="25" height="25" viewBox="2 0 96 100"><circle class="bc-edge" cx="50" cy="54" r="42"/><circle class="bc-top" cx="50" cy="48" r="42"/><path class="bc-horn" d="M43 33 C41 22 33 17 25 21 M57 33 C59 22 67 17 75 21"/><path class="bc-fill" d="M37 41 L20 38 C21 46 28 50 38 48 Z M63 41 L80 38 C79 46 72 50 62 48 Z"/><path class="bc-fill" d="M38 34 C44 30 56 30 62 34 C64 46 60 60 57 67 C54 72 46 72 43 67 C40 60 36 46 38 34 Z"/><path class="bc-fill" d="M46 71 L50 82 L54 71 Z"/><circle class="bc-eye" cx="44" cy="46" r="2.800"/><circle class="bc-eye" cx="56" cy="46" r="2.800"/><path class="bc-cut" d="M46.500 63 H53.500"/></svg><svg class="goat" x="73.5" y="47.5" width="25" height="25" viewBox="2 0 96 100"><circle class="bc-edge" cx="50" cy="54" r="42"/><circle class="bc-top" cx="50" cy="48" r="42"/><path class="bc-horn" d="M43 33 C41 22 33 17 25 21 M57 33 C59 22 67 17 75 21"/><path class="bc-fill" d="M37 41 L20 38 C21 46 28 50 38 48 Z M63 41 L80 38 C79 46 72 50 62 48 Z"/><path class="bc-fill" d="M38 34 C44 30 56 30 62 34 C64 46 60 60 57 67 C54 72 46 72 43 67 C40 60 36 46 38 34 Z"/><path class="bc-fill" d="M46 71 L50 82 L54 71 Z"/><circle class="bc-eye" cx="44" cy="46" r="2.800"/><circle class="bc-eye" cx="56" cy="46" r="2.800"/><path class="bc-cut" d="M46.500 63 H53.500"/></svg><svg class="goat" x="47.5" y="73.5" width="25" height="25" viewBox="2 0 96 100"><circle class="bc-edge" cx="50" cy="54" r="42"/><circle class="bc-top" cx="50" cy="48" r="42"/><path class="bc-horn" d="M43 33 C41 22 33 17 25 21 M57 33 C59 22 67 17 75 21"/><path class="bc-fill" d="M37 41 L20 38 C21 46 28 50 38 48 Z M63 41 L80 38 C79 46 72 50 62 48 Z"/><path class="bc-fill" d="M38 34 C44 30 56 30 62 34 C64 46 60 60 57 67 C54 72 46 72 43 67 C40 60 36 46 38 34 Z"/><path class="bc-fill" d="M46 71 L50 82 L54 71 Z"/><circle class="bc-eye" cx="44" cy="46" r="2.800"/><circle class="bc-eye" cx="56" cy="46" r="2.800"/><path class="bc-cut" d="M46.500 63 H53.500"/></svg>
+                </svg>
+                <span class="z-name">Bagh-chal</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </nav>
+    </main>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>De puzzels hebben JavaScript nodig.</p></noscript>
+</body>
+</html>
