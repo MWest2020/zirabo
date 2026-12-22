@@ -180,8 +180,8 @@ items:
     evidence: "PR #71: docs/plans/new-games-2026-12.md and its contact sheet new-games-2026-12.png; mockups design/new-games-2026-12/ (Fable); agy reviewed concepts and sheet (6.5/10, list in the note); the landscape rule proven on the real Legpuzzel and Sudoku pages (landscape-proof.mjs)"
   - id: landscape-phone
     title: "A phone on its side (640x360 to 932x430): slim header with a level chip, the board as high as the window, the tools as a 44px icon rail, the bar behind 'Meer'; every game page fits without scrolling; layout.spec.mjs at 640x360, 740x360, 844x390, 915x412"
-    status: todo
-    evidence: "design: docs/plans/new-games-2026-12.md (Legpuzzel's bottom row is below the fold at 640x360 today)"
+    status: done
+    evidence: "PR fix/landscape-phone (22 Dec 2026): the size class in klassiek.css and style.css, the level chip and 'Meer' in shell.js; tests/e2e/layout.spec.mjs at 640x360 and 844x390 (layout, nothing below the fold, no overlap, chip and Meer cards inside the window) and the fit test at 640x360, 740x360, 844x390, 915x412, all green in CI; docs/design.md 'A phone on its side'. On cortibo.nl only after Mark's 'live' (scripts/deploy.sh)"
   - id: trapjes
     title: "Trapjes (inequality grid, the futoshiki kind): 4x4 free, 5x5 to 7x7 full version, one solution; behind its own flag ('preview')"
     status: todo
