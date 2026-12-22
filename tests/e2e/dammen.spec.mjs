@@ -3,6 +3,10 @@
 // lit men, a multi-capture tapped jump by jump, undo, the game kept on the device, the 8×8 board, the end card,
 // the locked levels. Positions are laid in through the kept game (the page's own save).
 import { test, expect } from '@playwright/test';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const KEY = (level, seed) => `honeybomb:v1:klassiek:p:dammen:${level}:x-${seed}`;
 const URL = (level, seed) => `/klassiek/dammen/?niveau=${level}&nr=${seed}`;

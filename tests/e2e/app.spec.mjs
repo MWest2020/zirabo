@@ -3,6 +3,10 @@
 // browser is enough here: the pages are the website's; only the store mode is new.
 import { test, expect } from '@playwright/test';
 import { installFakeApp } from '../fake-play.mjs';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 test.use({ serviceWorkers: 'block' });
 test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'one browser is enough');

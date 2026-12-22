@@ -3,6 +3,10 @@
 // with their name as label and popover; with the flag off every page as before.
 // These tests start without the "seen" marks the other specs get (playwright.config.mjs).
 import { test, expect } from '@playwright/test';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 test.use({ serviceWorkers: 'block', storageState: { cookies: [], origins: [] } });
 const START = new Date('2026-12-20T09:00:00+01:00');

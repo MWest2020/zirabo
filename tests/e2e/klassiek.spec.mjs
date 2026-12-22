@@ -5,6 +5,10 @@ import { readFileSync } from 'node:fs';
 import { generateWordSearch, WS_SIZES, themeForDate, cellsOf, wsShape } from '../../public/js/klassiek/wordsearch.js';
 import { generateSudoku } from '../../public/js/klassiek/sudoku.js';
 import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const { themes } = JSON.parse(readFileSync(new URL('../../public/klassiek/woordzoeker/thema-nl.json', import.meta.url)));
 const START = new Date('2026-12-20T09:00:00+01:00');

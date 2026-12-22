@@ -3,6 +3,10 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { answerFor, score } from '../../public/js/klassiek/guess.js';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const list = (lang, n) => JSON.parse(readFileSync(new URL(`../../public/klassiek/woordraden/${lang}-${n}.json`, import.meta.url)));
 const START = new Date('2026-12-20T09:00:00+01:00');

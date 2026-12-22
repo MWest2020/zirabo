@@ -2,6 +2,10 @@
 // solving the puzzle of the day by tapping; the page sends the player home with the flag off.
 import { test, expect } from '@playwright/test';
 import { generateSterren } from '../../public/js/klassiek/sterren.js';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const START = new Date('2026-12-20T09:00:00+01:00');
 const DATE = '2026-12-20';

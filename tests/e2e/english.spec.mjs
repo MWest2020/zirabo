@@ -69,16 +69,23 @@ for (const [name, path] of PAGES) {
     if (name === 'home') await expect(page.locator('#app[data-ready="true"]')).toBeVisible();
     else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
     else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
-    else await expect(page.locator('#levels button').first()).toBeVisible();
+    else await expect(page.locator('#levels button').first()).toBeAttached();
     await page.waitForTimeout(300);
     const left = await page.evaluate(dutchLeft, DUTCH.source);
     expect(left).toEqual([]);
+    // in play the levels and the bar are in the menu (flag 'focus'): read it open too
+    if (await page.locator('#menuBtn').isVisible()) {
+      await page.locator('#menuBtn').click();
+      await expect(page.locator('#gameMenu #levels button').first()).toBeVisible();
+      expect(await page.evaluate(dutchLeft, DUTCH.source), 'the menu').toEqual([]);
+    }
   });
 }
 
 test('English: the unlock card and the code card', async ({ page }) => {
   await english(page);
   await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
+  await page.locator('#menuBtn').click(); // the levels are in the menu while playing (flag 'focus')
   await page.locator('#levels [data-locked="true"]').first().click();
   const dlg = page.locator('#unlockDialog');
   await expect(dlg.locator('h2')).toHaveText('Full version');
@@ -155,7 +162,9 @@ function shownTexts() {
 const STATES = [
   ...PAGES.map(([name, path]) => [name, path, null]),
   ['how-to card', '/klassiek/sterren/?niveau=6&nr=layout01', async (page) => { await page.locator('.kl-help').click(); await expect(page.locator('dialog.how[open]')).toBeVisible(); }],
-  ['unlock card', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01', async (page) => { await page.locator('#levels [data-locked="true"]').first().click(); await expect(page.locator('#unlockDialog[open]')).toBeVisible(); }],
+  ['unlock card', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01', async (page) => { await page.locator('#menuBtn').click(); await page.locator('#levels [data-locked="true"]').first().click(); await expect(page.locator('#unlockDialog[open]')).toBeVisible(); }],
+  // the focus menu (flag 'focus'): Kruiswoord's, the fullest (levels, language, bar, Instellingen)
+  ['menu', '/klassiek/kruiswoord/?niveau=klein&nr=layout01', async (page) => { await page.locator('#menuBtn').click(); await expect(page.locator('#gameMenu #newPuzzle')).toBeVisible(); }],
   ['end card (Woordraden, played)', '/klassiek/woordraden/?niveau=4&nr=layout01', async (page) => {
     const answer = await page.evaluate(async () => {
       const lang = document.querySelector('#langs [aria-pressed="true"]').dataset.lang;
@@ -222,7 +231,7 @@ for (const [name, path, open] of STATES) {
       if (name === 'home') await expect(page.locator('#app[data-ready="true"]')).toBeVisible();
       else if (name === 'instellingen') await expect(page.locator('#full .kl-btn').first()).toBeVisible();
       else if (name === 'locked') await expect(page.locator('.kl-locked')).toBeVisible();
-      else await expect(page.locator('#levels button').first()).toBeVisible();
+      else await expect(page.locator('#levels button').first()).toBeAttached();
       if (path.includes('/legpuzzel/') || path.includes('/schuifpuzzel/')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
       if (open) await open(page);
       await page.waitForTimeout(300);
