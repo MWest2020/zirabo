@@ -52,6 +52,10 @@ export const HOWTO = {
     nl: ['Sleep elk stukje naar zijn plek.', 'Dichtbij klikt het vast.', 'Het oog: de hele plaat even zien.'],
     en: ['Drag each piece to its place.', 'Close by, it clicks into place.', 'The eye: see the whole picture.'],
   },
+  trapjes: {
+    nl: ['Elk cijfer één keer per rij en kolom.', 'Het trapje wijst naar het kleinste cijfer.', 'Het potlood: notities aan of uit.'],
+    en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
+  },
   dammen: {
     nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, en zoveel als je kunt.', 'Een dam vliegt over de hele lijn.'],
     en: ['Tap a man, then where it goes.', 'Capturing is a must: take the most.', 'A king flies along the whole line.'],
@@ -201,6 +205,7 @@ const ICONS = {
   peek: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   edges: '<path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h8v8H8z" stroke-dasharray="2 2.4"/>',
   more: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="M16 14l4 3-4 3"/>',
+  alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4.5M12 17.2h.01"/>',
   flag: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/>',
   dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',
   numbers: '<path d="M4.5 9l2-2v10"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.6-1.2 2.6-2.5 3.8L9.5 17h5"/><path d="M16.5 7.5H21l-2.5 3.5a3 3 0 1 1-2.4 5.2"/>',

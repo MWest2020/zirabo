@@ -31,6 +31,7 @@ const GAMES = [
   ['legpuzzel', '/klassiek/legpuzzel/?niveau=16&nr=focus01'],
   ['schuifpuzzel', '/klassiek/schuifpuzzel/?niveau=3&nr=focus01'],
   ['dammen', '/klassiek/dammen/?niveau=makkelijk&nr=focus01'],
+  ['trapjes', '/klassiek/trapjes/?niveau=4&nr=focus01'],
 ];
 
 /** The full version, the preview way: the config's unlock in stub mode and the device marked open. */
