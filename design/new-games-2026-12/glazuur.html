@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Glazuur · Cortibo (mockup)</title>
+  <meta name="robots" content="noindex">
+  <!-- Static mockup, design round 22 Dec 2026: no game logic.  -->
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <style>
+  /* ---- Glazuur: its colour (would move to zirabo.css) ---- */
+  :root { --z-glazuur: #1c40a6; --z-glazuur-soft: #dbe5f8; --z-glazuur-ink: #142e7c; --z-glazuur-on: #ffffff; }
+  :root[data-theme="dark"] { --z-glazuur: #8fabf2; --z-glazuur-soft: #1c2745; --z-glazuur-ink: #c2d2fb; --z-glazuur-on: #13161d; }
+  [data-game="glazuur"] { --accent: var(--z-glazuur); --accent-soft: var(--z-glazuur-soft); --accent-ink: var(--z-glazuur-ink); --accent-on: var(--z-glazuur-on); }
+
+  /* ---- shared by the board-game mockups of this round (would move to klassiek.css) ---- */
+  /* a quiet label in front of a switch ("Speel als", "Bord", "Partij") */
+  .bs-switch { display: flex; align-items: center; gap: 8px; }
+  .bs-switch > span { flex: none; font-size: 15px; font-weight: 650; color: var(--z-ink-soft); }
+  .bs-switch > .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; }
+  /* on a phone the panel is as wide as the rows around it, whatever the board's shape */
+  @media (max-width: 959px) { .kl[data-game] .kl-panel { min-width: 100%; } }
+  /* the two sides, above and under the board inside the panel: who, and what they hold */
+  .bs-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--side-h, 26px); font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+  .bs-side .bs-who { display: inline-flex; align-items: center; gap: 6px; }
+  .bs-side .bs-sub { color: var(--z-ink-soft); font-weight: 600; }
+  .bs-side .bs-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bs-chip { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--z-ink); }
+  .bs-chip.dark { background: var(--pc-dark); } .bs-chip.light { background: var(--pc-light); }
+  /* whose turn: a small pill in the side's line; "denkt na…" with three slow dots */
+  .bs-turn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+  .bs-dots { display: inline-flex; gap: 3px; }
+  .bs-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: bs-dot 1.2s ease-in-out infinite; }
+  .bs-dots i:nth-child(2) { animation-delay: .2s; } .bs-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes bs-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bs-dots i { animation: none; opacity: .7; } }
+  /* a quiet sunk cell for a number that only tells (like Schuifpuzzel's move counter) */
+  .bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bs-cell b { font-weight: 750; font-size: 17px; }
+  .bs-cells { display: flex; gap: 8px; }
+  .bs-cells > .bs-cell { flex: 1 1 0; }
+  /* a tool's small count ("1×") */
+  .kl-btn { position: relative; }
+  .bs-badge { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 750; line-height: 20px; text-align: center; }
+  .sd-tools[data-icons] .sc-moves { font-size: 15px; }
+
+  /* ---- Glazuur: the board ---- */
+
+  [data-game="glazuur"] {
+    /* the three glazes: cobalt, celadon green, ochre (each also has its own corner ornament) */
+    --gz-k: #1c40a6; --gz-c: #2c7f63; --gz-o: #a96a10;
+    --gz-white: #fdfcf6; }
+  .kl-panel > .gz-wall { width: min(var(--bw), var(--bh), 720px); aspect-ratio: 1; flex: none; }
+  .gz-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .gz-bed { fill: color-mix(in srgb, var(--z-surface-2) 55%, var(--z-surface)); }
+  .g-k { --g: var(--gz-k); } .g-c { --g: var(--gz-c); } .g-o { --g: var(--gz-o); }
+  .gz-t { color: var(--g); }
+  /* the tile: tin-white with a breath of its glaze, the pressed edge under it in the glaze's colour */
+  .gt-face { fill: color-mix(in srgb, var(--g) 9%, var(--gz-white)); stroke: color-mix(in srgb, var(--g) 55%, #6b6558); stroke-width: 1.600; }
+  .gt-edge { fill: color-mix(in srgb, var(--g) 50%, #cdc4b0); }
+  .gt-line { fill: none; stroke: var(--g); stroke-width: 1.800; opacity: .5; }
+  .gt-glint { fill: none; stroke: #fff; stroke-width: 3.500; stroke-linecap: round; }
+  .gk { fill: var(--g); opacity: .8; } .gkl { fill: none; stroke: var(--g); stroke-width: 4.500; stroke-linecap: round; opacity: .8; }
+  .gm { fill: var(--g); } .gs { fill: none; stroke: var(--g); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .gc { fill: none; stroke: color-mix(in srgb, var(--g) 9%, var(--gz-white)); stroke-width: 3.200; stroke-linecap: round; }
+  .gh { fill: color-mix(in srgb, var(--g) 9%, var(--gz-white)); }
+  /* chosen: lifted, a ring in the ink; the partner it can see: a ring in the game's colour, a dotted line of sight */
+  .gz-sel { translate: 0 -5px; }
+  .gz-ring-sel { fill: none; stroke: var(--z-ink); stroke-width: 6; translate: 0 -5px; }
+  .gz-ring-partner { fill: none; stroke: var(--accent); stroke-width: 6; stroke-dasharray: 14 9; }
+  .gz-sight { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 16; }
+  .gz-trail { fill: url(#gz-trail); } .gz-stop { stop-color: var(--accent); }
+  .gz-streak { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; opacity: .3; stroke-dasharray: 2 9; }
+  .gz-count b { margin-left: 2px; }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="glazuur" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/><path d="M8 15 A7 7 0 0 0 15 8 H8 Z M33 8 A7 7 0 0 0 40 15 V8 Z M8 33 A7 7 0 0 1 15 40 H8 Z M40 33 A7 7 0 0 0 33 40 H40 Z" fill="currentColor" opacity=".4"/><path d="M17.500 16 L21 21 L24 14.500 L27 21 L30.500 16 V23 A6.500 6.500 0 0 1 17.500 23 Z" fill="currentColor"/><path d="M24 29 V37 M24 36.500 C20 36 18 33.500 17.500 31 M24 36.500 C28 36 30 33.500 30.500 31" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>
+      <h1>Glazuur</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">3:42</span>
+      <button type="button" class="kl-back kl-help" aria-label="Zo werkt het" data-tip="Zo werkt het">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Formaat"><button type="button" aria-pressed="true">6 × 6</button><button type="button" aria-pressed="false" data-locked="true">8 × 8<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">8 × 10<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <main>
+      <div class="kl-panel">
+        <div class="gz-wall"><svg class="gz-svg" viewBox="0 0 600 600" role="img" aria-label="Tegelwand, 6 bij 6: 22 tegels. De kobalt tulp linksboven is gekozen; de tulp rechts ervan in dezelfde rij kan erbij."><defs><symbol id="gz-tile-k" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gk" d="M11 21 A10 10 0 0 0 21 11 L11 11 Z"/><path class="gk" d="M79 11 A10 10 0 0 0 89 21 L89 11 Z"/><path class="gk" d="M21 89 A10 10 0 0 0 11 79 L11 89 Z"/><path class="gk" d="M89 79 A10 10 0 0 0 79 89 L89 89 Z"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/></symbol><symbol id="gz-tile-c" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gkl" d="M12 21 L21 12 M88 21 L79 12 M12 79 L21 88 M88 79 L79 88"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/></symbol><symbol id="gz-tile-o" viewBox="0 0 100 100"><rect class="gt-edge" x="4" y="7" width="92" height="91" rx="9"/><rect class="gt-face" x="4" y="3" width="92" height="91" rx="9"/><rect class="gt-line" x="10.500" y="9.500" width="79" height="78" rx="4"/><g transform="translate(0 -1.500)"><path class="gk" d="M17 11.5 L22.5 17 L17 22.5 L11.5 17 Z"/><path class="gk" d="M83 11.5 L88.5 17 L83 22.5 L77.5 17 Z"/><path class="gk" d="M17 77.5 L22.5 83 L17 88.5 L11.5 83 Z"/><path class="gk" d="M83 77.5 L88.5 83 L83 88.5 L77.5 83 Z"/></g><path class="gt-glint" d="M10 30 V17 A7.500 7.500 0 0 1 17.500 9.500 H34"/></symbol><symbol id="gz-tulp" viewBox="0 0 100 100"><path class="gm" d="M36 30 L43 40 L50 27 L57 40 L64 30 V44 A14 14 0 0 1 36 44 Z"/><path class="gs" d="M50 58 V80"/><path class="gm" d="M50 78 C40 76 34 69 33 60 C42 62 48 68 50 78 Z M50 78 C60 76 66 69 67 60 C58 62 52 68 50 78 Z"/></symbol><symbol id="gz-vis" viewBox="0 0 100 100"><path class="gm" d="M20 50 C31 34 53 34 64 50 C53 66 31 66 20 50 Z M60 50 L80 35 V65 Z"/><circle class="gh" cx="34" cy="46" r="3.400"/></symbol><symbol id="gz-boot" viewBox="0 0 100 100"><path class="gm" d="M22 62 H78 L69 76 H31 Z M52 24 L72 56 H52 Z M47 34 L33 56 H47 Z"/></symbol><symbol id="gz-peer" viewBox="0 0 100 100"><path class="gm" d="M50 32 C57 32 58 41 60 47 C66 53 70 59 70 66 C70 76 61 81 50 81 C39 81 30 76 30 66 C30 59 34 53 40 47 C42 41 43 32 50 32 Z"/><path class="gs" d="M50 32 C50 26 53 22 58 20"/></symbol><symbol id="gz-vogel" viewBox="0 0 100 100"><path class="gm" d="M26 57 C26 44 39 37 50 42 C55 34 67 34 70 43 L81 46 L70 50 C70 65 55 73 40 69 L24 76 L31 63 C28 61 26 59 26 57 Z"/><circle class="gh" cx="63" cy="43" r="2.600"/></symbol><symbol id="gz-blad" viewBox="0 0 100 100"><path class="gm" d="M50 20 C72 34 72 62 50 78 C28 62 28 34 50 20 Z"/><path class="gc" d="M50 32 V82 M50 46 L40 38 M50 46 L60 38 M50 60 L38 51 M50 60 L62 51"/></symbol><symbol id="gz-sleutel" viewBox="0 0 100 100"><circle class="gs" cx="50" cy="33" r="11" style="stroke-width:8"/><path class="gs" style="stroke-width:8" d="M50 44 V80 M50 66 H62 M50 78 H60"/></symbol><symbol id="gz-maan" viewBox="0 0 100 100"><path class="gm" d="M58 22 A29 29 0 1 0 78 62 A24 24 0 1 1 58 22 Z"/></symbol><symbol id="gz-bel" viewBox="0 0 100 100"><path class="gm" d="M50 26 C62 26 66 37 66 49 C66 59 70 64 75 69 H25 C30 64 34 59 34 49 C34 37 38 26 50 26 Z"/><circle class="gm" cx="50" cy="77" r="5.500"/><circle class="gm" cx="50" cy="23" r="4.500"/></symbol><symbol id="gz-schelp" viewBox="0 0 100 100"><path class="gm" d="M50 80 L22 48 A29 29 0 0 1 78 48 Z"/><path class="gc" d="M50 78 L32 34 M50 78 L44 27 M50 78 L56 27 M50 78 L68 34"/></symbol><symbol id="gz-ster" viewBox="0 0 100 100"><path class="gm" d="M50 20 L57.700 38.500 L76.900 31.500 L68 50 L76.900 68.500 L57.700 61.500 L50 80 L42.300 61.500 L23.100 68.500 L32 50 L23.100 31.500 L42.300 38.500 Z"/><circle class="gh" cx="50" cy="50" r="5"/></symbol><symbol id="gz-golf" viewBox="0 0 100 100"><path class="gs" style="stroke-width:7" d="M22 40 q7 -11 14 0 t14 0 t14 0 t14 0 M22 55 q7 -11 14 0 t14 0 t14 0 t14 0 M22 70 q7 -11 14 0 t14 0 t14 0 t14 0"/></symbol><linearGradient id="gz-trail" x1="0" y1="0" x2="0" y2="1"><stop class="gz-stop" offset="0" stop-opacity="0"/><stop class="gz-stop" offset="1" stop-opacity=".13"/></linearGradient></defs><rect class="gz-bed" x="6" y="506" width="88" height="88" rx="8"/><rect class="gz-bed" x="6" y="406" width="88" height="88" rx="8"/><rect class="gz-bed" x="6" y="306" width="88" height="88" rx="8"/><rect class="gz-bed" x="6" y="206" width="88" height="88" rx="8"/><rect class="gz-bed" x="6" y="106" width="88" height="88" rx="8"/><rect class="gz-bed" x="6" y="6" width="88" height="88" rx="8"/><rect class="gz-bed" x="106" y="506" width="88" height="88" rx="8"/><rect class="gz-bed" x="106" y="406" width="88" height="88" rx="8"/><rect class="gz-bed" x="106" y="306" width="88" height="88" rx="8"/><rect class="gz-bed" x="106" y="206" width="88" height="88" rx="8"/><rect class="gz-bed" x="106" y="106" width="88" height="88" rx="8"/><rect class="gz-bed" x="106" y="6" width="88" height="88" rx="8"/><rect class="gz-bed" x="206" y="506" width="88" height="88" rx="8"/><rect class="gz-bed" x="206" y="406" width="88" height="88" rx="8"/><rect class="gz-bed" x="206" y="306" width="88" height="88" rx="8"/><rect class="gz-bed" x="206" y="206" width="88" height="88" rx="8"/><rect class="gz-bed" x="206" y="106" width="88" height="88" rx="8"/><rect class="gz-bed" x="206" y="6" width="88" height="88" rx="8"/><rect class="gz-bed" x="306" y="506" width="88" height="88" rx="8"/><rect class="gz-bed" x="306" y="406" width="88" height="88" rx="8"/><rect class="gz-bed" x="306" y="306" width="88" height="88" rx="8"/><rect class="gz-bed" x="306" y="206" width="88" height="88" rx="8"/><rect class="gz-bed" x="306" y="106" width="88" height="88" rx="8"/><rect class="gz-bed" x="306" y="6" width="88" height="88" rx="8"/><rect class="gz-bed" x="406" y="506" width="88" height="88" rx="8"/><rect class="gz-bed" x="406" y="406" width="88" height="88" rx="8"/><rect class="gz-bed" x="406" y="306" width="88" height="88" rx="8"/><rect class="gz-bed" x="406" y="206" width="88" height="88" rx="8"/><rect class="gz-bed" x="406" y="106" width="88" height="88" rx="8"/><rect class="gz-bed" x="406" y="6" width="88" height="88" rx="8"/><rect class="gz-bed" x="506" y="506" width="88" height="88" rx="8"/><rect class="gz-bed" x="506" y="406" width="88" height="88" rx="8"/><rect class="gz-bed" x="506" y="306" width="88" height="88" rx="8"/><rect class="gz-bed" x="506" y="206" width="88" height="88" rx="8"/><rect class="gz-bed" x="506" y="106" width="88" height="88" rx="8"/><rect class="gz-bed" x="506" y="6" width="88" height="88" rx="8"/><rect class="gz-trail" x="414" y="224" width="72" height="182" rx="10"/><path class="gz-streak" d="M430 240 V396"/><path class="gz-streak" d="M450 254 V396"/><path class="gz-streak" d="M470 268 V396"/><path class="gz-sight" d="M104 150 H296"/><g class="gz-t g-k" transform="translate(0 500)"><title>maan, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-maan" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(0 400)"><title>ster, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-ster" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(0 300)"><title>sleutel, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-sleutel" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(0 200)"><title>bel, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-bel" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k gz-sel" transform="translate(0 100)"><title>tulp, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-tulp" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(100 500)"><title>boot, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-boot" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(100 400)"><title>bel, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-bel" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(100 300)"><title>ster, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-ster" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-c" transform="translate(200 500)"><title>vis, celadon</title><use href="#gz-tile-c" width="100" height="100"/><use href="#gz-vis" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k" transform="translate(200 400)"><title>maan, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-maan" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k" transform="translate(200 300)"><title>vogel, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-vogel" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-c" transform="translate(200 200)"><title>blad, celadon</title><use href="#gz-tile-c" width="100" height="100"/><use href="#gz-blad" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k" transform="translate(300 500)"><title>schelp, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-schelp" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-c" transform="translate(300 400)"><title>vis, celadon</title><use href="#gz-tile-c" width="100" height="100"/><use href="#gz-vis" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-c" transform="translate(300 300)"><title>blad, celadon</title><use href="#gz-tile-c" width="100" height="100"/><use href="#gz-blad" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k" transform="translate(300 200)"><title>schelp, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-schelp" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k gz-partner" transform="translate(300 100)"><title>tulp, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-tulp" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(400 500)"><title>boot, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-boot" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-k" transform="translate(400 400)"><title>vogel, kobalt</title><use href="#gz-tile-k" width="100" height="100"/><use href="#gz-vogel" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-c" transform="translate(500 500)"><title>peer, celadon</title><use href="#gz-tile-c" width="100" height="100"/><use href="#gz-peer" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-o" transform="translate(500 400)"><title>sleutel, oker</title><use href="#gz-tile-o" width="100" height="100"/><use href="#gz-sleutel" x="8" y="6.500" width="84" height="84"/></g><g class="gz-t g-c" transform="translate(500 300)"><title>peer, celadon</title><use href="#gz-tile-c" width="100" height="100"/><use href="#gz-peer" x="8" y="6.500" width="84" height="84"/></g><rect class="gz-ring-sel" x="2" y="99" width="96" height="97" rx="11"/><rect class="gz-ring-partner" x="302" y="99" width="96" height="97" rx="11"/></svg></div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite">Kies de tweede tulp in kobalt.</p>
+    <div class="sd-tools" data-icons>
+      <span class="sc-moves gz-count" aria-label="7 van de 18 paren">Paren <b>7/18</b></span>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.7.6-1 1.2-1 2V17H9.2v-.5c0-.8-.3-1.4-1-2z"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="shuffle" aria-label="Schudden (nog 1 keer)" data-tip="Schudden (nog 1 keer)"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21"/><path d="M18 14l3 3-3 3"/><path d="M3 17h3.5c1.6 0 2.8-1 3.8-2.4"/><path d="M13.700 9.400C14.700 8 15.900 7 17.500 7H21"/><path d="M18 4l3 3-3 3"/></svg><span class="bs-badge" aria-hidden="true">1×</span></button>
+    </div>
+    <section class="kl-more" aria-label="Meer"><button type="button" class="kl-btn kl-primary">Nieuwe puzzel</button></section>
+  </div>
+
+</body>
+</html>

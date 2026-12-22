@@ -161,11 +161,11 @@ items:
   - id: dammen
     title: "Dammen (10×10 international and 8×8) against the computer, reusing Bazibo's own dammen engine with a stronger top level; behind its own flag ('preview')"
     status: todo
-    evidence: "plan: docs/plans/more-games.md"
+    evidence: "plan: docs/plans/more-games.md; design card and mockup: docs/plans/new-games-2026-12.md"
   - id: schaak
     title: "Schaak against the computer, reusing Bazibo's own chess engine (FIDE rules, alpha-beta in a worker), three adult levels; behind its own flag ('preview')"
     status: todo
-    evidence: "plan: docs/plans/more-games.md"
+    evidence: "plan: docs/plans/more-games.md; design card and mockup: docs/plans/new-games-2026-12.md"
   - id: beeldpuzzel
     title: "Beeldpuzzel: numbered rows and columns reveal a picture, 5×5 to 15×15, one solution reachable by logic alone; behind its own flag ('preview')"
     status: todo
@@ -173,7 +173,43 @@ items:
   - id: rekenpuzzel
     title: "Rekenpuzzel: sums in a crossword grid, digits 1-9 without repeats in a run, one solution; behind its own flag ('preview')"
     status: todo
-    evidence: "plan: docs/plans/more-games.md"
+    evidence: "plan: docs/plans/more-games.md; design card and mockup: docs/plans/new-games-2026-12.md"
+  - id: new-games-design
+    title: "Design round for the asked games (Mark 22 Dec: designs first for big new things): one card each for Schaak, Dammen, Backgammon, Bagh-chal, Glazuur (own tile matching), Speurwerk (logic riddles), Rekenpuzzel, Trapjes (inequality grid), Kluis (codebreaker), Groeiwoord (anagram ladder), with a mockup at 390 and 1280 in Cortibo's design system, engine licences checked, a build order, and the phone-on-its-side fix; done when merged with every check green"
+    status: done
+    evidence: "docs/plans/new-games-2026-12.md and its contact sheet new-games-2026-12.png; mockups design/new-games-2026-12/ (Fable); agy reviewed concepts and sheet (6.5/10, list in the note); the landscape rule proven on the real Legpuzzel and Sudoku pages (landscape-proof.mjs)"
+  - id: landscape-phone
+    title: "A phone on its side (640x360 to 932x430): slim header with a level chip, the board as high as the window, the tools as a 44px icon rail, the bar behind 'Meer'; every game page fits without scrolling; layout.spec.mjs at 640x360, 740x360, 844x390, 915x412"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md (Legpuzzel's bottom row is below the fold at 640x360 today)"
+  - id: trapjes
+    title: "Trapjes (inequality grid, the futoshiki kind): 4x4 free, 5x5 to 7x7 full version, one solution; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
+  - id: groeiwoord
+    title: "Groeiwoord (anagram ladder): each rung all letters of the last plus one, 4 to 7 free, NL + EN; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
+  - id: kluis
+    title: "Kluis (codebreaker): a code of colour-and-shape symbols, dots and rings as feedback, 4 of 6 free; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
+  - id: speurwerk
+    title: "Speurwerk (logic riddles with our own content): story, clues, cross-grid; 3x3 free; one answer by logic alone, NL + EN templates; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
+  - id: backgammon
+    title: "Backgammon against our own computer (one roll ahead), no doubling cube, easiest level free; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
+  - id: glazuur
+    title: "Glazuur, our own tile-matching game (pairs that see each other in a row or column, tiles above sink); a playtest prototype first; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
+  - id: baghchal
+    title: "Bagh-chal against the computer, either side, reusing Bazibo's own engine; behind its own flag ('preview')"
+    status: todo
+    evidence: "design: docs/plans/new-games-2026-12.md"
   - id: patronen
     title: "Patronen: pattern recognition, number sequences and 3×3 picture matrices from seeded rules; behind its own flag ('preview')"
     status: todo

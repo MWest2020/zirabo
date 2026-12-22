@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dammen · Cortibo (mockup)</title>
+  <meta name="robots" content="noindex">
+  <!-- Static mockup, design round 22 Dec 2026: no game logic.  -->
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <style>
+  /* ---- Dammen: its colour (would move to zirabo.css) ---- */
+  :root { --z-dammen: #3f7a26; --z-dammen-soft: #e1efd6; --z-dammen-ink: #2a5518; --z-dammen-on: #ffffff; }
+  :root[data-theme="dark"] { --z-dammen: #93cf78; --z-dammen-soft: #22331b; --z-dammen-ink: #bfe5ab; --z-dammen-on: #13161d; }
+  [data-game="dammen"] { --accent: var(--z-dammen); --accent-soft: var(--z-dammen-soft); --accent-ink: var(--z-dammen-ink); --accent-on: var(--z-dammen-on); }
+
+  /* ---- shared by the board-game mockups of this round (would move to klassiek.css) ---- */
+  /* a quiet label in front of a switch ("Speel als", "Bord", "Partij") */
+  .bs-switch { display: flex; align-items: center; gap: 8px; }
+  .bs-switch > span { flex: none; font-size: 15px; font-weight: 650; color: var(--z-ink-soft); }
+  .bs-switch > .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; }
+  /* on a phone the panel is as wide as the rows around it, whatever the board's shape */
+  @media (max-width: 959px) { .kl[data-game] .kl-panel { min-width: 100%; } }
+  /* the two sides, above and under the board inside the panel: who, and what they hold */
+  .bs-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--side-h, 26px); font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+  .bs-side .bs-who { display: inline-flex; align-items: center; gap: 6px; }
+  .bs-side .bs-sub { color: var(--z-ink-soft); font-weight: 600; }
+  .bs-side .bs-right { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bs-chip { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--z-ink); }
+  .bs-chip.dark { background: var(--pc-dark); } .bs-chip.light { background: var(--pc-light); }
+  /* whose turn: a small pill in the side's line; "denkt na…" with three slow dots */
+  .bs-turn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+  .bs-dots { display: inline-flex; gap: 3px; }
+  .bs-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: bs-dot 1.2s ease-in-out infinite; }
+  .bs-dots i:nth-child(2) { animation-delay: .2s; } .bs-dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes bs-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .bs-dots i { animation: none; opacity: .7; } }
+  /* a quiet sunk cell for a number that only tells (like Schuifpuzzel's move counter) */
+  .bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bs-cell b { font-weight: 750; font-size: 17px; }
+  .bs-cells { display: flex; gap: 8px; }
+  .bs-cells > .bs-cell { flex: 1 1 0; }
+  /* a tool's small count ("1×") */
+  .kl-btn { position: relative; }
+  .bs-badge { position: absolute; top: 6px; right: 8px; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 750; line-height: 20px; text-align: center; }
+  .sd-tools[data-icons] .sc-moves { font-size: 15px; }
+
+  /* ---- Dammen: the board ---- */
+
+  [data-game="dammen"] { --pc-light: #fffdf8; --pc-dark: #262c3f; --pc-line: #151927;
+    --dm-light: color-mix(in srgb, var(--accent-soft) 35%, #f7f1e6);
+    --dm-dark: color-mix(in srgb, var(--accent) 40%, #ece6d2);
+    --side-h: 26px; }
+  .kl-panel > .dm-board { width: min(var(--bw), calc(var(--bh) - 2 * (var(--side-h) + 8px)), 760px); aspect-ratio: 1; flex: none; }
+  .dm-svg { display: block; width: 100%; height: 100%; }
+  .dm-light { fill: var(--dm-light); } .dm-dark { fill: var(--dm-dark); }
+  .dm-frame { fill: none; stroke: color-mix(in srgb, var(--accent-ink) 60%, var(--z-surface)); stroke-width: 3; }
+  .dm-last { fill: #f0d06a; opacity: .5; }
+  .dm-must { fill: color-mix(in srgb, var(--z-surface) 40%, transparent); stroke: var(--accent-ink); stroke-width: 7; }
+  /* the men: light and dark, each a top, a ring and a pressed edge */
+  .w { --top: var(--pc-light); --edge: #b9b3a2; --ring: #151927; --line: #151927; }
+  .b { --top: var(--pc-dark); --edge: #05070d; --ring: #cfc8b6; --line: #151927; }
+  .dm-top { fill: var(--top); stroke: var(--line); stroke-width: 3.5; }
+  .dm-edge { fill: var(--edge); stroke: var(--line); stroke-width: 3.5; }
+  .dm-ring { fill: none; stroke: var(--ring); stroke-width: 3.5; opacity: .8; }
+  .dm-crown { fill: var(--ring); stroke: var(--ring); stroke-width: 3; stroke-linejoin: round; }
+  .dm-jumped { opacity: .38; }
+  .dm-path { fill: none; stroke: var(--accent-ink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 23; }
+  .dm-stop { fill: var(--accent-ink); }
+  .dm-land { fill: color-mix(in srgb, var(--z-surface) 55%, transparent); stroke: var(--accent-ink); stroke-width: 5; stroke-dasharray: 10 9; }
+  .dm-mini { width: 20px; height: 20px; flex: none; }
+  @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+    [data-game="dammen"] { --side-h: 32px; }
+    .bs-side { font-size: 17px; }
+  }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="dammen" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/><path d="M24 6.500 H36 A5.500 5.500 0 0 1 41.500 12 V24 H24 Z M6.500 24 H24 V41.500 H12 A5.500 5.500 0 0 1 6.500 36 Z" fill="currentColor" opacity=".3"/><circle cx="32.700" cy="15.300" r="5.600" fill="currentColor"/><circle cx="15.300" cy="32.700" r="4.600" fill="none" stroke="currentColor" stroke-width="2.200"/></svg>
+      <h1>Dammen</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">8:05</span>
+      <button type="button" class="kl-back kl-help" aria-label="Zo werkt het" data-tip="Zo werkt het">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="true">Makkelijk</button><button type="button" aria-pressed="false" data-locked="true">Normaal<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button><button type="button" aria-pressed="false" data-locked="true">Sterk<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"/></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <div class="bs-switch"><span id="dmBord">Bord</span><div class="kl-levels" role="group" aria-label="Bord"><button type="button" aria-pressed="true">10 × 10</button><button type="button" aria-pressed="false">8 × 8 · klein bord</button></div></div>
+    <main>
+      <div class="kl-panel">
+        <div class="bs-side">
+          <span class="bs-who"><svg class="dm-mini" viewBox="8 7 84 90" aria-hidden="true"><use href="#dm-man" class="b"/></svg>Computer <span class="bs-sub">· Makkelijk</span></span>
+          <span class="bs-right">11 schijven</span>
+        </div>
+        <div class="dm-board"><svg class="dm-svg" viewBox="0 0 1000 1000" role="img" aria-label="Dambord 10 bij 10, wit onder. Wit moet slaan: twee schijven."><defs><symbol id="dm-man" viewBox="0 0 100 100"><circle class="dm-edge" cx="50" cy="54" r="38"/><circle class="dm-top" cx="50" cy="49" r="38"/><circle class="dm-ring" cx="50" cy="49" r="25"/></symbol><symbol id="dm-king" viewBox="0 0 100 100"><circle class="dm-edge" cx="50" cy="54" r="38"/><circle class="dm-top" cx="50" cy="49" r="38"/><circle class="dm-ring" cx="50" cy="49" r="29"/><path class="dm-crown" d="M33 39 L41 50 L50 36 L59 50 L67 39 L64 61 H36 Z"/></symbol><clipPath id="dm-clip"><rect width="1000" height="1000" rx="16"/></clipPath></defs><g clip-path="url(#dm-clip)"><rect class="dm-light" width="1000" height="1000"/><path class="dm-dark" d="M100 0h100v100h-100zM300 0h100v100h-100zM500 0h100v100h-100zM700 0h100v100h-100zM900 0h100v100h-100zM0 100h100v100h-100zM200 100h100v100h-100zM400 100h100v100h-100zM600 100h100v100h-100zM800 100h100v100h-100zM100 200h100v100h-100zM300 200h100v100h-100zM500 200h100v100h-100zM700 200h100v100h-100zM900 200h100v100h-100zM0 300h100v100h-100zM200 300h100v100h-100zM400 300h100v100h-100zM600 300h100v100h-100zM800 300h100v100h-100zM100 400h100v100h-100zM300 400h100v100h-100zM500 400h100v100h-100zM700 400h100v100h-100zM900 400h100v100h-100zM0 500h100v100h-100zM200 500h100v100h-100zM400 500h100v100h-100zM600 500h100v100h-100zM800 500h100v100h-100zM100 600h100v100h-100zM300 600h100v100h-100zM500 600h100v100h-100zM700 600h100v100h-100zM900 600h100v100h-100zM0 700h100v100h-100zM200 700h100v100h-100zM400 700h100v100h-100zM600 700h100v100h-100zM800 700h100v100h-100zM100 800h100v100h-100zM300 800h100v100h-100zM500 800h100v100h-100zM700 800h100v100h-100zM900 800h100v100h-100zM0 900h100v100h-100zM200 900h100v100h-100zM400 900h100v100h-100zM600 900h100v100h-100zM800 900h100v100h-100z"/><rect class="dm-last" x="300" y="400" width="100" height="100"/><rect class="dm-last" x="400" y="500" width="100" height="100"/></g><rect class="dm-frame" x="1.500" y="1.500" width="997" height="997" rx="15"/><rect class="dm-must" x="305" y="605" width="90" height="90" rx="12"/><use href="#dm-man" class="b" x="100" y="0" width="100" height="100"/><use href="#dm-man" class="b" x="500" y="0" width="100" height="100"/><use href="#dm-man" class="b" x="0" y="100" width="100" height="100"/><use href="#dm-man" class="b" x="200" y="100" width="100" height="100"/><use href="#dm-man" class="b" x="600" y="100" width="100" height="100"/><use href="#dm-man" class="b" x="100" y="200" width="100" height="100"/><use href="#dm-man" class="b" x="500" y="200" width="100" height="100"/><use href="#dm-man" class="b" x="0" y="300" width="100" height="100"/><use href="#dm-man" class="b" x="700" y="400" width="100" height="100"/><use href="#dm-man" class="b dm-jumped" x="400" y="500" width="100" height="100"/><use href="#dm-man" class="b dm-jumped" x="400" y="300" width="100" height="100"/><use href="#dm-man" class="w" x="0" y="900" width="100" height="100"/><use href="#dm-man" class="w" x="400" y="900" width="100" height="100"/><use href="#dm-man" class="w" x="100" y="800" width="100" height="100"/><use href="#dm-man" class="w" x="500" y="800" width="100" height="100"/><use href="#dm-man" class="w" x="700" y="800" width="100" height="100"/><use href="#dm-man" class="w" x="200" y="700" width="100" height="100"/><use href="#dm-man" class="w" x="800" y="700" width="100" height="100"/><use href="#dm-man" class="w" x="700" y="600" width="100" height="100"/><use href="#dm-man" class="w" x="0" y="500" width="100" height="100"/><use href="#dm-man" class="w" x="300" y="600" width="100" height="100"/><use href="#dm-king" class="w" x="900" y="0" width="100" height="100"/><polyline class="dm-path" points="350,650 550,450 350,250"/><circle class="dm-stop" cx="550" cy="450" r="13"/><circle class="dm-land" cx="350" cy="250" r="36"/><circle class="dm-stop" cx="350" cy="250" r="13"/></svg></div>
+        <div class="bs-side">
+          <span class="bs-who"><svg class="dm-mini" viewBox="8 7 84 90" aria-hidden="true"><use href="#dm-man" class="w"/></svg>Jij</span>
+          <span class="bs-turn">aan zet</span>
+          <span class="bs-right">10 schijven · <svg class="dm-mini" viewBox="8 7 84 90" aria-hidden="true"><use href="#dm-king" class="w"/></svg> 1 dam</span>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite">Slaan is verplicht: je slaat twee schijven.</p>
+    <div class="sd-tools" data-icons>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.7.6-1 1.2-1 2V17H9.2v-.5c0-.8-.3-1.4-1-2z"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="flip" aria-label="Draai bord" data-tip="Draai bord"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v15"/><path d="M3.5 15.5L7 19l3.5-3.5"/><path d="M17 20V5"/><path d="M13.5 8.5L17 5l3.5 3.5"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="flag" aria-label="Opgeven" data-tip="Opgeven"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/></svg></button>
+    </div>
+    <section class="kl-more" aria-label="Meer"><button type="button" class="kl-btn kl-primary">Nieuw spel</button></section>
+  </div>
+
+</body>
+</html>

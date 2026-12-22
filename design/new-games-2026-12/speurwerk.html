@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Speurwerk · Cortibo (ontwerp)</title>
+  <meta name="description" content="Logische raadsels: streep weg wat niet kan en vind wie bij wat hoort.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <!-- Speurwerk: design mockup (static, no game logic). Our own riddle; the text is placeholder content.
+       CLUES ON A PHONE: a clue strip above the grid (one clue at a time, steps left and right, the same bar
+       as Kruiswoord's clue) and the whole list behind the "Alle 8" button in the tool row, as a sheet.
+       Why not a collapsible card: the grid needs every pixel of height on a 390 phone, and a card that
+       opens pushes the grid away from under the thumb. The strip keeps the grid in one place, reads at
+       16px, and "the clue I am working on" is state the game needs anyway (it lights the clue in the rail
+       on a wide screen). At 960px and wider (the platform's rail) the story and the full list stand in the
+       rail and the strip and the button are gone.
+       LEVEL SHOWN: 4 x 4 (as a player with the full version sees it), because that is the grid that has to
+       prove itself on a phone; 3 x 3 is the free level. -->
+  <style>
+    /* ---- the puzzle's colour (would move to public/css/zirabo.css): strong, soft, ink (text on soft), on (text on strong) ---- */
+    :root { --z-speurwerk: #0f7868; --z-speurwerk-soft: #d3efe8; --z-speurwerk-ink: #0a5145; --z-speurwerk-on: #ffffff; }
+    /* dark: proposed values, not looked at in this round */
+    :root[data-theme="dark"] { --z-speurwerk: #5cc9b6; --z-speurwerk-soft: #15332e; --z-speurwerk-ink: #a2e4d7; --z-speurwerk-on: #13161d; }
+    [data-game="speurwerk"] { --accent: var(--z-speurwerk); --accent-soft: var(--z-speurwerk-soft); --accent-ink: var(--z-speurwerk-ink); --accent-on: var(--z-speurwerk-on); }
+    /* mockup only: the home tile, shown with #tegel behind the address */
+    .mk-tile { display: none; }
+    .mk-tile:target { display: grid; place-items: center; position: fixed; inset: 0; z-index: 20; background: var(--z-bg); }
+    .mk-tile .z-tile { width: 180px; }
+
+    /* ---- Speurwerk: the cross-grid. Three blocks wide (the columns' categories), a staircase down;
+       every block is 4 x 4 small cells. The cell follows the stage (the panel's --bw / --bh). ---- */
+    .sw-grid {
+      --lab: 68px;
+      --cell: min((var(--bw) - var(--lab)) / 12, (var(--bh) - var(--lab)) / 12, 46px);
+      display: grid;
+      grid-template-columns: var(--lab) repeat(12, var(--cell));
+      grid-template-rows: var(--lab) repeat(12, var(--cell));
+      flex: none;
+    }
+    /* the labels: across for the rows, upright for the columns (read from the bottom, toward the cells) */
+    .sw-rl, .sw-cl { font-size: 13px; font-weight: 650; line-height: 1; color: var(--z-ink); white-space: nowrap; }
+    .sw-rl { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+    .sw-cl { display: flex; align-items: center; justify-content: flex-start; padding-bottom: 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+    .sw-rl.peer, .sw-cl.peer { color: var(--accent-ink); font-weight: 750; }
+    /* the categories' names: only where there is room (a wide screen) */
+    .sw-cat { display: none; }
+    /* a block: 4 x 4 cells in one frame; neighbours share their frame line */
+    .sw-block {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      margin: 0 -2px -2px 0;
+      border: 2px solid var(--z-board-line);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--z-surface);
+    }
+    .sw-c {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-right: 1px solid var(--z-line);
+      border-bottom: 1px solid var(--z-line);
+      background: transparent;
+      cursor: pointer;
+    }
+    .sw-c:nth-child(4n) { border-right: 0; }
+    .sw-c:nth-child(n + 13) { border-bottom: 0; }
+    .sw-c.peer { background: color-mix(in srgb, var(--z-surface-2) 60%, transparent); }
+    .sw-c.sel { background: var(--accent-soft); box-shadow: inset 0 0 0 2.5px var(--accent); }
+    /* no: a drawn cross (the player's in the soft ink, an implied one faint) */
+    .sw-c.no::before {
+      content: "";
+      width: 56%;
+      height: 56%;
+      background: var(--z-ink-soft);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4l16 16M20 4L4 20' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4l16 16M20 4L4 20' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .sw-c.no.auto::before { background: color-mix(in srgb, var(--z-ink-soft) 38%, var(--z-surface)); }
+    /* yes: a filled dot in the puzzle's colour with a tick cut in it, on the soft colour */
+    .sw-c.yes { background: var(--accent-soft); }
+    .sw-c.yes::before { content: ""; width: 74%; height: 74%; border-radius: 50%; background: var(--accent); }
+    .sw-c.yes::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 44%;
+      height: 44%;
+      background: var(--accent-on);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    /* ---- the clues. A phone: one clue at a time in a strip above the grid (Kruiswoord's clue bar),
+       the whole list behind "Alle 8". A wide screen: the story and the list stand in the rail. ---- */
+    .sw-strip p { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; line-height: 1.25; text-align: left; text-wrap: balance; }
+    .sw-strip .kw-step:last-child::before { transform: scaleX(-1); }
+    .sw-nr {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-on);
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sw-story, .sw-clues { display: none; }
+    .sw-story { margin: 0; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.35; color: var(--z-ink); text-wrap: pretty; }
+    .sw-clues {
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      border-radius: var(--z-radius);
+      background: var(--z-surface);
+      box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 10px 18px -14px var(--z-shade);
+    }
+    .sw-clues li { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px; border-radius: 10px; font-size: 1rem; line-height: 1.25; cursor: pointer; }
+    .sw-clues .sw-nr { width: 24px; height: 24px; background: var(--z-surface-2); color: var(--z-ink); }
+    .sw-clues li.cur { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
+    .sw-clues li.cur .sw-nr { background: var(--accent); color: var(--accent-on); }
+    /* a used clue: struck through and quiet, its number a tick */
+    .sw-clues li.used { color: var(--z-ink-soft); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+    .sw-clues li.used .sw-nr { background: var(--accent-soft); color: var(--accent-ink); }
+    .sw-clues li.used .sw-nr svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ---- the tools: the pen (a switch: cross or tick), undo, hint, and on a phone the whole list ---- */
+    .sw-tools { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); gap: 8px; }
+    .sw-tools .kl-btn { height: var(--z-btn-h, 48px); padding: 0 8px; white-space: nowrap; }
+    .sw-tools .kl-levels { min-height: var(--z-btn-h, 48px); width: auto; }
+    .sw-tools .kl-levels button { min-width: 0; min-height: 0; padding: 0; gap: 6px; }
+    .sw-tools .kl-levels .kl-ico { width: 22px; height: 22px; stroke-width: 2.6; }
+    .sw-pen-t { display: none; }
+    @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+      .sw-grid { --lab: 104px; }
+      .sw-rl, .sw-cl { font-size: 15px; }
+      .sw-rl { padding-right: 8px; padding-left: 22px; }
+      .sw-cl { padding-bottom: 8px; padding-top: 22px; }
+      .sw-cat { display: block; z-index: 1; font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); line-height: 1; pointer-events: none; }
+      .sw-cat.h { align-self: start; justify-self: center; padding-top: 2px; }
+      .sw-cat.v { align-self: center; justify-self: start; writing-mode: vertical-rl; transform: rotate(180deg); padding-right: 2px; }
+      .kl[data-game] > .sw-strip, .sw-all { display: none; }
+      .sw-story, .sw-clues { display: block; }
+      .sw-tools { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+      .sw-pen-t { display: inline; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="speurwerk" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="#" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="7" stroke="currentColor" stroke-width="3"/><path d="M17.7 6.5V41.5M30.3 6.5V41.5M6.5 17.7H41.5M6.5 30.3H41.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17.7" y="17.7" width="12.6" height="12.6" fill="currentColor" opacity=".3"/><circle cx="24" cy="24" r="4.2" fill="currentColor"/><path d="M9.3 21.2l5.6 5.6M14.9 21.2l-5.6 5.6M21.2 9.3l5.6 5.6M26.8 9.3l-5.6 5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <h1>Speurwerk</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">6:42</span>
+      <button type="button" class="kl-back kl-help" aria-label="Uitleg" data-tip="Uitleg">?</button>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau"><button type="button" aria-pressed="false">3 × 3</button><button type="button" aria-pressed="true">4 × 4</button><button type="button" aria-pressed="false" data-locked="true">4 × 5<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button></div>
+    <!-- 4 × 5 = "4 dingen, 5 categorieën" (the switch's label for screen readers and the how-to card) -->
+    <p class="sw-story">Vier buren aan de Lindelaan hebben elk een huisdier en een hobby. Wie woont waar, met welk dier en welke hobby?</p>
+    <ol class="sw-clues" aria-label="Aanwijzingen"><li class="used"><span class="sw-nr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Bram woont op nummer 1.</span></li><li class="used"><span class="sw-nr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>De kat woont op nummer 5.</span></li><li class="cur"><span class="sw-nr">3</span><span>Wie schildert, heeft een vis.</span></li><li class=""><span class="sw-nr">4</span><span>Anna woont naast Daan, op een hoger nummer.</span></li><li class=""><span class="sw-nr">5</span><span>De schaker heeft een hond.</span></li><li class=""><span class="sw-nr">6</span><span>Cato heeft geen konijn en breit niet.</span></li><li class=""><span class="sw-nr">7</span><span>Op nummer 3 wordt gebreid.</span></li><li class=""><span class="sw-nr">8</span><span>De tuinier woont niet op nummer 7.</span></li></ol>
+    <div class="kw-clue sw-strip">
+      <button type="button" class="kw-step" aria-label="Vorige aanwijzing">‹</button>
+      <p aria-live="polite"><span class="sw-nr">3</span><span>Wie schildert, heeft een vis.</span></p>
+      <button type="button" class="kw-step" aria-label="Volgende aanwijzing">›</button>
+    </div>
+    <main>
+      <div class="kl-panel">
+        <div class="sw-grid" role="group" aria-label="Het raster: zet een kruis voor nee of een vinkje voor ja.">
+          <span class="sw-cat h" style="grid-area: 1 / 2 / 2 / span 4">Huisdier</span>
+          <span class="sw-cl" style="grid-area: 1 / 2">hond</span>
+          <span class="sw-cl" style="grid-area: 1 / 3">kat</span>
+          <span class="sw-cl" style="grid-area: 1 / 4">konijn</span>
+          <span class="sw-cl peer" style="grid-area: 1 / 5">vis</span>
+          <span class="sw-cat h" style="grid-area: 1 / 6 / 2 / span 4">Hobby</span>
+          <span class="sw-cl" style="grid-area: 1 / 6">schaken</span>
+          <span class="sw-cl" style="grid-area: 1 / 7">tuinieren</span>
+          <span class="sw-cl" style="grid-area: 1 / 8">breien</span>
+          <span class="sw-cl" style="grid-area: 1 / 9">schilderen</span>
+          <span class="sw-cat h" style="grid-area: 1 / 10 / 2 / span 4">Huisnummer</span>
+          <span class="sw-cl" style="grid-area: 1 / 10">nr. 1</span>
+          <span class="sw-cl" style="grid-area: 1 / 11">nr. 3</span>
+          <span class="sw-cl" style="grid-area: 1 / 12">nr. 5</span>
+          <span class="sw-cl" style="grid-area: 1 / 13">nr. 7</span>
+          <span class="sw-cat v" style="grid-area: 2 / 1 / span 4 / 2">Naam</span>
+          <span class="sw-rl" style="grid-area: 2 / 1">Anna</span>
+          <span class="sw-rl" style="grid-area: 3 / 1">Bram</span>
+          <span class="sw-rl" style="grid-area: 4 / 1">Cato</span>
+          <span class="sw-rl" style="grid-area: 5 / 1">Daan</span>
+          <span class="sw-cat v" style="grid-area: 6 / 1 / span 4 / 2">Huisnummer</span>
+          <span class="sw-rl" style="grid-area: 6 / 1">nr. 1</span>
+          <span class="sw-rl" style="grid-area: 7 / 1">nr. 3</span>
+          <span class="sw-rl" style="grid-area: 8 / 1">nr. 5</span>
+          <span class="sw-rl" style="grid-area: 9 / 1">nr. 7</span>
+          <span class="sw-cat v" style="grid-area: 10 / 1 / span 4 / 2">Hobby</span>
+          <span class="sw-rl" style="grid-area: 10 / 1">schaken</span>
+          <span class="sw-rl" style="grid-area: 11 / 1">tuinieren</span>
+          <span class="sw-rl" style="grid-area: 12 / 1">breien</span>
+          <span class="sw-rl peer" style="grid-area: 13 / 1">schilderen</span>
+          <div class="sw-block" style="grid-area: 2 / 2 / span 4 / span 4">
+            <button type="button" class="sw-c" aria-label="Anna, hond: leeg"></button><button type="button" class="sw-c" aria-label="Anna, kat: leeg"></button><button type="button" class="sw-c" aria-label="Anna, konijn: leeg"></button><button type="button" class="sw-c" aria-label="Anna, vis: leeg"></button><button type="button" class="sw-c" aria-label="Bram, hond: leeg"></button><button type="button" class="sw-c no" aria-label="Bram, kat: nee"></button><button type="button" class="sw-c" aria-label="Bram, konijn: leeg"></button><button type="button" class="sw-c" aria-label="Bram, vis: leeg"></button><button type="button" class="sw-c" aria-label="Cato, hond: leeg"></button><button type="button" class="sw-c" aria-label="Cato, kat: leeg"></button><button type="button" class="sw-c no" aria-label="Cato, konijn: nee"></button><button type="button" class="sw-c" aria-label="Cato, vis: leeg"></button><button type="button" class="sw-c" aria-label="Daan, hond: leeg"></button><button type="button" class="sw-c" aria-label="Daan, kat: leeg"></button><button type="button" class="sw-c" aria-label="Daan, konijn: leeg"></button><button type="button" class="sw-c" aria-label="Daan, vis: leeg"></button>
+          </div>
+          <div class="sw-block" style="grid-area: 2 / 6 / span 4 / span 4">
+            <button type="button" class="sw-c" aria-label="Anna, schaken: leeg"></button><button type="button" class="sw-c" aria-label="Anna, tuinieren: leeg"></button><button type="button" class="sw-c" aria-label="Anna, breien: leeg"></button><button type="button" class="sw-c" aria-label="Anna, schilderen: leeg"></button><button type="button" class="sw-c" aria-label="Bram, schaken: leeg"></button><button type="button" class="sw-c" aria-label="Bram, tuinieren: leeg"></button><button type="button" class="sw-c" aria-label="Bram, breien: leeg"></button><button type="button" class="sw-c" aria-label="Bram, schilderen: leeg"></button><button type="button" class="sw-c" aria-label="Cato, schaken: leeg"></button><button type="button" class="sw-c" aria-label="Cato, tuinieren: leeg"></button><button type="button" class="sw-c no" aria-label="Cato, breien: nee"></button><button type="button" class="sw-c" aria-label="Cato, schilderen: leeg"></button><button type="button" class="sw-c" aria-label="Daan, schaken: leeg"></button><button type="button" class="sw-c" aria-label="Daan, tuinieren: leeg"></button><button type="button" class="sw-c" aria-label="Daan, breien: leeg"></button><button type="button" class="sw-c" aria-label="Daan, schilderen: leeg"></button>
+          </div>
+          <div class="sw-block" style="grid-area: 2 / 10 / span 4 / span 4">
+            <button type="button" class="sw-c no auto" aria-label="Anna, nr. 1: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="Anna, nr. 3: leeg"></button><button type="button" class="sw-c" aria-label="Anna, nr. 5: leeg"></button><button type="button" class="sw-c" aria-label="Anna, nr. 7: leeg"></button><button type="button" class="sw-c yes" aria-label="Bram, nr. 1: ja"></button><button type="button" class="sw-c no auto" aria-label="Bram, nr. 3: nee (volgt uit een ja)"></button><button type="button" class="sw-c no auto" aria-label="Bram, nr. 5: nee (volgt uit een ja)"></button><button type="button" class="sw-c no auto" aria-label="Bram, nr. 7: nee (volgt uit een ja)"></button><button type="button" class="sw-c no auto" aria-label="Cato, nr. 1: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="Cato, nr. 3: leeg"></button><button type="button" class="sw-c" aria-label="Cato, nr. 5: leeg"></button><button type="button" class="sw-c" aria-label="Cato, nr. 7: leeg"></button><button type="button" class="sw-c no auto" aria-label="Daan, nr. 1: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="Daan, nr. 3: leeg"></button><button type="button" class="sw-c" aria-label="Daan, nr. 5: leeg"></button><button type="button" class="sw-c" aria-label="Daan, nr. 7: leeg"></button>
+          </div>
+          <div class="sw-block" style="grid-area: 6 / 2 / span 4 / span 4">
+            <button type="button" class="sw-c" aria-label="nr. 1, hond: leeg"></button><button type="button" class="sw-c no auto" aria-label="nr. 1, kat: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="nr. 1, konijn: leeg"></button><button type="button" class="sw-c" aria-label="nr. 1, vis: leeg"></button><button type="button" class="sw-c" aria-label="nr. 3, hond: leeg"></button><button type="button" class="sw-c no auto" aria-label="nr. 3, kat: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="nr. 3, konijn: leeg"></button><button type="button" class="sw-c" aria-label="nr. 3, vis: leeg"></button><button type="button" class="sw-c no auto" aria-label="nr. 5, hond: nee (volgt uit een ja)"></button><button type="button" class="sw-c yes" aria-label="nr. 5, kat: ja"></button><button type="button" class="sw-c no auto" aria-label="nr. 5, konijn: nee (volgt uit een ja)"></button><button type="button" class="sw-c no auto" aria-label="nr. 5, vis: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="nr. 7, hond: leeg"></button><button type="button" class="sw-c no auto" aria-label="nr. 7, kat: nee (volgt uit een ja)"></button><button type="button" class="sw-c" aria-label="nr. 7, konijn: leeg"></button><button type="button" class="sw-c" aria-label="nr. 7, vis: leeg"></button>
+          </div>
+          <div class="sw-block" style="grid-area: 6 / 6 / span 4 / span 4">
+            <button type="button" class="sw-c" aria-label="nr. 1, schaken: leeg"></button><button type="button" class="sw-c" aria-label="nr. 1, tuinieren: leeg"></button><button type="button" class="sw-c" aria-label="nr. 1, breien: leeg"></button><button type="button" class="sw-c" aria-label="nr. 1, schilderen: leeg"></button><button type="button" class="sw-c" aria-label="nr. 3, schaken: leeg"></button><button type="button" class="sw-c" aria-label="nr. 3, tuinieren: leeg"></button><button type="button" class="sw-c" aria-label="nr. 3, breien: leeg"></button><button type="button" class="sw-c" aria-label="nr. 3, schilderen: leeg"></button><button type="button" class="sw-c" aria-label="nr. 5, schaken: leeg"></button><button type="button" class="sw-c" aria-label="nr. 5, tuinieren: leeg"></button><button type="button" class="sw-c" aria-label="nr. 5, breien: leeg"></button><button type="button" class="sw-c" aria-label="nr. 5, schilderen: leeg"></button><button type="button" class="sw-c" aria-label="nr. 7, schaken: leeg"></button><button type="button" class="sw-c no" aria-label="nr. 7, tuinieren: nee"></button><button type="button" class="sw-c" aria-label="nr. 7, breien: leeg"></button><button type="button" class="sw-c" aria-label="nr. 7, schilderen: leeg"></button>
+          </div>
+          <div class="sw-block" style="grid-area: 10 / 2 / span 4 / span 4">
+            <button type="button" class="sw-c" aria-label="schaken, hond: leeg"></button><button type="button" class="sw-c" aria-label="schaken, kat: leeg"></button><button type="button" class="sw-c" aria-label="schaken, konijn: leeg"></button><button type="button" class="sw-c peer" aria-label="schaken, vis: leeg"></button><button type="button" class="sw-c" aria-label="tuinieren, hond: leeg"></button><button type="button" class="sw-c" aria-label="tuinieren, kat: leeg"></button><button type="button" class="sw-c" aria-label="tuinieren, konijn: leeg"></button><button type="button" class="sw-c peer" aria-label="tuinieren, vis: leeg"></button><button type="button" class="sw-c" aria-label="breien, hond: leeg"></button><button type="button" class="sw-c" aria-label="breien, kat: leeg"></button><button type="button" class="sw-c" aria-label="breien, konijn: leeg"></button><button type="button" class="sw-c peer" aria-label="breien, vis: leeg"></button><button type="button" class="sw-c peer" aria-label="schilderen, hond: leeg"></button><button type="button" class="sw-c peer" aria-label="schilderen, kat: leeg"></button><button type="button" class="sw-c peer" aria-label="schilderen, konijn: leeg"></button><button type="button" class="sw-c sel" aria-label="schilderen, vis: leeg"></button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" aria-live="polite">2 van de 8 aanwijzingen gebruikt.</p>
+    <div class="sw-tools">
+      <div class="kl-levels" role="group" aria-label="Pen">
+        <button type="button" aria-pressed="true" aria-label="Kruis" data-tip="Kruis: dit kan niet"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="sw-pen-t">Kruis</span></button>
+        <button type="button" aria-pressed="false" aria-label="Vinkje" data-tip="Vinkje: dit klopt"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sw-pen-t">Vinkje</span></button>
+      </div>
+      <button type="button" class="kl-btn" data-icon="undo" aria-label="Ongedaan maken" data-tip="Ongedaan maken"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" class="kl-btn" data-icon="hint" aria-label="Hint" data-tip="Hint"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+      <button type="button" class="kl-btn sw-all" aria-label="Alle aanwijzingen"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg>Alle 8</button>
+    </div>
+    <section class="kl-more" aria-label="Meer puzzels"><button type="button" class="kl-btn kl-primary">Nieuwe puzzel</button><select aria-label="Archief (volledige versie): kies een dag" data-locked><option>Archief</option></select></section>
+  </div>
+  <!-- mockup only: the home tile with the puzzle's drawing (open the page with #tegel) -->
+  <aside class="mk-tile" id="tegel" data-game="speurwerk"><div class="z-tile"><a class="z-play" href="#"><svg class="z-art" viewBox="0 0 120 120" aria-hidden="true"><rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/><rect class="a-paper" x="21" y="21" width="78" height="78" rx="10"/><rect class="a-pick" x="47" y="47" width="26" height="26"/><path class="a-thin" d="M47 21V99M73 21V99M21 47H99M21 73H99"/><rect class="a-frame" x="21" y="21" width="78" height="78" rx="10"/><circle class="a-block" cx="60" cy="60" r="8.5"/><path d="M55.8 60.3l3 3 5.6-6" fill="none" stroke="var(--z-surface)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 55l10 10M39 55L29 65M81 55l10 10M91 55L81 65M55 29l10 10M65 29L55 39M55 81l10 10M65 81L55 91" fill="none" stroke="var(--z-line-strong)" stroke-width="2.6" stroke-linecap="round"/></svg><span class="z-name">Speurwerk</span></a></div></aside>
+</body>
+</html>

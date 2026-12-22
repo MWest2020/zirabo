@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Groeiwoord · Cortibo (ontwerp)</title>
+  <meta name="description" content="Een woord dat groeit: elke trede alle letters van de vorige en één erbij.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/public/css/zirabo.css">
+  <link rel="stylesheet" href="/public/css/klassiek.css">
+  <link rel="stylesheet" href="/public/css/kiss.css">
+  <!-- Groeiwoord: design mockup (static, no game logic). Our own word ladder: every rung uses all letters
+       of the rung before plus one new letter, shuffled. The chain is from our own word list:
+       OVER, OEVER, VOERDE, VERMOED, MEERVOUD. Shown at "4 tot 8" (as a player with the full version sees
+       it), on the fourth rung: V, E and R are laid, the new letter is the M. -->
+  <style>
+    /* ---- the puzzle's colour (would move to public/css/zirabo.css): strong, soft, ink (text on soft), on (text on strong) ---- */
+    :root { --z-groeiwoord: #c2560e; --z-groeiwoord-soft: #fde5cf; --z-groeiwoord-ink: #863a06; --z-groeiwoord-on: #ffffff; }
+    /* dark: proposed values, not looked at in this round */
+    :root[data-theme="dark"] { --z-groeiwoord: #f0a26b; --z-groeiwoord-soft: #3a2616; --z-groeiwoord-ink: #f7cba8; --z-groeiwoord-on: #13161d; }
+    [data-game="groeiwoord"] { --accent: var(--z-groeiwoord); --accent-soft: var(--z-groeiwoord-soft); --accent-ink: var(--z-groeiwoord-ink); --accent-on: var(--z-groeiwoord-on); }
+    /* mockup only: the home tile, shown with #tegel behind the address */
+    .mk-tile { display: none; }
+    .mk-tile:target { display: grid; place-items: center; position: fixed; inset: 0; z-index: 20; background: var(--z-bg); }
+    .mk-tile .z-tile { width: 180px; }
+
+    /* ---- Groeiwoord: a ladder of words, each rung one letter longer. The tile (--t) follows the
+       stage: eight across at the longest rung. The rungs start at the left, so the ladder grows
+       to the right like a flight of steps. ---- */
+    .gw-ladder {
+      --g: 5px;
+      --t: min((var(--bw) - 7 * var(--g)) / 8, (var(--bh) - 4 * 10px) / 5, 68px);
+      display: grid;
+      gap: 10px;
+      width: calc(8 * var(--t) + 7 * var(--g));
+      flex: none;
+    }
+    .gw-row { display: flex; gap: var(--g); }
+    .gw-t {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: var(--t);
+      height: var(--t);
+      padding: 0;
+      border: 0;
+      border-radius: var(--z-radius-xs);
+      font-size: calc(.54 * var(--t));
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    /* a rung that is done: the word on the soft colour, the letter that came new on the strong one */
+    .gw-row.done .gw-t { background: var(--accent-soft); color: var(--accent-ink); }
+    .gw-row.done .gw-t.new { background: var(--accent); color: var(--accent-on); }
+    /* the rung being played: places to fill; a letter laid down is a raised tile again */
+    .gw-row.now .gw-t { background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); color: var(--z-ink); cursor: pointer; }
+    .gw-row.now .gw-t.put { background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge); height: calc(var(--t) - 3px); }
+    .gw-row.now .gw-t.next { background: var(--accent-soft); box-shadow: inset 0 0 0 2.5px var(--accent); }
+    /* a rung to come: only its length */
+    .gw-row.todo .gw-t { background: transparent; box-shadow: inset 0 0 0 1.5px var(--z-line); }
+
+    /* the status line: which letter is new on this rung */
+    .gw-line { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .gw-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 2px 4px 2px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+    .gw-chip b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-on); font-size: 15px; font-weight: 750; }
+
+    /* the letters to lay: raised keys; one that is on the rung leaves a hole; the new letter carries a ring */
+    .gw-pool { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .gw-key { position: relative; min-width: 0; height: var(--z-btn-h, 48px); padding: 0; border: 0; border-radius: var(--z-radius-s); background: var(--z-surface); box-shadow: var(--z-raised); font-size: 1.45rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+    .gw-key.new { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 2.5px var(--accent), 0 3px 0 color-mix(in srgb, var(--accent) 45%, var(--z-surface)); }
+    .gw-key.gone { background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); opacity: .6; cursor: default; }
+    .gw-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .gw-tools .kl-btn { height: var(--z-btn-h, 48px); padding: 0 8px; white-space: nowrap; }
+    .gw-tools .kl-ico { width: 22px; height: 22px; flex: none; }
+    @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+      .gw-ladder { --g: 8px; gap: 14px; }
+      .gw-pool { gap: 8px; }
+      .gw-key { height: 60px; border-radius: var(--z-radius); font-size: 1.6rem; }
+    }
+    .z-art .a-gw-hole { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
+    .z-art .a-paper { stroke: color-mix(in srgb, var(--accent) 45%, var(--z-surface)); stroke-width: 1.2; }
+
+  </style>
+</head>
+<body>
+  <div class="kl" id="app" data-game="groeiwoord" data-kiss>
+    <header class="kl-top">
+      <a class="kl-back" href="#" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="6" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="18" y="6" width="10" height="10" rx="2.5" fill="currentColor" stroke="currentColor" stroke-width="2.6"/><rect x="5" y="19" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="18" y="19" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="31" y="19" width="10" height="10" rx="2.5" fill="currentColor" stroke="currentColor" stroke-width="2.6"/><path d="M5 34.5A2.5 2.5 0 0 1 7.5 32h36v10h-36A2.5 2.5 0 0 1 5 39.5Z" fill="currentColor" opacity=".3" stroke="none"/><rect x="5" y="32" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="18" y="32" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="31" y="32" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>
+      <h1>Groeiwoord</h1>
+      <span class="kl-timer" role="timer" aria-label="Tijd">5:27</span>
+      <button type="button" class="kl-back kl-help" aria-label="Uitleg" data-tip="Uitleg">?</button>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Niveau: het aantal letters"><button type="button" aria-pressed="false">4 tot 7</button><button type="button" aria-pressed="true">4 tot 8</button><button type="button" aria-pressed="false" data-locked="true">5 tot 9<svg class="kl-lock" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7zm1.8 0h3.4V5a1.7 1.7 0 0 0-3.4 0z"></path></svg><span class="sr-only"> (volledige versie)</span></button></div>
+      <div class="kw-lang" role="group" aria-label="De taal van de puzzel">
+        <button type="button" aria-pressed="true">NL</button>
+        <button type="button" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <main>
+      <div class="kl-panel">
+        <div class="gw-ladder" role="group" aria-label="De ladder: vijf treden, van vier naar acht letters.">
+          <div class="gw-row done" role="img" aria-label="OVER, het beginwoord"><span class="gw-t">O</span><span class="gw-t">V</span><span class="gw-t">E</span><span class="gw-t">R</span></div>
+          <div class="gw-row done" role="img" aria-label="OEVER, de nieuwe letter was de E"><span class="gw-t">O</span><span class="gw-t new">E</span><span class="gw-t">V</span><span class="gw-t">E</span><span class="gw-t">R</span></div>
+          <div class="gw-row done" role="img" aria-label="VOERDE, de nieuwe letter was de D"><span class="gw-t">V</span><span class="gw-t">O</span><span class="gw-t">E</span><span class="gw-t">R</span><span class="gw-t new">D</span><span class="gw-t">E</span></div>
+          <div class="gw-row now" role="group" aria-label="Trede 4: zeven letters, drie gelegd"><button type="button" class="gw-t put" aria-label="plek 1: V">V</button><button type="button" class="gw-t put" aria-label="plek 2: E">E</button><button type="button" class="gw-t put" aria-label="plek 3: R">R</button><button type="button" class="gw-t next" aria-label="plek 4: leeg"></button><button type="button" class="gw-t" aria-label="plek 5: leeg"></button><button type="button" class="gw-t" aria-label="plek 6: leeg"></button><button type="button" class="gw-t" aria-label="plek 7: leeg"></button></div>
+          <div class="gw-row todo" role="img" aria-label="Trede 5: acht letters, nog te doen"><span class="gw-t"></span><span class="gw-t"></span><span class="gw-t"></span><span class="gw-t"></span><span class="gw-t"></span><span class="gw-t"></span><span class="gw-t"></span><span class="gw-t"></span></div>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status gw-line" aria-live="polite"><span>Trede 4 van 5</span><span class="gw-chip">nieuwe letter <b>M</b></span></p>
+    <div class="gw-pool" role="group" aria-label="De letters van deze trede"><button type="button" class="gw-key" aria-label="D">D</button><button type="button" class="gw-key gone" disabled aria-label="E, al gelegd"></button><button type="button" class="gw-key new" aria-label="M, de nieuwe letter">M</button><button type="button" class="gw-key gone" disabled aria-label="V, al gelegd"></button><button type="button" class="gw-key" aria-label="O">O</button><button type="button" class="gw-key gone" disabled aria-label="R, al gelegd"></button><button type="button" class="gw-key" aria-label="E">E</button></div>
+    <div class="gw-tools">
+      <button type="button" class="kl-btn"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h3.2c2.6 0 3.9 1.5 5.3 4.5s2.7 4.5 5.3 4.5h3.2"/><path d="M3.5 16.5h3.2c1.3 0 2.3-.4 3.1-1.1M13.9 8.6c.8-.7 1.8-1.1 3.4-1.1h3.2"/><path d="M18 5l2.5 2.5L18 10M18 14l2.5 2.5L18 19"/></svg>Hussel</button>
+      <button type="button" class="kl-btn"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>Wis</button>
+      <button type="button" class="kl-btn" aria-label="Hint: een letter"><svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    </div>
+    <section class="kl-more" aria-label="Meer puzzels"><button type="button" class="kl-btn kl-primary">Nieuwe puzzel</button><select aria-label="Archief (volledige versie): kies een dag" data-locked><option>Archief</option></select></section>
+  </div>
+  <!-- mockup only: the home tile with the puzzle's drawing (open the page with #tegel) -->
+  <aside class="mk-tile" id="tegel" data-game="groeiwoord"><div class="z-tile"><a class="z-play" href="#"><svg class="z-art" viewBox="0 0 120 120" aria-hidden="true"><rect class="a-plate" x="4" y="4" width="112" height="112" rx="26"/><rect class="a-paper" x="12.5" y="27" width="17" height="17" rx="4"/><text x="21.0" y="36">O</text><rect class="a-paper" x="32.0" y="27" width="17" height="17" rx="4"/><text x="40.5" y="36">V</text><rect class="a-paper" x="51.5" y="27" width="17" height="17" rx="4"/><text x="60.0" y="36">E</text><rect class="a-paper" x="71.0" y="27" width="17" height="17" rx="4"/><text x="79.5" y="36">R</text><rect class="a-paper" x="12.5" y="51" width="17" height="17" rx="4"/><text x="21.0" y="60">O</text><rect class="a-block" x="32.0" y="51" width="17" height="17" rx="4"/><text x="40.5" y="60" style="fill:var(--accent-on)">E</text><rect class="a-paper" x="51.5" y="51" width="17" height="17" rx="4"/><text x="60.0" y="60">V</text><rect class="a-paper" x="71.0" y="51" width="17" height="17" rx="4"/><text x="79.5" y="60">E</text><rect class="a-paper" x="90.5" y="51" width="17" height="17" rx="4"/><text x="99.0" y="60">R</text><rect class="a-gw-hole" x="12.5" y="75" width="17" height="17" rx="4"/><rect class="a-gw-hole" x="32.0" y="75" width="17" height="17" rx="4"/><rect class="a-gw-hole" x="51.5" y="75" width="17" height="17" rx="4"/><rect class="a-gw-hole" x="71.0" y="75" width="17" height="17" rx="4"/><rect class="a-gw-hole" x="90.5" y="75" width="17" height="17" rx="4"/></svg><span class="z-name">Groeiwoord</span></a></div></aside>
+</body>
+</html>
