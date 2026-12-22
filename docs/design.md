@@ -1340,3 +1340,37 @@ name: Sliding puzzle.
   picture, flag off and a photo that is gone); `layout.spec.mjs` (3×3 and 5×5 at six sizes),
   `english.spec.mjs` (the page and its end card).
 
+
+## A phone on its side (22 Dec 2026)
+
+Mark, 22 Dec 2026: "pick up all open work"; the fix designed in
+[plans/new-games-2026-12.md](plans/new-games-2026-12.md#the-phone-on-its-side-legpuzzels-bottom-row). Before it,
+every game page at 640x360 stacked header, switch, board, tools and bar into a page 560 to 614 px high: the
+tools and "Nieuwe puzzel" were below the fold and the board was cut.
+
+- **The size class:** `@media (orientation: landscape) and (max-height: 500px)`, at the end of `klassiek.css`
+  (and of `style.css` for Honeybomb). Phones on their side are 640 to 932 px wide, under the wide layout's
+  960 px, so the two never meet.
+- **The grid:** the page is exactly the window (`100dvh`). A slim header (40 px: back, mark, name, the level
+  chip, timer, "?") across the top; the stage on the left, as high as the room under the header; the rows a
+  game has beside its board in a middle column, in the middle of the board's height (Sudoku's digits as a 3x3
+  pad, Kruiswoord's clue bar, keys and clue list, Woordraden's keys, Woordzoeker's words, Verdubbel's scores);
+  the tools as one rail of 44 px icon buttons at the right edge, under the "?". The status line is shown for
+  the games with keys and read out (not shown) for the others; the small lines and Woordraden's legend fold away.
+- **The level chip** (`shell.js`, `levelChip`): the chosen level and a chevron in the header; it opens the
+  page's own switch (with the puzzle's language, for Kruiswoord and Woordraden) as a card under it. A choice
+  goes to that level as before; a locked level opens the unlock card.
+- **"Meer"** (`shell.js`, `moreButton`): the three dots at the foot of the rail open the bar under the game
+  (Nieuwe puzzel, Eigen foto, Archief) as a card beside the rail. A game without a tool row gets a rail with
+  only "Meer" (`.ls-rail`).
+- Both cards close on a choice, a tap elsewhere, Escape (the focus goes back to the button) and when the phone
+  turns upright. Upright and on a laptop the chip, "Meer" and the rail are not there: nothing changes.
+- **Honeybomb** (its own page): one header row (name, number, level, Afronden, NL/EN, "?"), the comb on the
+  left, the time, the words and the word being made beside it; the result card lies over the comb.
+- **Kruiswoord:** the opened clue list takes the keys' place (a keyboard still types), closed the keys return.
+- **Tests** (`tests/e2e/layout.spec.mjs`): every page at 640x360 and 844x390 through the whole layout check
+  (nothing off screen, spilling or cut off; nothing below the fold; header, panel, side rows and rail never
+  overlap; the rail under the header's right edge); every game fits without scrolling at 640x360, 740x360,
+  844x390 and 915x412; the chip and "Meer" open their cards inside the window for every game; "Nieuwe puzzel"
+  from "Meer" works; upright (360x640, 390x844) and at 1280x800 no chip and no "Meer"; Honeybomb on its side
+  during a round.

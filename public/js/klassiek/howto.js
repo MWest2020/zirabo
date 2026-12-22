@@ -196,6 +196,7 @@ const ICONS = {
   peek: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   edges: '<path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h8v8H8z" stroke-dasharray="2 2.4"/>',
   more: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="M16 14l4 3-4 3"/>',
+  dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',
   numbers: '<path d="M4.5 9l2-2v10"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.6-1.2 2.6-2.5 3.8L9.5 17h5"/><path d="M16.5 7.5H21l-2.5 3.5a3 3 0 1 1-2.4 5.2"/>',
   ghost: '<path d="M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M3.5 16.5l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/>',
 };
@@ -205,15 +206,18 @@ const ICONS = {
  * popover (data-tip). The row gets data-icons so the CSS draws them square.
  */
 export function iconize(root = document) {
-  for (const b of root.querySelectorAll('button[data-icon]')) {
-    const path = ICONS[b.dataset.icon];
-    if (!path) continue;
-    const label = b.dataset.label || b.textContent.replace(/^[^\p{L}]+/u, '').trim();
-    b.setAttribute('aria-label', label);
-    b.dataset.tip = label;
-    b.innerHTML = `<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
-    b.parentElement?.setAttribute('data-icons', '');
-  }
+  for (const b of root.querySelectorAll('button[data-icon]')) iconButton(b);
+}
+
+/** One button as an icon: its label stays as aria-label and as the popover. */
+export function iconButton(b) {
+  const path = ICONS[b.dataset.icon];
+  if (!path) return;
+  const label = b.dataset.label || b.textContent.replace(/^[^\p{L}]+/u, '').trim();
+  b.setAttribute('aria-label', label);
+  b.dataset.tip = label;
+  b.innerHTML = `<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  b.parentElement?.setAttribute('data-icons', '');
 }
 
 // ---------- the popover ----------
