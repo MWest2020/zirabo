@@ -2,7 +2,7 @@
 // same puzzle as the page (same generator, same date) and play it with real input.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { generateWordSearch, WS_SIZES, themeForDate, cellsOf, wsShape } from '../../public/js/klassiek/wordsearch.js';
+import { generateWordSearch, themeForDate, cellsOf, wsShape, wsLevels } from '../../public/js/klassiek/wordsearch.js';
 import { generateSudoku } from '../../public/js/klassiek/sudoku.js';
 import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
 import { withoutFocus } from './flags.mjs';
@@ -159,10 +159,11 @@ async function markWord(page, w, touch) {
 test('woordzoeker: find every word of the day, the time stops and stays after a reload', async ({ page }, info) => {
   const touch = !!info.project.use.hasTouch;
   await open(page, '/klassiek/woordzoeker/?niveau=klein');
-  const s = WS_SIZES.klein;
+  // the shape this screen gets (nine across on a phone: wordsearch.js wsShape)
+  const s = wsShape('klein', page.viewportSize());
   const theme = themeForDate(themes, DATE);
-  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id, dirs: wsShape('klein').dirs });
-  await expect(page.locator('.ws-cell')).toHaveCount(s.size * s.size);
+  const p = generateWordSearch({ words: theme.words, rows: s.rows, cols: s.cols, count: s.words, seed: DATE, theme: theme.id, dirs: s.dirs });
+  await expect(page.locator('.ws-cell')).toHaveCount(s.rows * s.cols);
   // The page shows the same grid as the generator here.
   const letters = await page.locator('.ws-cell').allTextContents();
   expect(letters.join('')).toBe(p.grid.join(''));
@@ -192,9 +193,10 @@ test('woordzoeker: find every word of the day, the time stops and stays after a 
 test('woordzoeker: a word can be marked with the keyboard alone', async ({ page }, info) => {
   test.skip(!!info.project.use.hasTouch, 'keyboard test on desktop engines');
   await open(page, '/klassiek/woordzoeker/?niveau=klein');
-  const s = WS_SIZES.klein;
+  // the shape this screen gets (nine across on a phone: wordsearch.js wsShape)
+  const s = wsShape('klein', page.viewportSize());
   const theme = themeForDate(themes, DATE);
-  const p = generateWordSearch({ words: theme.words, size: s.size, count: s.words, seed: DATE, theme: theme.id, dirs: wsShape('klein').dirs });
+  const p = generateWordSearch({ words: theme.words, rows: s.rows, cols: s.cols, count: s.words, seed: DATE, theme: theme.id, dirs: s.dirs });
   const cells = cellsOf(p.words[0]);
   await page.locator('#grid').focus();
   const go = async ([r, c], from) => {
@@ -399,7 +401,9 @@ test('a new puzzle above the easiest level is locked without the full version, o
   await expect(page.locator('.kl-locked')).toContainText('Op het makkelijkste niveau zijn ze gratis');
   await page.locator('#freePuzzle').click();
   await expect(page).toHaveURL(/niveau=klein&nr=[a-z0-9]+$/);
-  await expect(page.locator('.ws-cell')).toHaveCount(WS_SIZES.klein.size ** 2);
+  // the grid's shape follows the screen: nine letters across on a phone (wordsearch.js wsShape)
+  const klein = wsShape('klein', page.viewportSize());
+  await expect(page.locator('.ws-cell')).toHaveCount(klein.rows * klein.cols);
   // with a code: the tile plays at the remembered level
   await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:pref:extra:woordzoeker', 'null'));
   await page.goto('/puzzels/instellingen/');
@@ -411,10 +415,11 @@ test('a new puzzle above the easiest level is locked without the full version, o
   await expect(page.locator('#meta')).toContainText('Puzzel van vandaag');
   await page.goto('/puzzels/');
   await page.locator('#tileWoordzoeker').click();
-  await expect(page).toHaveURL(/niveau=groot&nr=[a-z0-9]+$/);
-  // the grid's shape follows the screen: ten letters across on a phone (wordsearch.js wsShape)
-  const groot = wsShape('groot', page.viewportSize());
-  await expect(page.locator('.ws-cell')).toHaveCount(groot.rows * groot.cols);
+  // a phone does not offer Groot (wsLevels): the same puzzle number in Middel there
+  const biggest = wsLevels(page.viewportSize()).at(-1);
+  await expect(page).toHaveURL(new RegExp(`niveau=${biggest}&nr=[a-z0-9]+$`));
+  const shape = wsShape(biggest, page.viewportSize());
+  await expect(page.locator('.ws-cell')).toHaveCount(shape.rows * shape.cols);
   await expect(page.locator('#levels [data-locked]')).toHaveCount(0);
 });
 

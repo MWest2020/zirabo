@@ -1,12 +1,12 @@
 // Woordzoeker page: generates the puzzle from the date (or an extra seed), lets the player drag
 // from the first to the last letter of a word (or tap both ends), and keeps the time.
-import { generateWordSearch, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate, wsShape, parseShape } from './wordsearch.js';
+import { generateWordSearch, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate, wsShape, parseShape, wsLevels } from './wordsearch.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime } from './platform.js';
 import { makeRng } from './rng.js';
 import {
-  $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished,
+  $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl,
 } from './shell.js';
-import { tx } from './lang.js';
+import { tx, word } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'woordzoeker';
@@ -28,6 +28,20 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: WS_SIZE_IDS, defaultLevel: 'middel' });
   if (!ctx) return;
   st.ctx = ctx;
+  // A phone offers the sizes that stay readable there (wordsearch.js wsLevels: no Groot; Mark, 22 Dec 2026:
+  // "Groter is altijd beter. Het moet voor de gemiddelde gebruiker lekker werken"). Groot asked for on a phone
+  // (a link, the remembered size): the same puzzle number in Middel.
+  let note = '';
+  const offered = wsLevels(screenSize());
+  ctx.levels = offered;
+  if (!offered.includes(ctx.level)) {
+    const was = ctx.level;
+    ctx.level = offered.at(-1);
+    const p = ctx.pick;
+    history.replaceState(history.state, '', puzzleUrl(GAME, ctx.level, p.kind === 'archive' ? { date: p.date } : p.kind === 'extra' ? { seed: p.seed } : {}) + location.hash);
+    note = tx(`${LABELS[was]} past niet op een telefoon: deze puzzel in ${LABELS[ctx.level]}.`,
+      `${word(LABELS[was])} does not fit a phone: this puzzle in ${word(LABELS[ctx.level])}.`);
+  }
   let themes;
   try {
     ({ themes } = await loadJson('/klassiek/woordzoeker/thema-nl.json'));
@@ -38,7 +52,7 @@ async function boot() {
   const theme = ctx.pick.kind === 'extra'
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
-  // The grid's shape follows the screen (wordsearch.js wsShape: ten letters across on a phone, so they stay
+  // The grid's shape follows the screen (wordsearch.js wsShape: nine letters across on a phone, so they stay
   // readable); a puzzle already begun keeps the shape it was begun in, also after turning the phone.
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   const shape = shapeFor(ctx.level, saved);
@@ -64,14 +78,17 @@ async function boot() {
     finish(done?.ms ?? (Number(saved?.ms) || 0), false);
   } else {
     st.watch.start();
-    status(tx(`${st.found.size} van ${words.size} woorden gevonden.`, `${st.found.size} of ${words.size} words found.`));
+    status(note || tx(`${st.found.size} van ${words.size} woorden gevonden.`, `${st.found.size} of ${words.size} words found.`));
   }
   window.addEventListener('pagehide', persist);
 }
 
+/** The window's size; a window not laid out yet (a WebView not shown) decides nothing: square, every size. */
+const screenSize = () => (window.innerWidth > 0 && window.innerHeight > 0 ? { width: window.innerWidth, height: window.innerHeight } : {});
+
 /** The shape for this screen, or the one a begun puzzle was played in (kept with its progress). */
 function shapeFor(level, saved) {
-  const here = wsShape(level, { width: window.innerWidth, height: window.innerHeight });
+  const here = wsShape(level, screenSize());
   const kept = saved?.found?.length ? parseShape(saved.shape) : null;
   if (!kept || (kept.rows === here.rows && kept.cols === here.cols)) return here;
   const s = WS_SIZES[level];

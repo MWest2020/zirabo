@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   generateWordSearch, occurrences, cellsOf, lineCells, matchSelection, themeForDate, WS_SIZES, DIRECTIONS,
-  DIRECTION_SETS, wsShape, parseShape, dirKind,
+  DIRECTION_SETS, wsShape, parseShape, dirKind, wsLevels, wsPhone,
 } from '../../public/js/klassiek/wordsearch.js';
 import { parseThemes, checkThemes, siteJson } from '../../generator/woordzoeker.mjs';
 
@@ -36,8 +36,11 @@ test('the checks catch bad entries', () => {
 // the shapes a level can have: square (tablet, computer), the phone upright and the phone on its side
 const SHAPES = Object.keys(WS_SIZES).flatMap((id) => [
   [id, 'square', wsShape(id, { width: 1280, height: 800 })],
-  [id, 'phone', wsShape(id, { width: 412, height: 915 })],
-  [id, 'phone on its side', wsShape(id, { width: 915, height: 412 })],
+  // a level a phone offers: its phone shape upright (Galaxy S23, 360x780) and on its side
+  ...(WS_SIZES[id].phone ? [
+    [id, 'phone', wsShape(id, { width: 360, height: 780 })],
+    [id, 'phone on its side', wsShape(id, { width: 780, height: 360 })],
+  ] : []),
 ]);
 const gen = (sh, theme, seed) => generateWordSearch({ words: theme.words, rows: sh.rows, cols: sh.cols, count: sh.words, seed, theme: theme.id, dirs: sh.dirs });
 /** The cells of the whole line a placement lies on, in its direction. */
@@ -135,38 +138,41 @@ test('the levels: Klein reads the usual way, Middel also backwards, Groot every 
   assert.equal(seen.size, 8, 'all 8 directions get used on Groot');
 });
 
-test('the shape per screen: square on a tablet or computer, ten across on a phone', () => {
+test('the shape per screen: square on a tablet or computer, nine across on a phone; Groot not on a phone', () => {
   for (const id of Object.keys(WS_SIZES)) {
     for (const vp of [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
       const sh = wsShape(id, vp);
       assert.equal(sh.rows, WS_SIZES[id].size);
       assert.equal(sh.cols, WS_SIZES[id].size);
       assert.equal(sh.words, WS_SIZES[id].words);
+      assert.deepEqual(wsLevels(vp), ['klein', 'middel', 'groot'], 'a tablet or a computer offers every size');
     }
   }
-  // a phone upright (S23 Ultra, iPhone, a small Android): at most ten across
-  for (const vp of [{ width: 412, height: 915 }, { width: 390, height: 844 }, { width: 360, height: 640 }]) {
-    for (const id of Object.keys(WS_SIZES)) assert.equal(wsShape(id, vp).cols, 10, `${id} ${vp.width}`);
-    assert.deepEqual([wsShape('middel', vp).rows, wsShape('groot', vp).rows], [13, 16]);
+  // a phone upright (Galaxy S23, iPhone, S23 Ultra): nine across; Klein and Middel only
+  for (const vp of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { width: 412, height: 915 }, { width: 360, height: 640 }]) {
+    assert.equal(wsPhone(vp), 'upright');
+    assert.deepEqual(wsLevels(vp), ['klein', 'middel'], `${vp.width}x${vp.height}`);
+    assert.deepEqual([wsShape('klein', vp).cols, wsShape('middel', vp).cols], [9, 9]);
+    assert.deepEqual([wsShape('klein', vp).rows, wsShape('middel', vp).rows], [10, 13]);
   }
-  // on its side: ten high
-  for (const id of Object.keys(WS_SIZES)) assert.equal(wsShape(id, { width: 915, height: 412 }).rows, 10);
-  assert.equal(wsShape('groot', { width: 915, height: 412 }).cols, 16);
-  // bigger levels keep more letters and more words than the smaller ones on every screen
-  for (const vp of [{ width: 412, height: 915 }, { width: 1280, height: 800 }]) {
-    const [k, m, g] = ['klein', 'middel', 'groot'].map((id) => wsShape(id, vp));
-    assert.ok(k.rows * k.cols < m.rows * m.cols && m.rows * m.cols < g.rows * g.cols);
-    assert.ok(k.words < m.words && m.words < g.words);
+  // on its side: nine high, Groot not offered either
+  assert.equal(wsPhone({ width: 780, height: 360 }), 'side');
+  assert.deepEqual(wsLevels({ width: 780, height: 360 }), ['klein', 'middel']);
+  assert.deepEqual([wsShape('middel', { width: 915, height: 412 }).rows, wsShape('middel', { width: 915, height: 412 }).cols], [9, 13]);
+  // Middel keeps more letters and more words than Klein on every screen
+  for (const vp of [{ width: 360, height: 780 }, { width: 1280, height: 800 }]) {
+    const [k, m] = ['klein', 'middel'].map((id) => wsShape(id, vp));
+    assert.ok(k.rows * k.cols < m.rows * m.cols && k.words < m.words);
   }
-  assert.deepEqual(parseShape('13x10'), { rows: 13, cols: 10 });
+  assert.deepEqual(parseShape('13x9'), { rows: 13, cols: 9 });
   for (const bad of ['', '13', '3x3', '13x10x2', '99x10', null, undefined, 'x']) assert.equal(parseShape(bad), null, String(bad));
 });
 
 test('a tall grid: the drag snaps inside its rows and columns', () => {
-  const sh = { rows: 13, cols: 10 };
-  assert.deepEqual(lineCells([0, 8], [0, 12], sh), [[0, 8], [0, 9]]);
+  const sh = { rows: 13, cols: 9 };
+  assert.deepEqual(lineCells([0, 7], [0, 12], sh), [[0, 7], [0, 8]]);
   assert.equal(lineCells([0, 0], [12, 0], sh).length, 13);
-  assert.equal(lineCells([0, 0], [12, 12], sh).length, 10);
+  assert.equal(lineCells([0, 0], [12, 12], sh).length, 9);
 });
 
 test('deterministic per seed and size', () => {

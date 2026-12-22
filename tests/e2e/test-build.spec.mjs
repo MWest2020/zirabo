@@ -60,8 +60,9 @@ test('a branch preview with the test build: the badge, every game at every level
   // every game plays a new puzzle at its highest level (without the full version: the easiest), no level locked
   for (const [game, level] of Object.entries(GAMES)) {
     await page.goto(`${PREVIEW}/klassiek/${game}/?niveau=${level}`);
-    // Legpuzzel offers 64 only where the screen holds it (a phone plays 32)
-    await expect(page, game).toHaveURL(new RegExp(`niveau=${game === 'legpuzzel' ? '(64|32)' : level}&nr=[a-z0-9]+`));
+    // Legpuzzel offers 64 only where the screen holds it (a phone plays 32); a phone has no Woordzoeker Groot
+    const asked = { legpuzzel: '(64|32)', woordzoeker: '(groot|middel)' }[game] ?? level;
+    await expect(page, game).toHaveURL(new RegExp(`niveau=${asked}&nr=[a-z0-9]+`));
     // (attached: on a preview host the focus layout keeps the switch in the menu while playing)
     await expect(page.locator('#levels button').first(), game).toBeAttached();
     await expect(page.locator('#levels [data-locked]'), game).toHaveCount(0);

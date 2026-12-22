@@ -25,33 +25,49 @@ export const DIRECTION_SETS = {
 };
 
 /**
- * Sizes the player can pick: grid edge, number of words, directions. `phone`: the same level on a
- * phone held upright (wsShape): ten letters across, so a letter stays readable (about 34 px on a
- * 412 px wide phone), and the grid grows downwards instead of shrinking its letters.
+ * Sizes the player can pick: grid edge, number of words, directions. `phone`: the same level on a phone
+ * (wsShape): nine letters across, so a letter stays big on an ordinary phone (Mark, 22 Dec 2026: "Test op
+ * een normale s23 of zo. Groter is altijd beter": a Galaxy S23 is 360 px wide, a cell there about 33 px),
+ * and the grid grows downwards instead. Groot has no phone shape: sixteen rows of readable letters do not
+ * fit a phone, so a phone does not offer it (wsLevels).
  */
 export const WS_SIZES = {
-  klein: { size: 10, words: 10, dirs: 'vooruit', label: 'Klein' },
-  middel: { size: 13, words: 14, dirs: 'zes', phone: { rows: 13, cols: 10, words: 12 }, label: 'Middel' },
-  groot: { size: 16, words: 18, dirs: 'alle', phone: { rows: 16, cols: 10, words: 15 }, label: 'Groot' },
+  klein: { size: 10, words: 10, dirs: 'vooruit', phone: { rows: 10, cols: 9, words: 9 }, label: 'Klein' },
+  middel: { size: 13, words: 14, dirs: 'zes', phone: { rows: 13, cols: 9, words: 12 }, label: 'Middel' },
+  groot: { size: 16, words: 18, dirs: 'alle', phone: null, label: 'Groot' },
 };
 export const WS_SIZE_IDS = Object.keys(WS_SIZES);
 
-/** Below this width (CSS px) a level's grid is too narrow to read square: the phone shape is used. */
+/** Below this width (CSS px) of the screen's short side a screen counts as a phone. */
 export const WS_NARROW = 600;
+
+/** 'upright', 'side' (a phone on its side) or null (a tablet or a computer) for a screen of width x height. */
+export function wsPhone({ width = 1024, height = 768 } = {}) {
+  if (width < WS_NARROW && height >= width) return 'upright';
+  if (height < WS_NARROW && width > height) return 'side';
+  return null;
+}
+
+/** The levels this screen offers: every level on a tablet or a computer; on a phone the ones with a phone shape. */
+export function wsLevels(screen) {
+  return wsPhone(screen) ? WS_SIZE_IDS.filter((id) => WS_SIZES[id].phone) : WS_SIZE_IDS;
+}
 
 /**
  * The grid a level gets on a screen of `width` x `height` CSS px: { rows, cols, words, dirs, shape }.
- * Square on a tablet or a computer; on a phone held upright the level's phone shape (ten across, taller);
- * on a phone on its side the same shape turned (ten high, wider), so it fills the room beside the words.
+ * Square on a tablet or a computer; on a phone held upright the level's phone shape (nine across, taller);
+ * on a phone on its side the same shape turned (nine high, wider), so it fills the room beside the words.
  */
-export function wsShape(id, { width = 1024, height = 768 } = {}) {
+export function wsShape(id, screen = {}) {
   const s = WS_SIZES[id] ?? WS_SIZES.klein;
   const dirs = DIRECTION_SETS[s.dirs] ?? DIRECTIONS;
   const square = { rows: s.size, cols: s.size, words: s.words, dirs, shape: `${s.size}x${s.size}` };
-  if (!s.phone) return square;
-  if (width < WS_NARROW && height >= width) return { ...s.phone, dirs, shape: `${s.phone.rows}x${s.phone.cols}` };
-  if (height < WS_NARROW && width > height) return { rows: s.phone.cols, cols: s.phone.rows, words: s.phone.words, dirs, shape: `${s.phone.cols}x${s.phone.rows}` };
-  return square;
+  const phone = wsPhone(screen);
+  if (!s.phone || !phone) return square;
+  const { rows, cols, words } = s.phone;
+  return phone === 'upright'
+    ? { rows, cols, words, dirs, shape: `${rows}x${cols}` }
+    : { rows: cols, cols: rows, words, dirs, shape: `${cols}x${rows}` };
 }
 
 /** A shape kept with a puzzle's progress ("13x10"), back as { rows, cols }; null when it is no shape. */
@@ -193,7 +209,7 @@ export function generateWordSearch({ words, size, rows = size, cols = size, coun
     }
     if (placed.length < want) continue;
     // every kind of direction the level has, more than once in a grid of eight words or more
-    const least = want >= 8 ? Math.floor(want / 5) : 0;
+    const least = want >= 8 ? Math.max(2, Math.floor(want / 5)) : 0;
     if (kinds.some((k) => used[k] < least)) continue;
     if (!fillGrid(grid, placed, rng)) continue;
     placed.sort((a, b) => a.word.localeCompare(b.word, 'nl'));
@@ -204,17 +220,20 @@ export function generateWordSearch({ words, size, rows = size, cols = size, coun
 
 /**
  * A place for `word`: the least used kind of direction first (across, down, diagonal; ties at random),
- * then the next kind when it does not fit.
+ * then the next kind when it does not fit; a line with two cells to spare before one with a single one.
  */
 function placeWord(grid, word, dirs, kinds, used, lines, rng) {
   const rows = grid.length;
   const cols = grid[0].length;
   const order = rng.shuffle(kinds).sort((a, b) => used[a] - used[b]);
-  for (const kind of order) {
-    const options = dirs.filter((d) => dirKind(d) === kind && word.length < lineLength(d, rows, cols));
-    if (!options.length) continue;
-    const spot = findSpot(grid, word, options, lines, rng);
-    if (spot) return spot;
+  // first with two cells to spare on its line (a word one short of the edge reads as the whole row), then one
+  for (const spare of [2, 1]) {
+    for (const kind of order) {
+      const options = dirs.filter((d) => dirKind(d) === kind && word.length <= lineLength(d, rows, cols) - spare);
+      if (!options.length) continue;
+      const spot = findSpot(grid, word, options, lines, rng);
+      if (spot) return spot;
+    }
   }
   return null;
 }

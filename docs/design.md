@@ -1459,7 +1459,7 @@ and Schenken's own cards). While the card is open the page does not change, so n
 - **Honeybomb** (its own page): during a round (ready, set, go) the puzzle's number, its level and EN/NL step
   aside; Afronden, the time and the points stay. Before and after the round everything is as before (the level
   is picked on the start card).
-- **Tests:** `tests/e2e/focus.spec.mjs`, at 390x844, 1280x800 and 844x390 for every game page: during play no
+- **Tests:** `tests/e2e/focus.spec.mjs`, at 360x780 (a Galaxy S23, Mark's reference phone), 1280x800 and 780x360 for every game page: during play no
   level switch, line, bar, chip or "Meer" in view and the menu button last in the header (40 px or more); the menu
   opens with the switch, "Nieuwe puzzel" and Instellingen inside the window (every target 40 px or more), the
   chosen level focused; it closes with Escape (focus back on the button, every part back in its place) and with
@@ -1482,35 +1482,40 @@ across and down were most of the grid. Now (`wordsearch.js`, `generateWordSearch
 - **Never a whole line:** a word is always shorter than the row, column or diagonal it lies on.
 - **A mix of lengths:** words are drawn by weight (a third to three quarters of the grid's short side the
   bulk, shorter ones a seasoning, longer ones rare and at most a quarter of the words), then placed longest
-  first. The average word is now 5.9 letters on Klein (was 8.0).
+  first, on a line with two cells to spare where it can. The average word is now 5.9 letters on Klein (was 8.0).
 - **Directions per level:** Klein reads the usual way only (across, down, and diagonally left to right, down
   or up); Middel adds backwards across and upwards; Groot all eight. Across, down and diagonal each get a third
   of the words (the least used kind goes first for every word); every kind at least twice in a grid; at most
   two words across in one row or down in one column. The how-to card says so.
 - **Places:** a start cell is drawn evenly over every cell from which the word fits.
-- **Tests** (`tests/unit/wordsearch.test.mjs`): every level in its three shapes over 300 seeds: no word fills
+- **Tests** (`tests/unit/wordsearch.test.mjs`): every level in each of its shapes over 300 seeds: no word fills
   its line, under 7 % one letter short of it, at most a quarter long, every direction kind between 27 and 40 %,
   each at least twice per grid, no three words in one row, words start on every row and in every column; every
   theme with five seeds as before (each word exactly once, no word inside another).
 
 **Readable on a phone.** At 412 px wide (Samsung S23 Ultra) a letter was 14 px on Middel (13×13) and 10 px on
-Groot (16×16); at 390 px 11 and 8.5 px. Tried, by measuring and with screenshots at 412×915 and 390×844:
+Groot (16×16); at 390 px 11 and 8.5 px. Mark's follow-up (22 Dec, 15:46): "Test op een normale s23 of zo. Groter
+is altijd beter. Het moet voor de gemiddelde gebruiker lekker werken." So the reference phone is an ordinary
+Galaxy S23, **360×780**, then 390×844 and 412×915, and a size a phone cannot show big is not offered there.
+Tried, by measuring and with screenshots:
 
 | Option | Result |
 |---|---|
 | The word list in a sheet, the grid the full width | The grid is limited by the width on an upright phone, not the height: a sheet gives no letter any size. And the list is what you look at all the time. |
 | Pinch and pan the grid | The drag that marks a word is the same finger; a zoomed grid hides half the words. Fragile on touch. |
-| Middel and Groot not on a phone (Mark's alternative) | Readable, but the full version would then offer nothing extra in Woordzoeker on a phone. |
-| **The grid ten letters across on a phone, taller instead** | **Chosen.** Klein 10×10, Middel 13 rows × 10, Groot 16 rows × 10 on a phone held upright: every letter about 34 px on the S23 Ultra (18 px type), 32 px at 390 px, and the bigger levels stay bigger (130 and 160 letters, 12 and 15 words). It fits the S23 Ultra without scrolling, with the word list under it. |
+| Ten letters across, taller (first version) | 30 px cells and 16 px letters at 360 px: readable, not comfortable; Groot's 16 rows did not fit 360×780 above 25 px. |
+| **Nine letters across on a phone, taller; Groot not offered on a phone** | **Chosen.** Klein 10 rows × 9, Middel 13 rows × 9: a cell about 33 px and 18 px letters on the S23 (360 px), 39 px on the S23 Ultra, the word list in view without scrolling. Groot (16 rows) cannot be that big on a phone, so a phone offers Klein and Middel (Mark's own alternative for the big size); a tablet and a computer keep all three, square. |
 
-- `wsShape(level, screen)`: square on a tablet or a computer (and wherever the short side is 600 px or more);
-  on a phone held upright the tall shape; on a phone on its side the same shape turned (10 rows, 13 or 16
-  across) so it fills the room beside the word list.
+- `wsLevels(screen)` and `wsShape(level, screen)` (`wordsearch.js`): a screen whose short side is under 600 px
+  is a phone. Upright it gets the tall shape, on its side the same shape turned (9 rows, 10 or 13 across). Groot
+  asked for on a phone (a link, the remembered size, the tile) plays the same puzzle number in Middel and the
+  status line says so ("Groot past niet op een telefoon: deze puzzel in Middel.").
 - A puzzle keeps the shape it was begun in (saved with its progress), so turning the phone or a reload never
   changes a half-played grid. The same `nr` gives a different grid in another shape; puzzles are only shared
   through the archive, where that is fine.
-- With the focus layout the level switch and the bar are in the menu, so Groot's 16 rows and its word list
-  fit an upright phone (412×915 and 390×844) without scrolling.
-- **Tests:** the shape per screen in `wordsearch.test.mjs`; `tests/e2e/focus.spec.mjs` measures the letters on
-  Middel and Groot at 412×915 and 390×844 (at least 30 px a cell, at least 16 px type, no scrolling) and plays a
-  word on the tall grid.
+- With the focus layout the level switch and the bar are in the menu, so Middel's 13 rows and its word list fit
+  360×780 without scrolling.
+- **Tests:** the shape and the offered sizes per screen in `wordsearch.test.mjs`; `tests/e2e/focus.spec.mjs`
+  measures Klein and Middel at 360×780, 390×844 and 412×915 (at least 32 px a cell, at least 17 px type, no
+  scrolling, the word list in view), plays a word on the tall grid, checks that Groot is not in the switch and
+  that a Groot link plays Middel, and that a tablet (768×1024) offers all three.

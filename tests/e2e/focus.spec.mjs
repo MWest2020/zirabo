@@ -7,6 +7,9 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { generateWordSearch, wsShape, cellsOf } from '../../public/js/klassiek/wordsearch.js';
+
+// Mark, 22 Dec 2026: "Test op een normale s23 of zo. Groter is altijd beter": the Galaxy S23 (360x780) first
+const S23 = { width: 360, height: 780 };
 import { makeRng } from '../../public/js/klassiek/rng.js';
 import { picturesFromDisk } from './pictures.mjs';
 
@@ -50,7 +53,7 @@ async function ready(page, name) {
 /** The parts that wait in the menu while a game is played: none of them in view. */
 const OFF_PAGE = ['#app > .kl-meta', '#app > .kl-levels', '#app > .kl-switches', '#app > .kl-more', '#levelChip', '#moreBtn'];
 
-for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 844, height: 390 }]) {
+for (const size of [S23, { width: 1280, height: 800 }, { width: 780, height: 360 }]) {
   test(`${size.width}×${size.height}: in play only the game; the menu holds the levels and the bar, for every game`, async ({ page }) => {
     test.setTimeout(240_000); // every game in one test
     await page.setViewportSize(size);
@@ -106,13 +109,13 @@ for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }, {
 
 test('the menu closes with a tap beside it; a level in it goes to that level\'s puzzle', async ({ page }) => {
   await fullVersion(page);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(S23);
   await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=focus01');
   await ready(page, 'sudoku');
   await page.locator('#menuBtn').click();
   await expect(page.locator('#gameMenu')).toBeVisible();
   // the sheet is at the bottom on a phone held upright: a tap at the top is beside it
-  await page.mouse.click(195, 30);
+  await page.mouse.click(180, 30);
   await expect(page.locator('#gameMenu')).toBeHidden();
   await page.locator('#menuBtn').click();
   await page.locator('#gameMenu #levels [data-level="moeilijk"]').click();
@@ -125,7 +128,7 @@ test('a locked level from the menu opens the unlock card, the menu closed', asyn
   await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=focus01');
   await ready(page, 'woordzoeker');
   await page.locator('#menuBtn').click();
-  await page.locator('#gameMenu #levels [data-level="groot"]').click();
+  await page.locator('#gameMenu #levels [data-level="middel"]').click();
   await expect(page.locator('#unlockDialog')).toBeVisible();
   await expect(page.locator('#gameMenu')).toBeHidden();
 });
@@ -183,7 +186,7 @@ test('after the game: the end card offers the menu; put away, the switch and the
 
 test('the flag off: the page as before (switch and bar in view, no menu button)', async ({ page }) => {
   await page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), focus: false }; });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(S23);
   await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=focus01');
   await expect(page.locator('.sd-cell').first()).toBeVisible();
   await expect(page.locator('#levels')).toBeVisible();
@@ -192,7 +195,7 @@ test('the flag off: the page as before (switch and bar in view, no menu button)'
 });
 
 test('Honeybomb: the number, the level and EN/NL step aside during a round', async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize(S23);
   await page.goto('/honeybomb/?lang=nl');
   await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
   await expect(page.locator('#app')).toHaveAttribute('data-focus', '');
@@ -205,16 +208,18 @@ test('Honeybomb: the number, the level and EN/NL step aside during a round', asy
   await expect(page.locator('#grid')).toBeVisible();
 });
 
-// Mark, 22 Dec 2026: "Medium en large onleesbaar op telefoon." Ten letters across on a phone held upright.
-for (const screen of [{ width: 412, height: 915 }, { width: 390, height: 844 }]) {
-  test(`woordzoeker ${screen.width}×${screen.height}: Middel and Groot readable, no scrolling; a word marked on the tall grid`, async ({ page }, info) => {
+// Mark, 22 Dec 2026: "Medium en large onleesbaar op telefoon", "Groter is altijd beter". Nine letters across on
+// a phone; Groot (sixteen rows) is not offered there.
+for (const screen of [S23, { width: 390, height: 844 }, { width: 412, height: 915 }]) {
+  test(`woordzoeker ${screen.width}×${screen.height}: Klein and Middel big and in view; Groot not offered; a word marked on the tall grid`, async ({ page }, info) => {
     await fullVersion(page);
     await page.setViewportSize(screen);
-    for (const level of ['klein', 'middel', 'groot']) {
+    for (const level of ['klein', 'middel']) {
       const nr = `focus${level}`;
       await page.goto(`/klassiek/woordzoeker/?niveau=${level}&nr=${nr}`);
       await ready(page, 'woordzoeker');
       const sh = wsShape(level, screen);
+      expect(sh.cols, level).toBe(9);
       await expect(page.locator('.ws-cell')).toHaveCount(sh.rows * sh.cols);
       const m = await page.evaluate(() => {
         const cell = document.querySelector('.ws-cell');
@@ -222,12 +227,12 @@ for (const screen of [{ width: 412, height: 915 }, { width: 390, height: 844 }])
         const words = document.querySelector('.ws-words').getBoundingClientRect();
         return { w: r.width, h: r.height, font: parseFloat(getComputedStyle(cell).fontSize), scroll: document.documentElement.scrollHeight - innerHeight, wordsBottom: words.bottom };
       });
-      expect(m.w, `${level}: a cell`).toBeGreaterThanOrEqual(30);
-      expect(m.h, `${level}: a cell`).toBeGreaterThanOrEqual(30);
-      expect(m.font, `${level}: the letters`).toBeGreaterThanOrEqual(16);
+      expect(m.w, `${level}: a cell`).toBeGreaterThanOrEqual(32);
+      expect(m.h, `${level}: a cell`).toBeGreaterThanOrEqual(32);
+      expect(m.font, `${level}: the letters`).toBeGreaterThanOrEqual(17);
       expect(m.scroll, `${level}: no scrolling`).toBeLessThanOrEqual(0);
       expect(m.wordsBottom, `${level}: the word list in view`).toBeLessThanOrEqual(screen.height + 1);
-      if (level === 'groot' && !info.project.use.hasTouch) {
+      if (level === 'middel' && !info.project.use.hasTouch) {
         const p = wordSearchFor(level, nr, screen);
         expect(await page.locator('.ws-cell').allTextContents()).toEqual([...p.grid.join('')]);
         const w = p.words.find((x) => x.dr !== 0 && x.dc !== 0) ?? p.words[0];
@@ -235,22 +240,40 @@ for (const screen of [{ width: 412, height: 915 }, { width: 390, height: 844 }])
         await expect(page.locator(`.ws-words li[data-word="${w.word}"]`)).toHaveClass(/found/);
       }
     }
+    // Groot: not in the switch; asked for, the same puzzle number in Middel, and the page says so
+    await expect(page.locator('#levels [data-level="groot"]')).toHaveCount(0);
+    await page.goto('/klassiek/woordzoeker/?niveau=groot&nr=focusgroot');
+    await ready(page, 'woordzoeker');
+    await expect(page).toHaveURL(/niveau=middel&nr=focusgroot/);
+    await expect(page.locator('#status')).toContainText('past niet op een telefoon');
+    await expect(page.locator('.ws-cell')).toHaveCount(13 * 9);
   });
 }
+
+test('woordzoeker on a tablet: every size, Groot square', async ({ page }) => {
+  await fullVersion(page);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/klassiek/woordzoeker/?niveau=groot&nr=focusgroot');
+  await ready(page, 'woordzoeker');
+  await expect(page.locator('.ws-cell')).toHaveCount(16 * 16);
+  await expect(page.locator('#levels button')).toHaveCount(3);
+  const cell = await page.locator('.ws-cell').first().boundingBox();
+  expect(cell.width).toBeGreaterThanOrEqual(32);
+});
 
 test('woordzoeker: a half-played grid keeps its shape after the phone turns', async ({ page }, info) => {
   test.skip(!!info.project.use.hasTouch, 'played with a mouse drag on the desktop engines');
   await fullVersion(page);
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize(S23);
   await page.goto('/klassiek/woordzoeker/?niveau=middel&nr=focusturn');
   await ready(page, 'woordzoeker');
-  const p = wordSearchFor('middel', 'focusturn', { width: 412, height: 915 });
+  const p = wordSearchFor('middel', 'focusturn', S23);
   await markWord(page, p.words[0]);
   await expect(page.locator('.ws-words li.found')).toHaveCount(1);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.reload();
   await ready(page, 'woordzoeker');
-  await expect(page.locator('.ws-cell')).toHaveCount(13 * 10);
+  await expect(page.locator('.ws-cell')).toHaveCount(13 * 9);
   await expect(page.locator('.ws-words li.found')).toHaveCount(1);
   // a fresh puzzle on the big screen is square
   await page.goto('/klassiek/woordzoeker/?niveau=middel&nr=focusnew');
