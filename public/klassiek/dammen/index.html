@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dammen · Cortibo</title>
+  <meta name="description" content="Dammen tegen de computer, op 10 × 10 of 8 × 8.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/dammen-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="dammen">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#dammen"/></svg>
+      <h1>Dammen</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Computer" id="levels"></div>
+      <div class="kw-lang dm-boards" role="group" aria-label="Bord" id="boards">
+        <button type="button" data-board="10" aria-pressed="true">10×10</button>
+        <button type="button" data-board="8" aria-pressed="false">8×8</button>
+      </div>
+    </div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="kl-panel dm-main">
+        <p class="dm-side dm-them" id="them"><span class="dm-chip dm-dark" aria-hidden="true"></span><span class="dm-who" id="themName">Computer</span><span class="dm-turn" id="thinking" hidden>denkt na<span class="dm-dots" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="dm-count" id="themCount"></span></p>
+        <div class="dm-board" id="board" role="grid" aria-label="Damboord. Pijltjes kiezen een veld, Enter of spatie pakt een schijf of zet hem neer, Escape laat los."></div>
+        <p class="dm-side dm-you" id="you"><span class="dm-chip dm-light" aria-hidden="true"></span><span class="dm-who" id="youName">Jij</span><span class="dm-turn" id="yourTurn" hidden>aan zet</span><span class="dm-count" id="youCount"></span></p>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" data-label="Ongedaan maken">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint" data-label="Hint">Hint</button>
+      <button type="button" class="kl-btn" id="resignBtn" data-icon="flag" data-label="Opgeven" aria-pressed="false">Opgeven</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer spellen"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Dammen heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

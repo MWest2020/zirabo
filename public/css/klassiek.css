@@ -1796,3 +1796,96 @@ dialog p { margin: 0 0 10px; }
 #fotoDialog h2 { font-family: var(--font-display); }
 #fotoDialog .kl-actions { flex-direction: column; }
 #fotoDialog .kl-actions > .kl-btn { width: 100%; }
+
+/* ---------- Dammen (flag 'dammen', 'preview'; Mark, 22 Dec 2026) ----------
+   A calm board in two tones of the game's green (not a tournament board or wood), flat round men with a ring
+   and a pressed edge, a king with a drawn crown. The men that must take are lit; a picked man's squares get
+   a dot; a capture tapped jump by jump shows its stops and fades the men it takes; the last move is tinted. */
+[data-game="dammen"] {
+  --pc-light: #fffdf8;
+  --pc-light-edge: #b9b3a2;
+  --pc-dark: #262c3f;
+  --pc-dark-edge: #05070d;
+  --pc-line: #151927;
+  --dm-light: color-mix(in srgb, var(--accent-soft) 35%, #f7f1e6);
+  --dm-dark: color-mix(in srgb, var(--accent) 42%, #ece6d2);
+  --dm-side-h: 26px;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) [data-game="dammen"] { --dm-light: color-mix(in srgb, var(--accent-soft) 60%, #2a2e36); --dm-dark: color-mix(in srgb, var(--accent) 52%, #2a3324); --pc-line: #05070d; }
+}
+:where(:root[data-theme="dark"]) [data-game="dammen"] { --dm-light: color-mix(in srgb, var(--accent-soft) 60%, #2a2e36); --dm-dark: color-mix(in srgb, var(--accent) 52%, #2a3324); --pc-line: #05070d; }
+.dm-main { gap: 6px; }
+.kl-panel > .dm-board {
+  width: min(var(--bw), calc(var(--bh) - 2 * (var(--dm-side-h) + 6px)), 760px);
+  flex: none;
+  container-type: inline-size;
+}
+.dm-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr));
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-ink) 55%, var(--z-surface));
+}
+.dm-sq { position: relative; display: block; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--dm-light); font: inherit; }
+.dm-sq.dm-d { background: var(--dm-dark); cursor: pointer; }
+.dm-sq.dm-d:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; z-index: 2; }
+.dm-sq.last { background: color-mix(in srgb, #f0d06a 50%, var(--dm-dark)); }
+.dm-sq.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--dm-dark)); }
+/* where the picked man may go: a dot; a stop of a capture already tapped: a ring */
+.dm-sq.target::before, .dm-sq.step::before { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 50%; pointer-events: none; }
+.dm-sq.target::before { width: 30%; height: 30%; background: var(--accent-ink); box-shadow: 0 0 0 2px var(--z-surface); }
+.dm-sq.step::before { width: 56%; height: 56%; border: 3px dashed var(--accent-ink); }
+/* a man: a top, a ring and a pressed edge */
+.dm-man {
+  position: absolute;
+  inset: 11%;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--top);
+  box-shadow: inset 0 0 0 1.5px var(--pc-line), inset 0 0 0 calc(1.5px + 9cqw / var(--n, 10)) var(--top), inset 0 0 0 calc(3px + 9cqw / var(--n, 10)) var(--ring), 0 calc(2px + .3cqw) 0 var(--edge), 0 calc(2px + .3cqw) 0 1.5px var(--pc-line);
+  pointer-events: none;
+  transition: transform .12s ease;
+}
+.dm-light { --top: var(--pc-light); --edge: var(--pc-light-edge); --ring: color-mix(in srgb, var(--pc-line) 70%, var(--pc-light)); }
+.dm-dark { --top: var(--pc-dark); --edge: var(--pc-dark-edge); --ring: #cfc8b6; }
+/* a king: a small drawn crown in the middle */
+.dm-man.king::after {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  background: var(--ring);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.dm-man.picked { transform: translateY(-6%); box-shadow: inset 0 0 0 1.5px var(--pc-line), inset 0 0 0 calc(1.5px + 9cqw / var(--n, 10)) var(--top), inset 0 0 0 calc(3px + 9cqw / var(--n, 10)) var(--ring), 0 0 0 3px var(--z-focus), 0 6px 10px -2px rgb(0 0 0 / .35); }
+/* the men that must take: lit with a ring in the game's ink on a light halo */
+.dm-man.must { box-shadow: inset 0 0 0 1.5px var(--pc-line), inset 0 0 0 calc(1.5px + 9cqw / var(--n, 10)) var(--top), inset 0 0 0 calc(3px + 9cqw / var(--n, 10)) var(--ring), 0 0 0 2px var(--z-surface), 0 0 0 5px var(--accent-ink); }
+.dm-man.taken { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .dm-man { transition: none; } }
+/* the two sides, above and under the board: who, whose turn, how many men */
+.dm-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--dm-side-h); margin: 0; font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+.dm-side .dm-who { overflow: hidden; text-overflow: ellipsis; }
+.dm-side .dm-count { margin-left: auto; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dm-chip { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--top); box-shadow: inset 0 0 0 1.5px var(--pc-line); }
+.dm-turn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 14px; font-weight: 650; }
+.dm-turn[hidden] { display: none; }
+.dm-dots { display: inline-flex; gap: 3px; }
+.dm-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: dm-dot 1.2s ease-in-out infinite; }
+.dm-dots i:nth-child(2) { animation-delay: .2s; }
+.dm-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes dm-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dm-dots i { animation: none; opacity: .7; } }
+.kl-switches .dm-boards button { min-width: 56px; }
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  [data-game="dammen"] { --dm-side-h: 32px; }
+  .dm-side { font-size: 17px; }
+}
+/* Dammen's drawing (home tile, how-to card): a man jumping two along a diagonal */
+.z-art .a-dm-sq { fill: var(--accent-mark); }
+.z-art .a-dm-dark { fill: var(--z-ink); }
+.z-art .a-dm-light { fill: var(--z-surface); stroke: var(--z-ink); stroke-width: 2.4; }
+.z-art .a-dm-path { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1 6.5; }
+.z-art .a-dm-stop { fill: var(--accent); }
