@@ -1414,3 +1414,108 @@ cortibo.nl, not in the apps), the first game of the section **Bordspellen** on t
 - **Not yet:** playing the dark men or turning the board ("Draai bord" in the mockup), a move list, a second
   pass on the pieces (agy's review item 3), the capture path drawn as a dotted line across the board (the stops
   and faded men show it now).
+
+## Focus: only the game while it is played (22 Dec 2026)
+
+Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig
+zijn moet enkel de game tonen. Niet moeilijkheidsgraad of whatever. Keyboard, evt timer. Tooltip. Rest kan met
+een keer terug of na het spel. Een gebruiker die kiest voor een makkelijk spel hoeft dat niet hele tijd te zien.
+Een hovering icoontje kan ook / menu." Behind the flag `focus` (`preview`: previews and localhost; not on
+cortibo.nl, not in the apps) until Mark says live.
+
+**The principle, for every game (also the ones still to come):** while a game is in progress the page shows
+only what the player plays with:
+
+1. the header: back, the game's name (on a phone up to 400 px its mark), the timer or the score, the "?" (the
+   how-to card, the one tooltip-like help) and **one menu button** (three lines) in the header's right corner;
+2. the board in its panel;
+3. the game's own input and what it tells while playing: keys (Kruiswoord, Woordraden), digits (Sudoku), the
+   tool row or rail (undo, hint, notes, peek), the word list (Woordzoeker), the clue bar, the scores
+   (Verdubbel), the status line.
+
+Everything else waits behind the menu button: the level or size switch (with a puzzle's language or board),
+the line about the puzzle ("Thema: Sport", "Archief · ma 14 dec"), the bar under the game (Nieuwe puzzel,
+Archief, Eigen foto) and Instellingen. When the game is over the end card offers them: under its main button
+"Nieuwe puzzel" a second one, **"Niveau en meer"**, opens the menu (`endcard.js`, also on Verdubbel's, Kiezels'
+and Schenken's own cards). While the card is open the page does not change, so nothing moves when a game ends
+(as before); once the card is put away ("Bord bekijken"), or when a finished puzzle is opened again
+(`#app[data-done]`), the switch, the line and the bar stand on the page again. The back button stays where it was.
+
+- **Why a button in the header and not a floating one:** a button that hovers over the page would cover part
+  of a board or a keyboard on a 360 px phone (Kruiswoord's keys and Sudoku's digits run to the bottom edge).
+  The header's corner is the one place free on every page, every size and both orientations, and it is where
+  the "?" already is; it is a raised round button like the others, so it reads as the page's menu.
+- **The menu** (`shell.js`, `openMenu`): a `<dialog>` opened modal. On a phone held upright it is a sheet from
+  the bottom (in reach of the thumb), elsewhere a card under its button. It borrows the page's own switch, line
+  and bar while it is open (they are moved in and put back when it closes), so every game keeps its own ids,
+  labels, locks and handlers and nothing is built twice. A choice closes it (a level goes to that level's
+  puzzle, a locked one opens the unlock card), as do the close button, Escape, and a tap beside it. The focus
+  goes to the chosen level when it opens and back to the menu button when it closes; every target is at least
+  44 px; the button is named "Menu: niveau en nieuwe puzzel" and says `aria-expanded`. The clock and a falling
+  game (Kiezels) wait while the menu is open, as for the how-to card.
+- **A phone on its side** ([above](#a-phone-on-its-side-22-dec-2026)): the menu replaces the level chip in the
+  header and "Meer" at the foot of the rail; a game without tools then has no rail at all. With the flag off the
+  chip and "Meer" are as before.
+- **Honeybomb** (its own page): during a round (ready, set, go) the puzzle's number, its level and EN/NL step
+  aside; Afronden, the time and the points stay. Before and after the round everything is as before (the level
+  is picked on the start card).
+- **Tests:** `tests/e2e/focus.spec.mjs`, at 360x780 (a Galaxy S23, Mark's reference phone), 1280x800 and 780x360 for every game page: during play no
+  level switch, line, bar, chip or "Meer" in view and the menu button last in the header (40 px or more); the menu
+  opens with the switch, "Nieuwe puzzel" and Instellingen inside the window (every target 40 px or more), the
+  chosen level focused; it closes with Escape (focus back on the button, every part back in its place) and with
+  its close button; a tap beside it closes it; a level from it goes to that level, a locked one opens the unlock
+  card; a game played to the end keeps its panel still, the card's "Niveau en meer" opens the menu, and put away
+  the card leaves the switch and the bar on the page; Honeybomb hides its number, level and EN/NL during a round;
+  with the flag off the page is as before. The layout suite (`layout.spec.mjs`) runs with the flag on and also
+  checks the open menu (Kruiswoord's, the fullest) at every size; its chip and "Meer" tests run with it off.
+
+## Woordzoeker: varied words, readable on a phone (22 Dec 2026)
+
+Mark, 22 Dec 2026 (same mail): "Wordsearch werkt niet lekker. Meeste woorden is de hele rij horizontaal.
+Medium en large onleesbaar op telefoon. Popup voor tablet? Of iets met layout. Een alternatief is niet tonen op
+mobiel." Both are bug fixes (no flag).
+
+**The words.** The generator took a theme's longest words first, so on Klein (10×10) the average word had 8
+letters and a third of them ran across nine or ten of the ten cells; long words also rarely fit a diagonal, so
+across and down were most of the grid. Now (`wordsearch.js`, `generateWordSearch`):
+
+- **Never a whole line:** a word is always shorter than the row, column or diagonal it lies on.
+- **A mix of lengths:** words are drawn by weight (a third to three quarters of the grid's short side the
+  bulk, shorter ones a seasoning, longer ones rare and at most a quarter of the words), then placed longest
+  first, on a line with two cells to spare where it can. The average word is now 5.9 letters on Klein (was 8.0).
+- **Directions per level:** Klein reads the usual way only (across, down, and diagonally left to right, down
+  or up); Middel adds backwards across and upwards; Groot all eight. Across, down and diagonal each get a third
+  of the words (the least used kind goes first for every word); every kind at least twice in a grid; at most
+  two words across in one row or down in one column. The how-to card says so.
+- **Places:** a start cell is drawn evenly over every cell from which the word fits.
+- **Tests** (`tests/unit/wordsearch.test.mjs`): every level in each of its shapes over 300 seeds: no word fills
+  its line, under 7 % one letter short of it, at most a quarter long, every direction kind between 27 and 40 %,
+  each at least twice per grid, no three words in one row, words start on every row and in every column; every
+  theme with five seeds as before (each word exactly once, no word inside another).
+
+**Readable on a phone.** At 412 px wide (Samsung S23 Ultra) a letter was 14 px on Middel (13×13) and 10 px on
+Groot (16×16); at 390 px 11 and 8.5 px. Mark's follow-up (22 Dec, 15:46): "Test op een normale s23 of zo. Groter
+is altijd beter. Het moet voor de gemiddelde gebruiker lekker werken." So the reference phone is an ordinary
+Galaxy S23, **360×780**, then 390×844 and 412×915, and a size a phone cannot show big is not offered there.
+Tried, by measuring and with screenshots:
+
+| Option | Result |
+|---|---|
+| The word list in a sheet, the grid the full width | The grid is limited by the width on an upright phone, not the height: a sheet gives no letter any size. And the list is what you look at all the time. |
+| Pinch and pan the grid | The drag that marks a word is the same finger; a zoomed grid hides half the words. Fragile on touch. |
+| Ten letters across, taller (first version) | 30 px cells and 16 px letters at 360 px: readable, not comfortable; Groot's 16 rows did not fit 360×780 above 25 px. |
+| **Nine letters across on a phone, taller; Groot not offered on a phone** | **Chosen.** Klein 10 rows × 9, Middel 13 rows × 9: a cell about 33 px and 18 px letters on the S23 (360 px), 39 px on the S23 Ultra, the word list in view without scrolling. Groot (16 rows) cannot be that big on a phone, so a phone offers Klein and Middel (Mark's own alternative for the big size); a tablet and a computer keep all three, square. |
+
+- `wsLevels(screen)` and `wsShape(level, screen)` (`wordsearch.js`): a screen whose short side is under 600 px
+  is a phone. Upright it gets the tall shape, on its side the same shape turned (9 rows, 10 or 13 across). Groot
+  asked for on a phone (a link, the remembered size, the tile) plays the same puzzle number in Middel and the
+  status line says so ("Groot past niet op een telefoon: deze puzzel in Middel.").
+- A puzzle keeps the shape it was begun in (saved with its progress), so turning the phone or a reload never
+  changes a half-played grid. The same `nr` gives a different grid in another shape; puzzles are only shared
+  through the archive, where that is fine.
+- With the focus layout the level switch and the bar are in the menu, so Middel's 13 rows and its word list fit
+  360×780 without scrolling.
+- **Tests:** the shape and the offered sizes per screen in `wordsearch.test.mjs`; `tests/e2e/focus.spec.mjs`
+  measures Klein and Middel at 360×780, 390×844 and 412×915 (at least 32 px a cell, at least 17 px type, no
+  scrolling, the word list in view), plays a word on the tall grid, checks that Groot is not in the switch and
+  that a Groot link plays Middel, and that a tablet (768×1024) offers all three.

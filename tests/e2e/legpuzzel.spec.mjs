@@ -6,6 +6,10 @@
 import { test, expect } from '@playwright/test';
 import { generateLegpuzzel } from '../../public/js/klassiek/legpuzzel.js';
 import { picturesFromDisk } from './pictures.mjs';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const START = new Date('2026-12-20T09:00:00+01:00');
 test.use({ serviceWorkers: 'block' });

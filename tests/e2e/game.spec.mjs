@@ -5,6 +5,10 @@ import { readFileSync } from 'node:fs';
 import { puzzleNumber, backlogIndex } from '../../public/js/daily.js';
 import { tileCenter, tileCount } from '../../public/js/hex.js';
 import { gameConfig, puzzleFileName } from '../../public/js/difficulty.js';
+import { withoutFocus } from './flags.mjs';
+
+// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+withoutFocus(test);
 
 const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url)));
 const G = gameConfig(cfg, 'normal'); // the default level

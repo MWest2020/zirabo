@@ -43,12 +43,14 @@ const PAGES = [
   ['schuifpuzzel-5', '/klassiek/schuifpuzzel/?niveau=5&nr=layout01'],
   ['dammen', '/klassiek/dammen/?niveau=makkelijk&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
+  // the focus menu open (flag 'focus'): Kruiswoord's has the most in it (levels, language, bar)
+  ['menu', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
 ];
 
 // (Kruiswoord's tools share their row with the folded clue list on a phone, so they are half the column)
 // rows whose buttons must line up: one top and one height on a line, as wide as the column
 const ROWS = ['.kl-levels', '.kl-switches', '.sd-tools', '.sd-pad', '.kl-more', '.tw-bar', '.kw-clue', 'dialog[open] .kl-actions', '.z-card .kl-actions'];
-const COLUMN_ROWS = ['.kl-top', '.kl-switches', '.kl > .kl-levels', '.kl:not([data-game="kruiswoord"]) > .sd-tools', '.kl > .sd-pad', '.kl > .kl-more', '.tw-bar', '.kw-clue'];
+const COLUMN_ROWS = ['.kl-top', '.kl > .kl-switches', '.kl > .kl-levels', '.kl:not([data-game="kruiswoord"]) > .sd-tools', '.kl > .sd-pad', '.kl > .kl-more', '.tw-bar', '.kw-clue'];
 
 /** Everything wrong with the page's layout, as a list of lines (empty = fine). Runs in the page. */
 function layoutProblems({ rows, columnRows }) {
@@ -357,10 +359,14 @@ for (const size of SIZES) {
         // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
         if (page.startsWith('legpuzzel') || page.startsWith('schuifpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
-          // a phone on its side: the levels are behind the chip in the header
-          if (size.width > size.height && size.height <= 500) await p.locator('#levelChip').click();
+          // in play the levels are in the menu (flag 'focus'; tests/e2e/focus.spec.mjs)
+          await p.locator('#menuBtn').click();
           await p.locator('#levels [data-locked="true"]').first().click();
           await expect(p.locator('#unlockDialog[open]')).toBeVisible();
+        }
+        if (page === 'menu') {
+          await p.locator('#menuBtn').click();
+          await expect(p.locator('#gameMenu #newPuzzle')).toBeVisible();
         }
         await p.evaluate(() => document.fonts.ready);
         const problems = await p.evaluate(layoutProblems, { rows: ROWS, columnRows: COLUMN_ROWS });
@@ -440,7 +446,7 @@ test.describe('Schenken rows', () => {
 // A game fits its window: the board sizes itself to the room the rows around it leave (the stage), so
 // nothing scrolls where the game should fit. Mark, 17 Dec 2026: Kruiswoord scrolled on a phone and on a laptop.
 test.describe('fits without scrolling', () => {
-  const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock'].includes(name));
+  const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock', 'menu'].includes(name));
   const scrolls = () => false; // every game fits, Kruiswoord on the smallest phone too
   for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080], ...LANDSCAPE]) {
     test(`every game at ${w}×${h}`, async ({ page }) => {
@@ -461,6 +467,9 @@ test.describe('fits without scrolling', () => {
   }
 
   test('a wide screen: the board on the left, the controls in a rail on the right, the board as high as the window allows', async ({ page }) => {
+    // the switch and the bar in the rail: the page with the focus layout off (with it on they are in the menu,
+    // tests/e2e/focus.spec.mjs; the rest of this suite runs with it on)
+    await page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), focus: false }; });
     await picturesFromDisk(page.context());
     await page.setViewportSize({ width: 1280, height: 800 });
     for (const [name, path] of GAMES.filter(([n]) => !n.startsWith('honeybomb') && !n.endsWith('-10') && !n.endsWith('-64') && !n.endsWith('-5'))) {
@@ -548,7 +557,10 @@ test.describe('fits without scrolling', () => {
 // header and the bar under the game sits behind "Meer" at the foot of the rail; both open a card inside the
 // window. Upright and on a laptop neither shows: the switch and the bar stand in their own rows as before.
 test.describe('a phone on its side', () => {
-  const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock'].includes(name) && !name.startsWith('honeybomb')
+  // the chip and "Meer" are the page without the focus layout (flag 'focus' off); with it on, the menu
+  // takes their place (tests/e2e/focus.spec.mjs opens it at 844x390 for every game)
+  test.beforeEach(({ page }) => page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), focus: false }; }));
+  const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock', 'menu'].includes(name) && !name.startsWith('honeybomb')
     && !name.endsWith('-10') && !name.endsWith('-64') && !name.endsWith('-5'));
   const inWindow = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => {
     const r = e.getBoundingClientRect();
