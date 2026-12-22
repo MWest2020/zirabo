@@ -16,7 +16,12 @@ const SIZES = [
   // English (flag taal-en) at the narrowest and the widest: its words must fit the same buttons
   { width: 360, height: 640, lang: 'en' },
   { width: 1280, height: 800, lang: 'en' },
+  // a phone on its side (the "short landscape" class, klassiek.css): the smallest and a common one
+  { width: 640, height: 360 },
+  { width: 844, height: 390 },
 ];
+// every phone on its side the fit test opens (640 to 932 wide, at most 500 high)
+const LANDSCAPE = [[640, 360], [740, 360], [844, 390], [915, 412]];
 
 const PAGES = [
   ['home', '/puzzels/'],
@@ -120,7 +125,41 @@ function layoutProblems({ rows, columnRows }) {
   // rail on the right; the header spans both.
   const top = document.querySelector('.kl-top');
   const wide = matchMedia('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches && !!document.querySelector('.kl[data-game]');
-  if (top && shown(top)) {
+  // a phone on its side: the header across the top, the stage on the left, the rows beside it, the tool rail
+  // at the right edge. Everything inside the window, nothing over anything else, the rail under the "?"
+  const short = matchMedia('(orientation: landscape) and (max-height: 500px)').matches && !!document.querySelector('.kl[data-game]');
+  if (short && top && shown(top)) {
+    const vh = window.innerHeight;
+    const boxes = [];
+    const t = top.getBoundingClientRect();
+    boxes.push(['header', t]);
+    const panel = document.querySelector('.kl > main .kl-panel');
+    if (panel && shown(panel)) boxes.push(['panel', panel.getBoundingClientRect()]);
+    const rail = document.querySelector('.kl > .sd-tools, .kl > .ls-rail');
+    for (const el of document.querySelectorAll('.kl > :not(.kl-top, main, dialog, .z-tip)')) {
+      if (!shown(el) || getComputedStyle(el).position === 'absolute') continue;
+      // the rail as the box of its buttons (its own box runs to the foot)
+      const r = el === rail
+        ? [...el.children].filter(shown).map((k) => k.getBoundingClientRect()).reduce((a, b) => ({ left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) }))
+        : el.getBoundingClientRect();
+      boxes.push([name(el), r]);
+    }
+    for (const [n, r] of boxes) if (r.bottom > vh + 1 || r.top < -1) out.push(`below the fold: ${n} ${Math.round(r.top)}..${Math.round(r.bottom)} of ${vh}`);
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const [a, ra] = boxes[i];
+        const [b, rb] = boxes[j];
+        const x = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        const y = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        if (x > 1 && y > 1) out.push(`overlap: ${a} and ${b}`);
+      }
+    }
+    // the rail under the header's right edge (the "?")
+    if (rail && shown(rail)) {
+      const r = rail.getBoundingClientRect();
+      if (Math.abs(r.right - t.right) > 1.5) out.push(`rail not under the header's right edge: ${Math.round(r.right)} vs ${Math.round(t.right)}`);
+    }
+  } else if (top && shown(top)) {
     const t = top.getBoundingClientRect();
     const mid = (t.left + t.right) / 2;
     // the column (or the pair of columns) stands in the middle of the window
@@ -313,10 +352,12 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile').first()).toBeVisible();
         // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
         if (page.startsWith('legpuzzel') || page.startsWith('schuifpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
+          // a phone on its side: the levels are behind the chip in the header
+          if (size.width > size.height && size.height <= 500) await p.locator('#levelChip').click();
           await p.locator('#levels [data-locked="true"]').first().click();
           await expect(p.locator('#unlockDialog[open]')).toBeVisible();
         }
@@ -400,7 +441,7 @@ test.describe('Schenken rows', () => {
 test.describe('fits without scrolling', () => {
   const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock'].includes(name));
   const scrolls = () => false; // every game fits, Kruiswoord on the smallest phone too
-  for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]]) {
+  for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1920, 1080], ...LANDSCAPE]) {
     test(`every game at ${w}×${h}`, async ({ page }) => {
       await picturesFromDisk(page.context());
       await page.setViewportSize({ width: w, height: h });
@@ -409,7 +450,7 @@ test.describe('fits without scrolling', () => {
         if (name.endsWith('-10') || name.endsWith('-64') || name.endsWith('-5')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile').first()).toBeVisible();
         if (name.startsWith('legpuzzel') || name.startsWith('schuifpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
@@ -499,5 +540,103 @@ test.describe('fits without scrolling', () => {
     await card.locator('#endPeek').click();
     await expect(card).toHaveCount(0);
     await expect(page.locator('#status')).toContainText('Geraden in 2 pogingen');
+  });
+});
+
+// A phone on its side (Mark, 22 Dec 2026; docs/plans/new-games-2026-12.md): the level switch is a chip in the
+// header and the bar under the game sits behind "Meer" at the foot of the rail; both open a card inside the
+// window. Upright and on a laptop neither shows: the switch and the bar stand in their own rows as before.
+test.describe('a phone on its side', () => {
+  const GAMES = PAGES.filter(([name]) => !['home', 'instellingen', 'unlock'].includes(name) && !name.startsWith('honeybomb')
+    && !name.endsWith('-10') && !name.endsWith('-64') && !name.endsWith('-5'));
+  const inWindow = (page, sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => {
+    const r = e.getBoundingClientRect();
+    return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? null : `${e.id || e.className} ${Math.round(r.left)},${Math.round(r.top)}..${Math.round(r.right)},${Math.round(r.bottom)}`;
+  }).filter(Boolean));
+
+  for (const [w, h] of [[640, 360], [844, 390]]) {
+    test(`${w}×${h}: the level chip and "Meer" open their cards inside the window, for every game`, async ({ page }) => {
+      test.setTimeout(240_000); // every game in one test: a slow browser needs more than the default minute
+      await picturesFromDisk(page.context());
+      await page.setViewportSize({ width: w, height: h });
+      for (const [name, path] of GAMES) {
+        await page.goto(path);
+        await expect(page.locator('.kl-panel')).toBeVisible();
+        if (name.startsWith('legpuzzel') || name.startsWith('schuifpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
+        const chip = page.locator('.kl-top #levelChip');
+        await expect(chip, name).toBeVisible();
+        await expect(chip, name).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator('#levels'), `${name}: the switch is folded`).toBeHidden();
+        await chip.click();
+        await expect(chip).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('#levels button').first(), name).toBeVisible();
+        expect(await inWindow(page, '#levels button, .kw-lang button'), `${name}: the levels inside the window`).toEqual([]);
+        await expect(page.locator('#levels [aria-pressed="true"]')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#levels')).toBeHidden();
+        await expect(chip).toBeFocused();
+        // "Meer": the bar's card beside the rail, its buttons inside the window
+        const more = page.locator('#moreBtn');
+        await expect(more, name).toBeVisible();
+        await expect(page.locator('#more')).toBeHidden();
+        await more.click();
+        await expect(page.locator('#more #newPuzzle'), name).toBeVisible();
+        expect(await inWindow(page, '#more > *'), `${name}: the bar inside the window`).toEqual([]);
+        const card = await page.locator('#more').boundingBox();
+        const railBtn = await more.boundingBox();
+        expect(card.x + card.width, `${name}: the card beside the rail`).toBeLessThanOrEqual(railBtn.x);
+        // a tap elsewhere closes it
+        await page.mouse.click(w / 2, 20);
+        await expect(page.locator('#more')).toBeHidden();
+      }
+    });
+  }
+
+  test('a new puzzle from "Meer" on a phone on its side', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 360 });
+    await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
+    await expect(page.locator('.sd-cell').first()).toBeVisible();
+    await page.locator('#moreBtn').click();
+    await page.locator('#newPuzzle').click();
+    await expect(page).not.toHaveURL(/nr=layout01/);
+    await expect(page.locator('.sd-cell').first()).toBeVisible();
+  });
+
+  test('turned upright, and on a laptop: no chip and no "Meer"; the switch and the bar in their rows', async ({ page }) => {
+    for (const [w, h] of [[360, 640], [390, 844], [1280, 800]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/klassiek/sudoku/?niveau=makkelijk&nr=layout01');
+      await expect(page.locator('.sd-cell').first()).toBeVisible();
+      await expect(page.locator('#levelChip')).toBeHidden();
+      await expect(page.locator('#moreBtn')).toBeHidden();
+      await expect(page.locator('#levels')).toBeVisible();
+      await expect(page.locator('#more #newPuzzle')).toBeVisible();
+    }
+    // a card open while the phone turns closes, and the rows are back
+    await page.setViewportSize({ width: 640, height: 360 });
+    await page.locator('#levelChip').click();
+    await expect(page.locator('#levels')).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 640 });
+    await expect(page.locator('#levelChip')).toBeHidden();
+    await expect(page.locator('#levels')).toBeVisible();
+    await expect(page.locator('#levels')).not.toHaveAttribute('data-open');
+  });
+
+  test('Honeybomb on its side: the comb on the left, the time and the words beside it, nothing below the fold', async ({ page }) => {
+    for (const [w, h] of LANDSCAPE) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/honeybomb/?lang=nl');
+      await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
+      await page.locator('#playBtn').click();
+      await expect(page.locator('#app[data-phase="go"]')).toBeAttached({ timeout: 10_000 });
+      const m = await page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        return { board: r('.board'), grid: r('#grid'), hud: r('.hud'), slots: r('.slots'), scroll: document.documentElement.scrollHeight - innerHeight };
+      });
+      expect(m.scroll, `${w}×${h}`).toBeLessThanOrEqual(0);
+      expect(m.grid.bottom, `${w}×${h}: the comb inside the window`).toBeLessThanOrEqual(h + 1);
+      expect(m.hud.left, `${w}×${h}: the time beside the comb`).toBeGreaterThanOrEqual(m.board.right);
+      expect(m.slots.left).toBeGreaterThanOrEqual(m.board.right);
+    }
   });
 });

@@ -12,7 +12,7 @@ import { countLine, wording } from './devices.js';
 import { createNativeBilling } from './billing-native.js';
 import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
-import { showHowTo, howSeen, helpButton, iconize, initTips } from './howto.js';
+import { showHowTo, howSeen, helpButton, iconize, iconButton, initTips } from './howto.js';
 import { startLang, tx, word, lang } from './lang.js';
 
 export const $ = (id) => document.getElementById(id);
@@ -422,6 +422,88 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
     group.append(b);
   }
   savePref(`level:${ctx.game}`, ctx.level);
+  levelChip(ctx, labels, group);
+}
+
+// ---------- a phone on its side (klassiek.css, "short landscape") ----------
+// Landscape and at most 500px high: the level switch folds into a chip in the header and the bar under
+// the game behind one "Meer" button at the foot of the tool rail. Both open a small card; the CSS shows
+// the chip and "Meer" only in that size class, so elsewhere nothing changes.
+
+export const SHORT_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)';
+
+const folds = [];
+let foldsBound = false;
+/** Opens and closes `card` from `trigger` (data-open, aria-expanded); one card open at a time. */
+function folding(trigger, card) {
+  const set = (open) => {
+    if (open) for (const f of folds) if (f.card !== card) f.set(false);
+    if (open) card.setAttribute('data-open', ''); else card.removeAttribute('data-open');
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      // the card under (chip) or beside (Meer) its button, inside the page's box
+      const app = $('app').getBoundingClientRect();
+      const r = trigger.getBoundingClientRect();
+      card.style.setProperty('--ls-x', `${Math.round(r.left - app.left)}px`);
+    }
+  };
+  folds.push({ trigger, card, set });
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    set(!card.hasAttribute('data-open'));
+    if (card.hasAttribute('data-open')) card.querySelector('button, a, select')?.focus({ preventScroll: true });
+  });
+  // a choice in the card closes it (a level goes to its puzzle, a locked one opens the unlock card)
+  card.addEventListener('click', (e) => { if (e.target.closest('button, a')) set(false); });
+  if (foldsBound) return;
+  foldsBound = true;
+  const closeAll = (focus) => {
+    for (const f of folds) {
+      if (!f.card.hasAttribute('data-open')) continue;
+      f.set(false);
+      if (focus) f.trigger.focus({ preventScroll: true });
+    }
+  };
+  document.addEventListener('click', (e) => { if (!folds.some((f) => f.card.contains(e.target))) closeAll(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(true); });
+  // turned back upright: the switch and the bar stand in their own rows again
+  matchMedia(SHORT_LANDSCAPE).addEventListener?.('change', () => closeAll(false));
+}
+
+const CHEVRON = '<svg class="kl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+/** The level chip in the header: the chosen level; it opens the switch (and a puzzle's language) as a card. */
+function levelChip(ctx, labels, group) {
+  const top = document.querySelector('.kl-top');
+  if (!top || ctx.levels.length < 2) return;
+  const card = group.closest('.kl-switches') ?? group;
+  if (!card.id) card.id = 'switches';
+  let chip = $('levelChip');
+  if (!chip) {
+    chip = h('button', { type: 'button', class: 'ls-chip', id: 'levelChip', 'aria-expanded': 'false', 'aria-controls': card.id });
+    top.insertBefore(chip, top.querySelector(':scope > .kl-timer, :scope > .kl-help') ?? null);
+    folding(chip, card);
+  }
+  const name = word(labels[ctx.level] ?? ctx.level);
+  chip.innerHTML = CHEVRON;
+  chip.prepend(h('span', {}, name));
+  // the switch's name is swapped by lang.js; the level's name is put in here already in the page's language
+  chip.setAttribute('aria-label', `${word(group.getAttribute('aria-label') ?? 'Niveau')}: ${name}`);
+}
+
+/** "Meer" at the foot of the tool rail: it opens the bar under the game (new puzzle, own photo, archive). */
+function moreButton(container) {
+  if ($('moreBtn') || !container?.id) return;
+  const app = $('app');
+  let rail = app?.querySelector(':scope > .sd-tools#tools');
+  if (!rail) {
+    rail = h('div', { class: 'ls-rail', id: 'rail' });
+    app.insertBefore(rail, container);
+  }
+  const more = h('button', { type: 'button', class: 'kl-btn ls-more', id: 'moreBtn', 'data-icon': 'dots', 'data-label': tx('Meer', 'More'), 'aria-expanded': 'false', 'aria-controls': container.id }, tx('Meer', 'More'));
+  rail.append(more);
+  iconButton(more);
+  folding(more, container);
 }
 
 
@@ -444,6 +526,7 @@ export function lockIcon() {
  * `archive: false`).
  */
 export function renderMore(ctx, container = $('more')) {
+  moreButton(container);
   const unlocked = isUnlocked(ctx.cfg, ctx.host);
   const free = freeLevel(ctx.levels);
   container.textContent = '';

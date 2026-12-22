@@ -953,3 +953,44 @@ button { font: inherit; }
 .ew-missed li > button:active { transform: translateY(1px); }
 .ew-missed li > button:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
 .ew-bonus li > span { background: color-mix(in srgb, var(--honey) 22%, var(--card)); }
+
+/* a phone on its side ("short landscape", Mark 22 Dec 2026; klassiek.css has the same size class): the page is
+   exactly the window; one slim header row, the comb on the left as high as the room under it, and the time,
+   the words and the word being made in a column beside it. The result card lies over the comb. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app[data-kiss] {
+    max-width: none;
+    height: 100vh;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .85fr);
+    grid-template-rows: auto 1fr repeat(6, min-content) 1fr;
+    gap: 0 12px;
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  @supports (height: 100dvh) { .app[data-kiss] { height: 100dvh; } }
+  .app[data-kiss] > .top { grid-column: 1 / -1; grid-row: 1; flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; padding-bottom: 3px; }
+  .app[data-kiss] .top .brand { order: 1; flex: 1 1 auto; }
+  .app[data-kiss] .top .brand img { width: 26px; height: 26px; }
+  .app[data-kiss] .top .wordmark { font-size: 1.3rem; }
+  .app[data-kiss] .puzzle-no { order: 2; margin: 0; }
+  .app[data-kiss] .level-badge { order: 3; margin: 0; }
+  .app[data-kiss] .btn-stop { order: 4; min-height: 36px; margin: 0; }
+  .app[data-kiss] .lang { order: 5; }
+  .app[data-kiss] .about-link { order: 6; }
+  .app[data-kiss] :is(.hb-back, .about-link) { width: 40px; height: 40px; }
+  .app[data-kiss] :is(.lang, .levels) button { min-height: 34px; }
+  .app[data-kiss] > .board { grid-column: 1; grid-row: 2 / -1; align-self: stretch; min-height: 0; margin: 0; padding: 6px; }
+  /* the comb fills the panel less its padding (the svg keeps its shape in the middle) */
+  .app[data-kiss] .grid { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); max-height: none; }
+  .app[data-kiss] > .result { grid-column: 1; grid-row: 2 / -1; align-self: stretch; z-index: 2; margin: 0; overflow-y: auto; }
+  .app[data-kiss] > :is(.hud, .slots, .word-line, .toast, #storageNote) { grid-column: 2; grid-row: auto; margin: 0 0 8px; }
+  .app[data-kiss]::before { content: ""; grid-column: 2; grid-row: 2; }
+  .app[data-kiss]::after { content: ""; grid-column: 2; grid-row: -2; }
+  .app[data-kiss] .hud { min-height: 40px; }
+  .app[data-kiss] :is(.clock, .score) { height: 40px; }
+  .app[data-kiss] .intro { gap: 10px; padding: 12px; }
+  .app[data-kiss] .tagline { font-size: 1.25rem; }
+  .app[data-kiss] :is(.btn-play, .btn-share) { min-height: 46px; }
+  .app[data-kiss] > .foot { display: none; }
+}
