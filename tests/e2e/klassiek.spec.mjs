@@ -38,7 +38,8 @@ async function open(page, path) {
   await page.addInitScript((key) => { window.__hbUnlockTestKey = key; }, TEST_KEY);
   // the puzzle of the day and the Dagpuzzel are the live behaviour: flag kiss off (KISS step 2 has
   // neither; kiss.spec.mjs covers it). A test's own flags, set before, stay.
-  await page.addInitScript(() => { window.__zbTestFlags = { kiss: false, ...(window.__zbTestFlags ?? {}) }; });
+  // Woordzoeker with the grid as it is live (fillers): the solution word is woordzoeker-oplossing.spec.mjs
+  await page.addInitScript(() => { window.__zbTestFlags = { kiss: false, 'woordzoeker-oplossing': false, ...(window.__zbTestFlags ?? {}) }; });
   await page.goto(path);
 }
 

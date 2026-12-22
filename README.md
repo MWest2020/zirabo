@@ -78,7 +78,7 @@ player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026))
 | `public/fonts/`, `public/css/fonts.css` | Cortibo's fonts, Newsreader and Public Sans (SIL OFL 1.1, licences beside them and in `/licenses.txt`), cut by `scripts/subset-fonts.sh` |
 | `public/js/theme.js` | Light/dark as chosen under Instellingen, applied on every page before it paints |
 | `data/kruiswoord/nl.txt`, `en.txt` | Our own crossword words and clues; `node generator/kruiswoord.mjs` checks them and writes `public/klassiek/kruiswoord/woorden-<lang>.json` |
-| `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme; `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
+| `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme, with `= ` lines: the theme's solutions for the classic ending (flag `woordzoeker-oplossing`, [docs/design.md](docs/design.md#woordzoeker-the-solution-word-the-classic-ending-23-dec-2026)); `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
 | `design/app/`, `store/` | The app icon's drawings (the three variants in `design/app/variants/`, contact sheet: `node scripts/icon-sheet.mjs`); the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
