@@ -484,10 +484,11 @@ function levelChip(ctx, labels, group) {
     top.insertBefore(chip, top.querySelector(':scope > .kl-timer, :scope > .kl-help') ?? null);
     folding(chip, card);
   }
-  const name = labels[ctx.level] ?? ctx.level;
+  const name = word(labels[ctx.level] ?? ctx.level);
   chip.innerHTML = CHEVRON;
   chip.prepend(h('span', {}, name));
-  chip.setAttribute('aria-label', `${group.getAttribute('aria-label') ?? tx('Niveau', 'Level')}: ${name}`);
+  // the switch's name is swapped by lang.js; the level's name is put in here already in the page's language
+  chip.setAttribute('aria-label', `${word(group.getAttribute('aria-label') ?? 'Niveau')}: ${name}`);
 }
 
 /** "Meer" at the foot of the tool rail: it opens the bar under the game (new puzzle, own photo, archive). */
