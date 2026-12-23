@@ -58,7 +58,7 @@ export const HOWTO = {
   },
   rekenpuzzel: {
     nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
-    en: ['Each run adds up to its sum.', 'No digit twice in a run.', 'Tap a square twice: row or column.'],
+    en: ['Each run adds up to its sum.', 'No repeated digits in a run.', 'Tap a square twice to switch row and column.'],
   },
   groeiwoord: {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],

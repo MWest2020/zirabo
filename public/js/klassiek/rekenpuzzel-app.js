@@ -64,7 +64,7 @@ async function boot() {
   // a puzzle begun keeps its grid (also after turning the phone); a new one gets the shape of this screen
   let p = fromKept(saved?.puzzle, ctx.level);
   if (!p) {
-    $('status').textContent = tx('De puzzel wordt gemaakt…', 'Making the puzzle…');
+    $('status').textContent = tx('De puzzel wordt gemaakt…', 'Building the puzzle…');
     $('app').dataset.making = 'true';
     p = await makePuzzle(ctx.pick.seed, ctx.level, shapeFor(ctx.level, { width: innerWidth, height: innerHeight }));
     delete $('app').dataset.making;
@@ -275,7 +275,7 @@ function changed() {
 /** What breaks a rule, in words (only with "Fouten tonen" on), or ''. */
 function conflictLine(bad) {
   const { p } = st;
-  if (bad.cells.size) return tx('Een cijfer staat twee keer in een rij of kolom (rood).', 'A digit appears twice in a row or column (red).');
+  if (bad.cells.size) return tx('Een cijfer staat twee keer in een rij of kolom (rood).', 'A digit is repeated in a row or column (red).');
   const r = [...bad.runs][0];
   if (r === undefined) return '';
   const run = p.runs[r];
@@ -295,12 +295,13 @@ function fillHelper(run) {
   const { sum, len, sets } = helper(st.p, run, st.values);
   const dirWord = st.p.runs[run].dir === 'a' ? tx('opzij', 'across') : tx('omlaag', 'down');
   box.append(h('span', { class: 'rk-sum' }, String(sum)), h('span', { class: 'rk-in' }, tx(`in ${len}`, `in ${len}`)));
-  const shown = sets.slice(0, 3);
+  // as many sets as one line of a phone holds: three of up to three digits, two of four, one longer
+  const shown = sets.slice(0, len <= 3 ? 3 : len === 4 ? 2 : 1);
   for (const s of shown) box.append(h('span', { class: 'rk-combo' }, s.join('+')));
   if (sets.length > shown.length) box.append(h('span', { class: 'rk-more' }, `+${sets.length - shown.length}`));
-  if (!sets.length) box.append(h('span', { class: 'rk-in' }, tx('kan niet met deze cijfers', 'not with these digits')));
+  if (!sets.length) box.append(h('span', { class: 'rk-none' }, tx('kan niet met deze cijfers', 'impossible with these digits')));
   box.setAttribute('aria-label', tx(`${dirWord}: ${sum} in ${len} vakjes: ${sets.map((s) => s.join(' + ')).join(', of ') || 'kan niet met deze cijfers'}`,
-    `${dirWord}: ${sum} in ${len} squares: ${sets.map((s) => s.join(' + ')).join(', or ') || 'not with these digits'}`));
+    `${dirWord}: ${sum} in ${len} squares: ${sets.map((s) => s.join(' + ')).join(', or ') || 'impossible with these digits'}`));
 }
 
 // ---------- drawing ----------
@@ -350,7 +351,7 @@ function render() {
   if (help) fillHelper(run);
   const left = p.white.filter((w, i) => w && !st.values[i]).length;
   const text = st.notice || problem || (help ? '' : left ? tx(`Nog ${left} ${left === 1 ? 'vakje' : 'vakjes'}.`, `${left} ${left === 1 ? 'square' : 'squares'} to go.`)
-    : tx('Alles is ingevuld, maar er zit nog een fout in.', 'Everything is filled in, but something is still wrong.'));
+    : tx('Alles is ingevuld, maar er zit nog een fout in.', 'All filled in, but something is still wrong.'));
   status(text);
 }
 

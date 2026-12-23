@@ -51,6 +51,9 @@ test('rekenpuzzel: digits, a clash, a sum broken, the error switch, the helper, 
 
   // the helper (on at 6 x 6): the run across of the chosen square, a second tap: the run down
   const a = p.runs.find((r) => r.dir === 'a').cells[0];
+  // first another square (the page starts with one chosen: a tap on that one turns the helper to the column)
+  const other = p.white.findIndex((wh, i) => wh && p.runA[i] !== p.runA[a] && p.runD[i] !== p.runD[a]);
+  await sq(page, other).click();
   await sq(page, a).click();
   const ra = p.runs[p.runA[a]];
   await expect(page.locator('#helper')).toBeVisible();
@@ -109,6 +112,7 @@ test('rekenpuzzel: digits, a clash, a sum broken, the error switch, the helper, 
   await expect(sq(page, y)).toHaveText(String(p.solution[y]));
   await expect(page.locator('#status')).toContainText('Hint');
   await sq(page, x).click();
+  await page.locator('#eraseBtn').click(); // its pencil marks out first
   await key(page, (p.solution[x] % 9) + 1).click();
   await page.locator('#hintBtn').click();
   await expect(sq(page, x)).toHaveText('');
@@ -148,11 +152,13 @@ test('rekenpuzzel: the keys play; progress and the grid are kept after a reload'
 
 test('rekenpuzzel: a phone gets at most seven across, 40 px squares or more', async ({ page }) => {
   await fullVersion(page);
+  // as cortibo.nl shows the games since 22 Dec 2026: the focus layout (the switch and the bar in the menu)
+  await page.addInitScript(() => { window.__zbTestFlags = { focus: true }; });
   await page.setViewportSize({ width: 360, height: 780 });
   for (const level of ['8', '10']) {
     await open(page, `/klassiek/rekenpuzzel/?niveau=${level}&nr=e2e0000${level}`);
     const box = await page.locator('.rk-c').first().boundingBox();
-    expect(box.width).toBeGreaterThanOrEqual(39.5);
+    expect(box.width).toBeGreaterThanOrEqual(39.9);
     await expect(page.locator('#grid')).toHaveAttribute('data-shape', level === '8' ? '9x7' : '11x7');
     const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     expect(over).toBeLessThanOrEqual(1);

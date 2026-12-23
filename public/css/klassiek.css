@@ -1072,10 +1072,10 @@ dialog p { margin: 0 0 10px; }
    measures the board (cqw). On a phone the panel's padding is small, so seven squares across (eight with
    the sums) are 40 px at 360 wide. A sum square is quiet paper tinted with the puzzle's colour, split by
    a drawn diagonal: the sum down in the lower left, the sum across in the upper right. */
-.kl[data-game="rekenpuzzel"] { --pp: 4px; }
+.kl[data-game="rekenpuzzel"] { --pp: 2px; }
 @media (min-width: 600px) { .kl[data-game="rekenpuzzel"] { --pp: 12px; } }
 .kl-panel > .rk-grid {
-  width: min(var(--bw), calc(var(--bh) * var(--w) / var(--h)), calc(var(--w) * 64px));
+  width: min(var(--bw), calc(var(--bh) * var(--w) / var(--h)), calc(var(--w) * var(--rk-max, 64px)));
   flex: none;
   container-type: inline-size;
 }
@@ -1099,7 +1099,7 @@ dialog p { margin: 0 0 10px; }
   padding: 0;
   border: 0;
   background: var(--z-surface);
-  font-size: max(18px, calc(var(--cell) * .58));
+  font-size: max(20px, calc(var(--cell) * .6));
   font-weight: 600;
   line-height: 1;
   color: var(--accent-ink);
@@ -1108,48 +1108,63 @@ dialog p { margin: 0 0 10px; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.rk-c.run { background: color-mix(in srgb, var(--accent-soft) 70%, var(--z-surface)); }
+/* the chosen run a light wash, the chosen square the full soft colour inside a ring */
+.rk-c.run { background: color-mix(in srgb, var(--accent-soft) 55%, var(--z-surface)); }
 .rk-c.sel { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); }
 .rk-c.conflict { color: var(--z-bad); box-shadow: inset 0 0 0 3px var(--z-bad); }
 .rk-c.sel.conflict { box-shadow: inset 0 0 0 3px var(--z-bad); }
 /* a clash reads without the colour too: a folded corner */
 .rk-c.conflict::after {
   content: "";
-  position: absolute; top: 0; right: 0; width: max(10px, 26%); height: max(10px, 26%);
+  position: absolute; top: 0; right: 0; width: max(11px, 28%); height: max(11px, 28%);
   background: linear-gradient(to bottom left, var(--z-bad) 50%, transparent 50.5%);
 }
 .rk-c:focus-visible { outline-offset: -3px; }
-.rk-c .sd-notes { position: absolute; inset: 0; width: auto; height: auto; padding: 1px 2px; grid-auto-rows: minmax(0, 1fr); overflow: hidden; font-size: max(9px, calc(var(--cell) * .27)); color: var(--z-ink-soft); }
+/* pencil marks: nine in a square of 40 px, three rows of a third each */
+.rk-c .sd-notes { position: absolute; inset: 0; width: auto; height: auto; padding: 2px 3px; grid-auto-rows: minmax(0, 1fr); overflow: hidden; font-size: max(10px, calc(var(--cell) * .27)); font-weight: 650; color: var(--z-ink-soft); }
 .rk-c.sel .sd-notes { color: var(--accent-ink); }
-/* a sum square */
+/* a sum square; one without a sum is only paper, a step quieter */
 .rk-k {
   overflow: hidden;
-  background: color-mix(in srgb, var(--accent) 14%, var(--z-surface-2));
-  font-size: max(11px, calc(var(--cell) * .3));
+  background: color-mix(in srgb, var(--accent) 9%, var(--z-surface-2));
+  box-shadow: inset -1px -1px 0 color-mix(in srgb, var(--z-line) 55%, transparent);
+  font-size: max(12px, calc(var(--cell) * .31));
   font-weight: 750;
   line-height: 1;
+  letter-spacing: -.01em;
   color: var(--z-ink);
   font-variant-numeric: tabular-nums;
 }
+.rk-k.cut { background: color-mix(in srgb, var(--accent) 16%, var(--z-surface-2)); }
 .rk-k.cut::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 141.5%; height: 1.5px; margin-top: -.75px;
+  content: ""; position: absolute; z-index: 1; left: 0; top: 0; width: 141.5%; height: 1.5px; margin-top: -.75px;
   background: var(--z-line-strong); transform-origin: 0 50%; transform: rotate(45deg);
 }
-.rk-k span { position: absolute; display: grid; place-items: center; min-width: 1.6em; height: 1.4em; padding: 0 .15em; border-radius: 5px; }
-.rk-k .d { left: 4%; bottom: 5%; }
-.rk-k .a { right: 4%; top: 5%; }
-/* the sum of the chosen run on the puzzle's colour; a sum that does not hold on a red plate, struck through */
+/* each sum owns its half of the square, cut along the diagonal: the number in the half's corner, and a
+   highlight colours the whole half, so a plate never meets the diagonal or the other sum */
+.rk-k span { position: absolute; inset: 0; display: flex; padding: 10% 9%; }
+.rk-k .d { clip-path: polygon(0 0, 0 100%, 100% 100%); align-items: flex-end; justify-content: flex-start; }
+.rk-k .a { clip-path: polygon(0 0, 100% 0, 100% 100%); align-items: flex-start; justify-content: flex-end; }
+/* the sum of the chosen run on the puzzle's colour; a sum that does not hold on red (the line under the board says why in words; a stroke made a 3 read as an 8) */
 .rk-k span.on { background: var(--accent); color: var(--accent-on); }
-.rk-k span.bad { background: var(--z-bad); color: var(--z-surface); text-decoration: line-through; text-decoration-thickness: 2px; }
-/* the line under the board: a hint or what is wrong; else the helper: the sum, its length and the sets */
-.rk-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; min-height: calc(1.3em + 12px); }
+.rk-k span.bad { background: var(--z-bad); color: var(--z-surface); }
+/* the line under the board: a hint or what is wrong; else the helper: the sum, its length and the sets.
+   One height for both (two lines of words, or the chips), so the board does not move when they swap. */
+.rk-line { display: flex; align-items: center; justify-content: center; }
+.kl[data-game="rekenpuzzel"] > .kl-status.rk-line { min-height: 2.6em; line-height: 1.3; }
 .rk-line > #status:empty { display: none; }
-.rk-help { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-weight: 600; }
+.rk-help { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-weight: 600; white-space: nowrap; }
 .rk-help[hidden] { display: none; }
-.rk-help .rk-sum, .rk-help .rk-combo, .rk-help .rk-more { display: inline-grid; place-items: center; min-width: 32px; height: 28px; padding: 0 8px; border-radius: 8px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.rk-help .rk-sum { background: var(--accent); color: var(--accent-on); }
-.rk-help .rk-combo { background: var(--accent-soft); color: var(--accent-ink); }
-.rk-help .rk-more { color: var(--z-ink-soft); padding: 0 2px; min-width: 0; }
+.rk-help .rk-sum, .rk-help .rk-combo, .rk-help .rk-more { display: inline-grid; place-items: center; height: 30px; border-radius: 9px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.rk-help .rk-sum { min-width: 34px; padding: 0 8px; background: var(--accent); color: var(--accent-on); }
+.rk-help .rk-in { margin-right: 4px; color: var(--z-ink-soft); }
+.rk-help .rk-combo { padding: 0 9px; background: var(--accent-soft); color: var(--accent-ink); letter-spacing: .02em; }
+.rk-help .rk-more { color: var(--z-ink-soft); font-weight: 650; }
+.rk-help .rk-none { color: var(--z-ink-soft); }
+/* the small puzzle on a phone held upright leaves room under the board: taller keys */
+@media (max-width: 599px) and (min-height: 700px) and (orientation: portrait) {
+  .kl[data-game="rekenpuzzel"]:has(.rk-grid[data-shape="6x6"]) > .sd-pad .sd-num { min-height: 60px; font-size: 1.5rem; }
+}
 .z-art .a-rk-line { fill: none; stroke: var(--z-line-strong); stroke-width: 1.6; }
 .z-art .a-rk-sum text { font-size: 8px; font-weight: 750; }
 
@@ -1948,7 +1963,7 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .kl-switches { flex-wrap: nowrap; }
   .kl[data-game] .kw-all[open] > :not(summary) { max-height: 28vh; overflow-y: auto; }
   /* bigger squares where the window has the room */
-  .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; }
+  .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; --rk-max: 88px; }
   /* a narrow board (Kiezels' tray, Woordraden's rows): the stage only as wide as its panel, so board and
      rail stand close together and the pair in the middle of the window. --sh: the stage's height. */
   .kl[data-game] { --sh: calc(100vh - 104px); }
@@ -2225,6 +2240,13 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .kl-status:empty { min-height: 0; margin: 0; }
   /* Sudoku: the board a square as high as the stage, the digits as a pad of three by three beside it */
   .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"], [data-game="rekenpuzzel"]) { --ls-side: minmax(132px, 200px); }
+  /* Rekenpuzzel: the helper in the narrow column takes two rows of smaller chips (the sum and its length,
+     then the sets); the line keeps that height, so the digits below it do not move */
+  .kl[data-game="rekenpuzzel"] > .kl-status.rk-line { min-height: 56px; }
+  .rk-help { flex-wrap: wrap; gap: 4px; font-size: 14px; }
+  .rk-help .rk-sum, .rk-help .rk-combo, .rk-help .rk-more { height: 26px; border-radius: 8px; }
+  .rk-help .rk-sum { min-width: 30px; padding: 0 6px; }
+  .rk-help .rk-combo { padding: 0 6px; letter-spacing: 0; }
   .kl[data-game] > .sd-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .kl[data-game] > .sd-pad .sd-num { grid-column: auto; min-height: 50px; font-size: 1.4rem; border-radius: var(--z-radius-s); }
   .kl[data-game="trapjes"] > .sd-pad, .kl[data-game="trapjes"] > .sd-pad[data-n] { --pad-n: 3; }
