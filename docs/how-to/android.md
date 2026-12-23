@@ -152,6 +152,38 @@ Play App Signing: Google keeps the app signing key; we hold only the upload key 
 Lost or leaked: Play Console › Test and release › App integrity › Upload key reset, with a new key's
 certificate. Never commit a keystore (`*.jks`, `keystore.properties` are ignored).
 
+## Every release: the checklist
+
+Every store build, Android and iOS, in this order. Step 4 is required (Mark, 23 Dec 2026: "Store
+vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds.)").
+
+1. **Release notes**: `store/release/<x.y.z>.json`, nl-NL and en-US, at most 500 characters each; the
+   English proofread (agy).
+2. **Build**: the workflow `android` (signed AAB, the next version code: `play-internal.py --next-code`),
+   for iOS `ios.yml` (docs/how-to/ios.md). Note the commit the build came from.
+3. **Internal testing**: `scripts/play-internal.py --aab … --version-code … --commit`.
+4. **Store listing check** (every build, also when nothing seems to change):
+   - Compare `store/listing-nl.md` and `store/listing-en.md` (title, short and full description) with what
+     THIS build shows: the number of games and their names, new games and features, what is free and what
+     the full version adds (`needsUnlock` in `public/js/klassiek/platform.js`), no claim the build does not
+     keep (no ads, no account, no tracking, offline), no price in the shared text (Play € 1,00, App Store
+     € 0,99), nothing about a parental question. `tests/unit/store-listing.test.mjs` fails in CI when a game
+     the build shows is not counted or named, or the screenshot sets differ; the rest is reading.
+   - Compare the screenshots (`store/screenshots/<nl|en>/{phone,tablet}/`, `store/app-store/<nl|en>/{iphone,ipad}/`)
+     with the build: a screen that changed, or a new game worth showing, means new shots
+     (`node scripts/store-screenshots.mjs` and `--ios`, against `npm run dev` at the build's commit; look at
+     every shot before committing).
+   - Compare with what the stores show now: the public Play page (or Play Console › Store listing) and,
+     for iOS, `app-store.py check` and the App Store page; a store can lag the repo.
+   - iOS: `store/app-store.md` (keywords, promotional text, review notes) for the next iOS version.
+   - Anything out of date is fixed **in the same release**: one PR with the texts and screenshots,
+     merged before step 5.
+5. **Production**, only on Mark's word: `scripts/play-release.py --version-code <n> --name <x.y.z> --notes
+   store/release/<x.y.z>.json --listing --commit` (the release and the listing in one edit, one review;
+   dry run first, without `--commit`). Exit 4 = earlier changes still in review: run it again later.
+6. **After**: the store page shows the new version and listing (Play Console › Publishing overview, or a
+   read-only edit); the roadmap (`docs/reference/roadmap.yml`) records it with the evidence.
+
 ## Release to internal testing
 
 `scripts/play-internal.py` writes only the **internal** track, as a draft release; never another
