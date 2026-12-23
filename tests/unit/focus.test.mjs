@@ -1,5 +1,5 @@
-// Focus (flag 'focus', Mark 22 Dec 2026: "met de game bezig zijn moet enkel de game tonen"): 'preview' until
-// Mark says live; every game page goes through the shell that adds the menu (tests/e2e/focus.spec.mjs plays it).
+// Focus (flag 'focus', Mark 22 Dec 2026: "met de game bezig zijn moet enkel de game tonen"): 'on' since
+// 23 Dec 2026 (Mark: "cortibo live: dammen, liggend, focus, woordzoeker"); every game page goes through the shell that adds the menu (tests/e2e/focus.spec.mjs plays it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -9,13 +9,13 @@ import { appConfig } from '../../scripts/build-app.mjs';
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
-test("the flag 'focus' is 'preview': previews and localhost, never cortibo.nl or the apps", () => {
+test("the flag 'focus' is 'on' (Mark, 22 Dec 2026: 'cortibo live: dammen, liggend, focus, woordzoeker'): cortibo.nl, previews, localhost and the apps", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.focus, 'preview');
+  assert.equal(cfg.platform.flags.focus, 'on');
   assert.equal(flagOn(cfg, 'focus', 'feat-focus-mode.honeybomb.pages.dev'), true);
   assert.equal(flagOn(cfg, 'focus', 'localhost'), true);
-  for (const h of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'focus', h), false, h);
-  assert.equal(appConfig(cfg).platform.flags.focus, 'off');
+  for (const h of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'focus', h), true, h);
+  assert.equal(appConfig(cfg).platform.flags.focus, 'on');
 });
 
 test('every game page starts through the shell (so it gets the menu) and has the parts the menu holds', () => {
