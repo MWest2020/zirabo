@@ -23,6 +23,7 @@ const PAGES = [
   ['schuifpuzzel', '/klassiek/schuifpuzzel/?niveau=3&nr=layout01'],
   ['trapjes', '/klassiek/trapjes/?niveau=4&nr=layout01'],
   ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=layout01'],
+  ['kluis', '/klassiek/kluis/?niveau=4&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 
