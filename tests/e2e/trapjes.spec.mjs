@@ -1,4 +1,4 @@
-// Trapjes (flag 'trapjes', 'preview': on at localhost): the tile in Logica; digits, pencil marks, a broken
+// Trapjes (flag 'trapjes', 'on' since 23 Dec 2026): the tile in Logica; digits, pencil marks, a broken
 // sign and a digit twice shown (and hidden with "Fouten tonen" off), undo, hints; solving a puzzle to the
 // end card by tapping and by keys; resume after a reload; the free 4x4 and the locked 7x7; the page sends
 // the player home with the flag off. The test makes the same puzzle as the page (same generator, seed).
