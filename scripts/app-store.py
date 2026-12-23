@@ -1,16 +1,22 @@
 """Cortibo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
 Never submits anything for review: that is Mark's click.
 
-  uv run --with 'pyjwt[crypto]==2.10.1' --with requests==2.34.2 python -I scripts/app-store.py <step>...
+  uv run --with 'pyjwt[crypto]==2.10.1' --with requests==2.34.2 python -I scripts/app-store.py [--version X.Y] <step>...
+
+--version: the App Store version the steps work on (default 1.0, the first). A version that does not exist
+yet is made (App Store Connect's "+ Version"; nothing is submitted). The texts and screenshots in the repo
+always describe the NEXT version (store/app-store.md): app, texts, shots and build refuse a version Apple
+no longer lets anyone edit (in review, approved, for sale), so a live version never gets a later build's
+description.
 
 Steps (each one can run again; it changes only what differs):
   check      the app record, the version, the in-app purchase and the builds, as they are now
   app        price (free), availability (every territory), category, content rights, age rating
   texts      name, subtitle, privacy URL (app info); description, keywords, promotional text, URLs,
-             copyright (version 1.0), nl-NL and en-US; the review contact and notes
+             copyright (the version), nl-NL and en-US; the review contact and notes
   iap        the Non-Consumable full_unlock: names, € 0,99, every territory, review note and screenshot
   shots      the screenshots of store/app-store/<lang>/{iphone,ipad}/*.png (scripts/store-screenshots.mjs --ios)
-  build N    attach build N (once VALID) to version 1.0
+  build N    attach build N (once VALID) to the version
 
 The key: ~/.config/apple/asc.env (APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_KEY_FILE), as Bazibo's. Exit 3
 while App Store Connect has no app with the bundle ID (Mark creates it once, docs/how-to/ios.md).
@@ -30,6 +36,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "store"
 BUNDLE = "work.westerweel.zirabo"
 VERSION = "1.0"
+# the states in which Apple lets the version's texts, screenshots and build change
+EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 PRODUCT = "full_unlock"
 SITE = "https://cortibo.nl/"
 LOCALES = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
@@ -116,6 +124,12 @@ def the_version(aid):
     if not v:
         # a new app record comes with one version ("1.0" by default): use that one, named VERSION
         open_ = [x for x in vs if x["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION"]
+        if not open_ and VERSION != "1.0":
+            # the next version: made here, as "+ Version" in App Store Connect does (never submitted)
+            v = post("/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": VERSION, "releaseType": "AFTER_APPROVAL"},
+                "relationships": {"app": rel("apps", aid)}}})["data"]
+            print("made version", VERSION)
+            return v
         if len(open_) != 1:
             sys.exit(f"no version {VERSION} and not exactly one open version: {[(x['attributes']['versionString'], x['attributes']['appStoreState']) for x in vs]}")
         v = patch(f"/v1/appStoreVersions/{open_[0]['id']}", {"data": {"type": "appStoreVersions", "id": open_[0]["id"], "attributes": {"versionString": VERSION}}})["data"]
@@ -337,12 +351,21 @@ def step_build(aid, v, number):
 
 
 def main(argv):
+    global VERSION
+    if argv[:1] == ["--version"]:
+        VERSION, argv = argv[1], argv[2:]
+        if not re.fullmatch(r"\d+\.\d+(\.\d+)?", VERSION):
+            sys.exit(f"not a version: {VERSION}")
     if not argv:
         sys.exit(__doc__)
     app = the_app()
     aid = app["id"]
     v = the_version(aid)
     steps = {"check": step_check, "app": step_app, "texts": step_texts, "iap": step_iap, "shots": step_shots}
+    state = v["attributes"]["appStoreState"]
+    if state not in EDITABLE and any(s in ("app", "texts", "shots", "build") for s in argv):
+        sys.exit(f"version {VERSION} is {state}: Apple allows no change to it, and the repo's texts and screenshots are for the next version\n"
+                 "(run again with --version <next>, e.g. --version 1.3.0; docs/how-to/ios.md)")
     i = 0
     while i < len(argv):
         s = argv[i]
