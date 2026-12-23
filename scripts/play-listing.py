@@ -31,10 +31,9 @@ SITE = "https://cortibo.nl/"
 PRIVACY = SITE + "privacy/"
 CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work", "contactWebsite": SITE}
 LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
-# The screenshots per language (scripts/store-screenshots.mjs): phone, and one tablet set for both the
-# 7-inch and the 10-inch slots. Play shows at most eight per kind.
-SHOTS = ("1-puzzels", "2-honeybomb", "3-kruiswoord", "4-woordraden", "5-sterren", "6-schenken", "7-verdubbel", "8-kiezels")
-shots = lambda lang, device: [f"screenshots/{lang}/{device}/{n}.png" for n in SHOTS]
+# The screenshots per language (scripts/store-screenshots.mjs, its SHOTS): every PNG of the folder, in
+# name order; phone, and one tablet set for both the 7-inch and the 10-inch slots. Play takes two to eight.
+shots = lambda lang, device: [str(f.relative_to(STORE)) for f in sorted((STORE / "screenshots" / lang / device).glob("*.png"))]
 IMAGES = {
     lang: {
         "icon": ["play-icon-512.png"],
