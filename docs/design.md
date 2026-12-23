@@ -556,6 +556,16 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   localhost with a port only (never the real app, never a preview).
 
 
+- **Which apps take the code** (flag `code-andere-apps`, Mark 23 Dec 2026: "als mensen hun code opzoeken dan
+  ook vermelden dat het bij andere apps te gebruiken is? En daar een page voor maken op westerweel.work?"). Cortibo
+  already says "Dezelfde code opent ook Bazibo." after a code and in Instellingen. With the flag, the website adds
+  there a link "In welke apps werkt de code?" (EN "Which apps take the code?") to `platform.unlock.codePage`
+  (https://westerweel.work/code/, English /en/code/; `shell.js` `codePageLink`), in a new tab without opener and
+  referrer. Never in the app: that page names the website versions of our apps, which sell the code (Google Play's
+  Payments policy), so `scripts/build-app.mjs` removes `codePage` from the app's config and `FORBIDDEN` fails an app
+  build that carries the address. Nothing is loaded from the page; `"preview"` until Mark's "live".
+
+
 ## The home in sections, and new games behind flags (16 Dec 2026)
 
 Mark, 16 Dec (mail): "Ja, bouw alles met preview, zoals we voor Bazibo doen. [...] Aparte secties."

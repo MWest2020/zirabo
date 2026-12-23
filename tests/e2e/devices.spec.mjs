@@ -201,3 +201,44 @@ test('app, flags off (as the app is built): no code button and no call', async (
   await expect(page.locator('#claimBtn')).toHaveCount(0);
   expect(calls).toHaveLength(0);
 });
+
+// ---------- code-andere-apps: which apps take the code (Mark, 23 Dec 2026) ----------
+
+test('code-andere-apps, the website: after a code and in Instellingen a link to westerweel.work/code/, nothing loaded from it', async ({ page }) => {
+  const requests = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://localhost')) requests.push(r.url()); });
+  await openSite(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': true });
+  await page.locator('#codeBtn').click();
+  await expect(page.locator('#codePage')).toHaveCount(0, { timeout: 1000 });
+  await page.locator('#codeInput').fill(await signCode(40));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toContainText('Dezelfde code opent ook Bazibo.');
+  const link = page.locator('#codePage a');
+  await expect(link).toHaveText('In welke apps werkt de code?');
+  await expect(link).toHaveAttribute('href', 'https://westerweel.work/code/');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await page.locator('#codeDone').click();
+  await expect(page.locator('#full')).toContainText('met je code');
+  await expect(page.locator('#full #codePage a')).toHaveAttribute('href', 'https://westerweel.work/code/');
+  expect(requests).toEqual([]);
+});
+
+test('code-andere-apps off: no link', async ({ page }) => {
+  await openSite(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': false });
+  await page.locator('#codeBtn').click();
+  await page.locator('#codeInput').fill(await signCode(41));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toContainText('Gelukt');
+  await expect(page.locator('#codePage')).toHaveCount(0);
+});
+
+test('code-andere-apps, the app: the line that the code opens Bazibo too, never the link', async ({ page }) => {
+  await openApp(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': true });
+  await page.locator('#codeBtn').click({ timeout: 15_000 });
+  await page.locator('#codeInput').fill(await signCode(42));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toContainText('Dezelfde code opent ook Bazibo.');
+  await expect(page.locator('#codePage')).toHaveCount(0);
+  await expect(page.locator('#unlockDialog a')).toHaveCount(0);
+});
