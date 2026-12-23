@@ -1,4 +1,4 @@
-// Dammen (flag 'dammen', 'preview'; Mark, 22 Dec 2026): 8×8 only ("dammen 8 x 8. niet 10x10") with the
+// Dammen (flag 'dammen', 'on' since 23 Dec 2026; Mark, 22 Dec 2026): 8×8 only ("dammen 8 x 8. niet 10x10") with the
 // international rules on that board (Brazilian draughts), the computer at three levels for grown-ups, the worker
 // wrapper, the page's pure helpers, and the game's place in the platform (flag, tile, offline, licence). Rules,
 // computer and worker come from Bazibo (MIT, same maker); many of these tests are Bazibo's, moved to these rules.
@@ -399,13 +399,13 @@ test('think: a reply without a move, a page that throws, and no worker at all', 
 
 // ---------- its place in the platform ----------
 
-test("the flag 'dammen' is 'preview': previews and localhost, never cortibo.nl or the apps", () => {
+test("the flag 'dammen' is 'on' (Mark, 22 Dec 2026: 'cortibo live: dammen, liggend, focus, woordzoeker'): cortibo.nl, previews, localhost and the apps", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.dammen, 'preview');
+  assert.equal(cfg.platform.flags.dammen, 'on');
   assert.equal(flagOn(cfg, 'dammen', 'feat-dammen.honeybomb.pages.dev'), true);
   assert.equal(flagOn(cfg, 'dammen', 'localhost'), true);
-  for (const h of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'dammen', h), false, h);
-  assert.equal(appConfig(cfg).platform.flags.dammen, 'off');
+  for (const h of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'dammen', h), true, h);
+  assert.equal(appConfig(cfg).platform.flags.dammen, 'on');
 });
 
 test('the page, its tile in Bordspellen, offline, the mark, the colour and the licence', () => {
