@@ -146,6 +146,13 @@ $A app texts iap shots       # price, availability, category, age rating; texts 
 $A build 3.1                 # attach build 3.1 (once VALID) to version 1.0
 ```
 
+`--version X.Y` (first) works on another version than 1.0, and makes it when App Store Connect has none
+yet (never submitted). The repo's texts and screenshots always describe the NEXT version: `app`,
+`texts`, `shots` and `build` refuse a version Apple no longer lets anyone change (in review, approved,
+for sale). Since 23 Dec 2026 1.0 is for sale (build 45.1, eleven games); the next version takes the
+1.3.0 texts: `$A --version 1.3.0 texts shots`, then `build <n>` once the iOS build of that content is
+VALID, then Mark submits.
+
 Screenshots: `node scripts/store-screenshots.mjs --ios` (with `npm run dev`) writes
 `store/app-store/<nl|en>/iphone/` (1320 × 2868, the 6.9-inch iPhone) and `ipad/` (2064 × 2752, the
 13-inch iPad), with the full version, and `store/app-store/iap-review.png` (the offer, for the purchase's
