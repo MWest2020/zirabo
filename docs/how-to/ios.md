@@ -124,6 +124,10 @@ Then the agent runs the workflow and `scripts/app-store.py` (below).
 
 ## Build and upload
 
+Every store build follows the release checklist in [android.md](android.md#every-release-the-checklist),
+the store listing check (step 4) included: the App Store texts in `store/app-store.md` and the
+screenshots in `store/app-store/` must match the build before it is submitted.
+
 ```sh
 gh workflow run ios.yml -R MWest2020/zirabo --ref main -f version=1.0 -f upload=true
 ```
