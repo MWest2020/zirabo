@@ -33,7 +33,7 @@ const MAX_PER_END_FEW = 12;
  * slavery): found by an agy (Gemini) read of every word in the built files, 23 Dec 2026.
  */
 export const OUT = {
-  nl: ['dealen', 'dealer', 'dealers', 'downer', 'downers', 'tepel', 'tepels', 'verdom', 'verdomd', 'verdomde', 'verdomme', 'vrijden', 'vrijend', 'vrijende'],
+  nl: ['dealen', 'dealer', 'dealers', 'downer', 'downers', 'plaatse', 'tepel', 'tepels', 'verdom', 'verdomd', 'verdomde', 'verdomme', 'vrijden', 'vrijend', 'vrijende'],
   en: ['downer', 'downers', 'genital', 'genitals', 'recta', 'rectal', 'rectum', 'scrota', 'scrotal', 'scrotum', 'slave', 'slaves', 'slavery', 'uppers'],
 };
 

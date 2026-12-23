@@ -1481,11 +1481,12 @@ Behind the flag `groeiwoord` (`preview`: previews and localhost; not on cortibo.
   used at most five times per level (twelve where a level has few chains). What else counts on a rung: every
   word of `data/<lang>/dictionary.txt` with its letters, shipped per rung (`accept`), so the page needs no
   dictionary. An agy (Gemini) read of every word in the built files (23 Dec) found a few that are fine words but
-  not for a ladder (drugs, the body, swearing, slavery); they are kept out by the game's own `OUT` list.
+  not for a ladder (drugs, the body, swearing, slavery); they are kept out by the game's own `OUT` list, as is
+  PLAATSE (only used in "ter plaatse").
 
   | | 4 tot 7 | 4 tot 8 | 5 tot 9 |
   |---|---|---|---|
-  | NL: ladders shipped (of all chains) | 561 (1,967) | 295 (1,306) | 164 (213) |
+  | NL: ladders shipped (of all chains) | 550 (1,961) | 285 (1,300) | 159 (209) |
   | EN: ladders shipped (of all chains) | 565 (2,378) | 178 (972) | 54 (74) |
 
   Files: `nl.json` 60 kB, `en.json` 46 kB, cached for offline.
