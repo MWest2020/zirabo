@@ -1,13 +1,15 @@
 // Taken from Bazibo (github.com/MWest2020/bazibo, web/games/dammen/), MIT licence, (c) 2026 MWest2020, the same
 // maker as Cortibo; adapted for Cortibo (/licenses.txt). Dammen's rules, pure so they can be tested and used by the computer
 // player (dammen-ai.js).
-// Cortibo plays the international rules on both boards (Mark, 22 Dec 2026, issue #72 question 4, default yes):
-//   10×10, 20 men each, and 8×8, 12 men each. A man moves one step diagonally forward; capturing is
+// Cortibo plays on 8×8 only, 12 men each (Mark, 22 Dec 2026: "dammen 8 x 8. niet 10x10"), with the international
+//   rules on that board (issue #72 question 4), which is the rule set known as Brazilian draughts (Braziliaans
+//   dammen). A man moves one step diagonally forward; capturing is
 //   compulsory and a man may also capture backwards; a capture goes on as long as it can (a multi-capture
 //   is one move); you must take the most pieces (a king counts as one); a man that ends its move on the far
 //   row becomes a king; a king flies: it moves and captures along a whole diagonal, landing on any free
 //   square beyond the piece it takes. (Bazibo's small board is a children's mix without flying kings and
-//   without "take the most"; here one rule set on both boards.)
+//   without "take the most"; Cortibo plays the grown-up rules.) The rules stay written for any even size
+//   (cfg.size, cfg.rows), but Cortibo offers one board.
 // Pieces jumped in a multi-capture stay on the board until the move ends (they block, and are never
 // jumped twice); a man that passes the far row during a capture and has to go on stays a man. A player who
 // cannot move (no pieces, or all blocked) loses. A draw: the same position with the same player to move
@@ -20,11 +22,12 @@
 // A move: { from, to, path: [every square it lands on, the last is `to`], captured: [squares], promote: bool }.
 
 export const VARIANTS = Object.freeze({
-  10: Object.freeze({ id: '10', size: 10, rows: 4, flying: true, maxCapture: true }),
   8: Object.freeze({ id: '8', size: 8, rows: 3, flying: true, maxCapture: true }),
 });
-/** The boards in the switch's order (the international board first). */
-export const BOARDS = Object.freeze(['10', '8']);
+/** Cortibo's one board: 8×8, Brazilian draughts (the international rules on 8×8). */
+export const BOARD = VARIANTS['8'];
+/** The rule set's name, for the page and the docs. */
+export const RULES_NAME = Object.freeze({ nl: 'Braziliaans dammen', en: 'Brazilian draughts' });
 
 /** Plies (single moves) with only kings moving and nothing taken before it is a draw: 25 each. */
 export const QUIET_LIMIT = 50;

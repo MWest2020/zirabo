@@ -185,8 +185,8 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   [docs/design.md](docs/design.md#schuifpuzzel-18-dec-2026).
 
 - **Dammen** (section **Bordspellen**, flag `dammen` = `"preview"` since 22 Dec 2026: previews and localhost only,
-  `/klassiek/dammen/`): draughts against the computer with the international rules on 10×10 and 8×8 (flying
-  kings, take the most). Makkelijk is free on both boards; Normaal and Sterk in the full version. The rules and
+  `/klassiek/dammen/`): draughts against the computer on 8×8 (Mark: "dammen 8 x 8. niet 10x10"), with the
+  international rules on that board, i.e. Brazilian draughts (flying kings, take the most). Makkelijk is free; Normaal and Sterk in the full version. The rules and
   the computer come from Bazibo (MIT, same maker; `/licenses.txt`), the computer thinks in a worker with a
   budget. Rules `public/js/klassiek/dammen.js`, page `dammen-app.js`:
   [docs/design.md](docs/design.md#dammen-22-dec-2026).
