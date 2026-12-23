@@ -16,6 +16,7 @@
         { "name": "honeybomb:v1:klassiek:how:legpuzzel", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:schuifpuzzel", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:dammen", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:trapjes", "value": "1" },
         { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }
