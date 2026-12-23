@@ -81,6 +81,9 @@ script (not yet by `tests/unit/zirabo-style.test.mjs`, which they join when buil
 
 ### 2. Dammen · EN Draughts · `dammen`
 
+- **Decided 22 Dec 2026 (Mark):** "dammen 8 x 8. niet 10x10. Cortibo gewoon de spellen hoe ze zijn in dit
+  geval." Built on 8x8 only, with the rules below (on 8x8 that is Brazilian draughts); no 10x10, no board switch.
+  The 10x10 text below is the design round's card, kept for the record.
 - **Rules:** the international game on 10x10 (twenty men each, men move one step diagonally forward,
   capturing is compulsory and also backwards, you must take the most, a multi-capture is one move, a king
   flies along a whole diagonal) and a small 8x8 board with **the same international rules** (twelve men,
@@ -88,8 +91,7 @@ script (not yet by `tests/unit/zirabo-style.test.mjs`, which they join when buil
   children's mix (backward captures, but no flying kings and no "take the most"); for adults one rule set
   on both boards is clearer, and Bazibo's `rules.js` already has both switches per board. Win by taking or blocking every piece; draws by repetition and quiet king
   moves.
-- **Levels:** Makkelijk (free), Normaal, Sterk; a second switch 10x10 / 8x8 (both boards free at
-  Makkelijk).
+- **Levels:** Makkelijk (free), Normaal, Sterk. (The card had a second switch 10x10 / 8x8; dropped, 8x8 only.)
 - **Engine:** **reuse Bazibo's** (`~/bazibo/web/games/dammen`: `rules.js` with both boards, `ai.js`
   alpha-beta to 8 plies, `ai-worker.js`, `think.js`; MIT, same maker, tested). For adults: Makkelijk = 2
   plies (Bazibo's easy is random), Sterk with a bigger budget (in a worker). Checked and not used: Scan

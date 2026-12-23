@@ -46,7 +46,7 @@ design with our own name and art; no other game's name, look or wording, here or
 | Game | What | Engine | Size |
 |---|---|---|---|
 | **Kamertje verhuren** | Draw lines between dots; close a box and you draw again; the most boxes wins. Against the computer. | Bazibo's `web/games/kamertje` (`rules.js`, `ai.js`: our own implementation, MIT, the same maker) is pure and tested; reuse it with grown-up sizes (6×6 to 10×10) and its hard level (chain counting) as the top level. | S-M |
-| **Dammen** | International draughts on 10×10 (flying kings, take the most) and the small 8×8 board, against the computer. | Bazibo's `web/games/dammen` (`rules.js`, `ai.js`, `ai-worker.js`, `think.js`): both boards and three levels (alpha-beta up to 8 plies, in a worker) exist; reuse, with a stronger top level for adults (a deeper budget). | S-M |
+| **Dammen** | Draughts on 8×8 only (Mark, 22 Dec: "dammen 8 x 8. niet 10x10"), with the international rules on that board (Brazilian draughts: flying kings, take the most), against the computer. | Bazibo's `web/games/dammen` (`rules.js`, `ai.js`, `ai-worker.js`, `think.js`): both boards and three levels (alpha-beta up to 8 plies, in a worker) exist; reuse, with a stronger top level for adults (a deeper budget). | S-M |
 | **Schaak** | Chess against the computer, three levels. | Bazibo has its own complete engine (`web/games/schaak/rules.js`: the FIDE laws incl. castling, en passant, promotion, automatic draws; `ai.js`: alpha-beta with quiescence up to 6 plies, in a worker). It is ours (MIT, same maker), small, and tested: reuse it rather than writing a third one; only the levels and the look change for adults. | M |
 
 The board games have no puzzle of the day; their tile plays a game at once (the free level). No

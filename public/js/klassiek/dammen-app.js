@@ -1,21 +1,21 @@
 // Dammen page (flag 'dammen', 'preview'; Mark, 22 Dec 2026, docs/plans/new-games-2026-12.md): draughts against the
-// computer with the international rules, on 10×10 or 8×8 (dammen.js). You play the light men and move first.
+// computer on 8×8 with the international rules (Brazilian draughts; dammen.js). One board (Mark, 22 Dec: "dammen
+// 8 x 8. niet 10x10"). You play the light men and move first.
 // Tap one of your men (the ones that must take are lit), then where it goes; a multi-capture is tapped jump by
 // jump, the men it takes fade, and its path shows. The computer thinks in a worker (dammen-worker.js, think.js)
-// with a budget, so a slow phone never stalls. Levels: Makkelijk (free, on both boards), Normaal and Sterk (full
+// with a budget, so a slow phone never stalls. Levels: Makkelijk (free), Normaal and Sterk (full
 // version). Tools: undo (your last move and the computer's answer), a hint (the move Normaal would play),
 // resign. A game is kept on the device and goes on where it was left. An endless game: new games only.
 // Engine from Bazibo (MIT, same maker): dammen.js, dammen-ai.js, dammen-worker.js, think.js.
-import { VARIANTS, BOARDS, legalMoves, newGame, play, countPieces, owner, isKing, isDark, sameMove, QUIET_LIMIT, pickTargets, validSaved } from './dammen.js';
+import { VARIANTS, BOARD, legalMoves, newGame, play, countPieces, owner, isKing, isDark, sameMove, QUIET_LIMIT, pickTargets, validSaved } from './dammen.js';
 import { LEVELS, LABELS, chooseMove, mulberry32, seedOf, PAGE_NODES } from './dammen-ai.js';
 import { createThinker } from './think.js';
-import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './platform.js';
+import { loadProgress, saveProgress, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx, word } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'dammen';
-const BOARD_PREF = 'dammen:bord';
 const YOU = 1;
 const CPU = 2;
 const CPU_DELAY = 350; // ms before the computer's move shows, so it feels like a turn
@@ -23,7 +23,7 @@ const MAX_UNDO = 60;
 
 const st = {
   ctx: null,
-  cfg: VARIANTS['10'],
+  cfg: BOARD,
   g: null, // the rules' game: { board, turn, seen, quiet, over }
   history: [], // games before each of the player's moves (undo)
   plies: 0, // moves played (both sides)
@@ -67,11 +67,9 @@ async function boot() {
     // a game that ended by resigning (the rules would see it go on)
     if (st.done && !st.g.over) st.g.over = p.over?.winner === YOU ? { winner: YOU, reason: 'resign' } : { winner: CPU, reason: 'resign' };
   } else {
-    const want = loadPref(BOARD_PREF, '10');
-    st.cfg = VARIANTS[BOARDS.includes(want) ? want : '10'];
+    st.cfg = BOARD;
     st.g = newGame(st.cfg);
   }
-  savePref(BOARD_PREF, st.cfg.id);
   st.thinker = createThinker({
     makeWorker: () => new Worker(new URL('./dammen-worker.js', import.meta.url), { type: 'module' }),
     onPage: (r) => chooseMove(r.board, VARIANTS[r.variant], r.player, r.level, mulberry32(r.seed), { nodes: PAGE_NODES }),
@@ -79,7 +77,6 @@ async function boot() {
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
   $('themName').textContent = `Computer · ${word(LABELS[ctx.level])}`;
   $('youName').textContent = tx('Jij', 'You');
-  bindBoards();
   bindTools();
   bindKeys();
   build();
@@ -102,18 +99,6 @@ function more() {
   if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, tx('Nieuw spel', 'New game'));
 }
 
-/** The board switch: another board starts a new game there (the same level). */
-function bindBoards() {
-  for (const b of $('boards').querySelectorAll('button')) {
-    b.textContent = `${VARIANTS[b.dataset.board].size}×${VARIANTS[b.dataset.board].size}`;
-    b.addEventListener('click', () => {
-      if (b.dataset.board === st.cfg.id) return;
-      savePref(BOARD_PREF, b.dataset.board);
-      $('newPuzzle')?.click();
-    });
-  }
-}
-
 function build() {
   const board = $('board');
   board.textContent = '';
@@ -132,7 +117,6 @@ function build() {
     board.append(b);
     if (st.cursor < 0 && r === n - 1) st.cursor = i;
   }
-  for (const b of $('boards').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.board === st.cfg.id));
 }
 
 // ---------- drawing ----------

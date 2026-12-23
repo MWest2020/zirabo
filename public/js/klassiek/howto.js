@@ -61,8 +61,8 @@ export const HOWTO = {
     en: ['Each step: the same letters plus a new one.', 'Tap the letters in order to make a word.', 'Any real word with those letters counts.'],
   },
   dammen: {
-    nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, en zoveel als je kunt.', 'Een dam vliegt over de hele lijn.'],
-    en: ['Tap a man, then where it goes.', 'Capturing is a must: take the most.', 'A king flies along the whole line.'],
+    nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, ook achteruit: zoveel je kunt.', 'Een dam vliegt over de hele lijn.'],
+    en: ['Tap a man, then where it goes.', 'You must capture, also back: the most.', 'A king flies along the whole line.'],
   },
   schuifpuzzel: {
     nl: ['Tik of sleep een tegel naar het gat.', 'Zet alles op volgorde, het gat rechtsonder.', '123: cijfers in plaats van de plaat.'],
