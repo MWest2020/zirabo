@@ -58,7 +58,7 @@ export const HOWTO = {
   },
   kluis: {
     nl: ['Leg een rij symbolen en tik Probeer.', 'Een stip: goed symbool, goede plek.', 'Een ring: goed symbool, andere plek.'],
-    en: ['Lay a row of symbols and tap Try.', 'A dot: right symbol, right place.', 'A ring: right symbol, another place.'],
+    en: ['Fill a row with symbols and tap Try.', 'A dot: right symbol, right place.', 'A ring: right symbol, wrong place.'],
   },
   groeiwoord: {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],

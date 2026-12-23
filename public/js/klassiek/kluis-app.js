@@ -149,7 +149,7 @@ function bindKeys() {
 function lay(s) {
   if (st.done) return;
   if (st.variant === 'u' && st.cur.includes(s) && st.cur[st.at] !== s) {
-    status(tx(`${cap(symName(s))} staat al in deze rij: elk symbool één keer.`, `${cap(symName(s))} is already in this row: each symbol once.`));
+    status(tx(`${cap(symName(s))} staat al in deze rij: elk symbool één keer.`, `${cap(symName(s))} is already in this row: use each symbol once.`));
     shake();
     return;
   }
@@ -199,14 +199,14 @@ function hint() {
   st.at = st.len - 1;
   st.hints += 1;
   changed();
-  status(tx('Hint: deze rij past bij elk antwoord tot nu toe. Probeer maar.', 'Hint: this row fits every answer so far. Go ahead and try it.'));
+  status(tx('Hint: deze rij past bij elk antwoord tot nu toe. Probeer maar.', 'Hint: this row fits every clue so far. Give it a try.'));
 }
 
 function submit() {
   if (st.done) return;
   const empty = st.cur.filter((s) => s < 0).length;
   if (empty) {
-    status(tx(`Vul eerst alle ${st.len} plekken (nog ${empty}).`, `Fill all ${st.len} places first (${empty} to go).`));
+    status(tx(`Vul eerst alle ${st.len} plekken (nog ${empty}).`, `Fill all ${st.len} slots first (${empty} left).`));
     shake();
     return;
   }
@@ -231,7 +231,7 @@ function changed() {
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /** What a row's answer says, in words. */
-const answerText = ({ exact, near }) => tx(`${exact} op de goede plek, ${near} op een andere plek`, `${exact} in the right place, ${near} in another place`);
+const answerText = ({ exact, near }) => tx(`${exact} op de goede plek, ${near} op een andere plek`, `${exact} in the right place, ${near} in the wrong place`);
 
 function answerLine(s) {
   const left = ROWS - st.rows.length;
@@ -241,7 +241,7 @@ function answerLine(s) {
 function rowLine() {
   const n = st.rows.length + 1;
   const empty = st.cur.filter((s) => s < 0).length;
-  if (!empty) return tx(`Poging ${n} van ${ROWS}: klaar om te proberen.`, `Try ${n} of ${ROWS}: ready to try.`);
+  if (!empty) return tx(`Poging ${n} van ${ROWS}: klaar om te proberen.`, `Try ${n} of ${ROWS}: ready to submit.`);
   return tx(`Poging ${n} van ${ROWS}.`, `Try ${n} of ${ROWS}.`);
 }
 
@@ -284,12 +284,12 @@ function render() {
       row.append(marks(played, true));
     } else if (r === nowRow) {
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', tx(`Poging ${r + 1}, nu aan de beurt`, `Try ${r + 1}, your turn`));
+      row.setAttribute('aria-label', tx(`Poging ${r + 1}, nu aan de beurt`, `Try ${r + 1}, current`));
       for (let i = 0; i < st.len; i++) {
         const s = st.cur[i];
         const slot = h('button', {
           type: 'button', class: `ks-slot${s >= 0 ? ' set' : ''}${i === st.at ? ' next' : ''}`, 'data-i': i,
-          'aria-label': `${tx('plek', 'place')} ${i + 1}: ${s >= 0 ? symName(s) : tx('leeg', 'empty')}`,
+          'aria-label': `${tx('plek', 'slot')} ${i + 1}: ${s >= 0 ? symName(s) : tx('leeg', 'empty')}`,
           'aria-current': i === st.at ? 'true' : null,
         });
         if (s >= 0) slot.append(symbol(s));
@@ -337,7 +337,7 @@ function finish(result, ms, fresh) {
   render();
   const n = st.rows.length;
   status(won
-    ? tx(`Gekraakt in ${n} ${n === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`, `Cracked in ${n} ${n === 1 ? 'try' : 'tries'}, in ${formatTime(ms)}.`)
+    ? tx(`Gekraakt in ${n} ${n === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`, `Cracked in ${n} ${n === 1 ? 'try' : 'tries'} (${formatTime(ms)}).`)
     : tx('De kluis blijft dicht. De code was:', 'The vault stays shut. The code was:'));
   if (!won) $('status').append(' ', codeRow());
   bindLevels(ctx, KLUIS_LABELS);
