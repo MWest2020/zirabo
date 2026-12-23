@@ -191,6 +191,13 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   budget. Rules `public/js/klassiek/dammen.js`, page `dammen-app.js`:
   [docs/design.md](docs/design.md#dammen-22-dec-2026).
 
+- **Trapjes** (EN *Steps*, section **Logica**, flag `trapjes` = `"preview"` since 23 Dec 2026: previews and
+  localhost only, `/klassiek/trapjes/`): the futoshiki kind. Fill the grid with 1 to n, once per row and column;
+  the chevron between two squares points at the smaller digit. 4×4 free, 5×5, 6×6 and 7×7 in the full version
+  (a Bazibo code or the store purchase, as every game). Our own generator with exactly one solution, solved by
+  reasoning alone; pencil marks, undo, hints, "Fouten tonen". Rules and generator
+  `public/js/klassiek/trapjes.js`, page `trapjes-app.js`: [docs/design.md](docs/design.md#trapjes-23-dec-2026).
+
 - **Groeiwoord** (EN *Growing Words*, section **Woorden**, flag `groeiwoord` = `"preview"` since 23 Dec 2026:
   previews and localhost only, `/klassiek/groeiwoord/`): a word ladder that grows one letter a rung; every
   rung uses all letters of the word above plus one new one, and any real word with those letters counts. Dutch

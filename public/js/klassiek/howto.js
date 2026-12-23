@@ -52,6 +52,10 @@ export const HOWTO = {
     nl: ['Sleep elk stukje naar zijn plek.', 'Dichtbij klikt het vast.', 'Het oog: de hele plaat even zien.'],
     en: ['Drag each piece to its place.', 'Close by, it clicks into place.', 'The eye: see the whole picture.'],
   },
+  trapjes: {
+    nl: ['Elk cijfer één keer per rij en kolom.', 'Het trapje wijst naar het kleinste cijfer.', 'Het potlood: notities aan of uit.'],
+    en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
+  },
   groeiwoord: {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],
     en: ['Each step: the same letters plus a new one.', 'Tap the letters in order to make a word.', 'Any real word with those letters counts.'],
@@ -205,6 +209,7 @@ const ICONS = {
   peek: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   edges: '<path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h8v8H8z" stroke-dasharray="2 2.4"/>',
   more: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="M16 14l4 3-4 3"/>',
+  alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4.5M12 17.2h.01"/>',
   shuffle: '<path d="M3.5 7.5h3.2c2.6 0 3.9 1.5 5.3 4.5s2.7 4.5 5.3 4.5h3.2"/><path d="M3.5 16.5h3.2c1.3 0 2.3-.4 3.1-1.1M13.9 8.6c.8-.7 1.8-1.1 3.4-1.1h3.2"/><path d="M18 5l2.5 2.5L18 10M18 14l2.5 2.5L18 19"/>',
   flag: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/>',
   dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',

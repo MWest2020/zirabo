@@ -88,6 +88,12 @@
     <circle cx="19" cy="30" r="7" fill="currentColor"/>
     <circle cx="31" cy="30" r="7" stroke="currentColor" stroke-width="2.6"/>
   </symbol>
+  <symbol id="trapjes" viewBox="0 0 48 48">
+    <rect x="4.5" y="15" width="16" height="18" rx="4.5" stroke="currentColor" stroke-width="3"/>
+    <rect x="29.5" y="15" width="16" height="18" rx="4.5" fill="currentColor" opacity=".3"/>
+    <rect x="29.5" y="15" width="16" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M27 19.5L23 24l4 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
   <symbol id="groeiwoord" viewBox="0 0 48 48">
     <rect x="5" y="6" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
     <rect x="18" y="6" width="10" height="10" rx="2.5" fill="currentColor" stroke="currentColor" stroke-width="2.6"/>
