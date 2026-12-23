@@ -10,27 +10,35 @@ Cortibo: puzzles & games
 
 ## Short description
 
-Eleven puzzles and word games, in English and Dutch. No ads, no account.
+Fourteen puzzles and games, in English and Dutch. No ads, no account.
 
 ## Full description
 
-Cortibo: eleven calm puzzles and games in one app, in English and Dutch.
+Cortibo: fourteen calm puzzles and games in one app, in English and Dutch.
 
 Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
-faster you find them, the more points; afterwards you see which words you found and missed. Word Search: a theme, words in eight directions (Dutch words).
-Crossword: a crossword with our own clues. Word Guess: guess the word in six tries.
+faster you find them, the more points you score; afterwards you see which words you found and missed. Word Search:
+a theme, words in eight directions (Dutch only); on Small and Medium the leftover letters spell a
+hidden word. Crossword: a crossword with our own clues. Word Guess: guess the word in six tries. Growing
+Words: each step uses the same letters plus one new one, up to a word of seven, eight or nine letters.
 
 Logic. Sudoku: one solution, always solvable without guessing, with notes and undo. Stars: one star in
-every row, column and colour, never touching.
+every row, column and colour, never touching. Steps: each digit once in every row and column; the signs
+point to the smaller digit.
 
-Classics. Pour: pour the colours until every tube holds one colour. Double Up: slide the tiles, two
+Classics. Pour: pour the colours until every tube holds one colour. Double Up: slide the tiles; two
 matching ones become one. Pebbles: fill rows with groups of four falling pebbles. Jigsaw: a calm
-picture in 16, 32 or 64 pieces. Sliding puzzle: slide the tiles into place. Both also with your own
-photo, which stays on your phone.
+picture in 16, 32 or 64 pieces. Sliding puzzle: slide the tiles into place. Both also work with your
+own photo, which stays on your phone.
+
+Board games. Draughts: play the computer on an 8 × 8 board, with international rules, at three
+difficulty levels.
+
+While you play, you see only the game, in landscape too; everything else sits behind one button.
 
 Free: a new puzzle in every game at the easiest level, as often as you like, and the honeycomb of the
-day at every level. The full version is a single purchase in the app: every level in every game and
-the archive.
+day at every level. The full version is a single purchase in the app, no subscription: every level in
+every game and the archive.
 
 No ads, no account, no tracking. Your progress stays on your phone and everything works offline.
 

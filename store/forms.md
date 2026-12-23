@@ -106,7 +106,7 @@ answer is a single "No", so the Console is quicker).
     `store/play-icon-512.png`, `store/feature-graphic-1024x500.png` (Dutch),
     `store/feature-graphic-en-1024x500.png` (English); screenshots per language in
     `store/screenshots/<nl|en>/phone/` (phone) and `store/screenshots/<nl|en>/tablet/` (7-inch and
-    10-inch tablets), eight each: `1-puzzels.png` … `8-kiezels.png`.
+    10-inch tablets), eight each: `1-puzzels.png` … `8-schenken.png` (the list: `SHOTS` in scripts/store-screenshots.mjs).
 15. **Production** (your word of 17 Dec 2026, issue #46): `scripts/play-release.py` puts a version code
     that is already on Google Play on the production track with the release notes. Trader status (EU
     DSA) is set for the developer account (as for Bazibo: trader).
