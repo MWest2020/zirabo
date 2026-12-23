@@ -207,8 +207,17 @@ puts a version code that is already on Google Play (uploaded to internal testing
 production track, with the release notes from `store/release/<version>.json` (nl-NL, en-US):
 
 ```sh
-uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-release.py --version-code <n> --name <x.y.z> --notes store/release/<x.y.z>.json [--draft] [--commit]
+uv run --with google-auth==2.63.6 --with requests==2.34.2 python -I scripts/play-release.py --version-code <n> --name <x.y.z> --notes store/release/<x.y.z>.json [--draft] [--listing] [--commit]
 ```
+
+`--listing` puts the store listing (as `scripts/play-listing.py` below: texts, contact, graphics,
+screenshots) into the **same edit** as the release (since 23 Dec 2026). Use it for every release whose
+listing changed: on a published app both go to Google's review, and Play refuses a commit while an
+earlier change is still in review (400 `CHANGES_ALREADY_IN_REVIEW`), so a release and a listing sent
+separately wait on each other. That refusal exits 4 with nothing committed: run the same command again
+later (a cron may retry it). Once the track holds the release, the command prints "nothing to do" and
+changes nothing, so a retry after success is harmless. Never `CANCEL_IN_REVIEW_AND_SUBMIT`: that cancels
+a review (Mark's call).
 
 Without `--draft` the release is `completed` (100%); `--fraction 0.2` makes it a staged rollout. As
 long as the app was never published, Play takes only a draft ("Only releases with status draft may be
@@ -221,7 +230,7 @@ rollout in Play Console, or ship the previous build under a higher version code.
 
 `scripts/play-listing.py` writes the store listing (nl-NL and en-US texts from `store/listing-*.md`),
 the contact e-mail and the graphics (icon, feature graphic, phone and tablet screenshots per language from `store/`); never a
-release or a track. Dry run without `--commit`; `--not-for-review` keeps the changes out of Play's
+release or a track (for a listing that goes with a release: `play-release.py --listing`). Dry run without `--commit`; `--not-for-review` keeps the changes out of Play's
 review (a published app would otherwise send them by itself). Exit 3 while the service account has no
 access.
 
