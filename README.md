@@ -198,6 +198,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   reasoning alone; pencil marks, undo, hints, "Fouten tonen". Rules and generator
   `public/js/klassiek/trapjes.js`, page `trapjes-app.js`: [docs/design.md](docs/design.md#trapjes-23-dec-2026).
 
+- **Groeiwoord** (EN *Growing Words*, section **Woorden**, flag `groeiwoord` = `"preview"` since 23 Dec 2026:
+  previews and localhost only, `/klassiek/groeiwoord/`): a word ladder that grows one letter a rung; every
+  rung uses all letters of the word above plus one new one, and any real word with those letters counts. Dutch
+  and English ladders (the puzzle's own language switch). 4 tot 7 free, 4 tot 8 and 5 tot 9 in the full
+  version. Ladders built by `node generator/groeiwoord.mjs` into `public/klassiek/groeiwoord/<lang>.json`;
+  rules `public/js/klassiek/groeiwoord.js`, page `groeiwoord-app.js`:
+  [docs/design.md](docs/design.md#groeiwoord-23-dec-2026).
+
 - **Public since 21 Dec 2026** (Mark, 20 Dec: "De Cortibo uit de store moet op cortibo.nl, net als
   bazibo"). `platform.klassiekPublic: true` in `public/config.json`: https://cortibo.nl is the
   platform, as in the apps. `false` would keep the Klassiek pages and Honeybomb's "Meer puzzels" link

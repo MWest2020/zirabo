@@ -43,6 +43,7 @@ const PAGES = [
   ['schuifpuzzel-5', '/klassiek/schuifpuzzel/?niveau=5&nr=layout01'],
   ['dammen', '/klassiek/dammen/?niveau=makkelijk&nr=layout01'],
   ['trapjes', '/klassiek/trapjes/?niveau=4&nr=layout01'],
+  ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
   // the focus menu open (flag 'focus'): Kruiswoord's has the most in it (levels, language, bar)
   ['menu', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
@@ -79,10 +80,10 @@ function layoutProblems({ rows, columnRows }) {
     if (el.scrollWidth > el.clientWidth + 1) out.push(`text spills: ${name(el)} "${el.textContent.trim().slice(0, 30)}" ${el.scrollWidth} > ${el.clientWidth}`);
   }
   // nothing spills out of a board: every square inside the board's box
-  for (const board of document.querySelectorAll('.ws-board, .sd-grid, .st-grid, .tr-grid, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tube')) {
+  for (const board of document.querySelectorAll('.ws-board, .sd-grid, .st-grid, .tr-grid, .gw-ladder, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tube')) {
     if (!shown(board)) continue;
     const b = board.getBoundingClientRect();
-    for (const cell of board.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .tr-c, .tr-s, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-layer')) {
+    for (const cell of board.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .tr-c, .tr-s, .gw-t, .kw-cell, .wr-tile, .tw-cell, .kz-cell, .sc-layer')) {
       const r = cell.getBoundingClientRect();
       if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) {
         out.push(`spills out of its board: ${name(cell)} in ${name(board)}`);
@@ -91,7 +92,7 @@ function layoutProblems({ rows, columnRows }) {
     }
   }
   // the letters and digits stay inside their squares
-  for (const cell of document.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .tr-c, .kw-cell, .wr-tile, .tw-cell')) {
+  for (const cell of document.querySelectorAll('.ws-cell, .sd-cell, .st-cell, .tr-c, .gw-t, .gw-key, .kw-cell, .wr-tile, .tw-cell')) {
     if (!shown(cell) || !cell.textContent.trim()) continue;
     if (cell.scrollHeight > cell.clientHeight + 2 || cell.scrollWidth > cell.clientWidth + 2) { out.push(`text too big for its square: ${name(cell)}`); break; }
   }
@@ -206,7 +207,7 @@ function layoutProblems({ rows, columnRows }) {
       }
     }
     // the play area in the middle of its panel, the panel in the middle of the stage, and inside it
-    const board = document.querySelector('.sd-grid, .st-grid, .tr-grid, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes, .lp-table, .dm-board');
+    const board = document.querySelector('.sd-grid, .st-grid, .tr-grid, .gw-ladder, .ws-board, .kw-grid, .wr-board, .tw-board, .kz-tray, .sc-tubes, .lp-table, .dm-board');
     if (board && shown(board) && panel) {
       const b = board.getBoundingClientRect();
       const pr = panel.getBoundingClientRect();
@@ -356,7 +357,7 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t').first()).toBeVisible();
         // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
         if (page.startsWith('legpuzzel') || page.startsWith('schuifpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
@@ -458,7 +459,7 @@ test.describe('fits without scrolling', () => {
         if (name.endsWith('-10') || name.endsWith('-64') || name.endsWith('-5')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t').first()).toBeVisible();
         if (name.startsWith('legpuzzel') || name.startsWith('schuifpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);

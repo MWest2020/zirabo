@@ -984,6 +984,88 @@ dialog p { margin: 0 0 10px; }
 .kl[data-game="trapjes"] > .sd-pad[data-n="6"] { --pad-n: 6; }
 .kl[data-game="trapjes"] > .sd-pad[data-n="7"] { --pad-n: 7; }
 .sd-num:disabled { cursor: default; opacity: .45; }
+/* ---------- groeiwoord (a word ladder: every rung the letters of the one above plus one) ----------
+   The tile (--t) follows the stage: --len across at the longest rung, --rows rungs high. The rungs start
+   at the left, so the ladder grows to the right like a flight of steps. On a phone the width decides the
+   tile and the stage has height to spare: there a tile stands a quarter taller than wide (--th) and its
+   letter grows with it, the panel's padding and the gap between tiles are a little tighter. */
+.kl[data-game="groeiwoord"] { --pp: 8px; }
+.gw-ladder {
+  --len: 8;
+  --rows: 5;
+  --g: clamp(3px, 1.2cqw, 5px);
+  --rg: clamp(10px, 3.4cqh, 14px);
+  --tmax: 68px;
+  --t: min(calc((var(--bw) - (var(--len) - 1) * var(--g)) / var(--len)), calc((var(--bh) - (var(--rows) - 1) * var(--rg)) / var(--rows)), var(--tmax));
+  --th: min(calc(1.25 * var(--t)), calc((var(--bh) - (var(--rows) - 1) * var(--rg)) / var(--rows)), var(--tmax));
+  display: grid;
+  gap: var(--rg);
+  width: calc(var(--len) * var(--t) + (var(--len) - 1) * var(--g));
+  flex: none;
+}
+.gw-row { display: flex; gap: var(--g); }
+.gw-t {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--t);
+  height: var(--th);
+  padding: 0;
+  border: 0;
+  border-radius: var(--z-radius-xs);
+  font-size: max(16px, min(calc(.62 * var(--t)), calc(.54 * var(--th))));
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--z-ink);
+}
+/* a rung that is done: the word on the soft colour, the letter that came new on the strong one */
+.gw-row.done .gw-t { background: var(--accent-soft); color: var(--accent-ink); }
+.gw-row.done .gw-t.new { background: var(--accent); color: var(--accent-on); }
+/* the rung being played: places to fill; a letter laid down is a raised tile again */
+.gw-row.now .gw-t { background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); cursor: pointer; touch-action: manipulation; }
+.gw-row.now .gw-t.put { background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge); height: calc(var(--th) - 3px); }
+.gw-row.now .gw-t.fixed { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--z-rim); }
+.gw-row.now .gw-t.next { background: var(--accent-soft); box-shadow: inset 0 0 0 2.5px var(--accent); }
+.gw-row.now.wrong .gw-t.put { box-shadow: inset 0 0 0 2.5px var(--z-bad), 0 3px 0 var(--z-edge); color: var(--z-bad); }
+@media (prefers-reduced-motion: no-preference) {
+  .gw-row.now.wrong { animation: gw-shake .32s ease; }
+}
+@keyframes gw-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* a rung to come: only its length */
+.gw-row.todo .gw-t { background: transparent; box-shadow: inset 0 0 0 1.5px var(--z-line); }
+/* the line under the board: which rung, and which letter is new on it. It keeps the height of a line
+   plus the chip, so the board stays where it is when a longer message wraps; a rung that is no word has
+   the longest message and no key left to mark: the chip steps aside for it */
+.gw-line { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 6px 10px; }
+.kl[data-game="groeiwoord"] > p.kl-status.gw-line { min-height: calc(1.3em + 38px); }
+.kl[data-game="groeiwoord"]:has(.gw-row.now.wrong) .gw-chip { display: none; }
+.gw-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 2px 4px 2px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 15px; font-weight: 650; }
+.gw-chip[hidden] { display: none; }
+.gw-chip b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-on); font-size: 15px; font-weight: 750; }
+/* the letters to lay: raised keys; one that is on the rung leaves a hole; the new letter carries a ring.
+   Always two rows, the keys one size for the whole puzzle (four across, five when the last word has nine
+   letters), each row in the middle: a key is a real finger target and the board does not move when a
+   rung adds a letter. A key spans two tracks, so a shorter row can stand half a key in. */
+.gw-pool { --pc: 4; display: grid; grid-template-columns: repeat(calc(2 * var(--pc)), minmax(0, 1fr)); gap: 6px; }
+.gw-pool[data-max="9"] { --pc: 5; }
+.gw-pool .gw-key { grid-column: auto / span 2; }
+.gw-pool:is([data-n="5"], [data-n="6"]) .gw-key:first-child,
+.gw-pool[data-n="6"] .gw-key:nth-child(4),
+.gw-pool:is([data-n="7"], [data-n="8"]) .gw-key:nth-child(5) { grid-column: 2 / span 2; }
+.gw-pool[data-n="5"] .gw-key:nth-child(4) { grid-column: 3 / span 2; }
+.gw-pool[data-n="8"] .gw-key:nth-child(5) { grid-column: 1 / span 2; }
+.gw-pool[data-max="9"]:is([data-n="7"], [data-n="8"]) .gw-key:first-child,
+.gw-pool[data-max="9"][data-n="8"] .gw-key:nth-child(5),
+.gw-pool[data-max="9"][data-n="9"] .gw-key:nth-child(6) { grid-column: 2 / span 2; }
+.gw-pool[data-max="9"][data-n="6"] .gw-key:first-child,
+.gw-pool[data-max="9"][data-n="6"] .gw-key:nth-child(4),
+.gw-pool[data-max="9"][data-n="7"] .gw-key:nth-child(5) { grid-column: 3 / span 2; }
+.gw-key { position: relative; min-width: 0; height: var(--z-btn-h, 48px); padding: 0; border: 0; border-radius: var(--z-radius-s); background: var(--z-surface); box-shadow: var(--z-raised); font-size: 1.45rem; font-weight: 700; color: var(--z-ink); text-transform: uppercase; cursor: pointer; touch-action: manipulation; }
+.gw-key:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--z-sunk); }
+.gw-key.new { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 2.5px var(--accent), 0 3px 0 color-mix(in srgb, var(--accent) 45%, var(--z-surface)); }
+.gw-key.gone { background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); opacity: .6; cursor: default; }
+.z-art .a-gw-hole { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
 
 /* ---------- sterren ---------- */
 
@@ -1763,6 +1845,9 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .sd-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .kl[data-game] > .sd-pad .sd-num { min-height: 60px; font-size: 1.6rem; border-radius: var(--z-radius); }
   .kl[data-game="trapjes"] > .sd-pad, .kl[data-game="trapjes"] > .sd-pad[data-n] { --pad-n: 3; }
+  /* the wide rail: bigger tiles, so even the shortest ladder (seven across) takes the stage's room */
+  .gw-ladder { --g: 8px; --rg: 14px; --tmax: 84px; }
+  .gw-key { height: 60px; border-radius: var(--z-radius); font-size: 1.6rem; }
   /* the status line leads the rail's controls: left to breathe */
   .kl[data-game] > .kl-status { min-height: 1.45em; font-size: 1.125rem; }
   .kl[data-game] :is(.kl-levels button, .kw-lang button) { font-size: 16px; }
@@ -2050,7 +2135,7 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .kl-more[data-open] > .kl-hint { margin: 0; font-size: 14px; }
 
   /* a game with keys: the status line stays, above the keys */
-  .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"], [data-game="kruiswoord"], [data-game="woordraden"]) > .kl-status { position: static; width: auto; height: auto; margin: 0 0 var(--gap); overflow: visible; clip: auto; white-space: normal; min-height: 1.3em; font-size: 15px; line-height: 1.3; }
+  .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"], [data-game="groeiwoord"], [data-game="kruiswoord"], [data-game="woordraden"]) > .kl-status { position: static; width: auto; height: auto; margin: 0 0 var(--gap); overflow: visible; clip: auto; white-space: normal; min-height: 1.3em; font-size: 15px; line-height: 1.3; }
   .kl[data-game] > .kl-status:empty { min-height: 0; margin: 0; }
   /* Sudoku: the board a square as high as the stage, the digits as a pad of three by three beside it */
   .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"]) { --ls-side: minmax(132px, 200px); }

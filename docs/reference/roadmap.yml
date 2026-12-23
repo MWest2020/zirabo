@@ -200,8 +200,8 @@ items:
     evidence: "PR feat/trapjes (23 Dec 2026): own generator (trapjes.js: Latin square, every sign, givens where reasoning stops, then thinned while a person's reasoning still solves it); tests/unit/trapjes.test.mjs (300/300/150/60 seeds of 4x4..7x7: exactly one solution by an independent search, solved by reasoning within the level's tier, signs hold, determinism, timing, conflicts, hints) and tests/e2e/trapjes.spec.mjs (tile, digits, pencil marks, clash and broken sign, error switch, undo, hints, solved to the end card, keys, resume, locked 7x7, flag off); layout, focus and English suites include it; docs/design.md 'Trapjes'. flag 'trapjes' = 'preview' (not on cortibo.nl or in the apps). Going live: Mark's word, then the flag to 'on'"
   - id: groeiwoord
     title: "Groeiwoord (anagram ladder): each rung all letters of the last plus one, 4 to 7 free, NL + EN; behind its own flag ('preview')"
-    status: todo
-    evidence: "design: docs/plans/new-games-2026-12.md"
+    status: done
+    evidence: "PR feat/groeiwoord (23 Dec 2026): ladders built by generator/groeiwoord.mjs from our own lists (OpenTaal BSD, 12dicts public domain, Tatoeba counts CC BY 2.0 FR; offensive words out), NL 561/295/164 and EN 565/178/54 ladders for 4-7/4-8/5-9; every real word with the rung's letters counts; tests/unit/groeiwoord.test.mjs (built files = build, every ladder a valid path of common words, nothing offensive, determinism, accept, hint) and tests/e2e/groeiwoord.spec.mjs; layout, focus and English suites include it; docs/design.md 'Groeiwoord'. flag 'groeiwoord' = 'preview' (not on cortibo.nl or in the apps). Going live: Mark's word, then the flag to 'on'"
   - id: kluis
     title: "Kluis (codebreaker): a code of colour-and-shape symbols, dots and rings as feedback, 4 of 6 free; behind its own flag ('preview')"
     status: todo
