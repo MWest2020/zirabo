@@ -1416,6 +1416,50 @@ cortibo.nl, not in the apps), the first game of the section **Bordspellen** on t
   pass on the pieces (agy's review item 3), the capture path drawn as a dotted line across the board (the stops
   and faded men show it now).
 
+## Trapjes (23 Dec 2026)
+
+Mark, mail of 22 Dec 2026: "goede games zsm online brengen, met de unlock combo van bazibo". The design card and
+mockup: [plans/new-games-2026-12.md](plans/new-games-2026-12.md#8-trapjes--en-steps--the-futoshiki-kind--trapjes).
+Behind the flag `trapjes` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in
+**Logica**; page `/klassiek/trapjes/`; EN name *Steps*.
+
+- **Rules:** fill an n×n grid with 1 to n, each digit once in every row and every column; between some
+  neighbours a chevron (the "trapje") points at the smaller of the two. Some squares may be given.
+- **Levels:** 4×4 (free: new puzzles as often as you like), 5×5, 6×6, 7×7 (full version: Bazibo's code, one for
+  every app, or the store purchase; the shell's `needsUnlock` and the archive, as every Klassiek game). The
+  default for a player with the full version is 5×5.
+- **Generator** (`public/js/klassiek/trapjes.js`, our own): a random Latin square (row by row with
+  backtracking, seeded with `rng.js`), every sign between neighbours, a given added where reasoning gets stuck,
+  then every clue (the givens first, then the signs, each in a random order) taken away while the puzzle still
+  solves **by reasoning alone**, down to a floor of signs per size (4, 6, 9, 12), so it stays a puzzle of
+  signs. The reasoning (`reason`) is what a person does: a digit leaves its row and column; a digit with one
+  place left in a row or column goes there; a sign keeps the smaller square under the bigger one's highest
+  candidate and the bigger above the smaller's lowest (repeated, this follows chains of signs); from 6×6 also
+  naked pairs (tier 2). Since every step is a sound deduction, a puzzle that reasoning fills has exactly one
+  solution; the tests check that again with an independent search.
+- **Stats** (`node` over 300 seeds per size, laptop): 4×4 1.1 ms (worst 19 ms), 0.7 givens, 5.2 signs; 5×5
+  2.2 ms, 0.6 givens, 9.8 signs; 6×6 6.8 ms (worst 135 ms), 1.5 givens, 15.1 signs, a quarter needing pairs;
+  7×7 12 ms (worst 32 ms), 2.1 givens, 23.2 signs, 40 % needing pairs. Made on the device, no wait.
+- **Play** (Sudoku's page, pad and pencil marks): tap a square, then a digit (the same digit again takes it
+  out); the pencil (N) for notes, a placed digit clears that note from its row and column; Wissen; undo (500
+  steps, Ctrl+Z); keys 1 to n, arrows, Backspace. **Hint:** a wrong digit goes first ("op rij 2, kolom 3 hoort
+  geen 4"), else the selected empty square gets its digit, else the square reasoning pins down first; the end
+  card counts hints. **Fouten tonen** (on by default, kept on the device): a digit twice in a row or column and
+  a sign that does not hold between two filled squares turn the bad colour (the sign on a small plate, so it
+  reads without colour), and the line says why ("4 is niet kleiner dan 3."); off, nothing is marked.
+- **Screen:** squares as quiet sunk cells with the gaps between them a third of a square for the signs; type and
+  chevrons measure the board (`cqw`) with floors (digits 18 px, notes 10 px, chevrons 9×15 px); the pad is one
+  row of 1 to n on a phone (three a row in the wide rail and on a phone on its side). At 360×780 (Galaxy S23) a
+  7×7 square is about 34 px. Colour `--z-steps` (`#4b7a1c`), AA-checked in `zirabo-style.test.mjs`.
+- **Tests:** `tests/unit/trapjes.test.mjs` (4×4 300 seeds, 5×5 300, 6×6 150, 7×7 60: a Latin square, givens
+  and signs agree, exactly one solution by an independent depth-first search that shares no code with the
+  generator, the generator's own solver agrees, reasoning within the level's tier solves it, the floor of
+  signs; determinism; 7×7 under 400 ms; conflicts; hints alone solve a puzzle), `tests/e2e/trapjes.spec.mjs`
+  (tile, clash and broken sign, the error switch, undo, pencil marks, hints, solved to the end card by taps,
+  keys and resume, locked 7×7, flag off), and the layout, focus and English suites.
+- **Not yet:** a hand grading beyond tiers (all sizes are solved by singles, signs and pairs; no harder
+  techniques), a "highlight the same digit" aid as in Sudoku, the dark colours looked at on a device.
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig
