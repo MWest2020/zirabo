@@ -1,4 +1,4 @@
-// Groeiwoord (flag 'groeiwoord', 'preview': on at localhost): the tile in Woorden; laying letters by tap and
+// Groeiwoord (flag 'groeiwoord', 'on' since 23 Dec 2026): the tile in Woorden; laying letters by tap and
 // by keys, a non-word, Wis, Hussel, a hint; climbing the ladder to the end card; another real word with the
 // same letters counts; resume after a reload; the puzzle's language; the locked levels; the flag off.
 // The test makes the same ladder as the page (same list, same seed).
