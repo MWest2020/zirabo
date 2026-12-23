@@ -200,6 +200,20 @@ const codeProblem = (reason) => (isIosApp() && reason === 'unsupported' ? IOS_UN
   ?? (isNativeApp() ? APP_CODE_PROBLEM[reason] : null)
   ?? CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
 
+/**
+ * On the website, where a code opened Cortibo: a link to westerweel.work's page about the one code for all our apps
+ * (flag code-andere-apps; Mark, 23 Dec 2026). Never in the app: the page names the websites, which sell the code
+ * (Google Play Payments policy; scripts/build-app.mjs removes unlock.codePage from the app's config). null otherwise.
+ */
+export function codePageLink(ctx) {
+  if (isNativeApp() || !flagOn(ctx.cfg, 'code-andere-apps', ctx.host)) return null;
+  const page = ctx.cfg.platform?.unlock?.codePage ?? {};
+  const href = lang() === 'en' ? page.en : page.nl;
+  if (typeof href !== 'string' || !/^https:\/\/westerweel\.work\/(en\/)?code\/$/.test(href)) return null;
+  return h('p', { class: 'kl-hint', id: 'codePage' },
+    h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, tx('In welke apps werkt de code?', 'Which apps take the code?')));
+}
+
 /** The line about the device limits for a code's home app, wherever a code is entered or shown; '' while codes are not counted. */
 export function wordingLine(ctx, home) {
   if (!flagOn(ctx.cfg, 'code-tellen', ctx.host)) return '';
@@ -297,6 +311,9 @@ export function showLinkResult(ctx, r, after, okText) {
     const line = wordingLine(ctx, r.home);
     if (line) extra.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
   }
+  // a code (not a Google Play purchase) that opened everything: which other apps take it
+  const page = opened && !okText ? codePageLink(ctx) : null;
+  if (page) extra.push(page);
   dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, text), ...extra, h('div', { class: 'kl-actions' }, ok));
   showDialog(dlg);
 }

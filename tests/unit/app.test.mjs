@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { build, appPage, appConfig, APP_CSP, LEFT_OUT } from '../../scripts/build-app.mjs';
+import { build, appPage, appConfig, APP_CSP, LEFT_OUT, FORBIDDEN } from '../../scripts/build-app.mjs';
 import {
   unlockMode, klassiekOpen, isNativeApp, loadUnlock, isUnlocked, unlockSource, startStore, buyStore, restoreStore,
   storePrice, redeemCode, onUnlockChange,
@@ -56,6 +56,12 @@ test('the app build: a page without <meta charset> stops it; the config keeps ev
   assert.equal(c.platform.unlock.price, cfg.platform.unlock.price);
   assert.equal(c.platform.unlock.payUrl, undefined);
   assert.ok(cfg.platform.unlock.payUrl, 'the website keeps its link');
+  // code-andere-apps: westerweel.work's page about the code names the websites (which sell the code): never in the app
+  assert.equal(c.platform.unlock.codePage, undefined);
+  assert.deepEqual(cfg.platform.unlock.codePage, { nl: 'https://westerweel.work/code/', en: 'https://westerweel.work/en/code/' });
+  assert.ok(FORBIDDEN.some((re) => re.test('https://westerweel.work/code/')) && FORBIDDEN.some((re) => re.test('https://westerweel.work/en/code/')));
+  assert.equal(cfg.platform.flags['code-andere-apps'], 'preview', 'waits for Mark');
+  assert.equal(c.platform.flags['code-andere-apps'], 'off');
 });
 
 test('the back button: a dialog first, then the page before, then out of the app', () => {
