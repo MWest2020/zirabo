@@ -64,6 +64,10 @@ export const EN = {
   'Damboord. Pijltjes kiezen een veld, Enter of spatie pakt een schijf of zet hem neer, Escape laat los.': 'Draughts board. Arrows pick a square, Enter or space picks up a man or puts it down, Escape lets go.',
   'Bordspellen': 'Board games',
   'Woordzoeker': 'Word Search',
+  // Woordzoeker's solution (flag 'woordzoeker-oplossing'): the letters left over spell it
+  'Oplossing': 'Solution',
+  'Laat zien': 'Reveal',
+  'Lees de lichte letters, rij voor rij.': 'Read the highlighted letters, row by row.',
   'Kruiswoord': 'Crossword',
   'Woordraden': 'Word Guess',
   'Sterren': 'Stars',

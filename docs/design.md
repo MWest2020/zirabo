@@ -1520,3 +1520,40 @@ Tried, by measuring and with screenshots:
   measures Klein and Middel at 360×780, 390×844 and 412×915 (at least 32 px a cell, at least 17 px type, no
   scrolling, the word list in view), plays a word on the tall grid, checks that Groot is not in the switch and
   that a Groot link plays Middel, and that a tablet (768×1024) offers all three.
+
+## Woordzoeker: the solution word, the classic ending (23 Dec 2026)
+
+Mark, 22 Dec 2026, on Woordzoeker: "normaal zit er nog een paar woorden in, zodat de opgeloste puzzel vol zit,
+of zelf een woord spelt. Is dat te moeilijk voor ons?" Not too hard: behind the flag **`woordzoeker-oplossing`**
+(`preview`: previews and localhost; off on cortibo.nl and in the apps, where the grid keeps its filler letters).
+
+- **No filler letters** on Klein and Middel, in every shape (10×10, 10×9, 9×10, 13×13, 13×9, 9×13). The words
+  fill the grid until the cells no word uses are exactly as many as the letters of a solution; those cells, read
+  left to right and top to bottom, spell it (`wordsearch.js`, `generateWithSolution`). The solution is one of
+  the theme's own phrases ("smakelijk eten", "na regen komt zon", "de wereld rond") or one of its words that is
+  not in the list. Klein 5-14 letters, Middel 6-22 (`WS_SIZES[level].solution`).
+- **What it costs:** a full grid needs more words. Klein has about 17 words (13-25) instead of 9-10, Middel
+  on a phone about 23 (16-30) instead of 12, Middel square about 29 (21-38) instead of 14. The words cross more
+  (shared letters), are a bit shorter (5.3 letters on average), and up to half may be long (with fillers a
+  quarter); every other rule stays: the level's directions, never a whole line, at most two words along a row
+  or column, about a third each across, down and diagonal, no word inside another, each word exactly once.
+- **Groot keeps its fillers:** a theme's ~40 words (about 230 letters) cannot fill 256 cells. It would need some
+  25 more words per theme, or a long sentence as solution.
+- **Content** (`data/woordzoeker/nl.txt`): lines `= <phrase>` per theme, 10 or more (now 16-26 per theme),
+  5-22 letters, every word in OpenTaal (the build script), in CI the 4-10 letter words against
+  `data/nl/dictionary.txt`. Each theme also got about ten short words (3-6 letters: pot, kom, mok...) that fill
+  the last gaps; they appear in the filler grids too.
+- **Play:** once every word is found the leftover cells light up (`.ws-cell.rest`), and under the grid the field
+  "Oplossing" with the letter slots per word; "Controleer" (or Enter) checks it: only the letters count (no
+  case, spaces or accents). Wrong: "Dat is het nog niet." "Laat zien" reveals it. The clock runs until then; the
+  end card shows the solution ("Oplossing" or "Oplossing (getoond)"); after the end it stays written out under
+  the grid. Kept with the progress (`sol`), so a reload with every word found asks again.
+- **Safety net:** if no full grid is found the page falls back to the grid with fillers (never seen: 2,000 seeds
+  per shape, 12,000 grids, all made, average 3-12 ms, worst 289 ms on the build machine).
+- **Tests:** `tests/unit/wordsearch.test.mjs` (160 seeds per solution shape: the rest spells the solution, no
+  filler, the theme's solution, every rule; 300 seeds per shape: direction kinds 25-42 %, long at most half, near
+  the whole line under 7 %, mean length, solution lengths varied, speed; the content checks);
+  `tests/e2e/woordzoeker-oplossing.spec.mjs` (Klein played to the end: the rest lights, a wrong answer refused,
+  the right one ends it, kept after a reload; a reload before the answer; "Laat zien"; Klein and Middel at
+  360×780 and 390×844 with focus on: 32 px cells, 17 px type, no scrolling with the longer word list, Middel
+  played and solved on the phone; the flag off gives the filler grid; Groot keeps its fillers).
