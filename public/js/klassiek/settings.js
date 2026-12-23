@@ -7,7 +7,7 @@ import {
 } from './platform.js';
 import {
   $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openCodeCard, runStore,
-  wordingLine, forgetText, kissOn, markKiss,
+  wordingLine, forgetText, kissOn, markKiss, codePageLink,
 } from './shell.js';
 import { countLine } from './devices.js';
 import { startLang, tx, lang, keptLang, saveLang } from './lang.js';
@@ -215,6 +215,8 @@ function renderFull(cfg, host) {
       if (count) box.append(h('p', { id: 'fullCount' }, count));
       const line = wordingLine({ cfg, host }, kept?.home);
       if (line) box.append(h('p', { class: 'kl-hint', id: 'fullWording' }, line));
+      const page = codePageLink({ cfg, host });
+      if (page) box.append(page);
       const devices = kept ? forgetButtons(cfg, host, { code: kept.code, thisDevice: true }, again) : null;
       if (devices) box.append(devices);
       box.append(forget);

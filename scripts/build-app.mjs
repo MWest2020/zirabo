@@ -61,7 +61,10 @@ export function appConfig(cfg, { testFlags = false } = {}) {
     return Object.fromEntries(Object.entries(v).filter(([k]) => k !== '_comment').map(([k, x]) => [k, strip(x)]));
   };
   const out = strip(cfg);
-  if (out.platform?.unlock) delete out.platform.unlock.payUrl;
+  if (out.platform?.unlock) {
+    delete out.platform.unlock.payUrl;
+    delete out.platform.unlock.codePage; // westerweel.work/code/ names the websites, which sell the code
+  }
   if (out.platform?.flags) {
     for (const [name, v] of Object.entries(out.platform.flags)) {
       out.platform.flags[name] = v === 'on' || (v === 'preview' && testFlags) ? 'on' : 'off';
@@ -74,7 +77,7 @@ export function appConfig(cfg, { testFlags = false } = {}) {
 export const testFlagsFromEnv = (env = process.env) => env.ZIRABO_TEST_FLAGS === '1';
 
 /** Text that must never be in the app (a way to buy outside Google Play). */
-export const FORBIDDEN = [/buy\.stripe\.com/i];
+export const FORBIDDEN = [/buy\.stripe\.com/i, /westerweel\.work\/(en\/)?code/i];
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {
