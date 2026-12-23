@@ -206,6 +206,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   rules `public/js/klassiek/groeiwoord.js`, page `groeiwoord-app.js`:
   [docs/design.md](docs/design.md#groeiwoord-23-dec-2026).
 
+- **Rekenpuzzel** (EN *Sum Grid*, section **Logica**, flag `rekenpuzzel` = `"preview"` since 24 Dec 2026:
+  previews and localhost only, `/klassiek/rekenpuzzel/`): the kakuro kind. Fill the white squares with 1 to 9;
+  every run across or down adds up to its sum, no digit twice in a run. 6×6 free, 8×8 and 10×10 in the full
+  version; a phone held upright gets at most seven squares across (40 px at 360 wide), the bigger levels taller
+  instead. Our own generator: exactly one solution, solved by reasoning alone, made in a worker. Pencil marks,
+  undo, hints, the sum helper, "Fouten tonen". Rules and generator `public/js/klassiek/rekenpuzzel.js`, page
+  `rekenpuzzel-app.js`: [docs/design.md](docs/design.md#rekenpuzzel-24-dec-2026).
+
 - **Public since 21 Dec 2026** (Mark, 20 Dec: "De Cortibo uit de store moet op cortibo.nl, net als
   bazibo"). `platform.klassiekPublic: true` in `public/config.json`: https://cortibo.nl is the
   platform, as in the apps. `false` would keep the Klassiek pages and Honeybomb's "Meer puzzels" link

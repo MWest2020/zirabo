@@ -56,6 +56,10 @@ export const HOWTO = {
     nl: ['Elk cijfer één keer per rij en kolom.', 'Het trapje wijst naar het kleinste cijfer.', 'Het potlood: notities aan of uit.'],
     en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
   },
+  rekenpuzzel: {
+    nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
+    en: ['Each run adds up to its sum.', 'No digit twice in a run.', 'Tap a square twice: row or column.'],
+  },
   groeiwoord: {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],
     en: ['Each step: the same letters plus a new one.', 'Tap the letters in order to make a word.', 'Any real word with those letters counts.'],

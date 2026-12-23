@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rekenpuzzel · Cortibo</title>
+  <meta name="description" content="Een kruiswoord van sommen: vul 1 tot 9 in, elke rij en kolom maakt haar som, geen cijfer dubbel.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/rekenpuzzel-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="rekenpuzzel">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#rekenpuzzel"/></svg>
+      <h1>Rekenpuzzel</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Formaat" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <p class="st-rules" id="rules">Vul 1 tot 9 in. Elke rij en kolom telt op tot de som ervoor, geen cijfer dubbel.</p>
+    <main>
+      <div class="kl-panel">
+        <div class="rk-grid" id="grid" role="group" aria-label="Rekenpuzzel"></div>
+      </div>
+    </main>
+    <p class="kl-status rk-line" id="line"><span id="status" aria-live="polite"></span><span class="rk-help" id="helper" hidden></span></p>
+    <div class="sd-pad" id="pad" role="group" aria-label="Cijfers"></div>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="noteBtn" data-icon="note" aria-pressed="false">✎ Notities</button>
+      <button type="button" class="kl-btn" id="eraseBtn" data-icon="erase">Wissen</button>
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint">Hint</button>
+      <button type="button" class="kl-btn" id="helpBtn" data-icon="numbers" aria-pressed="true">Somhulp</button>
+      <button type="button" class="kl-btn" id="errBtn" data-icon="alert" aria-pressed="true">! Fouten tonen</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Rekenpuzzel heeft JavaScript nodig.</p></noscript>
+</body>
+</html>
