@@ -995,8 +995,9 @@ dialog p { margin: 0 0 10px; }
   --rows: 5;
   --g: clamp(3px, 1.2cqw, 5px);
   --rg: clamp(10px, 3.4cqh, 14px);
-  --t: min(calc((var(--bw) - (var(--len) - 1) * var(--g)) / var(--len)), calc((var(--bh) - (var(--rows) - 1) * var(--rg)) / var(--rows)), 68px);
-  --th: min(calc(1.25 * var(--t)), calc((var(--bh) - (var(--rows) - 1) * var(--rg)) / var(--rows)), 68px);
+  --tmax: 68px;
+  --t: min(calc((var(--bw) - (var(--len) - 1) * var(--g)) / var(--len)), calc((var(--bh) - (var(--rows) - 1) * var(--rg)) / var(--rows)), var(--tmax));
+  --th: min(calc(1.25 * var(--t)), calc((var(--bh) - (var(--rows) - 1) * var(--rg)) / var(--rows)), var(--tmax));
   display: grid;
   gap: var(--rg);
   width: calc(var(--len) * var(--t) + (var(--len) - 1) * var(--g));
@@ -1844,7 +1845,8 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .sd-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .kl[data-game] > .sd-pad .sd-num { min-height: 60px; font-size: 1.6rem; border-radius: var(--z-radius); }
   .kl[data-game="trapjes"] > .sd-pad, .kl[data-game="trapjes"] > .sd-pad[data-n] { --pad-n: 3; }
-  .gw-ladder { --g: 8px; --rg: 14px; }
+  /* the wide rail: bigger tiles, so even the shortest ladder (seven across) takes the stage's room */
+  .gw-ladder { --g: 8px; --rg: 14px; --tmax: 84px; }
   .gw-key { height: 60px; border-radius: var(--z-radius); font-size: 1.6rem; }
   /* the status line leads the rail's controls: left to breathe */
   .kl[data-game] > .kl-status { min-height: 1.45em; font-size: 1.125rem; }
