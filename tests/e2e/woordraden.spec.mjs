@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { answerFor, score } from '../../public/js/klassiek/guess.js';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 
 const list = (lang, n) => JSON.parse(readFileSync(new URL(`../../public/klassiek/woordraden/${lang}-${n}.json`, import.meta.url)));

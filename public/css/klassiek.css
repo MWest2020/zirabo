@@ -1176,6 +1176,10 @@ dialog p { margin: 0 0 10px; }
 .ks-key.used .ks-sym { opacity: .42; }
 .ks-key:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--z-sunk); }
 .ks-key:disabled { cursor: default; opacity: .45; }
+/* crossed out by a long press: the player's note that it is not in the code */
+.ks-key { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ks-key.out .ks-sym { opacity: .3; }
+.ks-key.out::after { content: ""; position: absolute; top: 50%; left: 22%; right: 22%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--z-ink); transform: rotate(-35deg); pointer-events: none; }
 .ks-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: 8px; }
 .ks-tools .kl-btn { min-width: 0; padding: 6px 12px; }
 .ks-tools #tryBtn[data-ready="false"] { opacity: .8; }
@@ -2543,12 +2547,18 @@ dialog p { margin: 0 0 10px; }
   --sk-black: #2a2f42;
   --sk-black-line: #0b0d14;
   --sk-black-mark: #efe8da;
+  /* black off the board (the side dots, the taken minis): in the dark theme the board's near-black would sink
+     into the page and leave only the light outline, a hollow piece that reads as white (24 Dec 2026) */
+  --sk-black-solo: var(--sk-black);
+  /* the picked-up piece's square: green, apart from the gold last move and the blue hint (blue on the wine
+     board read as lavender, 24 Dec 2026) */
+  --sk-sel: #3f9a62;
   --sk-side-h: 26px;
 }
 @media (prefers-color-scheme: dark) {
-  :where(:root:not([data-theme="light"])) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; }
+  :where(:root:not([data-theme="light"])) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; --sk-black-solo: #545b78; }
 }
-:where(:root[data-theme="dark"]) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; }
+:where(:root[data-theme="dark"]) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; --sk-black-solo: #545b78; }
 .sk-main { gap: 6px; }
 .kl-panel > .sk-board {
   width: min(var(--bw), calc(var(--bh) - 2 * (var(--sk-side-h) + 6px)), 760px);
@@ -2569,8 +2579,8 @@ dialog p { margin: 0 0 10px; }
 .sk-sq:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; z-index: 4; }
 .sk-sq.last { background: color-mix(in srgb, #f3cf6b 55%, var(--sk-light)); }
 .sk-sq.sk-d.last { background: color-mix(in srgb, #e8b23c 55%, var(--sk-dark)); }
-.sk-sq.sel { background: color-mix(in srgb, var(--z-focus) 40%, var(--sk-light)); }
-.sk-sq.sk-d.sel { background: color-mix(in srgb, var(--z-focus) 40%, var(--sk-dark)); }
+.sk-sq.sel { background: color-mix(in srgb, var(--sk-sel) 55%, var(--sk-light)); }
+.sk-sq.sk-d.sel { background: color-mix(in srgb, var(--sk-sel) 55%, var(--sk-dark)); }
 .sk-sq.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-light)); }
 .sk-sq.sk-d.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-dark)); }
 .sk-sq.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-dark); }
@@ -2587,6 +2597,14 @@ dialog p { margin: 0 0 10px; }
    rank's digit free (a piece's foot is narrow enough to leave the file's letter free) */
 .sk-p { position: absolute; inset: 9% 6% 3%; z-index: 2; pointer-events: none; }
 .sk-p:empty { display: none; }
+/* the edge squares carry a coordinate (12 px at least): their piece steps aside from it, so on a small board (a
+   phone, upright or on its side: 35 to 41 px squares) the digit never grazes the piece; a1 (both) is drawn a little
+   smaller. A big board has room enough: its pieces stay centred */
+@container (max-width: 440px) {
+  .sk-sq:has(> .sk-rank) > .sk-p { inset: 10% 0 3% 18%; }
+  .sk-sq:has(> .sk-file) > .sk-p { inset: 9% 16% 3% 0; }
+  .sk-sq:has(> .sk-rank):has(> .sk-file) > .sk-p { inset: 16% 10% 3% 14%; }
+}
 .sk-pc, .sk-mini { display: block; width: 100%; height: 100%; overflow: visible; }
 .sk-pc .pb, .sk-mini .pb { stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
 .sk-pc .pd, .sk-mini .pd { fill: none; stroke-width: 5.5; stroke-linecap: round; }
@@ -2596,6 +2614,7 @@ dialog p { margin: 0 0 10px; }
 .sk-black .pb { fill: var(--sk-black); stroke: var(--sk-black-line); }
 .sk-black .pd { stroke: var(--sk-black-mark); }
 .sk-black .pe { fill: var(--sk-black-mark); stroke: none; }
+.sk-mini.sk-black .pb { fill: var(--sk-black-solo); }
 .sk-sq.sel .sk-p { transform: translateY(-4%); transition: transform .12s ease; }
 @media (prefers-reduced-motion: reduce) { .sk-sq.sel .sk-p { transform: none; transition: none; } }
 /* the hint: an arrow over the squares */
@@ -2607,7 +2626,7 @@ dialog p { margin: 0 0 10px; }
 .sk-side .sk-who { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .sk-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sk-white-line); }
 .sk-dot.sk-w { background: var(--sk-white); }
-.sk-dot.sk-b { background: var(--sk-black); box-shadow: inset 0 0 0 1.5px var(--sk-black-line); }
+.sk-dot.sk-b { background: var(--sk-black-solo); box-shadow: inset 0 0 0 1.5px var(--sk-black-line); }
 .bs-switch .sk-dot { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 .bs-switch button { display: inline-flex; align-items: center; justify-content: center; }
 .sk-taken { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; color: var(--z-ink-soft); }

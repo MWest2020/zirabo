@@ -57,8 +57,8 @@ export const HOWTO = {
     en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
   },
   kluis: {
-    nl: ['Leg een rij symbolen en tik Probeer.', 'Een stip: goed symbool, goede plek.', 'Een ring: goed symbool, andere plek.'],
-    en: ['Fill a row with symbols and tap Try.', 'A dot: right symbol, right place.', 'A ring: right symbol, wrong place.'],
+    nl: ['Leg een rij symbolen en tik Probeer.', 'Stip: goede plek. Ring: andere plek.', 'Houd een symbool vast om het weg te strepen.'],
+    en: ['Fill a row with symbols and tap Try.', 'Dot: right place. Ring: wrong place.', 'Press and hold a symbol to cross it out.'],
   },
   rekenpuzzel: {
     nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
