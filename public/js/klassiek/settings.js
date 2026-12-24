@@ -7,7 +7,7 @@ import {
 } from './platform.js';
 import {
   $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openCodeCard, runStore,
-  wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE,
+  wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE, ONE_CODE_SETTINGS, OTHER_APPS_TIP,
 } from './shell.js';
 import { countLine } from './devices.js';
 import { startLang, tx, lang, keptLang, saveLang } from './lang.js';
@@ -277,8 +277,10 @@ function renderFull(cfg, host) {
   }
   if (mode === 'code') {
     // KISS: for the eye in the popover of "Ik heb al een code"; a screen reader still hears it
-    box.append(h('p', { class: kiss ? 'kl-hint sr-only' : 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
-    const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? 'Ook een Bazibo-code' : null }, 'Ik heb al een code');
+    // with 'code-andere-apps' no single app named (Mark's mail of 24 Dec 2026, "Niet 1 app noemen")
+    const others = flagOn(cfg, 'code-andere-apps', host);
+    box.append(h('p', { class: kiss ? 'kl-hint sr-only' : 'kl-hint' }, others ? ONE_CODE_SETTINGS : 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
+    const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? (others ? OTHER_APPS_TIP : 'Ook een Bazibo-code') : null }, 'Ik heb al een code');
     has.addEventListener('click', () => openCodeCard({ cfg, host }, { after: again }));
     box.append(h('div', { class: 'kl-actions' }, btn, has));
     return;

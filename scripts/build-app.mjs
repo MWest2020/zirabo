@@ -52,7 +52,8 @@ export function appPage(html, file = 'page', csp = APP_CSP) {
 
 /**
  * The app's config: the website's payment link and the comments (which name it) removed, and every
- * 'preview' flag decided: 'on' in a test build (`testFlags`), else 'off'. 'on' and 'off' stay.
+ * 'preview' and 'web' flag decided: 'on' in a test build (`testFlags`), else 'off' ('web' is the website's only:
+ * the store forms still say "no data"). 'on' and 'off' stay.
  */
 export function appConfig(cfg, { testFlags = false } = {}) {
   const strip = (v) => {
@@ -67,7 +68,7 @@ export function appConfig(cfg, { testFlags = false } = {}) {
   }
   if (out.platform?.flags) {
     for (const [name, v] of Object.entries(out.platform.flags)) {
-      out.platform.flags[name] = v === 'on' || (v === 'preview' && testFlags) ? 'on' : 'off';
+      out.platform.flags[name] = v === 'on' || ((v === 'preview' || v === 'web') && testFlags) ? 'on' : 'off';
     }
   }
   return out;

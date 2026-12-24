@@ -159,6 +159,9 @@ vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds
 
 1. **Release notes**: `store/release/<x.y.z>.json`, nl-NL and en-US, at most 500 characters each; the
    English proofread (agy).
+   **Code flags**: a code flag (`code-tellen`, `code-ophalen`, `apparaten-vergeten`) reaches a store build only
+   as `"on"` (`"web"` and `"preview"` are `"off"` there); before one goes `"on"`, Play Data safety and App
+   Privacy are changed (store/forms.md step 11). `code-tellen` is `"web"` since 24 Dec 2026.
 2. **Build**: the workflow `android` (signed AAB, the next version code: `play-internal.py --next-code`),
    for iOS `ios.yml` (docs/how-to/ios.md). Note the commit the build came from.
 3. **Internal testing**: `scripts/play-internal.py --aab … --version-code … --commit`.

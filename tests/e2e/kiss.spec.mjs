@@ -186,7 +186,8 @@ test('the unlock card and the code card are short', async ({ page }) => {
   await expect(dlg.locator('p')).toHaveCount(1);
   await page.locator('#codeStart').click();
   await expect(dlg.locator('.kl-steps li')).toHaveText(['Betaal €1 bij Stripe.', 'Je code staat op het scherm en in je mail.', 'Plak hem hieronder.']);
-  await expect(dlg).toContainText('Een Bazibo-code werkt ook.');
+  await expect(dlg).toContainText('Een code van onze andere apps werkt ook.'); // code-andere-apps 'on': no single app named
+  await expect(dlg).not.toContainText('Een Bazibo-code werkt ook.');
   await expect(dlg.locator('#payLink')).toBeVisible();
   await expect(dlg.locator('#codeInput')).toBeVisible();
 });

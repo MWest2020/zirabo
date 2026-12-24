@@ -92,6 +92,10 @@ if (typeof document !== 'undefined' && testUnlocked(globalThis.location?.hostnam
 //   "preview"  on the website's previews and localhost only (isPreviewHost); never on the public
 //              domain, and in the Android app only when the app was built with test flags
 //              (scripts/build-app.mjs writes "on" or "off" into the app's config for every "preview").
+//   "web"      on the website (the public domain too, previews, localhost), never in the app: Mark's "live" for
+//              the website while the store forms (store/forms.md step 11, App Privacy) still say "no data", so the
+//              store builds keep it off (scripts/build-app.mjs writes "off"; "on" in a test build). code-tellen since
+//              24 Dec 2026 (Mark: "Code live").
 //   "on"       everywhere: only after Mark's "live" and the store forms (store/forms.md).
 
 export const FLAGS = Object.freeze(['code-tellen', 'code-ophalen', 'apparaten-vergeten']);
@@ -103,6 +107,7 @@ export function flagOn(cfg, name, hostname) {
   if (typeof forced === 'boolean') return forced;
   const v = cfg?.platform?.flags?.[name];
   if (v === 'on') return true;
+  if (v === 'web') return !isNativeApp();
   if (v === 'preview') return !isNativeApp() && isPreviewHost(hostname);
   return false;
 }
