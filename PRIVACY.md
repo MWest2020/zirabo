@@ -4,7 +4,7 @@ The same text as https://cortibo.nl/privacy/ (`public/privacy/index.html`). [Ned
 
 ## Privacybeleid van Cortibo
 
-Laatst bijgewerkt: 21 december 2026.
+Laatst bijgewerkt: 24 december 2026.
 
 Cortibo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android,
 iPhone en iPad, en op de site. Cortibo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
@@ -15,7 +15,7 @@ Kort gezegd: **Cortibo verzamelt geen gegevens over jou.**
 - Geen account, geen inloggen, geen naam of e-mailadres nodig.
 - Geen reclame, geen analytics, geen trackers, geen cookies.
 - De puzzels sturen niets over internet: geen gegevens naar ons en niet naar anderen. Ze laden niets
-  van andere servers en werken ook zonder internet. Alleen in testversies gaat een code naar onze server (zie "Een code op meer apparaten").
+  van andere servers en werken ook zonder internet. Alleen een code gaat op de site naar onze server (zie "Een code op meer apparaten").
 
 ### Wat op je apparaat blijft
 
@@ -29,19 +29,19 @@ je de sitegegevens in je browser), dan is het weg.
 
 In de Android-app koop je de volledige versie via Google Play. De betaling regelt Google onder het
 eigen privacybeleid van Google; de app hoort alleen of de aankoop van jou is. Een code die je al hebt,
-controleert de app of de site op je apparaat zelf: in de gewone app en op de site gaat de code niet over
-internet.
+controleert de app of de site op je apparaat zelf. In de gewone app gaat de code niet over internet; op de
+site telt onze server hem één keer (hieronder).
 
 In de iPhone- en iPad-app koop je de volledige versie via de App Store. De betaling regelt Apple onder
 het eigen privacybeleid van Apple; de app hoort alleen of de aankoop van jou is. Ook daar blijft je
 voortgang op je toestel.
 
-### Een code op meer apparaten (nu alleen in testversies)
+### Een code op meer apparaten
 
-In testversies van de app en de site, nog niet in de gewone app of op de openbare site, telt Cortibo
-op hoeveel apparaten een code wordt gebruikt. Een code werkt op 10 apparaten in de app waar hij
+Op de site telt Cortibo op hoeveel apparaten een code wordt gebruikt; in de gewone app nog niet (in
+testversies van de app wel). Een code werkt op 10 apparaten in de app waar hij
 gekocht is en op 3 apparaten in elk van onze andere apps; een Bazibo-code dus op 3 apparaten in
-Cortibo. Je kunt oude apparaten zelf weghalen.
+Cortibo. Oude apparaten zelf weghalen kan nu alleen in testversies.
 
 Daarvoor stuurt de app of de site één keer de code, een willekeurig apparaatnummer en de naam van de
 app ("zirabo", de eerdere naam van Cortibo) naar onze server, api.westerweel.work. Het apparaatnummer maakt de app zelf met
@@ -87,7 +87,7 @@ browsergegevens te wissen. Verandert dit beleid, dan staat de nieuwe versie hier
 
 ## Cortibo privacy policy
 
-Last updated: 21 December 2026.
+Last updated: 24 December 2026.
 
 Cortibo is a set of daily puzzles (Honeybomb, word search, sudoku), as an app for Android,
 iPhone and iPad, and on the site. Cortibo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
@@ -98,7 +98,7 @@ iPhone and iPad, and on the site. Cortibo is made by Mark Westerweel, [Westerwee
 - No account, no sign-in, no name or email address needed.
 - No ads, no analytics, no trackers, no cookies.
 - The puzzles send nothing over the internet: no data to us and none to anyone else. They load
-  nothing from other servers and also work offline. Only in test versions does a code go to our server (see "A code on more devices").
+  nothing from other servers and also work offline. Only a code goes to our server, on the site (see "A code on more devices").
 
 ### What stays on your device
 
@@ -112,19 +112,19 @@ your own Google account; Google handles that under your account and we cannot se
 
 In the Android app you buy the full version through Google Play. Google handles the payment under
 Google's own privacy policy; the app only learns whether you own the purchase. A code you already
-have is checked by the app or the site on your device itself: in the regular app and on the site the
-code is not sent over the internet.
+have is checked by the app or the site on your device itself. In the regular app the code is not sent
+over the internet; on the site our server counts it once (below).
 
 In the iPhone and iPad app you buy the full version through the App Store. Apple handles the payment
 under Apple's own privacy policy; the app only learns whether you own the purchase. There too your
 progress stays on your device.
 
-### A code on more devices (only in test versions for now)
+### A code on more devices
 
-In test versions of the app and the site, not yet in the regular app or on the public site, Cortibo
-counts on how many devices a code is used. A code works on 10 devices in the app where it was bought
-and on 3 devices in each of our other apps; so a Bazibo code works on 3 devices in Cortibo. You can
-remove old devices yourself.
+On the site Cortibo counts on how many devices a code is used; in the regular app not yet (in test
+versions of the app it does). A code works on 10 devices in the app where it was bought and on 3
+devices in each of our other apps; so a Bazibo code works on 3 devices in Cortibo. Removing old
+devices yourself is only possible in test versions for now.
 
 For this the app or the site sends, once, the code, a random device number and the app's name
 ("zirabo", Cortibo's earlier name) to our server, api.westerweel.work. The app makes the device number itself, at random; it

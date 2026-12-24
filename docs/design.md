@@ -505,9 +505,13 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
 - **Flag values.** `"off"`; `"preview"`: on the website's previews and localhost only, and in the app
   only in a test build (`ZIRABO_TEST_FLAGS=1 node scripts/build-app.mjs`, or the workflow `android`'s
   input `test_flags`: `scripts/build-app.mjs` writes `"on"` or `"off"` for every `"preview"` into the
-  app's config); `"on"`: everywhere. All three are `"preview"`. Going live: Play Data safety first
-  (store/forms.md step 11), then `"on"`, the main CSP in `public/_headers` (a unit test fails until it
-  allows the addresses of the flags that are on) and the privacy page's "testversies" sentences.
+  app's config); `"web"`: on the website (the public domain too), never in a store build (`build-app.mjs`
+  writes `"off"`, `"on"` in a test build); `"on"`: everywhere. **`code-tellen` is `"web"` since 24 Dec 2026**
+  (Mark's mail: "Code live"): cortibo.nl counts a code, the store builds do not until the forms change; the
+  other two are `"preview"`. Going live in the apps: Play Data safety and App Privacy first (store/forms.md
+  step 11, `PrivacyInfo.xcprivacy`; `tests/unit/ios.test.mjs` fails on a code flag `"on"`), then `"on"`;
+  the main CSP in `public/_headers` allows the address of each flag that is `"on"` or `"web"` (a unit test
+  checks it) and the privacy page says what is counted where.
 - **Never in the way.** Only 409 `limit`, 403 `revoked` and 400 `invalid` refuse a code at entry.
   Anything else (no network, 5 s without an answer, 429, 5xx, 503 `off`, 403 `origin`) opens it and
   marks it `pending`; the next start counts it once more in the background, and a `limit` or `revoked`
@@ -569,7 +573,9 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   which sell the code (Google Play Payments policy section 4: no "buttons, links, messaging ... or other calls to
   action" that lead to another payment method; App Store 3.1.1(a)/3.1.3), so `scripts/build-app.mjs` removes
   `codePage` from the app's config and `FORBIDDEN` fails an app build that carries the address. Nothing is loaded
-  from the page; `"preview"` until Mark's "live".
+  from the page. `"on"` since 24 Dec 2026 (Mark's mail: "Code live"): with it the website's lines before a code
+  name no single app either ("Een code van onze andere apps werkt ook.", `ONE_CODE_BEFORE`, `ONE_CODE_SETTINGS`,
+  `OTHER_APPS_TIP` in `shell.js`); without the flag they say "Bazibo" as before.
 
 
 ## The home in sections, and new games behind flags (16 Dec 2026)
