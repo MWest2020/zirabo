@@ -303,6 +303,12 @@ function trayAt(g, side, k) {
 }
 
 /** Builds the board for its box: the frame, the fields, the points, the bar and the trays; then the tap targets. */
+/** The stage's and the board's sizes: the board is drawn again when they change. */
+function boxSizes() {
+  const main = document.querySelector('.kl > main');
+  return `${main?.clientWidth}x${main?.clientHeight}:${$('board').clientWidth}x${$('board').clientHeight}`;
+}
+
 function build() {
   const board = $('board');
   const panel = $('panel');
@@ -315,6 +321,7 @@ function build() {
   if (!w || !hh) return;
   const g = geometry(w, hh, land);
   st.geo = g;
+  st.drawnFor = boxSizes();
   const s = $('svg');
   s.setAttribute('viewBox', `0 0 ${w} ${hh}`);
   s.setAttribute('width', String(w));
@@ -1035,16 +1042,16 @@ function bindBoard() {
     if (e.key === 'Escape' && st.sel !== null) { st.sel = null; render(); turnLine(); }
   });
   // the board measures its box: drawn again when the box changes (a turned phone, a resized window)
-  let last = '';
   const redo = () => {
-    const main = document.querySelector('.kl > main');
-    const key = `${main?.clientWidth}x${main?.clientHeight}:${$('board').clientWidth}x${$('board').clientHeight}`;
-    if (key === last) return;
-    last = key;
+    // drawn for these sizes already (build keeps them): nothing to do
+    if (boxSizes() === st.drawnFor) return;
+    // the point the keyboard is on keeps the focus through the new drawing (its button is made again)
+    const had = document.activeElement?.closest?.('.bg-hit')?.dataset.p;
     build();
     // a new drawing: the checkers' elements start where they are (no slide across the board)
     $('checkers').textContent = '';
     render();
+    if (had !== undefined) hits.querySelector(`[data-p="${had}"]`)?.focus({ preventScroll: true });
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(redo).observe(document.querySelector('.kl > main'));
   window.addEventListener('resize', redo);
