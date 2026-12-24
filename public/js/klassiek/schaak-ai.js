@@ -382,6 +382,7 @@ function quiesce(s, alpha, beta, ctx, qdepth) {
   const stand = evaluate(s.board, s.turn);
   if (stand >= beta || qdepth <= 0) return stand;
   if (stand > alpha) alpha = stand;
+  let best = stand;
   const me = s.turn;
   const moves = order(pseudoMoves(s, [], true), ctx, 63, -1);
   for (const m of moves) {
@@ -394,10 +395,13 @@ function quiesce(s, alpha, beta, ctx, qdepth) {
     }
     const score = -quiesce(s, -beta, -alpha, ctx, qdepth - 1);
     unmk(s, m, u);
-    if (score >= beta) return score;
-    if (score > alpha) alpha = score;
+    if (score > best) {
+      best = score;
+      if (score >= beta) return score;
+      if (score > alpha) alpha = score;
+    }
   }
-  return alpha;
+  return best;
 }
 
 /** Does the side to move have more than a king and pawns (a null move is safe only then)? */
@@ -568,7 +572,9 @@ export function analyse(pos, level, rand = Math.random, opts = {}) {
           if (best === -INF) score = -search(s, depth - 1, -INF, INF, ctx, 1, true);
           else {
             score = -search(s, depth - 1, -floor - 1, -floor, ctx, 1, true);
+            // no better than the floor: out of the running (its score is only a bound, it must never tie)
             if (score > floor) score = -search(s, depth - 1, -INF, -floor, ctx, 1, true);
+            else score = -INF;
           }
         } finally {
           keys.pop();
@@ -590,6 +596,7 @@ export function analyse(pos, level, rand = Math.random, opts = {}) {
       }
       bestMoves = found;
       bestScore = best;
+      if (opts.trace) opts.trace.push(scored.map(([m, v]) => [m.from, m.to, v]));
       done = depth;
       prev = encode(scored.reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
       if (Math.abs(best) >= MATE - 1000) break; // a sure mate, for either side: no need to look further
@@ -609,4 +616,11 @@ export function chooseMove(pos, level, rand = Math.random, opts = {}) {
 /** The hint: the move Normaal would play, without its noise. */
 export function hintMove(pos, rand = Math.random, opts = {}) {
   return chooseMove(pos, HINT_LEVEL, rand, { noise: 0, ...opts });
+}
+
+/** The key after a move, kept up to date move by move as the search does (the tests compare it with hashOf). */
+export function keyAfter(pos, m) {
+  const s = hashOf(workCopy(pos));
+  mk(s, m);
+  return { lo: s.lo, hi: s.hi };
 }

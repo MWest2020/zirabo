@@ -66,7 +66,7 @@ export const HOWTO = {
   },
   schaak: {
     nl: ['Tik een stuk, dan waar het heen mag.', 'Pion aan de overkant: kies een stuk.', 'Schaakmat wint; pat of herhaling: remise.'],
-    en: ['Tap a piece, then where it may go.', 'A pawn on the far side: pick a piece.', 'Checkmate wins; stalemate or repeats: draw.'],
+    en: ['Tap a piece, then where to move it.', 'Pawn on the last rank: pick a piece.', 'Checkmate wins; stalemate, repetition: draw.'],
   },
   dammen: {
     nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, ook achteruit: zoveel je kunt.', 'Een dam vliegt over de hele lijn.'],

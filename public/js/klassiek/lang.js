@@ -89,7 +89,7 @@ export const EN = {
   'Schaak · Cortibo': 'Chess · Cortibo',
   'Schaak heeft JavaScript nodig.': 'Chess needs JavaScript.',
   'Schaak tegen de computer.': 'Chess against the computer.',
-  'Schaakbord. Pijltjes kiezen een veld, Enter of spatie pakt een stuk of zet het neer, Escape laat los.': 'Chessboard. Arrows pick a square, Enter or space picks up a piece or puts it down, Escape lets go.',
+  'Schaakbord. Pijltjes kiezen een veld, Enter of spatie pakt een stuk of zet het neer, Escape laat los.': 'Chessboard. Arrow keys select a square, Enter or space picks up a piece or puts it down, Escape releases it.',
   'Speel als': 'Play as',
   'Wit': 'White',
   'Zwart': 'Black',

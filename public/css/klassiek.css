@@ -2420,10 +2420,13 @@ dialog p { margin: 0 0 10px; }
 }
 
 /* ---------- Schaak (flag 'schaak', 'preview'; Mark, 24 Dec 2026) ----------
-   A calm board in two tones of the game's wine red (not a tournament green or wood), Cortibo's own solid pieces
-   (schaak-pieces.js) with one outline, coordinates in the game's ink on both tones (sized from the board, with
-   a floor). A picked piece's squares get a dot, a capture a ring; the last move is tinted, a king in check glows,
-   the hint is an arrow. The two sides above and under the board: who, whose turn, what each has taken. */
+   A calm board in two tones of the game's wine red (not a tournament green or wood), Cortibo's own pieces
+   (schaak-pieces.js): each one silhouette with one outline around it and one mark at most. In the dark theme too
+   the light squares are the lighter tone (h1 is a light square), and the black pieces get a light outline.
+   Coordinates in the game's ink on both tones (sized from the board, with a floor), tight in their corners: the
+   pieces stand a little low and on a narrow foot so that they leave both free. A picked piece's squares get a
+   dot, a capture a ring behind the piece; the last move is tinted honey, a king in check glows, the hint is an
+   arrow. The two sides above and under the board: who, whose turn, what each has taken. */
 [data-game="schaak"] {
   --sk-light: color-mix(in srgb, var(--accent-soft) 50%, #fbf6ee);
   --sk-dark: color-mix(in srgb, var(--accent) 42%, #efe4dc);
@@ -2436,9 +2439,9 @@ dialog p { margin: 0 0 10px; }
   --sk-side-h: 26px;
 }
 @media (prefers-color-scheme: dark) {
-  :where(:root:not([data-theme="light"])) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent-soft) 70%, #4a4450); --sk-dark: color-mix(in srgb, var(--accent) 46%, #2e2a32); --sk-black-line: #d6cdbf; }
+  :where(:root:not([data-theme="light"])) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; }
 }
-:where(:root[data-theme="dark"]) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent-soft) 70%, #4a4450); --sk-dark: color-mix(in srgb, var(--accent) 46%, #2e2a32); --sk-black-line: #d6cdbf; }
+:where(:root[data-theme="dark"]) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; }
 .sk-main { gap: 6px; }
 .kl-panel > .sk-board {
   width: min(var(--bw), calc(var(--bh) - 2 * (var(--sk-side-h) + 6px)), 760px);
@@ -2457,28 +2460,29 @@ dialog p { margin: 0 0 10px; }
 /* two quick taps (a piece, then its square) are two moves, never a double-tap zoom */
 .sk-board, .sk-sq { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .sk-sq:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; z-index: 4; }
-.sk-sq.last { background: color-mix(in srgb, #f0c95a 45%, var(--sk-light)); }
-.sk-sq.sk-d.last { background: color-mix(in srgb, #e9b84a 45%, var(--sk-dark)); }
-.sk-sq.sel { background: color-mix(in srgb, var(--z-focus) 34%, var(--sk-light)); }
-.sk-sq.sk-d.sel { background: color-mix(in srgb, var(--z-focus) 34%, var(--sk-dark)); }
-.sk-sq.hint { background: color-mix(in srgb, var(--z-focus) 22%, var(--sk-light)); }
-.sk-sq.sk-d.hint { background: color-mix(in srgb, var(--z-focus) 22%, var(--sk-dark)); }
+.sk-sq.last { background: color-mix(in srgb, #f3cf6b 55%, var(--sk-light)); }
+.sk-sq.sk-d.last { background: color-mix(in srgb, #e8b23c 55%, var(--sk-dark)); }
+.sk-sq.sel { background: color-mix(in srgb, var(--z-focus) 40%, var(--sk-light)); }
+.sk-sq.sk-d.sel { background: color-mix(in srgb, var(--z-focus) 40%, var(--sk-dark)); }
+.sk-sq.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-light)); }
+.sk-sq.sk-d.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-dark)); }
 .sk-sq.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-dark); }
 .sk-sq.sk-l.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-light); }
 /* where the picked piece may go: a dot; a piece it may take: a ring around it */
 .sk-sq.target::before, .sk-sq.cap::before { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 50%; pointer-events: none; z-index: 3; }
 .sk-sq.target::before { width: 28%; height: 28%; background: var(--accent-ink); box-shadow: 0 0 0 2px var(--z-surface); }
-.sk-sq.cap::before { width: 88%; height: 88%; box-shadow: inset 0 0 0 calc(2px + .5cqw) var(--accent-ink), 0 0 0 2px var(--z-surface); }
+.sk-sq.cap::before { z-index: 1; width: 92%; height: 92%; box-shadow: inset 0 0 0 calc(1.5px + .45cqw) var(--accent-ink), 0 0 0 1.5px var(--z-surface); }
 /* the coordinates: the rank in the top left of the left column, the file in the bottom right of the foot row */
 .sk-rank, .sk-file { position: absolute; z-index: 1; font-size: clamp(12px, 3.3cqw, 17px); font-weight: 750; line-height: 1; pointer-events: none; font-variant-numeric: tabular-nums; }
-.sk-rank { top: 3px; left: 3px; }
-.sk-file { right: 3px; bottom: 2px; }
-/* a piece: the whole square less a margin, above the coordinates */
-.sk-p { position: absolute; inset: 5%; z-index: 2; pointer-events: none; }
+.sk-rank { top: 2px; left: 2px; }
+.sk-file { right: 2px; bottom: 1px; }
+/* a piece: the square less a margin, above the coordinates; it stands a little low, which keeps the corner of the
+   rank's digit free (a piece's foot is narrow enough to leave the file's letter free) */
+.sk-p { position: absolute; inset: 9% 6% 3%; z-index: 2; pointer-events: none; }
 .sk-p:empty { display: none; }
 .sk-pc, .sk-mini { display: block; width: 100%; height: 100%; overflow: visible; }
-.sk-pc .pb, .sk-mini .pb { stroke-width: 4.5; stroke-linejoin: round; paint-order: stroke; }
-.sk-pc .pd, .sk-mini .pd { fill: none; stroke-width: 4.5; stroke-linecap: round; }
+.sk-pc .pb, .sk-mini .pb { stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+.sk-pc .pd, .sk-mini .pd { fill: none; stroke-width: 5.5; stroke-linecap: round; }
 .sk-white .pb { fill: var(--sk-white); stroke: var(--sk-white-line); }
 .sk-white .pd { stroke: var(--sk-white-line); }
 .sk-white .pe { fill: var(--sk-white-line); stroke: none; }

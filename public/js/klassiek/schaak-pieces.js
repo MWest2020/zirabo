@@ -1,18 +1,19 @@
-// Schaak's pieces: Cortibo's own set, drawn from plain shapes (no other set copied). Solid silhouettes with one
-// outline and few inner marks, so they read at 40 px squares on a 360 px phone. Every piece stands on the same
-// rounded foot; `.pb` is a piece's body (its colour from the CSS: --sk-top, outline --sk-line), `.pd` an inner
-// mark in the other tone (--sk-mark). viewBox 0 0 100 100.
+// Schaak's pieces: Cortibo's own set, drawn from plain shapes (no other set copied). Each piece is ONE silhouette:
+// a ball, a block, a drop, a thimble or a cup grown together with the same rounded foot, all in a single path, so
+// the outline (drawn under the fill, CSS paint-order) runs around the whole piece and never through it. One inner
+// mark at most: the tower's slit, the drop's slash, the horse's eye, the queen's jewel, the king's band. They read
+// at 38 px squares on a 360 px phone and as 17 px minis. `.pb` is the body (its colour from the CSS), `.pd` an
+// inner mark in the other tone, `.pe` a filled mark. A gap in a silhouette (the tower's notches) is at least 11
+// wide: the outline takes 3.5 from each side. viewBox 0 0 100 100.
 import { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING } from './schaak.js';
 
-const FOOT = '<rect class="pb" x="22" y="78" width="56" height="13" rx="6.5"/>';
-
 export const SHAPES = Object.freeze({
-  [PAWN]: '<circle class="pb" cx="50" cy="32" r="13.5"/><path class="pb" d="M39 50c3-3 19-3 22 0l8 28H31z"/>' + FOOT,
-  [ROOK]: '<path class="pb" d="M27 20h10v8h6.5v-8h13v8H63v-8h10v19l-7 6v33H34V45l-7-6z"/><path class="pd" d="M37 47h26"/>' + FOOT,
-  [KNIGHT]: '<path class="pb" d="M31 78c0-13 5-21 13-27-6 0-12 3-16 6-5-3-6-10-2-16l14-15 2-12 8 8c17 2 27 16 25 56z"/><circle class="pd pe" cx="47" cy="31" r="3.6"/><path class="pd" d="M58 26c8 6 12 16 12 30"/>' + FOOT,
-  [BISHOP]: '<circle class="pb" cx="50" cy="15" r="6"/><path class="pb" d="M50 21c14 9 19 25 11 37l5 20H34l5-20c-8-12-3-28 11-37z"/><path class="pd" d="M45 45l12-12"/>' + FOOT,
-  [QUEEN]: '<circle class="pb" cx="24" cy="27" r="6"/><circle class="pb" cx="50" cy="16" r="6"/><circle class="pb" cx="76" cy="27" r="6"/><path class="pb" d="M25 34l13 20 12-30 12 30 13-20-9 44H34z"/><path class="pd" d="M37 64h26"/>' + FOOT,
-  [KING]: '<path class="pb" d="M45.5 6h9v8h8v9h-8v9h-9v-9h-8v-9h8z"/><path class="pb" d="M50 34c22-6 34 12 16 44H34C16 46 28 28 50 34z"/><path class="pd" d="M37 64h26"/>' + FOOT,
+  [PAWN]: '<path class="pb" d="M35 37a15 15 0 1 1 30 0a15 15 0 1 1-30 0zM41 54h18l9 25H32zM33.5 77h33a6.5 6.5 0 0 1 6.5 6.5a6.5 6.5 0 0 1-6.5 6.5h-33a6.5 6.5 0 0 1-6.5-6.5a6.5 6.5 0 0 1 6.5-6.5z"/>',
+  [ROOK]: '<path class="pb" d="M28 79V24h7.5v11H46V24h8v11h10.5V24H72v55zM33.5 77h33a6.5 6.5 0 0 1 6.5 6.5a6.5 6.5 0 0 1-6.5 6.5h-33a6.5 6.5 0 0 1-6.5-6.5a6.5 6.5 0 0 1 6.5-6.5z"/><path class="pd" d="M50 52v12"/>',
+  [KNIGHT]: '<path class="pb" d="M33 79c0-11 4-19 12-25l-12 3c-6 1-10-4-8-9l2-6c1-3 2-4 4-6l17-14 1-13 11 10c13 4 20 22 16 60zM33.5 77h33a6.5 6.5 0 0 1 6.5 6.5a6.5 6.5 0 0 1-6.5 6.5h-33a6.5 6.5 0 0 1-6.5-6.5a6.5 6.5 0 0 1 6.5-6.5z"/><circle class="pd pe" cx="46" cy="34" r="4.2"/>',
+  [BISHOP]: '<path class="pb" d="M38 79c-5-8-9-16-9-26 0-14 9-27 21-41 12 14 21 27 21 41 0 10-4 18-9 26zM33.5 77h33a6.5 6.5 0 0 1 6.5 6.5a6.5 6.5 0 0 1-6.5 6.5h-33a6.5 6.5 0 0 1-6.5-6.5a6.5 6.5 0 0 1 6.5-6.5z"/><path class="pd" d="M44 52l12-12"/>',
+  [QUEEN]: '<path class="pb" d="M23 31a6 6 0 1 1 12 0a6 6 0 1 1-12 0zM43.5 20a6.5 6.5 0 1 1 13 0a6.5 6.5 0 1 1-13 0zM65 31a6 6 0 1 1 12 0a6 6 0 1 1-12 0zM28 34l12 16 10-27 10 27 12-16-6 45H34zM33.5 77h33a6.5 6.5 0 0 1 6.5 6.5a6.5 6.5 0 0 1-6.5 6.5h-33a6.5 6.5 0 0 1-6.5-6.5a6.5 6.5 0 0 1 6.5-6.5z"/><circle class="pd pe" cx="50" cy="63" r="4.5"/>',
+  [KING]: '<path class="pb" d="M48.5 6h3a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3v-23a3 3 0 0 1 3-3zM39 14h22a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-22a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3zM50 33c18 0 26 9 24 21l-6 25H32l-6-25c-2-12 6-21 24-21zM33.5 77h33a6.5 6.5 0 0 1 6.5 6.5a6.5 6.5 0 0 1-6.5 6.5h-33a6.5 6.5 0 0 1-6.5-6.5a6.5 6.5 0 0 1 6.5-6.5z"/><path class="pd" d="M39 60h22"/>',
 });
 
 /** A piece as an SVG (kind 1..6, color 1 white or 2 black). */

@@ -184,7 +184,7 @@ function render() {
     const p = pos.board[i];
     const t = targets.get(i);
     const cls = ['sk-sq', isLight(i) ? 'sk-l' : 'sk-d', lastSq.has(i) && 'last', hintSq.has(i) && 'hint', i === st.sel && 'sel',
-      t && (t.captured ? 'cap' : 'target'), i === checked && 'check', movable.has(i) && 'can'].filter(Boolean).join(' ');
+      t && (t.captured && p ? 'cap' : 'target'), i === checked && 'check', movable.has(i) && 'can'].filter(Boolean).join(' ');
     // only what changed is touched: a square's content swapped during a tap makes mobile Safari drop the click
     if (el.className !== cls) el.className = cls;
     const tab = i === st.cursor ? 0 : -1;
@@ -264,7 +264,7 @@ function taken() {
     if (el.dataset.k === key) return;
     el.dataset.k = key;
     el.innerHTML = victims.map((k) => pieceSvg(k, other(by), 'sk-mini')).join('') + (lead > 0 ? `<b class="sk-lead">+${lead}</b>` : '');
-    el.setAttribute('aria-label', victims.length ? tx(`${victims.length} genomen`, `${victims.length} taken`) : '');
+    el.setAttribute('aria-label', victims.length ? tx(`${victims.length} genomen`, `${victims.length} captured`) : '');
   };
   draw('youTaken', st.you);
   draw('themTaken', st.cpu);
@@ -314,7 +314,7 @@ function tap(i) {
   st.sel = -1;
   render();
   if (p && colorOf(p) === st.you) {
-    status(isCheck(st.game.pos) ? tx('Je staat schaak: dit stuk helpt niet.', 'You are in check: this piece cannot help.') : tx('Dit stuk kan nu niet zetten.', 'This piece cannot move now.'));
+    status(isCheck(st.game.pos) ? tx('Je staat schaak: dit stuk helpt niet.', 'You are in check: this piece has no legal moves.') : tx('Dit stuk kan nu niet zetten.', 'This piece has no legal moves.'));
   }
 }
 
@@ -341,10 +341,10 @@ function choosePromotion(options) {
     box.append(b);
   }
   const cancel = h('button', { type: 'button', class: 'sk-promo-x', 'aria-label': tx('Terug', 'Back') }, '×');
-  cancel.addEventListener('click', (e) => { e.stopPropagation(); closePromotion(); render(); });
+  cancel.addEventListener('click', (e) => { e.stopPropagation(); closePromotion(); st.sel = -1; render(); });
   box.append(cancel);
   box.hidden = false;
-  status(tx('Je pion is aan de overkant: kies een stuk.', 'Your pawn has reached the far side: choose a piece.'));
+  status(tx('Je pion is aan de overkant: kies een stuk.', 'Your pawn has reached the last rank: choose a piece to promote to.'));
   box.querySelector('button')?.focus();
 }
 
@@ -429,7 +429,7 @@ function bindTools() {
     // the move the Normaal computer would play for you, in the worker
     st.hinting = true;
     st.sel = -1;
-    status(tx('Even kijken…', 'Looking…'));
+    status(tx('Even kijken…', 'Thinking…'));
     render();
     const job = ++st.job;
     st.thinker.ask(job, { moves: st.moves.slice(), level: 'normaal', hint: true, seed: seedOf(st.ctx.pick.seed, 1000 + st.moves.length) }).then((move) => {
@@ -502,7 +502,7 @@ function bindKeys() {
     if (e.key === 'Escape' && st.sel >= 0) { st.sel = -1; status(''); render(); }
   });
   $('promo').addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.stopPropagation(); closePromotion(); render(); board.querySelector(`[data-sq="${st.cursor}"]`)?.focus(); }
+    if (e.key === 'Escape') { e.stopPropagation(); closePromotion(); st.sel = -1; render(); board.querySelector(`[data-sq="${st.cursor}"]`)?.focus(); }
   });
 }
 
@@ -528,9 +528,9 @@ function finish(fresh) {
   const title = o?.draw ? tx('Remise', 'Draw') : won ? tx('Gewonnen', 'You won') : tx('Verloren', 'You lost');
   const why = {
     mate: won ? tx('Schaakmat: de computer kan niets meer.', 'Checkmate: the computer has no way out.') : tx('Schaakmat: je koning kan nergens heen.', 'Checkmate: your king has no way out.'),
-    stalemate: tx('Pat: wie aan zet is kan niet zetten, maar staat niet schaak.', 'Stalemate: the side to move has no move but is not in check.'),
-    material: tx('Te weinig stukken om nog mat te zetten.', 'Too little material left to checkmate.'),
-    repeat: tx('Dezelfde stand voor de derde keer.', 'The same position for the third time.'),
+    stalemate: tx('Pat: wie aan zet is kan niet zetten, maar staat niet schaak.', 'Stalemate: the side to move has no legal moves, but is not in check.'),
+    material: tx('Te weinig stukken om nog mat te zetten.', 'Insufficient material to checkmate.'),
+    repeat: tx('Dezelfde stand voor de derde keer.', 'Threefold repetition: the same position three times.'),
     fifty: tx(`${FIFTY_PLIES / 2} zetten zonder slaan of pionzet.`, `${FIFTY_PLIES / 2} moves without a capture or a pawn move.`),
     resign: tx('Je hebt opgegeven.', 'You resigned.'),
   }[o?.reason] ?? '';
