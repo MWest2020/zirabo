@@ -516,8 +516,8 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
 - **Clear about it** (Mark: "daar moeten we duidelijk over zijn"). Wherever a code is entered or
   shown, once counting is on: with a Bazibo code (also when the issuer does not say the home) "Deze
   Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt oude apparaten zelf weghalen."; with a Cortibo
-  code "Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je
-  kunt oude apparaten zelf weghalen." (English in `devices.js` `wording` and on the privacy page).
+  code "Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app. Je kunt oude
+  apparaten zelf weghalen." (no other app named as an example: Mark, 24 Dec 2026) (English in `devices.js` `wording` and on the privacy page).
   Without the forget flag the last sentence is left out. When the answer carries counts: "Dit apparaat
   is 1 van N (max M)", M being this app's limit from the answer.
 - **Forgetting devices** (Instellingen): "Andere apparaten vergeten"
@@ -557,13 +557,19 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
 
 
 - **Which apps take the code** (flag `code-andere-apps`, Mark 23 Dec 2026: "als mensen hun code opzoeken dan
-  ook vermelden dat het bij andere apps te gebruiken is? En daar een page voor maken op westerweel.work?"). Cortibo
-  already says "Dezelfde code opent ook Bazibo." after a code and in Instellingen. With the flag, the website adds
-  there a link "In welke apps werkt de code?" (EN "Which apps take the code?") to `platform.unlock.codePage`
+  ook vermelden dat het bij andere apps te gebruiken is? En daar een page voor maken op westerweel.work?"; and his
+  mail of 24 Dec 2026: "Deze code werkt bij meerdere apps, zie link. En ook ergens in de over ons pagina in de app.
+  Niet 1 app noemen."). Without the flag Cortibo says "Dezelfde code opent ook Bazibo." after a code and in
+  Instellingen; with it "Deze code werkt in meerdere apps van ons." (`shell.js` `OTHER_APPS`), and Over Cortibo gets
+  "Eén code voor meerdere apps: met de code van de volledige versie open je ook onze andere apps." (`ONE_CODE`,
+  `settings.js` `renderAboutCode`: the website always, the app only once the full version is open). On the website
+  each is followed by a link "Zie welke apps" (EN "See which apps") to `platform.unlock.codePage`
   (https://westerweel.work/code/, English /en/code/; `shell.js` `codePageLink`), in a new tab without opener and
-  referrer. Never in the app: that page names the website versions of our apps, which sell the code (Google Play's
-  Payments policy), so `scripts/build-app.mjs` removes `codePage` from the app's config and `FORBIDDEN` fails an app
-  build that carries the address. Nothing is loaded from the page; `"preview"` until Mark's "live".
+  referrer. Never in the app, not even the address as plain text: that page names the website versions of our apps,
+  which sell the code (Google Play Payments policy section 4: no "buttons, links, messaging ... or other calls to
+  action" that lead to another payment method; App Store 3.1.1(a)/3.1.3), so `scripts/build-app.mjs` removes
+  `codePage` from the app's config and `FORBIDDEN` fails an app build that carries the address. Nothing is loaded
+  from the page; `"preview"` until Mark's "live".
 
 
 ## The home in sections, and new games behind flags (16 Dec 2026)

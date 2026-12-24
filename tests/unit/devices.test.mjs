@@ -164,9 +164,9 @@ test('the wording: a Bazibo code works on 3 devices here, a Cortibo code on 10 (
   assert.equal(wording('bazibo'), 'Deze Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt oude apparaten zelf weghalen.');
   assert.equal(wording(undefined), wording('bazibo'), 'unknown home: Bazibo, what most codes here are');
   assert.equal(homeOf('nines'), 'bazibo');
-  assert.equal(wording('zirabo'), 'Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
+  assert.equal(wording('zirabo'), 'Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
   assert.equal(wording('bazibo', { lang: 'en' }), 'This Bazibo code works on 3 devices in Cortibo. You can remove old devices yourself.');
-  assert.equal(wording('zirabo', { lang: 'en' }), 'Works on 10 devices in Cortibo. In our other apps, such as Bazibo, on 3 devices per app. You can remove old devices yourself.');
+  assert.equal(wording('zirabo', { lang: 'en' }), 'Works on 10 devices in Cortibo. In our other apps, on 3 devices per app. You can remove old devices yourself.');
   assert.equal(wording('bazibo', { forget: false }), 'Deze Bazibo-code werkt op 3 apparaten in Cortibo.', 'without forgetting, no promise of it');
   assert.equal(countLine({ devices: 2, limit: 3 }), 'Dit apparaat is 1 van 2 (max 3).');
   assert.equal(countLine({ devices: 4 }), 'Dit apparaat is 1 van 4.');
