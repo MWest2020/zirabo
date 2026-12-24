@@ -201,9 +201,11 @@ const codeProblem = (reason) => (isIosApp() && reason === 'unsupported' ? IOS_UN
   ?? CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
 
 /**
- * On the website, where a code opened Cortibo: a link to westerweel.work's page about the one code for all our apps
- * (flag code-andere-apps; Mark, 23 Dec 2026). Never in the app: the page names the websites, which sell the code
- * (Google Play Payments policy; scripts/build-app.mjs removes unlock.codePage from the app's config). null otherwise.
+ * On the website, where a code opened Cortibo: "Zie welke apps", a link to westerweel.work's page about the one code for
+ * all our apps (flag code-andere-apps; Mark, 23 and 24 Dec 2026: "Deze code werkt bij meerdere apps, zie link"). Never
+ * in the app, not even the address as text: the page names the websites, which sell the code (Google Play Payments
+ * policy section 4, App Store 3.1.1(a)/3.1.3; scripts/build-app.mjs removes unlock.codePage from the app's config).
+ * null otherwise.
  */
 export function codePageLink(ctx) {
   if (isNativeApp() || !flagOn(ctx.cfg, 'code-andere-apps', ctx.host)) return null;
@@ -211,8 +213,13 @@ export function codePageLink(ctx) {
   const href = lang() === 'en' ? page.en : page.nl;
   if (typeof href !== 'string' || !/^https:\/\/westerweel\.work\/(en\/)?code\/$/.test(href)) return null;
   return h('p', { class: 'kl-hint', id: 'codePage' },
-    h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, tx('In welke apps werkt de code?', 'Which apps take the code?')));
+    h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, tx('Zie welke apps', 'See which apps')));
 }
+
+/** With code-andere-apps: the line that a code works in several of our apps, no single app named (Mark, 24 Dec 2026). */
+export const OTHER_APPS = 'Deze code werkt in meerdere apps van ons.';
+/** The same for Over Cortibo. */
+export const ONE_CODE = 'Eén code voor meerdere apps: met de code van de volledige versie open je ook onze andere apps.';
 
 /** The line about the device limits for a code's home app, wherever a code is entered or shown; '' while codes are not counted. */
 export function wordingLine(ctx, home) {
@@ -301,7 +308,9 @@ export function showLinkResult(ctx, r, after, okText) {
     else { dlg.removeAttribute('open'); finish(); }
   });
   const text = r.ok && okText ? okText : r.ok
-    ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
+    ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.'
+      : flagOn(ctx.cfg, 'code-andere-apps', ctx.host) ? `Gelukt: alle puzzels zijn open op dit apparaat. ${OTHER_APPS}`
+        : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
     : codeProblem(r.reason);
   const extra = [];
   // a code that was counted (or tried): never under a Google Play purchase or restore
