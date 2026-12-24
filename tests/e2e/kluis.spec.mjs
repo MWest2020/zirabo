@@ -1,4 +1,4 @@
-// Kluis (flag 'kluis', 'preview': on at localhost): the tile in Logica; laying symbols by tap, a place
+// Kluis (flag 'kluis', 'on' since 24 Dec 2026): the tile in Logica; laying symbols by tap, a place
 // tapped, Wissen, a repeat refused in 1×, a symbol crossed out on the tray, Probeer refused on a half row, the answer's marks; the 2×
 // variant; a hint that fits; cracked to the end card by taps and by keys, kept after a reload; the code
 // shown after the level's wrong rows (7 at 4 of 6); a mark per place on each played symbol (Mark, 24 Dec 2026);
