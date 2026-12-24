@@ -9,11 +9,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Veertien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
+Achttien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: veertien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
+Cortibo: achttien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
@@ -24,7 +24,9 @@ een woord van zeven, acht of negen letters.
 
 Logica. Sudoku: één oplossing, altijd op te lossen zonder gokken, met notities en ongedaan maken.
 Sterren: één ster in elke rij, kolom en kleur, en nooit naast elkaar. Trapjes: elk cijfer één keer per
-rij en kolom; de trapjes wijzen naar het kleinste cijfer.
+rij en kolom; de trapjes wijzen naar het kleinste cijfer. Kluis: kraak een code van symbolen in tien
+pogingen; stippen en ringen zeggen wat klopt. Rekenpuzzel: vul cijfers in tot elke reeks optelt tot
+haar som, zonder een cijfer dubbel in een reeks.
 
 Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
 twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels. Legpuzzel:
@@ -32,7 +34,8 @@ een rustige plaat in 16, 32 of 64 stukjes. Schuifpuzzel: schuif de tegels op hun
 eigen foto; die blijft op je telefoon.
 
 Bordspellen. Dammen: tegen de computer op een bord van 8 × 8, met de internationale regels, op drie
-sterktes.
+sterktes. Schaak: tegen de computer met alle regels, op drie sterktes, met wit of zwart. Backgammon:
+tegen de computer in één spel of een match tot vijf punten, op drie sterktes.
 
 Tijdens het spelen zie je alleen het spel, ook liggend; de rest zit achter één knop.
 
