@@ -7,7 +7,7 @@ import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
 import { installFakeApp } from '../fake-play.mjs';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 
 test.use({ serviceWorkers: 'block', bypassCSP: true });

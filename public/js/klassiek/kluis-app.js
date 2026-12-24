@@ -1,7 +1,8 @@
 // Kluis page (flag 'kluis'): the codebreaker. Ten rows; lay a symbol in every place of the row, then
 // Probeer. A filled dot for every symbol in its right place, an open ring for every right symbol in
 // another place. Two variants per level: every symbol at most once in the code (1×) or repeats allowed
-// (2×). Hint: a whole row that fits every answer so far.
+// (2×). Hint: a whole row that fits every answer so far. A long press on a symbol of the tray (a right click,
+// Shift + its number) crosses it out: the player's own note that it is not in the code; it can still be laid.
 import {
   makeCode, score, hintGuess, replay, KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, VARIANTS, DEFAULT_VARIANT, ROWS, shapeOf,
 } from './kluis.js';
@@ -34,6 +35,7 @@ const st = {
   rows: [], // [{ guess, exact, near }]
   cur: [], // the row being laid: a symbol per place, -1 empty
   at: 0, // the place the next symbol goes to
+  out: new Set(), // the symbols the player crossed out on the tray (a note only: the game never uses it)
   hints: 0,
   watch: null,
   done: false, // false | 'won' | 'lost'
@@ -77,6 +79,7 @@ async function boot() {
   }
   st.at = Math.max(0, st.cur.indexOf(-1));
   st.hints = Number.isInteger(saved?.hints) ? saved.hints : 0;
+  if (Array.isArray(saved?.out)) st.out = new Set(saved.out.filter((s) => Number.isInteger(s) && s >= 0 && s < st.syms));
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
   buildTray();
   bindTools();
@@ -116,9 +119,62 @@ function buildTray() {
   for (let s = 0; s < st.syms; s++) {
     const b = h('button', { type: 'button', class: 'ks-key', 'data-s': s, 'aria-label': symName(s) });
     b.append(symbol(s));
-    b.addEventListener('click', () => lay(s));
+    holdToStrike(b, s);
     tray.append(b);
   }
+}
+
+const HOLD_MS = 450;
+
+/**
+ * A tap lays the symbol; a long press (or a right click) crosses it out on the tray, or brings it back. The
+ * click that ends a long press is swallowed, and the browser's own menu never opens.
+ */
+function holdToStrike(b, s) {
+  let timer = 0;
+  let down = false; // a finger or the main button is down on this key
+  let held = false; // this press already crossed out: its click lays nothing
+  let x = 0;
+  let y = 0;
+  const stop = () => { clearTimeout(timer); down = false; };
+  b.addEventListener('pointerdown', (e) => {
+    held = false;
+    if (e.button !== 0) return;
+    down = true;
+    x = e.clientX;
+    y = e.clientY;
+    clearTimeout(timer);
+    timer = setTimeout(() => { held = true; strike(s); }, HOLD_MS);
+  });
+  b.addEventListener('pointermove', (e) => { if (down && Math.hypot(e.clientX - x, e.clientY - y) > 12) stop(); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, stop);
+  b.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    // a touch's long press: the menu event may come before or after the timer, never both
+    if (down) {
+      clearTimeout(timer);
+      if (!held) { held = true; strike(s); }
+      return;
+    }
+    strike(s);
+  });
+  b.addEventListener('click', () => {
+    if (held) { held = false; return; }
+    lay(s);
+  });
+}
+
+/** Crosses a symbol out on the tray, or brings it back. */
+function strike(s) {
+  if (st.done) return;
+  const out = !st.out.has(s);
+  if (out) st.out.add(s);
+  else st.out.delete(s);
+  render();
+  persist();
+  status(out
+    ? tx(`${cap(symName(s))} weggestreept als niet in de code.`, `${cap(symName(s))} marked as not in the code.`)
+    : tx(`${cap(symName(s))} weer in het spel.`, `${cap(symName(s))} back in play.`));
 }
 
 function bindTools() {
@@ -132,6 +188,8 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key;
+    const shifted = e.shiftKey && /^(?:Digit|Numpad)([1-9])$/.exec(e.code ?? '');
+    if (shifted && Number(shifted[1]) <= st.syms) { e.preventDefault(); strike(Number(shifted[1]) - 1); return; }
     if (/^[1-9]$/.test(k) && Number(k) <= st.syms) { e.preventDefault(); lay(Number(k) - 1); return; }
     if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); erase(); return; }
     if (k === 'Enter' && !e.target?.closest?.('button, a')) { e.preventDefault(); submit(); return; }
@@ -308,6 +366,8 @@ function render() {
   for (const b of $('tray').children) {
     const s = Number(b.dataset.s);
     b.classList.toggle('used', st.variant === 'u' && st.cur.includes(s));
+    b.classList.toggle('out', st.out.has(s));
+    b.setAttribute('aria-label', st.out.has(s) ? tx(`${symName(s)}, weggestreept`, `${symName(s)}, crossed out`) : symName(s));
     b.disabled = !!st.done;
   }
   const full = !st.cur.includes(-1);
@@ -363,7 +423,7 @@ function persist() {
   const { ctx } = st;
   if (!ctx || !st.watch) return;
   const all = loadProgress(GAME, ctx.level, ctx.pick.id) ?? {};
-  all[st.variant] = { guesses: st.rows.map((r) => r.guess), cur: st.cur, hints: st.hints, ms: Math.round(st.watch.value()) };
+  all[st.variant] = { guesses: st.rows.map((r) => r.guess), cur: st.cur, hints: st.hints, ms: Math.round(st.watch.value()), out: [...st.out] };
   saveProgress(GAME, ctx.level, ctx.pick.id, all);
 }
 
