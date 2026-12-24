@@ -1,4 +1,4 @@
-// Schaak (flag 'schaak', 'preview': on at localhost; Mark, 24 Dec 2026): the tile in Bordspellen; moves played by
+// Schaak (flag 'schaak', 'on' since 24 Dec 2026): the tile in Bordspellen; moves played by
 // tapping at 360x780 (Mark's S23), 390x844 and 1280x800 with the legal squares lit and the computer answering from its
 // worker; readable coordinates; castling, taking in passing and promotion with a choice; mate and stalemate to the end
 // card; undo, hint (an arrow, counted), resign in two taps; play as black (the computer opens, the board turned

@@ -15,7 +15,7 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const cfg = JSON.parse(read('public/config.json'));
 // STORE_LISTING_FLAGS=<file>: the listing checked against the build these flags would make (a JSON object of
 // flags laid over config.json's platform.flags), so a listing for the next release can be written and checked
-// before the flags go 'on'; e.g. tests/fixtures/flags-golive-four.json. Never set in CI: there the listing
+// before the flags go 'on'; e.g. tests/fixtures/flags-kluis-backgammon.json. Never set in CI: there the listing
 // matches the config as it is.
 if (process.env.STORE_LISTING_FLAGS) {
   const over = JSON.parse(readFileSync(process.env.STORE_LISTING_FLAGS, 'utf8'));

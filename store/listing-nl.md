@@ -9,11 +9,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Achttien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
+Zestien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: achttien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
+Cortibo: zestien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
@@ -24,9 +24,8 @@ een woord van zeven, acht of negen letters.
 
 Logica. Sudoku: één oplossing, altijd op te lossen zonder gokken, met notities en ongedaan maken.
 Sterren: één ster in elke rij, kolom en kleur, en nooit naast elkaar. Trapjes: elk cijfer één keer per
-rij en kolom; de trapjes wijzen naar het kleinste cijfer. Kluis: kraak een code van symbolen in tien
-pogingen; stippen en ringen zeggen wat klopt. Rekenpuzzel: vul cijfers in tot elke reeks optelt tot
-haar som, zonder een cijfer dubbel in een reeks.
+rij en kolom; de trapjes wijzen naar het kleinste cijfer. Rekenpuzzel: vul cijfers in tot elke reeks
+optelt tot haar som, zonder een cijfer dubbel in een reeks.
 
 Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
 twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels. Legpuzzel:
@@ -34,8 +33,7 @@ een rustige plaat in 16, 32 of 64 stukjes. Schuifpuzzel: schuif de tegels op hun
 eigen foto; die blijft op je telefoon.
 
 Bordspellen. Dammen: tegen de computer op een bord van 8 × 8, met de internationale regels, op drie
-sterktes. Schaak: tegen de computer met alle regels, op drie sterktes, met wit of zwart. Backgammon:
-tegen de computer in één spel of een match tot vijf punten, op drie sterktes.
+sterktes. Schaak: tegen de computer met alle regels, op drie sterktes, met wit of zwart.
 
 Tijdens het spelen zie je alleen het spel, ook liggend; de rest zit achter één knop.
 
@@ -53,9 +51,10 @@ Gemaakt door Westerweel Works.
 - App icon: `store/play-icon-512.png`
 - Feature graphic: `store/feature-graphic-1024x500.png` (`node scripts/app-icons.mjs --feature`)
 - Screenshots, Dutch (`node scripts/store-screenshots.mjs` with `npm run dev` running; the app with the
-  full version, every how-to card seen, light, focus on; 23 Dec 2026 from the 1.3.0 build's commit): phone
+  full version, every how-to card seen, light, focus on; 24 Dec 2026 for the next build, made with
+  `--flags=schaak,rekenpuzzel` just before those flags went 'on'): phone
   1080×1920 (the page as on a Galaxy S23, 360×780, on Play's 9:16) `store/screenshots/nl/phone/1-puzzels.png`,
-  `2-honeybomb`, `3-dammen`, `4-groeiwoord`, `5-trapjes`, `6-legpuzzel`, `7-kruiswoord`, `8-schenken`;
+  `2-honeybomb`, `3-schaak`, `4-trapjes`, `5-kruiswoord`, `6-rekenpuzzel`, `7-groeiwoord`, `8-legpuzzel`;
   tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight, for 7-inch and 10-inch tablets)
 
 ## Store settings

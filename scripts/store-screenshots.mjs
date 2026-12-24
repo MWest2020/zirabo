@@ -85,8 +85,8 @@ function storage(lang) {
     return a;
   };
   kv['honeybomb:v1:klassiek:p:backgammon:makkelijk:x-store001'] = JSON.stringify({
-    v: 1, target: 1, score: [0, 0], gameNo: 0, draws: 9, phase: 'move', roll: [6, 4],
-    start: { s: [side({ 24: 1, 21: 1, 13: 4, 8: 3, 6: 4, 5: 2 }), side({ 24: 2, 13: 3, 9: 2, 8: 2, 6: 4, 4: 2 })] },
+    v: 1, target: 1, score: [0, 0], gameNo: 0, draws: 4, phase: 'move', roll: [6, 4],
+    start: { s: [side({ 24: 1, 21: 1, 13: 4, 8: 3, 6: 4, 5: 2 }), side({ 24: 2, 13: 3, 9: 2, 8: 2, 6: 4, 3: 2 })] },
     taken: [], log: [{ g: 0, w: 'o', d: [5, 3] }, { g: 0, w: 0, d: [6, 4] }], lastCpu: [], hints: 0, ms: 185000, over: null, game: null,
   });
   // the vault: three rows tried, the fourth being laid, one symbol crossed out on the tray
