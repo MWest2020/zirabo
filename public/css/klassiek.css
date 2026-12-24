@@ -1209,6 +1209,8 @@ dialog p { margin: 0 0 10px; }
    (the place as the height gives it: the level's rows, their gaps, the frame) */
 @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
   .kl[data-game="kluis"]:is([data-len], :not([data-len])) {
+    /* 7 or 8 rows (since the marks per place): the places may grow, so the board still fills the height */
+    --ks-smax: 88px;
     --ks-s: min(calc((var(--sh) - 2 * var(--pp) - 4px - (var(--ks-rows) - 1) * var(--ks-g) - 10px) / var(--ks-rows)), var(--ks-smax));
     --stage: calc(var(--ks-s) * (var(--ks-len) + var(--ks-fbw)) + var(--ks-len) * var(--ks-g) + 2 * var(--ks-rp) + 2 * var(--pp));
   }
