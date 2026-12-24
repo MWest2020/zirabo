@@ -18,6 +18,7 @@
         { "name": "honeybomb:v1:klassiek:how:dammen", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:trapjes", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:groeiwoord", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:kluis", "value": "1" },
         { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }

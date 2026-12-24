@@ -56,6 +56,10 @@ export const HOWTO = {
     nl: ['Elk cijfer één keer per rij en kolom.', 'Het trapje wijst naar het kleinste cijfer.', 'Het potlood: notities aan of uit.'],
     en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
   },
+  kluis: {
+    nl: ['Leg een rij symbolen en tik Probeer.', 'Een stip: goed symbool, goede plek.', 'Een ring: goed symbool, andere plek.'],
+    en: ['Fill a row with symbols and tap Try.', 'A dot: right symbol, right place.', 'A ring: right symbol, wrong place.'],
+  },
   groeiwoord: {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],
     en: ['Each step: the same letters plus a new one.', 'Tap the letters in order to make a word.', 'Any real word with those letters counts.'],
