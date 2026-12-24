@@ -212,6 +212,13 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   another place. 4 of 6 free, 5 of 7 and 6 of 8 in the full version, each with every symbol once (1×) or with
   repeats (2×). Hint: a whole row that fits every answer so far. Rules `public/js/klassiek/kluis.js`, page
   `kluis-app.js`: [docs/design.md](docs/design.md#kluis-24-dec-2026).
+- **Rekenpuzzel** (EN *Sum Grid*, section **Logica**, flag `rekenpuzzel` = `"preview"` since 24 Dec 2026:
+  previews and localhost only, `/klassiek/rekenpuzzel/`): the kakuro kind. Fill the white squares with 1 to 9;
+  every run across or down adds up to its sum, no digit twice in a run. 6×6 free, 8×8 and 10×10 in the full
+  version; a phone held upright gets at most seven squares across (40 px at 360 wide), the bigger levels taller
+  instead. Our own generator: exactly one solution, solved by reasoning alone, made in a worker. Pencil marks,
+  undo, hints, the sum helper, "Fouten tonen". Rules and generator `public/js/klassiek/rekenpuzzel.js`, page
+  `rekenpuzzel-app.js`: [docs/design.md](docs/design.md#rekenpuzzel-24-dec-2026).
 
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,

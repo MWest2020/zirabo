@@ -37,6 +37,7 @@ const GAMES = [
   ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=focus01'],
   ['kluis', '/klassiek/kluis/?niveau=4&nr=focus01'],
   ['schaak', '/klassiek/schaak/?niveau=makkelijk&nr=focus01'],
+  ['rekenpuzzel', '/klassiek/rekenpuzzel/?niveau=6&nr=focus01'],
 ];
 
 /** The full version, the preview way: the config's unlock in stub mode and the device marked open. */

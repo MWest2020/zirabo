@@ -1571,6 +1571,63 @@ Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, n
   of 8, flag off), and the layout, focus and English suites.
 - **Not yet:** a way to mark a symbol as "not in the code" on the tray (players use paper for that); the names
   Kluis and Vault are not checked in BOIP/EUIPO yet (as for every new name in the design round).
+## Rekenpuzzel (24 Dec 2026)
+
+Mark, mail of 22 Dec 2026: "goede games zsm online brengen, met de unlock combo van bazibo". The design card and
+mockup: [plans/new-games-2026-12.md](plans/new-games-2026-12.md#7-rekenpuzzel--en-sum-grid--the-kakuro-kind--rekenpuzzel).
+Behind the flag `rekenpuzzel` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in
+**Logica**; page `/klassiek/rekenpuzzel/`; EN name *Sum Grid*.
+
+- **Rules:** fill the white squares with 1 to 9; every run across or down adds up to the sum in the square before
+  it (split by a diagonal: down in the lower left, across in the upper right), no digit twice in a run.
+- **Levels and shapes:** 6×6 (free: new puzzles as often as you like), 8×8 and 10×10 (full version: Bazibo's code
+  or the store purchase; the archive too). Harder levels have longer runs (at most 4, 6, 7) and fewer one-way
+  sums (sums with one set of digits only: no limit, 45 %, 40 %). The grid's shape follows the screen
+  (`shapeFor`): square on a tablet or a computer; **a phone held upright gets at most seven squares across** (eight
+  with the sums, 40 px each at 360 wide with the panel's padding at 2 px), the bigger levels taller instead (8×8:
+  9 rows of 7, 10×10: 11 rows of 7); a phone on its side gets the same shape turned. A puzzle begun keeps its
+  shape (it is kept with the progress, so a reload needs no generator).
+- **Generator** (`public/js/klassiek/rekenpuzzel.js`, our own): a point-symmetric pattern of sum squares (no run of
+  one, none longer than the level allows, connected), digits filled with no repeat in a run, each run leaning to
+  low or high digits (sums near the ends of their range have few sets, so a person gets a foothold). Then a
+  person's reasoning runs: for every run, keep in each square only the digits that turn up in a full filling of
+  the run with its sum (the combination tables, also across crossing runs), until nothing changes. Where it gets
+  stuck, a few single-digit changes in the stuck squares are tried and the one that leaves the fewest digits open
+  is kept, until reasoning fills the whole grid. Since every step of that reasoning is sound, a puzzle it fills has
+  **exactly one solution**; the tests check that again with an independent search. Made in a worker
+  (`rekenpuzzel-worker.js`; on the page itself where a worker cannot start), with "De puzzel wordt gemaakt…" meanwhile.
+- **Stats** (`tests/unit/rekenpuzzel.test.mjs`, agent LXC, every puzzle also counted by the independent search: one
+  solution each, 0 failures):
+
+  | level, shape | seeds | white squares | longest run | one-way sums | made in, mean (worst) |
+  |---|---|---|---|---|---|
+  | 6×6 | 200 | 24.2 | 4 | 30 % | 42 ms (612 ms) |
+  | 8×8 | 40 | 47.6 | 6 | 28 % | 740 ms (2.8 s) |
+  | 8×8 phone 9×7 / turned 7×9 | 20 + 20 | 46.5 / 46.0 | 6 | 28 % | 469 / 627 ms (2.1 s) |
+  | 10×10 | 15 | 72.0 | 7 | 29 % | 834 ms (2.6 s) |
+  | 10×10 phone 11×7 / turned 7×11 | 8 + 8 | 55.6 / 55.1 | 7 | 27 to 29 % | 441 / 515 ms (1.8 s) |
+
+- **Play** (Sudoku's pad and pencil marks): tap a square, then a digit (the same digit again takes it out); a
+  second tap on the chosen square switches between its row and its column; the pencil (N), Wissen, undo (Ctrl+Z),
+  keys 1 to 9, arrows, Backspace, space. **Somhulp** (the helper; on by default at 6×6, off above it, kept per
+  level): under the board the chosen run's sum, its length and the sets of digits that can make it while holding
+  the digits already in it ("9 in 3: 1+2+6, 1+3+5, 2+3+4"; on a phone fewer sets and "+n" for longer runs).
+  **Hint:** a wrong digit first, else the chosen empty square, else the square reasoning pins down first.
+  **Fouten tonen** (on by default): a digit twice in a run turns both squares red (with a folded corner, so it reads
+  without colour), a run past its sum or full with another sum turns its sum's half red, and the line says why.
+- **Screen** (Fable pass): each sum owns its half of the square, so a highlight never meets the diagonal or the
+  other sum; at 360x780 a square is 40 px at 10×10 (sums 12 px, digits 24 px, pencil marks 11 px) and 45 px at 6×6;
+  the line under the board keeps one height whether it shows the helper or words. Colour `--z-sum` (`#5d4ac7`).
+- **Tests:** `tests/unit/rekenpuzzel.test.mjs` (every level and shape as above: one solution by an independent
+  depth-first search that shares no code with the generator, solved by reasoning, runs within the level, point
+  symmetry, connected, one-way share; determinism; shapes per screen with 40 px at 360 wide; kept puzzles and
+  tampered ones; timing; conflicts; hints alone solve a puzzle; the helper), `tests/e2e/rekenpuzzel.spec.mjs`
+  (tile, clash, broken sum, error switch, helper and its row/column switch, pencil marks, undo, hints, solved to the
+  end card by taps, keys and resume, the phone shape at 360x780 with 40 px squares, locked 10×10, flag off), and the
+  layout, focus and English suites.
+- **Not yet:** a grading beyond the level's rules (every puzzle is solved by the per-run reasoning; no harder
+  techniques are asked for); 10×10 on a phone is 11 rows of 7 (77 squares of room instead of 100); a struck sum
+  for colour-blind players is not drawn (the red half and the line in words carry it).
 
 ## Schaak (24 Dec 2026)
 

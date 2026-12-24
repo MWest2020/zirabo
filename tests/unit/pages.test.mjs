@@ -14,7 +14,7 @@ test('/embed/ is the game page without the footer (kept in sync with index.html)
 });
 
 test('no page loads anything from another origin', () => {
-  for (const p of ['index.html', 'honeybomb/index.html', 'embed/index.html', 'about/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/kluis/index.html', 'klassiek/schaak/index.html', 'klassiek/dammen/index.html', 'klassiek/trapjes/index.html', 'klassiek/groeiwoord/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
+  for (const p of ['index.html', 'honeybomb/index.html', 'embed/index.html', 'about/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/sudoku/index.html', 'klassiek/kluis/index.html', 'klassiek/schaak/index.html', 'klassiek/rekenpuzzel/index.html', 'klassiek/dammen/index.html', 'klassiek/trapjes/index.html', 'klassiek/groeiwoord/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
     const html = read(p);
     const srcs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
     for (const s of srcs) {

@@ -111,6 +111,11 @@
     <circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/>
     <path d="M24 24l5-5M24 10.5v2.5M24 35v2.5M10.5 24H13M35 24h2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="24" cy="24" r="2.2" fill="currentColor"/>
+  <symbol id="rekenpuzzel" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M6.5 17.7V12A5.5 5.5 0 0 1 12 6.5H41.5V17.7H17.7V41.5H6.5Z" fill="currentColor" opacity=".3" stroke="none"/>
+    <path d="M17.7 6.5V41.5M30.3 6.5V41.5M6.5 17.7H41.5M6.5 30.3H41.5M7 7L17.7 17.7M17.7 6.5L30.3 17.7M6.5 17.7L17.7 30.3" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="36.9" cy="36.9" r="3" fill="currentColor"/>
   </symbol>
   <symbol id="schaak" viewBox="0 0 48 48">
     <path d="M14.5 33V10h4.5v4.5h3V10h4v4.5h3V10h4.5v23z" fill="currentColor" opacity=".3" stroke="none"/>
