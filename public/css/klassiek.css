@@ -2768,18 +2768,20 @@ dialog p { margin: 0 0 10px; }
 .bg-die.cpu .bg-pip { fill: #f4eefb; }
 .bg-die.used { opacity: .42; }
 .bg-die.used .bg-die-edge { visibility: hidden; }
-/* the doubling cube: a light block with its value on the bar (in the middle, or at its owner's edge); lit while
-   you may double */
-.bg-cube-top { fill: var(--bg-light); stroke: var(--bg-line); stroke-width: 1.5; }
-.bg-cube-edge { fill: var(--bg-light-edge); stroke: var(--bg-line); stroke-width: 1.5; }
-.bg-cube-n { fill: var(--bg-plum-deep); font-weight: 800; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
-.bg-cube.cpu .bg-cube-top { fill: var(--bg-dark); stroke: var(--bg-cpu-line); }
-.bg-cube.cpu .bg-cube-edge { fill: var(--bg-dark-dish); stroke: var(--bg-cpu-line); }
-.bg-cube.cpu .bg-cube-n { fill: #f4eefb; }
-.bg-cube.can .bg-cube-top { stroke: var(--accent-ink); stroke-width: 2.5; }
+/* the doubling cube: a block in the game's plum with its value in light, a fine line inside its face (so it is
+   never read as a die: those are light or dark, with pips), on the bar: in the middle, or at its owner's edge.
+   The same block for both sides: where it stands says whose it is. A ring round it while you may double. */
+.bg-cube-top { fill: var(--bg-plum); stroke: var(--bg-cpu-line); stroke-width: 1.5; }
+.bg-cube-edge { fill: var(--bg-plum-deep); stroke: var(--bg-cpu-line); stroke-width: 1.5; }
+.bg-cube-inset { fill: none; stroke: var(--bg-light); stroke-width: 1; opacity: .34; pointer-events: none; }
+.bg-cube-n { fill: var(--bg-light); font-weight: 800; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bg-cube-halo { display: none; fill: none; stroke: var(--accent-ink); stroke-width: 2; pointer-events: none; }
+.bg-cube.can .bg-cube-halo { display: block; }
 /* the computer's double: its cube lit on the bar, the question in the line, Aannemen and Weigeren in place of the
    tools (the same height, so nothing moves; the board stays in view to decide on) */
-.bg-cube.offer .bg-cube-top { stroke: var(--accent-ink); stroke-width: 3; }
+.bg-cube.offer .bg-cube-halo { display: block; stroke-width: 3; animation: bg-cube-ask 1.6s ease-in-out infinite; }
+@keyframes bg-cube-ask { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bg-cube.offer .bg-cube-halo { animation: none; } }
 .bg-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bg-answer > .kl-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; height: var(--z-btn-h); padding: 2px 8px; line-height: 1.15; }
 .bg-answer b { font-size: 16px; font-weight: 750; }

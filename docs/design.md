@@ -1739,9 +1739,13 @@ says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with
     line says so, its cube is lit on the bar with the new value, and **Aannemen** ("verder om 2") and **Weigeren**
     ("verlies 1 punt") stand in place of the tools, the same height, so nothing moves and the board stays in view to
     decide on. The question is kept: a reload asks it again.
-  - **The cube on the board:** a light block with its value on the bar: in the middle while nobody owns it, at its
-    owner's edge after a take (yours at your side, dark when the computer's). The checkers on the bar keep clear of
-    it.
+  - **The cube on the board** (Fable pass): a block in the game's plum with its value in light and a fine line
+    inside its face, on the bar: in the middle while nobody owns it, at its owner's edge after a take (yours at your
+    side, the computer's at its side). One block for both sides, as on a real board: where it stands says whose it
+    is. Never read as a die: those are light or dark, with pips. A ring round it while you may double; the ring
+    heavier and breathing slowly while the computer's double waits (still with reduced motion). Lying, the bar is a
+    little wider than a tray (0.8 of a point against 0.68), so the cube stands inside it with air on both sides
+    (33 px at 844x390, its number 18 px). The checkers on the bar keep clear of it.
   - **How the computer decides** (`backgammon-ai.js`, `cubeOffer`, `cubeTake`): the equity of the side on roll from
     the same evaluation (Sterk one roll ahead over the 21 rolls), cubeless with gammons, against thresholds per level
     (`CUBE`): it doubles from 0.45 (Normaal; Sterk 0.42, Makkelijk 0.5 with noise 0.14, so it errs now and then),

@@ -268,8 +268,10 @@ function geometry(w, hgt, land) {
   const Lu = land ? w : hgt;
   const Lv = land ? hgt : w;
   const f = Math.max(4, Math.round(Math.min(Lu, Lv) * 0.016));
-  const pw = (Lu - 3 * f) / (12 + 0.68 + 0.68);
-  const B = pw * 0.68; // the bar
+  // the bar: lying it is a little wider than a tray, so the cube stands inside it with air on both sides
+  const kB = land ? 0.8 : 0.68;
+  const pw = (Lu - 3 * f) / (12 + kB + 0.68);
+  const B = pw * kB; // the bar
   const T = pw * 0.68; // the trays
   const M = Math.min(Math.max(pw * 1.0, 34), Lv * 0.16); // the band between the rows (the dice)
   const L = (Lv - 2 * f - M) / 2; // a point's length
@@ -684,7 +686,7 @@ function drawDice(g) {
 
 /** The cube's size and where it stands: on the bar, in the middle while nobody owns it, else at its owner's edge. */
 function cubeAt(g) {
-  const size = Math.max(18, Math.min(g.B * 1.0, g.M * 0.9, 44));
+  const size = Math.max(18, Math.min(g.B * (g.land ? 0.92 : 1.0), g.M * 0.9, 44));
   const owner = st.cube.owner;
   const v = owner === null ? g.Lv / 2 : owner === YOU ? g.Lv - g.f - size / 2 - 3 : g.f + size / 2 + 3;
   const [x, y] = g.xy(g.barU + g.B / 2, v);
@@ -702,8 +704,14 @@ function drawCube(g) {
   const grp = svg('g', { class: `bg-cube${owner === YOU ? ' you' : owner === CPU ? ' cpu' : ''}${youMayDouble() ? ' can' : ''}${offered ? ' offer' : ''}`, transform: `translate(${x - size / 2} ${y - size / 2})` });
   const rx = size * 0.2;
   const lip = Math.max(2, size * 0.08);
+  // a ring round the block (shown while you may double, and while a double waits for its answer)
+  const halo = 2.5;
+  grp.append(svg('rect', { class: 'bg-cube-halo', x: -halo, y: -halo, width: size + 2 * halo, height: size + lip + 2 * halo, rx: rx + halo }));
   grp.append(svg('rect', { class: 'bg-cube-edge', x: 0, y: lip, width: size, height: size, rx }));
   grp.append(svg('rect', { class: 'bg-cube-top', x: 0, y: 0, width: size, height: size, rx }));
+  // a fine line inside the face: a block with a bevel, not a die
+  const inset = Math.max(2.5, size * 0.09);
+  grp.append(svg('rect', { class: 'bg-cube-inset', x: inset, y: inset, width: size - 2 * inset, height: size - 2 * inset, rx: Math.max(1, rx - inset * 0.6) }));
   const t = svg('text', { class: 'bg-cube-n', x: size / 2, y: size / 2, dy: '.36em' });
   t.style.fontSize = `${Math.round(size * (value >= 10 ? 0.46 : 0.56))}px`;
   t.textContent = String(value);
