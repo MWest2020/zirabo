@@ -13,7 +13,7 @@ import {
   fromFen, toFen, legalMoves, applyMove, newGame, play, outcome, perft, isCheck, insufficientMaterial, positionKey,
   squareOf, squareName, moveText, moveFromText, sameMove, workCopy, legalOn, makeMove, unmakeMove, san, replay,
 } from '../../public/js/klassiek/schaak.js';
-import { LEVELS, LABELS, SEARCH, PAGE_NODES, PAGE_MS, MATE, analyse, chooseMove, hintMove, evaluate, mulberry32, seedOf, hashOf, clearTable, keyAfter } from '../../public/js/klassiek/schaak-ai.js';
+import { LEVELS, LABELS, SEARCH, PAGE_NODES, PAGE_MS, MATE, analyse, chooseMove, hintMove, evaluate, mulberry32, seedOf, hashOf, clearTable, keyAfter, noteGame } from '../../public/js/klassiek/schaak-ai.js';
 import { SHAPES, pieceSvg } from '../../public/js/klassiek/schaak-pieces.js';
 import { HOWTO } from '../../public/js/klassiek/howto.js';
 import { EN } from '../../public/js/klassiek/lang.js';
@@ -562,6 +562,28 @@ test('the keys kept move by move match the keys worked out from scratch (castlin
   assert.ok(checked > 10000, String(checked));
 });
 
+
+test('a mate on the hundredth half-move counts as a mate in the search, not as the fifty-move draw', () => {
+  // white mates with Ra8# as the 100th quiet half-move; the computer must still see it as a mate
+  for (const level of LEVELS) {
+    const r = analyse(from('6k1/5ppp/8/8/8/8/8/R5K1 w - - 99 120'), level, mulberry32(1), { plies: 200 });
+    assert.equal(moveText(r.move), 'a1a8', level);
+    assert.ok(r.score > MATE - 1000, `${level}: ${r.score}`);
+  }
+});
+
+test('noteGame keeps the table while the game grows and forgets it after an undo', () => {
+  clearTable();
+  noteGame(['e2e4']);
+  const fen = 'r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1';
+  const cold = analyse(from(fen), 'normaal', mulberry32(1), { noise: 0, plies: 20, ms: 60000 }).nodes;
+  noteGame(['e2e4', 'e7e5']);
+  const warm = analyse(from(fen), 'normaal', mulberry32(1), { noise: 0, plies: 20, ms: 60000 }).nodes;
+  assert.ok(warm < cold, `a warm table saves work: ${warm} vs ${cold}`);
+  noteGame(['d2d4']);
+  const again = analyse(from(fen), 'normaal', mulberry32(1), { noise: 0, plies: 20, ms: 60000 }).nodes;
+  assert.equal(again, cold, 'after an undo the table starts empty');
+});
 
 test('the hint is what Normaal plays, without noise: it takes a hanging queen and finds a mate in one', () => {
   assert.equal(moveText(hintMove(from('4k3/8/8/3q4/8/8/3R4/4K3 w - - 0 1'), mulberry32(1))), 'd2d5');

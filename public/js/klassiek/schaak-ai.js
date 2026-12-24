@@ -345,6 +345,17 @@ export function clearTable() {
   tt.flag.fill(0);
 }
 
+let lastGame = [];
+/**
+ * Before a search of a game given as its moves: the table is kept while the game only grows, and forgotten when
+ * it does not (an undo, another game), because a score can depend on the positions that came before (repetition).
+ */
+export function noteGame(moves) {
+  const grows = moves.length >= lastGame.length && lastGame.every((m, i) => moves[i] === m);
+  if (!grows) clearTable();
+  lastGame = moves.slice();
+}
+
 // ---------- the search ----------
 
 class OutOfNodes extends Error {}
@@ -416,9 +427,12 @@ function hasPieces(s) {
 
 function search(s, depth, alpha, beta, ctx, ply, allowNull) {
   tick(ctx);
-  if (ply && (s.half >= 100 || repeated(s, ctx))) return 0;
+  if (ply && repeated(s, ctx)) return 0;
   const me = s.turn;
   const check = inCheck(s, me);
+  // fifty moves: a draw, unless this very position is mate (mate comes first)
+  const fifty = ply && s.half >= 100;
+  if (fifty && !check) return 0;
   if (check) depth++; // a check is looked at one ply further
   if (depth <= 0) return quiesce(s, alpha, beta, ctx, 8);
   const i = s.lo & TT_MASK;
@@ -470,6 +484,10 @@ function search(s, depth, alpha, beta, ctx, ply, allowNull) {
       continue;
     }
     legal++;
+    if (fifty) {
+      unmk(s, m, u);
+      return 0; // in check but not mated: the fifty moves are a draw
+    }
     ctx.keys.push(s.lo);
     ctx.keysHi.push(s.hi);
     let score;
@@ -480,7 +498,9 @@ function search(s, depth, alpha, beta, ctx, ply, allowNull) {
         const quiet = !m.captured && !m.promo && !check;
         const r = quiet && depth >= 3 && legal > 3 && !inCheck(s, s.turn) ? (legal > 10 && depth >= 5 ? 2 : 1) : 0;
         score = -search(s, depth - 1 - r, -alpha - 1, -alpha, ctx, ply + 1, true);
-        if (score > alpha && (r || score < beta)) score = -search(s, depth - 1, -beta, -alpha, ctx, ply + 1, true);
+        // a surprise is looked at again with the full window: always after a shallower look, and always in a
+        // node with a real window (a null-window bound is not to be trusted as a cut there)
+        if (score > alpha && (r || beta > alpha + 1)) score = -search(s, depth - 1, -beta, -alpha, ctx, ply + 1, true);
       }
     } finally {
       ctx.keys.pop();

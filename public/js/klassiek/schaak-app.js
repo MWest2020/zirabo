@@ -10,7 +10,7 @@
 // resign (two taps). The move list folds open under the tools. A game is kept on the device as its moves and
 // goes on where it was left. An endless game: new games only.
 import { WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, legalMoves, play, isCheck, kindOf, colorOf, squareName, isLight, moveText, sameMove, san, replay, FIFTY_PLIES } from './schaak.js';
-import { LEVELS, LABELS, chooseMove, hintMove, mulberry32, seedOf, PAGE_NODES, PAGE_MS } from './schaak-ai.js';
+import { LEVELS, LABELS, chooseMove, hintMove, mulberry32, seedOf, noteGame, PAGE_NODES, PAGE_MS } from './schaak-ai.js';
 import { pieceSvg } from './schaak-pieces.js';
 import { createThinker } from './think.js';
 import { loadProgress, saveProgress, loadPref, savePref, formatTime } from './platform.js';
@@ -89,6 +89,7 @@ async function boot() {
     onPage: (q) => {
       const g = replay(q.moves);
       if (!g) return null;
+      noteGame(q.moves);
       const pos = g.positions[g.positions.length - 1];
       const opts = { history: g.positions.slice(0, -1), plies: g.played.length, nodes: PAGE_NODES, ms: PAGE_MS };
       return q.hint ? hintMove(pos, mulberry32(q.seed), opts) : chooseMove(pos, q.level, mulberry32(q.seed), opts);
@@ -167,7 +168,7 @@ function build() {
 
 // ---------- drawing ----------
 
-const yourTurn = () => !st.done && !st.busy && !st.hinting && st.game.pos.turn === st.you;
+const yourTurn = () => !st.done && !st.busy && !st.hinting && !st.promo && st.game.pos.turn === st.you;
 
 function render() {
   const { pos } = st.game;
@@ -294,7 +295,9 @@ function say(text) { $('say').textContent = text; }
 
 function tap(i) {
   st.cursor = i;
-  if (!yourTurn() || st.promo) return;
+  // a tap beside the promotion card lets go of the pawn
+  if (st.promo) { closePromotion(); st.sel = -1; render(); return; }
+  if (!yourTurn()) return;
   disarm();
   const mine = legalMoves(st.game.pos);
   if (st.sel >= 0) {
@@ -335,17 +338,26 @@ function choosePromotion(options) {
     b.innerHTML = pieceSvg(k, st.you);
     b.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!st.promo) return;
       closePromotion();
+      disarm();
       yourMove(m);
+      focusCursor();
     });
     box.append(b);
   }
   const cancel = h('button', { type: 'button', class: 'sk-promo-x', 'aria-label': tx('Terug', 'Back') }, '×');
-  cancel.addEventListener('click', (e) => { e.stopPropagation(); closePromotion(); st.sel = -1; render(); });
+  cancel.addEventListener('click', (e) => { e.stopPropagation(); closePromotion(); st.sel = -1; render(); focusCursor(); });
   box.append(cancel);
   box.hidden = false;
+  render(); // the tools wait while the card is open
   status(tx('Je pion is aan de overkant: kies een stuk.', 'Your pawn has reached the last rank: choose a piece to promote to.'));
   box.querySelector('button')?.focus();
+}
+
+/** The keyboard's square gets the focus back (after the promotion card). */
+function focusCursor() {
+  $('board').querySelector(`[data-sq="${st.cursor}"]`)?.focus({ preventScroll: true });
 }
 
 function closePromotion() {
@@ -355,6 +367,7 @@ function closePromotion() {
 }
 
 function yourMove(m) {
+  st.hinting = false;
   st.sel = -1;
   st.hint = null;
   apply(m);
@@ -499,6 +512,7 @@ function bindKeys() {
       board.querySelector(`[data-sq="${st.cursor}"]`)?.focus();
       return;
     }
+    if (e.key === 'Escape' && st.promo) { closePromotion(); st.sel = -1; render(); return; }
     if (e.key === 'Escape' && st.sel >= 0) { st.sel = -1; status(''); render(); }
   });
   $('promo').addEventListener('keydown', (e) => {

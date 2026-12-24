@@ -137,10 +137,18 @@ test('schaak: promotion offers four pieces; the one chosen stands on the far row
   const promo = page.locator('#promo');
   await expect(promo).toBeVisible();
   await expect(promo.locator('.sk-promo-btn')).toHaveCount(4);
+  // the tools wait while the card is open
+  await expect(page.locator('#hintBtn')).toBeDisabled();
   // Escape lets go: the pawn is still on b7
   await page.keyboard.press('Escape');
   await expect(promo).toBeHidden();
   await expect(pieceOn(page, 'b7')).toHaveCount(1);
+  await sq(page, 'b7').click();
+  await sq(page, 'a8').click();
+  // a tap beside the card lets go too
+  await expect(promo).toBeVisible();
+  await sq(page, 'h1').click();
+  await expect(promo).toBeHidden();
   await sq(page, 'b7').click();
   await sq(page, 'a8').click();
   await promo.locator('.sk-promo-btn[data-k="2"]').click(); // the knight
