@@ -3,7 +3,7 @@
 // legal play (backgammon.js legalPlays) and throws the same dice as the player (the page's one random source).
 //
 // The evaluation, hand-written, from the side that just moved (the other side is on roll), in equity: about -1 a
-// sure loss, +1 a sure win, 2 a gammon:
+// sure loss, +1 a sure win, 2 a gammon, 3 a backgammon (cubeless: the cube multiplies it):
 //   - a race (the checkers have passed each other): the pip counts with the waste of the last checkers, the roll's
 //     worth, a normal curve for the dice's spread, and the gammon chances (the loser still far from home)
 //   - contact: the pip lead, the blots weighted by the rolls (of 36) that hit them and what a hit costs, made
@@ -12,7 +12,9 @@
 // The levels (the card): Makkelijk = the evaluation with noise, Normaal = the evaluation, Sterk = one roll ahead:
 // for its best candidates the 21 different rolls of the other side, each answered with that side's best play, the
 // average kept; within a time budget (a candidate not finished is not counted), so a slow phone never stalls.
-import { BAR, OFF, CHECKERS, legalPlays, other } from './backgammon.js';
+// The doubling cube (cubeOffer, cubeTake): the same evaluation, as the equity of the side on roll (Sterk a roll
+// ahead), against thresholds per level; in a match the score decides first where it settles the question.
+import { BAR, OFF, CHECKERS, legalPlays, other, mayDouble, result, validPosition, validCube } from './backgammon.js';
 
 export const LEVELS = Object.freeze(['makkelijk', 'normaal', 'sterk']);
 export const LABELS = Object.freeze({ makkelijk: 'Makkelijk', normaal: 'Normaal', sterk: 'Sterk' });
@@ -240,8 +242,10 @@ function contact(me, op, myPip, opPip) {
 
 /** The worth of a position for `me`, who just moved (`op` is on roll), in equity. */
 export function evaluate(me, op) {
-  if (me[OFF] === CHECKERS) return op[OFF] === 0 ? 2 : 1;
-  if (op[OFF] === CHECKERS) return me[OFF] === 0 ? -2 : -1;
+  if (me[OFF] === CHECKERS || op[OFF] === CHECKERS) {
+    const r = result({ s: [me, op] });
+    return r.winner === 0 ? r.points : -r.points;
+  }
   const myPip = pipsOf(me);
   const opPip = pipsOf(op);
   let myBack = 0;
@@ -328,6 +332,105 @@ export function chooseMove(pos, side, roll, level, rand = Math.random, opts = {}
 /** The hint: what Sterk would play with the dice still to play (`taken`: the steps already played this turn). */
 export function hintMove(pos, side, roll, taken = [], opts = {}) {
   return chooseMove(pos, side, roll, HINT_LEVEL, () => 0.5, { ...opts, taken });
+}
+
+// ---------- the doubling cube ----------
+
+/**
+ * Per level, in equity of the side on roll (cubeless, gammons in it): `double` the least to offer a double with the
+ * cube in the middle, `redouble` with the cube its own (owning it is worth something, so a little more), `tooGood`
+ * from where it plays on for a gammon rather than let the other side drop, `take` the least to take a double;
+ * `noise` Makkelijk's spread (it errs now and then, both ways).
+ */
+export const CUBE = Object.freeze({
+  makkelijk: Object.freeze({ double: 0.5, redouble: 0.6, tooGood: 0.95, take: -0.5, noise: 0.14 }),
+  normaal: Object.freeze({ double: 0.45, redouble: 0.55, tooGood: 0.92, take: -0.5, noise: 0 }),
+  sterk: Object.freeze({ double: 0.42, redouble: 0.52, tooGood: 0.92, take: -0.55, noise: 0 }),
+});
+
+/**
+ * The equity of `side` on roll in `pos` (before its throw), cubeless with gammons: Sterk over the 21 rolls, each with
+ * its best play (one roll ahead), the others the evaluation. `limit`: Sterk's time (not finished: the evaluation).
+ */
+export function equityOnRoll(pos, side, level = 'normaal', limit = Infinity) {
+  const me = pos.s[side];
+  const op = pos.s[other(side)];
+  if (level === 'sterk') {
+    // lookAhead answers for the side that just moved (`op` here), over the rolls of the side on roll
+    const v = lookAhead(op, me, limit);
+    if (v !== null) return -v;
+  }
+  return -evaluate(op, me);
+}
+
+/**
+ * Whether `side` playing on may well win a gammon: the other side bore off none and still has a checker on the bar
+ * or three or more far from home (its points 13 to 24). Only then is a big lead "too good" to double: without
+ * gammon chances the double that the other side drops is the most a lead can win.
+ */
+function gammonChances(pos, side) {
+  const op = pos.s[other(side)];
+  if (op[OFF] > 0) return false;
+  if (op[BAR] > 0) return true;
+  let far = 0;
+  for (let q = 13; q <= 24; q++) far += op[q];
+  return far >= 3;
+}
+
+const away = (m, side) => m.target - m.score[side];
+
+/**
+ * Does `side`, on roll in `pos` before its throw, offer a double? `cube` { value, owner }, `m` the match: { target
+ * (1: one game), score: [two], crawford (this game is the Crawford game) }. Answers { double, eq, why }.
+ * In a match the score decides first: no double that cannot change the match (a win at this cube already wins
+ * it, or it stands one point from the match itself), and a free double when the other side already wins the match
+ * with one game at this cube (after the Crawford game the side behind doubles at once). Else the equity against the
+ * level's thresholds: from `double` (or `redouble`), not when it is too good (it plays on for the gammon).
+ */
+export function cubeOffer(pos, side, cube, m = { target: 1, score: [0, 0], crawford: false }, level = 'normaal', rand = Math.random, limit = Infinity) {
+  if (!mayDouble(cube, side, m.crawford)) return { double: false, eq: null, why: 'rule' };
+  if (m.target > 1 && (away(m, side) <= 1 || cube.value >= away(m, side))) return { double: false, eq: null, why: 'match' };
+  const t = CUBE[level] ?? CUBE.normaal;
+  const eq = equityOnRoll(pos, side, level, limit) + (t.noise ? t.noise * gauss(rand) : 0);
+  const tooGood = eq >= t.tooGood && gammonChances(pos, side);
+  // a free double: the other side already wins the match with one game at this cube (after the Crawford game, the
+  // side one point away at once), so a bigger cube costs nothing; unless it is too good, playing on for a gammon
+  if (m.target > 1 && cube.value >= away(m, other(side)) && !tooGood) return { double: true, eq, why: 'free' };
+  const from = cube.owner === side ? t.redouble : t.double;
+  return { double: eq >= from && !tooGood, eq, why: tooGood ? 'too good' : 'equity' };
+}
+
+/**
+ * Does `side` take a double that the other side (on roll) just offered? Answers { take, eq, why }. In a match: a
+ * drop that would lose the match is never right (take); one point from the match itself, when taking puts the match
+ * on this game (the doubled cube wins it for the other side), the take needs an even game (dropping keeps the lead,
+ * as at 4-3 of 5: a drop is 4-4); else its equity against the level's `take`.
+ */
+export function cubeTake(pos, side, cube, m = { target: 1, score: [0, 0], crawford: false }, level = 'normaal', rand = Math.random, limit = Infinity) {
+  const doubler = other(side);
+  if (m.target > 1 && cube.value >= away(m, doubler)) return { take: true, eq: null, why: 'match' };
+  const t = CUBE[level] ?? CUBE.normaal;
+  const eq = -equityOnRoll(pos, doubler, level, limit) + (t.noise ? t.noise * gauss(rand) : 0);
+  const allIn = m.target > 1 && away(m, side) === 1 && cube.value * 2 >= away(m, doubler);
+  return { take: eq >= (allIn ? 0 : t.take), eq, why: allIn ? 'match point' : 'equity' };
+}
+
+/**
+ * A cube question from the page (the worker's job, or the page itself when there is no worker), checked: { cube:
+ * 'offer' | 'take', pos, side, value, owner, match: { target, score, crawford }, level, seed }. Answers { double }
+ * or { take }; throws on a bad question.
+ */
+export function cubeJob(q, limit = Infinity) {
+  const { pos, side, level, seed } = q;
+  const cube = { value: q.value, owner: q.owner ?? null };
+  const m = q.match || {};
+  const score = Array.isArray(m.score) && m.score.length === 2 && m.score.every((x) => Number.isInteger(x) && x >= 0) ? m.score : null;
+  if (!validPosition(pos) || (side !== 0 && side !== 1) || !LEVELS.includes(level) || !validCube(cube) || !score || !(m.target === 1 || m.target === 5)) throw new Error('bad cube job');
+  const match = { target: m.target, score, crawford: !!m.crawford };
+  const rand = mulberry32(seed >>> 0);
+  if (q.cube === 'offer') return { double: cubeOffer(pos, side, cube, match, level, rand, limit).double };
+  if (q.cube === 'take') return { take: cubeTake(pos, side, cube, match, level, rand, limit).take };
+  throw new Error('bad cube job');
 }
 
 export { other };

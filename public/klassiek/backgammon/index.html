@@ -47,8 +47,13 @@
       <span class="bs-cell bg-pips" id="youPips"><i class="bs-chip light" aria-hidden="true"></i><b id="youPipN">167</b><span class="bg-pip-word">pips</span></span>
     </div>
     <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="bg-answer" id="answer" role="group" aria-label="Verdubbeling" hidden>
+      <button type="button" class="kl-btn kl-primary" id="takeBtn"><b>Aannemen</b><small id="takeSub"></small></button>
+      <button type="button" class="kl-btn" id="dropBtn"><b>Weigeren</b><small id="dropSub"></small></button>
+    </div>
     <div class="sd-tools" id="tools">
       <button type="button" class="kl-btn kl-primary bg-roll" id="rollBtn"><svg class="kl-ico bg-dice-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="11" height="11" rx="2.5"/><path d="M10 4.5l7.6-1.6a2 2 0 0 1 2.4 1.5l1.6 7.6a2 2 0 0 1-1.5 2.4L17 15"/><path d="M6.5 10.5h.01M10.5 14.5h.01" stroke-width="2.6"/></svg><span class="bg-roll-text" id="rollText">Gooi</span></button>
+      <button type="button" class="kl-btn" id="doubleBtn" data-icon="cube" data-label="Verdubbelen">Verdubbelen</button>
       <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" data-label="Ongedaan maken">↶ Ongedaan</button>
       <button type="button" class="kl-btn" id="hintBtn" data-icon="hint" data-label="Hint">Hint</button>
       <button type="button" class="kl-btn" id="resignBtn" data-icon="flag" data-label="Opgeven" aria-pressed="false">Opgeven</button>

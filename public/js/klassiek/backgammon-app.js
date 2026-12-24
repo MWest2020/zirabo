@@ -7,11 +7,13 @@
 // from the game's seed, and every throw is listed in the end card ("Worpen"), so nobody has to take the dice on
 // trust. Tap a checker (or its point): where it may go is lit; tap there. A checker may go both dice at once.
 // Undo takes back a step of this turn; Klaar ends the turn. The computer throws and plays by itself.
-// Levels Makkelijk (free), Normaal and Sterk (full version); Partij: Eén spel or Tot 5 punten (a gammon counts two).
+// The standard rules, all of them: the doubling cube (Verdubbelen before your throw; the computer's double to take or
+// drop), gammons and backgammons, the Crawford rule in a match.
+// Levels Makkelijk (free), Normaal and Sterk (full version); Partij: Eén spel or Tot 5 punten.
 // Tools: undo, a hint (what Sterk would play, as arrows; counted in the end card), resign (two taps). A game is kept
 // on the device and goes on where it was left. An endless game: new games only.
-import { YOU, CPU, BAR, OFF, CHECKERS, newPosition, clonePos, pips, turnRule, nextSteps, afterSteps, diceOf, legalPlays, result, validPosition, throwDie, playText, keyOf } from './backgammon.js';
-import { LEVELS, LABELS, chooseMove, hintMove, mulberry32, seedOf, PAGE_MS, PAGE_CANDS } from './backgammon-ai.js';
+import { YOU, CPU, BAR, OFF, CHECKERS, newPosition, clonePos, pips, turnRule, nextSteps, afterSteps, diceOf, legalPlays, result, validPosition, throwDie, playText, keyOf, newCube, mayDouble, takeDouble, gameValue, dropResult, crawfordAfter, validCube } from './backgammon.js';
+import { LEVELS, LABELS, chooseMove, hintMove, cubeJob, mulberry32, seedOf, PAGE_MS, PAGE_CANDS } from './backgammon-ai.js';
 import { createThinker } from './think.js';
 import { loadProgress, saveProgress, loadPref, savePref, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleUrl, stopwatch, puzzleFinished } from './shell.js';
@@ -24,6 +26,7 @@ const MATCH_PREF = 'partij:backgammon';
 const CPU_WAIT = 450; // ms before the computer moves, so its throw can be seen
 const CPU_STEP = 380; // ms between the computer's steps
 const OPEN_WAIT = 900; // ms the opening throw stays before the first turn
+const CUBE_WAIT = 700; // ms the computer takes over your double, so the question can be read
 const SVGNS = 'http://www.w3.org/2000/svg';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? Math.min(ms, 120) : ms));
@@ -38,7 +41,11 @@ const st = {
   start: null, // the position when the turn began
   taken: [], // your steps this turn, in groups (one group per tap)
   turn: YOU,
-  phase: 'open', // open: the opening throw; roll: your throw; move: you play; cpu; between: a game of a match ended; over
+  // open: the opening throw; roll: your throw (or your double); yourcube: the computer answers your double; move: you
+  // play; cpucube: the computer weighs a double; offer: its double waits for your answer; cpu; between; over
+  phase: 'open',
+  cube: { value: 1, owner: null }, // the doubling cube: its value, its owner (null: in the middle)
+  crawford: 'no', // a match: 'now' in the Crawford game (no cube), 'done' after it
   roll: null, // the dice of the turn: [a, b]
   rule: null, // turnRule of your turn
   opening: null, // [your die, the computer's die] while the opening throw is shown
@@ -81,7 +88,9 @@ async function boot() {
   }
   st.thinker = createThinker({
     makeWorker: () => new Worker(new URL('./backgammon-worker.js', import.meta.url), { type: 'module' }),
-    onPage: (q) => (q.hint
+    onPage: (q) => (q.cube
+      ? cubeJob(q, performance.now() + PAGE_MS)
+      : q.hint
       ? hintMove(q.pos, q.side, q.roll, q.taken, { ms: PAGE_MS, cands: PAGE_CANDS })
       : chooseMove(q.pos, q.side, q.roll, q.level, mulberry32(q.seed), { ms: PAGE_MS, cands: PAGE_CANDS })),
     timeout: 8000,
@@ -97,8 +106,10 @@ async function boot() {
     st.watch.start();
     if (st.phase === 'between') betweenCard(false);
     if (st.phase === 'cpu') cpuTurn();
+    if (st.phase === 'cpucube') cpuStart();
+    if (st.phase === 'offer') offerCard();
     if (st.phase === 'move') { autoPick(); render(); turnLine(); }
-    if (st.phase === 'roll') status(tx('Jouw beurt: gooi.', 'Your turn: roll.'));
+    if (st.phase === 'roll') status(rollLine());
     if (st.phase === 'open') status(tx('Tik Gooi om te beginnen.', 'Tap Roll to start.'));
   }
   window.addEventListener('pagehide', persist);
@@ -110,6 +121,7 @@ async function boot() {
 /** A new game of the match (number `n`): the start position, a fresh random source, the opening throw to come. */
 function newGame(n) {
   st.gameNo = n;
+  st.cube = newCube();
   st.rng = makeRng(`${st.ctx.pick.seed}:${n}`);
   st.draws = 0;
   st.start = newPosition();
@@ -136,7 +148,7 @@ function restore(saved) {
   if (!saved || saved.v !== 1) return null;
   const n = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
   const target = saved.target === 5 ? 5 : saved.target === 1 ? 1 : null;
-  const phases = ['open', 'roll', 'move', 'cpu', 'between', 'over'];
+  const phases = ['open', 'roll', 'move', 'cpu', 'cpucube', 'offer', 'between', 'over'];
   if (!target || !validPosition(saved.start) || !phases.includes(saved.phase) || n(saved.gameNo) === null || n(saved.draws) === null) return null;
   if (!Array.isArray(saved.score) || saved.score.length !== 2 || saved.score.some((x) => n(x) === null)) return null;
   const goodRoll = (r) => Array.isArray(r) && r.length === 2 && r.every((d) => Number.isInteger(d) && d >= 1 && d <= 6);
@@ -149,14 +161,18 @@ function restore(saved) {
   if (saved.phase === 'between' && !game) return null;
   st.target = target;
   st.score = saved.score.slice();
+  // a game kept before the cube came: the cube in the middle at 1
+  st.cube = validCube(saved.cube) ? { value: saved.cube.value, owner: saved.cube.owner } : newCube();
+  st.crawford = target > 1 && ['no', 'now', 'done'].includes(saved.crawford) ? saved.crawford : 'no';
+  if (saved.phase === 'offer' && !mayDouble(st.cube, CPU, st.crawford === 'now')) return null;
   st.gameNo = saved.gameNo;
   st.rng = makeRng(`${st.ctx.pick.seed}:${saved.gameNo}`);
   for (let i = 0; i < saved.draws; i++) st.rng.int(6);
   st.draws = saved.draws;
   st.start = { s: [saved.start.s[0].slice(), saved.start.s[1].slice()] };
-  st.turn = saved.phase === 'cpu' ? CPU : YOU;
+  st.turn = saved.phase === 'cpu' || saved.phase === 'cpucube' || saved.phase === 'offer' ? CPU : YOU;
   st.phase = saved.phase;
-  st.roll = goodRoll(saved.roll) ? saved.roll.slice() : null;
+  st.roll = (saved.phase === 'move' || saved.phase === 'cpu') && goodRoll(saved.roll) ? saved.roll.slice() : null;
   st.log = Array.isArray(saved.log) ? saved.log.filter((e) => e && Array.isArray(e.d) && e.d.length === 2 && (e.w === 'o' || e.w === 0 || e.w === 1)).slice(-2000) : [];
   st.lastCpu = Array.isArray(saved.lastCpu) ? saved.lastCpu.filter((s) => s && Number.isInteger(s.from) && Number.isInteger(s.to)) : [];
   st.hints = n(saved.hints) ?? 0;
@@ -190,10 +206,13 @@ function persist() {
     v: 1,
     target: st.target,
     score: st.score,
+    cube: st.cube,
+    crawford: st.crawford,
     gameNo: st.gameNo,
     draws: st.draws,
     start: st.start,
-    phase: st.phase,
+    // the computer's answer to your double is asked again after a reload: you are back before your throw
+    phase: st.phase === 'yourcube' ? 'roll' : st.phase,
     roll: st.roll,
     taken: st.phase === 'move' ? st.taken : [],
     log: st.log,
@@ -280,7 +299,9 @@ function stackAt(g, p, k, n) {
 /** A checker on the bar: yours in the half by the points you come in on (the top), the computer's below. */
 function barAt(g, side, k, n) {
   const cb = Math.min(g.c, g.B * 0.94);
-  const room = g.L - cb;
+  // the cube at an edge of the bar: the stack on that half keeps clear of it (yours stands in the top half)
+  const cubeEnd = st.cube.owner === null ? false : (st.cube.owner === YOU) === (side === CPU);
+  const room = g.L - cb - (cubeEnd ? cubeAt(g).size + 4 : 0);
   const step = n > 1 ? Math.min(cb, room / (n - 1)) : cb;
   const mid = g.Lv / 2;
   const v = side === YOU ? mid - g.M / 2 - cb / 2 - k * step : mid + g.M / 2 + cb / 2 + k * step;
@@ -302,19 +323,28 @@ function trayAt(g, side, k) {
   return { at, sw, box, label: g.xy(g.trayU + g.T / 2, lv) };
 }
 
-/** Builds the board for its box: the frame, the fields, the points, the bar and the trays; then the tap targets. */
-/** The stage's and the board's sizes: the board is drawn again when they change. */
-function boxSizes() {
-  const main = document.querySelector('.kl > main');
-  return `${main?.clientWidth}x${main?.clientHeight}:${$('board').clientWidth}x${$('board').clientHeight}`;
+/**
+ * Lying or upright: the screen decides (Mark, 24 Dec 2026: "Als je dan kantelt ga je naar landscape, maar zie je
+ * portrait"). A screen on its side, a phone turned or a laptop, gets the board lying: the points along the top and
+ * the bottom, the bar down the middle; a screen held upright gets it standing. The same media query as the page's
+ * own layout, so the board never stands upright on a screen lying on its side.
+ */
+function lying() {
+  const mq = typeof matchMedia === 'function' ? matchMedia('(orientation: landscape)') : null;
+  return mq ? mq.matches : window.innerWidth > window.innerHeight;
 }
 
+/** The screen's way, the stage's and the board's sizes: the board is drawn again when one of them changes. */
+function boxSizes() {
+  const main = document.querySelector('.kl > main');
+  return `${lying() ? 'land' : 'port'}:${main?.clientWidth}x${main?.clientHeight}:${$('board').clientWidth}x${$('board').clientHeight}`;
+}
+
+/** Builds the board for its box: the frame, the fields, the points, the bar and the trays; then the tap targets. */
 function build() {
   const board = $('board');
   const panel = $('panel');
-  const main = document.querySelector('.kl > main');
-  // lying where the stage is wider than high, upright otherwise
-  const land = main ? main.clientWidth > main.clientHeight * 1.05 : false;
+  const land = lying();
   panel.dataset.orient = land ? 'land' : 'port';
   const w = Math.round(board.clientWidth);
   const hh = Math.round(board.clientHeight);
@@ -362,6 +392,7 @@ function build() {
   s.append(svg('g', { class: 'bg-counts', id: 'counts' }));
   s.append(svg('g', { class: 'bg-over', id: 'over' }));
   s.append(svg('g', { class: 'bg-dice', id: 'dice' }));
+  s.append(svg('g', { class: 'bg-cubes', id: 'cube' }));
   // the tap targets: a point's whole half of the board, the bar, your tray
   const hits = $('hits');
   hits.textContent = '';
@@ -440,6 +471,7 @@ function render() {
   drawCheckers(g, pos, src, sel);
   drawMarks(g, pos, sel, targets);
   drawDice(g);
+  drawCube(g);
   drawHint(g);
   labels(pos, src, sel, targets);
   // the pips, the tools, the throw button
@@ -464,11 +496,17 @@ function render() {
   roll.dataset.tip = label;
   roll.setAttribute('aria-label', label);
   roll.dataset.ready = String(can);
+  const dbl = $('doubleBtn');
+  const may = youMayDouble();
+  dbl.disabled = !may;
+  const dname = may ? tx(`Verdubbelen naar ${st.cube.value * 2}`, `Double to ${st.cube.value * 2}`) : tx('Verdubbelen', 'Double');
+  if (dbl.getAttribute('aria-label') !== dname) { dbl.setAttribute('aria-label', dname); dbl.dataset.tip = dname; }
   $('undoBtn').disabled = st.done || st.hinting || st.phase !== 'move' || !st.taken.length;
   $('hintBtn').disabled = !yourTurn() || flat().length >= st.rule.max;
-  $('resignBtn').disabled = st.done || st.phase === 'between';
+  $('resignBtn').disabled = st.done || st.phase === 'between' || st.phase === 'yourcube';
   $('app').dataset.phase = st.phase;
-  $('app').dataset.turn = st.phase === 'cpu' ? 'cpu' : 'you';
+  $('app').dataset.turn = st.phase === 'cpu' || st.phase === 'cpucube' ? 'cpu' : 'you';
+  $('app').dataset.cube = String(st.cube.value);
 }
 
 /** The checkers: each keeps its element; a checker borne off fades into its tray as a slice. */
@@ -644,6 +682,35 @@ function drawDice(g) {
   row(values, side, used, side === YOU);
 }
 
+/** The cube's size and where it stands: on the bar, in the middle while nobody owns it, else at its owner's edge. */
+function cubeAt(g) {
+  const size = Math.max(18, Math.min(g.B * 1.0, g.M * 0.9, 44));
+  const owner = st.cube.owner;
+  const v = owner === null ? g.Lv / 2 : owner === YOU ? g.Lv - g.f - size / 2 - 3 : g.f + size / 2 + 3;
+  const [x, y] = g.xy(g.barU + g.B / 2, v);
+  return { x, y, size };
+}
+
+/** The doubling cube: a die with its value (in the middle at 1 while nobody owns it), lit when you may double. */
+function drawCube(g) {
+  const layer = $('cube');
+  layer.textContent = '';
+  const { x, y, size } = cubeAt(g);
+  const owner = st.cube.owner;
+  const offered = st.phase === 'offer' || st.phase === 'yourcube';
+  const value = offered ? st.cube.value * 2 : st.cube.value;
+  const grp = svg('g', { class: `bg-cube${owner === YOU ? ' you' : owner === CPU ? ' cpu' : ''}${youMayDouble() ? ' can' : ''}${offered ? ' offer' : ''}`, transform: `translate(${x - size / 2} ${y - size / 2})` });
+  const rx = size * 0.2;
+  const lip = Math.max(2, size * 0.08);
+  grp.append(svg('rect', { class: 'bg-cube-edge', x: 0, y: lip, width: size, height: size, rx }));
+  grp.append(svg('rect', { class: 'bg-cube-top', x: 0, y: 0, width: size, height: size, rx }));
+  const t = svg('text', { class: 'bg-cube-n', x: size / 2, y: size / 2, dy: '.36em' });
+  t.style.fontSize = `${Math.round(size * (value >= 10 ? 0.46 : 0.56))}px`;
+  t.textContent = String(value);
+  grp.append(t);
+  layer.append(grp);
+}
+
 /** The hint: an arrow per step, from the checker to where it lands. */
 function drawHint(g) {
   const over = $('over');
@@ -699,6 +766,17 @@ function labels(pos, src, sel, targets) {
 
 function status(text) { $('status').textContent = text; }
 function say(text) { $('say').textContent = text; }
+
+/** Whether you may double now: before your throw, the cube in the middle or yours, not in the Crawford game. */
+const youMayDouble = () => !st.done && !st.busy && st.phase === 'roll' && mayDouble(st.cube, YOU, crawfordNow());
+const crawfordNow = () => st.target > 1 && st.crawford === 'now';
+const pts = (n) => (n === 1 ? tx('1 punt', '1 point') : tx(`${n} punten`, `${n} points`));
+
+/** The line before your throw: roll, or double first when you may. */
+function rollLine() {
+  if (youMayDouble()) return tx('Gooi, of verdubbel.', 'Roll, or double.');
+  return tx('Jouw beurt: gooi.', 'Your turn: roll.');
+}
 
 const rollWords = (roll) => (roll[0] === roll[1] ? tx(`dubbel ${roll[0]}`, `double ${roll[0]}s`) : tx(`${roll[0]} en ${roll[1]}`, `${roll[0]} and ${roll[1]}`));
 
@@ -836,11 +914,103 @@ function endYourTurn() {
   st.hint = null;
   const r = result(end);
   if (r) { gameOver(r); return; }
+  st.turn = CPU;
+  cpuStart();
+}
+
+/** The match as the cube sees it: the points to win, the score, whether this is the Crawford game. */
+const matchInfo = () => ({ target: st.target, score: st.score.slice(), crawford: crawfordNow() });
+/** A cube question for the computer (its own seed, so its dice are never touched). */
+const cubeAsk = (kind, side) => ({ cube: kind, pos: clonePos(st.start), side, value: st.cube.value, owner: st.cube.owner, match: matchInfo(), level: st.ctx.level, seed: seedOf(`${st.ctx.pick.seed}:${st.gameNo}:cube`, st.log.length) });
+
+/** The computer's turn begins: a double first when it may and wants one, else its throw. */
+async function cpuStart() {
+  st.phase = 'cpu';
+  st.roll = null;
+  if (mayDouble(st.cube, CPU, crawfordNow())) {
+    st.phase = 'cpucube';
+    st.busy = true;
+    render();
+    persist();
+    const job = ++st.job;
+    const ans = await st.thinker.ask(job, cubeAsk('offer', CPU));
+    if (job !== st.job || st.done) return;
+    st.busy = false;
+    if (ans?.double) {
+      st.phase = 'offer';
+      render();
+      persist();
+      offerCard();
+      return;
+    }
+  }
+  cpuRoll();
+}
+
+/** The computer throws and plays. */
+function cpuRoll() {
   st.phase = 'cpu';
   st.turn = CPU;
   st.roll = [die(), die()];
   st.log.push({ g: st.gameNo, w: CPU, d: st.roll.slice() });
   cpuTurn();
+}
+
+/** The computer's double: the question in the line under the board, Aannemen and Weigeren in place of the tools. */
+function offerCard() {
+  const next = st.cube.value * 2;
+  $('takeSub').textContent = tx(`verder om ${next}`, `play on at ${next}×`);
+  $('dropSub').textContent = tx(`verlies ${pts(st.cube.value)}`, `lose ${pts(st.cube.value)}`);
+  $('answer').hidden = false;
+  $('app').dataset.answer = '';
+  const title = tx(`Computer verdubbelt naar ${next}.`, `The computer doubles to ${next}.`);
+  status(title);
+  say(`${title} ${tx(`Aannemen: je speelt door om ${next} keer de inzet en de kubus is van jou. Weigeren: je verliest dit spel, ${pts(st.cube.value)}.`, `Take: play on for ${next} times the stake; the cube is yours. Drop: you lose this game, ${pts(st.cube.value)}.`)}`);
+  if (!document.querySelector('dialog[open]')) $('takeBtn').focus({ preventScroll: true });
+}
+
+/** The answer buttons put away. */
+function offerDone() {
+  $('answer').hidden = true;
+  delete $('app').dataset.answer;
+}
+
+/** Your answer to the computer's double. */
+function answerOffer(take) {
+  if (st.phase !== 'offer' || st.done) return;
+  disarm();
+  offerDone();
+  if (!take) { gameOver(dropResult(CPU)); return; }
+  st.cube = takeDouble(st.cube, YOU);
+  say(tx(`Aangenomen: de kubus staat op ${st.cube.value} en is van jou.`, `Taken: the cube is on ${st.cube.value} and it is yours.`));
+  cpuRoll();
+}
+
+/** You double (before your throw): the computer takes (the cube its own, then you throw) or drops (you win the game). */
+async function yourDouble() {
+  if (!youMayDouble()) return;
+  disarm();
+  const next = st.cube.value * 2;
+  st.phase = 'yourcube';
+  st.busy = true;
+  status(tx(`Jij verdubbelt naar ${next}…`, `You double to ${next}…`));
+  say($('status').textContent);
+  render();
+  const job = ++st.job;
+  const started = performance.now();
+  const ans = await st.thinker.ask(job, cubeAsk('take', CPU));
+  if (job !== st.job || st.done) return;
+  await wait(Math.max(0, CUBE_WAIT - (performance.now() - started)));
+  if (job !== st.job || st.done) return;
+  st.busy = false;
+  // no answer at all (it cannot happen: the page answers when the worker does not): the computer takes
+  if (ans && ans.take === false) { gameOver(dropResult(YOU)); return; }
+  st.cube = takeDouble(st.cube, CPU);
+  st.phase = 'roll';
+  render();
+  status(tx('Aangenomen. Gooi.', 'Taken. Roll.'));
+  say(tx(`De computer neemt aan: de kubus staat op ${st.cube.value} en is van de computer. Gooi.`, `The computer takes and now owns the cube at ${st.cube.value}. Roll.`));
+  persist();
 }
 
 /** The computer's turn: its throw (already made), its play from the worker, step by step on the board. */
@@ -895,7 +1065,7 @@ async function cpuTurn() {
   st.roll = null;
   render();
   if (!steps.length) status(tx(`Computer kan niet met ${rollWords(req.roll)}. Jij gooit.`, `The computer cannot move with ${rollWords(req.roll)}. Your roll.`));
-  else status(hit ? tx('Geslagen! Gooi.', 'You were hit! Roll.') : tx('Jouw beurt: gooi.', 'Your turn: roll.'));
+  else status(hit ? tx('Geslagen! Gooi.', 'You were hit! Roll.') : rollLine());
   say(steps.length ? `Computer: ${text}${hit ? tx(', jij bent geslagen', ', you were hit') : ''}` : $('status').textContent);
   persist();
 }
@@ -904,15 +1074,17 @@ async function cpuTurn() {
 function gameOver(r) {
   st.busy = false;
   st.phase = 'between';
-  st.score[r.winner] += r.points;
-  st.game = r;
+  const value = gameValue(r, st.cube);
+  st.score[r.winner] += value;
+  st.game = { winner: r.winner, gammon: r.gammon, backgammon: !!r.backgammon, drop: !!r.drop, points: r.points, cube: st.cube.value, value };
   st.roll = null;
   if (st.score[r.winner] >= st.target) {
-    st.over = { winner: r.winner, gammon: r.gammon, resign: false };
+    st.over = { ...st.game, resign: false };
     st.phase = 'over';
     finish(true);
     return;
   }
+  st.crawford = crawfordAfter(st.crawford, st.score, st.target);
   render();
   persist();
   betweenCard(true);
@@ -923,8 +1095,9 @@ function betweenCard(fresh) {
   const r = st.game;
   const won = r.winner === YOU;
   const title = won ? tx('Spel gewonnen', 'Game won') : tx('Spel verloren', 'Game lost');
-  const pts = r.points === 2 ? tx('Gammon: 2 punten.', 'Gammon: 2 points.') : tx('1 punt.', '1 point.');
-  const card = showEnd({ title, lines: [[tx('Stand', 'Score'), `${st.score[YOU]} – ${st.score[CPU]}`], [tx('Tot', 'Playing to'), st.target]], kind: won ? 'won' : 'over', note: pts });
+  const lines = [[tx('Stand', 'Score'), `${st.score[YOU]} – ${st.score[CPU]}`], [tx('Tot', 'Playing to'), st.target]];
+  if (st.crawford === 'now') lines.push([tx('Volgend spel', 'Next game'), tx('Crawford, zonder kubus', 'Crawford, no cube')]);
+  const card = showEnd({ title, lines, kind: won ? 'won' : 'over', note: gameNote(r) });
   if (!card) return;
   const again = $('endNew');
   const next = again.cloneNode(false);
@@ -936,11 +1109,24 @@ function betweenCard(fresh) {
   if (fresh) say($('status').textContent);
 }
 
+/** What a game was worth, in words: how it ended (a gammon, a backgammon, a drop) and the cube. */
+function gameNote(r) {
+  const won = r.winner === YOU;
+  let how;
+  if (r.drop) how = won ? tx('De computer weigerde je verdubbeling.', 'The computer dropped your double.') : tx('Je weigerde de verdubbeling.', 'You dropped the double.');
+  else if (r.backgammon) how = won ? tx('Backgammon: de computer had nog niets afgespeeld en nog een steen in jouw thuisvak of op de bar. Dat telt drie keer.', 'Backgammon: the computer had not borne off any checkers and still had a checker in your home board or on the bar. It counts triple.') : tx('Backgammon: jij had nog niets afgespeeld en nog een steen in het thuisvak van de computer of op de bar. Dat telt drie keer.', 'Backgammon: you had not borne off any checkers and still had a checker in the computer\'s home board or on the bar. It counts triple.');
+  else if (r.gammon) how = won ? tx('Gammon: de computer had nog niets afgespeeld. Dat telt dubbel.', 'Gammon: the computer had not borne off any checkers. It counts double.') : tx('Gammon: jij had nog niets afgespeeld. Dat telt dubbel.', 'Gammon: you had not borne off any checkers. It counts double.');
+  else how = '';
+  const cube = (r.cube ?? 1) > 1 && !r.drop ? tx(` Kubus op ${r.cube}.`, ` Cube on ${r.cube}.`) : '';
+  const value = r.value ?? r.points;
+  return `${how}${cube} ${tx(`Het spel is ${pts(value)} waard.`, `The game is worth ${pts(value)}.`)}`.trim();
+}
+
 function nextGame() {
   $('endCard')?.remove();
   newGame(st.gameNo + 1);
   render();
-  status(tx('Nieuw spel: tik Gooi.', 'New game: tap Roll.'));
+  status(crawfordNow() ? tx('Crawford-spel: een speler staat één punt van de winst, dus zonder kubus. Tik Gooi.', 'Crawford game: a player is one point from winning, so no cube. Tap Roll.') : tx('Nieuw spel: tik Gooi.', 'New game: tap Roll.'));
   persist();
 }
 
@@ -948,6 +1134,9 @@ function nextGame() {
 
 function bindTools() {
   $('rollBtn').addEventListener('click', rollButton);
+  $('doubleBtn').addEventListener('click', yourDouble);
+  $('takeBtn').addEventListener('click', () => answerOffer(true));
+  $('dropBtn').addEventListener('click', () => answerOffer(false));
   $('undoBtn').addEventListener('click', () => {
     if (st.done || st.hinting || st.phase !== 'move' || !st.taken.length) return;
     disarm();
@@ -1000,6 +1189,7 @@ function bindTools() {
     st.busy = false;
     st.hinting = false;
     st.opening = null;
+    offerDone();
     st.over = { winner: CPU, gammon: false, resign: true };
     st.phase = 'over';
     finish(true);
@@ -1055,6 +1245,15 @@ function bindBoard() {
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(redo).observe(document.querySelector('.kl > main'));
   window.addEventListener('resize', redo);
+  // a turned phone: some browsers tell the new way before the page has its new size, so look again a little later
+  const turned = () => {
+    redo();
+    requestAnimationFrame(redo);
+    for (const ms of [150, 400, 900]) setTimeout(redo, ms);
+  };
+  if (typeof matchMedia === 'function') matchMedia('(orientation: landscape)').addEventListener?.('change', turned);
+  screen.orientation?.addEventListener?.('change', turned);
+  window.addEventListener('orientationchange', turned);
 }
 
 // ---------- the end ----------
@@ -1078,11 +1277,9 @@ function finish(fresh) {
   $('tools').hidden = true;
   if (!fresh) return;
   const title = won ? tx('Gewonnen', 'You won') : tx('Verloren', 'You lost');
-  const why = o?.resign ? tx('Je hebt opgegeven.', 'You resigned.')
-    : o?.gammon ? (won ? tx('Gammon: de computer had nog niets afgespeeld. Dat telt dubbel.', 'Gammon: the computer had not borne off a checker. It counts double.') : tx('Gammon: jij had nog niets afgespeeld. Dat telt dubbel.', 'Gammon: you had not borne off a checker. It counts double.'))
-      : '';
+  const why = o?.resign ? tx('Je hebt opgegeven.', 'You resigned.') : o ? gameNote(o) : '';
   const lines = [];
-  if (st.target > 1 || o?.gammon) lines.push([tx('Stand', 'Score'), `${st.score[YOU]} – ${st.score[CPU]}`]);
+  if (st.target > 1 || (o && !o.resign && (o.value ?? o.points ?? 1) > 1)) lines.push([tx('Stand', 'Score'), `${st.score[YOU]} – ${st.score[CPU]}`]);
   lines.push([tx('Tijd', 'Time'), formatTime(ms)]);
   if (st.hints) lines.push([tx('Hints', 'Hints'), st.hints]);
   const card = showEnd({ title, lines, kind: won ? 'won' : 'over', note: why });

@@ -1708,15 +1708,49 @@ Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design 
 Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design card and mockup:
 [plans/new-games-2026-12.md](plans/new-games-2026-12.md#3-backgammon--en-backgammon--backgammon). Behind the flag
 `backgammon` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in **Bordspellen**; page
-`/klassiek/backgammon/`; the same name in English. All Cortibo's own code: no other engine's source was read or
-ported (GNU Backgammon and other GPL code are excluded).
+`/klassiek/backgammon/`; the same name in English. **The standard rules of backgammon, all of them**, in Cortibo's
+own code: no other engine's source was read or ported (GNU Backgammon and other GPL code are excluded).
+
+Mark, mail of 24 Dec 2026, after the first version: "Ik wil geen eigen regels. Net als dammen. Niet doen. Standaard
+regels. En het bord begint in portrait in kandscao. Als je dan kantelt ga je naar landscpse, maar zie je portrait.
+Best irritant." Our mail had said "own" for our own code, not our own rules; but the first version did leave parts of
+the standard game out (the doubling cube, the backgammon). Since then the game has them (below), and the how-to card
+says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with the screen (Screen, below).
 
 - **Rules** (`public/js/klassiek/backgammon.js`, pure): two sides of fifteen, each counting the points in its own
   direction (24 down to 1, then off; a position keeps per side an array of 26: the points, the bar at 25, off at 0).
   One checker per die, the dice in either order, a double four times; two or more checkers close a point, a single
   one is hit to the bar, and a side on the bar comes in first. Both dice if they can be played, else the larger when
   it can be (`turnRule`); bearing off once all fifteen are home, a higher die from the highest point only. A gammon
-  (the loser bore off none) counts two; no doubling cube and no triple game (the card: calm first).
+  (the loser bore off none) counts two, a backgammon (none off and a checker still on the bar or in the winner's
+  home) three; times the cube (`result`, `gameValue`).
+- **The doubling cube** (standard; `mayDouble`, `takeDouble`, `dropResult`, `crawfordAfter`): at 1 in the middle at
+  the start of a game. At the start of its turn, before it throws, a side may double when the cube is in the middle
+  or its own; the other side takes (the cube doubles and becomes its own: only it may double next) or drops (it loses
+  the game at the cube's value before the double, no gammon counted). At most 64. The opening throw is no turn to
+  double before. In **Tot 5 punten** the Crawford rule: the game right after a side first comes one point from the
+  match is played without the cube, after it the cube is back. **Eén spel** is a single game for points: the cube,
+  gammons and backgammons count in its score. No Jacoby rule, beavers or automatic doubles (house options, not the
+  standard rules).
+  - **You:** **Verdubbelen** (the cube icon, beside Gooi) before you throw, when you may; the line says so ("Jouw
+    beurt: gooi, of verdubbel naar 2."). The computer answers after a moment: it takes (the cube on the bar goes to
+    its edge, you throw) or drops (you win the game).
+  - **The computer:** it weighs a double at the start of each of its turns (in its worker). When it doubles, the
+    line says so, its cube is lit on the bar with the new value, and **Aannemen** ("verder om 2") and **Weigeren**
+    ("verlies 1 punt") stand in place of the tools, the same height, so nothing moves and the board stays in view to
+    decide on. The question is kept: a reload asks it again.
+  - **The cube on the board:** a light block with its value on the bar: in the middle while nobody owns it, at its
+    owner's edge after a take (yours at your side, dark when the computer's). The checkers on the bar keep clear of
+    it.
+  - **How the computer decides** (`backgammon-ai.js`, `cubeOffer`, `cubeTake`): the equity of the side on roll from
+    the same evaluation (Sterk one roll ahead over the 21 rolls), cubeless with gammons, against thresholds per level
+    (`CUBE`): it doubles from 0.45 (Normaal; Sterk 0.42, Makkelijk 0.5 with noise 0.14, so it errs now and then),
+    redoubles a little later (owning the cube is worth something), takes down to -0.5 (Sterk -0.55). Too good: with
+    gammon chances (the other side bore off none and has a checker on the bar or three far from home) from 0.92 it
+    plays on for the gammon. In a match the score first: no double that cannot change the match (a win at this cube
+    already wins it, or it is one point from the match itself); after the Crawford game the side behind doubles at
+    once and the side at match point always takes; a drop that would lose the match is never made. Not a match
+    equity table: a sensible player's rules, not a perfect one's.
   `legalPlays` gives one play per resulting position (for the computer); `nextSteps` the steps the player may tap
   next, so a turn played step by step can only end in a legal play.
 - **The computer** (`backgammon-ai.js`, in `backgammon-worker.js` through Dammen's `think.js`): a hand-written
@@ -1736,6 +1770,8 @@ ported (GNU Backgammon and other GPL code are excluded).
 
   Matches on the same dice (`scripts/backgammon-match.mjs`: each pair of games played from both seats with one
   seeded random source, so luck cancels as far as it can; a gammon counts two):
+
+  Cubeless, from before the cube came (the matches play without it):
 
   | Pairing (games) | Games won | Points |
   |---|---|---|
@@ -1760,25 +1796,39 @@ ported (GNU Backgammon and other GPL code are excluded).
   (Home the bar, End your tray), Enter or space picks up and puts down, Escape lets go.
 - **Screen** (Fable pass): the board drawn in pixels for its box. On a phone held upright it stands upright (the
   board turned a quarter and mirrored, so your home stays at the bottom right and the trays under the homes): a point
-  becomes a row of 40 px at 360x780 (Galaxy S23, focus on), a checker 30 px. A wide stage (laptop, phone on its side)
-  shows it lying. Points in two quiet tones of `--z-gammon` (`#783383`); checkers with a dished well, yours with a
+  becomes a row of 40 px at 360x780 (Galaxy S23, focus on), a checker 30 px. **The screen decides the way** (since
+  Mark's mail of 24 Dec): a screen on its side (a phone turned, a laptop) gets the board lying, the points along the
+  top and the bottom and the bar down the middle; a screen held upright gets it standing. The same media query as the
+  page's layout (`(orientation: landscape)`), not the stage's shape, so a board never stands inside a screen on its
+  side. Turned in the middle of a game it is drawn again at once (the stage's size, the media query's change, the
+  screen's orientation event, and a look again 150, 400 and 900 ms later for browsers that tell the turn before the
+  page has its new size); the game, the turn's steps and a picked checker stay. On a phone on its side the lying
+  board takes the stage's width up to twice its height. Points in two quiet tones of `--z-gammon` (`#783383`); checkers with a dished well, yours with a
   plum bead, the computer's with an open ring (they differ in shape, not only tone); our own dice, yours light on the
   right, the computer's dark on the left, a used die pressed and dim; the trays with grooves and their count (0 too).
   Under the board the computer's pips, the line, your pips.
 - **Partij** (beside the levels, in the focus menu): **Eén spel** or **Tot 5 punten**; another choice starts a new
   match and is kept for the next ones. Between the games of a match a card with the score and **Volgend spel**.
-- **Tools:** undo, hint (arrows; counted in the end card), resign (two taps; it ends the match).
-- **Kept:** the match (score, game number, the throws so far), the turn's start position, the roll and your steps of
+- **Tools:** Gooi/Klaar, Verdubbelen, undo, hint (arrows; counted in the end card), resign (two taps; it ends the
+  match). The cards between games and at the end say how the game was won (a gammon, a backgammon, a dropped double),
+  the cube and what the game was worth; the card before the Crawford game says it comes.
+- **Kept:** the match (score, game number, the throws so far, the cube, the Crawford state), the turn's start position, the roll and your steps of
   this turn (each checked again against the rules on reading), the time and the hints; it goes on where it was left,
   offline too (`sw.js`).
 - **Tests:** `tests/unit/backgammon.test.mjs` (rules first: closed points, hits, the bar, a closed board, two on the
   bar, both dice in the order that works, the larger die, doubles, bearing off with the higher-die rule, a hit during
-  the bear-off, gammons; 400 positions from random games checked against a plain reference that tries every order of
+  the bear-off, gammons and backgammons; the cube: who may double, take, the owner, 64 at most, the game's value, a
+  drop, the Crawford rule, a kept cube checked; the computer's cube: a big race lead doubled and dropped, a close one
+  not doubled and taken, too good with gammon chances, Makkelijk's noise, the match rules (dead cube, post-Crawford,
+  a drop that loses the match), Sterk's equity within its time, the cube job checked; 400 positions from random games checked against a plain reference that tries every order of
   the dice, and 150 played step by step; 300 random games; the dice's spread; then every level legal on 200
   positions and within its time, the evaluation, the openings, Makkelijk's variety, the hint, Normaal beats Makkelijk
   over 200 games on the same dice, Sterk never worse one roll ahead than Normaal's play, the worker, the flag, the
   page and the listing), `tests/e2e/backgammon.spec.mjs` (a turn at 360x780, 390x844, 1280x800 and 844x390 with
-  40 px rows and 34 px checkers at most on a phone; tile; the opening; the bar; the larger die; undo; both dice at
+  40 px rows and 34 px checkers at most on a phone, and 780x360, each lying or standing as the screen; the phone
+  turned in the middle of a turn, 390x844 to 844x390 and 360x780 to 780x360 and back, the board turning with it and
+  the turn kept; your double dropped and taken, the computer's double taken and dropped, the Crawford game without
+  the cube and after it with, a backgammon at cube 2 worth 6; tile; the opening; the bar; the larger die; undo; both dice at
   once and the reload; bearing off and the hint; a gammon to the end card with the throws; a match with the card
   between; resign; keys; locked levels and the flag off; English), and the layout, focus and English suites.
 - **Review:** agy (Gemini), independent, read-only, on the rules, the engine and the page: no rule faults found; fixed
@@ -1787,8 +1837,8 @@ ported (GNU Backgammon and other GPL code are excluded).
   new game, a page closed during the opening throw throwing it again. English proofread by agy as well.
 - **Store listing:** counts only tiles whose flag is `on`, so Backgammon (preview) is not required and the test says
   so; when it goes live the listing and screenshots must name it.
-- **Not yet:** the doubling cube and the triple game (a later option, card question 5); dragging a checker (tap and
-  tap); our own trained weights; the name needs no check ("backgammon" is the game's generic name).
+- **Not yet:** dragging a checker (tap and tap); our own trained weights; a match equity table for the cube in
+  matches; the name needs no check ("backgammon" is the game's generic name).
 
 ## Focus: only the game while it is played (22 Dec 2026)
 
