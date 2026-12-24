@@ -9,11 +9,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Zestien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
+Zeventien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: zestien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
+Cortibo: zeventien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
@@ -25,7 +25,8 @@ een woord van zeven, acht of negen letters.
 Logica. Sudoku: één oplossing, altijd op te lossen zonder gokken, met notities en ongedaan maken.
 Sterren: één ster in elke rij, kolom en kleur, en nooit naast elkaar. Trapjes: elk cijfer één keer per
 rij en kolom; de trapjes wijzen naar het kleinste cijfer. Rekenpuzzel: vul cijfers in tot elke reeks
-optelt tot haar som, zonder een cijfer dubbel in een reeks.
+optelt tot haar som, zonder een cijfer dubbel in een reeks. Kluis: kraak een code van symbolen; bij elk
+symbool zie je of het op de goede plek staat, elders in de code zit of er niet in zit.
 
 Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
 twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels. Legpuzzel:
@@ -51,10 +52,11 @@ Gemaakt door Westerweel Works.
 - App icon: `store/play-icon-512.png`
 - Feature graphic: `store/feature-graphic-1024x500.png` (`node scripts/app-icons.mjs --feature`)
 - Screenshots, Dutch (`node scripts/store-screenshots.mjs` with `npm run dev` running; the app with the
-  full version, every how-to card seen, light, focus on; 24 Dec 2026 for the next build, made with
-  `--flags=schaak,rekenpuzzel` just before those flags went 'on'): phone
+  full version, every how-to card seen, light, focus on; 24 Dec 2026 for the next build: Schaak and
+  Rekenpuzzel made with `--flags=schaak,rekenpuzzel` just before those flags went 'on'; Kluis (slot 5,
+  before: Kruiswoord) and the tablet home made with kluis 'on', 24 Dec 2026 evening): phone
   1080×1920 (the page as on a Galaxy S23, 360×780, on Play's 9:16) `store/screenshots/nl/phone/1-puzzels.png`,
-  `2-honeybomb`, `3-schaak`, `4-trapjes`, `5-kruiswoord`, `6-rekenpuzzel`, `7-groeiwoord`, `8-legpuzzel`;
+  `2-honeybomb`, `3-schaak`, `4-trapjes`, `5-kluis`, `6-rekenpuzzel`, `7-groeiwoord`, `8-legpuzzel`;
   tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight, for 7-inch and 10-inch tablets)
 
 ## Store settings
