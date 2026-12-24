@@ -1,10 +1,11 @@
-// Kluis page (flag 'kluis'): the codebreaker. Ten rows; lay a symbol in every place of the row, then
-// Probeer. A filled dot for every symbol in its right place, an open ring for every right symbol in
-// another place. Two variants per level: every symbol at most once in the code (1×) or repeats allowed
+// Kluis page (flag 'kluis'): the codebreaker. Seven or eight rows (the level's); lay a symbol in every
+// place of the row, then Probeer. Each place gets its own mark, on the symbol (Mark, 24 Dec 2026): a
+// filled dot and a green edge when it is in the right place, an open ring and an amber edge when it is in
+// the code elsewhere, the symbol faded when it is not in the code. Two variants per level: every symbol at most once in the code (1×) or repeats allowed
 // (2×). Hint: a whole row that fits every answer so far. A long press on a symbol of the tray (a right click,
 // Shift + its number) crosses it out: the player's own note that it is not in the code; it can still be laid.
 import {
-  makeCode, score, hintGuess, replay, KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, VARIANTS, DEFAULT_VARIANT, ROWS, shapeOf,
+  makeCode, score, hintGuess, replay, KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, VARIANTS, DEFAULT_VARIANT, rowsOf, shapeOf, HIT, NEAR,
 } from './kluis.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
@@ -30,6 +31,7 @@ const st = {
   level: '4',
   len: 4,
   syms: 6,
+  max: 7, // the level's rows
   variant: 'u',
   code: [],
   rows: [], // [{ guess, exact, near }]
@@ -56,6 +58,7 @@ async function boot() {
   st.ctx = ctx;
   st.level = ctx.level;
   ({ len: st.len, syms: st.syms } = shapeOf(ctx.level));
+  st.max = rowsOf(ctx.level);
   const want = loadPref(`kluis:herhaling:${ctx.level}`, DEFAULT_VARIANT[ctx.level]);
   st.variant = VARIANTS.includes(want) ? want : DEFAULT_VARIANT[ctx.level];
   st.code = makeCode(ctx.pick.seed, ctx.level, st.variant);
@@ -67,6 +70,9 @@ async function boot() {
   app.dataset.len = String(st.len);
   app.dataset.variant = st.variant;
   $('board').style.setProperty('--len', String(st.len));
+  app.style.setProperty('--ks-rows', String(st.max));
+  app.style.setProperty('--ks-half', String(Math.ceil(st.max / 2)));
+  rulesLine();
   $('tray').style.setProperty('--syms', String(st.syms));
 
   const all = loadProgress(GAME, ctx.level, ctx.pick.id);
@@ -88,7 +94,7 @@ async function boot() {
   if (last && last.exact === st.len) {
     const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
     finish('won', Number(saved?.ms) || done?.ms || 0, false);
-  } else if (st.rows.length >= ROWS) {
+  } else if (st.rows.length >= st.max) {
     finish('lost', Number(saved?.ms) || 0, false);
   } else {
     render();
@@ -275,7 +281,7 @@ function submit() {
   st.at = 0;
   persist();
   if (s.exact === st.len) { finish('won', st.watch.stop(), true); return; }
-  if (st.rows.length >= ROWS) { finish('lost', st.watch.stop(), true); return; }
+  if (st.rows.length >= st.max) { finish('lost', st.watch.stop(), true); return; }
   render();
   status(answerLine(s));
 }
@@ -289,18 +295,29 @@ function changed() {
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /** What a row's answer says, in words. */
-const answerText = ({ exact, near }) => tx(`${exact} op de goede plek, ${near} op een andere plek`, `${exact} in the right place, ${near} in the wrong place`);
+const answerText = ({ exact, near }) => tx(`${exact} op de goede plek, ${near} elders in de code`, `${exact} in the right place, ${near} elsewhere in the code`);
+
+/** A place's mark in words (its symbol's label in a played row). */
+const markText = (m) => (m === HIT ? tx('goede plek', 'right place') : m === NEAR ? tx('zit elders in de code', 'elsewhere in the code') : tx('niet in de code', 'not in the code'));
+
+/** The rules line above the board, with the level's rows. */
+function rulesLine() {
+  const n = st.max;
+  $('rules').textContent = tx(
+    `Kraak de code in ${n} pogingen. Elk symbool krijgt een teken: een stip op de goede plek, een ring als het elders in de code zit, vaag als het er niet in zit.`,
+    `Crack the code in ${n} tries. Each symbol gets a mark: a dot means the right place, a ring means elsewhere in the code, and faded means not in the code.`);
+}
 
 function answerLine(s) {
-  const left = ROWS - st.rows.length;
+  const left = st.max - st.rows.length;
   return `${cap(answerText(s))}. ${tx(`Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`, `${left} ${left === 1 ? 'try' : 'tries'} left.`)}`;
 }
 
 function rowLine() {
   const n = st.rows.length + 1;
   const empty = st.cur.filter((s) => s < 0).length;
-  if (!empty) return tx(`Poging ${n} van ${ROWS}: klaar om te proberen.`, `Try ${n} of ${ROWS}: ready to submit.`);
-  return tx(`Poging ${n} van ${ROWS}.`, `Try ${n} of ${ROWS}.`);
+  if (!empty) return tx(`Poging ${n} van ${st.max}: klaar om te proberen.`, `Try ${n} of ${st.max}: ready to submit.`);
+  return tx(`Poging ${n} van ${st.max}.`, `Try ${n} of ${st.max}.`);
 }
 
 function shake() {
@@ -313,33 +330,25 @@ function shake() {
 
 // ---------- drawing ----------
 
-/** A row's answer: the filled dots first, then the rings, then the empty spots (never in the places' order). */
-function marks({ exact, near }, shown) {
-  const fb = h('span', { class: 'ks-fb' });
-  for (let k = 0; k < st.len; k++) {
-    const kind = !shown ? 'off' : k < exact ? 'on' : k < exact + near ? 'ring' : 'off';
-    fb.append(h('i', { class: `ks-m ${kind}` }));
-  }
-  if (shown) { fb.setAttribute('role', 'img'); fb.setAttribute('aria-label', answerText({ exact, near })); } else fb.setAttribute('aria-hidden', 'true');
-  return fb;
-}
+/** A place's mark on its symbol: a filled dot (HIT), an open ring (NEAR), nothing (MISS, the symbol fades). */
+const MARK_CLASS = { [HIT]: 'hit', [NEAR]: 'near', 0: 'miss' };
 
 function render() {
   const board = $('board');
   board.textContent = '';
   const nowRow = st.done ? -1 : st.rows.length;
-  for (let r = 0; r < ROWS; r++) {
+  for (let r = 0; r < st.max; r++) {
     const played = st.rows[r];
     const row = h('div', { class: `ks-row${played ? ' played' : r === nowRow ? ' now' : ' todo'}`, 'data-row': r });
     if (played) {
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', tx(`Poging ${r + 1}`, `Try ${r + 1}`));
-      for (const s of played.guess) {
-        const slot = h('span', { class: 'ks-slot set', role: 'img', 'aria-label': symName(s) });
-        slot.append(symbol(s));
+      played.guess.forEach((s, i) => {
+        const m = played.marks[i];
+        const slot = h('span', { class: `ks-slot set ${MARK_CLASS[m]}`, role: 'img', 'aria-label': `${symName(s)}: ${markText(m)}` });
+        slot.append(symbol(s), h('i', { class: 'ks-m', 'aria-hidden': 'true' }));
         row.append(slot);
-      }
-      row.append(marks(played, true));
+      });
     } else if (r === nowRow) {
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', tx(`Poging ${r + 1}, nu aan de beurt`, `Try ${r + 1}, current`));
@@ -354,15 +363,13 @@ function render() {
         slot.addEventListener('click', () => pick(i));
         row.append(slot);
       }
-      row.append(marks({ exact: 0, near: 0 }, false));
     } else {
       row.setAttribute('aria-hidden', 'true');
       for (let i = 0; i < st.len; i++) row.append(h('span', { class: 'ks-slot' }));
-      row.append(marks({ exact: 0, near: 0 }, false));
     }
     board.append(row);
   }
-  board.setAttribute('aria-label', tx(`De pogingen: ${st.rows.length} van de ${ROWS} gebruikt.`, `Your tries: ${st.rows.length} of ${ROWS} used.`));
+  board.setAttribute('aria-label', tx(`De pogingen: ${st.rows.length} van de ${st.max} gebruikt.`, `Your tries: ${st.rows.length} of ${st.max} used.`));
   for (const b of $('tray').children) {
     const s = Number(b.dataset.s);
     b.classList.toggle('used', st.variant === 'u' && st.cur.includes(s));
@@ -404,7 +411,7 @@ function finish(result, ms, fresh) {
   renderMore(ctx);
   if (!fresh) return;
   const card = showEnd(won
-    ? { title: tx('Gekraakt', 'Cracked'), lines: [[tx('Pogingen', 'Tries'), `${n} / ${ROWS}`], [tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] }
+    ? { title: tx('Gekraakt', 'Cracked'), lines: [[tx('Pogingen', 'Tries'), `${n} / ${st.max}`], [tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] }
     : { title: tx('Niet gekraakt', 'Not cracked'), kind: 'over', lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
   if (card && !won) {
     const line = h('p', { class: 'z-end-line ks-end-code' }, h('span', {}, tx('De code', 'The code')), ' ', codeRow());

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kluis · Cortibo</title>
-  <meta name="description" content="Kraak de code: na elke poging zie je hoeveel symbolen goed staan en hoeveel elders horen.">
+  <meta name="description" content="Kraak de code: na elke poging zie je bij elk symbool of het goed staat, elders hoort of er niet in zit.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
@@ -33,13 +33,13 @@
       </div>
     </div>
     <p class="kl-meta" id="meta"></p>
-    <p class="st-rules" id="rules">Kraak de code in tien pogingen. Een stip: goed symbool op de goede plek. Een ring: goed symbool, andere plek.</p>
+    <p class="st-rules" id="rules">Kraak de code. Elk symbool krijgt een teken: een stip op de goede plek, een ring als het elders in de code zit, vaag als het er niet in zit.</p>
     <main>
       <div class="kl-panel">
         <div class="ks-board" id="board" role="group" aria-label="De pogingen"></div>
       </div>
     </main>
-    <p class="ks-legend" id="legend"><span><i class="ks-m on" aria-hidden="true"></i>goede plek</span><span><i class="ks-m ring" aria-hidden="true"></i>andere plek</span></p>
+    <p class="ks-legend" id="legend"><span><i class="ks-m on" aria-hidden="true"></i>goede plek</span><span><i class="ks-m ring" aria-hidden="true"></i>elders in de code</span><span><i class="ks-m off" aria-hidden="true"></i>niet in de code</span></p>
     <p class="kl-status" id="status" aria-live="polite"></p>
     <div class="ks-tray" id="tray" role="group" aria-label="Symbolen"></div>
     <div class="ks-tools" id="tools">

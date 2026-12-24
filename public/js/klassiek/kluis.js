@@ -1,7 +1,9 @@
 // Kluis: the codebreaker (the old public-domain number game of right and almost-right guesses, our own
-// symbols and marks). The computer hides a code of `len` symbols out of `syms`; after every guess the
-// player gets one filled dot per symbol in the right place and one open ring per right symbol in
-// another place (not which ones). Crack it in ten rows. Pure functions, no DOM: the page (kluis-app.js)
+// symbols and marks). The computer hides a code of `len` symbols out of `syms`; after every guess each
+// place gets its own mark (Mark, 24 Dec 2026: a count of dots not tied to a place was "erg verwarrend"):
+// a filled dot when that symbol is in that place, an open ring when the symbol is in the code at another
+// place, nothing when it is not (any more) in the code. A symbol laid twice gets a ring only as often as
+// the code still holds it, right places first (the word-game rule). Crack it within the level's rows. Pure functions, no DOM: the page (kluis-app.js)
 // and the tests share them. Seeded with Cortibo's rng.js, so a date or a seed gives the same code in
 // every browser.
 //
@@ -16,7 +18,19 @@ export const KLUIS_SHAPE = { 4: { len: 4, syms: 6 }, 5: { len: 5, syms: 7 }, 6: 
 export const VARIANTS = ['u', 'd'];
 /** Without the player's own choice: repeats only at the top level (design card). */
 export const DEFAULT_VARIANT = { 4: 'u', 5: 'u', 6: 'd' };
-export const ROWS = 10;
+/**
+ * The rows per level. A mark per place tells far more than a count, so a player who only takes hints
+ * (a row that fits every answer so far) cracks a code in 3 to 4.5 rows on average, at worst 4 (4 of 6),
+ * 7 (5 of 7, 6 of 8 with repeats): the rows leave one or two to spare over that and no more.
+ */
+export const KLUIS_ROWS = { 4: 7, 5: 8, 6: 8 };
+/** The most rows of any level (the page's frame and kept games). */
+export const ROWS = 8;
+export const rowsOf = (level) => KLUIS_ROWS[level] ?? KLUIS_ROWS[4];
+/** A place's mark: the symbol in this place, elsewhere in the code, or not in it. */
+export const HIT = 2;
+export const NEAR = 1;
+export const MISS = 0;
 
 /** The symbols, in the tray's order: an id (CSS class and key), its shape name in both languages. */
 export const SYMBOLS = [
@@ -40,22 +54,31 @@ export function makeCode(seed, level, variant = DEFAULT_VARIANT[level] ?? 'u') {
   return rng.shuffle(Array.from({ length: syms }, (_, k) => k)).slice(0, len);
 }
 
-/** The answer to a guess: { exact, near } (exact: right symbol, right place; near: right symbol, other place). */
-const CA = new Int8Array(8);
-const CB = new Int8Array(8);
-export function score(code, guess) {
-  let exact = 0;
-  CA.fill(0);
-  CB.fill(0);
+/**
+ * The marks of a guess, one per place (HIT 2, NEAR 1, MISS 0), written into `out`. The places that hit
+ * first; then, left to right, a NEAR for a symbol the code still holds elsewhere (each of the code's
+ * symbols answers one place only).
+ */
+const LEFT = new Int8Array(8);
+export function marksInto(code, guess, out) {
+  LEFT.fill(0);
   for (let i = 0; i < code.length; i++) {
-    const a = code[i];
-    const b = guess[i];
-    if (a === b) exact++;
-    else { CA[a]++; CB[b]++; }
+    if (code[i] === guess[i]) out[i] = HIT;
+    else { out[i] = MISS; LEFT[code[i]]++; }
   }
+  for (let i = 0; i < code.length; i++) {
+    if (out[i] !== HIT && LEFT[guess[i]] > 0) { out[i] = NEAR; LEFT[guess[i]]--; }
+  }
+  return out;
+}
+
+/** The answer to a guess: { marks, exact, near } (marks per place; exact and near count them). */
+export function score(code, guess) {
+  const marks = marksInto(code, guess, new Array(code.length));
+  let exact = 0;
   let near = 0;
-  for (let k = 0; k < 8; k++) near += CA[k] < CB[k] ? CA[k] : CB[k];
-  return { exact, near };
+  for (const m of marks) { if (m === HIT) exact++; else if (m === NEAR) near++; }
+  return { marks, exact, near };
 }
 
 /** A guess that the rules of the variant allow: the right length, known symbols, no repeat in 'u'. */
@@ -88,11 +111,12 @@ export function forEachCode(level, variant, fn) {
   walk(0);
 }
 
-/** Whether a code would have given every answer so far. rows: [{ guess, exact, near }]. */
+/** Whether a code would have given every answer so far. rows: [{ guess, marks }]. */
+const TRY = new Int8Array(8);
 export function fits(code, rows) {
   for (const r of rows) {
-    const s = score(code, r.guess);
-    if (s.exact !== r.exact || s.near !== r.near) return false;
+    marksInto(code, r.guess, TRY);
+    for (let i = 0; i < code.length; i++) if (TRY[i] !== r.marks[i]) return false;
   }
   return true;
 }
@@ -129,7 +153,7 @@ export function replay(code, level, variant, guesses) {
   const rows = [];
   if (!Array.isArray(guesses)) return rows;
   for (const g of guesses) {
-    if (rows.length >= ROWS || !validGuess(g, level, variant)) break;
+    if (rows.length >= rowsOf(level) || !validGuess(g, level, variant)) break;
     const s = score(code, g);
     rows.push({ guess: g.slice(), ...s });
     if (s.exact === code.length) break;

@@ -1067,15 +1067,15 @@ dialog p { margin: 0 0 10px; }
 .gw-key.gone { background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); opacity: .6; cursor: default; }
 .z-art .a-gw-hole { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
 
-/* ---------- kluis (the codebreaker: ten rows of --len places, each with its answer beside it) ----------
+/* ---------- kluis (the codebreaker: 7 or 8 rows of --len places, each place with its own answer) ----------
    One size (--s, a place) follows the stage: the width decides it on a phone, the height on a wide or a
-   short screen. The answer is a cluster of our own marks (a filled dot: right place; an open ring:
-   another place), two rows of two or three, never a line under the places (it says how many, not which).
-   Every measure of the cluster is a share of the place, so it can never leave its pill. On a phone on
-   its side the ten rows stand as two columns of five, when that makes the places bigger. */
-.kl[data-game="kluis"] { --ks-g: 6px; --ks-rp: 8px; --ks-fbw: 1.05; --ks-len: 4; --ks-smax: 64px; }
-.kl[data-game="kluis"][data-len="5"] { --ks-fbw: 1.48; --ks-len: 5; }
-.kl[data-game="kluis"][data-len="6"] { --ks-fbw: 1.48; --ks-len: 6; }
+   short screen. Since 24 Dec 2026 (Mark: a count of dots not tied to a place was "erg verwarrend") the
+   answer sits on each played symbol, so there is no answer column (--ks-fbw 0). The rows per level come
+   from the page (--ks-rows, and --ks-half for two columns): on a phone on its side they stand as two
+   columns, when that makes the places bigger. */
+.kl[data-game="kluis"] { --ks-g: 6px; --ks-rp: 8px; --ks-fbw: 0; --ks-len: 4; --ks-smax: 64px; --ks-rows: 8; --ks-half: 4; }
+.kl[data-game="kluis"][data-len="5"] { --ks-len: 5; }
+.kl[data-game="kluis"][data-len="6"] { --ks-len: 6; }
 /* a phone: a tighter frame, so six places and their answer keep their size at 360 wide */
 @media (max-width: 599px) {
   .kl[data-game="kluis"] { --pp: 8px; --ks-g: 5px; --ks-rp: 6px; }
@@ -1087,7 +1087,7 @@ dialog p { margin: 0 0 10px; }
   --g: var(--ks-g);
   --cg: 12px; /* between two columns of rows */
   --cols: 1;
-  --rows: 10;
+  --rows: var(--ks-rows, 8);
   --fbc: 2; /* the answer's columns */
   --fbw: var(--ks-fbw); /* the answer's width, in places */
   --s: min(
@@ -1103,7 +1103,7 @@ dialog p { margin: 0 0 10px; }
 .kl[data-len="5"] .ks-board, .kl[data-len="6"] .ks-board { --fbc: 3; }
 .ks-row {
   display: grid;
-  grid-template-columns: repeat(var(--len), var(--s)) calc(var(--fbw) * var(--s));
+  grid-template-columns: repeat(var(--len), var(--s));
   gap: var(--g);
   align-items: center;
   height: var(--s);
@@ -1125,6 +1125,18 @@ dialog p { margin: 0 0 10px; }
 .ks-slot.set { background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge); }
 .ks-slot .ks-sym { width: 68%; height: 68%; }
 .ks-row.todo .ks-slot, .ks-row.todo .ks-fb { opacity: .5; }
+/* a played place's answer, on its own symbol (Mark, 24 Dec 2026): never colour alone. Right place: a filled
+   dot in the corner and a green edge; elsewhere in the code: an open ring and an amber edge; not in the
+   code: the symbol faded, no mark */
+.ks-row.played .ks-slot { position: relative; }
+.ks-slot > .ks-m { position: absolute; right: -3%; bottom: -3%; width: 34%; height: 34%; box-sizing: border-box; border-radius: 50%; background: var(--z-surface); }
+.ks-slot.hit { box-shadow: inset 0 0 0 max(3px, calc(.08 * var(--s))) var(--z-good), 0 2px 0 var(--z-edge); }
+.ks-slot.hit > .ks-m { background: var(--z-ink); box-shadow: 0 0 0 2px var(--z-surface); }
+.ks-slot.near { box-shadow: inset 0 0 0 max(2px, calc(.06 * var(--s))) var(--z-ks2), 0 2px 0 var(--z-edge); }
+.ks-slot.near > .ks-m { box-shadow: inset 0 0 0 max(2.5px, calc(.07 * var(--s))) var(--z-ink), 0 0 0 2px var(--z-surface); }
+.ks-slot.miss { background: var(--z-surface-2); box-shadow: inset 0 0 0 1px var(--z-rim); }
+.ks-slot.miss > .ks-sym { opacity: .3; }
+.ks-slot.miss > .ks-m { display: none; }
 /* the row being played: on the soft colour, framed; its empty places open holes, the next one ringed */
 .ks-row.now { height: calc(var(--s) + 10px); margin-block: -5px; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .ks-row.now .ks-slot { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -1152,6 +1164,8 @@ dialog p { margin: 0 0 10px; }
 .ks-row.now .ks-fb, .ks-row.todo .ks-fb { background: transparent; box-shadow: inset 0 0 0 1.5px var(--z-line); }
 .ks-m { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .ks-m.on { background: var(--z-ink); }
+/* the legend's "not in the code": a faded chip, as a played symbol fades (no ring, no dot) */
+.ks-legend .ks-m.off { width: 13px; height: 13px; border-radius: 3px; background: var(--z-line-strong); opacity: .45; }
 .ks-m.ring { box-shadow: inset 0 0 0 max(2px, calc(.068 * var(--s))) var(--z-ink); }
 .ks-m.off { width: 26%; height: 26%; min-width: 3px; min-height: 3px; background: var(--z-line-strong); opacity: .7; }
 /* the symbols: a colour and a shape each */
@@ -1192,10 +1206,10 @@ dialog p { margin: 0 0 10px; }
 .z-art .a-ks2 { fill: var(--z-ks2); stroke: var(--z-ks2); stroke-width: 2; stroke-linejoin: round; }
 .z-art .a-ks3 { fill: var(--z-ks3); stroke: var(--z-ks3); stroke-width: 1.5; stroke-linejoin: round; }
 /* the wide layout: the stage only as wide as the board's panel, so board and rail stand close together
-   (the place as the height gives it: ten rows, nine gaps, the frame) */
+   (the place as the height gives it: the level's rows, their gaps, the frame) */
 @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
   .kl[data-game="kluis"]:is([data-len], :not([data-len])) {
-    --ks-s: min(calc((var(--sh) - 2 * var(--pp) - 4px - 9 * var(--ks-g) - 10px) / 10), var(--ks-smax));
+    --ks-s: min(calc((var(--sh) - 2 * var(--pp) - 4px - (var(--ks-rows) - 1) * var(--ks-g) - 10px) / var(--ks-rows)), var(--ks-smax));
     --stage: calc(var(--ks-s) * (var(--ks-len) + var(--ks-fbw)) + var(--ks-len) * var(--ks-g) + 2 * var(--ks-rp) + 2 * var(--pp));
   }
   .ks-key .ks-sym { width: 36px; height: 36px; }
@@ -1215,13 +1229,13 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game="kluis"] > .ks-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .kl[data-game="kluis"] > .ks-tools #tryBtn { grid-column: 1 / -1; padding-inline: 4px; }
   @container (min-aspect-ratio: 11/10) {
-    .kl[data-len="4"] .ks-board { --cols: 2; --rows: 5; grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
+    .kl[data-len="4"] .ks-board { --cols: 2; --rows: var(--ks-half); grid-auto-flow: column; grid-template-rows: repeat(var(--ks-half), auto); }
   }
   @container (min-aspect-ratio: 4/3) {
-    .kl[data-len="5"] .ks-board { --cols: 2; --rows: 5; grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
+    .kl[data-len="5"] .ks-board { --cols: 2; --rows: var(--ks-half); grid-auto-flow: column; grid-template-rows: repeat(var(--ks-half), auto); }
   }
   @container (min-aspect-ratio: 31/20) {
-    .kl[data-len="6"] .ks-board { --cols: 2; --rows: 5; grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
+    .kl[data-len="6"] .ks-board { --cols: 2; --rows: var(--ks-half); grid-auto-flow: column; grid-template-rows: repeat(var(--ks-half), auto); }
   }
 }
 /* ---------- rekenpuzzel (the kakuro kind: white squares to fill, sum squares with a diagonal) ----------
