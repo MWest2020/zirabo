@@ -1543,8 +1543,12 @@ Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, n
 
 - **Rules:** the old public-domain game of right and almost-right guesses (bulls and cows), with our own symbols and
   marks; no boxed game's name, pegs, colours or board. The computer hides a code; lay a symbol in every place of
-  the row and press **Probeer**. The answer: one filled dot for every symbol in its right place, one open ring for
-  every right symbol in another place (not which ones; the dots first, then the rings). Ten rows.
+  the row and press **Probeer**. Since 24 Dec 2026 **each place gets its own mark, on its symbol** (Mark, mail 24
+  Dec: a filled dot shown first made him think place 1 was right; "erg verwarrend"): a filled dot and a green edge
+  = right symbol, right place; an open ring and an amber edge = in the code, at another place; the symbol faded,
+  no mark = not in the code. A symbol laid more often than the code holds it gets a ring only as often as the code
+  still has it, right places first (the word-game rule). Rows per level: **7 at 4 of 6, 8 at 5 of 7 and 6 of 8**
+  (were ten for the count: a mark per place tells far more).
 - **Symbols:** eight, each a colour **and** a shape (circle, square, triangle, diamond, hexagon, star, cross,
   heart), so the shape alone tells them apart for a colour-blind player; `--z-ks0` to `--z-ks7` in `zirabo.css`,
   each 3:1 or more on the board, a place and a key in light and dark (`zirabo-style.test.mjs`).
@@ -1556,32 +1560,38 @@ Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, n
 - **Code and answers** (`public/js/klassiek/kluis.js`, our own): a code from the seed, the level and the variant
   (`rng.js`), the answer a pure function. **Hint:** a whole row that fits every answer so far (a search over every
   code of the level: 360 to 262,144), keeping the symbols the player laid where it can; never a wasted row. A
-  player who only takes hints cracks every code in time (unit test, seeds per level 300/150/80, 20 at 6 of 8 2×):
+  player who only takes hints cracks every code within the level's rows (unit test, seeds per level 300/150/80, 20
+  at 6 of 8 2×; marks per place, 24 Dec 2026; the count version needed up to 9 of 10):
 
   | | 4 of 6 | 5 of 7 | 6 of 8 |
   |---|---|---|---|
-  | 1×: rows, mean (worst) | 4.1 (7) | 5.1 (7) | 6.1 (8 to 9) |
-  | 2×: rows, mean (worst) | 4.6 (7) | 5.5 (8) | 6.6 (8) |
-  | slowest hint (laptop) | 4 ms | 9 ms | 100 ms |
+  | rows | 7 | 8 | 8 |
+  | 1×: rows, mean (worst) | 2.96 (5) | 3.38 (5) | 3.61 (5) |
+  | 2×: rows, mean (worst) | 3.65 (6) | 4.01 (7) | 4.80 (6) |
+  | slowest hint (laptop) | 5 ms | 7 ms | 66 ms |
 
 - **Play:** tap a symbol (or 1 to n on a keyboard): it goes to the ringed place, then on to the next empty one;
   a tap on a place makes it the next one (a symbol in it comes out); **Wissen** and Backspace take the symbol at
   the ringed place or the one before it; arrows move the ring; Enter is **Probeer**. A half row says how many
   places are empty and shakes. The status line counts the rows; after the last wrong row it shows the code, and
   the end card ("Gekraakt" or "Niet gekraakt", with the code drawn) counts tries, time and hints.
-- **Screen** (Fable pass): ten rows of places with the answer as a cluster of two rows of marks beside each (two
-  across at 4 of 6, so a mark never reads as "this place"); one size, the place, from the stage. At 360x780
-  (Galaxy S23) a place is 41 px and a mark 16 px at 4 of 6 and 5 of 7, 36 px and 14 px at 6 of 8. The row being
+- **Screen** (Fable pass; marks per place since 24 Dec 2026): 7 or 8 rows of places, the mark in each played
+  place's lower corner (a dot or a ring, a third of the place) with its edge in green or amber, a miss faded; no
+  answer column, so the places are larger; one size, the place, from the stage. The legend under the board names
+  the three. A screen reader hears each played symbol with its mark ("cirkel: zit elders in de code"). The row being
   played on the soft colour, the next place with a thick ring and a dot. Eight symbols stand on the tray as two
-  rows of four. A phone on its side puts the rows in two columns of five when that makes them bigger, the tray
+  rows of four. A phone on its side puts the rows in two columns (four and four, or four and three) when that makes them bigger, the tray
   two across beside them. Colour `--z-vault` (`#47677a`).
 - **Tests:** `tests/unit/kluis.test.mjs` (answers against an independent count over 20,000 pairs; codes seeded, in
   range, no repeat in 1×, repeats in 2×, no bias per place; every code of each level and variant once; kept games
   checked and cut off when tampered with; the hint fits and keeps laid symbols; hints alone crack every code
-  within ten rows), `tests/e2e/kluis.spec.mjs` (tile, laying and taking out, a repeat refused, a half row
-  refused, answers, 2×, the hint fits, cracked by taps and by keys, ten wrong rows show the code, resume, locked 6
-  of 8, flag off), and the layout, focus and English suites.
-- **Not yet:** a way to mark a symbol as "not in the code" on the tray (players use paper for that); the names
+  within the level's rows; marks per place by hand and against a long-way count), `tests/e2e/kluis.spec.mjs` (tile,
+  laying and taking out, a repeat refused, a half row refused, each place's mark and its words, 2×, the hint
+  fits, cracked by taps and by keys, all rows wrong show the code, resume, the tray cross-out, locked 6 of 8, flag
+  off), and the layout, focus and English suites.
+- **Tray cross-out** (24 Dec 2026): a long press on a tray symbol (a right click, Shift + its number) crosses it
+  out as the player's own note; again brings it back; kept with the progress.
+- **Not yet:** the names
   Kluis and Vault are not checked in BOIP/EUIPO yet (as for every new name in the design round).
 ## Rekenpuzzel (24 Dec 2026)
 

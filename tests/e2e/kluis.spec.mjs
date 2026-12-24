@@ -1,9 +1,10 @@
 // Kluis (flag 'kluis', 'preview': on at localhost): the tile in Logica; laying symbols by tap, a place
 // tapped, Wissen, a repeat refused in 1×, a symbol crossed out on the tray, Probeer refused on a half row, the answer's marks; the 2×
 // variant; a hint that fits; cracked to the end card by taps and by keys, kept after a reload; the code
-// shown after ten wrong rows; the locked 6 of 8; the flag off. The test makes the same code as the page.
+// shown after the level's wrong rows (7 at 4 of 6); a mark per place on each played symbol (Mark, 24 Dec 2026);
+// the locked 6 of 8; the flag off. The test makes the same code as the page.
 import { test, expect } from '@playwright/test';
-import { makeCode, score, fits } from '../../public/js/klassiek/kluis.js';
+import { makeCode, score, fits, rowsOf } from '../../public/js/klassiek/kluis.js';
 import { withoutFocus } from './flags.mjs';
 
 // the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
@@ -41,7 +42,7 @@ test('kluis: the tile sits in Logica and plays the free 4 of 6', async ({ page }
   await expect(page.locator('[data-section="logica"] #tileKluis')).toBeVisible();
   await page.locator('#tileKluis').click();
   await expect(page).toHaveURL(/\/klassiek\/kluis\/\?niveau=4&nr=[a-z0-9]+/);
-  await expect(page.locator('.ks-row')).toHaveCount(10);
+  await expect(page.locator('.ks-row')).toHaveCount(rowsOf('4'));
   await expect(page.locator('.ks-row.now .ks-slot')).toHaveCount(4);
   await expect(page.locator('#tray .ks-key')).toHaveCount(6);
 });
@@ -81,10 +82,18 @@ test('kluis: laying, a place tapped, Wissen, a repeat refused, a half row refuse
   await page.locator('#tryBtn').click();
   const s = score(code, guess);
   const row = page.locator('.ks-row.played').first();
-  await expect(row.locator('.ks-m.on')).toHaveCount(s.exact);
-  await expect(row.locator('.ks-m.ring')).toHaveCount(s.near);
-  await expect(row.locator('.ks-fb')).toHaveAttribute('aria-label', `${s.exact} op de goede plek, ${s.near} op een andere plek`);
-  await expect(page.locator('#status')).toContainText('Nog 9 pogingen');
+  // each place its own mark, on its own symbol: hit, near (elsewhere) or miss, with the words for a screen reader
+  const WORD = { hit: 'goede plek', near: 'zit elders in de code', miss: 'niet in de code' };
+  for (const [i, m] of s.marks.entries()) {
+    const kind = ['miss', 'near', 'hit'][m];
+    await expect(row.locator('.ks-slot').nth(i)).toHaveClass(new RegExp(`\\b${kind}\\b`));
+    await expect(row.locator('.ks-slot').nth(i)).toHaveAttribute('aria-label', new RegExp(`: ${WORD[kind]}$`));
+  }
+  await expect(row.locator('.ks-slot.hit')).toHaveCount(s.exact);
+  await expect(row.locator('.ks-slot.near')).toHaveCount(s.near);
+  await expect(row.locator('.ks-fb')).toHaveCount(0);
+  await expect(page.locator('#status')).toContainText(`${s.exact} op de goede plek, ${s.near} elders in de code`);
+  await expect(page.locator('#status')).toContainText(`Nog ${rowsOf('4') - 1} pogingen`);
   await expect(page.locator('.ks-row.now')).toHaveAttribute('data-row', '1');
   // half of the next row and a reload: both kept
   await key(page, guess[0]).click();
@@ -160,8 +169,8 @@ test('kluis: cracked by taps to the end card; a reload keeps it cracked', async 
   await expect(page.locator('#app')).toHaveAttribute('data-done', 'won');
   await expect(page.locator('#status')).toContainText('Gekraakt in 2 pogingen');
   await expect(page.locator('#endCard h2')).toHaveText('Gekraakt');
-  await expect(page.locator('#endCard')).toContainText('2 / 10');
-  await expect(page.locator('.ks-row.played').last().locator('.ks-m.on')).toHaveCount(4);
+  await expect(page.locator('#endCard')).toContainText(`2 / ${rowsOf('4')}`);
+  await expect(page.locator('.ks-row.played').last().locator('.ks-slot.hit')).toHaveCount(4);
   await page.locator('#endPeek').click();
   await expect(page.locator('#endCard')).toHaveCount(0);
   await expect(page.locator('#tray .ks-key').first()).toBeDisabled();
@@ -188,11 +197,11 @@ test('kluis: the keys play (digits, Backspace, arrows, Enter) at 5 of 7', async 
   await expect(page.locator('#endCard h2')).toHaveText('Gekraakt');
 });
 
-test('kluis: ten wrong rows leave the vault shut and show the code', async ({ page }) => {
+test('kluis: the level\'s rows all wrong leave the vault shut and show the code', async ({ page }) => {
   const code = makeCode('e2e00005', '4', 'u');
   await open(page, '/klassiek/kluis/?niveau=4&nr=e2e00005');
   const g = wrongGuess(code, 6);
-  for (let r = 0; r < 10; r++) {
+  for (let r = 0; r < rowsOf('4'); r++) {
     await lay(page, g);
     await page.locator('#tryBtn').click();
   }

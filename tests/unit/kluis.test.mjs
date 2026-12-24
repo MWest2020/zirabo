@@ -1,46 +1,53 @@
 // Kluis (public/js/klassiek/kluis.js): the answers against an independent count, the codes per level
 // and variant (seeded, in range, no repeat in 1×), the number of codes, the hint (always fits every
-// answer so far, and a player who only takes hints cracks every code within ten rows), kept games.
+// answer so far, and a player who only takes hints cracks every code within the level's rows), kept games.
+// Since 24 Dec 2026 a mark per place (Mark: a count of dots not tied to a place was "erg verwarrend").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   makeCode, score, fits, forEachCode, countFitting, hintGuess, replay, validGuess,
-  KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, DEFAULT_VARIANT, ROWS, shapeOf,
+  KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, DEFAULT_VARIANT, ROWS, KLUIS_ROWS, rowsOf, shapeOf, HIT, NEAR, MISS,
 } from '../../public/js/klassiek/kluis.js';
 import { makeRng } from '../../public/js/klassiek/rng.js';
 
-/** The answer, worked out the long way: mark the exact places, then match every other guess symbol once. */
+/** The answer, worked out the long way: mark the exact places, then, left to right, take each other guess
+ * symbol out of what is left of the code once. */
 function slowScore(code, guess) {
   const c = code.slice();
-  const g = guess.slice();
-  let exact = 0;
-  for (let i = 0; i < c.length; i++) if (c[i] === g[i]) { exact++; c[i] = -1; g[i] = -2; }
-  let near = 0;
-  for (let i = 0; i < g.length; i++) {
-    if (g[i] < 0) continue;
-    const j = c.indexOf(g[i]);
-    if (j >= 0) { near++; c[j] = -1; }
+  const marks = guess.map(() => MISS);
+  for (let i = 0; i < c.length; i++) if (c[i] === guess[i]) { marks[i] = HIT; c[i] = -1; }
+  for (let i = 0; i < guess.length; i++) {
+    if (marks[i] === HIT) continue;
+    const j = c.findIndex((x, k) => x === guess[i] && marks[k] !== HIT);
+    if (j >= 0) { marks[i] = NEAR; c[j] = -1; }
   }
-  return { exact, near };
+  return { marks, exact: marks.filter((m) => m === HIT).length, near: marks.filter((m) => m === NEAR).length };
 }
 
 const VARIANTS = ['u', 'd'];
 
-test('score: a few by hand, and 20,000 random pairs against the long way', () => {
-  assert.deepEqual(score([0, 1, 2, 3], [0, 1, 2, 3]), { exact: 4, near: 0 });
-  assert.deepEqual(score([0, 1, 2, 3], [3, 2, 1, 0]), { exact: 0, near: 4 });
-  assert.deepEqual(score([0, 0, 1, 1], [1, 0, 0, 2]), { exact: 1, near: 2 });
-  assert.deepEqual(score([5, 5, 5, 5], [5, 1, 1, 1]), { exact: 1, near: 0 });
-  assert.deepEqual(score([1, 2, 3, 4], [5, 5, 5, 5]), { exact: 0, near: 0 });
+test('score: a mark per place, a few by hand, and 20,000 random pairs against the long way', () => {
+  assert.deepEqual(score([0, 1, 2, 3], [0, 1, 2, 3]), { marks: [2, 2, 2, 2], exact: 4, near: 0 });
+  assert.deepEqual(score([0, 1, 2, 3], [3, 2, 1, 0]), { marks: [1, 1, 1, 1], exact: 0, near: 4 });
+  assert.deepEqual(score([0, 0, 1, 1], [1, 0, 0, 2]), { marks: [1, 2, 1, 0], exact: 1, near: 2 });
+  assert.deepEqual(score([5, 5, 5, 5], [5, 1, 1, 1]), { marks: [2, 0, 0, 0], exact: 1, near: 0 });
+  assert.deepEqual(score([1, 2, 3, 4], [5, 5, 5, 5]), { marks: [0, 0, 0, 0], exact: 0, near: 0 });
+  // Mark's case (24 Dec 2026): the dot belongs to its own place, not to the first one
+  assert.deepEqual(score([3, 1, 4, 0], [0, 1, 2, 5]).marks, [NEAR, HIT, MISS, MISS]);
+  // a symbol laid twice, held once: the right place first, then nothing
+  assert.deepEqual(score([1, 2, 3, 4], [2, 2, 5, 5]).marks, [MISS, HIT, MISS, MISS]);
+  assert.deepEqual(score([2, 1, 3, 4], [5, 2, 2, 5]).marks, [MISS, NEAR, MISS, MISS]);
   const rng = makeRng('score');
   for (let k = 0; k < 20000; k++) {
     const len = 4 + rng.int(3);
     const syms = len + 2;
     const code = Array.from({ length: len }, () => rng.int(syms));
     const guess = Array.from({ length: len }, () => rng.int(syms));
-    assert.deepEqual(score(code, guess), slowScore(code, guess));
-    // the answer does not depend on which of the two is the code
-    assert.deepEqual(score(guess, code), score(code, guess));
+    const s = score(code, guess);
+    assert.deepEqual(s, slowScore(code, guess));
+    // the counts do not depend on which of the two is the code
+    const t = score(guess, code);
+    assert.deepEqual([t.exact, t.near], [s.exact, s.near]);
   }
 });
 
@@ -51,7 +58,10 @@ test('levels: 4 of 6 free first, 5 of 7, 6 of 8; repeats by default only at 6 of
   assert.equal(Object.keys(KLUIS_LABELS).length, 3);
   assert.equal(SYMBOLS.length, 8);
   assert.equal(new Set(SYMBOLS.map((s) => s.id)).size, 8);
-  assert.equal(ROWS, 10);
+  // rows per level (a mark per place tells more than a count): see the hint stats below
+  assert.deepEqual(KLUIS_ROWS, { 4: 7, 5: 8, 6: 8 });
+  assert.equal(ROWS, Math.max(...Object.values(KLUIS_ROWS)));
+  assert.deepEqual(KLUIS_LEVELS.map(rowsOf), [7, 8, 8]);
 });
 
 test('the codes: seeded, the right length, in range; 1× never repeats a symbol, 2× sometimes does', () => {
@@ -113,9 +123,10 @@ test('validGuess and replay: a kept game is checked against the code, a tampered
   assert.equal(rows.length, 2, 'a repeat in 1× stops the replay');
   assert.deepEqual(rows[0], { guess: [0, 1, 2, 3], ...score(code, [0, 1, 2, 3]) });
   assert.deepEqual(replay(code, '4', 'u', 'nonsense'), []);
-  // nothing after the code was cracked, never more than ten rows
+  // nothing after the code was cracked, never more than the level's rows
   assert.equal(replay(code, '4', 'u', [code, [0, 1, 2, 3]]).length, 1);
-  assert.equal(replay(code, '4', 'd', Array.from({ length: 14 }, () => [5, 5, 5, 5])).length, ROWS);
+  assert.equal(replay(code, '4', 'd', Array.from({ length: 14 }, () => [5, 5, 5, 5])).length, rowsOf('4'));
+  assert.equal(replay(makeCode('replay', '6', 'd'), '6', 'd', Array.from({ length: 14 }, () => [7, 7, 7, 7, 7, 7])).length, rowsOf('6'));
 });
 
 test('the hint: always a row that fits every answer so far, keeps what the player laid where it can', () => {
@@ -142,7 +153,7 @@ test('the hint: always a row that fits every answer so far, keeps what the playe
   }
 });
 
-test('hints alone crack every code within ten rows (300, 150 and 80 seeds a level, 20 at 6 of 8 with repeats; stats)', () => {
+test('hints alone crack every code within the level\'s rows (300, 150 and 80 seeds a level, 20 at 6 of 8 with repeats; stats)', () => {
   const stats = [];
   for (const level of KLUIS_LEVELS) {
     for (const v of VARIANTS) {
@@ -153,7 +164,7 @@ test('hints alone crack every code within ten rows (300, 150 and 80 seeds a leve
       for (let k = 0; k < seeds; k++) {
         const code = makeCode(`all${k}`, level, v);
         const rows = [];
-        while (rows.length < ROWS) {
+        while (rows.length < rowsOf(level)) {
           const t = performance.now();
           const g = hintGuess(level, v, rows, [], `all${k}`);
           slowest = Math.max(slowest, performance.now() - t);
@@ -162,11 +173,11 @@ test('hints alone crack every code within ten rows (300, 150 and 80 seeds a leve
           rows.push({ guess: g, ...s });
           if (s.exact === code.length) break;
         }
-        assert.equal(rows[rows.length - 1].exact, code.length, `${level}${v} seed ${k}: not cracked in ${ROWS}`);
+        assert.equal(rows[rows.length - 1].exact, code.length, `${level}${v} seed ${k}: not cracked in ${rowsOf(level)}`);
         total += rows.length;
         worst = Math.max(worst, rows.length);
       }
-      stats.push(`${level}${v}: mean ${(total / seeds).toFixed(2)} rows, worst ${worst}, slowest hint ${slowest.toFixed(0)} ms`);
+      stats.push(`${level}${v}: mean ${(total / seeds).toFixed(2)} rows, worst ${worst} of ${rowsOf(level)}, slowest hint ${slowest.toFixed(0)} ms`);
       assert.ok(slowest < 600, `${level}${v}: a hint took ${slowest.toFixed(0)} ms`);
     }
   }
