@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 import { picturesFromDisk } from './pictures.mjs';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 
 const START = new Date('2026-12-20T09:00:00+01:00');

@@ -1,12 +1,12 @@
 // Kluis (flag 'kluis', 'preview': on at localhost): the tile in Logica; laying symbols by tap, a place
-// tapped, Wissen, a repeat refused in 1×, Probeer refused on a half row, the answer's marks; the 2×
+// tapped, Wissen, a repeat refused in 1×, a symbol crossed out on the tray, Probeer refused on a half row, the answer's marks; the 2×
 // variant; a hint that fits; cracked to the end card by taps and by keys, kept after a reload; the code
 // shown after ten wrong rows; the locked 6 of 8; the flag off. The test makes the same code as the page.
 import { test, expect } from '@playwright/test';
 import { makeCode, score, fits } from '../../public/js/klassiek/kluis.js';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 test.use({ serviceWorkers: 'block' });
 
@@ -91,6 +91,38 @@ test('kluis: laying, a place tapped, Wissen, a repeat refused, a half row refuse
   await page.reload();
   await expect(page.locator('.ks-row.played')).toHaveCount(1);
   await expect(slot(page, 0).locator(`.ks-sym.s${guess[0]}`)).toHaveCount(1);
+});
+
+test('kluis: a long press crosses a symbol out on the tray (a right click and Shift + its number too); kept, and still layable', async ({ page }) => {
+  await open(page, '/klassiek/kluis/?niveau=4&nr=e2e00003');
+  // a right click: crossed out, nothing laid, the browser's menu kept shut
+  await key(page, 2).click({ button: 'right' });
+  await expect(key(page, 2)).toHaveClass(/out/);
+  await expect(key(page, 2)).toHaveAttribute('aria-label', /weggestreept/);
+  await expect(page.locator('#status')).toContainText('niet in de code');
+  await expect(page.locator('.ks-row.now .ks-slot.set')).toHaveCount(0);
+  // Shift + its number: out, and back
+  await page.keyboard.press('Shift+Digit4');
+  await expect(key(page, 3)).toHaveClass(/out/);
+  await page.keyboard.press('Shift+Digit4');
+  await expect(key(page, 3)).not.toHaveClass(/out/);
+  // a long press: crossed out, and its click lays nothing
+  const box = await key(page, 0).boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  await expect(key(page, 0)).toHaveClass(/out/);
+  await expect(page.locator('.ks-row.now .ks-slot.set')).toHaveCount(0);
+  // a short tap still lays, also a crossed-out symbol
+  await key(page, 2).click();
+  await expect(slot(page, 0).locator('.ks-sym.s2')).toHaveCount(1);
+  await expect(key(page, 2)).toHaveClass(/out/);
+  // kept after a reload
+  await page.reload();
+  await expect(key(page, 0)).toHaveClass(/out/);
+  await expect(key(page, 2)).toHaveClass(/out/);
+  await expect(key(page, 3)).not.toHaveClass(/out/);
 });
 
 test('kluis: 2× lets a symbol repeat; the choice is kept per level; a hint fits every answer', async ({ page }) => {

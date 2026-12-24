@@ -1,4 +1,4 @@
-// Rekenpuzzel (flag 'rekenpuzzel', 'preview': on at localhost): the tile in Logica; digits, a digit twice in
+// Rekenpuzzel (flag 'rekenpuzzel', 'on' since 24 Dec 2026): the tile in Logica; digits, a digit twice in
 // a run and a run past its sum shown (and hidden with "Fouten tonen" off), the sum helper (on by default at
 // 6 x 6, row and column by a second tap), pencil marks, undo, hints; solved to the end card by taps and by
 // keys; resume; the grid's shape on a phone (40 px squares at 360 wide) and on a laptop; the locked 10 x 10

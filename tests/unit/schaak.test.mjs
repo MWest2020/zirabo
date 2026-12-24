@@ -1,4 +1,4 @@
-// Schaak (flag 'schaak', 'preview'; Mark, 24 Dec 2026): the full laws of chess (perft counts of the standard
+// Schaak (flag 'schaak', 'on' since 24 Dec 2026; Mark, 24 Dec 2026): the full laws of chess (perft counts of the standard
 // positions, castling, en passant, promotion, check, mate, stalemate, threefold repetition, fifty moves, too little
 // material), the move list's notation and a kept game replayed, the computer at three levels for grown-ups within
 // its budget, the worker, and the game's place in the platform (flag, tile, offline, licence, store listing).
@@ -627,15 +627,15 @@ test('the pieces: six of our own drawings, each a body and one foot, white and b
   }
 });
 
-test("the flag 'schaak' is 'preview': previews and localhost, never cortibo.nl or the store apps", () => {
+test("the flag 'schaak' is 'on' since 24 Dec 2026 (Mark: 'Schaak live'): cortibo.nl, the previews and the next store build", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.schaak, 'preview');
+  assert.equal(cfg.platform.flags.schaak, 'on');
   assert.equal(flagOn(cfg, 'schaak', 'schaak.honeybomb.pages.dev'), true);
   assert.equal(flagOn(cfg, 'schaak', 'localhost'), true);
-  for (const h of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'schaak', h), false, h);
-  assert.equal(appConfig(cfg).platform.flags.schaak, 'off');
-  assert.equal(appConfig(cfg, { testFlags: true }).platform.flags.schaak, 'on');
+  for (const h of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'schaak', h), true, h);
+  assert.equal(appConfig(cfg).platform.flags.schaak, 'on');
   assert.match(cfg.platform.flags._comment, /schaak \(Mark, 24 Dec 2026/);
+  assert.match(cfg.platform.flags._comment, /'Schaak live'/);
 });
 
 test('the page, its tile in Bordspellen, offline, the mark, the colour, the how-to, English and the licence', () => {
@@ -663,10 +663,10 @@ test('the page, its tile in Bordspellen, offline, the mark, the colour, the how-
   assert.ok(EN[board], 'the board\'s name');
 });
 
-test('the store listing names only the games the build shows: a preview game such as Schaak is not one of them', () => {
+test('the store listing names Schaak now that it is on (the listing check counts the tiles whose flag is on)', () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.notEqual(cfg.platform.flags.schaak, 'on');
-  // the listing check counts the home's tiles whose flag is 'on' (tests/unit/store-listing.test.mjs)
+  assert.equal(cfg.platform.flags.schaak, 'on');
   assert.match(read('tests/unit/store-listing.test.mjs'), /cfg\.platform\.flags\[g\.flag\] === 'on'/);
-  for (const f of ['store/listing-nl.md', 'store/listing-en.md']) assert.doesNotMatch(read(f), /Schaak:|Chess:/, f);
+  assert.match(read('store/listing-nl.md'), /Schaak:/);
+  assert.match(read('store/listing-en.md'), /Chess:/);
 });
