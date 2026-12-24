@@ -220,6 +220,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   undo, hints, the sum helper, "Fouten tonen". Rules and generator `public/js/klassiek/rekenpuzzel.js`, page
   `rekenpuzzel-app.js`: [docs/design.md](docs/design.md#rekenpuzzel-24-dec-2026).
 
+- **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
+  localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
+  promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,
+  Normaal and Sterk in the full version; the computer in a worker with a budget of positions and time. Undo, a hint
+  (an arrow), turn the board, resign, the move list. Rules from Bazibo (MIT, same maker), search our own:
+  `public/js/klassiek/schaak.js`, `schaak-ai.js`, page `schaak-app.js`:
+  [docs/design.md](docs/design.md#schaak-24-dec-2026).
+
 - **Public since 21 Dec 2026** (Mark, 20 Dec: "De Cortibo uit de store moet op cortibo.nl, net als
   bazibo"). `platform.klassiekPublic: true` in `public/config.json`: https://cortibo.nl is the
   platform, as in the apps. `false` would keep the Klassiek pages and Honeybomb's "Meer puzzels" link

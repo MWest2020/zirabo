@@ -1635,6 +1635,74 @@ Behind the flag `rekenpuzzel` (`preview`: previews and localhost; not on cortibo
   techniques are asked for); 10×10 on a phone is 11 rows of 7 (77 squares of room instead of 100); a struck sum
   for colour-blind players is not drawn (the red half and the line in words carry it).
 
+## Schaak (24 Dec 2026)
+
+Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design card and mockup:
+[plans/new-games-2026-12.md](plans/new-games-2026-12.md#1-schaak--en-chess--schaak). Behind the flag `schaak`
+(`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in **Bordspellen**; page
+`/klassiek/schaak/`; EN name *Chess*.
+
+- **Rules** (`public/js/klassiek/schaak.js`): Bazibo's own (MIT, same maker, `web/games/schaak/rules.js`), the FIDE
+  laws: castling, taking in passing, promotion with a choice of piece, check, mate, stalemate, and the draws applied
+  at once (the same position a third time, fifty moves by each side without a capture or a pawn move, too little
+  material to mate). Cortibo adds the move list's notation (`san`: English letters K Q R B N, Dutch K D T L P) and a
+  kept game replayed from its moves (`replay`: a tampered or illegal list is refused and a new game starts).
+- **The computer** (`schaak-ai.js`, in `schaak-worker.js` through Dammen's `think.js`): Bazibo's evaluation
+  (material, piece-square tables, a lone king driven to the edge) plus the pair of bishops, doubled and passed
+  pawns and rooks on open files; a search of our own: negamax alpha-beta with a principal-variation window, a
+  transposition table on Zobrist keys (kept move by move, checked against keys from scratch in the tests), a null
+  move, late quiet moves searched shallower first, a check looked at one ply further, killer and history ordering,
+  and captures followed until quiet. A position that came before counts as a draw, so it neither walks into a
+  repetition when better nor misses one when worse. Every search stops at a budget of positions or a time limit,
+  whichever comes first; on the page (no worker) it has a smaller budget.
+
+  | | Makkelijk (free) | Normaal | Sterk |
+  |---|---|---|---|
+  | Depth | 2 plies + captures | 4 plies + captures | deepening to the budget |
+  | Budget, time | 30,000 positions, 0.7 s | 250,000, 1.5 s | 2,500,000, 3 s |
+  | Noise | picks among moves up to 0.7 pawn worse than its best | 0.12 pawn (0.25 in the first 8 plies) | none (0.12 in the first 6 plies) |
+  | Depth reached (laptop, Node) | 2 | 4 | 7 to 10 in a middle game |
+
+  Matches with half the time (laptop): Normaal beat Makkelijk 10 of 10, Sterk beat Normaal 10 of 10, Sterk beat
+  Bazibo's old top level (6 plies, no table) 6 of 6. A phone is two to four times slower, so Sterk reaches about
+  6 to 8 plies there: a solid club player's game, not a master's (the card's optional Meester level, Lozza, is
+  still not built). Makkelijk always takes a mate in one and never leaves its queen for nothing, but drops pawns
+  and plays odd moves now and then.
+- **Play:** tap a piece: its squares get a dot, a piece it may take a ring; tap where it goes. Castling is the king
+  two squares aside. A pawn on the far row opens a card with four pieces (queen first; Escape or × lets go). The
+  last move is tinted, a king in check glows. **Speel als** (Wit / Zwart) stands beside the levels (in the focus
+  menu) and starts a new game with that side; the side is kept for the next games. Keys: arrows walk the board,
+  Enter or space picks up and puts down, Escape lets go.
+- **Tools:** undo (your last move and the computer's answer; also while it thinks), hint (what Normaal would play,
+  without noise, from the worker: an arrow and the two squares tinted; counted in the end card), turn the board
+  (kept with the game), resign (two taps, as in Dammen). The move list folds open under the tools on a phone, its
+  summary shows the last move ("12… Pf6"); on a wide screen it stands open in the rail.
+- **Screen** (Fable pass): Cortibo's own piece set (`schaak-pieces.js`): each piece one solid silhouette with one
+  outline, no collars or stacked parts (an earlier draft read as "generic Staunton" to agy); pawn a ball on a cone,
+  rook a straight tower with a slit, bishop a pointed drop with a slash, knight a geometric head with one ear,
+  queen a cup with three points, king a thimble with a rounded plus. The board in two tones of `--z-chess`
+  (`#8f2536`), not tournament green or wood. Coordinates in the game's ink on both tones (4:1 or more), the rank
+  top left of the left column, the file bottom right of the foot row, `clamp(12px, 3.3cqw, 17px)`. At 360x780
+  (Galaxy S23, focus on) a square is about 38 px. The two side lines: who, whose turn, the pieces each side took
+  (17 px) and the lead in material (+2).
+- **End:** "Gewonnen", "Verloren" or "Remise" with why (schaakmat, pat, te weinig stukken, drie keer dezelfde
+  stand, 50 zetten, opgegeven), your moves, the time and the hints.
+- **Kept:** the moves from the start, the side, the board turned, the hints and the time, per game; it goes on
+  where it was left, offline too (`sw.js`).
+- **Tests:** `tests/unit/schaak.test.mjs` (Bazibo's rules tests: perft of the start to depth 4, Kiwipete to 3 and
+  the other standard positions; every special move and draw; 200 random games reach every ending; plus notation,
+  replay, keys move by move against keys from scratch over 40 games, every level within its time and budget, mates
+  in one and two, a free queen taken, Makkelijk varied but not careless, Normaal beats Makkelijk, Sterk mates with
+  K+Q and K+R, repetition avoided when better, the hint, the worker, the flag, the page and the listing),
+  `tests/e2e/schaak.spec.mjs` (moves at 360x780, 390x844 and 1280x800 with readable coordinates; tile; castling,
+  en passant, promotion with Escape; mate and stalemate to the end card; undo and resume; hint and resign; play as
+  black and the turned board; keys; locked levels and the flag off; English), and the layout, focus and English
+  suites.
+- **Store listing:** the listing check counts only tiles whose flag is `on`, so Schaak (preview) is not required in
+  the listing and the test says so; when it goes live the listing and screenshots must name it.
+- **Not yet:** a draw offer and a clock; dragging a piece (tap and tap only); the Meester level (Lozza); the name
+  check in BOIP/EUIPO is not needed for "Schaak"/"Chess" (generic words).
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

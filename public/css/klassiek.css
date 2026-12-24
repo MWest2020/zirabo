@@ -281,10 +281,10 @@ a.kl-back::before {
    language goes on its own centred row under the levels */
 .kl-switches { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .kl-switches .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; }
-.kl-switches .kw-lang { flex: none; }
+.kl-switches :is(.kw-lang, .bs-switch) { flex: none; }
 /* beside the language the segments share by label, so both fit one row on a phone */
 .kl-switches .kl-levels button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
-.kl-switches .kw-lang button { min-width: 40px; padding: 0 8px; }
+.kl-switches :is(.kw-lang, .bs-switch) button { min-width: 40px; padding: 0 8px; }
 .kl-levels button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 .kl-tick { color: var(--z-good); }
 .kl-levels button[aria-pressed="true"] .kl-tick { color: inherit; }
@@ -334,12 +334,12 @@ a.kl-back::before {
 }
 
 /* the base ring has no weight of its own (:where), so the rules below for a kind of control win */
-:where(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, .kw-cell, .kw-key, .kw-li, .kw-step, .kw-lang button, select, .z-tile):focus-visible {
+:where(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, .kw-cell, .kw-key, .kw-li, .kw-step, :is(.kw-lang, .bs-switch) button, select, .z-tile):focus-visible {
   outline: 3px solid var(--z-focus);
   outline-offset: 2px;
 }
 /* a segment's ring inside the track; the raised buttons' ring clear of their pressed edge */
-.kl-levels button:focus-visible, .kw-lang button:focus-visible { outline-offset: 1px; }
+.kl-levels button:focus-visible, :is(.kw-lang, .bs-switch) button:focus-visible { outline-offset: 1px; }
 :is(.kl-btn, .kl-back, .kl-icon):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 3px; }
 
 /* the bar under a game: its buttons share the column's width equally, all 48px high */
@@ -1413,9 +1413,9 @@ dialog p { margin: 0 0 10px; }
 
 .kw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .kw-meta .kl-meta { margin: 0; }
-.kw-lang { display: inline-flex; align-items: stretch; gap: 4px; height: var(--z-switch-h, 44px); padding: 4px; border-radius: var(--z-radius); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
-.kw-lang button { min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
-.kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
+:is(.kw-lang, .bs-switch) { display: inline-flex; align-items: stretch; gap: 4px; height: var(--z-switch-h, 44px); padding: 4px; border-radius: var(--z-radius); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
+:is(.kw-lang, .bs-switch) button { min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+:is(.kw-lang, .bs-switch) button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 
 /* the grid: its columns and rows from the puzzle (--cols, --rows, kruiswoord-app.js); as big as the
    stage allows, a square at most 64px */
@@ -2104,7 +2104,7 @@ dialog p { margin: 0 0 10px; }
   .gw-key { height: 60px; border-radius: var(--z-radius); font-size: 1.6rem; }
   /* the status line leads the rail's controls: left to breathe */
   .kl[data-game] > .kl-status { min-height: 1.45em; font-size: 1.125rem; }
-  .kl[data-game] :is(.kl-levels button, .kw-lang button) { font-size: 16px; }
+  .kl[data-game] :is(.kl-levels button, :is(.kw-lang, .bs-switch) button) { font-size: 16px; }
   .kl[data-game] .kw-key:not([data-key="back"]) { font-size: 1.2rem; }
   .kl[data-game] .kw-clue { min-height: 64px; }
   .kl[data-game] .kw-clue p { font-size: 1.0625rem; }
@@ -2363,8 +2363,8 @@ dialog p { margin: 0 0 10px; }
   }
   .kl[data-game] > .kl-levels[data-open] button, .kl[data-game] > .kl-switches[data-open] .kl-levels button { flex: none; justify-content: flex-start; min-height: 40px; padding: 0 12px; }
   .kl[data-game] > .kl-switches[data-open] > .kl-levels { flex-direction: column; height: auto; width: 100%; }
-  .kl[data-game] > .kl-switches[data-open] > .kw-lang { width: 100%; }
-  .kl[data-game] > .kl-switches[data-open] > .kw-lang button { flex: 1 1 0; }
+  .kl[data-game] > .kl-switches[data-open] > :is(.kw-lang, .bs-switch) { width: 100%; }
+  .kl[data-game] > .kl-switches[data-open] > :is(.kw-lang, .bs-switch) button { flex: 1 1 0; }
 
   /* the bar under the game: a small card that opens from "Meer", beside the rail */
   .kl[data-game] > .kl-more:not([data-open]) { display: none; }
@@ -2526,6 +2526,139 @@ dialog p { margin: 0 0 10px; }
   .dm-main > .dm-you { flex-direction: row; align-content: flex-end; }
 }
 
+/* ---------- Schaak (flag 'schaak', 'preview'; Mark, 24 Dec 2026) ----------
+   A calm board in two tones of the game's wine red (not a tournament green or wood), Cortibo's own pieces
+   (schaak-pieces.js): each one silhouette with one outline around it and one mark at most. In the dark theme too
+   the light squares are the lighter tone (h1 is a light square), and the black pieces get a light outline.
+   Coordinates in the game's ink on both tones (sized from the board, with a floor), tight in their corners: the
+   pieces stand a little low and on a narrow foot so that they leave both free. A picked piece's squares get a
+   dot, a capture a ring behind the piece; the last move is tinted honey, a king in check glows, the hint is an
+   arrow. The two sides above and under the board: who, whose turn, what each has taken. */
+[data-game="schaak"] {
+  --sk-light: color-mix(in srgb, var(--accent-soft) 50%, #fbf6ee);
+  --sk-dark: color-mix(in srgb, var(--accent) 42%, #efe4dc);
+  --sk-coord: var(--accent-ink);
+  --sk-white: #fffdf8;
+  --sk-white-line: #1b1d28;
+  --sk-black: #2a2f42;
+  --sk-black-line: #0b0d14;
+  --sk-black-mark: #efe8da;
+  --sk-side-h: 26px;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; }
+}
+:where(:root[data-theme="dark"]) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; }
+.sk-main { gap: 6px; }
+.kl-panel > .sk-board {
+  width: min(var(--bw), calc(var(--bh) - 2 * (var(--sk-side-h) + 6px)), 760px);
+  flex: none;
+  container-type: inline-size;
+}
+.sk-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-ink) 55%, var(--z-surface));
+}
+.sk-sq { position: relative; display: block; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--sk-light); font: inherit; color: var(--sk-coord); cursor: pointer; }
+.sk-sq.sk-d { background: var(--sk-dark); }
+/* two quick taps (a piece, then its square) are two moves, never a double-tap zoom */
+.sk-board, .sk-sq { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sk-sq:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; z-index: 4; }
+.sk-sq.last { background: color-mix(in srgb, #f3cf6b 55%, var(--sk-light)); }
+.sk-sq.sk-d.last { background: color-mix(in srgb, #e8b23c 55%, var(--sk-dark)); }
+.sk-sq.sel { background: color-mix(in srgb, var(--z-focus) 40%, var(--sk-light)); }
+.sk-sq.sk-d.sel { background: color-mix(in srgb, var(--z-focus) 40%, var(--sk-dark)); }
+.sk-sq.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-light)); }
+.sk-sq.sk-d.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-dark)); }
+.sk-sq.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-dark); }
+.sk-sq.sk-l.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-light); }
+/* where the picked piece may go: a dot; a piece it may take: a ring around it */
+.sk-sq.target::before, .sk-sq.cap::before { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 50%; pointer-events: none; z-index: 3; }
+.sk-sq.target::before { width: 28%; height: 28%; background: var(--accent-ink); box-shadow: 0 0 0 2px var(--z-surface); }
+.sk-sq.cap::before { z-index: 1; width: 92%; height: 92%; box-shadow: inset 0 0 0 calc(1.5px + .45cqw) var(--accent-ink), 0 0 0 1.5px var(--z-surface); }
+/* the coordinates: the rank in the top left of the left column, the file in the bottom right of the foot row */
+.sk-rank, .sk-file { position: absolute; z-index: 1; font-size: clamp(12px, 3.3cqw, 17px); font-weight: 750; line-height: 1; pointer-events: none; font-variant-numeric: tabular-nums; }
+.sk-rank { top: 2px; left: 2px; }
+.sk-file { right: 2px; bottom: 1px; }
+/* a piece: the square less a margin, above the coordinates; it stands a little low, which keeps the corner of the
+   rank's digit free (a piece's foot is narrow enough to leave the file's letter free) */
+.sk-p { position: absolute; inset: 9% 6% 3%; z-index: 2; pointer-events: none; }
+.sk-p:empty { display: none; }
+.sk-pc, .sk-mini { display: block; width: 100%; height: 100%; overflow: visible; }
+.sk-pc .pb, .sk-mini .pb { stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+.sk-pc .pd, .sk-mini .pd { fill: none; stroke-width: 5.5; stroke-linecap: round; }
+.sk-white .pb { fill: var(--sk-white); stroke: var(--sk-white-line); }
+.sk-white .pd { stroke: var(--sk-white-line); }
+.sk-white .pe { fill: var(--sk-white-line); stroke: none; }
+.sk-black .pb { fill: var(--sk-black); stroke: var(--sk-black-line); }
+.sk-black .pd { stroke: var(--sk-black-mark); }
+.sk-black .pe { fill: var(--sk-black-mark); stroke: none; }
+.sk-sq.sel .sk-p { transform: translateY(-4%); transition: transform .12s ease; }
+@media (prefers-reduced-motion: reduce) { .sk-sq.sel .sk-p { transform: none; transition: none; } }
+/* the hint: an arrow over the squares */
+.sk-arrow { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.sk-arrow .sk-shaft { fill: none; stroke: color-mix(in srgb, var(--z-focus) 85%, transparent); stroke-width: 18; stroke-linecap: round; }
+.sk-arrow .sk-head { fill: color-mix(in srgb, var(--z-focus) 85%, transparent); }
+/* the two sides, above and under the board: who, whose turn, what each has taken */
+.sk-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--sk-side-h); margin: 0; font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+.sk-side .sk-who { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.sk-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sk-white-line); }
+.sk-dot.sk-w { background: var(--sk-white); }
+.sk-dot.sk-b { background: var(--sk-black); box-shadow: inset 0 0 0 1.5px var(--sk-black-line); }
+.bs-switch .sk-dot { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.bs-switch button { display: inline-flex; align-items: center; justify-content: center; }
+.sk-taken { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; color: var(--z-ink-soft); }
+.sk-mini { flex: none; width: 17px; height: 17px; margin-left: -6px; }
+.sk-mini:first-child { margin-left: 0; }
+.sk-lead { margin-left: 6px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the board turned: the computer's side at the foot */
+.sk-main[data-flip] > .sk-them { order: 3; }
+.sk-main[data-flip] > .sk-board { order: 2; }
+.sk-main[data-flip] > .sk-you { order: 1; }
+/* the promotion choice: four pieces in a card over the board */
+.sk-promo { position: absolute; top: 50%; left: 50%; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: var(--z-radius); background: var(--z-surface); box-shadow: 0 0 0 1px var(--z-rim), 0 14px 30px -10px var(--z-shade); transform: translate(-50%, -50%); }
+.sk-promo[hidden] { display: none; }
+.sk-promo-btn { width: 56px; height: 56px; padding: 4px; border: 0; border-radius: var(--z-radius-s); background: color-mix(in srgb, var(--accent-soft) 60%, var(--z-surface)); cursor: pointer; }
+.sk-promo-x { width: 44px; height: 56px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink-soft); font: inherit; font-size: 26px; cursor: pointer; }
+.sk-promo button:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 1px; }
+/* the move list: folded under the tools, the last move in its summary */
+.sk-moves { border-radius: var(--z-radius); background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim); }
+.sk-moves summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: var(--z-radius); font-size: 15px; font-weight: 650; cursor: pointer; list-style: none; }
+.sk-moves summary::-webkit-details-marker { display: none; }
+.sk-moves summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.sk-moves[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.sk-moves summary:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.sk-moves-last { margin-left: auto; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 2px 16px; max-height: 30vh; margin: 0; padding: 2px 14px 12px; overflow-y: auto; list-style: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sk-list li { display: grid; grid-template-columns: 2.4em 1fr 1fr; gap: 4px; padding: 3px 0; }
+.sk-list .sk-no { color: var(--z-ink-soft); }
+.kl[data-done] .sk-moves:not([open]) .sk-moves-last { color: var(--z-ink); }
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  [data-game="schaak"] { --sk-side-h: 32px; }
+  .sk-side { font-size: 17px; }
+  .sk-mini { width: 20px; height: 20px; }
+  .kl[data-game="schaak"] .sk-moves { box-shadow: inset 0 0 0 1px var(--z-rim); }
+}
+/* Schaak's drawing (home tile, how-to card): a knight and its eight squares */
+.z-art .a-sk-sq { fill: var(--accent-mark); }
+.z-art .a-sk-dot { fill: var(--accent); }
+.z-art .a-sk-n { fill: var(--z-ink); }
+/* Schaak on a phone on its side: the board as high as the panel, the two sides in a narrow column beside it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sk-main { display: grid; grid-template-columns: auto 118px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
+  .kl-panel.sk-main > .sk-board { grid-column: 1; grid-row: 1 / 3; width: min(var(--bh), calc(var(--bw) - 128px)); }
+  .sk-main > .sk-them { grid-column: 2; grid-row: 1; align-self: start; }
+  .sk-main > .sk-you { grid-column: 2; grid-row: 2; align-self: end; }
+  .sk-main[data-flip] > .sk-them { grid-row: 2; align-self: end; }
+  .sk-main[data-flip] > .sk-you { grid-row: 1; align-self: start; }
+  .sk-main > .sk-side { flex-wrap: wrap; align-content: flex-start; width: auto; min-width: 0; height: auto; gap: 6px 8px; font-size: 14px; line-height: 1.2; white-space: normal; }
+  .sk-main > .sk-side .sk-taken { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; }
+  .sk-main > .sk-you { align-content: flex-end; }
+}
+
 /* ---------- focus: while a game is played, only the game (Mark, 22 Dec 2026; flag 'focus', shell.js) ----------
    In play the page shows the header (back, name, timer, "?", the menu button), the board and the game's own
    controls. The level switch, the line above the board and the bar under the game wait in the menu; when the
@@ -2578,7 +2711,7 @@ dialog.z-menu {
 .z-menu-body > .kl-switches { justify-content: stretch; }
 .z-menu-body > .kl-switches > .kl-levels { flex: 1 1 100%; }
 .z-menu-body > .kl-more { padding-top: 0; }
-.z-menu-body .kl-levels button, .z-menu-body .kw-lang button { min-height: 44px; }
+.z-menu-body .kl-levels button, .z-menu-body :is(.kw-lang, .bs-switch) button { min-height: 44px; }
 .z-menu-body > .kl-more > :is(.kl-btn, select) { min-height: 48px; }
 .z-menu-links { display: flex; justify-content: center; gap: 16px; margin: 14px 0 0; }
 .z-menu-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--z-ink); text-decoration-line: underline; text-decoration-color: var(--z-line-strong); text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }
