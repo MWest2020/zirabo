@@ -3,7 +3,10 @@
 // the computer answering from its worker; points at least 40 px to tap on the phone; the opening throw; in from the bar
 // first; the larger die when only one can be played; bearing off; undo within the turn; the hint (arrows, counted);
 // a gammon to the end card with the list of throws; a match to five with the card between games; resigning; the game
-// kept after a reload; keys; the locked levels; the flag off; English.
+// kept after a reload; keys; the locked levels; the flag off; English. The standard rules' doubling cube (your double
+// taken and dropped, the computer's double taken and dropped, the Crawford game without it) and the backgammon (three
+// times). The board lies on a screen on its side and stands on one held upright, also when the phone is turned in the
+// middle of a turn (Mark, 24 Dec 2026: "Als je dan kantelt ga je naar landscape, maar zie je portrait").
 // Positions are laid in through the kept game (the page's own save).
 import { test, expect } from '@playwright/test';
 import { withoutFocus } from './flags.mjs';
@@ -68,7 +71,7 @@ async function playTurn(page) {
   await page.locator('#rollBtn').click();
 }
 
-for (const [w, h] of [[360, 780], [390, 844], [1280, 800], [844, 390]]) {
+for (const [w, h] of [[360, 780], [390, 844], [1280, 800], [844, 390], [780, 360]]) {
   test(`backgammon ${w}x${h}: a turn by taps with its targets lit, the computer's answer, all inside the window`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     // as cortibo.nl shows the games since 23 Dec 2026: with the focus layout
@@ -89,6 +92,9 @@ for (const [w, h] of [[360, 780], [390, 844], [1280, 800], [844, 390]]) {
     await expect(page.locator('#over .bg-ghost')).toHaveCount(targets);
     await playTurn(page);
     // the computer throws and plays from its worker; then your throw
+    // (Makkelijk may double now and then: its double stands in place of the tools)
+    await expect.poll(() => phase(page), { timeout: 20_000 }).toMatch(/roll|offer|between|over/);
+    if (await phase(page) === 'offer') await page.locator('#takeBtn').click();
     await expect.poll(() => phase(page), { timeout: 20_000 }).toMatch(/roll|between|over/);
     await expect(page.locator('#rollBtn')).toBeEnabled();
     // the board inside the window, the tools too; on a phone held upright a point is a row of 40 px or more and a
@@ -106,6 +112,7 @@ for (const [w, h] of [[360, 780], [390, 844], [1280, 800], [844, 390]]) {
       expect(checker.width).toBeLessThanOrEqual(34.5);
       expect(box.height).toBeGreaterThan(box.width); // upright
     } else expect(box.width).toBeGreaterThan(box.height); // lying
+    await expect(page.locator('#panel')).toHaveAttribute('data-orient', w > h ? 'land' : 'port');
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
@@ -318,4 +325,186 @@ test('backgammon in English: the page, the match switch, the throw button and th
   await page.locator('#hintBtn').click();
   await expect(page.locator('#status')).toHaveText('Hint: 6/off 5/off');
   await expect(hit(page, 6)).toHaveAttribute('aria-label', /^Point 6: 3 of yours/);
+});
+
+// ---------- the screen turned ----------
+
+/** The board's way on the screen: 'land' (wider than high, the bar standing in the middle) or 'port'. */
+async function boardWay(page) {
+  const box = await page.locator('#board').boundingBox();
+  const bar = await hit(page, 25).boundingBox();
+  const p13 = await hit(page, 13).boundingBox();
+  const p12 = await hit(page, 12).boundingBox();
+  if (box.width > box.height) {
+    // lying: the bar a column down the middle; point 13 above point 12 (the points along the top and the bottom)
+    expect(bar.height).toBeGreaterThan(bar.width);
+    expect(p13.y + p13.height).toBeLessThanOrEqual(p12.y + 1);
+    return 'land';
+  }
+  // upright: the bar a row across the middle; the points as rows
+  expect(bar.width).toBeGreaterThan(bar.height);
+  expect(p13.width).toBeGreaterThan(p13.height);
+  return 'port';
+}
+
+for (const [[pw, ph], [lw, lh]] of [[[390, 844], [844, 390]], [[360, 780], [780, 360]]]) {
+  test(`backgammon: a phone turned in the middle of a turn, ${pw}x${ph} to ${lw}x${lh} and back: the board turns with it, the turn kept`, async ({ page }) => {
+    await page.setViewportSize({ width: pw, height: ph });
+    await page.addInitScript(() => { window.__zbTestFlags = { focus: true }; });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await lay(page, `e2eturn${pw}`, START, START, [6, 5]);
+    await open(page, URL('makkelijk', `e2eturn${pw}`));
+    expect(await boardWay(page)).toBe('port');
+    // a step of the turn: 24/18
+    await hit(page, 24).click();
+    await hit(page, 18).click();
+    await expect(page.locator('#youPipN')).toHaveText('161');
+    await hit(page, 13).click(); // picked, not yet played
+    for (const [w, h, way] of [[lw, lh, 'land'], [pw, ph, 'port'], [lw, lh, 'land']]) {
+      await page.setViewportSize({ width: w, height: h });
+      await expect(page.locator('#panel')).toHaveAttribute('data-orient', way);
+      await expect.poll(() => boardWay(page)).toBe(way);
+      // the same game: the step played, the dice, the pips, every checker, nothing off the screen
+      await expect(page.locator('#youPipN')).toHaveText('161');
+      await expect(page.locator('#checkers .bg-ck')).toHaveCount(30);
+      await expect(page.locator('#dice .bg-die.you')).toHaveCount(2);
+      await expect(page.locator('#dice .bg-die.you.used')).toHaveCount(1);
+      const box = await page.locator('#board').boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(w + 1);
+      expect(box.y + box.height).toBeLessThanOrEqual(h + 1);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+    }
+    // the turn goes on after the turns: 13/8 with the 5, then Klaar
+    if (!(await hit(page, 8).getAttribute('class')).includes('go')) await hit(page, 13).click();
+    await hit(page, 8).click();
+    await expect(page.locator('#youPipN')).toHaveText('156');
+    await page.locator('#rollBtn').click();
+    await expect.poll(() => phase(page), { timeout: 20_000 }).toMatch(/roll|offer/);
+    const kept = await saved(page, `e2eturn${pw}`);
+    expect(kept.start.s[0][18]).toBe(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+// ---------- the doubling cube and the backgammon ----------
+
+const FAR = [{ 6: 5, 3: 5 }, { 6: 10, 5: 4 }]; // you 45 pips, the computer 80: a race you have won
+const EVEN = [{ 6: 5, 5: 5, 4: 5 }, { 6: 5, 5: 5, 4: 4, 3: 1 }]; // a close race
+
+test('backgammon: you double before your throw; far behind, the computer drops: you win the game at the cube', async ({ page }) => {
+  await lay(page, 'e2edrop', FAR[0], FAR[1], null);
+  await open(page, URL('makkelijk', 'e2edrop'));
+  await expect(page.locator('#cube .bg-cube')).toHaveCount(1);
+  await expect(page.locator('#cube .bg-cube-n')).toHaveText('1');
+  await expect(page.locator('#status')).toHaveText('Gooi, of verdubbel.');
+  await expect(page.locator('#doubleBtn')).toBeEnabled();
+  await expect(page.locator('#doubleBtn')).toHaveAttribute('aria-label', 'Verdubbelen naar 2');
+  await page.locator('#doubleBtn').click();
+  const card = page.locator('#endCard');
+  await expect(card.locator('h2')).toHaveText('Gewonnen');
+  await expect(card).toContainText('De computer weigerde je verdubbeling.');
+  await expect(card).toContainText('Het spel is 1 punt waard.');
+});
+
+test('backgammon: you double, the computer takes: the cube on 2 is its own, you cannot double again, you throw', async ({ page }) => {
+  await lay(page, 'e2etake', EVEN[0], EVEN[1], null);
+  await open(page, URL('makkelijk', 'e2etake'));
+  await page.locator('#doubleBtn').click();
+  await expect(page.locator('#status')).toHaveText('Aangenomen. Gooi.');
+  await expect(page.locator('#say')).toHaveText('De computer neemt aan: de kubus staat op 2 en is van de computer. Gooi.');
+  await expect(page.locator('#app')).toHaveAttribute('data-cube', '2');
+  await expect(page.locator('#cube .bg-cube.cpu .bg-cube-n')).toHaveText('2');
+  await expect(page.locator('#doubleBtn')).toBeDisabled();
+  await expect(page.locator('#rollBtn')).toBeEnabled();
+  // the cube stands at the computer's edge of the bar: above the middle on a lying board, left of it on a standing one
+  const cube = await page.locator('#cube .bg-cube').boundingBox();
+  const board = await page.locator('#board').boundingBox();
+  if (await page.locator('#panel').getAttribute('data-orient') === 'land') expect(cube.y + cube.height / 2).toBeLessThan(board.y + board.height / 2);
+  else expect(cube.x + cube.width / 2).toBeLessThan(board.x + board.width / 2);
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-cube', '2');
+  expect((await saved(page, 'e2etake')).cube).toEqual({ value: 2, owner: 1 });
+  await expect(page.locator('#doubleBtn')).toBeDisabled();
+  await page.locator('#rollBtn').click();
+  expect(await phase(page)).toBe('move');
+});
+
+test('backgammon: the computer doubles before its throw: Aannemen and Weigeren in place of the tools; take, then it plays on', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addInitScript(() => { window.__zbTestFlags = { focus: true }; });
+  await lay(page, 'e2eoffer', FAR[1], FAR[0], null, { phase: 'cpucube' });
+  await open(page, URL('makkelijk', 'e2eoffer'));
+  await expect(page.locator('#answer')).toBeVisible();
+  await expect(page.locator('#tools')).toBeHidden();
+  await expect(page.locator('#status')).toHaveText('Computer verdubbelt naar 2.');
+  await expect(page.locator('#takeBtn')).toContainText('Aannemen');
+  await expect(page.locator('#takeBtn')).toContainText('verder om 2');
+  await expect(page.locator('#dropBtn')).toContainText('verlies 1 punt');
+  await expect(page.locator('#cube .bg-cube.offer .bg-cube-n')).toHaveText('2');
+  // the answer is kept: a reload asks again
+  expect((await saved(page, 'e2eoffer')).phase).toBe('offer');
+  await page.reload();
+  await expect(page.locator('#answer')).toBeVisible();
+  const take = await page.locator('#takeBtn').boundingBox();
+  expect(take.y + take.height).toBeLessThanOrEqual(781);
+  await page.locator('#takeBtn').click();
+  await expect(page.locator('#answer')).toBeHidden();
+  await expect(page.locator('#tools')).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('data-cube', '2');
+  await expect(page.locator('#cube .bg-cube.you')).toHaveCount(1);
+  await expect.poll(() => phase(page), { timeout: 20_000 }).toMatch(/roll|between|over/);
+  // the cube is yours: you may redouble to 4 before your throw
+  if (await phase(page) === 'roll') await expect(page.locator('#doubleBtn')).toHaveAttribute('aria-label', 'Verdubbelen naar 4');
+});
+
+test('backgammon: the computer\'s double dropped: the game lost at the cube before the double', async ({ page }) => {
+  await lay(page, 'e2eoffdrop', FAR[1], FAR[0], null, { phase: 'cpucube', target: 5, score: [1, 0] });
+  await open(page, URL('makkelijk', 'e2eoffdrop'));
+  await page.locator('#dropBtn').click();
+  const card = page.locator('#endCard');
+  await expect(card.locator('h2')).toHaveText('Spel verloren');
+  await expect(card).toContainText('Je weigerde de verdubbeling.');
+  await expect(card).toContainText('1 – 1');
+});
+
+test('backgammon: the Crawford game has no cube; after it, the cube is back', async ({ page }) => {
+  // you win a single game at 3-0 of 5: 4-0, the next game is the Crawford game
+  await lay(page, 'e2ecraw', { 1: 1 }, { 6: 14 }, [6, 5], { target: 5, score: [3, 0] });
+  await open(page, URL('makkelijk', 'e2ecraw'));
+  await hit(page, 0).click();
+  await page.locator('#rollBtn').click();
+  const card = page.locator('#endCard');
+  await expect(card).toContainText('4 – 0');
+  await expect(card).toContainText('Crawford, zonder kubus');
+  await page.locator('#endNew').click();
+  await expect(page.locator('#status')).toHaveText('Crawford-spel: een speler staat één punt van de winst, dus zonder kubus. Tik Gooi.');
+  expect((await saved(page, 'e2ecraw')).crawford).toBe('now');
+});
+
+test('backgammon: in the Crawford game you cannot double; after it you can', async ({ page }) => {
+  await lay(page, 'e2ecraw2', EVEN[0], EVEN[1], null, { target: 5, score: [0, 4], crawford: 'now' });
+  await open(page, URL('makkelijk', 'e2ecraw2'));
+  await expect(page.locator('#doubleBtn')).toBeDisabled();
+  await expect(page.locator('#status')).toHaveText('Jouw beurt: gooi.');
+  const page2 = await page.context().newPage();
+  await lay(page2, 'e2ecraw3', EVEN[0], EVEN[1], null, { target: 5, score: [0, 4], crawford: 'done' });
+  await open(page2, URL('makkelijk', 'e2ecraw3'));
+  await expect(page2.locator('#doubleBtn')).toBeEnabled();
+  // after the Crawford game the side at 4 always takes
+  await page2.locator('#doubleBtn').click();
+  await expect(page2.locator('#app')).toHaveAttribute('data-cube', '2');
+});
+
+test('backgammon: a backgammon counts three, times the cube: a checker still in your home when you bear off the last', async ({ page }) => {
+  await lay(page, 'e2ebg', { 1: 1 }, { 6: 14, 19: 1 }, [6, 5], { cube: { value: 2, owner: 0 } });
+  await open(page, URL('makkelijk', 'e2ebg'));
+  await hit(page, 0).click();
+  await page.locator('#rollBtn').click();
+  const card = page.locator('#endCard');
+  await expect(card.locator('h2')).toHaveText('Gewonnen');
+  await expect(card).toContainText('Backgammon');
+  await expect(card).toContainText('Kubus op 2.');
+  await expect(card).toContainText('Het spel is 6 punten waard.');
+  await expect(card).toContainText('6 – 0');
 });

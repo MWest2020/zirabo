@@ -113,7 +113,8 @@ script (not yet by `tests/unit/zirabo-style.test.mjs`, which they join when buil
   off. Two dice: move one checker per die (doubles four times), a point with two or more of the other
   colour is closed, a single one is hit to the bar and must come in again first; you must use both dice if
   you can (else the larger). Bear off once all fifteen are home. A gammon (the loser bore off none) counts
-  double. No doubling cube (calm first; a later option).
+  double, a backgammon three times. The doubling cube and the Crawford rule, as the standard rules have them
+  (Mark, mail 24 Dec 2026: "Ik wil geen eigen regels. [...] Standaard regels."; this card first left the cube out).
 - **Levels:** Makkelijk (free), Normaal, Sterk; a second switch: Eén spel / Tot 5 punten.
 - **Engine: our own.** Nothing licence-clean and strong exists in JavaScript: GNU Backgammon is GPL-3.0;
   a search for permissive engines found only small unmaintained repositories. Ours: a full move generator
@@ -427,4 +428,5 @@ Also as issue #72 (`waiting-on-mark`), with these defaults; work goes on with th
    change)? Default: no; our own engine only, Sterk as the top.
 4. **Dammen's 8x8** with the international rules (flying kings, take the most), unlike Bazibo's children's
    mix? Default: yes.
-5. **Backgammon without the doubling cube**? Default: yes, no cube.
+5. **Backgammon without the doubling cube**? Answered by Mark, 24 Dec 2026: no, the standard rules, the cube
+   included (docs/design.md, "Backgammon").

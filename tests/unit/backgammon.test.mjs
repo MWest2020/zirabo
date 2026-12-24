@@ -1,14 +1,16 @@
-// Backgammon (flag 'backgammon', 'preview'; Mark, 24 Dec 2026): the rules first (dice orders, doubles four times,
-// closed points, a hit to the bar and in from the bar first, both dice when they can be played else the larger,
-// bearing off with the higher-die rule, a gammon counts double), checked against a plain reference that tries
-// every order of the dice without any shortcut; then the computer at three levels within its budget, the worker,
-// and the game's place in the platform (flag, tile, offline, store listing). All Cortibo's own code.
+// Backgammon (flag 'backgammon', 'preview'; Mark, 24 Dec 2026): the standard rules first (dice orders, doubles four
+// times, closed points, a hit to the bar and in from the bar first, both dice when they can be played else the larger,
+// bearing off with the higher-die rule, a gammon counts two and a backgammon three, the doubling cube and the Crawford
+// rule), checked against a plain reference that tries every order of the dice without any shortcut; then the computer
+// at three levels within its budget, its cube decisions, the worker, and the game's place in the platform (flag, tile,
+// offline, store listing). The standard rules in Cortibo's own code.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   YOU, CPU, BAR, OFF, CHECKERS, newPosition, clonePos, pips, allHome, diceOf, target, doStep, undoStep, maxUse,
   turnRule, diceLeft, afterSteps, nextSteps, legalPlays, keyOf, result, validPosition, throwDie, playText,
+  CUBE_MAX, newCube, mayDouble, takeDouble, gameValue, dropResult, crawfordAfter, validCube,
 } from '../../public/js/klassiek/backgammon.js';
 import { makeRng } from '../../public/js/klassiek/rng.js';
 
@@ -285,14 +287,85 @@ test('one checker can bear off with both dice: 8/3 then 3/off; a hit during the 
   for (const p of legalPlays(hit, YOU, [6, 5])) assert.equal(p.steps[0].from, BAR);
 });
 
-test('the end: fifteen off wins one point; a gammon (the loser bore off none) wins two', () => {
+test('the end: fifteen off wins one point; a gammon (the loser bore off none) two; a backgammon three', () => {
   const single = at({}, { 6: 10 });
-  assert.deepEqual(result(single), { winner: YOU, gammon: false, points: 1 });
-  const gammon = at({}, { 6: 10, 19: 5 });
-  gammon.s[CPU][OFF] = 0; // none borne off
-  assert.deepEqual(result(gammon), { winner: YOU, gammon: true, points: 2 });
+  assert.deepEqual(result(single), { winner: YOU, gammon: false, backgammon: false, points: 1 });
+  // a gammon: none borne off, every checker out of the winner's home and off the bar
+  const gammon = at({}, { 6: 10, 18: 5 });
+  gammon.s[CPU][OFF] = 0;
+  assert.deepEqual(result(gammon), { winner: YOU, gammon: true, backgammon: false, points: 2 });
+  // a backgammon: none borne off and a checker still in the winner's home (the loser's 19 to 24) ...
+  const inHome = at({}, { 6: 14, 19: 1 });
+  inHome.s[CPU][OFF] = 0;
+  assert.deepEqual(result(inHome), { winner: YOU, gammon: true, backgammon: true, points: 3 });
+  // ... or on the bar
+  const onBar = at({}, { 6: 14, bar: 1 });
+  onBar.s[CPU][OFF] = 0;
+  assert.equal(result(onBar).points, 3);
+  // one checker borne off saves both, wherever the rest stand
+  const saved = at({}, { 6: 10, 24: 4 });
+  assert.equal(saved.s[CPU][OFF], 1);
+  assert.deepEqual(result(saved), { winner: YOU, gammon: false, backgammon: false, points: 1 });
   const lost = at({ 6: 1 }, {});
-  assert.deepEqual(result(lost), { winner: CPU, gammon: false, points: 1 });
+  assert.deepEqual(result(lost), { winner: CPU, gammon: false, backgammon: false, points: 1 });
+  // the computer's backgammon of you, from your side: your checker in its home is your 19..24
+  const theirs = at({ 20: 1, 13: 14 }, {});
+  theirs.s[YOU][OFF] = 0;
+  assert.deepEqual(result(theirs), { winner: CPU, gammon: true, backgammon: true, points: 3 });
+});
+
+test('the doubling cube: 1 in the middle; either side may double then, after a take only the owner; at most 64', () => {
+  const c = newCube();
+  assert.deepEqual(c, { value: 1, owner: null });
+  assert.ok(mayDouble(c, YOU) && mayDouble(c, CPU));
+  const taken = takeDouble(c, CPU); // you doubled, the computer took
+  assert.deepEqual(taken, { value: 2, owner: CPU });
+  assert.equal(mayDouble(taken, YOU), false, 'the cube is the computer\'s: you may not double');
+  assert.equal(mayDouble(taken, CPU), true, 'its owner may redouble');
+  const back = takeDouble(taken, YOU);
+  assert.deepEqual(back, { value: 4, owner: YOU });
+  let cube = c;
+  let side = YOU;
+  while (mayDouble(cube, side)) {
+    cube = takeDouble(cube, 1 - side);
+    side = 1 - side;
+  }
+  assert.equal(cube.value, CUBE_MAX);
+  assert.equal(CUBE_MAX, 64);
+  assert.equal(mayDouble(cube, side), false);
+  // the Crawford game: no double for anyone
+  assert.equal(mayDouble(c, YOU, true), false);
+  assert.equal(mayDouble({ value: 2, owner: YOU }, YOU, true), false);
+});
+
+test('the game\'s value: its points times the cube; a dropped double: the cube before the double, never a gammon', () => {
+  const gammon = at({}, { 6: 10, 18: 5 });
+  gammon.s[CPU][OFF] = 0;
+  assert.equal(gameValue(result(gammon), { value: 4, owner: CPU }), 8);
+  const bg = at({}, { 6: 14, bar: 1 });
+  bg.s[CPU][OFF] = 0;
+  assert.equal(gameValue(result(bg), { value: 2, owner: YOU }), 6);
+  assert.equal(gameValue(result(at({}, { 6: 10 })), newCube()), 1);
+  // the computer drops your double from 2 to 4: you win 2
+  const drop = dropResult(YOU);
+  assert.deepEqual(drop, { winner: YOU, gammon: false, backgammon: false, points: 1, drop: true });
+  assert.equal(gameValue(drop, { value: 2, owner: YOU }), 2);
+});
+
+test('the Crawford rule: the game after a side first comes one point from the match is played without the cube', () => {
+  // a match to five: 2-0 goes on as before; at 4-0 the next game is the Crawford game; after it, the cube is back
+  assert.equal(crawfordAfter('no', [2, 0], 5), 'no');
+  assert.equal(crawfordAfter('no', [4, 0], 5), 'now');
+  assert.equal(crawfordAfter('no', [1, 4], 5), 'now');
+  assert.equal(crawfordAfter('now', [4, 1], 5), 'done');
+  assert.equal(crawfordAfter('now', [4, 3], 5), 'done');
+  // once only: the other side coming to 4 later has no Crawford game
+  assert.equal(crawfordAfter('done', [4, 4], 5), 'done');
+  // a single game has none
+  assert.equal(crawfordAfter('no', [0, 0], 1), 'no');
+  // a kept cube is checked: a power of two up to 64, an owner from 2 on
+  assert.ok(validCube({ value: 1, owner: null }) && validCube({ value: 64, owner: CPU }));
+  for (const bad of [null, { value: 3, owner: YOU }, { value: 128, owner: YOU }, { value: 2, owner: null }, { value: 1, owner: YOU }, { value: 0, owner: null }, { value: 2, owner: 2 }]) assert.equal(validCube(bad), false, JSON.stringify(bad));
 });
 
 test('every legal play matches the reference that tries every order of the dice (400 positions from random games)', () => {
@@ -397,7 +470,7 @@ test('a kept position is checked: fifteen a side, whole numbers, no point shared
 
 // ---------- the computer ----------
 
-import { LEVELS, LABELS, SEARCH, PAGE_MS, PAGE_CANDS, HINT_LEVEL, ROLLS, evaluate, rankPlays, chooseMove, hintMove, mulberry32, seedOf, phi } from '../../public/js/klassiek/backgammon-ai.js';
+import { LEVELS, LABELS, SEARCH, PAGE_MS, PAGE_CANDS, HINT_LEVEL, ROLLS, evaluate, rankPlays, chooseMove, hintMove, mulberry32, seedOf, phi, CUBE, equityOnRoll, cubeOffer, cubeTake, cubeJob } from '../../public/js/klassiek/backgammon-ai.js';
 import { match } from '../../scripts/backgammon-match.mjs';
 import { flagOn } from '../../public/js/klassiek/platform.js';
 import { appConfig } from '../../scripts/build-app.mjs';
@@ -476,6 +549,10 @@ test('the evaluation: a sure win and a gammon, a race lead, a blot in reach wors
   const gam = at({}, { 6: 15 });
   gam.s[CPU][OFF] = 0;
   assert.equal(evaluate(gam.s[YOU], gam.s[CPU]), 2);
+  const bg = at({}, { 6: 14, 20: 1 });
+  bg.s[CPU][OFF] = 0;
+  assert.equal(evaluate(bg.s[YOU], bg.s[CPU]), 3);
+  assert.equal(evaluate(bg.s[CPU], bg.s[YOU]), -3);
   // a race: 40 pips against 80, our side just moved
   const ahead = at({ 6: 5, 3: 5 }, { 6: 10, 5: 4 });
   const behind = at({ 6: 10, 5: 4 }, { 6: 5, 3: 5 });
@@ -553,6 +630,91 @@ test('the levels: Normaal beats Makkelijk in matches on the same dice; Sterk loo
   assert.ok(differ >= 4, `${differ} of ${sample.length} differ`);
 });
 
+// the cube's positions, from your side (you on roll unless said otherwise)
+const RACE_FAR = () => at({ 6: 5, 3: 5 }, { 6: 10, 5: 4 }); // 45 pips against 80: you double, the other side drops
+const RACE_EVEN = () => at({ 6: 5, 5: 5, 4: 5 }, { 6: 5, 5: 5, 4: 4, 3: 1 }); // about even: no double, a take
+const EVEN_REV = [{ 6: 5, 5: 5, 4: 5, 1: 0 }, { 6: 2, 5: 5, 4: 4, 3: 4 }]; // you on roll a little behind: the computer better
+const CLOSED_OUT = () => at({ 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3, 8: 2 }, { bar: 3, 13: 5, 8: 3, 6: 4 }); // a gammon to play for
+const MONEY = { target: 1, score: [0, 0], crawford: false };
+
+test('the computer\'s cube: it doubles a big lead and drops it; no double and a take when it is close; Makkelijk errs a little', () => {
+  for (const level of LEVELS) {
+    const far = RACE_FAR();
+    // the side ahead: the cube in the middle, a clear lead in a race: double
+    if (level !== 'makkelijk') {
+      assert.equal(cubeOffer(far, YOU, newCube(), MONEY, level).double, true, level);
+      assert.equal(cubeTake(far, CPU, newCube(), MONEY, level).take, false, `${level}: a race that far behind is a drop`);
+      const even = RACE_EVEN();
+      assert.equal(cubeOffer(even, YOU, newCube(), MONEY, level).double, false, `${level}: no double when close`);
+      assert.equal(cubeTake(even, CPU, newCube(), MONEY, level).take, true, `${level}: a take when close`);
+      // the start: nobody doubles, and a double there is taken
+      assert.equal(cubeOffer(newPosition(), YOU, newCube(), MONEY, level).double, false);
+      assert.equal(cubeTake(newPosition(), CPU, newCube(), MONEY, level).take, true);
+      // too good: a closed-out side with checkers back, gammon chances: play on, no double
+      const shut = cubeOffer(CLOSED_OUT(), YOU, newCube(), MONEY, level);
+      assert.equal(shut.double, false, `${level}: too good to double`);
+      assert.equal(shut.why, 'too good');
+    }
+    // the rules come first: not with the cube the other side's, not in the Crawford game, not past 64
+    assert.equal(cubeOffer(far, YOU, { value: 2, owner: CPU }, MONEY, level).why, 'rule');
+    assert.equal(cubeOffer(far, YOU, newCube(), { ...MONEY, target: 5, crawford: true }, level).double, false);
+    assert.equal(cubeOffer(far, YOU, { value: 64, owner: YOU }, MONEY, level).double, false);
+  }
+  // Makkelijk: the same thresholds as a rule, with noise; over many seeds it doubles a big lead mostly, not always
+  let yes = 0;
+  for (let i = 0; i < 200; i++) if (cubeOffer(RACE_FAR(), YOU, newCube(), MONEY, 'makkelijk', mulberry32(i)).double) yes += 1;
+  assert.ok(yes > 120, `${yes} of 200`);
+  // the same seed, the same answer
+  assert.equal(cubeOffer(RACE_EVEN(), YOU, newCube(), MONEY, 'makkelijk', mulberry32(7)).double, cubeOffer(RACE_EVEN(), YOU, newCube(), MONEY, 'makkelijk', mulberry32(7)).double);
+  assert.ok(CUBE.sterk.take < CUBE.normaal.double && CUBE.normaal.redouble > CUBE.normaal.double);
+});
+
+test('the computer\'s cube in a match: the score first (dead cube, post-Crawford), then the equity', () => {
+  const far = RACE_FAR();
+  const even = RACE_EVEN();
+  // one point from the match itself: a double cannot help (any win takes the match)
+  assert.equal(cubeOffer(far, YOU, newCube(), { target: 5, score: [4, 2], crawford: false }, 'normaal').double, false);
+  // the cube already as high as the points it needs: no double
+  assert.equal(cubeOffer(far, YOU, { value: 2, owner: YOU }, { target: 5, score: [3, 0], crawford: false }, 'normaal').double, false);
+  // after the Crawford game the side behind doubles at once, also in an even position (a free double)
+  assert.equal(cubeOffer(even, YOU, newCube(), { target: 5, score: [1, 4], crawford: false }, 'normaal').why, 'free');
+  assert.equal(cubeOffer(even, YOU, newCube(), { target: 5, score: [1, 4], crawford: false }, 'normaal').double, true);
+  // a free redouble too: you at 0 of 5 own the cube on 4; the computer at 1 of 5 already wins the match with one
+  // game at 4, so your redouble to 8 costs nothing
+  assert.equal(cubeOffer(even, YOU, { value: 4, owner: YOU }, { target: 5, score: [0, 1], crawford: false }, 'normaal').double, true);
+  // the side at 4 takes the early double, but drops a hopeless one (one point, it keeps the lead)
+  assert.equal(cubeTake(newPosition(), CPU, newCube(), { target: 5, score: [1, 4], crawford: false }, 'normaal').take, true);
+  assert.equal(cubeTake(far, CPU, newCube(), { target: 5, score: [1, 4], crawford: false }, 'normaal').take, false);
+  // at 4-3 the take puts the match on this game and a drop is 4-4: it takes only an even game or better
+  assert.equal(cubeTake(even, CPU, newCube(), { target: 5, score: [3, 4], crawford: false }, 'normaal').why, 'match point');
+  assert.equal(cubeTake(even, CPU, newCube(), { target: 5, score: [3, 4], crawford: false }, 'normaal').take, false);
+  assert.equal(cubeTake(at(EVEN_REV[0], EVEN_REV[1]), CPU, newCube(), { target: 5, score: [3, 4], crawford: false }, 'normaal').take, true);
+  // a drop that would lose the match is never made: you at 3 of 5 redouble the cube on 2, the computer takes, however
+  // far behind (dropping gives you the 2 you need)
+  assert.equal(cubeTake(far, CPU, { value: 2, owner: YOU }, { target: 5, score: [3, 0], crawford: false }, 'normaal').take, true);
+  assert.equal(cubeTake(far, CPU, { value: 2, owner: YOU }, { target: 5, score: [3, 0], crawford: false }, 'normaal').why, 'match');
+  // otherwise as in one game: at 0-0 of 5 the far race is a drop
+  assert.equal(cubeTake(far, CPU, newCube(), { target: 5, score: [0, 0], crawford: false }, 'normaal').take, false);
+});
+
+test('the cube\'s equity: the side on roll; Sterk looks a roll ahead within its time; the cube job is checked', () => {
+  const far = RACE_FAR();
+  assert.ok(equityOnRoll(far, YOU, 'normaal') > 0.9);
+  assert.ok(equityOnRoll(far, CPU, 'normaal') < -0.5);
+  const even = RACE_EVEN();
+  const n = equityOnRoll(even, YOU, 'normaal');
+  const st = equityOnRoll(even, YOU, 'sterk');
+  assert.ok(Math.abs(n - st) < 0.25, `${n} ${st}`);
+  // no time: Sterk answers with the evaluation
+  const t = performance.now();
+  assert.equal(equityOnRoll(newPosition(), YOU, 'sterk', t), equityOnRoll(newPosition(), YOU, 'normaal'));
+  // the job as the worker and the page get it
+  const q = { cube: 'offer', pos: far, side: YOU, value: 1, owner: null, match: MONEY, level: 'normaal', seed: 3 };
+  assert.deepEqual(cubeJob(q), { double: true });
+  assert.deepEqual(cubeJob({ ...q, cube: 'take', side: CPU }), { take: false });
+  for (const bad of [{ ...q, value: 3 }, { ...q, level: 'x' }, { ...q, match: { target: 7, score: [0, 0] } }, { ...q, pos: { s: [[1], [2]] } }, { ...q, cube: 'nope' }]) assert.throws(() => cubeJob(bad));
+});
+
 test('the worker answers a job with a legal play (also a hint), and an error for a bad job', async () => {
   const sent = [];
   globalThis.self = { postMessage: (m) => sent.push(m) };
@@ -572,6 +734,13 @@ test('the worker answers a job with a legal play (also a hint), and an error for
   assert.equal(sent[4].ok, false);
   self.onmessage({ data: null });
   assert.equal(sent[5].ok, false);
+  // a cube question: the computer's answer to your double, and its own double
+  self.onmessage({ data: { id: 7, cube: 'take', pos: RACE_FAR(), side: CPU, value: 1, owner: null, match: MONEY, level: 'normaal', seed: 1 } });
+  assert.deepEqual(sent[6], { id: 7, ok: true, move: { take: false } });
+  self.onmessage({ data: { id: 8, cube: 'offer', pos: RACE_FAR(), side: YOU, value: 2, owner: CPU, match: MONEY, level: 'sterk', seed: 1 } });
+  assert.deepEqual(sent[7], { id: 8, ok: true, move: { double: false } });
+  self.onmessage({ data: { id: 9, cube: 'offer', pos: RACE_FAR(), side: YOU, value: 5, owner: YOU, match: MONEY, level: 'sterk', seed: 1 } });
+  assert.equal(sent[8].ok, false);
   delete globalThis.self;
 });
 

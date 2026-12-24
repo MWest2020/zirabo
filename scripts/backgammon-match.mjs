@@ -1,6 +1,6 @@
 // Backgammon's levels against each other (docs/design.md, "Backgammon"): self-play games with the game's own dice
 // (one seeded random source for both sides), each pairing played from both seats on the same dice, so luck
-// cancels out as far as it can. Prints games, points (a gammon counts two) and the time per move.
+// cancels out as far as it can. Prints games, points (cubeless: a gammon counts two, a backgammon three) and the time per move.
 //   node scripts/backgammon-match.mjs sterk normaal 100        # 100 pairs of games
 //   node scripts/backgammon-match.mjs normaal makkelijk 200 --ms=800
 import { YOU, CPU, newPosition, legalPlays, result, throwDie } from '../public/js/klassiek/backgammon.js';

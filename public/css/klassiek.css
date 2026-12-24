@@ -2716,8 +2716,12 @@ dialog p { margin: 0 0 10px; }
 .kl-panel > .bg-board { position: relative; flex: none; }
 /* a phone held upright: tighter rows, so a point (a row of the board) is 40 px or more at 360x780 */
 @media (max-width: 959px) and (orientation: portrait) { .kl[data-game="backgammon"] { --gap: 10px; } .kl[data-game="backgammon"] > .bg-turn { min-height: 36px; } }
+/* the line between the pips: two lines at most, so a longer one never pushes the board (its rows stay 40 px) */
+@media (max-width: 959px) and (orientation: portrait) { .kl[data-game="backgammon"] > .bg-turn > .kl-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.4em; overflow: hidden; font-size: 14px; line-height: 1.2; } }
 .bg-main[data-orient="port"] > .bg-board, .bg-main:not([data-orient]) > .bg-board { width: min(var(--bw), calc(var(--bh) * .8)); height: min(var(--bh), calc(var(--bw) * 2.1)); }
 .bg-main[data-orient="land"] > .bg-board { width: min(var(--bw), calc(var(--bh) * 1.75)); height: min(var(--bh), calc(var(--bw) / 1.25)); }
+/* a phone on its side: the board lies as wide as the stage lets it (wider points to tap; the height is the limit) */
+@media (orientation: landscape) and (max-height: 500px) { .bg-main[data-orient="land"] > .bg-board { width: min(var(--bw), calc(var(--bh) * 2)); height: min(var(--bh), calc(var(--bw) / 1.6)); } }
 .bg-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .bg-hits { position: absolute; inset: 0; }
 .bg-hit { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -2783,6 +2787,29 @@ dialog p { margin: 0 0 10px; }
 .bg-die.cpu .bg-pip { fill: #f4eefb; }
 .bg-die.used { opacity: .42; }
 .bg-die.used .bg-die-edge { visibility: hidden; }
+/* the doubling cube: a block in the game's plum with its value in light, a fine line inside its face (so it is
+   never read as a die: those are light or dark, with pips), on the bar: in the middle, or at its owner's edge.
+   The same block for both sides: where it stands says whose it is. A ring round it while you may double. */
+.bg-cube-top { fill: var(--bg-plum); stroke: var(--bg-cpu-line); stroke-width: 1.5; }
+.bg-cube-edge { fill: var(--bg-plum-deep); stroke: var(--bg-cpu-line); stroke-width: 1.5; }
+.bg-cube-inset { fill: none; stroke: var(--bg-light); stroke-width: 1; opacity: .34; pointer-events: none; }
+.bg-cube-n { fill: var(--bg-light); font-weight: 800; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bg-cube-halo { display: none; fill: none; stroke: var(--accent-ink); stroke-width: 2; pointer-events: none; }
+.bg-cube.can .bg-cube-halo { display: block; }
+/* the computer's double: its cube lit on the bar, the question in the line, Aannemen and Weigeren in place of the
+   tools (the same height, so nothing moves; the board stays in view to decide on) */
+.bg-cube.offer .bg-cube-halo { display: block; stroke-width: 3; animation: bg-cube-ask 1.6s ease-in-out infinite; }
+@keyframes bg-cube-ask { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bg-cube.offer .bg-cube-halo { animation: none; } }
+.bg-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bg-answer > .kl-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; height: var(--z-btn-h); padding: 2px 8px; line-height: 1.15; }
+.bg-answer b { font-size: 16px; font-weight: 750; }
+.bg-answer small { font-size: 13px; font-weight: 600; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kl[data-game="backgammon"][data-answer] > .sd-tools { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .bg-answer { grid-template-columns: 1fr; gap: 6px; }
+  .kl[data-game="backgammon"][data-answer] > .sd-tools { display: flex; }
+}
 /* the hint: arrows from the checker to where it lands */
 .bg-shaft { fill: none; stroke: color-mix(in srgb, var(--z-focus) 85%, transparent); stroke-linecap: round; pointer-events: none; }
 .bg-head { fill: color-mix(in srgb, var(--z-focus) 85%, transparent); pointer-events: none; }

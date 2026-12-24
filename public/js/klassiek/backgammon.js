@@ -1,6 +1,7 @@
 // Backgammon (flag 'backgammon', 'preview'; Mark, 24 Dec 2026: "chess and backgammon are coming right?";
 // docs/plans/new-games-2026-12.md, card 3): the rules, pure (no DOM), so the page, the computer player and the
-// tests share them. Cortibo's own code: no other engine's source was read or ported.
+// tests share them. The standard rules of backgammon, all of them, written in Cortibo's own code (no other
+// engine's source was read or ported). Mark, 24 Dec 2026: "Standaard regels."
 //
 // Two sides of fifteen checkers race round 24 points into their home (points 1 to 6) and off. A side counts the
 // points in its own direction: its checkers move from 24 down to 1, then off. A position keeps, per side, an
@@ -8,7 +9,7 @@
 // other side's point p is this side's point 25 - p, so a side's array alone tells where its checkers stand.
 // Side 0 is the player (the light checkers), side 1 the computer.
 //
-// The rules (the card, in our words):
+// The standard rules:
 //   - two dice; one checker moves per die, the dice in either order; a double is played four times
 //   - a point with two or more of the other side's checkers is closed; a single one (a blot) is hit and goes to
 //     the bar, and a side with a checker on the bar must bring it in (on the other side's home) before anything else
@@ -16,9 +17,15 @@
 //     played; with a double as many as it can
 //   - bearing off once all fifteen are home (or off): a die takes off a checker from its own point, a higher die
 //     one from the highest point when no checker stands higher
-//   - the side that bore off all fifteen wins one point, two (a gammon) when the other side bore off none. No
-//     doubling cube, and no triple game for a checker still back (the card: "calm first").
-
+//   - the side that bore off all fifteen wins the game: one point, two (a gammon) when the other side bore off none,
+//     three (a backgammon) when the other side bore off none and still has a checker on the bar or in the winner's
+//     home; times the doubling cube
+//   - the doubling cube: at the start of its turn, before it throws, a side may offer to double the game's value
+//     when the cube is in the middle or its own (it starts at 1, in the middle). The other side takes (the cube
+//     doubles and becomes its own: only it may double next) or drops (it loses the game at the cube's value
+//     before the double). The cube goes to 64 at most.
+//   - a match to a number of points: the game right after a side first comes one point from winning the match is
+//     the Crawford game, played without the cube; after it the cube is back.
 export const YOU = 0;
 export const CPU = 1;
 export const BAR = 25;
@@ -264,15 +271,66 @@ export function legalPlays(pos, side, roll, taken = []) {
   return out;
 }
 
-/** The end of a game: null, or { winner, gammon, points } (a gammon when the loser bore off none: two points). */
+/**
+ * The end of a game: null, or { winner, gammon, backgammon, points }: points 1, 2 for a gammon (the loser bore off
+ * none), 3 for a backgammon (none borne off and a checker still on the bar or in the winner's home, the loser's
+ * points 19 to 24). The cube multiplies them (gameValue).
+ */
 export function result(pos) {
   for (const side of [YOU, CPU]) {
     if (pos.s[side][OFF] === CHECKERS) {
-      const gammon = pos.s[other(side)][OFF] === 0;
-      return { winner: side, gammon, points: gammon ? 2 : 1 };
+      const loser = pos.s[other(side)];
+      const gammon = loser[OFF] === 0;
+      let backgammon = false;
+      if (gammon) for (let p = 19; p <= BAR; p++) if (loser[p]) backgammon = true;
+      return { winner: side, gammon, backgammon, points: backgammon ? 3 : gammon ? 2 : 1 };
     }
   }
   return null;
+}
+
+// ---------- the doubling cube ----------
+
+/** The cube goes to 64 at most. */
+export const CUBE_MAX = 64;
+/** The cube at the start of a game: 1, in the middle (no owner). */
+export const newCube = () => ({ value: 1, owner: null });
+
+/**
+ * Whether `side` may offer a double (at the start of its turn, before it throws): not in the Crawford game, the
+ * cube below 64, and in the middle or its own.
+ */
+export function mayDouble(cube, side, crawford = false) {
+  return !crawford && cube.value < CUBE_MAX && (cube.owner === null || cube.owner === side);
+}
+
+/** The cube after `taker` took a double: twice the value, its own. */
+export const takeDouble = (cube, taker) => ({ value: cube.value * 2, owner: taker });
+
+/** A game's points for its winner: the result's points times the cube. */
+export const gameValue = (r, cube) => r.points * cube.value;
+
+/** A dropped double: the doubler wins the game, worth the cube before the double (gameValue with that cube; no gammon counts). */
+export const dropResult = (doubler) => ({ winner: doubler, gammon: false, backgammon: false, points: 1, drop: true });
+
+/**
+ * The Crawford rule in a match to `target` points, after a game that did not end the match: `state` 'no' (no
+ * side has come one point from the match yet), 'now' (the game just played was the Crawford game) or 'done'.
+ * Returns the state for the next game: 'now' when a side has just come one point from winning (that game is
+ * played without the cube), 'done' after it (the cube is back), else 'no'. A single game (target 1) has none.
+ */
+export function crawfordAfter(state, score, target) {
+  if (target <= 1) return 'no';
+  if (state === 'now') return 'done';
+  if (state === 'no' && score.some((s) => s === target - 1)) return 'now';
+  return state === 'done' ? 'done' : 'no';
+}
+
+/** Whether a kept cube can be played: a power of two from 1 to 64, the owner a side or none (1 has none). */
+export function validCube(c) {
+  if (!c || !Number.isInteger(c.value) || c.value < 1 || c.value > CUBE_MAX || (c.value & (c.value - 1))) return false;
+  if (c.value === 1) return c.owner === null;
+  return c.owner === YOU || c.owner === CPU;
 }
 
 /** Whether a kept position can be played: two arrays of 26 whole numbers, fifteen checkers each, no point shared. */
