@@ -438,8 +438,8 @@ function render() {
   // the pips, the tools, the throw button
   $('youPipN').textContent = String(pips(pos.s[YOU]));
   $('themPipN').textContent = String(pips(pos.s[CPU]));
-  $('youPips').setAttribute('aria-label', tx(`Jij: ${pips(pos.s[YOU])} pips`, `You: ${pips(pos.s[YOU])} pips`));
-  $('themPips').setAttribute('aria-label', tx(`Computer: ${pips(pos.s[CPU])} pips`, `Computer: ${pips(pos.s[CPU])} pips`));
+  $('youPips').setAttribute('aria-label', tx(`Jij: nog ${pips(pos.s[YOU])} pips`, `You: ${pips(pos.s[YOU])} pips to go`));
+  $('themPips').setAttribute('aria-label', tx(`Computer: nog ${pips(pos.s[CPU])} pips`, `Computer: ${pips(pos.s[CPU])} pips to go`));
   const roll = $('rollBtn');
   const text = $('rollText');
   let label = tx('Gooi', 'Roll');
