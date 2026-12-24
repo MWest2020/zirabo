@@ -72,6 +72,10 @@ export const HOWTO = {
     nl: ['Tik een stuk, dan waar het heen mag.', 'Pion aan de overkant: kies een stuk.', 'Schaakmat wint; pat of herhaling: remise.'],
     en: ['Tap a piece, then where to move it.', 'Pawn on the last rank: pick a piece.', 'Checkmate wins; stalemate, repetition: draw.'],
   },
+  backgammon: {
+    nl: ['Gooi, loop naar huis (rechtsonder), speel af.', 'Tik een steen, dan waar hij heen mag.', 'Eén losse steen kan geslagen worden.'],
+    en: ['Roll, run home (bottom right), bear off.', 'Tap a checker, then where it can go.', 'A single checker can be hit.'],
+  },
   dammen: {
     nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, ook achteruit: zoveel je kunt.', 'Een dam vliegt over de hele lijn.'],
     en: ['Tap a man, then where it goes.', 'You must capture, also back: the most.', 'A king flies along the whole line.'],

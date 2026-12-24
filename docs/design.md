@@ -1697,6 +1697,93 @@ Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design 
 - **Not yet:** a draw offer and a clock; dragging a piece (tap and tap only); the Meester level (Lozza); the name
   check in BOIP/EUIPO is not needed for "Schaak"/"Chess" (generic words).
 
+## Backgammon (24 Dec 2026)
+
+Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design card and mockup:
+[plans/new-games-2026-12.md](plans/new-games-2026-12.md#3-backgammon--en-backgammon--backgammon). Behind the flag
+`backgammon` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in **Bordspellen**; page
+`/klassiek/backgammon/`; the same name in English. All Cortibo's own code: no other engine's source was read or
+ported (GNU Backgammon and other GPL code are excluded).
+
+- **Rules** (`public/js/klassiek/backgammon.js`, pure): two sides of fifteen, each counting the points in its own
+  direction (24 down to 1, then off; a position keeps per side an array of 26: the points, the bar at 25, off at 0).
+  One checker per die, the dice in either order, a double four times; two or more checkers close a point, a single
+  one is hit to the bar, and a side on the bar comes in first. Both dice if they can be played, else the larger when
+  it can be (`turnRule`); bearing off once all fifteen are home, a higher die from the highest point only. A gammon
+  (the loser bore off none) counts two; no doubling cube and no triple game (the card: calm first).
+  `legalPlays` gives one play per resulting position (for the computer); `nextSteps` the steps the player may tap
+  next, so a turn played step by step can only end in a legal play.
+- **The computer** (`backgammon-ai.js`, in `backgammon-worker.js` through Dammen's `think.js`): a hand-written
+  evaluation in equity (-1 a loss, +1 a win, 2 a gammon). A race: effective pips (the pips, the waste of checkers deep
+  in the home, at least the rolls the last checkers need), the roll worth four pips, a normal curve for the dice's
+  spread, the gammon chances. Contact: the pip lead; every blot weighed by the rolls of 36 that hit it (direct, by
+  both dice with an open point between, by doubles) and what a hit costs (its pips, the tempo, the other home board);
+  made points by their worth (5, 4, 6 and bar point first) where the other side still has checkers to pass, the
+  longest prime, anchors, stacks and builders, for both sides (ours minus theirs, so the evaluation reads the same
+  from either side, which the look ahead needs); the home board against checkers on the bar. A side with a checker on
+  the bar shoots only as the rules let it (it must come in first).
+
+  | | Makkelijk (free) | Normaal | Sterk |
+  |---|---|---|---|
+  | Play | the evaluation with noise (0.09 equity) | the evaluation | one roll ahead: for its best plays (up to 16 within 0.4 of the best) the 21 rolls, each answered with the other side's best play |
+  | Time (laptop, Node) | 0.1 ms a move | 0.1 ms | 20 to 40 ms (budget 1.5 s in the worker, 0.5 s on the page, counted from the start; a look not finished in time is not counted) |
+
+  Matches on the same dice (`scripts/backgammon-match.mjs`: each pair of games played from both seats with one
+  seeded random source, so luck cancels as far as it can; a gammon counts two):
+
+  | Pairing (games) | Games won | Points |
+  |---|---|---|
+  | Sterk against Normaal (200) | 119 – 81 (59.5 %) | 146 – 92 |
+  | Sterk against Makkelijk (200) | 149 – 51 (74.5 %) | 213 – 56 |
+  | Normaal against Makkelijk (600) | 406 – 194 (67.7 %) | 537 – 211 |
+
+  With the dice in it, a better player wins many games, not all: these are clear margins for backgammon.
+
+  The hint is what Sterk would play (also for the rest of a turn already begun). Not a strong player: a one-roll-ahead
+  evaluation misjudges priming battles and back games (the card said so); trained weights of our own would be a later
+  step.
+- **Dice:** the player taps **Gooi**; both sides' dice come from one random source made from the game's seed (the
+  computer never throws its own). The opening: one die each until they differ, the higher plays both. The end card
+  lists every throw of the match (**Worpen**: the opening, then per turn yours and the computer's) with the pips each
+  side rolled and the doubles, so nobody has to take the dice on trust.
+- **Play:** tap a checker, or anywhere on its point (a point's whole half of the board is its button): a ghost where
+  it may land and the point lit, also both dice at once for one checker (the shortest way; between two ways the
+  smaller dice, then the one that hits). A hit target has a red ring and a cross. The bar, or a single checker that
+  can move, is picked for you. Undo takes back a step of this turn; **Klaar** ends the turn. The computer throws and
+  plays by itself, step by step; its last play's points are outlined. Keys: arrows walk the points the way you play
+  (Home the bar, End your tray), Enter or space picks up and puts down, Escape lets go.
+- **Screen** (Fable pass): the board drawn in pixels for its box. On a phone held upright it stands upright (the
+  board turned a quarter and mirrored, so your home stays at the bottom right and the trays under the homes): a point
+  becomes a row of 40 px at 360x780 (Galaxy S23, focus on), a checker 30 px. A wide stage (laptop, phone on its side)
+  shows it lying. Points in two quiet tones of `--z-gammon` (`#783383`); checkers with a dished well, yours with a
+  plum bead, the computer's with an open ring (they differ in shape, not only tone); our own dice, yours light on the
+  right, the computer's dark on the left, a used die pressed and dim; the trays with grooves and their count (0 too).
+  Under the board the computer's pips, the line, your pips.
+- **Partij** (beside the levels, in the focus menu): **Eén spel** or **Tot 5 punten**; another choice starts a new
+  match and is kept for the next ones. Between the games of a match a card with the score and **Volgend spel**.
+- **Tools:** undo, hint (arrows; counted in the end card), resign (two taps; it ends the match).
+- **Kept:** the match (score, game number, the throws so far), the turn's start position, the roll and your steps of
+  this turn (each checked again against the rules on reading), the time and the hints; it goes on where it was left,
+  offline too (`sw.js`).
+- **Tests:** `tests/unit/backgammon.test.mjs` (rules first: closed points, hits, the bar, a closed board, two on the
+  bar, both dice in the order that works, the larger die, doubles, bearing off with the higher-die rule, a hit during
+  the bear-off, gammons; 400 positions from random games checked against a plain reference that tries every order of
+  the dice, and 150 played step by step; 300 random games; the dice's spread; then every level legal on 200
+  positions and within its time, the evaluation, the openings, Makkelijk's variety, the hint, Normaal beats Makkelijk
+  over 200 games on the same dice, Sterk never worse one roll ahead than Normaal's play, the worker, the flag, the
+  page and the listing), `tests/e2e/backgammon.spec.mjs` (a turn at 360x780, 390x844, 1280x800 and 844x390 with
+  40 px rows and 34 px checkers at most on a phone; tile; the opening; the bar; the larger die; undo; both dice at
+  once and the reload; bearing off and the hint; a gammon to the end card with the throws; a match with the card
+  between; resign; keys; locked levels and the flag off; English), and the layout, focus and English suites.
+- **Review:** agy (Gemini), independent, read-only, on the rules, the engine and the page: no rule faults found; fixed
+  from it: the structure counted for one side only, shots from a side on the bar, the time budget (now from the start,
+  per roll), a page closed during the computer's steps replaying its roll, a rejected save leaking its score into the
+  new game, a page closed during the opening throw throwing it again. English proofread by agy as well.
+- **Store listing:** counts only tiles whose flag is `on`, so Backgammon (preview) is not required and the test says
+  so; when it goes live the listing and screenshots must name it.
+- **Not yet:** the doubling cube and the triple game (a later option, card question 5); dragging a checker (tap and
+  tap); our own trained weights; the name needs no check ("backgammon" is the game's generic name).
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

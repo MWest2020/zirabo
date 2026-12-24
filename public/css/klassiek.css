@@ -2659,6 +2659,164 @@ dialog p { margin: 0 0 10px; }
   .sk-main > .sk-you { align-content: flex-end; }
 }
 
+/* ---------- Backgammon (flag 'backgammon', 'preview'; Mark, 24 Dec 2026) ----------
+   The board is drawn in pixels for its box (backgammon-app.js, geometry): lying on a wide stage, upright on a
+   phone (the points become rows a thumb can tap; your home stays at the bottom right). Points as slender tapers
+   in two quiet tones of the game's plum, the bar between the halves, a tray beside each home for the checkers
+   borne off (as slices, with their count). Flat checkers with a ring, light ones yours. Our own dice, in the band
+   between the rows: yours on the right, the computer's on the left; a used die dims. A chosen checker's targets:
+   a ghost where it lands and the point lit. A tap target is a point's whole half of the board. */
+[data-game="backgammon"] {
+  --bg-plum: #783383;
+  --bg-plum-deep: #4d1d56;
+  --bg-light: #fffdf8;
+  --bg-light-well: #f3ebdc;
+  --bg-light-dish: #d5c9b4;
+  --bg-light-edge: #c4baa7;
+  --bg-dark: #2f2842;
+  --bg-dark-well: #221c31;
+  --bg-dark-dish: #0e0b17;
+  --bg-dark-edge: #08090f;
+  --bg-dark-bead: #dcc6e2;
+  --bg-line: #151927;
+  --bg-cpu-line: #0b0a12;
+  --bg-hit: #b3261e;
+  --bg-frame: color-mix(in srgb, var(--accent) 24%, #ebe2d3);
+  --bg-field: color-mix(in srgb, var(--accent) 4%, #fbf7ee);
+  --bg-a: color-mix(in srgb, var(--accent) 50%, #fbf7ee);
+  --bg-b: color-mix(in srgb, var(--accent) 15%, #e9dfce);
+  --bg-well: color-mix(in srgb, var(--accent-ink) 13%, #f1e9dc);
+  --bg-groove: color-mix(in srgb, var(--accent-ink) 22%, #f1e9dc);
+  --bg-lit: color-mix(in srgb, var(--accent) 7%, #ffffff);
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) [data-game="backgammon"] { --bg-frame: color-mix(in srgb, var(--accent) 16%, #2b2731); --bg-field: color-mix(in srgb, var(--accent) 5%, #1a181f); --bg-a: color-mix(in srgb, var(--accent) 40%, #1f1c25); --bg-b: color-mix(in srgb, var(--accent) 14%, #37323d); --bg-well: color-mix(in srgb, var(--accent) 6%, #131117); --bg-groove: color-mix(in srgb, var(--accent) 16%, #24212a); --bg-lit: color-mix(in srgb, var(--accent) 26%, #1a181f); --bg-dark: #2d2640; --bg-dark-well: #201a2f; --bg-dark-dish: #0d0a15; --bg-dark-edge: #cfc3dc; --bg-cpu-line: #cfc3dc; --bg-hit: #ff9d8a; }
+}
+:where(:root[data-theme="dark"]) [data-game="backgammon"] { --bg-frame: color-mix(in srgb, var(--accent) 16%, #2b2731); --bg-field: color-mix(in srgb, var(--accent) 5%, #1a181f); --bg-a: color-mix(in srgb, var(--accent) 40%, #1f1c25); --bg-b: color-mix(in srgb, var(--accent) 14%, #37323d); --bg-well: color-mix(in srgb, var(--accent) 6%, #131117); --bg-groove: color-mix(in srgb, var(--accent) 16%, #24212a); --bg-lit: color-mix(in srgb, var(--accent) 26%, #1a181f); --bg-dark: #2d2640; --bg-dark-well: #201a2f; --bg-dark-dish: #0d0a15; --bg-dark-edge: #cfc3dc; --bg-cpu-line: #cfc3dc; --bg-hit: #ff9d8a; }
+.kl[data-game="backgammon"] .kl-panel.bg-main { --pp: 8px; gap: 0; }
+.kl-panel > .bg-board { position: relative; flex: none; }
+/* a phone held upright: tighter rows, so a point (a row of the board) is 40 px or more at 360x780 */
+@media (max-width: 959px) and (orientation: portrait) { .kl[data-game="backgammon"] { --gap: 10px; } .kl[data-game="backgammon"] > .bg-turn { min-height: 36px; } }
+.bg-main[data-orient="port"] > .bg-board, .bg-main:not([data-orient]) > .bg-board { width: min(var(--bw), calc(var(--bh) * .8)); height: min(var(--bh), calc(var(--bw) * 2.1)); }
+.bg-main[data-orient="land"] > .bg-board { width: min(var(--bw), calc(var(--bh) * 1.75)); height: min(var(--bh), calc(var(--bw) / 1.25)); }
+.bg-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.bg-hits { position: absolute; inset: 0; }
+.bg-hit { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bg-board, .bg-hit { touch-action: manipulation; }
+.bg-hit:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.bg-frame { fill: var(--bg-frame); stroke: color-mix(in srgb, var(--accent-ink) 50%, var(--z-surface)); stroke-width: 1.5; }
+.bg-field { fill: var(--bg-field); }
+.bg-bar { fill: color-mix(in srgb, var(--accent-ink) 26%, var(--bg-frame)); }
+/* a tray: a well in the frame, a groove for each of the fifteen checkers, the count at its inner end */
+.bg-tray { fill: var(--bg-well); stroke: color-mix(in srgb, var(--accent-ink) 34%, var(--bg-frame)); stroke-width: 1; }
+.bg-groove { fill: var(--bg-groove); }
+.bg-tray.go { fill: var(--bg-lit); stroke: var(--accent-ink); stroke-width: 2; }
+.bg-pt.a { fill: var(--bg-a); }
+.bg-pt.b { fill: var(--bg-b); }
+/* where the computer last landed: the point keeps its tone, a dotted line round it */
+.bg-pt.last { stroke: color-mix(in srgb, var(--accent-ink) 80%, transparent); stroke-width: 1.6; stroke-dasharray: .1 4.6; stroke-linecap: round; }
+/* a point the chosen checker may go to: lit (the lightest tone on the board), a line in the game's ink */
+.bg-pt.go { fill: var(--bg-lit); stroke: var(--accent-ink); stroke-width: 1.75; stroke-dasharray: none; stroke-linejoin: round; }
+/* a checker: a flat disc on a thin edge, dished, a bead in the middle (yours a plum bead, the computer's an
+   open ring); it slides when it moves. One you can move: a plum line round the well; the chosen one: the well plum. */
+.bg-ck { transition: transform .22s ease, opacity .22s ease; }
+.bg-ck.you { --top: var(--bg-light); --edge: var(--bg-light-edge); --well: var(--bg-light-well); --dish: var(--bg-light-dish); --line: var(--bg-line); }
+.bg-ck.cpu { --top: var(--bg-dark); --edge: var(--bg-dark-edge); --well: var(--bg-dark-well); --dish: var(--bg-dark-dish); --line: var(--bg-cpu-line); }
+.bg-top { fill: var(--top); stroke: var(--line); stroke-width: 1.5; }
+.bg-edge { fill: var(--edge); stroke: var(--line); stroke-width: 1.5; }
+.bg-well { fill: var(--well); stroke: none; transition: fill .15s ease; }
+.bg-dish { fill: var(--dish); transition: fill .15s ease; }
+.bg-ck.you .bg-ring { fill: var(--bg-plum); stroke: none; }
+.bg-ck.cpu .bg-ring { fill: none; stroke: var(--bg-dark-bead); stroke-width: 1.6; }
+.bg-ck.can .bg-well { stroke: var(--bg-plum); stroke-width: 2; }
+.bg-ck.can .bg-dish { fill: none; }
+.bg-ck.sel .bg-top { stroke: var(--accent-ink); stroke-width: 3; }
+.bg-ck.sel .bg-well { fill: var(--bg-plum); }
+.bg-ck.sel .bg-dish { fill: var(--bg-plum-deep); }
+.bg-ck.sel .bg-ring { fill: var(--bg-light); }
+.bg-ck.gone { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .bg-ck { transition: none; } }
+.bg-count, .bg-traycount { font-weight: 750; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bg-count.you { fill: var(--bg-plum-deep); }
+.bg-count.cpu { fill: #f4eefb; }
+.bg-count.sel { fill: var(--bg-light); }
+.bg-ck.num .bg-ring { visibility: hidden; }
+.bg-traycount { fill: var(--z-ink); }
+.bg-traycount.none { fill: var(--z-ink-soft); }
+.bg-slice.you { fill: var(--bg-light); stroke: var(--bg-line); stroke-width: 1; }
+.bg-slice.cpu { fill: var(--bg-dark); stroke: var(--bg-cpu-line); stroke-width: 1; }
+/* where the chosen checker may land: a dashed ring with a dot; on a blot of the other side a closed ring
+   round that checker and a cross over it */
+.bg-ghost { fill: color-mix(in srgb, var(--bg-lit) 70%, transparent); stroke: var(--accent-ink); stroke-width: 2; stroke-dasharray: 4 3.4; stroke-linecap: round; pointer-events: none; }
+.bg-ghost-dot { fill: var(--accent-ink); pointer-events: none; }
+.bg-ghost.off { stroke-dasharray: none; stroke-width: 1.5; fill: var(--accent-ink); }
+.bg-ghost.hit { fill: none; stroke: var(--bg-hit); stroke-width: 3; stroke-dasharray: none; }
+.bg-cross { fill: none; stroke: var(--bg-hit); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.bg-cross.under { stroke: var(--bg-lit); stroke-width: 6.5; }
+/* the dice: a rounded tile on an edge like the buttons; a used one lies pressed down and dims */
+.bg-die-top { stroke: var(--bg-line); stroke-width: 1.5; }
+.bg-die-edge { stroke: var(--bg-line); stroke-width: 1.5; }
+.bg-die.you .bg-die-top { fill: var(--bg-light); }
+.bg-die.you .bg-die-edge { fill: var(--bg-light-edge); }
+.bg-die.you .bg-pip { fill: var(--bg-plum-deep); }
+.bg-die.cpu .bg-die-top { fill: var(--bg-dark); stroke: var(--bg-cpu-line); }
+.bg-die.cpu .bg-die-edge { fill: var(--bg-dark-dish); stroke: var(--bg-cpu-line); }
+.bg-die.cpu .bg-pip { fill: #f4eefb; }
+.bg-die.used { opacity: .42; }
+.bg-die.used .bg-die-edge { visibility: hidden; }
+/* the hint: arrows from the checker to where it lands */
+.bg-shaft { fill: none; stroke: color-mix(in srgb, var(--z-focus) 85%, transparent); stroke-linecap: round; pointer-events: none; }
+.bg-head { fill: color-mix(in srgb, var(--z-focus) 85%, transparent); pointer-events: none; }
+/* under the board: the computer's pips, the line, your pips */
+.bg-turn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; }
+.bg-turn > .kl-status { min-height: 0; font-size: 15px; line-height: 1.25; }
+.bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bs-cell b { font-size: 16px; font-weight: 750; }
+.bs-chip { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--bg-line, var(--z-ink)); }
+.bs-chip.light { background: var(--bg-light, #fffdf8); }
+.bs-chip.dark { background: var(--bg-dark, #2a2438); box-shadow: inset 0 0 0 1.5px var(--bg-cpu-line, var(--z-ink)); }
+/* the throw button: "Gooi", then "Klaar"; wider than the tools beside it */
+.sd-tools > .bg-roll { display: inline-flex; align-items: center; justify-content: center; gap: 8px; grid-column: span 2; min-width: 0; padding: 0 12px; font-weight: 750; }
+.sd-tools > .bg-roll .kl-ico { flex: none; width: 22px; height: 22px; }
+.sd-tools > .bg-roll[data-ready="false"]:disabled { opacity: .55; }
+/* the end card: every throw of the match, both sides */
+/* with the throws open the card may be taller than the board: it scrolls inside the panel, from its top */
+.kl[data-game="backgammon"] .z-end:has(.bg-throws[open]) { justify-content: flex-start; overflow-y: auto; }
+.bg-throws { width: 100%; margin: 6px 0 2px; text-align: left; }
+.bg-throws summary { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+.bg-throws-sum { margin: 0 0 6px; font-size: 14px; color: var(--z-ink-soft); text-align: center; }
+.bg-throws-list { display: flex; flex-wrap: wrap; gap: 4px 6px; max-height: min(18vh, 112px); margin: 0; padding: 0 2px 4px; overflow-y: auto; list-style: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.bg-throws-list li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 999px; background: var(--z-surface-2); }
+.bg-throws-list .bs-chip { width: 11px; height: 11px; }
+.bg-throws-list .bg-throws-game { flex: 1 0 100%; padding: 4px 0 0; background: none; font-weight: 700; }
+/* Backgammon's drawing (home tile, how-to card): two dice and an arrow along the points */
+.z-art .a-bg-pt { fill: var(--accent-mark, var(--accent)); }
+.z-art .a-bg-die { fill: var(--z-surface); stroke: var(--z-ink); stroke-width: 3; }
+.z-art .a-bg-pip { fill: var(--z-ink); }
+.z-art .a-bg-arrow { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.z-art .a-bg-ck { fill: var(--z-surface); stroke: var(--z-ink); stroke-width: 2.6; }
+.z-art .a-bg-ck.dk { fill: var(--z-ink); }
+.z-art .a-bg-bead { fill: var(--accent); }
+.z-art .a-bg-bead.dk { fill: none; stroke: var(--z-surface); stroke-width: 1.4; }
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  /* a lying board is wider than the square stage of the other games */
+  .kl[data-game="backgammon"] { --stage: min(calc(var(--sh) * 1.4), calc(100vw - var(--rail) - 112px), 1040px); }
+  .kl[data-game="backgammon"] .kl-panel.bg-main { --pp: 14px; }
+  .bg-turn { min-height: 48px; }
+  .bg-turn > .kl-status { font-size: 1.0625rem; }
+  .bs-cell { min-height: 44px; font-size: 15px; }
+  .bs-cell b { font-size: 18px; }
+}
+/* a phone on its side: the pips and the line in the column beside the board, one under the other */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kl[data-game="backgammon"] { --ls-side: 118px; }
+  .kl[data-game="backgammon"] > .bg-turn { grid-template-columns: 1fr; justify-items: stretch; gap: 6px; }
+  .kl[data-game="backgammon"] > .bg-turn > .kl-status { order: 3; font-size: 14px; }
+  .kl[data-game="backgammon"] > .bg-turn > #youPips { order: 2; }
+  .kl[data-game="backgammon"] > .sd-tools > .bg-roll { padding: 0; }
+  .kl[data-game="backgammon"] > .sd-tools > .bg-roll .bg-roll-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* ---------- focus: while a game is played, only the game (Mark, 22 Dec 2026; flag 'focus', shell.js) ----------
    In play the page shows the header (back, name, timer, "?", the menu button), the board and the game's own
    controls. The level switch, the line above the board and the bar under the game wait in the menu; when the

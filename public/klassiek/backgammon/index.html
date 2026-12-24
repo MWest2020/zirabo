@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Backgammon · Cortibo</title>
+  <meta name="description" content="Backgammon tegen de computer.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/backgammon-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="backgammon">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#backgammon"/></svg>
+      <h1>Backgammon</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Computer" id="levels"></div>
+      <div class="bs-switch" role="group" aria-label="Partij" id="matchSwitch">
+        <button type="button" data-match="1" aria-pressed="true">Eén spel</button>
+        <button type="button" data-match="5" aria-pressed="false">Tot 5 punten</button>
+      </div>
+    </div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="kl-panel bg-main" id="panel">
+        <div class="bg-board" id="board" role="group" aria-label="Backgammonbord. Pijltjes kiezen een punt, Enter of spatie pakt een steen of zet hem neer, Escape laat los.">
+          <svg class="bg-svg" id="svg" aria-hidden="true" focusable="false"></svg>
+          <div class="bg-hits" id="hits"></div>
+        </div>
+      </div>
+    </main>
+    <div class="bg-turn" id="turn">
+      <span class="bs-cell bg-pips" id="themPips"><i class="bs-chip dark" aria-hidden="true"></i><b id="themPipN">167</b><span class="bg-pip-word">pips</span></span>
+      <p class="kl-status" id="status" aria-live="polite"></p>
+      <span class="bs-cell bg-pips" id="youPips"><i class="bs-chip light" aria-hidden="true"></i><b id="youPipN">167</b><span class="bg-pip-word">pips</span></span>
+    </div>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn kl-primary bg-roll" id="rollBtn"><svg class="kl-ico bg-dice-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="11" height="11" rx="2.5"/><path d="M10 4.5l7.6-1.6a2 2 0 0 1 2.4 1.5l1.6 7.6a2 2 0 0 1-1.5 2.4L17 15"/><path d="M6.5 10.5h.01M10.5 14.5h.01" stroke-width="2.6"/></svg><span class="bg-roll-text" id="rollText">Gooi</span></button>
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" data-label="Ongedaan maken">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint" data-label="Hint">Hint</button>
+      <button type="button" class="kl-btn" id="resignBtn" data-icon="flag" data-label="Opgeven" aria-pressed="false">Opgeven</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer spellen"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Backgammon heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

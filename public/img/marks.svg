@@ -123,4 +123,11 @@
     <path d="M24 21.5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     <rect x="11" y="33" width="26" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/>
   </symbol>
+  <symbol id="backgammon" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M9.5 7L13.5 24L17.5 7ZM30.5 7L34.5 24L38.5 7Z" fill="currentColor"/>
+    <path d="M20 7L24 24L28 7Z" fill="currentColor" opacity=".35"/>
+    <circle cx="24" cy="33" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="24" cy="33" r="2.2" fill="currentColor"/>
+  </symbol>
 </svg>
