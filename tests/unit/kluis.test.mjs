@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  makeCode, score, fits, forEachCode, countFitting, hintGuess, replay, validGuess,
+  makeCode, score, fits, forEachCode, countFitting, hintGuess, replay, rowsFor, OLD_ROWS, validGuess,
   KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, DEFAULT_VARIANT, ROWS, KLUIS_ROWS, rowsOf, shapeOf, HIT, NEAR, MISS,
 } from '../../public/js/klassiek/kluis.js';
 import { makeRng } from '../../public/js/klassiek/rng.js';
@@ -127,6 +127,27 @@ test('validGuess and replay: a kept game is checked against the code, a tampered
   assert.equal(replay(code, '4', 'u', [code, [0, 1, 2, 3]]).length, 1);
   assert.equal(replay(code, '4', 'd', Array.from({ length: 14 }, () => [5, 5, 5, 5])).length, rowsOf('4'));
   assert.equal(replay(makeCode('replay', '6', 'd'), '6', 'd', Array.from({ length: 14 }, () => [7, 7, 7, 7, 7, 7])).length, rowsOf('6'));
+});
+
+test('a game kept before #101 (ten rows a level) keeps its rows: cracked in row 9 stays cracked', () => {
+  const code = makeCode('old101', '4', 'u');
+  const wrong = [0, 1, 2, 3, 4, 5].filter((s) => !code.includes(s)).concat(code).slice(0, 4);
+  const guesses = [...Array.from({ length: 8 }, () => wrong), code];
+  assert.equal(rowsFor('4', guesses), OLD_ROWS);
+  const rows = replay(code, '4', 'u', guesses, rowsFor('4', guesses));
+  assert.equal(rows.length, 9);
+  assert.equal(rows[8].exact, 4, 'still cracked');
+  // a game kept since #101 never has more guesses than the level's rows: the level's rows
+  assert.equal(rowsFor('4', guesses.slice(0, rowsOf('4'))), rowsOf('4'));
+  assert.equal(rowsFor('6', undefined), rowsOf('6'));
+  // never more than the old ten
+  assert.equal(replay(code, '4', 'u', Array.from({ length: 14 }, () => wrong), rowsFor('4', Array(14))).length, OLD_ROWS);
+});
+
+test('the hint picks among every tie: the first hint at 6 of 8 with repeats does not always start with the same symbols', () => {
+  const firsts = new Set();
+  for (let k = 0; k < 12; k++) firsts.add(hintGuess('6', 'd', [], [], `tie${k}`).slice(0, 2).join());
+  assert.ok(firsts.size >= 6, `first hints start with only ${[...firsts].join(' / ')}`);
 });
 
 test('the hint: always a row that fits every answer so far, keeps what the player laid where it can', () => {
