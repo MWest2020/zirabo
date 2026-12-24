@@ -7,7 +7,7 @@ import {
 } from './platform.js';
 import {
   $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openCodeCard, runStore,
-  wordingLine, forgetText, kissOn, markKiss, codePageLink,
+  wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE,
 } from './shell.js';
 import { countLine } from './devices.js';
 import { startLang, tx, lang, keptLang, saveLang } from './lang.js';
@@ -185,7 +185,27 @@ const CLAIM_PROBLEM = {
   offline: 'Dat lukt nu niet. Probeer het later nog eens.',
 };
 
+/**
+ * Over Cortibo: one code for several apps (flag code-andere-apps; Mark's mail of 24 Dec 2026: "En ook ergens in de over
+ * ons pagina in de app. Niet 1 app noemen."). The website always, with "Zie welke apps" to westerweel.work's page; the
+ * app only once the full version is open, and text only: no link, no address (Bazibo docs/reference/store-compliance.md
+ * rules 4 and 6).
+ */
+function renderAboutCode(cfg, host) {
+  const head = $('aboutHead');
+  const card = head?.closest('section');
+  if (!card) return;
+  const show = flagOn(cfg, 'code-andere-apps', host) && (!isNativeApp() || isUnlocked(cfg, host));
+  $('aboutCode')?.remove();
+  if (!show) return;
+  const link = codePageLink({ cfg, host })?.querySelector('a'); // null in the app
+  const p = h('p', { id: 'aboutCode' }, ONE_CODE);
+  if (link) p.append(' ', link);
+  (card.querySelector('p') ?? head).after(p);
+}
+
 function renderFull(cfg, host) {
+  renderAboutCode(cfg, host);
   const box = $('full');
   box.textContent = '';
   const mode = unlockMode(cfg, host);
@@ -209,7 +229,8 @@ function renderFull(cfg, host) {
       const forget = h('button', { type: 'button', class: 'kl-btn', id: 'forgetCode' }, 'Code van dit apparaat verwijderen');
       forget.addEventListener('click', () => { previewLock(); again(); });
       box.append(h('h2', {}, 'Volledige versie'),
-        h('p', {}, 'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.'));
+        h('p', {}, flagOn(cfg, 'code-andere-apps', host) ? `Alles is open op dit apparaat, met je code. ${OTHER_APPS}`
+          : 'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.'));
       const kept = keptCode();
       const count = countLine(kept ?? {});
       if (count) box.append(h('p', { id: 'fullCount' }, count));

@@ -202,14 +202,15 @@ export function countLine({ devices, limit } = {}) {
 /**
  * What we say wherever a code is entered or shown (Mark, 16 Dec 2026: "daar moeten we duidelijk over
  * zijn"), for the code's home app (homeOf: bazibo when the issuer did not say). A code works on 10
- * devices in its home app and on 3 in each of our other apps. Without the forget flag
+ * devices in its home app and on 3 in each of our other apps; no other app is named as an example (Mark, 24 Dec
+ * 2026: "Niet 1 app noemen"). Without the forget flag
  * (`forget: false`) the last sentence would not be true yet, so it is left out.
  */
 export function wording(home, { lang = 'nl', forget = true } = {}) {
   const own = homeOf(home) === APP;
   const t = lang === 'en'
-    ? (own ? ['Works on 10 devices in Cortibo. In our other apps, such as Bazibo, on 3 devices per app.'] : ['This Bazibo code works on 3 devices in Cortibo.'])
-    : (own ? ['Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app.'] : ['Deze Bazibo-code werkt op 3 apparaten in Cortibo.']);
+    ? (own ? ['Works on 10 devices in Cortibo. In our other apps, on 3 devices per app.'] : ['This Bazibo code works on 3 devices in Cortibo.'])
+    : (own ? ['Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app.'] : ['Deze Bazibo-code werkt op 3 apparaten in Cortibo.']);
   if (forget) t.push(lang === 'en' ? 'You can remove old devices yourself.' : 'Je kunt oude apparaten zelf weghalen.');
   return t.join(' ');
 }
