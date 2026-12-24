@@ -56,6 +56,9 @@ export const HOWTO = {
     nl: ['Elk cijfer één keer per rij en kolom.', 'Het trapje wijst naar het kleinste cijfer.', 'Het potlood: notities aan of uit.'],
     en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
   },
+  kluis: {
+    nl: ['Leg een rij symbolen en tik Probeer.', 'Een stip: goed symbool, goede plek.', 'Een ring: goed symbool, andere plek.'],
+    en: ['Fill a row with symbols and tap Try.', 'A dot: right symbol, right place.', 'A ring: right symbol, wrong place.'],
   rekenpuzzel: {
     nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
     en: ['Each run adds up to its sum.', 'No repeated digits in a run.', 'Tap a square twice to switch row and column.'],

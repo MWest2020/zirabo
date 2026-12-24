@@ -1,0 +1,370 @@
+// Kluis page (flag 'kluis'): the codebreaker. Ten rows; lay a symbol in every place of the row, then
+// Probeer. A filled dot for every symbol in its right place, an open ring for every right symbol in
+// another place. Two variants per level: every symbol at most once in the code (1×) or repeats allowed
+// (2×). Hint: a whole row that fits every answer so far.
+import {
+  makeCode, score, hintGuess, replay, KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, VARIANTS, DEFAULT_VARIANT, ROWS, shapeOf,
+} from './kluis.js';
+import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
+import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
+import { tx, lang } from './lang.js';
+import { showEnd } from './endcard.js';
+
+const GAME = 'kluis';
+
+/** Each symbol's drawing in a 24 × 24 box: a colour and a shape (kluis.js SYMBOLS has their names). */
+const SHAPES = [
+  '<circle cx="12" cy="12" r="9.5"/>',
+  '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/>',
+  '<path d="M12 2.6c.8 0 1.5.4 1.9 1.1l8 14c.8 1.4-.2 3.1-1.9 3.1H4c-1.7 0-2.7-1.7-1.9-3.1l8-14c.4-.7 1.1-1.1 1.9-1.1z"/>',
+  '<path d="M12 1.8c.6 0 1.1.2 1.5.7l8 8.1c.8.8.8 2 0 2.8l-8 8.1c-.8.9-2.2.9-3 0l-8-8.1c-.8-.8-.8-2 0-2.8l8-8.1c.4-.5.9-.7 1.5-.7z"/>',
+  '<path d="M10.9 2.3c.7-.4 1.5-.4 2.2 0l7 4c.7.4 1.1 1.1 1.1 1.9v7.6c0 .8-.4 1.5-1.1 1.9l-7 4c-.7.4-1.5.4-2.2 0l-7-4c-.7-.4-1.1-1.1-1.1-1.9V8.2c0-.8.4-1.5 1.1-1.9z"/>',
+  '<path class="ks-round" d="M12 1.8l2.9 6.4 7 .8-5.2 4.7 1.5 6.9L12 17.1l-6.2 3.5 1.5-6.9L2.1 9l7-.8z"/>',
+  '<path class="ks-round" d="M9 2.8h6v6.2h6.2v6H15v6.2H9V15H2.8V9H9z"/>',
+  '<path d="M12 21.2s-9-5.6-9-11.9C3 6 5.5 3.6 8.4 3.6c1.6 0 2.8.7 3.6 1.9.8-1.2 2-1.9 3.6-1.9C18.5 3.6 21 6 21 9.3c0 6.3-9 11.9-9 11.9z"/>',
+];
+
+const st = {
+  ctx: null,
+  level: '4',
+  len: 4,
+  syms: 6,
+  variant: 'u',
+  code: [],
+  rows: [], // [{ guess, exact, near }]
+  cur: [], // the row being laid: a symbol per place, -1 empty
+  at: 0, // the place the next symbol goes to
+  hints: 0,
+  watch: null,
+  done: false, // false | 'won' | 'lost'
+};
+
+const symName = (s) => SYMBOLS[s]?.[lang() === 'en' ? 'en' : 'nl'] ?? '';
+
+/** A symbol as a small drawing (aria-hidden: its button or row says its name). */
+function symbol(s) {
+  const span = document.createElement('span');
+  span.innerHTML = `<svg class="ks-sym s${s}" viewBox="0 0 24 24" aria-hidden="true">${SHAPES[s]}</svg>`;
+  return span.firstChild;
+}
+
+async function boot() {
+  const ctx = await startPage({ game: GAME, levels: KLUIS_LEVELS, defaultLevel: '5', flag: 'kluis' });
+  if (!ctx) return;
+  st.ctx = ctx;
+  st.level = ctx.level;
+  ({ len: st.len, syms: st.syms } = shapeOf(ctx.level));
+  const want = loadPref(`kluis:herhaling:${ctx.level}`, DEFAULT_VARIANT[ctx.level]);
+  st.variant = VARIANTS.includes(want) ? want : DEFAULT_VARIANT[ctx.level];
+  st.code = makeCode(ctx.pick.seed, ctx.level, st.variant);
+  $('meta').textContent = puzzleTitle(ctx.pick);
+  bindLevels(ctx, KLUIS_LABELS);
+  renderMore(ctx);
+  bindVariants();
+  const app = $('app');
+  app.dataset.len = String(st.len);
+  app.dataset.variant = st.variant;
+  $('board').style.setProperty('--len', String(st.len));
+  $('tray').style.setProperty('--syms', String(st.syms));
+
+  const all = loadProgress(GAME, ctx.level, ctx.pick.id);
+  const saved = all?.[st.variant];
+  st.rows = replay(st.code, ctx.level, st.variant, saved?.guesses);
+  st.cur = new Array(st.len).fill(-1);
+  if (Array.isArray(saved?.cur) && saved.cur.length === st.len) {
+    saved.cur.forEach((s, i) => { if (Number.isInteger(s) && s >= 0 && s < st.syms) st.cur[i] = s; });
+    if (st.variant === 'u') st.cur = st.cur.map((s, i) => (st.cur.indexOf(s) === i ? s : -1));
+  }
+  st.at = Math.max(0, st.cur.indexOf(-1));
+  st.hints = Number.isInteger(saved?.hints) ? saved.hints : 0;
+  st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
+  buildTray();
+  bindTools();
+  bindKeys();
+  const last = st.rows[st.rows.length - 1];
+  if (last && last.exact === st.len) {
+    const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
+    finish('won', Number(saved?.ms) || done?.ms || 0, false);
+  } else if (st.rows.length >= ROWS) {
+    finish('lost', Number(saved?.ms) || 0, false);
+  } else {
+    render();
+    st.watch.start();
+    status(rowLine());
+  }
+  window.addEventListener('pagehide', persist);
+}
+
+function bindVariants() {
+  for (const b of $('variants').querySelectorAll('button')) {
+    const v = b.dataset.variant;
+    b.setAttribute('aria-pressed', String(v === st.variant));
+    b.setAttribute('aria-label', v === 'd' ? tx('Een symbool mag vaker in de code', 'A symbol may repeat in the code')
+      : tx('Elk symbool hoogstens één keer in de code', 'Each symbol at most once in the code'));
+    b.addEventListener('click', () => {
+      if (v === st.variant) return;
+      persist();
+      savePref(`kluis:herhaling:${st.level}`, v);
+      location.reload();
+    });
+  }
+}
+
+function buildTray() {
+  const tray = $('tray');
+  tray.textContent = '';
+  for (let s = 0; s < st.syms; s++) {
+    const b = h('button', { type: 'button', class: 'ks-key', 'data-s': s, 'aria-label': symName(s) });
+    b.append(symbol(s));
+    b.addEventListener('click', () => lay(s));
+    tray.append(b);
+  }
+}
+
+function bindTools() {
+  $('eraseBtn').addEventListener('click', () => erase());
+  $('hintBtn').addEventListener('click', () => hint());
+  $('tryBtn').addEventListener('click', () => submit());
+}
+
+function bindKeys() {
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
+    const k = e.key;
+    if (/^[1-9]$/.test(k) && Number(k) <= st.syms) { e.preventDefault(); lay(Number(k) - 1); return; }
+    if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); erase(); return; }
+    if (k === 'Enter' && !e.target?.closest?.('button, a')) { e.preventDefault(); submit(); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault();
+      st.at = Math.min(st.len - 1, Math.max(0, st.at + (k === 'ArrowLeft' ? -1 : 1)));
+      render();
+    }
+  });
+}
+
+// ---------- playing ----------
+
+/** A symbol into the row, at the chosen place; then on to the next empty place. */
+function lay(s) {
+  if (st.done) return;
+  if (st.variant === 'u' && st.cur.includes(s) && st.cur[st.at] !== s) {
+    status(tx(`${cap(symName(s))} staat al in deze rij: elk symbool één keer.`, `${cap(symName(s))} is already in this row: use each symbol once.`));
+    shake();
+    return;
+  }
+  st.cur[st.at] = s;
+  const next = nextEmpty(st.at);
+  if (next >= 0) st.at = next;
+  changed();
+}
+
+/** The first empty place after `from` (round the row), or -1 when the row is full. */
+function nextEmpty(from) {
+  for (let k = 1; k <= st.len; k++) {
+    const i = (from + k) % st.len;
+    if (st.cur[i] < 0) return i;
+  }
+  return -1;
+}
+
+/** A tap on a place of the row being laid: that place is next (a symbol in it comes out). */
+function pick(i) {
+  if (st.done) return;
+  if (st.cur[i] >= 0) st.cur[i] = -1;
+  st.at = i;
+  changed();
+}
+
+/** Wissen and Backspace: the symbol at the chosen place, else the one before it. */
+function erase() {
+  if (st.done) return;
+  let i = st.at;
+  if (st.cur[i] < 0) {
+    i = -1;
+    for (let k = st.at - 1; k >= 0; k--) if (st.cur[k] >= 0) { i = k; break; }
+    if (i < 0) for (let k = st.len - 1; k > st.at; k--) if (st.cur[k] >= 0) { i = k; break; }
+  }
+  if (i < 0) return;
+  st.cur[i] = -1;
+  st.at = i;
+  changed();
+}
+
+function hint() {
+  if (st.done) return;
+  const g = hintGuess(st.level, st.variant, st.rows, st.cur, st.ctx.pick.seed);
+  if (!g) return;
+  st.cur = g.slice();
+  st.at = st.len - 1;
+  st.hints += 1;
+  changed();
+  status(tx('Hint: deze rij past bij elk antwoord tot nu toe. Probeer maar.', 'Hint: this row fits every clue so far. Give it a try.'));
+}
+
+function submit() {
+  if (st.done) return;
+  const empty = st.cur.filter((s) => s < 0).length;
+  if (empty) {
+    status(tx(`Vul eerst alle ${st.len} plekken (nog ${empty}).`, `Fill all ${st.len} slots first (${empty} left).`));
+    shake();
+    return;
+  }
+  const guess = st.cur.slice();
+  const s = score(st.code, guess);
+  st.rows.push({ guess, ...s });
+  st.cur = new Array(st.len).fill(-1);
+  st.at = 0;
+  persist();
+  if (s.exact === st.len) { finish('won', st.watch.stop(), true); return; }
+  if (st.rows.length >= ROWS) { finish('lost', st.watch.stop(), true); return; }
+  render();
+  status(answerLine(s));
+}
+
+function changed() {
+  render();
+  persist();
+  if (!st.done) status(rowLine());
+}
+
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** What a row's answer says, in words. */
+const answerText = ({ exact, near }) => tx(`${exact} op de goede plek, ${near} op een andere plek`, `${exact} in the right place, ${near} in the wrong place`);
+
+function answerLine(s) {
+  const left = ROWS - st.rows.length;
+  return `${cap(answerText(s))}. ${tx(`Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`, `${left} ${left === 1 ? 'try' : 'tries'} left.`)}`;
+}
+
+function rowLine() {
+  const n = st.rows.length + 1;
+  const empty = st.cur.filter((s) => s < 0).length;
+  if (!empty) return tx(`Poging ${n} van ${ROWS}: klaar om te proberen.`, `Try ${n} of ${ROWS}: ready to submit.`);
+  return tx(`Poging ${n} van ${ROWS}.`, `Try ${n} of ${ROWS}.`);
+}
+
+function shake() {
+  const row = $('board').querySelector('.ks-row.now');
+  if (!row) return;
+  row.classList.remove('shake');
+  void row.offsetWidth;
+  row.classList.add('shake');
+}
+
+// ---------- drawing ----------
+
+/** A row's answer: the filled dots first, then the rings, then the empty spots (never in the places' order). */
+function marks({ exact, near }, shown) {
+  const fb = h('span', { class: 'ks-fb' });
+  for (let k = 0; k < st.len; k++) {
+    const kind = !shown ? 'off' : k < exact ? 'on' : k < exact + near ? 'ring' : 'off';
+    fb.append(h('i', { class: `ks-m ${kind}` }));
+  }
+  if (shown) { fb.setAttribute('role', 'img'); fb.setAttribute('aria-label', answerText({ exact, near })); } else fb.setAttribute('aria-hidden', 'true');
+  return fb;
+}
+
+function render() {
+  const board = $('board');
+  board.textContent = '';
+  const nowRow = st.done ? -1 : st.rows.length;
+  for (let r = 0; r < ROWS; r++) {
+    const played = st.rows[r];
+    const row = h('div', { class: `ks-row${played ? ' played' : r === nowRow ? ' now' : ' todo'}`, 'data-row': r });
+    if (played) {
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', tx(`Poging ${r + 1}`, `Try ${r + 1}`));
+      for (const s of played.guess) {
+        const slot = h('span', { class: 'ks-slot set', role: 'img', 'aria-label': symName(s) });
+        slot.append(symbol(s));
+        row.append(slot);
+      }
+      row.append(marks(played, true));
+    } else if (r === nowRow) {
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', tx(`Poging ${r + 1}, nu aan de beurt`, `Try ${r + 1}, current`));
+      for (let i = 0; i < st.len; i++) {
+        const s = st.cur[i];
+        const slot = h('button', {
+          type: 'button', class: `ks-slot${s >= 0 ? ' set' : ''}${i === st.at ? ' next' : ''}`, 'data-i': i,
+          'aria-label': `${tx('plek', 'slot')} ${i + 1}: ${s >= 0 ? symName(s) : tx('leeg', 'empty')}`,
+          'aria-current': i === st.at ? 'true' : null,
+        });
+        if (s >= 0) slot.append(symbol(s));
+        slot.addEventListener('click', () => pick(i));
+        row.append(slot);
+      }
+      row.append(marks({ exact: 0, near: 0 }, false));
+    } else {
+      row.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < st.len; i++) row.append(h('span', { class: 'ks-slot' }));
+      row.append(marks({ exact: 0, near: 0 }, false));
+    }
+    board.append(row);
+  }
+  board.setAttribute('aria-label', tx(`De pogingen: ${st.rows.length} van de ${ROWS} gebruikt.`, `Your tries: ${st.rows.length} of ${ROWS} used.`));
+  for (const b of $('tray').children) {
+    const s = Number(b.dataset.s);
+    b.classList.toggle('used', st.variant === 'u' && st.cur.includes(s));
+    b.disabled = !!st.done;
+  }
+  const full = !st.cur.includes(-1);
+  $('tryBtn').disabled = !!st.done;
+  $('tryBtn').dataset.ready = String(full);
+  $('eraseBtn').disabled = !!st.done;
+  $('hintBtn').disabled = !!st.done;
+}
+
+/** The code itself, as a row of symbols (the end card and the status line after the last try). */
+function codeRow() {
+  const row = h('span', { class: 'ks-code', role: 'img', 'aria-label': st.code.map(symName).join(', ') });
+  for (const s of st.code) row.append(symbol(s));
+  return row;
+}
+
+function finish(result, ms, fresh) {
+  st.done = result;
+  st.watch.stop();
+  $('timer').textContent = formatTime(ms);
+  const { ctx } = st;
+  const won = result === 'won';
+  if (fresh && won && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  puzzleFinished(ctx);
+  persist();
+  $('app').dataset.done = result;
+  render();
+  const n = st.rows.length;
+  status(won
+    ? tx(`Gekraakt in ${n} ${n === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`, `Cracked in ${n} ${n === 1 ? 'try' : 'tries'} (${formatTime(ms)}).`)
+    : tx('De kluis blijft dicht. De code was:', 'The vault stays shut. The code was:'));
+  if (!won) $('status').append(' ', codeRow());
+  bindLevels(ctx, KLUIS_LABELS);
+  renderMore(ctx);
+  if (!fresh) return;
+  const card = showEnd(won
+    ? { title: tx('Gekraakt', 'Cracked'), lines: [[tx('Pogingen', 'Tries'), `${n} / ${ROWS}`], [tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] }
+    : { title: tx('Niet gekraakt', 'Not cracked'), kind: 'over', lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
+  if (card && !won) {
+    const line = h('p', { class: 'z-end-line ks-end-code' }, h('span', {}, tx('De code', 'The code')), ' ', codeRow());
+    card.querySelector('h2')?.after(line);
+  }
+}
+
+function status(text) {
+  const el = $('status');
+  // the same line twice (the same refused symbol) is still read out again
+  if (el.textContent === text) { el.textContent = ''; requestAnimationFrame(() => { el.textContent = text; }); return; }
+  el.textContent = text;
+}
+
+function persist() {
+  const { ctx } = st;
+  if (!ctx || !st.watch) return;
+  const all = loadProgress(GAME, ctx.level, ctx.pick.id) ?? {};
+  all[st.variant] = { guesses: st.rows.map((r) => r.guess), cur: st.cur, hints: st.hints, ms: Math.round(st.watch.value()) };
+  saveProgress(GAME, ctx.level, ctx.pick.id, all);
+}
+
+boot();

@@ -35,6 +35,7 @@ const GAMES = [
   ['dammen', '/klassiek/dammen/?niveau=makkelijk&nr=focus01'],
   ['trapjes', '/klassiek/trapjes/?niveau=4&nr=focus01'],
   ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=focus01'],
+  ['kluis', '/klassiek/kluis/?niveau=4&nr=focus01'],
   ['rekenpuzzel', '/klassiek/rekenpuzzel/?niveau=6&nr=focus01'],
 ];
 
