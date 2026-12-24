@@ -1732,11 +1732,12 @@ says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with
   match is played without the cube, after it the cube is back. **Eén spel** is a single game for points: the cube,
   gammons and backgammons count in its score. No Jacoby rule, beavers or automatic doubles (house options, not the
   standard rules).
-  - **You:** **Verdubbelen** (the cube icon, beside Gooi) before you throw, when you may; the line says so ("Jouw
-    beurt: gooi, of verdubbel naar 2."). The computer answers after a moment: it takes (the cube on the bar goes to
-    its edge, you throw) or drops (you win the game).
+  - **You:** **Verdubbelen** (the cube icon, beside Gooi) before you throw, when you may; the line says so ("Gooi,
+    of verdubbel."; short, so the line under the board never takes a third row). The computer answers after a
+    moment: it takes ("Aangenomen. Gooi."; the cube on the bar goes to its edge, you throw) or drops (you win the
+    game).
   - **The computer:** it weighs a double at the start of each of its turns (in its worker). When it doubles, the
-    line says so, its cube is lit on the bar with the new value, and **Aannemen** ("verder om 2") and **Weigeren**
+    line says so ("Computer verdubbelt naar 2."), its cube is lit on the bar with the new value, and **Aannemen** ("verder om 2") and **Weigeren**
     ("verlies 1 punt") stand in place of the tools, the same height, so nothing moves and the board stays in view to
     decide on. The question is kept: a reload asks it again.
   - **The cube on the board** (Fable pass): a block in the game's plum with its value in light and a fine line
