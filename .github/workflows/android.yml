@@ -204,4 +204,12 @@ jobs:
           disable-animations: true
           ram-size: 4096M
           emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -memory 4096
-          script: node scripts/android-emulator.mjs --apk android/app/build/outputs/apk/debug/app-debug.apk
+          # TEMPORARY (PR #99, diagnosing the home after Instellingen): on a failure keep the screen, the UI dump and logcat
+          script: node scripts/android-emulator.mjs --apk android/app/build/outputs/apk/debug/app-debug.apk || { mkdir -p emu-diag; adb exec-out screencap -p > emu-diag/screen.png; adb shell uiautomator dump /sdcard/diag.xml; adb pull /sdcard/diag.xml emu-diag/ui.xml; adb logcat -d > emu-diag/logcat.txt; adb shell dumpsys activity top > emu-diag/activity.txt; exit 1; }
+      - name: TEMPORARY emulator diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emu-diag
+          path: emu-diag
+          retention-days: 3
