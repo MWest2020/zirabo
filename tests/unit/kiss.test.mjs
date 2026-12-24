@@ -10,7 +10,7 @@ import { appConfig } from '../../scripts/build-app.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const cfg = JSON.parse(read('public/config.json'));
-const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'schenken', 'kiezels', 'tweeling', 'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis'];
+const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'schenken', 'kiezels', 'tweeling', 'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis', 'rekenpuzzel'];
 const PAGES = ['honeybomb/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html',
   ...GAMES.filter((g) => g !== 'honeybomb').map((g) => `klassiek/${g}/index.html`)];
 
@@ -74,7 +74,7 @@ test('every page loads kiss.css; the small print it hides stays for screen reade
 
 test('the tool buttons name an icon howto.js draws; the caption stays their label', () => {
   const icons = [...read('public/js/klassiek/howto.js').matchAll(/^ {2}([a-z]+): '<path/gm)].map((m) => m[1]);
-  for (const g of ['sudoku', 'sterren', 'kruiswoord', 'schenken', 'kiezels', 'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis']) {
+  for (const g of ['sudoku', 'sterren', 'kruiswoord', 'schenken', 'kiezels', 'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis', 'rekenpuzzel']) {
     const html = read(`public/klassiek/${g}/index.html`);
     const buttons = [...html.matchAll(/<button [^>]*data-icon="([a-z]+)"[^>]*>([^<]+)<\/button>/g)];
     assert.ok(buttons.length >= 2, g);
