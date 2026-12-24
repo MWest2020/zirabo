@@ -596,7 +596,6 @@ export function analyse(pos, level, rand = Math.random, opts = {}) {
       }
       bestMoves = found;
       bestScore = best;
-      if (opts.trace) opts.trace.push(scored.map(([m, v]) => [m.from, m.to, v]));
       done = depth;
       prev = encode(scored.reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
       if (Math.abs(best) >= MATE - 1000) break; // a sure mate, for either side: no need to look further
