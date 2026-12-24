@@ -1219,13 +1219,13 @@ dialog p { margin: 0 0 10px; }
 }
 /* a phone on its side: the keys as a slim column of two across with the tools under them, so the board
    gets the width; and the ten rows as two columns of five where the stage is wide enough for that to
-   make the places bigger (the stage measures itself). The legend stays where the keys leave it room
-   (six symbols); the "?" card has it for all. */
+   make the places bigger (the stage measures itself). No legend here, at any length (at 4 of 6 it
+   squeezed the header off the top of a 360 px high screen); the "?" card has it for all. */
 @media (orientation: landscape) and (max-height: 500px) {
   .kl[data-game="kluis"]:is([data-len], :not([data-len])) { --ls-side: 116px; --ks-g: 5px; --ks-rp: 6px; }
   .kl[data-game="kluis"] .ks-board { --cg: 10px; }
   .kl[data-game="kluis"] > .ks-legend { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 4px; font-size: 14px; line-height: 1.35; }
-  .kl[data-game="kluis"]:is([data-len="5"], [data-len="6"]) > .ks-legend { display: none; }
+  .kl[data-game="kluis"] > .ks-legend { display: none; }
   .kl[data-game="kluis"] > .ks-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .kl[data-game="kluis"] .ks-key { height: 40px; }
   .kl[data-game="kluis"] > .ks-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

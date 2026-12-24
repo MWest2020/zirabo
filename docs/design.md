@@ -1559,7 +1559,10 @@ Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, n
   progress per variant. In 1× a symbol already in the row is shown pressed in on the tray and refused.
 - **Code and answers** (`public/js/klassiek/kluis.js`, our own): a code from the seed, the level and the variant
   (`rng.js`), the answer a pure function. **Hint:** a whole row that fits every answer so far (a search over every
-  code of the level: 360 to 262,144), keeping the symbols the player laid where it can; never a wasted row. A
+  code of the level: 360 to 262,144), keeping the symbols the player laid where it can; never a wasted row. Among
+  the codes that tie it picks one by the seed over all of them (reservoir sampling; before the go-live review the
+  first 4,096 in order, so every first hint at 6 of 8 2× began with two circles); the first hint, with no answers
+  yet, is a fair draw without the search. A
   player who only takes hints cracks every code within the level's rows (unit test, seeds per level 300/150/80, 20
   at 6 of 8 2×; marks per place, 24 Dec 2026; the count version needed up to 9 of 10):
 
@@ -1572,13 +1575,17 @@ Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, n
 
 - **Play:** tap a symbol (or 1 to n on a keyboard): it goes to the ringed place, then on to the next empty one;
   a tap on a place makes it the next one (a symbol in it comes out); **Wissen** and Backspace take the symbol at
-  the ringed place or the one before it; arrows move the ring; Enter is **Probeer**. A half row says how many
+  the ringed place or the one before it; arrows move the ring; Enter is **Probeer**, also with the focus on a
+  tray symbol or a place once the row is full (with places left, Enter there is that button's own); a place
+  tapped by keyboard keeps the focus on the board. A half row says how many
   places are empty and shakes. The status line counts the rows; after the last wrong row it shows the code, and
   the end card ("Gekraakt" or "Niet gekraakt", with the code drawn) counts tries, time and hints.
 - **Screen** (Fable pass; marks per place since 24 Dec 2026): 7 or 8 rows of places, the mark in each played
   place's lower corner (a dot or a ring, a third of the place) with its edge in green or amber, a miss faded; no
   answer column, so the places are larger; one size, the place, from the stage. The legend under the board names
-  the three. A screen reader hears each played symbol with its mark ("cirkel: zit elders in de code"). The row being
+  the three (not on a phone on its side, at any length: at 4 of 6 it squeezed the header off the top; the "?" card
+  has it). A screen reader hears each played symbol with its mark ("cirkel: zit elders in de code"), and after
+  Probeer the status reads the count and then every place's mark (that part not shown). The row being
   played on the soft colour, the next place with a thick ring and a dot. Eight symbols stand on the tray as two
   rows of four. A phone on its side puts the rows in two columns (four and four, or four and three) when that makes them bigger, the tray
   two across beside them. Colour `--z-vault` (`#47677a`).
@@ -1589,6 +1596,8 @@ Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, n
   laying and taking out, a repeat refused, a half row refused, each place's mark and its words, 2×, the hint
   fits, cracked by taps and by keys, all rows wrong show the code, resume, the tray cross-out, locked 6 of 8, flag
   off), and the layout, focus and English suites.
+- **Games kept before #101** (ten rows a level): one with more guesses than its level's rows now keeps the old
+  ten (`rowsFor`), so a code cracked in row 9 stays cracked and a game in play keeps its rows.
 - **Tray cross-out** (24 Dec 2026): a long press on a tray symbol (a right click, Shift + its number) crosses it
   out as the player's own note; again brings it back; kept with the progress.
 - **Not yet:** the names

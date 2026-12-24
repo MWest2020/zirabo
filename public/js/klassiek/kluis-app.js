@@ -5,7 +5,7 @@
 // (2×). Hint: a whole row that fits every answer so far. A long press on a symbol of the tray (a right click,
 // Shift + its number) crosses it out: the player's own note that it is not in the code; it can still be laid.
 import {
-  makeCode, score, hintGuess, replay, KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, VARIANTS, DEFAULT_VARIANT, rowsOf, shapeOf, HIT, NEAR,
+  makeCode, score, hintGuess, replay, rowsFor, KLUIS_LEVELS, KLUIS_LABELS, SYMBOLS, VARIANTS, DEFAULT_VARIANT, shapeOf, HIT, NEAR,
 } from './kluis.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
@@ -58,10 +58,12 @@ async function boot() {
   st.ctx = ctx;
   st.level = ctx.level;
   ({ len: st.len, syms: st.syms } = shapeOf(ctx.level));
-  st.max = rowsOf(ctx.level);
   const want = loadPref(`kluis:herhaling:${ctx.level}`, DEFAULT_VARIANT[ctx.level]);
   st.variant = VARIANTS.includes(want) ? want : DEFAULT_VARIANT[ctx.level];
   st.code = makeCode(ctx.pick.seed, ctx.level, st.variant);
+  const all = loadProgress(GAME, ctx.level, ctx.pick.id);
+  const saved = all?.[st.variant];
+  st.max = rowsFor(ctx.level, saved?.guesses);
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, KLUIS_LABELS);
   renderMore(ctx);
@@ -75,9 +77,7 @@ async function boot() {
   rulesLine();
   $('tray').style.setProperty('--syms', String(st.syms));
 
-  const all = loadProgress(GAME, ctx.level, ctx.pick.id);
-  const saved = all?.[st.variant];
-  st.rows = replay(st.code, ctx.level, st.variant, saved?.guesses);
+  st.rows = replay(st.code, ctx.level, st.variant, saved?.guesses, st.max);
   st.cur = new Array(st.len).fill(-1);
   if (Array.isArray(saved?.cur) && saved.cur.length === st.len) {
     saved.cur.forEach((s, i) => { if (Number.isInteger(s) && s >= 0 && s < st.syms) st.cur[i] = s; });
@@ -198,7 +198,10 @@ function bindKeys() {
     if (shifted && Number(shifted[1]) <= st.syms) { e.preventDefault(); strike(Number(shifted[1]) - 1); return; }
     if (/^[1-9]$/.test(k) && Number(k) <= st.syms) { e.preventDefault(); lay(Number(k) - 1); return; }
     if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); erase(); return; }
-    if (k === 'Enter' && !e.target?.closest?.('button, a')) { e.preventDefault(); submit(); return; }
+    // Enter is Probeer; on a symbol or a place too once the row is full (else a key's own Enter would lay
+    // its symbol again into the full row); with places left, Enter on a button stays that button's own
+    const onPiece = e.target?.closest?.('.ks-key, .ks-slot') && !st.cur.includes(-1);
+    if (k === 'Enter' && (onPiece || !e.target?.closest?.('button, a'))) { e.preventDefault(); submit(); return; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
       e.preventDefault();
       st.at = Math.min(st.len - 1, Math.max(0, st.at + (k === 'ArrowLeft' ? -1 : 1)));
@@ -283,7 +286,7 @@ function submit() {
   if (s.exact === st.len) { finish('won', st.watch.stop(), true); return; }
   if (st.rows.length >= st.max) { finish('lost', st.watch.stop(), true); return; }
   render();
-  status(answerLine(s));
+  status(answerLine(s), placesLine(guess, s.marks));
 }
 
 function changed() {
@@ -313,6 +316,9 @@ function answerLine(s) {
   return `${cap(answerText(s))}. ${tx(`Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`, `${left} ${left === 1 ? 'try' : 'tries'} left.`)}`;
 }
 
+/** Each place's mark in words, for a screen reader (the count alone ties no mark to a place). */
+const placesLine = (guess, marks) => `${guess.map((g, i) => `${symName(g)}: ${markText(marks[i])}`).join(', ')}.`;
+
 function rowLine() {
   const n = st.rows.length + 1;
   const empty = st.cur.filter((s) => s < 0).length;
@@ -335,6 +341,8 @@ const MARK_CLASS = { [HIT]: 'hit', [NEAR]: 'near', 0: 'miss' };
 
 function render() {
   const board = $('board');
+  // a place had the focus: it goes to the chosen place of the new board (else it would fall to the page)
+  const slotFocus = !!document.activeElement?.closest?.('#board .ks-slot');
   board.textContent = '';
   const nowRow = st.done ? -1 : st.rows.length;
   for (let r = 0; r < st.max; r++) {
@@ -370,6 +378,7 @@ function render() {
     board.append(row);
   }
   board.setAttribute('aria-label', tx(`De pogingen: ${st.rows.length} van de ${st.max} gebruikt.`, `Your tries: ${st.rows.length} of ${st.max} used.`));
+  if (slotFocus) board.querySelector(`.ks-row.now .ks-slot[data-i="${st.at}"]`)?.focus();
   for (const b of $('tray').children) {
     const s = Number(b.dataset.s);
     b.classList.toggle('used', st.variant === 'u' && st.cur.includes(s));
@@ -419,11 +428,16 @@ function finish(result, ms, fresh) {
   }
 }
 
-function status(text) {
+/** The status line; `spoken`, if given, is read out after it but not shown (each place's mark). */
+function status(text, spoken = '') {
   const el = $('status');
+  const fill = () => {
+    el.textContent = text;
+    if (spoken) el.append(' ', h('span', { class: 'sr-only' }, spoken));
+  };
   // the same line twice (the same refused symbol) is still read out again
-  if (el.textContent === text) { el.textContent = ''; requestAnimationFrame(() => { el.textContent = text; }); return; }
-  el.textContent = text;
+  if (el.textContent === (spoken ? `${text} ${spoken}` : text)) { el.textContent = ''; requestAnimationFrame(fill); return; }
+  fill();
 }
 
 function persist() {

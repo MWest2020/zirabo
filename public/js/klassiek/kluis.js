@@ -136,24 +136,54 @@ export function countFitting(level, variant, rows) {
  */
 export function hintGuess(level, variant, rows, laid = [], seed = '') {
   let best = -1;
-  let pool = [];
+  // one pick among every tie (reservoir sampling with the seeded rng): no cap on the ties, so no lean
+  // towards the first codes in order (before: the first 4,096, so 6 of 8 2x always hinted 00xxxx)
+  const rng = makeRng(`kluis-hint:${seed}:${rows.length}`);
+  // no answers yet: every code fits, so the hint is the laid places plus a fair draw for the rest
+  // (the same pick as among all ties, without walking every code: 262,144 at 6 of 8 2x)
+  if (!rows.length) {
+    const { len, syms } = shapeOf(level);
+    const g = Array.from({ length: len }, (_, i) => (Number.isInteger(laid[i]) && laid[i] >= 0 && laid[i] < syms ? laid[i] : -1));
+    if (variant === 'd') return g.map((s) => (s >= 0 ? s : rng.int(syms)));
+    const kept = g.filter((s) => s >= 0);
+    if (new Set(kept).size === kept.length) {
+      const rest = rng.shuffle(Array.from({ length: syms }, (_, s) => s).filter((s) => !kept.includes(s)));
+      return g.map((s) => (s >= 0 ? s : rest.pop()));
+    }
+  }
+  let pick = null;
+  let ties = 0;
   forEachCode(level, variant, (c) => {
     if (!fits(c, rows)) return;
     let keep = 0;
     for (let i = 0; i < c.length; i++) if (Number.isInteger(laid[i]) && laid[i] >= 0 && laid[i] === c[i]) keep++;
-    if (keep > best) { best = keep; pool = [c.slice()]; } else if (keep === best && pool.length < 4096) pool.push(c.slice());
+    if (keep < best) return;
+    if (keep > best) { best = keep; ties = 0; }
+    ties++;
+    if (rng.int(ties) === 0) pick = c.slice();
   });
-  if (!pool.length) return null;
-  const rng = makeRng(`kluis-hint:${seed}:${rows.length}`);
-  return pool[rng.int(pool.length)];
+  return pick;
+}
+
+/** Before 24 Dec 2026 (PR #101) every level had ten rows. */
+export const OLD_ROWS = 10;
+
+/**
+ * The rows of a kept game's board: the level's, or the old ten for a game kept before #101 that played
+ * more rows than the level has now (so a code cracked in row 9 stays cracked and a game in play keeps
+ * its rows). A game kept since #101 never has more guesses than its level's rows.
+ */
+export function rowsFor(level, guesses) {
+  const n = Array.isArray(guesses) ? guesses.length : 0;
+  return n > rowsOf(level) ? OLD_ROWS : rowsOf(level);
 }
 
 /** The rows of a kept game, checked against the code (an answer is always worked out again). */
-export function replay(code, level, variant, guesses) {
+export function replay(code, level, variant, guesses, max = rowsOf(level)) {
   const rows = [];
   if (!Array.isArray(guesses)) return rows;
   for (const g of guesses) {
-    if (rows.length >= rowsOf(level) || !validGuess(g, level, variant)) break;
+    if (rows.length >= max || !validGuess(g, level, variant)) break;
     const s = score(code, g);
     rows.push({ guess: g.slice(), ...s });
     if (s.exact === code.length) break;

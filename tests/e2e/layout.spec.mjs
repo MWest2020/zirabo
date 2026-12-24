@@ -154,6 +154,12 @@ function layoutProblems({ rows, columnRows }) {
       boxes.push([name(el), r]);
     }
     for (const [n, r] of boxes) if (r.bottom > vh + 1 || r.top < -1) out.push(`below the fold: ${n} ${Math.round(r.top)}..${Math.round(r.bottom)} of ${vh}`);
+    // the header's own buttons inside the window too (a squeezed header row once pushed them off the top)
+    for (const b of top.querySelectorAll('button, a')) {
+      if (!shown(b)) continue;
+      const r = b.getBoundingClientRect();
+      if (r.top < -1 || r.bottom > vh + 1) out.push(`header button off the screen: ${name(b)} ${Math.round(r.top)}..${Math.round(r.bottom)} of ${vh}`);
+    }
     for (let i = 0; i < boxes.length; i += 1) {
       for (let j = i + 1; j < boxes.length; j += 1) {
         const [a, ra] = boxes[i];
