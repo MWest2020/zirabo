@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { generateCrossword, cellsOfEntry, nextSquare } from '../../public/js/klassiek/crossword.js';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 
 const words = (lang) => JSON.parse(readFileSync(new URL(`../../public/klassiek/kruiswoord/woorden-${lang}.json`, import.meta.url))).words;
