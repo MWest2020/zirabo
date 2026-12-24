@@ -64,6 +64,10 @@ export const HOWTO = {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],
     en: ['Each step: the same letters plus a new one.', 'Tap the letters in order to make a word.', 'Any real word with those letters counts.'],
   },
+  schaak: {
+    nl: ['Tik een stuk, dan waar het heen mag.', 'Pion aan de overkant: kies een stuk.', 'Schaakmat wint; pat of herhaling: remise.'],
+    en: ['Tap a piece, then where it may go.', 'A pawn on the far side: pick a piece.', 'Checkmate wins; stalemate or repeats: draw.'],
+  },
   dammen: {
     nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, ook achteruit: zoveel je kunt.', 'Een dam vliegt over de hele lijn.'],
     en: ['Tap a man, then where it goes.', 'You must capture, also back: the most.', 'A king flies along the whole line.'],

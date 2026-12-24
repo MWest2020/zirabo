@@ -112,4 +112,9 @@
     <path d="M24 24l5-5M24 10.5v2.5M24 35v2.5M10.5 24H13M35 24h2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="24" cy="24" r="2.2" fill="currentColor"/>
   </symbol>
+  <symbol id="schaak" viewBox="0 0 48 48">
+    <path d="M13 9h5v4h3.5V9h5v4H30V9h5v9l-3.5 3.5V33h-15V21.5L13 18z" fill="currentColor" opacity=".3" stroke="none"/>
+    <path d="M13 9h5v4h3.5V9h5v4H30V9h5v9l-3.5 3.5V33h-15V21.5L13 18z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="11" y="33" width="26" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/>
+  </symbol>
 </svg>
