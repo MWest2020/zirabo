@@ -212,8 +212,8 @@ items:
     evidence: "design: docs/plans/new-games-2026-12.md"
   - id: backgammon
     title: "Backgammon against our own computer (one roll ahead), no doubling cube, easiest level free; behind its own flag ('preview')"
-    status: todo
-    evidence: "design: docs/plans/new-games-2026-12.md"
+    status: done
+    evidence: "PR backgammon (24 Dec 2026; Mark, chat: 'chess and backgammon are coming right?'): backgammon.js (full rules, our own), backgammon-ai.js (hand-written evaluation; Makkelijk with noise, Normaal the evaluation, Sterk one roll ahead over the 21 rolls within a time budget), backgammon-worker.js, backgammon-app.js (upright board on a phone with 40 px rows at 360x780, both sides' dice from one random source, every throw in the end card, Eén spel / Tot 5 punten; Fable pass); tests/unit/backgammon.test.mjs (rules first, 400 positions against a reference trying every dice order, levels legal and within time, Normaal beats Makkelijk, Sterk never worse a roll ahead, worker, flag, page, listing) and tests/e2e/backgammon.spec.mjs (360x780, 390x844, 1280x800, 844x390; bar, larger die, undo, bear-off, hint, gammon end card with throws, match, resign, keys, locked levels, flag off, English); layout, focus and English suites include it; matches on the same dice (200 games each, Normaal-Makkelijk 600): Sterk 119-81 over Normaal (points 146-92), 149-51 over Makkelijk, Normaal 406-194 over Makkelijk; agy review fixes; docs/design.md 'Backgammon'. flag 'backgammon' = 'preview' (not on cortibo.nl or in the apps). Going live: Mark's word, then the flag to 'on' and the store listing"
   - id: glazuur
     title: "Glazuur, our own tile-matching game (pairs that see each other in a row or column, tiles above sink); a playtest prototype first; behind its own flag ('preview')"
     status: todo

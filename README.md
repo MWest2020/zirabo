@@ -228,6 +228,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   `public/js/klassiek/schaak.js`, `schaak-ai.js`, page `schaak-app.js`:
   [docs/design.md](docs/design.md#schaak-24-dec-2026).
 
+- **Backgammon** (section **Bordspellen**, flag `backgammon` = `"preview"` since 24 Dec 2026: previews and localhost
+  only, `/klassiek/backgammon/`): backgammon against the computer with the full rules (bar, closed points, both dice
+  or the larger, bearing off; a gammon counts two; no doubling cube), one game or a match to five. Makkelijk free,
+  Normaal and Sterk (one roll ahead) in the full version, in a worker with a time budget. Both sides' dice from one
+  random source, every throw listed in the end card. Undo within the turn, a hint (arrows), resign. Rules and
+  computer player our own: `public/js/klassiek/backgammon.js`, `backgammon-ai.js`, page `backgammon-app.js`:
+  [docs/design.md](docs/design.md#backgammon-24-dec-2026).
+
 - **Public since 21 Dec 2026** (Mark, 20 Dec: "De Cortibo uit de store moet op cortibo.nl, net als
   bazibo"). `platform.klassiekPublic: true` in `public/config.json`: https://cortibo.nl is the
   platform, as in the apps. `false` would keep the Klassiek pages and Honeybomb's "Meer puzzels" link
