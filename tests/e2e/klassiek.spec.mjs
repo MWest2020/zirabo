@@ -64,9 +64,10 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await page.locator('#gear').click();
   await expect(page).toHaveURL(/\/puzzels\/instellingen\/$/);
   await expect(page.locator('#full')).toContainText('zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau');
-  await expect(page.locator('#full')).toContainText('Eén code voor alles');
+  await expect(page.locator('#full')).toContainText('Eén code voor meerdere apps'); // code-andere-apps 'on': no single app named
   await page.locator('#fullBtn').click();
-  await expect(page.locator('#unlockDialog')).toContainText('opent ook de volledige versie van Bazibo');
+  await expect(page.locator('#unlockDialog')).toContainText('de code opent de puzzels en ook onze andere apps');
+  await expect(page.locator('#unlockDialog')).not.toContainText('Bazibo');
   await page.locator('#codeStart').click();
   await expect(page.locator('#payLink')).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//);
   await expect(page.locator('#payLink')).toHaveAttribute('target', '_blank');

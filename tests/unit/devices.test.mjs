@@ -175,9 +175,13 @@ test('the wording: a Bazibo code works on 3 devices here, a Cortibo code on 10 (
 
 // ---------- the flags ----------
 
-test('the flags are "preview": on the website\'s previews only, off on the public domain and in the app', async () => {
+test('the flags are "preview": on the website\'s previews only, off on the public domain and in the app; "web" on the website only', async () => {
   const { flagOn } = await import('../../public/js/klassiek/platform.js');
-  for (const name of FLAGS) {
+  // code-tellen: "web" since 24 Dec 2026 (Mark: "Code live"): the website counts a code, the store builds not yet
+  // (store/forms.md step 11 and App Privacy still say "no data")
+  assert.equal(cfg.platform.flags['code-tellen'], 'web');
+  for (const h of ['cortibo.nl', 'www.cortibo.nl', 'feat-x.honeybomb.pages.dev', 'localhost']) assert.equal(flagOn(cfg, 'code-tellen', h), true, h);
+  for (const name of FLAGS.filter((n) => n !== 'code-tellen')) {
     assert.equal(cfg.platform.flags[name], 'preview', `${name} stays 'preview' until Mark says live`);
     assert.equal(flagOn(cfg, name, 'feat-x.honeybomb.pages.dev'), true);
     assert.equal(flagOn(cfg, name, 'localhost'), true);
@@ -192,6 +196,9 @@ test('the flags are "preview": on the website\'s previews only, off on the publi
   try {
     assert.equal(flagOn(cfg, 'code-ophalen', 'localhost'), false);
     assert.equal(flagOn(appConfig(cfg, { testFlags: true }), 'code-ophalen', 'localhost'), true);
+    assert.equal(flagOn(cfg, 'code-tellen', 'localhost'), false, '"web": never in the app');
+    assert.equal(appConfig(cfg).platform.flags['code-tellen'], 'off', '"web": off in a store build');
+    assert.equal(appConfig(cfg, { testFlags: true }).platform.flags['code-tellen'], 'on');
   } finally {
     delete globalThis.window;
   }
@@ -223,10 +230,10 @@ test('_headers: the previews allow exactly the website\'s two addresses; the pub
   const WEB = ['code-tellen', 'apparaten-vergeten'];
   const allowed = (values) => ["'self'", ...WEB.filter((n) => values.includes(cfg.platform.flags[n])).map((n) => FLAG_URLS[n])].join(' ');
   for (const block of ['https://honeybomb.pages.dev/*', 'https://:branch.honeybomb.pages.dev/*']) {
-    assert.equal(csp(block), allowed(['on', 'preview']), block);
+    assert.equal(csp(block), allowed(['on', 'web', 'preview']), block);
   }
-  assert.equal(csp('/*'), allowed(['on']), 'the public domain: only the addresses of flags that are "on"');
-  assert.equal(csp('/*'), "'self'", 'nothing is on yet');
+  assert.equal(csp('/*'), allowed(['on', 'web']), 'the public domain: only the addresses of flags that are "on" or "web"');
+  assert.equal(csp('/*'), "'self' https://api.westerweel.work/bazibo/activate", 'code-tellen is on (Mark, 24 Dec 2026: "Code live"); forgetting is not yet');
   assert.doesNotMatch(h, /api\.westerweel\.work\/bazibo\/store-claim/, 'the store-claim is the app\'s only');
 });
 

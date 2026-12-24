@@ -357,6 +357,9 @@ export const EN = {
   'Even bezig…': 'Working on it…',
   'Even ophalen…': 'Fetching…',
   'Een Bazibo-code werkt ook.': 'A Bazibo code works too.',
+  'Een code van onze andere apps werkt ook.': 'A code from our other apps works too.',
+  'Eén code voor meerdere apps: de code opent de puzzels en ook onze andere apps. Een code die je al hebt van een van onze apps, werkt hier ook.': 'One code for several apps: the code opens the puzzles and our other apps too. A code you already have from one of our apps works here too.',
+  'Eén code voor meerdere apps: heb je al een code van een van onze apps, dan opent die ook de puzzels.': 'One code for several apps: if you already have a code from one of our apps, it opens the puzzles too.',
   'Plak hem hieronder.': 'Paste it below.',
   'Je code staat op het scherm en in je mail.': 'Your code is on the screen and in your email.',
   'Heb je al een code voor de volledige versie? Vul hem hier in.': 'Already have a code for the full version? Enter it here.',
@@ -421,6 +424,7 @@ export const EN = {
   'Alles open': 'Open everything',
   'Ik heb al een code': 'I have a code',
   'Ook een Bazibo-code': 'A Bazibo code too',
+  'Ook een code van onze andere apps': 'A code from our other apps too',
   'Nederlands': 'Nederlands',
   'English': 'English',
 };

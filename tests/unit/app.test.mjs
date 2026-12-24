@@ -60,8 +60,9 @@ test('the app build: a page without <meta charset> stops it; the config keeps ev
   assert.equal(c.platform.unlock.codePage, undefined);
   assert.deepEqual(cfg.platform.unlock.codePage, { nl: 'https://westerweel.work/code/', en: 'https://westerweel.work/en/code/' });
   assert.ok(FORBIDDEN.some((re) => re.test('https://westerweel.work/code/')) && FORBIDDEN.some((re) => re.test('https://westerweel.work/en/code/')));
-  assert.equal(cfg.platform.flags['code-andere-apps'], 'preview', 'waits for Mark');
-  assert.equal(c.platform.flags['code-andere-apps'], 'off');
+  // live since 24 Dec 2026 (Mark: "Code live"): in the app the line only, never the page (codePage removed above)
+  assert.equal(cfg.platform.flags['code-andere-apps'], 'on');
+  assert.equal(c.platform.flags['code-andere-apps'], 'on');
 });
 
 test('the back button: a dialog first, then the page before, then out of the app', () => {

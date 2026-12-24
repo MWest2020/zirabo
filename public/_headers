@@ -1,7 +1,7 @@
 # Security headers for every static file. Keep in line with functions/_lib/headers.js.
 # Embedding: only /embed may be framed, and only by Mark's site and Honeybomb itself.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.westerweel.work/bazibo/activate; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -9,8 +9,9 @@
 
 # The previews (behind Cloudflare Access), where the 'preview' flags of platform.flags in config.json
 # are on: the same policy plus exactly the two addresses the website uses at the issuer (devices.js:
-# counting and forgetting devices; the store-claim is the app's only). The public domain keeps
-# connect-src 'self' until a flag is 'on' (tests/unit/devices.test.mjs checks both).
+# counting and forgetting devices; the store-claim is the app's only). The public domain allows only the
+# addresses of the flags that are 'on': code-tellen since 24 Dec 2026 (Mark: "Code live")
+# (tests/unit/devices.test.mjs checks both).
 https://honeybomb.pages.dev/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.westerweel.work/bazibo/activate https://api.westerweel.work/bazibo/devices/forget; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
