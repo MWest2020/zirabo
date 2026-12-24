@@ -57,3 +57,20 @@ test('the how-to cards\' pictures (js/klassiek/art.js) are the home\'s tiles, dr
   assert.equal(tiles.length, Object.keys(ART).length);
   for (const [, game, svg] of tiles) assert.equal(ART[game], svg.replace(/\n\s*/g, ''), game);
 });
+
+// 24 Dec 2026: the Kluis tile was never closed, so the Rekenpuzzel tile sat inside it; with Kluis 'preview' and
+// Rekenpuzzel 'on', cortibo.nl hid Rekenpuzzel with it (on the previews both showed, so nothing caught it).
+test('the home: every tile sits straight in its section\'s grid, never inside another tile, and every div is closed', () => {
+  const html = read('puzzels/index.html');
+  const stack = [];
+  for (const m of html.matchAll(/<(\/?)div\b[^>]*>/g)) {
+    if (m[1]) { stack.pop(); continue; }
+    const cls = /class="([^"]+)"/.exec(m[0])?.[1] ?? '';
+    if (cls === 'z-tile') {
+      const game = /data-game="([^"]+)"/.exec(m[0])?.[1];
+      assert.equal(stack.at(-1), 'z-tiles', `tile ${game} is inside ${stack.at(-1)}`);
+    }
+    stack.push(cls);
+  }
+  assert.equal(stack.length, 0, `${stack.length} div(s) left open: ${stack.join(', ')}`);
+});
