@@ -197,6 +197,31 @@ test('kluis: the keys play (digits, Backspace, arrows, Enter) at 5 of 7', async 
   await expect(page.locator('#endCard h2')).toHaveText('Gekraakt');
 });
 
+test('kluis: Enter plays a full row with the focus on a tray symbol; the status reads every place\'s mark; a place keeps the focus', async ({ page }) => {
+  const code = makeCode('e2e00007', '4', 'u');
+  await open(page, '/klassiek/kluis/?niveau=4&nr=e2e00007');
+  const guess = wrongGuess(code, 6);
+  await lay(page, guess);
+  await key(page, guess[3]).focus(); // where a click leaves it (Chromium, Firefox)
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ks-row.played')).toHaveCount(1);
+  const s = score(code, guess);
+  const WORD = { 2: 'goede plek', 1: 'zit elders in de code', 0: 'niet in de code' };
+  const spoken = page.locator('#status .sr-only');
+  await expect(spoken).toHaveCount(1);
+  for (const m of s.marks) await expect(spoken).toContainText(WORD[m]);
+  await expect(page.locator('#status')).toContainText(`${s.exact} op de goede plek, ${s.near} elders in de code`);
+  // with places left, Enter on a tray symbol lays it (the button's own)
+  await key(page, guess[0]).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ks-row.now .ks-slot.set')).toHaveCount(1);
+  await expect(page.locator('.ks-row.played')).toHaveCount(1);
+  // a place chosen by keyboard: the focus stays on the board, on the chosen place
+  await page.locator('.ks-row.now .ks-slot[data-i="2"]').focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.ks-row.now .ks-slot[data-i="2"]')).toBeFocused();
+});
+
 test('kluis: the level\'s rows all wrong leave the vault shut and show the code', async ({ page }) => {
   const code = makeCode('e2e00005', '4', 'u');
   await open(page, '/klassiek/kluis/?niveau=4&nr=e2e00005');
