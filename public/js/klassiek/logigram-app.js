@@ -425,7 +425,7 @@ function bindSheet() {
   });
   btn.addEventListener('click', () => {
     // the click a browser may send after a swipe: once, and only right after it
-    if (performance.now() - st.swiped < 400) { st.swiped = 0; return; }
+    if (st.swiped && performance.now() - st.swiped < 400) { st.swiped = 0; return; }
     setSheet(!st.sheet);
   });
   bindDrag();
@@ -454,7 +454,7 @@ function bindDrag() {
   board.addEventListener('pointercancel', end);
   // the click at the end of a drag marks nothing
   board.addEventListener('click', (e) => {
-    if (performance.now() - (st.dragged || 0) < 400) { st.dragged = 0; e.stopPropagation(); e.preventDefault(); }
+    if (st.dragged && performance.now() - st.dragged < 400) { st.dragged = 0; e.stopPropagation(); e.preventDefault(); }
   }, true);
   board.addEventListener('wheel', (e) => {
     if (!$('app').hasAttribute('data-sheet') || !e.deltaY) return;
