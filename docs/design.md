@@ -1865,6 +1865,13 @@ says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with
   from it: the structure counted for one side only, shots from a side on the bar, the time budget (now from the start,
   per roll), a page closed during the computer's steps replaying its roll, a rejected save leaking its score into the
   new game, a page closed during the opening throw throwing it again. English proofread by agy as well.
+- **Go-live review (25 Dec 2026):** Opus, independent, read-only, on v2 (#99): no rule, cube, scoring or computer
+  faults (30,000 random positions against a reference move generator, 69 cube-aware computer games). Fixed: a match
+  kept before the cube (no Crawford state) at one point from the target is read as the Crawford game (it was read as
+  an ordinary game, with the cube); the match score beside each side's pips while a match is played (`4/5`, ringed in
+  the Crawford game; it was only on the cards between games); the score never shown past the target; the cube in
+  the bar's name for a screen reader; the focus to the board after a cube button; a finished game opened again says
+  in the line who won.
 - **Store listing:** counts only tiles whose flag is `on`, so Backgammon (preview) is not required and the test says
   so; when it goes live the listing and screenshots must name it.
 - **Not yet:** dragging a checker (tap and tap); our own trained weights; a match equity table for the cube in

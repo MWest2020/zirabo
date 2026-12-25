@@ -326,6 +326,17 @@ export function crawfordAfter(state, score, target) {
   return state === 'done' ? 'done' : 'no';
 }
 
+/**
+ * The Crawford state of a kept match. A match kept before the cube came (PR #95, no `crawford`) is read from its
+ * score: a side one point from the target means this game (or, between games, the next) is the Crawford game; the
+ * safe reading, since the cube stays out of that one game and comes back after it.
+ */
+export function keptCrawford(saved, target) {
+  if (target <= 1) return 'no';
+  if (['no', 'now', 'done'].includes(saved.crawford)) return saved.crawford;
+  return saved.score.some((s) => s === target - 1) ? 'now' : 'no';
+}
+
 /** Whether a kept cube can be played: a power of two from 1 to 64, the owner a side or none (1 has none). */
 export function validCube(c) {
   if (!c || !Number.isInteger(c.value) || c.value < 1 || c.value > CUBE_MAX || (c.value & (c.value - 1))) return false;
