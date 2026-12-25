@@ -1,6 +1,6 @@
 // Raadsel: short story riddles (flag 'raadsel'). A story of three to six sentences, one question, four
-// answers; afterwards a short explanation that points at the sentence that gives it away. Four kinds:
-// what is missing, what cannot be true, who is lying, and how can this be true. Every story is our own
+// answers; afterwards a short explanation that points at the sentence that gives it away. Four kinds, each
+// with a twist: how can that be, read carefully, who was it, and what am I. Every story is our own
 // (raadsel-data.js), in Dutch and English. Pure functions, no DOM: the page (raadsel-app.js) and the
 // tests share them.
 import { RAADSELS } from './raadsel-data.js';
@@ -10,20 +10,22 @@ export const RAADSEL_LEVELS = ['makkelijk', 'normaal', 'moeilijk'];
 export const RAADSEL_LABELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk: 'Moeilijk' };
 const LEVEL_NUM = { makkelijk: 1, normaal: 2, moeilijk: 3 };
 
-/** The kind of a riddle as a short heading, per language ("who has it wrong" covers a lie and an honest slip). */
+/** The kind of a riddle as a short heading, per language. Since Mark's mail of 25 Dec 2026 ("geen raadsel, maar
+ *  gewoon vragen") every kind turns on a twist: a situation that seems impossible, a word that changes everything, a
+ *  small slip that gives someone away, a thing that describes itself in disguise. */
 export const KIND = {
-  missing: { nl: 'Wat ontbreekt er?', en: 'What is missing?' },
-  contradiction: { nl: 'Wat klopt er niet?', en: 'What does not add up?' },
-  liar: { nl: 'Wie zit ernaast?', en: 'Who has it wrong?' },
-  why: { nl: 'Hoe kan dat?', en: 'How can that be?' },
+  how: { nl: 'Hoe kan dat?', en: 'How can that be?' },
+  word: { nl: 'Lees goed', en: 'Read carefully' },
+  who: { nl: 'Wie was het?', en: 'Who was it?' },
+  what: { nl: 'Wat ben ik?', en: 'What am I?' },
 };
 
 /** The first hint: a nudge by kind, that names no sentence and no answer. */
 export const NUDGE = {
-  missing: { nl: 'Loop na wat er nodig is, en wat er al is.', en: 'Go over what is needed, and what is already there.' },
-  contradiction: { nl: 'Eén detail botst met hoe de wereld werkt: let op data, tijden en natuur.', en: 'One detail clashes with how the world works: watch dates, times and nature.' },
-  liar: { nl: 'Leg elke bewering naast wat vaststaat in het verhaal.', en: 'Hold each claim up against what the story says for certain.' },
-  why: { nl: 'Er is een gewone verklaring: welk detail lijkt bijzaak?', en: 'There is an ordinary explanation: which detail looks beside the point?' },
+  how: { nl: 'Wat neem je aan zonder dat het er staat? Daar zit de truc.', en: 'What are you assuming that the story never says? That is the trick.' },
+  word: { nl: 'Lees woord voor woord: één klein woord verandert alles.', en: 'Read word by word: one small word changes everything.' },
+  who: { nl: 'Wie weet iets wat hij alleen kan weten als hij het zelf deed?', en: 'Who knows something they could only know if they did it?' },
+  what: { nl: 'Zoek het ene ding waar elke zin op past, ook de vreemdste.', en: 'Look for the one thing every line fits, even the strangest one.' },
 };
 
 /** A level's riddles in a fixed shuffled order (the same on every device). */

@@ -1,3153 +1,3001 @@
 // Raadsel's riddles: our own stories, NL and EN. Every riddle here was written
 // for Cortibo; none is copied or retold from a published collection.
-// Kinds: "missing" (what was forgotten), "contradiction" (which detail cannot
-// be true), "liar" (who is lying), "why" (how can this be true).
-// Levels 1 (easy), 2 (medium), 3 (hard). "key" is the 0-based index of the
-// story sentence that gives the answer away. nl.answer === en.answer, and the
-// options are in the same order in both languages.
+// Rewritten after Mark's mail of 25 Dec 2026 ("geen raadsel, maar gewoon vragen"):
+// every riddle turns on a twist with an aha, never on a fact you need to know.
+// Kinds: "how" (a situation that seems impossible), "word" (one word changes
+// everything), "who" (a small slip gives someone away), "what" (a thing that
+// describes itself in disguise). Levels 1 (easy), 2 (medium), 3 (hard). "key" is
+// the 0-based index of the story sentence that holds the clue. nl.answer ===
+// en.answer, and the options are in the same order in both languages.
 export const RAADSELS = [
   {
     "id": "r001",
-    "kind": "missing",
+    "kind": "how",
     "level": 1,
-    "key": 4,
+    "key": 3,
     "nl": {
-      "title": "Roeien op het meer",
+      "title": "Laatste en toch winnaar",
       "story": [
-        "Joost en Mila huren een roeibootje voor een middag op het meer.",
-        "Ze nemen zwemvesten, broodjes en een fles water mee.",
-        "Mila pakt de riemen en Joost gaat achterin zitten.",
-        "Ze roeien vijf minuten zo hard als ze kunnen.",
-        "Het touw aan de voorkant van de boot staat strak, en de steiger is geen meter verder."
+        "Op de sportdag van school kwam Bram als allerlaatste over de streep.",
+        "Toch kreeg hij de beker en klapte iedereen voor hem.",
+        "Hij had de hele race geen voet aan de grond gezet.",
+        "De andere kinderen hadden juist veel te hard getrapt."
       ],
-      "question": "Wat zijn ze vergeten?",
+      "question": "Hoe kan Bram als laatste toch winnen?",
       "options": [
-        "Hun zwemvesten aantrekken",
-        "De boot losmaken van de steiger",
-        "De riemen goed vastzetten",
-        "Op de wind letten"
+        "De anderen waren een rondje vergeten",
+        "Hij won de prijs voor de mooiste fiets",
+        "Het was een wedstrijd langzaam fietsen",
+        "De snelste kinderen waren te vroeg gestart"
       ],
-      "answer": 1,
-      "explain": "Het strakke touw aan de voorkant zegt het al: de boot ligt nog vast aan de steiger. Hoe hard ze ook roeien, ze komen niet weg."
+      "answer": 2,
+      "explain": "Het was een wedstrijd langzaam fietsen: wie als laatste aankomt zonder een voet aan de grond, wint. De aanwijzing: de anderen trapten ‘te hard’, en dat is alleen fout als langzaam de bedoeling is."
     },
     "en": {
-      "title": "Rowing on the lake",
+      "title": "Last, yet the winner",
       "story": [
-        "Joost and Mila rent a little rowing boat for an afternoon on the lake.",
-        "They bring life jackets, sandwiches and a bottle of water.",
-        "Mila takes the oars and Joost sits at the back.",
-        "They row as hard as they can for five minutes.",
-        "The rope at the front of the boat is pulled tight, and the jetty is not a metre further away."
+        "On the school sports day, Bram was the very last to cross the line.",
+        "Even so, he got the cup and everyone clapped for him.",
+        "He had not put a foot on the ground during the whole race.",
+        "The other children had simply pedalled far too fast."
       ],
-      "question": "What did they forget?",
+      "question": "How can Bram finish last and still win?",
       "options": [
-        "To put on their life jackets",
-        "To untie the boat from the jetty",
-        "To fix the oars in place",
-        "To check the wind"
+        "The others had forgotten a lap",
+        "He won the prize for the nicest bike",
+        "It was a slow-cycling race",
+        "The fastest children had started too early"
       ],
-      "answer": 1,
-      "explain": "The tight rope at the front gives it away: the boat is still tied to the jetty. However hard they row, they are going nowhere."
+      "answer": 2,
+      "explain": "It was a slow-cycling race: whoever arrives last without putting a foot down wins. The clue: the others pedalled ‘too fast’, which is only a mistake when slow is the goal."
     }
   },
   {
     "id": "r002",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 1,
-    "key": 3,
+    "key": 1,
     "nl": {
-      "title": "Limonade in de zon",
+      "title": "Het modderspoor",
       "story": [
-        "Het is een warme middag en Fleur zit op het balkon.",
-        "Ze schenkt een groot glas limonade in.",
-        "Ze laat er vier ijsblokjes in vallen.",
-        "De blokjes zakken meteen naar de bodem en blijven daar liggen.",
-        "Na een kwartier is alles gesmolten en het glas leeg."
+        "Om twaalf uur dweilt mama de keukenvloer, en daarna fietst ze naar de markt.",
+        "Om twee uur lopen er modderige voetstappen van de achterdeur naar de koekjestrommel en de trap op, maar geen enkele terug naar buiten.",
+        "Jesse voetbalt nog steeds in de natte tuin, met laarzen vol bruine prut.",
+        "Noor zit sinds de lunch in de woonkamer te tekenen, en haar witte sokken zijn nog spierwit.",
+        "Kai roept van boven dat hij de hele middag op zijn kamer heeft liggen lezen."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft er koekjes gepakt?",
       "options": [
-        "Het is een warme middag",
-        "Na een kwartier is het glas leeg",
-        "Het ijs smelt binnen een kwartier",
-        "De blokjes zakken naar de bodem"
+        "Jesse, met zijn modderlaarzen",
+        "Noor, die in de woonkamer tekent",
+        "Kai, die op zijn kamer leest",
+        "Jesse en Noor samen"
       ],
-      "answer": 3,
-      "explain": "IJs is lichter dan water en blijft drijven, ook in limonade. Blokjes die naar de bodem zakken en daar blijven liggen, kunnen dus niet."
+      "explain": "Jesse lijkt de dader, maar er loopt geen spoor terug naar buiten: wie binnenkwam, is binnen gebleven. Het spoor gaat de trap op, niet de woonkamer in. Dus was het Kai, die boven zit.",
+      "answer": 2
     },
     "en": {
-      "title": "Lemonade in the sun",
+      "title": "The muddy trail",
       "story": [
-        "It is a warm afternoon and Fleur sits on the balcony.",
-        "She pours herself a tall glass of lemonade.",
-        "She drops in four ice cubes.",
-        "The cubes sink straight to the bottom and stay there.",
-        "After a quarter of an hour everything has melted and the glass is empty."
+        "At twelve Mum mops the kitchen floor, and then she cycles to the market.",
+        "At two there are muddy footprints from the back door to the biscuit tin and up the stairs, but none back outside.",
+        "Jesse is still playing football in the wet garden, in boots covered with brown mud.",
+        "Noor has been drawing in the living room since lunch, and her white socks are still spotless.",
+        "Kai calls from upstairs that he has been lying in his room reading all afternoon."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who took the biscuits?",
       "options": [
-        "It is a warm afternoon",
-        "The glass is empty after fifteen minutes",
-        "The ice melts within fifteen minutes",
-        "The cubes sink to the bottom"
+        "Jesse, with his muddy boots",
+        "Noor, drawing in the living room",
+        "Kai, reading in his room",
+        "Jesse and Noor together"
       ],
-      "answer": 3,
-      "explain": "Ice is lighter than water and floats, in lemonade too. Cubes that sink and stay at the bottom are impossible."
+      "explain": "Jesse looks guilty, but no track leads back outside: whoever came in stayed in. The trail goes up the stairs, not into the living room. So it was Kai, who is upstairs.",
+      "answer": 2
     }
   },
   {
     "id": "r003",
-    "kind": "liar",
+    "kind": "what",
     "level": 1,
-    "key": 0,
+    "key": 2,
     "nl": {
-      "title": "De gebroken vaas",
+      "title": "Lucht op de grond",
       "story": [
-        "Op zondagmiddag valt in de hele straat drie uur lang de stroom uit.",
-        "Als Ingrid thuiskomt, ligt haar vaas in scherven op de vloer.",
-        "Huisgenoot Bas zegt: ‘Ik lag boven te slapen en heb niks gehoord.’",
-        "Wim zegt: ‘Ik zat de hele middag voor de tv, dus ik heb niks gemerkt.’",
-        "Lot zegt: ‘Ik was de hele middag bij mijn moeder.’",
-        "Joy zegt: ‘Ik was aan het hardlopen in het park.’"
+        "De lucht heeft mij gemaakt, maar ik lig op de grond.",
+        "Kinderlaarzen houden van mij, ouders veel minder.",
+        "Ik draag de hele hemel met alle wolken, en toch stamp je er zo doorheen.",
+        "Als de zon doorbreekt, krimp ik tot er niets van me over is."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Wim",
-        "Bas",
-        "Lot",
-        "Joy"
+        "Modder",
+        "Een plas",
+        "Sneeuw",
+        "Een spiegel"
       ],
-      "answer": 0,
-      "explain": "Die middag was er drie uur lang geen stroom in de straat. Wim kan dus niet de hele middag tv hebben gekeken."
+      "answer": 1,
+      "explain": "Regen maakt hem en de zon droogt hem op, maar de sleutel is de hemel die erin ligt: een plas spiegelt de wolken en toch stamp je erdoorheen. Modder en sneeuw spiegelen niet, en geen lucht maakt een spiegel."
     },
     "en": {
-      "title": "The broken vase",
+      "title": "Sky on the ground",
       "story": [
-        "On Sunday afternoon the power goes off in the whole street for three hours.",
-        "When Ingrid gets home, her vase lies in pieces on the floor.",
-        "Her housemate Bas says: ‘I was asleep upstairs and heard nothing.’",
-        "Wim says: ‘I was watching the television all afternoon, so I didn’t notice a thing.’",
-        "Lot says: ‘I was at my mother’s all afternoon.’",
-        "Joy says: ‘I was out running in the park.’"
+        "The sky made me, but I lie on the ground.",
+        "Children's boots love me, parents a lot less.",
+        "I hold the whole sky, clouds and all, and yet you can stamp right through it.",
+        "When the sun breaks through, I shrink until nothing is left of me."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Wim",
-        "Bas",
-        "Lot",
-        "Joy"
+        "Mud",
+        "A puddle",
+        "Snow",
+        "A mirror"
       ],
-      "answer": 0,
-      "explain": "That afternoon the street had no power for three hours. Wim cannot have watched the television all afternoon."
+      "answer": 1,
+      "explain": "Rain makes it and the sun dries it up, but the key is the sky lying in it: a puddle reflects the clouds, yet you can stamp right through. Mud and snow don't reflect, and no sky ever made a mirror."
     }
   },
   {
     "id": "r004",
-    "kind": "why",
+    "kind": "how",
     "level": 1,
     "key": 3,
     "nl": {
-      "title": "Lezen in het donker",
+      "title": "Hond op de muur",
       "story": [
-        "Femke woont alleen en komt elke avond in bed een hoofdstuk verder in haar boek.",
-        "Het is een nieuw boek dat ze nog nooit gelezen heeft.",
-        "Ze slaat nooit een bladzijde om en veegt nooit over een scherm.",
-        "Haar ogen zijn dicht en haar handen liggen onder het dekbed.",
-        "Toch weet ze de volgende ochtend precies wat er gebeurd is."
+        "Op de slaapkamermuur van Ilse liep een grote hond met lange oren.",
+        "Hij deed zijn bek open en dicht en blafte zelfs een beetje.",
+        "Er was geen hond in huis, en Ilse lag giechelend onder haar dekbed.",
+        "Toen opa naast de leeslamp moest niezen, viel de hond ineens in tweeën."
       ],
       "question": "Hoe kan dat?",
       "options": [
-        "Ze leest op een e-reader",
-        "Haar partner leest voor",
-        "Ze luistert naar een luisterboek",
-        "Ze kent het boek uit haar hoofd"
+        "Er hing een poster van een hond",
+        "Een nachtlampje toverde een hond op de muur",
+        "Het was de schaduw van de buurhond",
+        "Opa maakte de hond met zijn handen"
       ],
-      "answer": 2,
-      "explain": "Met haar ogen dicht en haar handen onder het dekbed kan ze niet lezen of vegen. Ze woont alleen, dus niemand leest voor: ze luistert naar een luisterboek."
+      "answer": 3,
+      "explain": "Opa maakte met zijn handen een schaduwhond in het licht van de leeslamp en blafte er zelf bij. Toen hij niesde, gingen zijn handen uit elkaar en viel de hond in tweeën."
     },
     "en": {
-      "title": "Reading in the dark",
+      "title": "Dog on the wall",
       "story": [
-        "Femke lives alone and gets through a chapter of her book in bed every evening.",
-        "It is a new book that she has never read before.",
-        "She never turns a page and never swipes a screen.",
-        "Her eyes are closed and her hands are under the duvet.",
-        "Yet the next morning she knows exactly what happened."
+        "A big dog with long ears walked across Ilse's bedroom wall.",
+        "It opened and closed its mouth and even barked a little.",
+        "There was no dog in the house, and Ilse lay giggling under her duvet.",
+        "When Grandpa sneezed next to the reading lamp, the dog suddenly fell in two."
       ],
-      "question": "How can this be?",
+      "question": "How can that be?",
       "options": [
-        "She reads on an e-reader",
-        "Her partner reads to her",
-        "She listens to an audiobook",
-        "She knows the book by heart"
+        "There was a poster of a dog",
+        "A night light projected a dog on the wall",
+        "It was the shadow of the neighbours' dog",
+        "Grandpa made the dog with his hands"
       ],
-      "answer": 2,
-      "explain": "With her eyes closed and her hands under the duvet, she cannot read or swipe. She lives alone, so nobody reads to her: she is listening to an audiobook."
+      "answer": 3,
+      "explain": "Grandpa made a shadow dog with his hands in the light of the reading lamp and did the barking himself. When he sneezed, his hands came apart and the dog fell in two."
     }
   },
   {
     "id": "r005",
-    "kind": "missing",
+    "kind": "word",
     "level": 1,
-    "key": 4,
+    "key": 1,
     "nl": {
-      "title": "Een pakje voor oma",
+      "title": "Nul punten",
       "story": [
-        "Ruben koopt een mooie sjaal voor de verjaardag van zijn oma.",
-        "Hij vouwt een doos, plakt hem stevig dicht en schrijft het adres erop.",
-        "Op het postkantoor betaalt hij de verzendkosten.",
-        "Twee dagen later belt oma: ‘Wat een prachtige doos, jongen.’",
-        "‘Maar waarom zat er alleen vulpapier in?’"
+        "Bij de quiz van zaterdagavond levert elk goed antwoord één punt op.",
+        "Fenna weet het antwoord op elke vraag, en roept het zelfs nog vóór de deelnemers.",
+        "Toch heeft ze aan het eind nul punten.",
+        "Ze is er helemaal niet verdrietig om en pakt nog een handje chips."
       ],
-      "question": "Wat is Ruben vergeten?",
+      "question": "Waarom heeft Fenna nul punten?",
       "options": [
-        "Een postzegel",
-        "Het adres",
-        "De sjaal zelf",
-        "Plakband"
+        "Ze kijkt thuis op de bank naar de quiz",
+        "Ze drukte steeds te laat op de knop",
+        "De quizmaster telde haar punten niet goed",
+        "Alleen de laatste ronde telt mee"
       ],
-      "answer": 2,
-      "explain": "De doos kwam aan, dus adres en porto waren in orde. Maar oma vond alleen vulpapier: de sjaal zat er niet in."
+      "answer": 0,
+      "explain": "Lees goed: Fenna roept haar antwoorden vóór de deelnemers. Zij is dus zelf geen deelnemer. Ze kijkt thuis naar de quiz, en wie thuis meekijkt, krijgt geen punten."
     },
     "en": {
-      "title": "A parcel for Gran",
+      "title": "Zero points",
       "story": [
-        "Ruben buys a lovely scarf for his gran’s birthday.",
-        "He folds a box, tapes it firmly shut and writes the address on it.",
-        "At the post office he pays the postage.",
-        "Two days later Gran rings: ‘What a beautiful box, dear.’",
-        "‘But why was there only packing paper inside?’"
+        "In the Saturday night quiz, every correct answer is worth one point.",
+        "Fenna knows the answer to every question, and even calls it out before the contestants do.",
+        "Still, she ends with zero points.",
+        "She isn't sad at all and grabs another handful of crisps."
       ],
-      "question": "What did Ruben forget?",
+      "question": "Why does Fenna have zero points?",
       "options": [
-        "A stamp",
-        "The address",
-        "The scarf itself",
-        "Tape"
+        "She is watching it at home on the sofa",
+        "She kept pressing the button too late",
+        "The quizmaster counted her points wrong",
+        "Only the last round counts"
       ],
-      "answer": 2,
-      "explain": "The box arrived, so the address and postage were fine. But Gran found only packing paper: the scarf was never put in."
+      "answer": 0,
+      "explain": "Read carefully: Fenna calls out her answers before the contestants. So she is not a contestant herself. She is watching at home, and viewers at home score no points."
     }
   },
   {
     "id": "r006",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 1,
     "key": 2,
     "nl": {
-      "title": "Familiefoto",
+      "title": "De rare hap",
       "story": [
-        "Lieke laat een foto van haar familie zien.",
-        "‘Dit is mijn tweelingbroer Sem,’ zegt ze.",
-        "‘Hij is twee jaar ouder dan ik, dus hij mocht altijd langer opblijven.’",
-        "‘En dit is ons kleine zusje, zij is pas zeven.’"
+        "Sanne laat iedereen trots het gat zien waar gisteren haar voortand nog zat.",
+        "'s Middags ligt er in de fruitschaal een appel met een hap eruit.",
+        "Het is een kleine hap, maar net naast het midden staat een smal randje appel overeind.",
+        "Jelle, die altijd honger heeft, zegt dat hij net een boterham heeft gehad.",
+        "Kleine Ole kan net bij de fruitschaal en zegt dat hij niks heeft gedaan."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft een hap uit de appel genomen?",
       "options": [
-        "Een tweeling die twee jaar scheelt",
-        "Een zusje van zeven",
-        "Langer mogen opblijven",
-        "Een foto van de familie"
+        "Sanne, die trots rondloopt",
+        "Jelle, die altijd honger heeft",
+        "Ole, die net bij de schaal kan",
+        "Mama, die het zelf vergeten is"
       ],
-      "answer": 0,
-      "explain": "Een tweeling wordt vlak na elkaar geboren en scheelt geen twee jaar. ‘Twee jaar ouder’ kan dus niet kloppen."
+      "explain": "Kijk naar het randje net naast het midden van de hap. Daar heeft geen tand gebeten, en precies daar mist Sanne sinds gisteren één voortand. De hap is klein, maar alleen Sanne heeft een gat.",
+      "answer": 0
     },
     "en": {
-      "title": "Family photo",
+      "title": "The odd bite",
       "story": [
-        "Lieke shows a photo of her family.",
-        "‘This is my twin brother Sem,’ she says.",
-        "‘He’s two years older than me, so he was always allowed to stay up later.’",
-        "‘And this is our little sister, she’s only seven.’"
+        "Sanne proudly shows everyone the gap where her front tooth was until yesterday.",
+        "In the afternoon there is an apple in the fruit bowl with a bite taken out of it.",
+        "It is a small bite, but just off the middle a thin ridge of apple is still standing.",
+        "Jelle, who is always hungry, says he has just had a sandwich.",
+        "Little Ole can just reach the fruit bowl and says he didn't do anything."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who took a bite out of the apple?",
       "options": [
-        "Twins two years apart",
-        "A little sister aged seven",
-        "Being allowed to stay up later",
-        "A photo of the family"
+        "Sanne, who is walking around proudly",
+        "Jelle, who is always hungry",
+        "Ole, who can just reach the bowl",
+        "Mum, who forgot she did it"
       ],
-      "answer": 0,
-      "explain": "Twins are born moments apart, not two years. ‘Two years older’ cannot be right."
+      "explain": "Look at the ridge just off the middle of the bite. No tooth bit there, and that is exactly where Sanne has been missing a front tooth since yesterday. The bite is small, but only Sanne has a gap.",
+      "answer": 0
     }
   },
   {
     "id": "r007",
-    "kind": "liar",
+    "kind": "what",
     "level": 1,
-    "key": 0,
+    "key": 3,
     "nl": {
-      "title": "Een natte zaterdag",
+      "title": "Op zijn kop",
       "story": [
-        "Op zaterdag regent het van de vroege ochtend tot laat in de avond.",
-        "Op maandag vertellen vier collega’s wat ze dat weekend deden.",
-        "Anouk: ‘Ik heb zaterdag de hele dag puzzels gemaakt.’",
-        "Ben: ‘Ik ben zaterdag naar het zwembad geweest.’",
-        "Dirk: ‘Ik heb zaterdag mijn keuken geverfd.’",
-        "Cas: ‘Ik heb zaterdagmiddag uren in het park in de zon gelegen.’"
+        "Het hele jaar door sta ik stil op een plank, met een rustig tafereeltje achter mijn heldere ronde wand.",
+        "Zelfs op de heetste dag in juli blijf ik van buiten droog en koel om aan te raken.",
+        "Binnenin beweegt er niets totdat iemand mij optilt en mijn hele wereld op zijn kop zet.",
+        "Zodra ze mij weer neerzetten, valt er midden in de zomer een stille winter over alles binnenin."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Anouk",
-        "Ben",
-        "Dirk",
-        "Cas"
+        "Een sneeuwbol",
+        "Een zandloper",
+        "Een schip in een fles",
+        "Een glazen presse-papier"
       ],
-      "answer": 3,
-      "explain": "Het regende zaterdag de hele dag. In de zon liggen in het park kan dus niet: Cas liegt."
+      "answer": 0,
+      "explain": "Na het omkeren valt er zelfs midden in de zomer sneeuw over het tafereeltje achter de ronde glazen wand: een sneeuwbol."
     },
     "en": {
-      "title": "A wet Saturday",
+      "title": "Upside down",
       "story": [
-        "On Saturday it rains from early morning until late at night.",
-        "On Monday, four colleagues say what they did that weekend.",
-        "Anouk: ‘I did puzzles all day on Saturday.’",
-        "Ben: ‘I went to the swimming pool on Saturday.’",
-        "Dirk: ‘I painted my kitchen on Saturday.’",
-        "Cas: ‘I lay in the sun in the park for hours on Saturday afternoon.’"
+        "All year long I sit quietly on a shelf, keeping a tiny still scene behind my clear round wall.",
+        "Even on the hottest day in July, I stay dry on the outside and cool to the touch.",
+        "Nothing inside me stirs until someone lifts me up and turns my whole world upside down.",
+        "The moment they set me down again, a silent winter falls over everything inside, even in midsummer."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Anouk",
-        "Ben",
-        "Dirk",
-        "Cas"
+        "A snow globe",
+        "An hourglass",
+        "A ship in a bottle",
+        "A glass paperweight"
       ],
-      "answer": 3,
-      "explain": "It rained all day on Saturday. Lying in the sun in the park is impossible: Cas is lying."
+      "answer": 0,
+      "explain": "After being turned over, snow falls on the little scene behind the round glass wall, even in midsummer: a snow globe."
     }
   },
   {
     "id": "r008",
-    "kind": "why",
+    "kind": "how",
     "level": 1,
     "key": 3,
     "nl": {
-      "title": "Weinig verjaardagen",
+      "title": "Regen in de zon",
       "story": [
-        "Noor is geboren in het jaar 2000.",
-        "Dit jaar is ze 26 geworden.",
-        "Toch heeft ze haar verjaardag pas zes keer op de echte datum gevierd.",
-        "Haar geboortedag staat de meeste jaren niet eens op de kalender."
+        "Op zaterdagochtend stopt mama met haar modderige auto pal achter een blauw busje naast het tankstation.",
+        "Ze klapt beide zijspiegels in, draait alle ramen dicht, zet de motor uit en laat het stuur los.",
+        "Drie minuten lang glijdt de auto langzaam vooruit door kletterend water, terwijl de lucht buiten strakblauw is.",
+        "Wanneer de auto weer het zonlicht in rolt, klapt mama de spiegels uit en zijn alle modderstrepen verdwenen."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe reed de auto door kletterend water op een zonnige dag?",
       "options": [
-        "Ze was vaak op reis",
-        "Ze is jarig op 29 februari",
-        "Ze viert het altijd later",
-        "Haar ouders vergaten het"
+        "Ze staken de rivier over met een veerpont",
+        "Ze reden door een automatische wasstraat",
+        "Een sleepwagen trok hen door een natte tunnel",
+        "Een kapotte buis spoot water in een garage"
       ],
       "answer": 1,
-      "explain": "Noor is jarig op 29 februari, en die dag bestaat alleen in schrikkeljaren. Na 2000 waren dat 2004, 2008, 2012, 2016, 2020 en 2024: zes keer."
+      "explain": "Naast het tankstation klapte mama haar spiegels in en zette de motor uit. Toen alle modder verdwenen was, bleek het een wasstraat."
     },
     "en": {
-      "title": "Few birthdays",
+      "title": "Rain in the sun",
       "story": [
-        "Noor was born in the year 2000.",
-        "This year she turned 26.",
-        "Yet she has celebrated her birthday on the actual date only six times.",
-        "In most years, her birthday is not even on the calendar."
+        "On Saturday morning, Mum stops her muddy car right behind a blue van next to the petrol station.",
+        "She folds in both side mirrors, closes every window, switches off the engine and lets go of the wheel.",
+        "For three minutes the car glides slowly forward through pouring water, even though the sky outside is cloudless.",
+        "When the car rolls back into the sunlight, Mum unfolds the mirrors and every muddy streak has vanished."
       ],
-      "question": "How can this be?",
+      "question": "How did the car move through pouring water on a sunny day?",
       "options": [
-        "She was often travelling",
-        "Her birthday is 29 February",
-        "She always celebrates late",
-        "Her parents kept forgetting"
+        "They crossed a river on a car ferry",
+        "They went through an automatic car wash",
+        "A tow truck pulled them through a wet tunnel",
+        "A burst pipe sprayed water in a car park"
       ],
       "answer": 1,
-      "explain": "Noor was born on 29 February, a day that only exists in leap years. Since 2000 those were 2004, 2008, 2012, 2016, 2020 and 2024: six times."
+      "explain": "Next to the petrol station, Mum folded the mirrors and shut off the engine. Rolling out spotless shows it was a car wash."
     }
   },
   {
     "id": "r009",
-    "kind": "missing",
+    "kind": "word",
     "level": 1,
-    "key": 1,
+    "key": 2,
     "nl": {
-      "title": "Plat brood",
+      "title": "Klaar voor de post",
       "story": [
-        "Mees wil voor het eerst zelf brood bakken.",
-        "Hij mengt bloem, water, zout en een scheutje olie.",
-        "Hij kneedt het deeg tien minuten en zet de kom naast de warme kachel.",
-        "Na twee uur is het deeg nog precies even groot."
+        "Op maandagavond schrijft Niels aan zijn bureau een vrolijke verjaardagskaart voor zijn opa.",
+        "Hij vult het adres foutloos in, plakt een nieuwe postzegel op de envelop en laat hem daar klaarliggen.",
+        "De volgende ochtend grist mama voor haar werk alle enveloppen van de keukentafel mee en doet ze in de brievenbus.",
+        "De rest van de post wordt een dag later al bezorgd, maar bij opa valt de hele week geen kaart op de mat."
       ],
-      "question": "Wat is Mees vergeten?",
+      "question": "Waarom kreeg opa die hele week geen kaart van Niels?",
       "options": [
-        "Gist",
-        "Meer zout",
-        "Een warme plek",
-        "Langer kneden"
+        "De nieuwe postzegel liet onderweg los",
+        "De envelop bleef haken in de brievenbus",
+        "De kaart bleef op zijn bureau liggen",
+        "De postbode bezorgde hem bij de buren"
       ],
-      "answer": 0,
-      "explain": "In het rijtje ingrediënten ontbreekt gist. Zonder gist rijst het deeg niet, hoe warm het ook staat."
+      "answer": 2,
+      "explain": "Niels schreef de kaart aan zijn bureau en liet hem daar liggen. Mama nam alleen de enveloppen van de keukentafel mee, dus zijn kaart ging nooit op de post."
     },
     "en": {
-      "title": "Flat bread",
+      "title": "Ready for the post",
       "story": [
-        "Mees wants to bake his own bread for the first time.",
-        "He mixes flour, water, salt and a splash of oil.",
-        "He kneads the dough for ten minutes and puts the bowl next to the warm stove.",
-        "Two hours later the dough is still exactly the same size."
+        "On Monday evening, Niels sits at his desk writing a cheerful birthday card for his grandpa.",
+        "He fills in the address with no mistakes, sticks a new stamp on the envelope, and leaves it ready there.",
+        "The next morning, Mum grabs all the envelopes from the kitchen table before work and drops them in the postbox.",
+        "The rest of the post is delivered the very next day, yet all week no card lands on Grandpa's doormat."
       ],
-      "question": "What did Mees forget?",
+      "question": "Why did Grandpa get no card from Niels all week?",
       "options": [
-        "Yeast",
-        "More salt",
-        "A warm spot",
-        "Longer kneading"
+        "The new stamp came loose on the way",
+        "The envelope got stuck in the postbox",
+        "The card stayed behind on his desk",
+        "The postman delivered it next door"
       ],
-      "answer": 0,
-      "explain": "The list of ingredients has no yeast. Without yeast the dough will not rise, however warm it is."
+      "answer": 2,
+      "explain": "Niels wrote the card at his desk and left it ready there. Mum only took the envelopes from the kitchen table, so his card was never posted."
     }
   },
   {
     "id": "r010",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 1,
-    "key": 3,
+    "key": 4,
     "nl": {
-      "title": "De keukenklok",
+      "title": "Zout in de suiker",
       "story": [
-        "Oom Hans heeft in zijn keuken een digitale klok met grote rode cijfers.",
-        "Op een middag stoot de kat hem van de plank.",
-        "De klok valt kapot op de tegels.",
-        "‘Kijk,’ zegt Hans, ‘de wijzers zijn blijven staan op kwart over drie.’"
+        "Op 1 april schept papa twee lepels suiker in zijn koffie, neemt een slok en trekt een vies gezicht: zout!",
+        "Anouk, nog in pyjama, giert het uit en valt bijna van haar stoel.",
+        "Luuk zegt dat hij sinds gisteravond niet meer in de keuken is geweest.",
+        "Mama zegt dat ze vanochtend alleen de vaatwasser heeft uitgeruimd.",
+        "Floor, die altijd twee lepels suiker in haar thee doet, drinkt hem vandaag zonder: 'Ik minder een beetje.'"
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft de suiker verwisseld voor zout?",
       "options": [
-        "Een kat op de plank",
-        "Een klok met rode cijfers",
-        "Wijzers die blijven staan",
-        "De klok die kapotvalt"
+        "Anouk, die zo hard moet lachen",
+        "Luuk, die niet in de keuken kwam",
+        "Mama, die de vaatwasser uitruimde",
+        "Floor, die vandaag geen suiker neemt"
       ],
-      "answer": 2,
-      "explain": "Een digitale klok heeft cijfers, geen wijzers. Dat Hans de wijzers ziet stilstaan, kan dus niet."
+      "answer": 3,
+      "explain": "Let op wat Floor doet. Ze neemt altijd suiker, maar juist vandaag slaat ze die over. Dat doe je alleen als je al weet dat er zout in de suikerpot zit."
     },
     "en": {
-      "title": "The kitchen clock",
+      "title": "Salt in the sugar",
       "story": [
-        "Uncle Hans has a digital clock with big red numbers in his kitchen.",
-        "One afternoon the cat knocks it off the shelf.",
-        "The clock smashes on the tiles.",
-        "‘Look,’ says Hans, ‘the hands stopped at a quarter past three.’"
+        "On the first of April, Dad stirs two spoons of sugar into his coffee, takes a sip and pulls a face: salt!",
+        "Anouk, still in her pyjamas, laughs so hard she nearly falls off her chair.",
+        "Luuk says he hasn't been in the kitchen since last night.",
+        "Mum says she only emptied the dishwasher this morning.",
+        "Floor, who always takes two spoons of sugar in her tea, drinks it without today: 'I'm cutting down a bit.'"
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who swapped the sugar for salt?",
       "options": [
-        "A cat on the shelf",
-        "A clock with red numbers",
-        "Hands that stopped",
-        "The clock breaking"
+        "Anouk, who is laughing so hard",
+        "Luuk, who stayed out of the kitchen",
+        "Mum, who emptied the dishwasher",
+        "Floor, who skips the sugar today"
       ],
-      "answer": 2,
-      "explain": "A digital clock has numbers, not hands. Hans cannot see its hands standing still."
+      "answer": 3,
+      "explain": "Watch what Floor does. She always takes sugar, yet today of all days she skips it. You only do that if you already know there is salt in the sugar bowl."
     }
   },
   {
     "id": "r011",
-    "kind": "liar",
+    "kind": "what",
     "level": 1,
-    "key": 0,
+    "key": 3,
     "nl": {
-      "title": "De verdwenen taart",
+      "title": "Aan de ketting",
       "story": [
-        "Het kantoor van Vera heeft vier verdiepingen, meer niet.",
-        "Om drie uur is de verjaardagstaart uit de keuken verdwenen.",
-        "Kim zegt: ‘Ik zat toen in een overleg op de tweede verdieping.’",
-        "Lars zegt: ‘Ik zat te bellen in de kantine.’",
-        "Mo zegt: ‘Ik zat te werken op de vijfde verdieping.’",
-        "Noa zegt: ‘Ik was even boodschappen doen.’"
+        "Ik heb vier wielen, maar geen motor en geen stuur.",
+        "Elke dag word ik volgeladen met eten, en ik proef er nooit iets van.",
+        "Het grootste deel van de dag sta ik vast aan mijn broers, in een lange rij.",
+        "Pas als iemand een munt in mij stopt, laat ik los en volg ik waar je duwt."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Kim",
-        "Mo",
-        "Lars",
-        "Noa"
+        "Een winkelwagen",
+        "Een kinderwagen",
+        "Een bolderkar",
+        "Een rolkoffer"
       ],
-      "answer": 1,
-      "explain": "Het gebouw heeft maar vier verdiepingen. Een vijfde verdieping bestaat niet, dus Mo liegt."
+      "answer": 0,
+      "explain": "Vier wielen en duwen passen ook bij een kinderwagen. De munt maakt het af: een winkelwagen staat vast aan de andere tot je er een munt in stopt, en volgt je daarna door de supermarkt."
     },
     "en": {
-      "title": "The missing cake",
+      "title": "On a chain",
       "story": [
-        "Vera’s office building has four floors, no more.",
-        "At three o’clock the birthday cake disappears from the kitchen.",
-        "Kim says: ‘I was in a meeting on the second floor.’",
-        "Lars says: ‘I was on the phone in the canteen.’",
-        "Mo says: ‘I was working on the fifth floor.’",
-        "Noa says: ‘I had popped out to the shops.’"
+        "I have four wheels, but no engine and no steering wheel.",
+        "Every day I'm loaded up with food, and I never taste a bite.",
+        "Most of the day I'm chained to my brothers in a long row.",
+        "Only when someone puts a coin in me do I let go and follow wherever you push."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Kim",
-        "Mo",
-        "Lars",
-        "Noa"
+        "A shopping trolley",
+        "A pram",
+        "A pull-along wagon",
+        "A wheeled suitcase"
       ],
-      "answer": 1,
-      "explain": "The building has only four floors. There is no fifth floor, so Mo is lying."
+      "answer": 0,
+      "explain": "Four wheels and pushing also fit a pram. The coin settles it: a shopping trolley stays chained to the others until you put a coin in, then follows you round the supermarket."
     }
   },
   {
     "id": "r012",
-    "kind": "why",
+    "kind": "how",
     "level": 1,
     "key": 3,
     "nl": {
-      "title": "Goedemorgen, mam",
+      "title": "Meteen weer buiten",
       "story": [
-        "Elke avond om elf uur gaat Inge naar bed.",
-        "Precies dan piept haar telefoon: ‘Goedemorgen, mam!’",
-        "Haar dochter Eva is niet in de war en werkt geen nachtdiensten.",
-        "Eva woont sinds een jaar in Australië."
+        "Bij de ingang van het grote hotel stapt de kleine Stijn voor zijn vader uit tussen twee glanzende glasplaten.",
+        "Hij blijft in hetzelfde tempo recht vooruit lopen zonder ook maar één keer stil te staan of om te keren.",
+        "Hij bereikt de receptie niet, loopt geen gang in en raakt geen enkele deurklink aan.",
+        "Toch stapt Stijn zes seconden later weer recht de stoep op, precies naast zijn lachende vader."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe kwam Stijn weer op de stoep zonder om te keren?",
       "options": [
-        "Eva maakt een grapje",
-        "Eva stuurt het per ongeluk",
-        "Eva’s telefoon loopt verkeerd",
-        "Bij Eva is het dan ochtend"
+        "Zijn vader liep snel naar de zij-uitgang",
+        "Een glazen galerij boog langs de gevel terug",
+        "Hij liep een heel rondje in de draaideur",
+        "Een korte rolband bracht hem weer naar buiten"
       ],
-      "answer": 3,
-      "explain": "In Australië is het veel later op de dag dan bij ons. Als Inge om elf uur ’s avonds naar bed gaat, staat Eva daar net op."
+      "answer": 2,
+      "explain": "Stijn stapte tussen de glasplaten van de hotelingang en bleef doorlopen. Zes seconden later stond hij naast zijn vader: hij liep rond in de draaideur."
     },
     "en": {
-      "title": "Good morning, Mum",
+      "title": "Straight back outside",
       "story": [
-        "Every night at eleven, Inge goes to bed.",
-        "Right then her phone beeps: ‘Good morning, Mum!’",
-        "Her daughter Eva is not confused and does not work nights.",
-        "Eva moved to Australia a year ago."
+        "At the entrance of the big hotel, little Stijn steps ahead of his dad between two gleaming glass panels.",
+        "He keeps walking steadily forward at the same pace without ever stopping or turning around.",
+        "He never reaches the reception desk, enters no hallway and never touches a single door handle.",
+        "Yet six seconds later, Stijn steps straight back onto the pavement right beside his laughing dad."
       ],
-      "question": "How can this be?",
+      "question": "How did Stijn end up back outside without turning around?",
       "options": [
-        "Eva is joking",
-        "Eva sends it by mistake",
-        "Eva’s phone clock is wrong",
-        "It is morning where Eva lives"
+        "His dad walked quickly to the side exit",
+        "A curved glass porch looped back outside",
+        "He walked full circle in a revolving door",
+        "A short moving walkway carried him back out"
       ],
-      "answer": 3,
-      "explain": "Australia is many hours ahead of Europe. When Inge goes to bed at eleven at night, Eva is just getting up."
+      "answer": 2,
+      "explain": "Stijn stepped between the glass panels at the hotel entrance and kept walking. Emerging beside his dad six seconds later means he stayed in the revolving door."
     }
   },
   {
     "id": "r013",
-    "kind": "missing",
+    "kind": "word",
     "level": 1,
-    "key": 1,
+    "key": 3,
     "nl": {
-      "title": "Taart voor iedereen",
+      "title": "Duwen",
       "story": [
-        "Saar viert haar verjaardag en heeft een grote taart gebakken.",
-        "Ze telt haar gasten: het zijn er precies tien.",
-        "Ze snijdt de taart in tien gelijke stukken.",
-        "Als iedereen een stuk heeft, kijkt ze naar haar eigen bordje.",
-        "Dat is leeg."
+        "Op de deur van de bakker staat in grote letters: duwen.",
+        "Toch trekt Lisa de deur naar zich toe, en hij gaat gewoon open.",
+        "De deur is niet kapot en draait maar één kant op.",
+        "Lisa heeft haar brood al onder haar arm."
       ],
-      "question": "Wat is Saar vergeten?",
+      "question": "Waarom moet Lisa trekken?",
       "options": [
-        "Een mes",
-        "Bordjes voor de gasten",
-        "Slagroom",
-        "Zichzelf meetellen"
+        "De deur zwaait beide kanten op",
+        "Ze gaat de winkel uit",
+        "Ze leest het bordje niet goed",
+        "De bakker deed hem voor haar open"
       ],
-      "answer": 3,
-      "explain": "Saar telde alleen haar gasten. Zelf at ze ook mee, dus ze had elf stukken nodig."
+      "answer": 1,
+      "explain": "Lees goed: Lisa heeft haar brood al onder haar arm, dus ze staat binnen en gaat naar buiten. Duwen geldt voor wie binnenkomt. Van binnenuit moet je dezelfde deur juist trekken."
     },
     "en": {
-      "title": "Cake for everyone",
+      "title": "Push",
       "story": [
-        "Saar is celebrating her birthday and has baked a big cake.",
-        "She counts her guests: exactly ten.",
-        "She cuts the cake into ten equal slices.",
-        "When everyone has a slice, she looks at her own plate.",
-        "It is empty."
+        "On the baker's door it says in big letters: push.",
+        "Yet Lisa pulls the door towards her, and it opens just fine.",
+        "The door isn't broken and only swings one way.",
+        "Lisa already has her bread under her arm."
       ],
-      "question": "What did Saar forget?",
+      "question": "Why does Lisa have to pull?",
       "options": [
-        "A knife",
-        "Plates for the guests",
-        "Whipped cream",
-        "To count herself"
+        "The door swings both ways",
+        "She is leaving the shop",
+        "She misreads the sign",
+        "The baker opened it for her"
       ],
-      "answer": 3,
-      "explain": "Saar only counted her guests. She wanted a slice too, so she needed eleven."
+      "answer": 1,
+      "explain": "Read carefully: Lisa already has her bread under her arm, so she is inside and on her way out. Push is for people coming in. From the inside you pull the same door."
     }
   },
   {
     "id": "r014",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 1,
-    "key": 3,
+    "key": 4,
     "nl": {
-      "title": "Vroeg op het strand",
+      "title": "De verdwenen pizza",
       "story": [
-        "Ruben en Lies kamperen in de duinen, vlak achter het strand.",
-        "Vanuit hun tent kijken ze recht naar het westen, over zee.",
-        "Ze zetten de wekker op vijf uur.",
-        "Met een kop koffie zien ze de zon uit de zee opkomen."
+        "Op vrijdagavond laat papa twee koude stukken kaaspizza in de doos op het aanrecht liggen voordat hij de hond uitlaat.",
+        "Als hij terugkomt is één stuk verdwenen, maar niemand in de woonkamer geeft toe in de keuken te zijn geweest.",
+        "Mama eet altijd met mes en vork en Bram doet overal ketchup op.",
+        "Isa laat altijd haar broodkorsten liggen en opa warmt kliekjes altijd op in de oven.",
+        "Papa voelt aan de koude oven, ziet geen vuile borden of ketchup en ontdekt boven in de vuilnisbak één krom bruin randje."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft het stuk koude pizza stiekem opgegeten?",
       "options": [
-        "Kamperen in de duinen",
-        "De zon die uit zee opkomt",
-        "Een wekker om vijf uur",
-        "Koffie op het strand"
+        "Mama, die altijd met mes en vork eet",
+        "Bram, die overal ketchup op doet",
+        "Isa, die altijd haar broodkorsten laat liggen",
+        "Opa, die kliekjes altijd opwarmt"
       ],
-      "answer": 1,
-      "explain": "De zon komt op in het oosten. Aan een kust met de zee in het westen komt hij boven het land op, niet uit de zee."
+      "answer": 2,
+      "explain": "De oven was koud en er was geen vuile vaat, maar boven in de bak lag één pizzakorst. Dat past precies bij Isa, die korsten laat liggen."
     },
     "en": {
-      "title": "Early on the beach",
+      "title": "The missing pizza",
       "story": [
-        "Ruben and Lies are camping in the dunes, just behind the beach.",
-        "From their tent they look due west, out to sea.",
-        "They set their alarm for five o’clock.",
-        "With a cup of coffee, they watch the sun rise out of the sea."
+        "On Friday evening, Dad leaves two cold slices of cheese pizza in the box on the counter before walking the dog.",
+        "When he returns, one slice has vanished, yet nobody in the lounge admits going into the kitchen.",
+        "Mum always eats with a knife and fork, and Bram puts ketchup on everything.",
+        "Isa always leaves her bread crusts behind, and Grandpa always reheats leftovers in the oven.",
+        "Dad feels the cold oven, sees no dirty plates or ketchup and spots one curved brown strip lying on top of the bin."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who secretly ate the cold slice of pizza?",
       "options": [
-        "Camping in the dunes",
-        "The sun rising out of the sea",
-        "An alarm at five",
-        "Coffee on the beach"
+        "Mum, who eats with knife and fork",
+        "Bram, who puts ketchup on everything",
+        "Isa, who always leaves her bread crusts",
+        "Grandpa, who always reheats leftovers"
       ],
-      "answer": 1,
-      "explain": "The sun rises in the east. On a coast with the sea to the west, it comes up over the land, not out of the sea."
+      "answer": 2,
+      "explain": "The oven was cold and no plates were dirty, yet one pizza crust lay on top of the bin. That points straight to Isa, who never eats crusts."
     }
   },
   {
     "id": "r015",
-    "kind": "liar",
+    "kind": "what",
     "level": 1,
-    "key": 5,
+    "key": 1,
     "nl": {
-      "title": "De omgevallen sneeuwpop",
+      "title": "Elke ochtend minder",
       "story": [
-        "Om tien uur ’s ochtends begint het te sneeuwen.",
-        "Om elf uur ligt de sneeuwpop van de buren om, en ze vragen wie dat was.",
-        "Pim: ‘Ik was de hele ochtend de stoep aan het vegen.’",
-        "Rosa: ‘Ik stond de hele ochtend binnen te bakken.’",
-        "Ties: ‘Ik liep met de hond in het bos.’",
-        "Jan, met verse sneeuw op zijn muts: ‘Ik ben sinds negen uur niet buiten geweest.’"
+        "Ik heb veel kleine deurtjes, maar niemand loopt er ooit doorheen.",
+        "Ik tel af zonder één cijfer te zeggen: elke ochtend wordt er een dag van mij opgegeten.",
+        "Wie twee deurtjes tegelijk opent, steelt een stukje van morgen.",
+        "Pas als ik helemaal leeg ben, begint het feest."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Pim",
-        "Rosa",
-        "Jan",
-        "Ties"
+        "Een poppenhuis",
+        "Een doos bonbons",
+        "Een adventskalender",
+        "Een scheurkalender"
       ],
       "answer": 2,
-      "explain": "Het sneeuwt pas sinds tien uur. Wie al sinds negen uur binnen zit, heeft geen verse sneeuw op zijn muts: Jan liegt."
+      "explain": "Een scheurkalender telt ook af, één dag per ochtend, en een doos bonbons raakt ook leeg. Maar aftellen door elke ochtend één deurtje open te maken en op te eten, tot het feest: een adventskalender."
     },
     "en": {
-      "title": "The toppled snowman",
+      "title": "Less every morning",
       "story": [
-        "At ten in the morning it starts to snow.",
-        "By eleven the neighbours’ snowman has been knocked over, and they ask who did it.",
-        "Pim: ‘I was sweeping the pavement all morning.’",
-        "Rosa: ‘I was indoors baking all morning.’",
-        "Ties: ‘I was walking the dog in the woods.’",
-        "Jan, with fresh snow on his hat: ‘I haven’t been outside since nine.’"
+        "I have lots of little doors, but nobody ever walks through them.",
+        "I count down without saying a single number: every morning, one of my days gets eaten.",
+        "Anyone who opens two doors at once steals a piece of tomorrow.",
+        "Only when I'm completely empty does the party begin."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Pim",
-        "Rosa",
-        "Jan",
-        "Ties"
+        "A doll's house",
+        "A box of chocolates",
+        "An advent calendar",
+        "A tear-off calendar"
       ],
       "answer": 2,
-      "explain": "It only started snowing at ten. Someone who has been indoors since nine has no fresh snow on his hat: Jan is lying."
+      "explain": "A tear-off calendar also counts down, one day each morning, and a box of chocolates also runs empty. But counting down by opening and eating one little door each morning, until the party: an advent calendar."
     }
   },
   {
     "id": "r016",
-    "kind": "why",
+    "kind": "how",
     "level": 1,
-    "key": 2,
+    "key": 3,
     "nl": {
-      "title": "Licht in huis",
+      "title": "Zonder kaartje mee",
       "story": [
-        "De familie De Vries is twee weken op vakantie in Spanje.",
-        "Toch gaat bij hen elke avond om zeven uur het licht in de woonkamer aan.",
-        "Om elf uur gaat het weer uit, elke dag op precies dezelfde minuut.",
-        "Niemand anders heeft een sleutel van het huis."
+        "Elke werkdag stapt Koen in de trein van kwart over acht zonder een kaartje te kopen of een abonnement te hebben.",
+        "Onderweg controleren twee conducteurs elke reiziger in de eerste en tweede klas, maar niemand vraagt Koen om een kaartje.",
+        "Hij blijft van begin tot eind op dezelfde stoel zitten en loopt nooit door de gangpaden.",
+        "Op het eindstation doet Koen helemaal vooraan een smalle deur achter zich op slot en wandelt het perron af."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe kon Koen elke werkdag gratis met de trein meereizen?",
       "options": [
-        "Er zit een tijdschakelaar op de lamp",
-        "De buren komen even kijken",
-        "Er woont stiekem iemand",
-        "De lamp is kapot"
+        "Koen verstopte zich telkens op het toilet",
+        "Koen was zelf een van de conducteurs",
+        "Koen maakte onderweg de coupés schoon",
+        "Koen was de machinist van de trein"
       ],
-      "answer": 0,
-      "explain": "Elke dag op precies dezelfde minuut aan en uit: dat doet een tijdschakelaar. Zo lijkt het alsof er iemand thuis is."
+      "answer": 3,
+      "explain": "Koen bleef de hele rit op één stoel en sloot helemaal vooraan een deur achter zich af. Hij zat in de cabine als machinist."
     },
     "en": {
-      "title": "Lights at home",
+      "title": "Riding with no ticket",
       "story": [
-        "The De Vries family is on holiday in Spain for two weeks.",
-        "Yet every evening at seven, the light in their living room comes on.",
-        "At eleven it goes off again, at exactly the same minute every day.",
-        "Nobody else has a key to the house."
+        "Every weekday morning, Koen boards the eight-fifteen train without buying a ticket or holding a travel pass.",
+        "Along the way, two inspectors check every passenger in first and second class, yet nobody asks Koen for a ticket.",
+        "He stays in the exact same seat from start to finish and never walks down the aisles.",
+        "At the final stop, Koen locks a narrow door behind him at the very front and strolls down the platform."
       ],
-      "question": "How can this be?",
+      "question": "How could Koen ride the train every weekday without a ticket?",
       "options": [
-        "The lamp is on a timer",
-        "The neighbours pop in",
-        "Someone is secretly living there",
-        "The lamp is broken"
+        "Koen hid inside the train toilet every day",
+        "Koen was one of the ticket inspectors",
+        "Koen was cleaning the carriages on board",
+        "Koen was the driver of the train"
       ],
-      "answer": 0,
-      "explain": "On and off at exactly the same minute every day: that is a timer switch. It makes the house look lived in."
+      "answer": 3,
+      "explain": "Koen stayed seated the whole way and locked a door at the very front behind him. He was driving the train from the front cab."
     }
   },
   {
     "id": "r017",
-    "kind": "missing",
+    "kind": "word",
     "level": 1,
-    "key": 3,
+    "key": 2,
     "nl": {
-      "title": "Lekke band",
+      "title": "De leesbril",
       "story": [
-        "Op een rustige landweg krijgt Petra een lekke band.",
-        "Ze zet de gevarendriehoek neer en haalt het reservewiel uit de kofferbak.",
-        "Met de krik tilt ze de auto een stukje op.",
-        "Dan kijkt ze naar de vier wielbouten, en naar haar lege handen."
+        "Opa loopt al een half uur door het huis op zoek naar zijn leesbril.",
+        "‘Zonder dat ding zie ik geen letter,’ moppert hij.",
+        "Ondertussen leest hij hardop de kleine lettertjes op het theedoosje voor: drie minuten laten trekken.",
+        "Oma kijkt hem aan en schiet in de lach."
       ],
-      "question": "Wat heeft Petra niet bij zich?",
+      "question": "Waar is de bril van opa?",
       "options": [
-        "Een reservewiel",
-        "Een krik",
-        "Een wielsleutel",
-        "Een gevarendriehoek"
+        "Op zijn hoofd, boven op zijn haar",
+        "In zijn borstzakje",
+        "Gewoon op zijn neus",
+        "Bij oma, die hem heeft verstopt"
       ],
       "answer": 2,
-      "explain": "Reservewiel, krik en driehoek heeft ze al gebruikt. Om de bouten los te draaien mist ze een wielsleutel."
+      "explain": "Twee details samen: zonder bril ziet opa geen letter, maar de kleine lettertjes op het theedoosje leest hij zo voor. De bril staat dus gewoon op zijn neus, niet op zijn hoofd. Daarom lacht oma."
     },
     "en": {
-      "title": "Flat tyre",
+      "title": "The reading glasses",
       "story": [
-        "On a quiet country road, Petra gets a flat tyre.",
-        "She puts out the warning triangle and takes the spare wheel out of the boot.",
-        "She lifts the car a little with the jack.",
-        "Then she looks at the four wheel nuts, and at her empty hands."
+        "Grandpa has been wandering round the house for half an hour looking for his reading glasses.",
+        "‘Without those things I can't see a single letter,’ he grumbles.",
+        "Meanwhile he reads the tiny print on the tea box aloud: brew for three minutes.",
+        "Grandma looks at him and bursts out laughing."
       ],
-      "question": "What does Petra not have with her?",
+      "question": "Where are Grandpa's glasses?",
       "options": [
-        "A spare wheel",
-        "A jack",
-        "A wheel wrench",
-        "A warning triangle"
+        "On his head, on top of his hair",
+        "In his shirt pocket",
+        "Right on his nose",
+        "With Grandma, who hid them"
       ],
       "answer": 2,
-      "explain": "She has already used the spare wheel, the jack and the triangle. To undo the nuts she needs a wheel wrench."
+      "explain": "Two details together: without his glasses Grandpa can't see a letter, yet he reads the tiny print on the tea box aloud. So the glasses are on his nose, not on his head. That is why Grandma laughs."
     }
   },
   {
     "id": "r018",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 1,
     "key": 1,
     "nl": {
-      "title": "Het dagboek",
+      "title": "De slaapfoto's",
       "story": [
-        "Tante Marga vindt haar oude dagboek terug op zolder.",
-        "Op de eerste bladzijde staat: ‘Vandaag, 31 april, ben ik twaalf geworden.’",
-        "‘We aten pannenkoeken en het regende de hele dag.’",
-        "‘Morgen, op 1 mei, gaan we naar opa.’"
+        "Op de camping, waar het gezin van vijf in één tent slaapt, vindt mama op de tablet grappige nachtfoto's.",
+        "Papa snurkt met zijn mond open, Bas ligt half uit zijn slaapzak en Eva knuffelt haar beer.",
+        "Op de laatste foto slaapt mama zelf, met haar leesbril nog op haar neus.",
+        "Bas, die de tablet altijd bij zich heeft, zegt dat hij er niets van weet.",
+        "Lieke zegt dat ze die nacht heerlijk heeft geslapen, en Eva gaapt nog steeds."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft de foto's gemaakt?",
       "options": [
-        "De datum 31 april",
-        "Pannenkoeken op een verjaardag",
-        "Regen de hele dag",
-        "Naar opa op 1 mei"
+        "Lieke, die heerlijk sliep",
+        "Bas, van wie de tablet is",
+        "Eva, die nog steeds gaapt",
+        "Papa, die wakker werd van het licht"
       ],
-      "answer": 0,
-      "explain": "April heeft maar dertig dagen. Een 31 april bestaat niet, dus die datum kan niet kloppen."
+      "explain": "Wie de foto's maakt, staat er zelf niet op. Papa, Bas, Eva en mama liggen allemaal te slapen op de foto's. Alleen Lieke ontbreekt, dus zij hield de tablet vast.",
+      "answer": 0
     },
     "en": {
-      "title": "The diary",
+      "title": "The sleeping photos",
       "story": [
-        "Aunt Marga finds her old diary in the attic.",
-        "The first page says: ‘Today, 31 April, I turned twelve.’",
-        "‘We had pancakes and it rained all day.’",
-        "‘Tomorrow, on 1 May, we are going to Grandad’s.’"
+        "At the campsite, where the family of five sleeps in one tent, Mum finds funny night-time photos on the tablet.",
+        "Dad is snoring with his mouth open, Bas is half out of his sleeping bag and Eva is hugging her teddy.",
+        "In the last photo Mum herself is asleep, with her reading glasses still on her nose.",
+        "Bas, who always keeps the tablet with him, says he knows nothing about it.",
+        "Lieke says she slept wonderfully that night, and Eva is still yawning."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who took the photos?",
       "options": [
-        "The date 31 April",
-        "Pancakes on a birthday",
-        "Rain all day",
-        "Going to Grandad’s on 1 May"
+        "Lieke, who slept wonderfully",
+        "Bas, whose tablet it is",
+        "Eva, who is still yawning",
+        "Dad, woken up by the light"
       ],
-      "answer": 0,
-      "explain": "April has only thirty days. There is no 31 April, so that date cannot be right."
+      "explain": "Whoever takes the photos is not in them. Dad, Bas, Eva and Mum are all asleep in the pictures. Only Lieke is missing, so she was the one holding the tablet.",
+      "answer": 0
     }
   },
   {
     "id": "r019",
-    "kind": "liar",
+    "kind": "what",
     "level": 1,
-    "key": 5,
+    "key": 0,
     "nl": {
-      "title": "Het nieuwe kattenvoer",
+      "title": "Feestje in je glas",
       "story": [
-        "Vier huisgenoten zorgen samen voor kat Moes; vanaf vandaag krijgt ze nieuw voer uit de blauwe zak.",
-        "Eef: ‘Ik heb haar vanochtend het nieuwe voer gegeven.’",
-        "Fons: ‘Ik heb haar water ververst.’",
-        "Gijs: ‘Ik heb de kattenbak schoongemaakt.’",
-        "Hanna: ‘Ik heb een halfuur met haar gespeeld.’",
-        "De blauwe zak in de kast is nog helemaal dichtgeplakt."
+        "Ik word geboren in de kou en in het donker, in een bakje vol vriendjes.",
+        "Op een feestje spring ik in je glas en word ik met de minuut kleiner.",
+        "Ik maak je drinken lekkerder, maar ik smaak zelf nergens naar.",
+        "Laat je me op tafel liggen, dan blijft er alleen een plasje van me over."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Fons",
-        "Gijs",
-        "Hanna",
-        "Eef"
+        "Een suikerklontje",
+        "Een ijsklontje",
+        "Een ijslolly",
+        "Een rietje"
       ],
-      "answer": 3,
-      "explain": "De zak met het nieuwe voer is nog dicht, dus niemand heeft eruit geschept. Eef kan Moes het nieuwe voer niet gegeven hebben."
+      "answer": 1,
+      "explain": "Een suikerklontje en een rietje gaan ook in je glas. Maar geboren worden in kou en donker, in een bakje vol vriendjes, is de vriezer met het ijsblokjesbakje. En een ijslolly springt niet in je glas."
     },
     "en": {
-      "title": "The new cat food",
+      "title": "Party in your glass",
       "story": [
-        "Four housemates share the care of Moes the cat; from today she gets new food from the blue bag.",
-        "Eef: ‘I gave her the new food this morning.’",
-        "Fons: ‘I changed her water.’",
-        "Gijs: ‘I cleaned the litter tray.’",
-        "Hanna: ‘I played with her for half an hour.’",
-        "The blue bag in the cupboard is still sealed shut."
+        "I'm born in the cold and the dark, in a tray full of friends.",
+        "At a party I jump into your glass and get smaller by the minute.",
+        "I make your drink nicer, but I taste of nothing myself.",
+        "Leave me on the table and only a little puddle remains."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Fons",
-        "Gijs",
-        "Hanna",
-        "Eef"
+        "A sugar cube",
+        "An ice cube",
+        "An ice lolly",
+        "A straw"
       ],
-      "answer": 3,
-      "explain": "The bag of new food is still sealed, so nobody has taken any out. Eef cannot have given Moes the new food."
+      "answer": 1,
+      "explain": "A sugar cube and a straw also go into your glass. But being born in the cold and dark, in a tray full of friends, means the freezer and the ice tray. And an ice lolly doesn't jump into your drink."
     }
   },
   {
     "id": "r020",
-    "kind": "why",
+    "kind": "how",
     "level": 1,
     "key": 3,
     "nl": {
-      "title": "Terug naar school",
+      "title": "Laat gestart, toch goud",
       "story": [
-        "Lotte is 34 en gaat elke werkdag naar de basisschool.",
-        "Ze zit nooit aan een tafeltje en maakt nooit huiswerk.",
-        "Wel neemt ze elke avond een stapel schriften mee naar huis.",
-        "Daar kijkt ze alles na met een rode pen."
+        "Op de sportdag van school maakt Nina zich klaar voor de vierhonderd meter in haar felrode teamshirt.",
+        "Wanneer het startschot klinkt, blijft Nina rustig stilstaan op het gras terwijl andere lopers voorbij sprinten.",
+        "Pas bijna een minuut later zet ze aan, en ze loopt maar een kwart van de hele baan.",
+        "Zodra ze over de streep komt, roept de omroeper haar team naar voren en krijgen Nina en drie vriendinnen goud."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe won Nina goud terwijl ze maar een kwart van de baan liep?",
       "options": [
-        "Ze haalt haar diploma in",
-        "Ze is juf op die school",
-        "Ze brengt haar kinderen",
-        "Ze is de schoonmaker"
+        "Ze liep het laatste stuk van een estafette",
+        "Alle andere teams werden gediskwalificeerd",
+        "Nina kreeg bij de start een grote voorsprong",
+        "Haar team won dankzij eerdere bonuspunten"
       ],
-      "answer": 1,
-      "explain": "Wie ’s avonds schriften nakijkt met een rode pen, is de juf. Lotte werkt op de basisschool."
+      "answer": 0,
+      "explain": "Nina liep een kwart van de baan en won samen met drie vriendinnen. Elk van de vier liep een deel in een estafette."
     },
     "en": {
-      "title": "Back to school",
+      "title": "Late start, still gold",
       "story": [
-        "Lotte is 34 and goes to primary school every weekday.",
-        "She never sits at a little desk and never does homework.",
-        "But every evening she takes a pile of exercise books home.",
-        "There she marks them all with a red pen."
+        "At the school sports day, Nina gets ready for the four-hundred-metre race in her bright red team shirt.",
+        "When the starting gun fires, Nina stays calmly still on the grass while other runners sprint past her.",
+        "Nearly a minute later she sets off at full speed, yet she only runs a quarter of the track.",
+        "As soon as she crosses the line, the announcer calls her team up and hands Nina and three friends gold."
       ],
-      "question": "How can this be?",
+      "question": "How did Nina win gold after running only a quarter of the track?",
       "options": [
-        "She is retaking her exams",
-        "She teaches at the school",
-        "She drops off her children",
-        "She is the cleaner"
+        "She ran the final leg of a relay",
+        "All the other teams were disqualified",
+        "Nina was given a huge head start",
+        "Her team won thanks to earlier bonus points"
       ],
-      "answer": 1,
-      "explain": "Someone who marks exercise books with a red pen every evening is the teacher. Lotte works at the school."
+      "answer": 0,
+      "explain": "Nina ran a quarter of the track and shared gold with three friends. Together the four of them ran a relay race."
     }
   },
   {
     "id": "r021",
-    "kind": "missing",
+    "kind": "word",
     "level": 1,
-    "key": 4,
+    "key": 0,
     "nl": {
-      "title": "Picknick in het park",
+      "title": "Schone blauwe jas",
       "story": [
-        "Anna en Daan gaan picknicken in het park.",
-        "In de mand zitten brood, kaas, bordjes, twee glazen en een fles wijn.",
-        "Ze spreiden hun kleed uit in het gras.",
-        "Ze zetten alles klaar en pakken de fles.",
-        "De kurk zit er stevig in, en daar blijft hij ook."
+        "Op een zonnige ochtend staat Jan in zijn gang en geeft hij de voordeur een fris geel likje verf.",
+        "Hij hangt een klein waarschuwingsbriefje aan de deurklink en wandelt even naar de bakker om de hoek.",
+        "Terwijl hij weg is, stopt de postbode op de stoep en leunt met zijn rug tegen de deur om zijn veter te strikken.",
+        "Toch zit er geen enkel geel vlekje op de donkerblauwe jas van de postbode wanneer hij verder loopt."
       ],
-      "question": "Wat zijn ze vergeten?",
+      "question": "Waarom kreeg de postbode geen gele verf op zijn jas?",
       "options": [
-        "Bordjes",
-        "Een kleed",
-        "Glazen",
-        "Een kurkentrekker"
+        "De verf was in de zon al droog",
+        "Jan verfde alleen de gangkant van de deur",
+        "Zijn gladde jas stootte de natte verf af",
+        "Het briefje ving alle natte verf op"
       ],
-      "answer": 3,
-      "explain": "Bordjes, glazen en een kleed hebben ze bij zich. Maar de fles heeft een kurk, en zonder kurkentrekker krijgen ze die er niet uit."
+      "answer": 1,
+      "explain": "Jan stond in de gang en verfde dus alleen de binnenkant van de deur. De postbode leunde op de stoep tegen de droge buitenkant."
     },
     "en": {
-      "title": "Picnic in the park",
+      "title": "Clean blue coat",
       "story": [
-        "Anna and Daan go for a picnic in the park.",
-        "The basket holds bread, cheese, plates, two glasses and a bottle of wine.",
-        "They spread their blanket on the grass.",
-        "They lay everything out and pick up the bottle.",
-        "The cork is firmly in, and there it stays."
+        "On a sunny morning, Jan stands in his hallway and gives the front door a fresh coat of yellow.",
+        "He hangs a little warning note on the handle and strolls to the bakery round the corner.",
+        "While he is out, the postman stops on the doorstep and leans his back against the door to tie his shoelace.",
+        "Yet when the postman walks on, there is not a single yellow smudge on his dark blue coat."
       ],
-      "question": "What did they forget?",
+      "question": "Why did the postman get no yellow paint on his coat?",
       "options": [
-        "Plates",
-        "A blanket",
-        "Glasses",
-        "A corkscrew"
+        "The paint had already dried in the sun",
+        "Jan only painted the hallway side of the door",
+        "His smooth coat repelled the wet paint",
+        "The note caught all the wet paint"
       ],
-      "answer": 3,
-      "explain": "They have plates, glasses and a blanket. But the bottle has a cork, and without a corkscrew it stays in."
+      "answer": 1,
+      "explain": "Jan stood in the hallway, so he only painted the inside of the door. The postman leaned against the dry outside from the doorstep."
     }
   },
   {
     "id": "r022",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 1,
-    "key": 2,
+    "key": 4,
     "nl": {
-      "title": "Het schoolreisje",
+      "title": "De verstopte sleutel",
       "story": [
-        "Het scheepvaartmuseum in de stad ging open in 1990.",
-        "Oom Ton vertelt graag over zijn schoolreisje daarheen.",
-        "‘Dat was in 1985, ik was tien,’ zegt hij.",
-        "‘We mochten aan het grote stuurwiel draaien.’"
+        "Papa kan de sleutel van de schuur nergens vinden en vraagt zijn drie kinderen om te helpen zoeken.",
+        "Lynn was gisteren boos omdat ze haar fiets niet in de schuur mocht zetten.",
+        "Jip doorzoekt de jaszakken in de gang, en Lynn kijkt in alle laatjes in de keuken.",
+        "Kai loopt meteen de tuin in, langs een hele rij bloempotten.",
+        "Zonder te twijfelen tilt hij de derde pot op: 'Misschien ligt hij hier?'",
+        "En ja hoor, daar ligt de sleutel."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie had de sleutel verstopt?",
       "options": [
-        "Aan het stuurwiel draaien",
-        "Tien jaar oud zijn",
-        "Een schoolreisje maken",
-        "Het museum bezoeken in 1985"
+        "Lynn, die gisteren boos was",
+        "Kai, die onder de pot keek",
+        "Jip, die de jaszakken doorzocht",
+        "Papa, die hem zelf kwijt was"
       ],
-      "answer": 3,
-      "explain": "Het museum ging pas in 1990 open. Een schoolreisje erheen in 1985 kan dus niet."
+      "answer": 1,
+      "explain": "Kai zoekt niet, hij weet het al. Uit een hele rij potten tilt hij zonder twijfel precies de goede op. Dat kan alleen als hij de sleutel er zelf onder heeft gelegd."
     },
     "en": {
-      "title": "The school trip",
+      "title": "The hidden key",
       "story": [
-        "The town’s maritime museum opened in 1990.",
-        "Uncle Ton loves to talk about his school trip there.",
-        "‘That was in 1985, I was ten,’ he says.",
-        "‘We were allowed to turn the big ship’s wheel.’"
+        "Dad can't find the key to the shed anywhere and asks his three children to help look.",
+        "Yesterday Lynn was cross because she wasn't allowed to put her bike in the shed.",
+        "Jip searches the coat pockets in the hall, and Lynn checks every drawer in the kitchen.",
+        "Kai walks straight into the garden, past a whole row of flower pots.",
+        "Without hesitating, he lifts the third pot: 'Maybe it's here?'",
+        "And sure enough, there is the key."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who hid the key?",
       "options": [
-        "Turning the ship’s wheel",
-        "Being ten years old",
-        "Going on a school trip",
-        "Visiting the museum in 1985"
+        "Lynn, who was cross yesterday",
+        "Kai, who looked under the pot",
+        "Jip, who searched the coat pockets",
+        "Dad, who lost it himself"
       ],
-      "answer": 3,
-      "explain": "The museum only opened in 1990. A school trip there in 1985 is impossible."
+      "answer": 1,
+      "explain": "Kai isn't searching, he already knows. Out of a whole row of pots he picks exactly the right one without hesitating. He can only do that if he put the key there himself."
     }
   },
   {
     "id": "r023",
-    "kind": "liar",
+    "kind": "what",
     "level": 1,
-    "key": 0,
+    "key": 2,
     "nl": {
-      "title": "Het concert",
+      "title": "Fouten maken mij klein",
       "story": [
-        "Het concert van zaterdagavond wordt die middag afgelast, omdat de zanger ziek is.",
-        "Op maandag praten vier vrienden over hun weekend.",
-        "Mira: ‘Ik was zaterdag op een bruiloft.’",
-        "Ole: ‘Ik heb zaterdag de hele avond gekookt.’",
-        "Pia: ‘Ik ben zaterdag naar de bioscoop geweest.’",
-        "Rik: ‘Ik stond zaterdag vooraan bij dat concert, wat een show!’"
+        "Ik woon in bijna elk etui, maar ik schrijf nooit een letter.",
+        "Elke keer dat jij een fout maakt, word ik een beetje kleiner.",
+        "Wat ik van mezelf verlies, veeg je als kruimels van tafel.",
+        "Hoe harder ik werk, hoe minder er op het papier staat."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Rik",
-        "Mira",
-        "Ole",
-        "Pia"
+        "Een puntenslijper",
+        "Correctievloeistof",
+        "Een potlood",
+        "Een gum"
       ],
-      "answer": 0,
-      "explain": "Het concert ging niet door. Rik kan er dus niet vooraan hebben gestaan."
+      "answer": 3,
+      "explain": "Correctievloeistof raakt ook op door fouten, en een puntenslijper maakt ook snippers. Alleen een gum wordt kleiner van elke fout én laat zichzelf als kruimels achter op tafel."
     },
     "en": {
-      "title": "The concert",
+      "title": "Mistakes make me small",
       "story": [
-        "Saturday night’s concert is cancelled that afternoon because the singer is ill.",
-        "On Monday, four friends talk about their weekend.",
-        "Mira: ‘I was at a wedding on Saturday.’",
-        "Ole: ‘I spent all Saturday evening cooking.’",
-        "Pia: ‘I went to the cinema on Saturday.’",
-        "Rik: ‘I was right at the front of that concert on Saturday, what a show!’"
+        "I live in almost every pencil case, but I never write a single letter.",
+        "Every time you make a mistake, I get a little smaller.",
+        "What I lose of myself, you sweep off the table as crumbs.",
+        "The harder I work, the less there is on the paper."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Rik",
-        "Mira",
-        "Ole",
-        "Pia"
+        "A pencil sharpener",
+        "Correction fluid",
+        "A pencil",
+        "An eraser"
       ],
-      "answer": 0,
-      "explain": "The concert never happened. Rik cannot have been at the front of it."
+      "answer": 3,
+      "explain": "Correction fluid also runs out from fixing mistakes, and a sharpener also makes shavings. Only an eraser shrinks with every mistake and leaves itself behind as crumbs on the table."
     }
   },
   {
     "id": "r024",
-    "kind": "why",
-    "level": 1,
+    "kind": "how",
+    "level": 2,
     "key": 3,
     "nl": {
-      "title": "Dagelijks naar de garage",
+      "title": "Stil voor de buren",
       "story": [
-        "Meneer Bakker rijdt elke ochtend om acht uur naar de garage.",
-        "Zijn auto is nooit kapot en hoeft nooit gewassen te worden.",
-        "Hij blijft er de hele dag, tot zes uur.",
-        "De monteurs begroeten hem met: ‘Morgen, baas!’"
+        "Op het schoolfeest dansten tweehonderd kinderen de hele avond wild in de gymzaal.",
+        "De dj stond achter zijn tafel en draaide het ene liedje na het andere, keihard.",
+        "Alle ramen stonden open, en de buren zaten gewoon buiten in hun tuin.",
+        "Ze hoorden alleen gegiechel, gestamp en af en toe iemand die vals meezong."
       ],
       "question": "Hoe kan dat?",
       "options": [
-        "Zijn auto is altijd kapot",
-        "Hij komt voor de gratis koffie",
-        "Hij is de eigenaar van de garage",
-        "Hij leert er autorijden"
+        "De gymzaal had muren die geluid tegenhouden",
+        "Iedereen had een koptelefoon op",
+        "De buren hadden oordopjes in",
+        "De dj draaide de muziek heel zachtjes"
       ],
-      "answer": 2,
-      "explain": "De monteurs noemen hem baas. Hij komt niet als klant: de garage is van hem en hij gaat gewoon naar zijn werk."
+      "answer": 1,
+      "explain": "Het was een stille disco: de dj draaide keihard, maar alleen in de koptelefoons. Daarom hoorden de buren door de open ramen wel gestamp en kinderen die vals meezongen, maar geen muziek."
     },
     "en": {
-      "title": "The daily garage trip",
+      "title": "Quiet for the neighbours",
       "story": [
-        "Every morning at eight, Mr Bakker drives to the garage.",
-        "His car is never broken and never needs a wash.",
-        "He stays there all day, until six.",
-        "The mechanics greet him with: ‘Morning, boss!’"
+        "At the school party, two hundred children danced wildly in the gym all evening.",
+        "The DJ stood behind his table playing one song after another, really loud.",
+        "All the windows were open, and the neighbours were simply sitting out in their garden.",
+        "They only heard giggling, stamping and now and then someone singing along off-key."
       ],
-      "question": "How can this be?",
+      "question": "How can that be?",
       "options": [
-        "His car is always broken",
-        "He goes for the free coffee",
-        "He owns the garage",
-        "He is taking driving lessons there"
+        "The gym had soundproof walls",
+        "Everyone was wearing headphones",
+        "The neighbours had earplugs in",
+        "The DJ played the music very softly"
       ],
-      "answer": 2,
-      "explain": "The mechanics call him boss. He is not a customer: the garage is his, and he is simply going to work."
+      "answer": 1,
+      "explain": "It was a silent disco: the DJ played really loud, but only in the headphones. So through the open windows the neighbours heard stamping and children singing off-key, but no music."
     }
   },
   {
     "id": "r025",
-    "kind": "missing",
+    "kind": "word",
     "level": 2,
-    "key": 4,
+    "key": 0,
     "nl": {
-      "title": "Op reis naar Londen",
+      "title": "Samen op het bankje",
       "story": [
-        "Sanne vliegt vanuit Amsterdam voor drie dagen werk naar Londen.",
-        "Ze pakt haar paspoort, haar laptop en een verloopstekker voor Britse stopcontacten.",
-        "Haar telefoon is helemaal vol als ze vertrekt.",
-        "De eerste avond in het hotel is hij leeg.",
-        "Haar laptop laadt prima op via de verloopstekker, maar de laptoplader past niet in haar telefoon."
+        "Femke zit in de eerste wagon van de trein, haar vriendin Bo in de laatste.",
+        "Toch zitten ze de hele reis naast elkaar op hetzelfde bankje.",
+        "Ze wisselen niet van plek en de trein wordt onderweg niet gesplitst.",
+        "Het is het kleine treintje dat naar het dorp van oma rijdt."
       ],
-      "question": "Wat is Sanne vergeten?",
+      "question": "Hoe kan dat?",
       "options": [
-        "Een verloopstekker",
-        "De oplaadkabel van haar telefoon",
-        "Een simkaart",
-        "Een powerbank"
+        "Ze zitten allebei precies bij de koppeling",
+        "De trein heeft maar één wagon",
+        "De trein rijdt de helft van de reis achteruit",
+        "Bo zit in een trein vlak ernaast"
       ],
       "answer": 1,
-      "explain": "De verloopstekker werkt, want haar laptop laadt op. Wat ontbreekt is de oplaadkabel van haar telefoon; zonder kabel helpt ook een powerbank niet."
+      "explain": "Lees goed: de eerste en de laatste wagon kunnen dezelfde zijn. Het treintje naar oma's dorp heeft maar één wagon, dus Femke en Bo zitten gewoon samen."
     },
     "en": {
-      "title": "Off to London",
+      "title": "Sharing a bench",
       "story": [
-        "Sanne flies from Amsterdam to London for three days of work.",
-        "She packs her passport, her laptop and an adapter for British sockets.",
-        "Her phone is fully charged when she leaves.",
-        "On the first evening in the hotel, it is dead.",
-        "Her laptop charges fine through the adapter, but the laptop charger does not fit her phone."
+        "Femke sits in the first carriage of the train, her friend Bo in the last one.",
+        "Yet they sit side by side on the same bench for the whole trip.",
+        "They don't swap seats and the train is not split along the way.",
+        "It is the little train that runs to Grandma's village."
       ],
-      "question": "What did Sanne forget?",
+      "question": "How is that possible?",
       "options": [
-        "A plug adapter",
-        "Her phone charging cable",
-        "A SIM card",
-        "A power bank"
+        "They both sit right at the coupling",
+        "The train has only one carriage",
+        "The train runs backwards for half the trip",
+        "Bo is on a train right next to theirs"
       ],
       "answer": 1,
-      "explain": "The adapter works, because her laptop charges. What is missing is her phone’s charging cable; without a cable, a power bank would not help either."
+      "explain": "Read carefully: the first and the last carriage can be the same one. The little train to Grandma's village has a single carriage, so Femke and Bo simply sit together."
     }
   },
   {
     "id": "r026",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 2,
     "key": 3,
     "nl": {
-      "title": "Natuurfilm",
+      "title": "De rubberen spin",
       "story": [
-        "Wim kijkt een natuurfilm die volgens de maker helemaal in het wild is opgenomen.",
-        "Geen dierentuin, geen trucs, alles op één ijsvlakte.",
-        "Een moeder-ijsbeer loopt met twee jongen over het ijs.",
-        "Een eindje verderop staat een groep pinguïns toe te kijken.",
-        "Dan duikt er een zeehond op uit een wak."
+        "Mama doet de broodtrommel open en gilt: er zit een grote, harige spin op het brood.",
+        "Pepijn, de grootste grappenmaker van het gezin, zit met een doos vol speelgoed aan tafel.",
+        "Ilse rent geschrokken de kamer uit.",
+        "Pim roept vanuit de deuropening: 'Rustig maar, mam, hij is gewoon van rubber!'",
+        "Pas als papa de spin oppakt, ziet de rest dat Pim gelijk heeft."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft de spin in de broodtrommel gelegd?",
       "options": [
-        "Een ijsbeer met twee jongen",
-        "Pinguïns naast ijsberen",
-        "Een zeehond in een wak",
-        "Alles op één ijsvlakte"
+        "Pepijn, de grappenmaker",
+        "Pim, die in de deuropening stond",
+        "Ilse, die de kamer uit rende",
+        "Papa, die de spin oppakte"
       ],
       "answer": 1,
-      "explain": "IJsberen leven rond de Noordpool, en daar komen in het wild geen pinguïns voor: die leven in het zuiden. In het wild kom je ze nooit samen tegen."
+      "explain": "Pim stond in de deuropening, te ver weg om te zien dat de spin nep was. Zelfs mama, vlak erbij, dacht dat hij echt was. Pim wist het al, omdat hij hem er zelf in had gelegd."
     },
     "en": {
-      "title": "Nature film",
+      "title": "The rubber spider",
       "story": [
-        "Wim watches a nature film that, its maker says, was filmed entirely in the wild.",
-        "No zoo, no tricks, all on one ice field.",
-        "A mother polar bear walks across the ice with two cubs.",
-        "A little further on, a group of penguins stands watching.",
-        "Then a seal pops up through a hole in the ice."
+        "Mum opens the bread box and screams: there is a big hairy spider on the bread.",
+        "Pepijn, the family's biggest joker, is sitting at the table with a box full of toys.",
+        "Ilse runs out of the room in fright.",
+        "Pim calls from the doorway: 'Relax, Mum, it's only rubber!'",
+        "Only when Dad picks the spider up does everyone else see that Pim is right."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who put the spider in the bread box?",
       "options": [
-        "A polar bear with two cubs",
-        "Penguins next to polar bears",
-        "A seal in a hole in the ice",
-        "All on one ice field"
+        "Pepijn, the joker",
+        "Pim, who stood in the doorway",
+        "Ilse, who ran out of the room",
+        "Dad, who picked the spider up"
       ],
       "answer": 1,
-      "explain": "Polar bears live in the Arctic, where there are no wild penguins: those live in the south. In the wild you never find them together."
+      "explain": "Pim was in the doorway, too far away to see the spider was fake. Even Mum, right next to it, thought it was real. Pim already knew, because he had put it there himself."
     }
   },
   {
     "id": "r027",
-    "kind": "liar",
+    "kind": "what",
     "level": 2,
-    "key": 2,
+    "key": 1,
     "nl": {
-      "title": "Zomervakantie",
+      "title": "Een heet bad",
       "story": [
-        "In september vertellen vier vrienden over hun vakantie in augustus.",
-        "Daan: ‘In Spanje was het elke dag boven de dertig graden.’",
-        "Eva: ‘In Australië was het hartje zomer, heerlijk.’",
-        "Fenna: ‘In Noorwegen bleef het ’s avonds heel lang licht.’",
-        "Gert: ‘In Schotland hebben we veel regen gehad.’"
+        "Ik neem een heet bad, maar ik word er zelf niet schoner van.",
+        "Ik hang aan een touwtje, en iemand laat me een paar keer op en neer dansen.",
+        "Terwijl ik baad, geef ik mijn kleur en smaak weg aan het water.",
+        "Daarna ben ik zwaarder dan eerst, en gooi je me weg."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Daan",
-        "Fenna",
-        "Eva",
-        "Gert"
+        "Een theezakje",
+        "Een koffiefilter",
+        "Een washandje",
+        "Een schijfje citroen"
       ],
-      "answer": 2,
-      "explain": "Australië ligt op het zuidelijk halfrond. Daar is augustus winter, geen hartje zomer: Eva liegt."
+      "answer": 0,
+      "explain": "Een koffiefilter geeft ook kleur en smaak aan heet water en is daarna zwaar en nat. Het touwtje verraadt het: aan een touwtje op en neer dansen in de kop doet alleen een theezakje."
     },
     "en": {
-      "title": "Summer holiday",
+      "title": "A hot bath",
       "story": [
-        "In September, four friends talk about their holiday in August.",
-        "Daan: ‘In Spain it was over thirty degrees every day.’",
-        "Eva: ‘In Australia it was the height of summer, lovely.’",
-        "Fenna: ‘In Norway it stayed light until late in the evening.’",
-        "Gert: ‘In Scotland we had a lot of rain.’"
+        "I take a hot bath, but it doesn't make me any cleaner.",
+        "I hang on a string, and someone makes me dance up and down a few times.",
+        "While I bathe, I give my colour and taste away to the water.",
+        "Afterwards I'm heavier than before, and you throw me away."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Daan",
-        "Fenna",
-        "Eva",
-        "Gert"
+        "A tea bag",
+        "A coffee filter",
+        "A washcloth",
+        "A slice of lemon"
       ],
-      "answer": 2,
-      "explain": "Australia is in the southern hemisphere, where August is winter, not the height of summer. Eva is lying."
+      "answer": 0,
+      "explain": "A coffee filter also gives colour and taste to hot water and ends up heavy and wet. The string gives it away: only a tea bag dangles on a string and dances up and down in the cup."
     }
   },
   {
     "id": "r028",
-    "kind": "why",
+    "kind": "how",
     "level": 2,
-    "key": 0,
+    "key": 3,
     "nl": {
-      "title": "Twee keer proosten",
+      "title": "Duizend stukjes",
       "story": [
-        "Joris woont in Utrecht; zijn ouders en zijn zus wonen in Engeland.",
-        "Op oudejaarsavond proost hij om middernacht met zijn buren.",
-        "Een uur later zit hij klaarwakker achter zijn laptop.",
-        "Hij heft opnieuw zijn glas en wenst iedereen een gelukkig nieuwjaar."
+        "Opa deed een hele week over de puzzel van duizend stukjes op de eettafel.",
+        "Zijn kleindochter Fenna was met precies dezelfde puzzel in vijf minuten klaar.",
+        "Ze had hem nooit eerder gedaan, en niemand hielp haar.",
+        "Daarna kon mama eindelijk de tafel dekken voor het eten."
       ],
       "question": "Hoe kan dat?",
       "options": [
-        "Zijn familie viert een uur later middernacht",
-        "Zijn klok liep een uur voor",
-        "Hij vierde het per ongeluk dubbel",
-        "Hij kijkt naar een herhaling"
+        "Fenna haalde hem weer uit elkaar",
+        "Fenna is een supersnelle puzzelaar",
+        "Fenna legde alleen de laatste stukjes",
+        "Het was een puzzel voor kleine kinderen"
       ],
       "answer": 0,
-      "explain": "In Engeland is het een uur vroeger dan in Nederland. Joris viert middernacht eerst met zijn buren en een uur later via de laptop met zijn familie."
+      "explain": "Fenna was op een andere manier klaar met de puzzel: ze haalde hem uit elkaar en deed hem in de doos. Dat mama daarna de tafel kon dekken, verraadt het: er lag geen puzzel meer."
     },
     "en": {
-      "title": "Two toasts",
+      "title": "A thousand pieces",
       "story": [
-        "Joris lives in Utrecht; his parents and sister live in England.",
-        "On New Year’s Eve he raises a glass with his neighbours at midnight.",
-        "An hour later he is sitting wide awake at his laptop.",
-        "He raises his glass again and wishes everyone a happy new year."
+        "Grandpa spent a whole week on the thousand-piece puzzle on the dining table.",
+        "His granddaughter Fenna was done with exactly the same puzzle in five minutes.",
+        "She had never done it before, and nobody helped her.",
+        "Afterwards Mum could finally set the table for dinner."
       ],
-      "question": "How can this be?",
+      "question": "How can that be?",
       "options": [
-        "His family’s midnight comes an hour later",
-        "His clock was an hour fast",
-        "He celebrated twice by accident",
-        "He is watching a repeat"
+        "Fenna took it apart again",
+        "Fenna is a super-fast puzzler",
+        "Fenna only put in the last pieces",
+        "It was a puzzle for small children"
       ],
       "answer": 0,
-      "explain": "England is an hour behind the Netherlands. Joris sees in the new year with his neighbours, then an hour later with his family over the laptop."
+      "explain": "Fenna was done with the puzzle in another way: she took it apart and put it in the box. Mum being able to set the table afterwards gives it away: there was no puzzle left on it."
     }
   },
   {
     "id": "r029",
-    "kind": "missing",
+    "kind": "word",
     "level": 2,
-    "key": 3,
+    "key": 1,
     "nl": {
-      "title": "Een lange wandeling",
+      "title": "Pakjes voor nummer 9",
       "story": [
-        "Marit plant een boswandeling van zes uur op een zaterdag in december.",
-        "Ze pakt twee liter water, een regenjas en een volle telefoon in.",
-        "Ze vertrekt om twee uur ’s middags, na de lunch.",
-        "Het is de kortste dag van het jaar."
+        "Familie Bakker woont al jaren op nummer 6.",
+        "Sinds de storm van vorige week hangt hun nummerbordje nog maar aan één schroef.",
+        "Nu bellen bezorgers steeds bij hen aan met pakjes voor nummer 9.",
+        "Op nummer 9, aan de overkant, woont mevrouw Kok, en haar bordje is gewoon heel."
       ],
-      "question": "Wat ontbreekt er in haar plan?",
+      "question": "Waarom bellen de bezorgers bij de Bakkers aan?",
       "options": [
-        "Rekening houden met het vroege donker",
-        "Meer water",
-        "Een regenjas",
-        "Een opgeladen telefoon"
+        "Het bordje van mevrouw Kok is weggewaaid",
+        "Mevrouw Kok geeft steeds het verkeerde adres op",
+        "De bezorgers zien in de regen niets",
+        "Hun 6 is rondgedraaid en lijkt een 9"
       ],
-      "answer": 0,
-      "explain": "Op de kortste dag van het jaar is het rond half vijf al donker. Met zes uur lopen vanaf twee uur is ze pas rond acht uur terug, dus loopt ze uren in het donker."
+      "answer": 3,
+      "explain": "Het zit in één detail: het bordje hangt nog maar aan één schroef. Dan zwaait het rond, en een 6 op zijn kop is een 9. Bezorgers voor nummer 9 bellen dus bij de Bakkers."
     },
     "en": {
-      "title": "A long walk",
+      "title": "Parcels for number 9",
       "story": [
-        "Marit plans a six-hour forest walk on a Saturday in December.",
-        "She packs two litres of water, a raincoat and a fully charged phone.",
-        "She sets off at two in the afternoon, after lunch.",
-        "It is the shortest day of the year."
+        "The Bakker family has lived at number 6 for years.",
+        "Since last week's storm, their house number hangs from just one screw.",
+        "Now delivery drivers keep ringing their bell with parcels for number 9.",
+        "Mrs Kok lives at number 9, across the street, and her sign is fine."
       ],
-      "question": "What is missing from her plan?",
+      "question": "Why do the drivers ring at the Bakkers' door?",
       "options": [
-        "Allowing for the early dark",
-        "More water",
-        "A raincoat",
-        "A charged phone"
+        "Mrs Kok's sign blew away in the storm",
+        "Mrs Kok keeps giving the wrong address",
+        "The drivers can't see a thing in the rain",
+        "Their 6 swung round and now looks like 9"
       ],
-      "answer": 0,
-      "explain": "On the shortest day of the year it is dark by about half past four. Walking six hours from two o’clock, she will not be back until around eight: hours in the dark."
+      "answer": 3,
+      "explain": "One detail does it: the sign hangs from a single screw. It swings round, and a 6 upside down is a 9. So drivers looking for number 9 ring at the Bakkers'."
     }
   },
   {
     "id": "r030",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 2,
-    "key": 2,
+    "key": 0,
     "nl": {
-      "title": "Het lange weekend",
+      "title": "De geverfde bank",
       "story": [
-        "Kim en Rob vertrekken op vrijdag de dertiende voor een weekendje aan zee.",
-        "Ze blijven drie nachten in een klein hotel.",
-        "‘We kwamen terug op zondag de zestiende,’ vertelt Kim later.",
-        "‘Precies drie dagen na vertrek, en het was elke dag zonnig.’"
+        "Om twaalf uur verfde papa het tuinbankje groen; op het blik stond dat de verf na twee uur droog zou zijn.",
+        "Daarna gingen papa en mama de hele middag naar de markt.",
+        "Toen ze om vijf uur terugkwamen, stond er een smiley in de verf gedrukt, die er bij vertrek nog niet was.",
+        "Fien kwam om half vier met de schoolbus thuis en zei dat de groene verf op haar mouw van de tekenles kwam.",
+        "Lies was van elf tot zes op een kinderfeestje, en Bram was tot één uur thuis en ging toen naar voetbal."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft de smiley in de verf gedrukt?",
       "options": [
-        "Vertrek op vrijdag de dertiende",
-        "Drie nachten in een hotel",
-        "Terug op zondag de zestiende",
-        "Elke dag zonnig"
+        "Fien, met verf op haar mouw",
+        "Bram, die naar voetbal ging",
+        "Lies, die op een feestje was",
+        "Fien en Lies samen"
       ],
-      "answer": 2,
-      "explain": "Als vrijdag de dertiende is, is zondag de vijftiende. Drie dagen na vertrek is het maandag de zestiende, dus ‘zondag de zestiende’ kan niet."
+      "explain": "Een smiley druk je alleen in natte verf, dus tussen twaalf en twee uur. Lies was op het feestje en Fien kwam pas om half vier, toen de verf al droog was. Alleen Bram was thuis toen hij nog nat was.",
+      "answer": 1
     },
     "en": {
-      "title": "The long weekend",
+      "title": "The painted bench",
       "story": [
-        "Kim and Rob leave on Friday the thirteenth for a weekend by the sea.",
-        "They stay three nights in a small hotel.",
-        "‘We came back on Sunday the sixteenth,’ Kim says later.",
-        "‘Exactly three days after we left, and it was sunny every day.’"
+        "At twelve Dad painted the garden bench green; the tin said the paint would be dry after two hours.",
+        "Then Dad and Mum went to the market for the whole afternoon.",
+        "When they got back at five, there was a smiley pressed into the paint that hadn't been there when they left.",
+        "Fien came home on the school bus at half past three and said the green paint on her sleeve was from art class.",
+        "Lies was at a birthday party from eleven until six, and Bram was home until one, then went to football."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who pressed the smiley into the paint?",
       "options": [
-        "Leaving on Friday the thirteenth",
-        "Three nights in a hotel",
-        "Back on Sunday the sixteenth",
-        "Sunny every day"
+        "Fien, with paint on her sleeve",
+        "Bram, who went to football",
+        "Lies, who was at a party",
+        "Fien and Lies together"
       ],
-      "answer": 2,
-      "explain": "If Friday is the thirteenth, Sunday is the fifteenth. Three days after leaving is Monday the sixteenth, so ‘Sunday the sixteenth’ is impossible."
+      "explain": "You can only press a smiley into wet paint, so between twelve and two. Lies was at the party and Fien only came at half past three, when the paint was dry. Only Bram was home while it was wet.",
+      "answer": 1
     }
   },
   {
     "id": "r031",
-    "kind": "liar",
+    "kind": "what",
     "level": 2,
-    "key": 0,
+    "key": 3,
     "nl": {
-      "title": "Verse croissants",
+      "title": "Aan de lijn",
       "story": [
-        "Het dorp heeft maar één bakker, en die is op zondag altijd dicht.",
-        "Op maandag vertellen vier buren wat ze gisteren deden.",
-        "Jop: ‘Ik ben gisteren met de trein naar mijn zus gegaan.’",
-        "Kaat: ‘Ik heb gisteren de hele dag in de tuin gewerkt.’",
-        "Lou: ‘Ik heb gisteren met de buren een film gekeken.’",
-        "Max: ‘Ik heb gisteren verse croissants gehaald bij de bakker in het dorp.’"
+        "Ik dans hoog in de lucht, maar ik heb geen vleugels en geen motor.",
+        "Ik kan alleen blijven vliegen zolang iemand mij tegenhoudt.",
+        "Op een windstille dag lig ik verveeld in de schuur.",
+        "Laat je mij los, dan vlieg ik niet weg, maar val ik naar beneden."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Jop",
-        "Max",
-        "Kaat",
-        "Lou"
+        "Een heliumballon",
+        "Een papieren vliegtuigje",
+        "Een vlieger",
+        "Een paardenbloemzaadje"
       ],
-      "answer": 1,
-      "explain": "Gisteren was het zondag, en dan is de enige bakker van het dorp dicht. Max kan daar geen croissants hebben gehaald."
+      "answer": 2,
+      "explain": "Een heliumballon zweeft ook aan een touwtje, maar laat je die los, dan vliegt hij weg. Een vlieger valt juist naar beneden: hij vliegt alleen omdat iemand hem tegenhoudt in de wind."
     },
     "en": {
-      "title": "Fresh croissants",
+      "title": "On a leash",
       "story": [
-        "The village has only one baker’s, and it is always closed on Sundays.",
-        "On Monday, four neighbours say what they did the day before.",
-        "Jop: ‘Yesterday I took the train to my sister’s.’",
-        "Kaat: ‘Yesterday I worked in the garden all day.’",
-        "Lou: ‘Yesterday I watched a film with the neighbours.’",
-        "Max: ‘Yesterday I bought fresh croissants at the village baker’s.’"
+        "I dance high in the sky, but I have no wings and no engine.",
+        "I can only keep flying as long as someone holds me back.",
+        "On a still day I lie bored in the shed.",
+        "If you let go of me, I don't fly away, I tumble down."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Jop",
-        "Max",
-        "Kaat",
-        "Lou"
+        "A helium balloon",
+        "A paper plane",
+        "A kite",
+        "A dandelion seed"
       ],
-      "answer": 1,
-      "explain": "Yesterday was Sunday, when the village’s only baker’s is closed. Max cannot have bought croissants there."
+      "answer": 2,
+      "explain": "A helium balloon also floats on a string, but let go and it flies away. A kite does the opposite and falls: it only flies because someone holds it back against the wind."
     }
   },
   {
     "id": "r032",
-    "kind": "why",
+    "kind": "how",
     "level": 2,
     "key": 3,
     "nl": {
-      "title": "De winnaar",
+      "title": "Het bord werd voller",
       "story": [
-        "Op het dorpsfeest doen tien fietsers mee aan een wedstrijd over vijftig meter.",
-        "Wie met een voet de grond raakt, ligt eruit.",
-        "Iedereen moet de hele tijd rechtdoor blijven fietsen.",
-        "Alle negen anderen rijden eerder over de streep, maar Tine krijgt de beker.",
-        "Niemand is boos, want zo staat het in de regels."
+        "Noor kreeg in het restaurant aan zee een grote pan voor zichzelf alleen.",
+        "Ze at hem helemaal leeg, tot het allerlaatste hapje.",
+        "Toch lag er na afloop veel meer op haar bord dan aan het begin.",
+        "Bij elke hap klonk er een zacht tikje van iets hards op het bord."
       ],
       "question": "Hoe kan dat?",
       "options": [
-        "De anderen vielen allemaal",
-        "Tine had de beste fiets",
-        "De jury telde verkeerd",
-        "Het is een wedstrijd langzaam fietsen"
+        "Haar broer schoof zijn restjes op haar bord",
+        "Ze kreeg na afloop nog een toetje",
+        "Ze legde de lege schelpen op haar bord",
+        "Ze schepte alles eerst op haar bord"
       ],
-      "answer": 3,
-      "explain": "Tine kwam als laatste binnen en won volgens de regels. Het is een wedstrijd in zo langzaam mogelijk fietsen zonder de grond te raken."
+      "answer": 2,
+      "explain": "Noor at mosselen uit de pan en legde elke lege schelp op haar bord. Het tikje bij elke hap is een schelp die neerkomt: zo wordt een bord voller terwijl je alles opeet."
     },
     "en": {
-      "title": "The winner",
+      "title": "A fuller plate",
       "story": [
-        "At the village fair, ten cyclists enter a fifty-metre race.",
-        "Anyone who touches the ground with a foot is out.",
-        "Everyone must keep riding straight ahead the whole time.",
-        "All nine others cross the line before her, yet Tine is handed the cup.",
-        "Nobody is upset, because that is what the rules say."
+        "At the seaside restaurant, Noor got a big pot all to herself.",
+        "She ate it completely empty, down to the very last bite.",
+        "Yet afterwards there was much more on her plate than at the start.",
+        "With every bite came a soft tap of something hard on the plate."
       ],
-      "question": "How can this be?",
+      "question": "How can that be?",
       "options": [
-        "All the others fell off",
-        "Tine had the best bike",
-        "The judges counted wrong",
-        "It is a slow-cycling race"
+        "Her brother pushed his leftovers onto her plate",
+        "She was given a dessert afterwards",
+        "She put the empty shells on her plate",
+        "She first scooped everything onto her plate"
       ],
-      "answer": 3,
-      "explain": "Tine finished last and won by the rules. It is a race to ride as slowly as possible without touching the ground."
+      "answer": 2,
+      "explain": "Noor ate mussels from the pot and put every empty shell on her plate. The tap with each bite is a shell landing: that is how a plate gets fuller while you eat everything."
     }
   },
   {
     "id": "r033",
-    "kind": "missing",
+    "kind": "word",
     "level": 2,
-    "key": 1,
+    "key": 3,
     "nl": {
-      "title": "De uitnodiging",
+      "title": "Geen enkele fout",
       "story": [
-        "Romy stuurt al haar vrienden een kaart voor een etentje.",
-        "Er staat op: ‘Zaterdag om acht uur, bij ons thuis, neem een gerecht mee!’",
-        "Vorige week zaterdag stonden er drie vrienden met een ovenschaal voor de deur.",
-        "Romy zat zelf in haar pyjama.",
-        "Twee anderen hebben laten weten dat ze volgende week komen."
+        "Bij het dictee van vrijdag haalt de hele klas een tien, behalve Mees.",
+        "Mees is nota bene de beste speller van de klas.",
+        "Juf telt alleen fouten, en Mees heeft er geen enkele gemaakt.",
+        "Na afloop had juf precies één leeg blaadje over."
       ],
-      "question": "Wat ontbreekt er op de kaart?",
+      "question": "Waarom heeft Mees geen tien?",
       "options": [
-        "De tijd",
-        "Het adres",
-        "Wat ze moeten meenemen",
-        "De datum"
+        "Hij was er vrijdag niet",
+        "Zijn handschrift was te slordig",
+        "Hij schreef met potlood in plaats van pen",
+        "Hij leverde zijn blaadje te laat in"
       ],
-      "answer": 3,
-      "explain": "Er staat wel ‘zaterdag’ op de kaart, maar niet welke zaterdag. Daarom komt iedereen in een andere week."
+      "answer": 0,
+      "explain": "Lees goed: geen fouten klopt, want Mees heeft het dictee niet gemaakt. Hij was er vrijdag niet, daarom bleef er één leeg blaadje over. Wie niets schrijft, maakt geen fouten."
     },
     "en": {
-      "title": "The invitation",
+      "title": "Not one mistake",
       "story": [
-        "Romy sends all her friends a card for a dinner party.",
-        "It says: ‘Saturday at eight, at our place, bring a dish!’",
-        "Last Saturday three friends turned up at the door with a casserole.",
-        "Romy herself was in her pyjamas.",
-        "Two others have said they will come next week."
+        "In Friday's spelling test the whole class scores ten out of ten, except Mees.",
+        "And Mees is the best speller in the class.",
+        "The teacher only counts mistakes, and Mees didn't make a single one.",
+        "Afterwards the teacher had exactly one blank sheet left over."
       ],
-      "question": "What is missing from the card?",
+      "question": "Why doesn't Mees have ten out of ten?",
       "options": [
-        "The time",
-        "The address",
-        "What to bring",
-        "The date"
+        "He wasn't there on Friday",
+        "His handwriting was too messy",
+        "He wrote in pencil instead of pen",
+        "He handed his sheet in too late"
       ],
-      "answer": 3,
-      "explain": "The card says ‘Saturday’, but not which Saturday. That is why everyone turns up in a different week."
+      "answer": 0,
+      "explain": "Read carefully: no mistakes is true, because Mees never took the test. He was away on Friday, which is why one blank sheet was left over. If you write nothing, you make no mistakes."
     }
   },
   {
     "id": "r034",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 2,
-    "key": 2,
+    "key": 4,
     "nl": {
-      "title": "Eten op het balkon",
+      "title": "De hete ovenschaal",
       "story": [
-        "Het is half december in Amsterdam en het vriest licht.",
-        "Lars en Jet trekken dikke jassen aan en eten buiten op het balkon.",
-        "Om negen uur ’s avonds zien ze de zon nog boven de daken staan.",
-        "Daarna drinken ze warme chocolademelk met slagroom."
+        "Mama zet een gietijzeren schaal met verse brownies uit de oven op het tuinbankje, zonder pannenlappen in de buurt.",
+        "Twee minuten later is de hele schaal weg van het bankje en vindt mama hem half leeg achter het schuurtje.",
+        "Vier mensen waren buiten in de tuin en allemaal zweren ze dat ze de schaal niet hebben aangeraakt.",
+        "Ties schopte een bal, Noor gaf de tulpen water, opa snoeide de stekelige rozen en Floor las in de hangmat.",
+        "Wanneer mama de schaal wil optillen, trekt ze haar handen terug omdat de ijzeren handvatten nog gloeiend heet zijn."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft de schaal achter het schuurtje verstopt?",
       "options": [
-        "Licht vriezen in december",
-        "De zon om negen uur ’s avonds",
-        "Buiten eten met dikke jassen",
-        "Warme chocolademelk"
+        "Ties, die met zijn voetbal speelde",
+        "Opa, die de stekelige rozen snoeide",
+        "Noor, die de tulpen water gaf",
+        "Floor, die in de hangmat las"
       ],
       "answer": 1,
-      "explain": "In december gaat de zon in Amsterdam al rond half vijf onder. Om negen uur ’s avonds is het daar al uren donker."
+      "explain": "De ijzeren handvatten waren zonder pannenlappen veel te heet voor blote handen. Alleen opa droeg dikke handschoenen voor de stekelige rozen."
     },
     "en": {
-      "title": "Dinner on the balcony",
+      "title": "The hot baking dish",
       "story": [
-        "It is mid-December in Amsterdam, with a light frost.",
-        "Lars and Jet put on thick coats and eat outside on the balcony.",
-        "At nine in the evening they can still see the sun above the rooftops.",
-        "Afterwards they drink hot chocolate with whipped cream."
+        "Mum sets a cast-iron dish of fresh brownies from the oven on the garden bench, with no pot-holders nearby.",
+        "Two minutes later, the whole dish has vanished from the bench and Mum finds it half empty behind the shed.",
+        "Four people were out in the garden, and all four swear they never touched the baking dish.",
+        "Ties was kicking a ball, Noor was watering tulips, Grandpa was pruning thorny roses and Floor was reading in the hammock.",
+        "When Mum tries to lift the dish, she pulls her hands back because the iron handles are still scorching hot."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who hid the baking dish behind the shed?",
       "options": [
-        "A light frost in December",
-        "The sun at nine in the evening",
-        "Eating outside in thick coats",
-        "Hot chocolate"
+        "Ties, who was kicking a ball",
+        "Grandpa, who was pruning thorny roses",
+        "Noor, who was watering the tulips",
+        "Floor, who was reading in the hammock"
       ],
       "answer": 1,
-      "explain": "In December the sun sets in Amsterdam at around half past four. By nine in the evening it has been dark for hours."
+      "explain": "With no pot-holders nearby, the scorching iron handles were too hot for bare hands. Only Grandpa wore thick gloves to prune thorny roses."
     }
   },
   {
     "id": "r035",
-    "kind": "liar",
+    "kind": "what",
     "level": 2,
-    "key": 4,
+    "key": 1,
     "nl": {
-      "title": "Welke dag?",
+      "title": "Altijd onderweg, nooit weg",
       "story": [
-        "Drie vrienden in de trein doen een spelletje over welke dag het is.",
-        "Hooguit één van hen houdt de anderen voor de gek; de rest spreekt de waarheid.",
-        "Ali: ‘Vandaag is het dinsdag.’",
-        "Bea: ‘Morgen is het donderdag.’",
-        "Cor: ‘Gisteren was het maandag.’"
+        "Ik loop de hele dag, maar ik kom geen centimeter vooruit.",
+        "Ik breng mensen naar boven, maar zelf ga ik nooit mee.",
+        "Ik heb treden, maar niemand hoeft zijn benen te gebruiken.",
+        "Wie tegen mijn richting in loopt, blijft precies op dezelfde plek."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat ben ik?",
       "options": [
-        "Ali",
-        "Cor",
-        "Bea",
-        "Niemand van hen"
+        "Een lift",
+        "Een roltrap",
+        "Een trap",
+        "Een loopband in de sportschool"
       ],
-      "answer": 2,
-      "explain": "Ali en Cor zeggen allebei dat het dinsdag is, Bea bedoelt woensdag. Er liegt dus iemand, en hooguit één: Bea."
+      "answer": 1,
+      "explain": "Een loopband laat je ook lopen zonder vooruit te komen, en een lift brengt je ook naar boven. Maar een lift gaat zelf mee. Mensen naar boven brengen en zelf op zijn plek blijven: een roltrap."
     },
     "en": {
-      "title": "Which day?",
+      "title": "Always moving, never gone",
       "story": [
-        "Three friends on a train play a game about what day it is.",
-        "At most one of them is pulling the others’ leg; the rest tell the truth.",
-        "Ali: ‘Today is Tuesday.’",
-        "Bea: ‘Tomorrow is Thursday.’",
-        "Cor: ‘Yesterday was Monday.’"
+        "I walk all day, but I never get a centimetre further.",
+        "I carry people upstairs, but I never go up with them myself.",
+        "I have steps, but nobody has to use their legs.",
+        "Anyone who walks against me stays exactly where they are."
       ],
-      "question": "Who is lying?",
+      "question": "What am I?",
       "options": [
-        "Ali",
-        "Cor",
-        "Bea",
-        "None of them"
+        "A lift",
+        "An escalator",
+        "A staircase",
+        "A treadmill at the gym"
       ],
-      "answer": 2,
-      "explain": "Ali and Cor both say it is Tuesday; Bea means Wednesday. So someone is lying, and at most one: Bea."
+      "answer": 1,
+      "explain": "A treadmill also lets you walk without getting anywhere, and a lift also takes you up. But a lift goes up with you. Carrying people upstairs while staying in place itself: an escalator."
     }
   },
   {
     "id": "r036",
-    "kind": "why",
+    "kind": "how",
     "level": 2,
     "key": 3,
     "nl": {
-      "title": "Ontbijt en koffie",
+      "title": "Lezen in het donker",
       "story": [
-        "Elke ochtend ontbijt Hilde in Nederland.",
-        "Daarna loopt ze tien passen en drinkt ze haar koffie in België.",
-        "Ze gaat de deur niet uit en trekt geen jas aan.",
-        "Op haar voordeur staan twee huisnummers, elk met een ander vlaggetje ernaast."
+        "Tante Nel leent een opvallend dikke detective uit een speciale kast in de bibliotheek.",
+        "Die avond valt door onweer alle stroom uit, zodat de woonkamer zonder kaarsen of telefoons pikkedonker wordt.",
+        "Terwijl iedereen in het donker wacht, slaat tante Nel rustig bladzijde na bladzijde om en vertelt later het hele hoofdstuk na.",
+        "Zodra het licht weer aangaat, schuift ze een boekenlegger tussen de zware bladen en wrijft even in haar vermoeide vingertoppen."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe kon tante Nel een nieuw hoofdstuk lezen in een pikkedonkere kamer?",
       "options": [
-        "Door haar huis loopt de grens",
-        "Ze heeft twee huizen",
-        "Ze droomt over reizen",
-        "Ze werkt bij de douane"
+        "Ze luisterde stiekem naar een luisterboek",
+        "Haar ogen raakten snel gewend aan het donker",
+        "Ze las een boek geschreven in braille",
+        "Iemand had haar het hoofdstuk al verteld"
       ],
-      "answer": 0,
-      "explain": "Twee huisnummers met twee verschillende vlaggen: de landsgrens loopt dwars door haar huis. Haar keuken ligt in Nederland, haar woonkamer in België."
+      "answer": 2,
+      "explain": "Het dikke boek uit de speciale kast en haar vermoeide vingertoppen verraden het: tante Nel las met haar vingers in braille."
     },
     "en": {
-      "title": "Breakfast and coffee",
+      "title": "Reading in the dark",
       "story": [
-        "Every morning Hilde has breakfast in the Netherlands.",
-        "Then she walks ten steps and drinks her coffee in Belgium.",
-        "She does not leave the house or put on a coat.",
-        "Her front door has two house numbers, each with a different little flag beside it."
+        "Aunt Nel borrows an unusually thick detective novel from a special shelf at the library.",
+        "That night a storm cuts all the power, leaving the lounge pitch dark with no candles or phones.",
+        "While everyone else waits in the dark, Aunt Nel quietly turns page after page and later retells the whole chapter.",
+        "When the lights come back on, she slips a bookmark between the heavy pages and rubs her tired fingertips."
       ],
-      "question": "How can this be?",
+      "question": "How could Aunt Nel read a new chapter in a pitch-dark room?",
       "options": [
-        "The border runs through her house",
-        "She has two houses",
-        "She dreams of travelling",
-        "She works for customs"
+        "She was secretly listening to an audiobook",
+        "Her eyes adjusted quickly to the darkness",
+        "She was reading a book in Braille",
+        "Someone had told her the chapter earlier"
       ],
-      "answer": 0,
-      "explain": "Two house numbers with two different flags: the national border runs right through her house. Her kitchen is in the Netherlands, her living room in Belgium."
+      "answer": 2,
+      "explain": "The unusually thick book from a special shelf and her tired fingertips give it away: Aunt Nel was reading in Braille."
     }
   },
   {
     "id": "r037",
-    "kind": "missing",
+    "kind": "word",
     "level": 2,
-    "key": 1,
+    "key": 0,
     "nl": {
-      "title": "Naar het eiland",
+      "title": "Op één na",
       "story": [
-        "Het eiland ligt twintig kilometer uit de kust.",
-        "Met een volle tank komt hun motorbootje vijfentwintig kilometer ver.",
-        "Ze tanken hem tot de rand vol en varen vrolijk weg.",
-        "Ze willen er picknicken en om zes uur thuis zijn voor het eten.",
-        "Op het eiland is geen tankstation."
+        "In de klas van Daan stemt elk kind op één klasgenoot voor de leerlingenraad, en op jezelf stemmen mag niet.",
+        "Daan krijgt alle stemmen, op één na.",
+        "Hij is apetrots en zegt dat meer echt niet had gekund.",
+        "Iedereen was er en elke stem is goed geteld."
       ],
-      "question": "Wat ontbreekt er in hun plan?",
+      "question": "Van wie kreeg Daan geen stem?",
       "options": [
-        "Brandstof voor de terugweg",
-        "Eten voor de picknick",
-        "Zwemvesten",
-        "Een kaart van het eiland"
+        "Van zijn beste vriend",
+        "Van de juf",
+        "Van zichzelf",
+        "Van een klasgenoot die er niet was"
       ],
-      "answer": 0,
-      "explain": "Heen en terug is veertig kilometer, maar een volle tank is goed voor vijfentwintig. Zonder tankstation op het eiland komen ze niet thuis."
+      "answer": 2,
+      "explain": "Lees goed: op jezelf stemmen mag niet. De ene stem die Daan mist, is dus zijn eigen stem. Alle anderen stemden op hem, meer kon echt niet."
     },
     "en": {
-      "title": "To the island",
+      "title": "All but one",
       "story": [
-        "The island lies twenty kilometres off the coast.",
-        "On a full tank, their little motorboat can go twenty-five kilometres.",
-        "They fill it to the brim and set off cheerfully.",
-        "They plan a picnic there and to be home for dinner at six.",
-        "There is nowhere to refuel on the island."
+        "In Daan's class every child votes for one classmate for the school council, and you may not vote for yourself.",
+        "Daan gets every vote but one.",
+        "He is thrilled and says he could not possibly have done better.",
+        "Everyone was there and every vote was counted correctly."
       ],
-      "question": "What is missing from their plan?",
+      "question": "Whose vote did Daan not get?",
       "options": [
-        "Fuel for the way back",
-        "Food for the picnic",
-        "Life jackets",
-        "A map of the island"
+        "His best friend's",
+        "The teacher's",
+        "His own",
+        "A classmate who was absent"
       ],
-      "answer": 0,
-      "explain": "There and back is forty kilometres, but a full tank only covers twenty-five. With nowhere to refuel on the island, they cannot get home."
+      "answer": 2,
+      "explain": "Read carefully: you may not vote for yourself. So the one vote Daan is missing is his own. Everyone else voted for him; he really could not do better."
     }
   },
   {
     "id": "r038",
-    "kind": "contradiction",
+    "kind": "who",
     "level": 2,
-    "key": 3,
+    "key": 1,
     "nl": {
-      "title": "Nachtwandeling",
+      "title": "Het blauwe gras",
       "story": [
-        "Volgens de kalender is het vannacht nieuwe maan.",
-        "Wouter en Bo maken een wandeling langs het meer.",
-        "Het is windstil en er staat geen wolkje aan de hemel.",
-        "Het maanlicht is zo fel dat ze hun schaduw op het pad zien.",
-        "In het bos horen ze een uil roepen."
+        "Op de laatste schooldag ligt er een tekening zonder naam op het bureau van juf: een wei met koeien en een zon.",
+        "De lucht is blauw, maar het gras ook, met hier en daar wat geel eroverheen gekleurd.",
+        "Daan, de beste tekenaar van de klas, zegt dat hij juf al een kaart heeft gegeven.",
+        "Sara laat trots haar nieuwe doos met vierentwintig kleurpotloden zien.",
+        "Liv moppert al de hele week dat haar groene potlood zoek is."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wie heeft de tekening voor juf gemaakt?",
       "options": [
-        "Een windstille nacht",
-        "Een uil in het bos",
-        "Geen wolkje aan de hemel",
-        "Fel maanlicht"
+        "Daan, de beste tekenaar van de klas",
+        "Sara, met haar nieuwe potloden",
+        "Daan en Sara samen",
+        "Liv, die al de hele week moppert"
       ],
-      "answer": 3,
-      "explain": "Bij nieuwe maan staat de maan aan dezelfde kant als de zon en zie je hem ’s nachts niet. Fel maanlicht kan die nacht dus niet."
+      "explain": "Wie geen groen potlood heeft, kleurt het gras blauw met wat geel erover, om er toch groen van te maken. Daan en Sara hebben kleuren genoeg. Alleen Liv mist haar groene potlood.",
+      "answer": 3
     },
     "en": {
-      "title": "Night walk",
+      "title": "The blue grass",
       "story": [
-        "According to the calendar, tonight is new moon.",
-        "Wouter and Bo go for a walk along the lake.",
-        "There is no wind and not a cloud in the sky.",
-        "The moonlight is so bright that they can see their shadows on the path.",
-        "In the woods they hear an owl calling."
+        "On the last day of school there is an unsigned drawing on the teacher's desk: a meadow with cows and a sun.",
+        "The sky is blue, but so is the grass, with a bit of yellow coloured over it here and there.",
+        "Daan, the best artist in the class, says he has already given the teacher a card.",
+        "Sara proudly shows off her new box of twenty-four coloured pencils.",
+        "Liv has been grumbling all week that her green pencil is missing."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "Who made the drawing for the teacher?",
       "options": [
-        "A night without wind",
-        "An owl in the woods",
-        "Not a cloud in the sky",
-        "Bright moonlight"
+        "Daan, the best artist in the class",
+        "Sara, with her new pencils",
+        "Daan and Sara together",
+        "Liv, who has been grumbling all week"
       ],
-      "answer": 3,
-      "explain": "At new moon, the moon is on the same side as the sun and cannot be seen at night. Bright moonlight is impossible."
+      "explain": "Without a green pencil, you colour the grass blue with some yellow on top, to turn it green after all. Daan and Sara have plenty of colours. Only Liv is missing her green pencil.",
+      "answer": 3
     }
   },
   {
     "id": "r039",
-    "kind": "liar",
+    "kind": "how",
     "level": 2,
-    "key": 4,
+    "key": 3,
     "nl": {
-      "title": "Scherven",
+      "title": "Meteen aan de beurt",
       "story": [
-        "In de woonkamer ligt een kapotte vaas, en precies één van Noor, Lars en Mees heeft hem omgestoten.",
-        "Hooguit één van de drie liegt; de rest spreekt de waarheid.",
-        "Noor: ‘Lars heeft het gedaan.’",
-        "Lars: ‘Ik heb het niet gedaan.’",
-        "Mees: ‘Ik zag Noor de vaas omstoten.’"
+        "Om negen uur stapt Daan de volle bakkerij binnen, kijkt rond en loopt meteen weer naar buiten richting de groenteboer.",
+        "Tien minuten later keert Daan terug naar de bakkerij, waar nog steeds twaalf klanten voor de toonbank wachten.",
+        "Hij gaat rustig helemaal achteraan staan, zegt geen woord tegen iemand en dringt nergens voor.",
+        "Even later piept het rode scherm boven het broodrek, steekt Daan een gekreukt papiertje op en helpt de bakker hem als eerste."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe kwam Daan meteen aan de beurt zonder voor te dringen?",
       "options": [
-        "Lars",
-        "Noor",
-        "Mees",
-        "Niemand van hen"
+        "Hij liet de bon van een bestelling zien",
+        "Een andere klant gaf hem haar nummertje",
+        "De twaalf klanten wachtten op vers gebak",
+        "Hij trok al een nummertje bij zijn eerste bezoek"
       ],
-      "answer": 1,
-      "explain": "Noor en Lars spreken elkaar tegen, dus één van die twee liegt en Mees spreekt de waarheid. Dan was het Noor, en is haar beschuldiging van Lars de leugen."
+      "answer": 3,
+      "explain": "Toen Daan om negen uur even binnenliep, trok hij alvast een volgnummertje. Na zijn boodschap naast de deur was precies zijn nummer aan de beurt."
     },
     "en": {
-      "title": "Shards",
+      "title": "Served right away",
       "story": [
-        "A broken vase lies in the living room, and exactly one of Noor, Lars and Mees knocked it over.",
-        "At most one of the three is lying; the rest tell the truth.",
-        "Noor: ‘Lars did it.’",
-        "Lars: ‘I didn’t do it.’",
-        "Mees: ‘I saw Noor knock the vase over.’"
+        "At nine o'clock, Daan steps into the crowded bakery, glances around and walks straight back out to the greengrocer's.",
+        "Ten minutes later, Daan returns to the bakery, where twelve customers are still waiting in front of the counter.",
+        "He stands calmly right at the back, does not say a word to anyone and never pushes ahead.",
+        "Seconds later, the red screen above the bread rack beeps, Daan raises a crumpled paper slip and the baker serves him first."
       ],
-      "question": "Who is lying?",
+      "question": "How was Daan served first without jumping the queue?",
       "options": [
-        "Lars",
-        "Noor",
-        "Mees",
-        "None of them"
+        "He showed a receipt for a pre-order",
+        "Another shopper gave him her queue ticket",
+        "The twelve shoppers were waiting for cakes",
+        "He pulled a ticket on his first visit"
       ],
-      "answer": 1,
-      "explain": "Noor and Lars contradict each other, so one of them lies and Mees tells the truth. Then Noor did it, and her blaming Lars is the lie."
+      "answer": 3,
+      "explain": "When Daan popped inside at nine, he pulled a queue ticket first. Ten minutes later he returned right as his number beeped."
     }
   },
   {
     "id": "r040",
-    "kind": "why",
+    "kind": "word",
     "level": 2,
-    "key": 0,
+    "key": 1,
     "nl": {
-      "title": "Slapen in de zon",
+      "title": "Boven en onder",
       "story": [
-        "Ingrid woont ver boven de poolcirkel, in het noorden van Noorwegen.",
-        "Eind juni gaat ze om middernacht naar bed.",
-        "Ze trekt de dikke gordijnen dicht, want buiten schijnt de zon.",
-        "Haar klok loopt gelijk en ze werkt geen nachtdiensten."
+        "Lotte woont boven de bakker.",
+        "Toch woont ze ook onder de bakker.",
+        "Er is maar één bakker in het gebouw, en het heeft drie verdiepingen.",
+        "Elke ochtend om vier uur hoort Lotte boven haar hoofd een wekker, en even later ruikt ze vers brood van beneden."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe kan Lotte boven én onder de bakker wonen?",
       "options": [
-        "Haar klok loopt achter",
-        "Er schijnt een felle straatlamp",
-        "Daar gaat de zon ’s zomers niet onder",
-        "Ze is net terug van vakantie"
+        "De bakker woont in de kelder onder de winkel",
+        "Beneden is zijn winkel, boven woont hij zelf",
+        "Lotte slaapt in de kelder van de bakkerij",
+        "Er wonen twee bakkers in het gebouw"
       ],
-      "answer": 2,
-      "explain": "Boven de poolcirkel gaat de zon rond eind juni helemaal niet onder. Ook om middernacht schijnt hij daar nog."
+      "answer": 1,
+      "explain": "Lees goed: de bakker betekent twee keer iets anders. Beneden zit de winkel van de bakker, boven woont de bakker zelf. Lotte woont op de middelste verdieping, ertussenin."
     },
     "en": {
-      "title": "Sleeping in the sun",
+      "title": "Above and below",
       "story": [
-        "Ingrid lives far above the Arctic Circle, in the north of Norway.",
-        "At the end of June she goes to bed at midnight.",
-        "She draws the thick curtains, because the sun is shining outside.",
-        "Her clock is right and she does not work nights."
+        "Lotte lives above the baker's.",
+        "Yet she also lives below the baker.",
+        "There is only one baker in the building, and it has three floors.",
+        "Every morning at four Lotte hears an alarm clock above her head, and soon after she smells fresh bread from downstairs."
       ],
-      "question": "How can this be?",
+      "question": "How can Lotte live both above and below the baker?",
       "options": [
-        "Her clock is slow",
-        "A bright streetlight shines in",
-        "The sun doesn’t set there in summer",
-        "She has just got back from holiday"
+        "The baker lives in the cellar below the shop",
+        "His shop is downstairs, he lives upstairs",
+        "Lotte sleeps in the bakery's cellar",
+        "Two bakers live in the building"
       ],
-      "answer": 2,
-      "explain": "Above the Arctic Circle the sun does not set at all around the end of June. Even at midnight it is still shining."
+      "answer": 1,
+      "explain": "Read carefully: the baker means two different things. Downstairs is the baker's shop, upstairs lives the baker himself. Lotte lives on the middle floor, in between."
     }
   },
   {
     "id": "r041",
-    "kind": "missing",
+    "kind": "who",
     "level": 2,
-    "key": 2,
+    "key": 4,
     "nl": {
-      "title": "Afspraak bij de klok",
+      "title": "De bonbondoos",
       "story": [
-        "Floor en Jesse spreken af in een stad waar ze geen van beiden wonen.",
-        "Floor appt: ‘Om zes uur bij de grote klok op het station!’",
-        "De stad heeft twee stations, Centraal en Zuid.",
-        "In allebei hangt een grote klok in de hal.",
-        "Om kwart over zes bellen ze elkaar op, allebei onder een klok."
+        "Oma bewaart een doos bonbons met het deksel erop in de kast in de voorkamer, voor als er visite komt.",
+        "Na de lunch ziet ze dat er een paar ontbreken, en in de keuken vraagt ze de kleinkinderen wie eraan heeft gezeten.",
+        "Rik heeft een chocoladesnor van het ijsje dat hij op de markt kreeg.",
+        "Yara zegt dat ze van bonbons buikpijn krijgt en ze nooit eet.",
+        "Esmee zegt: 'Ik niet, oma, en waarom zou iemand er nou drie pakken?'"
       ],
-      "question": "Wat ontbreekt er in het berichtje?",
+      "question": "Wie heeft de bonbons gepakt?",
       "options": [
-        "Het tijdstip",
-        "De naam van de stad",
-        "Welk station ze bedoelt",
-        "Een telefoonnummer"
+        "Rik, met zijn chocoladesnor",
+        "Yara, die buikpijn krijgt",
+        "Esmee, die oma een vraag stelt",
+        "Rik en Yara samen"
       ],
       "answer": 2,
-      "explain": "De stad heeft twee stations met een grote klok. Floor zegt niet welk station, dus staan ze elk onder een andere klok."
+      "explain": "Oma zei alleen dat er een paar ontbraken, en de doos zit dicht in de kast in een andere kamer. Toch noemt Esmee meteen het precieze aantal: drie. Riks snor komt gewoon van zijn ijsje."
     },
     "en": {
-      "title": "Meet at the clock",
+      "title": "The box of chocolates",
       "story": [
-        "Floor and Jesse arrange to meet in a city where neither of them lives.",
-        "Floor texts: ‘Six o’clock at the big clock at the station!’",
-        "The city has two stations, Central and South.",
-        "Both have a big clock in the hall.",
-        "At a quarter past six they phone each other, each standing under a clock."
+        "Grandma keeps a box of chocolates, lid on, in the cupboard in the front room, for when visitors come.",
+        "After lunch she notices a few are missing, and in the kitchen she asks the grandchildren who has been at them.",
+        "Rik has a chocolate moustache from the ice cream he got at the market.",
+        "Yara says chocolates give her a stomach ache and she never eats them.",
+        "Esmee says: 'Not me, Grandma, and why would anyone take three anyway?'"
       ],
-      "question": "What is missing from the message?",
+      "question": "Who took the chocolates?",
       "options": [
-        "The time",
-        "The name of the city",
-        "Which station she means",
-        "A phone number"
+        "Rik, with his chocolate moustache",
+        "Yara, who gets a stomach ache",
+        "Esmee, who asks Grandma a question",
+        "Rik and Yara together"
       ],
       "answer": 2,
-      "explain": "The city has two stations with a big clock. Floor does not say which one, so they each wait under a different clock."
+      "explain": "Grandma only said a few were missing, and the box is closed in a cupboard in another room. Yet Esmee names the exact number straight away: three. Rik's moustache is just from his ice cream."
     }
   },
   {
     "id": "r042",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 2,
-    "key": 3,
+    "key": 1,
     "nl": {
-      "title": "Het oude busje",
+      "title": "Tussen de bladzijden",
       "story": [
-        "De kust ligt driehonderd kilometer van het huis van opa.",
-        "Zijn oude kampeerbusje kan niet harder dan tachtig kilometer per uur.",
-        "‘Vorige zomer reden we ermee naar de kust,’ vertelt hij trots.",
-        "‘We waren er in twee uur, en dat met een halfuur koffiepauze.’"
+        "Ik woon tussen de bladzijden, maar ik heb nog nooit een woord gelezen.",
+        "Ik weet altijd waar jij gebleven bent, ook als je het zelf vergeten bent.",
+        "Ik ben dun en plat, en je kunt me uit het ene boek halen en in het andere leggen.",
+        "Als het verhaal uit is, mag ik eruit."
       ],
-      "question": "Welk deel van opa’s verhaal kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Dat de rit twee uur duurde",
-        "Dat ze met het busje gingen",
-        "Dat ze stopten voor koffie",
-        "Dat ze naar de kust reden"
+        "Een ezelsoor",
+        "Een gedroogd bloemetje",
+        "De inhoudsopgave",
+        "Een boekenlegger"
       ],
-      "answer": 0,
-      "explain": "Met hooguit tachtig per uur doe je over driehonderd kilometer bijna vier uur, zonder pauze. Twee uur kan dus niet."
+      "answer": 3,
+      "explain": "Een ezelsoor onthoudt ook waar je was, maar zit vast aan één bladzijde. Een gedroogd bloemetje is plat en verhuisbaar, maar weet niet waar je bleef. Allebei tegelijk: een boekenlegger."
     },
     "en": {
-      "title": "The old van",
+      "title": "Between the pages",
       "story": [
-        "The coast is three hundred kilometres from Grandad’s house.",
-        "His old camper van cannot go faster than eighty kilometres an hour.",
-        "‘Last summer we drove it to the coast,’ he says proudly.",
-        "‘We got there in two hours, and that included half an hour for coffee.’"
+        "I live between the pages, but I've never read a word.",
+        "I always know where you stopped, even when you've forgotten.",
+        "I'm thin and flat, and you can take me out of one book and put me into another.",
+        "When the story is finished, I'm allowed out."
       ],
-      "question": "Which part of Grandad’s story cannot be true?",
+      "question": "What am I?",
       "options": [
-        "That the trip took two hours",
-        "That they went in the van",
-        "That they stopped for coffee",
-        "That they drove to the coast"
+        "A dog-eared corner",
+        "A pressed flower",
+        "The table of contents",
+        "A bookmark"
       ],
-      "answer": 0,
-      "explain": "At eighty an hour at most, three hundred kilometres takes nearly four hours without a break. Two hours is impossible."
+      "answer": 3,
+      "explain": "A dog-eared corner also remembers where you were, but it is stuck to one page. A pressed flower is flat and movable, but doesn't know where you stopped. Both at once: a bookmark."
     }
   },
   {
     "id": "r043",
-    "kind": "liar",
+    "kind": "how",
     "level": 2,
     "key": 3,
     "nl": {
-      "title": "De leesclub",
+      "title": "Plotseling alles uit",
       "story": [
-        "De leesclub leest een dikke roman van zeshonderd bladzijden.",
-        "Vier leden vertellen hoe ze het boek uit kregen.",
-        "Iris: ‘Ik heb het in drie weken uitgelezen, elke avond een stukje.’",
-        "Jan: ‘Ik las het in een treinrit van een halfuur, van begin tot eind.’",
-        "Koen: ‘Ik heb op de fiets naar het luisterboek geluisterd.’",
-        "Lies: ‘Ik deed er de hele vakantie over.’"
+        "Bij het inchecken in het grote vakantiehotel krijgt de familie maar één plastic kamerpas voor hun kamer op de vierde verdieping.",
+        "Die avond ligt mama rustig op bed te lezen terwijl papa op de gang een flesje water uit de automaat gaat halen.",
+        "Precies wanneer papa bij de deur staat om te vertrekken, gaan het leeslampje, de tv en de airco in één keer uit.",
+        "Op de helder verlichte gang ziet mama hem de deur dichtdoen, en pas drie minuten later bij zijn terugkomst springt alles weer aan."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe gingen het licht, de tv en de airco plotseling allemaal tegelijk uit?",
       "options": [
-        "Iris",
-        "Koen",
-        "Lies",
-        "Jan"
+        "Een bewegingssensor merkte mama niet meer op",
+        "Papa nam de enige kamerpas uit de houder",
+        "De stroom stopt zolang de deur openstaat",
+        "De stroom in de kamer heeft een tijdklok"
       ],
-      "answer": 3,
-      "explain": "Zeshonderd bladzijden in een halfuur is twintig bladzijden per minuut. Zo snel leest niemand echt een heel boek: Jan liegt."
+      "answer": 1,
+      "explain": "Ze hadden maar één kamerpas, die in de houder bij de deur de stroom inschakelde. Toen papa de pas meenam naar de gang, viel alles uit tot hij terugkwam."
     },
     "en": {
-      "title": "Book club",
+      "title": "Everything switched off",
       "story": [
-        "The book club is reading a thick six-hundred-page novel.",
-        "Four members say how they got through it.",
-        "Iris: ‘I finished it in three weeks, a bit every evening.’",
-        "Jan: ‘I read it on a half-hour train ride, from start to finish.’",
-        "Koen: ‘I listened to the audiobook on my bike.’",
-        "Lies: ‘It took me the whole holiday.’"
+        "At check-in at the big holiday hotel, the family is given just one plastic key card for their fourth-floor room.",
+        "That evening, Mum lies calmly reading in bed while Dad heads into the corridor to fetch a bottle of water.",
+        "Right as Dad stands by the door to leave, the reading lamp, the television and the air conditioning all switch off together.",
+        "In the lit corridor, Mum sees him shut the door, and only when he returns three minutes later does everything spring back on."
       ],
-      "question": "Who is lying?",
+      "question": "How did the lamp, TV and air conditioning all switch off at once?",
       "options": [
-        "Iris",
-        "Koen",
-        "Lies",
-        "Jan"
+        "A motion sensor stopped noticing Mum in bed",
+        "Dad pulled the only key card from its slot",
+        "Power shuts off while the door is open",
+        "The room electricity runs on a fixed timer"
       ],
-      "answer": 3,
-      "explain": "Six hundred pages in half an hour is twenty pages a minute. Nobody really reads a whole book that fast: Jan is lying."
+      "answer": 1,
+      "explain": "They had only one key card, slotted by the door to power the room. Taking it to get back in cut everything off until he returned, while the lit corridor rules out a power cut."
     }
   },
   {
     "id": "r044",
-    "kind": "why",
+    "kind": "word",
     "level": 2,
-    "key": 0,
+    "key": 2,
     "nl": {
-      "title": "De groeiende brug",
+      "title": "De gemiste veerboot",
       "story": [
-        "Ingenieur Sara meet een lange stalen brug in januari en nog een keer in juli.",
-        "Ze meet allebei de keren met een laser vanaf dezelfde vaste punten.",
-        "In juli is de brug een paar centimeter langer dan in januari.",
-        "Er is niets aan verbouwd en de meting klopt."
+        "Op zondagavond fietst Ties met zijn weekendtas haastig naar de haven en stuurt onderweg vlug een berichtje naar zijn oma op het eiland.",
+        "Precies om acht uur schiet hij hijgend de kade op, maar de loopplank is al omhoog en de boot vaart voor zijn neus weg.",
+        "Op het bord bij het loket leest hij dat dit de laatste veerboot vanaf het eiland was en dat de volgende pas maandagochtend vaart.",
+        "Zuchtend draait Ties zijn fiets om, maar tien minuten later zit hij toch droog bij zijn oma op het eiland aan de warme soep."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe zat Ties tien minuten later toch bij zijn oma op het eiland?",
       "options": [
-        "Het meetapparaat was kapot",
-        "Staal zet uit als het warm is",
-        "Er is stiekem aan gebouwd",
-        "De brug zakt in de winter"
+        "Een snelle watertaxi bracht hem naar de overkant",
+        "Hij fietste via een brug naar het eiland",
+        "Ties was al de hele tijd op het eiland",
+        "Oma haalde hem op met haar eigen bootje"
       ],
-      "answer": 1,
-      "explain": "Staal zet uit als het warmer wordt. Op een zomerdag is een lange stalen brug daardoor een paar centimeter langer dan in de winter."
+      "answer": 2,
+      "explain": "Kijk naar het kleine woordje ‘vanaf’: het was de laatste veerboot vanaf het eiland. Ties probeerde dus te vertrekken, was al op het eiland en fietste gewoon terug naar oma."
     },
     "en": {
-      "title": "The growing bridge",
+      "title": "The missed ferry",
       "story": [
-        "Engineer Sara measures a long steel bridge in January and again in July.",
-        "Both times she uses a laser from the same fixed points.",
-        "In July the bridge is a few centimetres longer than in January.",
-        "Nothing has been built onto it and the measurement is correct."
+        "On Sunday evening, Ties cycles hurriedly to the harbour with his weekend bag, quickly texting his grandma on the island along the way.",
+        "At eight sharp he sprints onto the quay, but the gangway is already up and the ferry pulls away right before his eyes.",
+        "On the board by the ticket booth, he reads that this was the last ferry from the island and the next sails Monday morning.",
+        "Sighing, Ties turns his bike around, yet ten minutes later he is sitting dry at his grandma's on the island eating warm soup."
       ],
-      "question": "How can this be?",
+      "question": "How was Ties sitting at his grandma's on the island ten minutes later?",
       "options": [
-        "The laser was faulty",
-        "Steel expands when it is warm",
-        "Someone secretly extended it",
-        "The bridge sinks in winter"
+        "A fast water taxi carried him across",
+        "He cycled across a bridge to the island",
+        "Ties was on the island the whole time",
+        "Grandma picked him up in her own boat"
       ],
-      "answer": 1,
-      "explain": "Steel expands as it warms up. On a summer day a long steel bridge is a few centimetres longer than in winter."
+      "answer": 2,
+      "explain": "Spot the tiny word ‘from’: it was the last ferry from the island. Ties was trying to leave after his weekend stay, so he simply cycled back to Grandma's."
     }
   },
   {
     "id": "r045",
-    "kind": "missing",
+    "kind": "who",
     "level": 2,
     "key": 4,
     "nl": {
-      "title": "De zieke plant",
+      "title": "De bruine envelop",
       "story": [
-        "Lieve koopt een mooie plant en zet hem in een sierlijke glazen pot.",
-        "Ze geeft hem precies wat het etiket zegt: één keer per week een glas water.",
-        "Hij staat op een lichte plek, maar niet in de felle zon.",
-        "Na een maand worden de blaadjes geel en ruikt de aarde zuur.",
-        "Onderin de pot staat een laagje water dat nergens heen kan."
+        "Voor hij naar zijn werk gaat, legt papa een dichte bruine envelop zonder adres of logo op het haltafeltje.",
+        "Bij het eten ziet papa een scheurtje bij de opnieuw dichtgeplakte klep en vraagt hij wie er stiekem in heeft gekeken.",
+        "Mama lacht dat ze rekeningen negeert, Bram gokt op een schoolbrief en Noor zegt dat ze de hal niet in kwam.",
+        "Oom Wim haalt zijn schouders op en zegt: ‘Waarom zou ik saaie vakantiebrochures openmaken?’",
+        "Papa glimlacht rustig, scheurt de envelop open en schuift vier kleurrijke folders van een camping in Frankrijk op tafel."
       ],
-      "question": "Wat ontbreekt er?",
+      "question": "Wie heeft de bruine envelop stiekem opengemaakt?",
       "options": [
-        "Meer licht",
-        "Gaatjes in de bodem van de pot",
-        "Meer water",
-        "Een grotere pot"
+        "Mama, die dacht aan een rekening",
+        "Bram, die gokte op een schoolbrief",
+        "Noor, die zei dat ze buiten de hal bleef",
+        "Oom Wim, die vakantiebrochures noemde"
       ],
-      "answer": 1,
-      "explain": "Het water kan nergens weg en blijft onderin staan, zodat de wortels gaan rotten. De pot mist gaatjes in de bodem."
+      "answer": 3,
+      "explain": "Op de dichte envelop stond geen adres of logo. Alleen iemand die al stiekem naar binnen keek, kon weten dat er vakantiebrochures in zaten."
     },
     "en": {
-      "title": "The sickly plant",
+      "title": "The brown envelope",
       "story": [
-        "Lieve buys a lovely plant and puts it in a pretty glass pot.",
-        "She gives it exactly what the label says: a glass of water once a week.",
-        "It stands in a bright spot, but out of strong sun.",
-        "After a month the leaves turn yellow and the soil smells sour.",
-        "At the bottom of the pot, a layer of water has nowhere to go."
+        "Before heading to work, Dad leaves a closed plain brown envelope with no address or logo on the hall table.",
+        "At dinner, Dad notices a tiny tear by the re-glued flap and asks who secretly peeked inside.",
+        "Mum laughs that she ignores bills, Bram guesses a school letter and Noor says she never went into the hall.",
+        "Uncle Wim shrugs and says: ‘Why on earth would I open boring holiday brochures?’",
+        "Dad smiles quietly, tears the envelope open and slides four glossy brochures for a campsite in France onto the table."
       ],
-      "question": "What is missing?",
+      "question": "Who secretly opened the brown envelope?",
       "options": [
-        "More light",
-        "Holes in the bottom of the pot",
-        "More water",
-        "A bigger pot"
+        "Mum, who guessed a phone bill",
+        "Bram, who guessed a school letter",
+        "Noor, who claims she avoided the hall",
+        "Uncle Wim, who mentioned holiday brochures"
       ],
-      "answer": 1,
-      "explain": "The water cannot drain away and stands at the bottom, so the roots rot. The pot has no drainage holes."
+      "answer": 3,
+      "explain": "The closed envelope had no address or logo on it. Only someone who had already peeked inside could know it held holiday brochures."
     }
   },
   {
     "id": "r046",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 2,
     "key": 2,
     "nl": {
-      "title": "Het fotoalbum",
+      "title": "Beleefd opstaan",
       "story": [
-        "Mama laat een album zien van haar zomer in 1985.",
-        "Op een foto staat ze met haar vriendinnen op een camping in Frankrijk.",
-        "‘Die heb ik zelf gemaakt, met mijn mobiele telefoon op armlengte,’ zegt ze.",
-        "‘En hier staat opa met zijn nieuwe fiets.’"
+        "Ik lig de hele dag op mijn rug, en fietsers rijden gewoon over mij heen.",
+        "Mijn voeten staan in het water, maar ik heb nog nooit gezwommen.",
+        "Komt er een hoge gast langs, dan sta ik beleefd op en moeten alle fietsers wachten.",
+        "Zodra de gast voorbij is, ga ik weer liggen."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Een camping in Frankrijk",
-        "Vriendinnen op de foto",
-        "Een foto met haar mobiele telefoon",
-        "Opa met een nieuwe fiets"
+        "Een slagboom",
+        "Een vaste brug",
+        "Een ophaalbrug",
+        "Een sluis"
       ],
       "answer": 2,
-      "explain": "In 1985 bestonden er nog geen mobiele telefoons met een camera; die kwamen pas rond het jaar 2000. Met haar telefoon kan ze die foto niet gemaakt hebben."
+      "explain": "Een slagboom gaat ook omhoog en laat mensen wachten, maar niemand fietst eroverheen. Een vaste brug staat met zijn voeten in het water, maar staat nooit op. Opstaan voor een hoge boot: een ophaalbrug."
     },
     "en": {
-      "title": "The photo album",
+      "title": "Politely standing up",
       "story": [
-        "Mum shows an album of her summer in 1985.",
-        "In one photo she stands with her friends at a campsite in France.",
-        "‘I took that one myself, on my mobile phone at arm’s length,’ she says.",
-        "‘And here’s Grandad with his new bike.’"
+        "I lie on my back all day, and cyclists ride right over me.",
+        "My feet are in the water, but I've never swum.",
+        "When a tall guest comes by, I politely stand up and all the cyclists have to wait.",
+        "As soon as the guest has passed, I lie down again."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "A campsite in France",
-        "Friends in the photo",
-        "A photo taken on her mobile phone",
-        "Grandad with a new bike"
+        "A barrier arm",
+        "A fixed bridge",
+        "A drawbridge",
+        "A canal lock"
       ],
       "answer": 2,
-      "explain": "In 1985 there were no mobile phones with cameras; they only appeared around the year 2000. She cannot have taken that photo on her phone."
+      "explain": "A barrier arm also lifts and makes people wait, but nobody cycles over it. A fixed bridge has its feet in the water but never stands up. Standing up for a tall boat: a drawbridge."
     }
   },
   {
     "id": "r047",
-    "kind": "liar",
-    "level": 2,
-    "key": 5,
+    "kind": "how",
+    "level": 3,
+    "key": 4,
     "nl": {
-      "title": "Telefoon kapot",
+      "title": "De verdwenen handtas",
       "story": [
-        "Gisteren was Ard jarig, en Wout appte hem een grappig filmpje.",
-        "Diezelfde middag appte Wout de hele groep dat het etentje van vandaag niet doorgaat.",
-        "Yara: ‘Ik las het meteen en ben thuisgebleven.’",
-        "Zeno: ‘Ik had geen bereik in het bos en zag het pas vanochtend.’",
-        "Ard: ‘Mijn telefoon is al sinds eergisteren kapot, ik heb geen enkel appje gezien.’",
-        "Even later zegt Ard: ‘Maar dat verjaardagsfilmpje van jou, Wout, was geweldig!’"
+        "Op oma's verjaardag neemt de familie de lift naar een rond restaurant boven in een hoge toren.",
+        "Ze gaan aan een raamtafel zitten met uitzicht op de haven, en oma zet haar rode handtas op de houten vensterbank.",
+        "Tijdens de hele maaltijd blijft iedereen rustig aan tafel zitten terwijl ze gezellig kletsen en soep eten.",
+        "Een halfuur later reikt oma opzij naar haar tas, maar de vensterbank naast haar stoel is helemaal leeg.",
+        "Verbaasd kijkt ze naar buiten: de haven is weg en ze ziet het station aan de andere kant van de stad."
       ],
-      "question": "Wie liegt er?",
+      "question": "Wat is er met oma's rode handtas gebeurd?",
       "options": [
-        "Ard",
-        "Yara",
-        "Zeno",
-        "Wout"
+        "Een ober zette de tas ergens anders neer",
+        "De tas gleed achter haar stoel op de grond",
+        "Haar kleinzoon verstopte de tas onder zijn jas",
+        "De restaurantvloer draaide langzaam van de tas weg"
       ],
-      "answer": 0,
-      "explain": "Ard zegt dat hij geen enkel appje heeft gezien, maar hij weet hoe grappig Wouts filmpje was. Die twee uitspraken kunnen niet allebei waar zijn: Ard liegt."
+      "answer": 3,
+      "explain": "Het ronde torenrestaurant heeft een draaiende vloer, terwijl de buitenmuur met vensterbank stilstaat. Daardoor draaide hun tafel weg van oma's tas en het havenuitzicht."
     },
     "en": {
-      "title": "Broken phone",
+      "title": "The vanished handbag",
       "story": [
-        "Yesterday was Ard’s birthday, and Wout sent him a funny video by message.",
-        "That same afternoon, Wout messaged the whole group that today’s dinner was off.",
-        "Yara: ‘I read it straight away and stayed at home.’",
-        "Zeno: ‘I had no signal in the woods and only saw it this morning.’",
-        "Ard: ‘My phone has been broken since the day before yesterday; I haven’t seen a single message.’",
-        "A moment later Ard says: ‘But that birthday video of yours, Wout, was brilliant!’"
+        "On Grandma's birthday, the family takes the lift to a round restaurant at the top of a tall tower.",
+        "They sit at a window table overlooking the harbour, and Grandma sets her red handbag on the wooden windowsill.",
+        "During the whole meal, nobody gets up from the table while they chat happily over their soup.",
+        "Half an hour later, Grandma reaches sideways for her bag, only to find the windowsill beside her chair completely empty.",
+        "Surprised, she looks outside: the harbour is gone, and she sees the train station on the far side of town."
       ],
-      "question": "Who is lying?",
+      "question": "What happened to Grandma's red handbag?",
       "options": [
-        "Ard",
-        "Yara",
-        "Zeno",
-        "Wout"
+        "A waiter moved her bag somewhere else",
+        "The bag slipped behind her chair to the floor",
+        "Her grandson hid the bag under his coat",
+        "The restaurant floor slowly rotated away from it"
       ],
-      "answer": 0,
-      "explain": "Ard says he has not seen a single message, yet he knows how funny Wout’s video was. Both cannot be true: Ard is lying."
+      "answer": 3,
+      "explain": "The round tower restaurant has a revolving floor while the outer wall and windowsill stay still. Their table slowly turned away from both the harbour and Grandma's bag."
     }
   },
   {
     "id": "r048",
-    "kind": "why",
-    "level": 2,
-    "key": 3,
+    "kind": "word",
+    "level": 3,
+    "key": 0,
     "nl": {
-      "title": "Sneller naar huis",
+      "title": "Drie keer raak",
       "story": [
-        "Mila vliegt van Amsterdam naar New York en weer terug, met hetzelfde type vliegtuig.",
-        "Ze meet beide vluchten met de stopwatch op haar telefoon, van opstijgen tot landen.",
-        "Beide vluchten zitten vol en volgen ongeveer dezelfde route.",
-        "Toch duurt de terugvlucht, richting oosten, ruim een uur korter."
+        "In de finale schiet het team van Mees de bal drie keer in het net.",
+        "Het andere team doet dat maar één keer.",
+        "Toch verliest het team van Mees met 1-3.",
+        "Er waren geen strafschoppen en de scheidsrechter keurde elk doelpunt goed.",
+        "Hun eigen keeper had het die middag drukker dan ooit."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe kan het team van Mees verliezen?",
       "options": [
-        "Het tijdsverschil",
-        "Terug was het vliegtuig lichter",
-        "De piloot nam een kortere route",
-        "Hoog in de lucht waait vaak harde westenwind"
+        "Twee doelpunten werden later afgekeurd",
+        "Ze verloren na strafschoppen",
+        "Twee keer schoten ze in hun eigen doel",
+        "De tegenstander scoorde nog in de verlenging"
       ],
-      "answer": 3,
-      "explain": "Boven de oceaan waait hoog in de lucht vaak een harde westenwind, de straalstroom. Op weg naar het oosten heb je die in de rug, dus ben je eerder thuis."
+      "answer": 2,
+      "explain": "Lees goed: er staat niet in wélk net. Het team van Mees schoot één keer in het doel van de tegenstander en twee keer in het eigen doel. Met het ene doelpunt van de tegenstander wordt dat 1-3."
     },
     "en": {
-      "title": "Faster home",
+      "title": "Three in the net",
       "story": [
-        "Mila flies from Amsterdam to New York and back, on the same type of plane.",
-        "She times both flights with the stopwatch on her phone, from take-off to landing.",
-        "Both flights are full and follow roughly the same route.",
-        "Yet the flight back, heading east, is more than an hour shorter."
+        "In the final, Mees's team kicks the ball into the net three times.",
+        "The other team does that only once.",
+        "Still, Mees's team loses 1-3.",
+        "There were no penalties and the referee allowed every goal.",
+        "Their own goalkeeper was busier that afternoon than ever before."
       ],
-      "question": "How can this be?",
+      "question": "How can Mees's team lose?",
       "options": [
-        "The time difference",
-        "The plane was lighter on the way back",
-        "The pilot took a shorter route",
-        "A strong tailwind high up"
+        "Two goals were disallowed later",
+        "They lost on penalties",
+        "Twice they shot into their own goal",
+        "The other team scored again in extra time"
       ],
-      "answer": 3,
-      "explain": "High above the ocean a strong westerly wind, the jet stream, often blows. Heading east you have it behind you, so you get home sooner."
+      "answer": 2,
+      "explain": "Read carefully: it never says which net. Mees's team scored once in the other team's goal and twice in their own. Add the other team's one goal and it is 1-3."
     }
   },
   {
     "id": "r049",
-    "kind": "missing",
+    "kind": "who",
     "level": 3,
     "key": 2,
     "nl": {
-      "title": "De vroege trein",
+      "title": "De verschoven muis",
       "story": [
-        "Bram moet zondag de trein van kwart over acht halen.",
-        "Hij zet zijn ouderwetse opwindwekker op zeven uur en gaat vroeg slapen.",
-        "Het is het laatste weekend van maart.",
-        "Zijn wekker gaat keurig af als de wijzers op zeven staan.",
-        "Volgens zijn horloge is hij ruim op tijd, maar de stationsklok staat op kwart voor negen."
+        "Papa ziet dat er stiekem op zijn computer is gespeeld: er staat nog een spelletje open.",
+        "Sven, die altijd om de computer zeurt, schiet en schrijft met rechts, en zegt dat hij aan het voetballen was.",
+        "Aan tafel zit Lot zoals altijd links van Ward, zodat hun ellebogen niet tegen elkaar stoten.",
+        "Ward zegt dat hij de hele middag op zijn kamer met Lego bouwde.",
+        "De muis ligt nu aan de linkerkant van het toetsenbord, terwijl papa hem altijd rechts legt."
       ],
-      "question": "Wat is Bram vergeten?",
+      "question": "Wie heeft er op papa's computer gespeeld?",
       "options": [
-        "Zijn klokken een uur vooruit te zetten",
-        "Zijn wekker op te winden",
-        "Zijn treinkaartje",
-        "De vertrektijd te checken"
+        "Lot, die naast Ward zit",
+        "Sven, die altijd om de computer zeurt",
+        "Ward, die met Lego bouwde",
+        "Sven en Ward samen"
       ],
-      "answer": 0,
-      "explain": "In de nacht naar de laatste zondag van maart gaat de klok een uur vooruit. Bram zette zijn wekker en horloge niet om, dus liep hij de hele ochtend een uur achter."
+      "explain": "De muis ligt links, dus de speler is linkshandig. Sven doet alles met rechts. Lot zit links van Ward zodat hun ellebogen niet botsen: dat lukt alleen als zij links is en Ward rechts.",
+      "answer": 0
     },
     "en": {
-      "title": "The early train",
+      "title": "The moved mouse",
       "story": [
-        "On Sunday Bram has to catch the quarter past eight train.",
-        "He sets his old wind-up alarm clock for seven and goes to bed early.",
-        "It is the last weekend of March.",
-        "His alarm rings when its hands show seven, just as he set it.",
-        "By his watch he is in good time, but the station clock says a quarter to nine."
+        "Dad notices that someone has secretly been playing on his computer: a game is still open.",
+        "Sven, who is always nagging about the computer, kicks and writes with his right, and says he was playing football.",
+        "At the table Lot always sits on Ward's left, so that their elbows don't bump.",
+        "Ward says he spent the whole afternoon building Lego in his room.",
+        "The mouse is now on the left of the keyboard, while Dad always keeps it on the right."
       ],
-      "question": "What did Bram forget?",
+      "question": "Who was playing on Dad's computer?",
       "options": [
-        "To put his clocks forward an hour",
-        "To wind up his alarm clock",
-        "His train ticket",
-        "To check the departure time"
+        "Lot, who sits next to Ward",
+        "Sven, who always nags about the computer",
+        "Ward, who was building Lego",
+        "Sven and Ward together"
       ],
-      "answer": 0,
-      "explain": "On the night before the last Sunday in March the clocks go forward an hour. Bram did not change his alarm clock or his watch, so he was an hour behind all morning."
+      "explain": "The mouse is on the left, so the player is left-handed. Sven does everything with his right. Lot sits on Ward's left so their elbows don't bump, which only works if she is left-handed and Ward is not.",
+      "answer": 0
     }
   },
   {
     "id": "r050",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 3,
     "key": 3,
     "nl": {
-      "title": "Schaduw om twaalf uur",
+      "title": "Besmettelijk maar onschuldig",
       "story": [
-        "Op een heldere dag in juni ligt Floris in een weiland in Nederland.",
-        "Hij heeft een kompas bij zich en steekt een stok rechtop in de grond.",
-        "Om twaalf uur ’s middags kijkt hij naar de schaduw van de stok.",
-        "Volgens zijn kompas wijst de schaduw keurig naar het zuiden.",
-        "Daarna eet hij zijn boterhammen op in het gras."
+        "Ik ben besmettelijk, maar geen dokter heeft ooit een medicijn tegen mij gezocht.",
+        "Ik spring van het ene gezicht naar het andere, dwars door een stille kamer.",
+        "Ik zet je mond wijd open, maar er komt geen woord uit.",
+        "Ik kom het liefst op bezoek als je moe bent of je verveelt.",
+        "Zelfs wie over mij leest, krijgt mij soms al."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Een heldere dag in juni",
-        "Een stok rechtop in de grond",
-        "Boterhammen in het gras",
-        "De schaduw die naar het zuiden wijst"
+        "Een gaap",
+        "Een lachbui",
+        "Een glimlach",
+        "Een nies"
       ],
-      "answer": 3,
-      "explain": "In Nederland staat de zon rond het middaguur aan de zuidkant van de hemel. De schaduw wijst dan naar het noorden, nooit naar het zuiden."
+      "answer": 0,
+      "explain": "Een lachbui en een glimlach zijn ook besmettelijk en springen van gezicht naar gezicht. Maar wat komt vooral als je moe bent of je verveelt? Een gaap. Grote kans dat je er nu zelf een voelt aankomen."
     },
     "en": {
-      "title": "Noon shadow",
+      "title": "Catching but harmless",
       "story": [
-        "On a clear day in June, Floris lies in a meadow in England.",
-        "He has a compass with him and pushes a stick upright into the ground.",
-        "At twelve noon he looks at the stick’s shadow.",
-        "His compass shows the shadow pointing neatly to the south.",
-        "Then he eats his sandwiches in the grass."
+        "I'm contagious, but no doctor has ever looked for a medicine against me.",
+        "I jump from one face to the next, straight across a silent room.",
+        "I open your mouth wide, but not a word comes out.",
+        "I like to visit most when you're tired or bored.",
+        "Even someone reading about me sometimes catches me."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "A clear day in June",
-        "A stick upright in the ground",
-        "Sandwiches in the grass",
-        "The shadow pointing south"
+        "A yawn",
+        "A fit of giggles",
+        "A smile",
+        "A sneeze"
       ],
-      "answer": 3,
-      "explain": "In England the sun stands in the southern part of the sky around midday. A shadow then points north, never south."
+      "answer": 0,
+      "explain": "A fit of giggles and a smile are also catching and jump from face to face. But what visits most when you're tired or bored? A yawn. Chances are you can feel one coming right now."
     }
   },
   {
     "id": "r051",
-    "kind": "liar",
+    "kind": "how",
     "level": 3,
-    "key": 5,
+    "key": 4,
     "nl": {
-      "title": "Het laatste koekje",
+      "title": "Gestopt zonder remmen",
       "story": [
-        "Iemand van de vier huisgenoten heeft het laatste koekje opgegeten.",
-        "Precies één van hen liegt; de andere drie spreken de waarheid.",
-        "Sanne: ‘Joost heeft het gedaan.’",
-        "Joost: ‘Ik was het niet.’",
-        "Kim: ‘Ik was het ook niet.’",
-        "Pieter: ‘Het was Sanne of Kim.’"
+        "Op dinsdagmiddag rijdt de achttienjarige Sem door het rustige dorp, met Karin naast hem op de passagiersstoel.",
+        "Vlak voor een zebrapad stuitert plotseling een losse voetbal de weg op en verstijft Sem van schrik.",
+        "Zijn rechtervoet blijft stijf op het gaspedaal staan en zijn beide handen blijven geklemd aan het stuur.",
+        "Niemand trekt aan de handrem en de oude auto heeft geen automatische remsensoren.",
+        "Toch staat de auto keurig stil voor de witte strepen, waarna Karin even in het extra spiegeltje boven haar zonneklep kijkt."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe kon de auto toch op tijd stoppen voor het zebrapad?",
       "options": [
-        "Joost",
-        "Sanne",
-        "Kim",
-        "Pieter"
+        "De weg liep daar steil omhoog",
+        "Karin zette de versnelling in zijn achteruit",
+        "Karin remde met dubbele lespedalen",
+        "Sem liet het gas los en rolde zacht uit"
       ],
-      "answer": 1,
-      "explain": "Als Sanne de waarheid sprak, zouden Joost én Pieter liegen: dat zijn er twee. Dus liegt Sanne; dan kloppen de andere drie en at Sanne het koekje zelf."
+      "answer": 2,
+      "explain": "De achttienjarige Sem had rijles en Karin was zijn instructeur. Haar extra spiegeltje verraadt de lesauto met dubbele pedalen aan haar kant."
     },
     "en": {
-      "title": "The last biscuit",
+      "title": "Stopped without braking",
       "story": [
-        "One of four housemates ate the last biscuit.",
-        "Exactly one of them is lying; the other three tell the truth.",
-        "Sanne: ‘Joost did it.’",
-        "Joost: ‘It wasn’t me.’",
-        "Kim: ‘It wasn’t me either.’",
-        "Pieter: ‘It was Sanne or Kim.’"
+        "On Tuesday afternoon, eighteen-year-old Sem drives through the quiet village, with Karin sitting in the passenger seat beside him.",
+        "Just before a zebra crossing, a stray football suddenly bounces into the road and Sem freezes in surprise.",
+        "His right foot stays frozen on the accelerator, and both hands stay glued tightly to the steering wheel.",
+        "Neither of them touches the handbrake, and the old hatchback has no automatic braking sensors.",
+        "Yet the car halts smoothly before the white stripes, and Karin glances into the extra little mirror clipped above her visor."
       ],
-      "question": "Who is lying?",
+      "question": "How did the car still stop in time before the crossing?",
       "options": [
-        "Joost",
-        "Sanne",
-        "Kim",
-        "Pieter"
+        "The road climbed steeply uphill there",
+        "Karin shifted the gear into reverse",
+        "Karin braked with dual instructor pedals",
+        "Sem let off the gas and coasted gently"
       ],
-      "answer": 1,
-      "explain": "If Sanne told the truth, both Joost and Pieter would be lying: that makes two. So Sanne lies; the other three are right, and Sanne ate it herself."
+      "answer": 2,
+      "explain": "Eighteen-year-old Sem was on a driving lesson with Karin. Her extra passenger-side mirror reveals the driving-school car with dual pedals."
     }
   },
   {
     "id": "r052",
-    "kind": "why",
+    "kind": "word",
     "level": 3,
-    "key": 3,
+    "key": 2,
     "nl": {
-      "title": "Heen en terug",
+      "title": "Vertraging",
       "story": [
-        "Sem fietst elke ochtend vijf kilometer naar zijn werk, in vijftien minuten.",
-        "’s Avonds fietst hij precies dezelfde weg terug, maar dan doet hij er vijfentwintig minuten over.",
-        "Hij trapt beide keren even hard, en de wind komt elke dag uit een andere hoek.",
-        "Vanuit zijn slaapkamerraam ziet Sem het hele dorp onder zich liggen."
+        "Ruben wil naar oma met de trein van half elf.",
+        "Er rijdt elk half uur een trein, en Ruben staat al om tien over tien op het perron.",
+        "De trein waar hij instapt, heeft een kwartier vertraging.",
+        "Toch stapt hij een kwartier eerder dan gepland uit op het station van oma.",
+        "Hij stapte niet over en de trein reed niet harder dan normaal."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe komt Ruben door een vertraagde trein juist eerder aan?",
       "options": [
-        "Hij heeft ’s avonds tegenwind",
-        "Hij fietst ’s avonds een omweg",
-        "Zijn huis staat boven op een heuvel",
-        "Hij is ’s avonds moe"
+        "Hij stapte in de trein van tien uur",
+        "De trein haalde de vertraging onderweg in",
+        "De trein van half elf vertrok te vroeg",
+        "Hij stapte een station eerder uit"
       ],
-      "answer": 2,
-      "explain": "Sem ziet het hele dorp onder zich: hij woont hoog. ’s Ochtends rolt hij naar beneden, ’s avonds moet hij dezelfde helling op. Wind uit steeds een andere hoek verklaart geen verschil dat er elke dag is."
+      "answer": 0,
+      "explain": "Lees goed: de trein waar hij instapt, is niet die van half elf. Het is de trein van tien uur, die door een kwartier vertraging pas om kwart over tien vertrekt. Zo komt Ruben juist eerder aan."
     },
     "en": {
-      "title": "There and back",
+      "title": "Running late",
       "story": [
-        "Every morning Sem cycles five kilometres to work in fifteen minutes.",
-        "In the evening he rides exactly the same road home, but it takes him twenty-five minutes.",
-        "He pedals just as hard both ways, and the wind comes from a different direction every day.",
-        "From his bedroom window Sem sees the whole village spread out below him."
+        "Ruben wants to visit Grandma on the half past ten train.",
+        "A train runs every half hour, and Ruben is on the platform by ten past ten.",
+        "The train he gets on is running a quarter of an hour late.",
+        "Still, he steps off at Grandma's station a quarter of an hour earlier than planned.",
+        "He didn't change trains, and the train went no faster than usual."
       ],
-      "question": "How can that be?",
+      "question": "How does a delayed train get Ruben there early?",
       "options": [
-        "He has a headwind in the evening",
-        "He takes a detour in the evening",
-        "His house is at the top of a hill",
-        "He is tired in the evening"
+        "He boarded the ten o'clock train",
+        "The train made up the delay on the way",
+        "The half past ten train left too early",
+        "He got off one station early"
       ],
-      "answer": 2,
-      "explain": "Sem sees the whole village below him: he lives up high. In the morning he rolls downhill; in the evening he climbs the same slope. A wind that changes every day cannot explain a difference that is there every day."
+      "answer": 0,
+      "explain": "Read carefully: the train he gets on is not the half past ten. It is the ten o'clock train, a quarter of an hour late, so it leaves at quarter past ten. That delay gets Ruben there early."
     }
   },
   {
     "id": "r053",
-    "kind": "missing",
+    "kind": "who",
     "level": 3,
-    "key": 0,
+    "key": 5,
     "nl": {
-      "title": "Koffer voor juli",
+      "title": "De chocoladekransjes",
       "story": [
-        "Zoë vliegt in juli voor twee weken naar Buenos Aires in Argentinië.",
-        "Ze pakt korte broeken, sandalen, zonnebrand en dunne zomerjurkjes in.",
-        "Haar telefoon laadt de eerste avond gewoon op.",
-        "De hele eerste week blijft het droog.",
-        "Toch loopt ze al op de eerste dag rillend door de stad."
+        "In de kerstboom hangen chocoladekransjes, van de onderste takken tot vlak onder de piek.",
+        "Op eerste kerstdag ontdekt mama dat er een heleboel weg zijn.",
+        "De kleine Jasmijn heeft chocolade op haar wangen, van haar boterham met chocopasta.",
+        "Ward en Lot zweren dat ze er niet aan hebben gezeten.",
+        "Papa schudt zijn hoofd en zegt lachend: 'Die kinderen ook.'",
+        "Alle kransjes onderaan hangen er nog, alleen de bovenste takken zijn leeg."
       ],
-      "question": "Wat is Zoë vergeten?",
+      "question": "Wie heeft de kransjes opgegeten?",
       "options": [
-        "Een verloopstekker",
-        "Warme kleren",
-        "Een paraplu",
-        "Meer zonnebrand"
+        "Jasmijn, met chocolade op haar wangen",
+        "Ward, die zweert dat hij het niet was",
+        "Lot, die zweert dat zij het niet was",
+        "Papa, die de kinderen de schuld geeft"
       ],
-      "answer": 1,
-      "explain": "Buenos Aires ligt op het zuidelijk halfrond, waar juli midden in de winter valt. Met alleen zomerkleren heeft Zoë het koud."
+      "answer": 3,
+      "explain": "Kijk waar de kransjes weg zijn: alleen bovenin, terwijl de onderste takken nog vol hangen. Een kind pakt eerst wat laag hangt. Alleen een volwassene kan zo makkelijk bij de bovenste takken."
     },
     "en": {
-      "title": "Packing for July",
+      "title": "The chocolate rings",
       "story": [
-        "In July, Zoë flies to Buenos Aires in Argentina for two weeks.",
-        "She packs shorts, sandals, sunscreen and thin summer dresses.",
-        "Her phone charges without trouble on the first evening.",
-        "The whole first week stays dry.",
-        "Yet on her very first day she walks around the city shivering."
+        "Chocolate rings hang in the Christmas tree, from the lowest branches to just below the star.",
+        "On Christmas Day, Mum discovers that lots of them are gone.",
+        "Little Jasmijn has chocolate on her cheeks from her chocolate-spread sandwich.",
+        "Ward and Lot swear they haven't touched them.",
+        "Dad shakes his head and laughs: 'Those kids, honestly.'",
+        "All the rings at the bottom are still there; only the top branches are empty."
       ],
-      "question": "What did Zoë forget?",
+      "question": "Who ate the chocolate rings?",
       "options": [
-        "A plug adapter",
-        "Warm clothes",
-        "An umbrella",
-        "More sunscreen"
+        "Jasmijn, with chocolate on her cheeks",
+        "Ward, who swears it wasn't him",
+        "Lot, who swears it wasn't her",
+        "Dad, who blames the children"
       ],
-      "answer": 1,
-      "explain": "Buenos Aires is in the southern hemisphere, where July is the middle of winter. With only summer clothes, Zoë is cold."
+      "answer": 3,
+      "explain": "Look at where the rings are missing: only at the top, while the low branches are still full. A child grabs what hangs low first. Only a grown-up reaches the top branches that easily."
     }
   },
   {
     "id": "r054",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 3,
-    "key": 2,
+    "key": 1,
     "nl": {
-      "title": "Volle maan",
+      "title": "Iedereen wil eruit",
       "story": [
-        "Het is vandaag precies volle maan, staat in de krant.",
-        "Ilse heeft vrij en wandelt ’s middags door de duinen.",
-        "Om twaalf uur ’s middags ziet ze de volle maan hoog aan de hemel staan.",
-        "De zon schijnt en er waait een zacht briesje."
+        "Ik groei aan mijn achterkant en krimp aan mijn voorkant.",
+        "Iedereen in mij wil zo snel mogelijk weg, en toch kwamen ze er zelf bij.",
+        "Op een drukke dag word ik zo lang dat mijn staart om de hoek verdwijnt.",
+        "Wie zich in mijn midden probeert te wurmen, krijgt boze blikken."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Een wandeling door de duinen",
-        "Een zonnige middag",
-        "De volle maan hoog aan de middaghemel",
-        "Volle maan volgens de krant"
+        "Een file",
+        "Een wachtrij",
+        "Een polonaise",
+        "Een optocht"
       ],
-      "answer": 2,
-      "explain": "De volle maan staat altijd tegenover de zon. Als de zon rond twaalf uur hoog staat, is de volle maan juist onder de horizon."
+      "answer": 1,
+      "explain": "Een file groeit ook achteraan en krimpt vooraan, en iedereen wil eruit. Maar in een file stapt niemand vrijwillig. In een wachtrij ga je zelf staan, en toch wil je er zo snel mogelijk weer uit."
     },
     "en": {
-      "title": "Full moon",
+      "title": "Everyone wants out",
       "story": [
-        "The paper says it is exactly full moon today.",
-        "Ilse has the day off and walks through the dunes in the afternoon.",
-        "At twelve noon she sees the full moon high in the sky.",
-        "The sun is shining and there is a gentle breeze."
+        "I grow at my back end and shrink at my front.",
+        "Everyone in me wants to leave as fast as possible, and yet they joined me by choice.",
+        "On a busy day I get so long that my tail disappears round the corner.",
+        "Anyone who tries to squeeze into my middle gets angry looks."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "A walk through the dunes",
-        "A sunny afternoon",
-        "The full moon high in the noon sky",
-        "Full moon according to the paper"
+        "A traffic jam",
+        "A queue",
+        "A conga line",
+        "A parade"
       ],
-      "answer": 2,
-      "explain": "The full moon is always opposite the sun. When the sun is high around noon, the full moon is below the horizon."
+      "answer": 1,
+      "explain": "A traffic jam also grows at the back and shrinks at the front, and everyone wants out. But nobody joins a jam by choice. You join a queue on purpose, and then want to leave it as fast as you can."
     }
   },
   {
     "id": "r055",
-    "kind": "liar",
+    "kind": "how",
     "level": 3,
-    "key": 5,
+    "key": 3,
     "nl": {
-      "title": "De bakwedstrijd",
+      "title": "Eerst aangetikt, toch zilver",
       "story": [
-        "Eva, Floor en Gijs doen mee aan een bakwedstrijd; niemand is tegelijk klaar.",
-        "Eva: ‘Ik was eerder klaar dan Floor.’",
-        "Floor: ‘Ik was eerder klaar dan Gijs.’",
-        "Gijs: ‘Ik was eerder klaar dan Eva.’",
-        "Hooguit één van hen liegt.",
-        "De jury verklapt alleen dat Eva als tweede klaar was."
+        "Bij het zwemtoernooi tikte Lotte als eerste aan, ruim voor de rest.",
+        "Er was geen valse start, en de jury had alles goed gezien.",
+        "Toch kreeg ze bij de prijsuitreiking zilver, en ze was er blij mee.",
+        "Op de hoogste plek stond een meisje dat Lotte die dag nog niet in het water had gezien."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe kan dat?",
       "options": [
-        "Floor",
-        "Eva",
-        "Gijs",
-        "Niemand van hen"
+        "Ze kreeg strafpunten bij haar keerpunt",
+        "Een meisje uit een andere serie was sneller",
+        "De klok had haar aantikken bij de kant gemist",
+        "De winnares had een mooiere zwemslag"
       ],
-      "answer": 0,
-      "explain": "Met Eva als tweede is de volgorde Floor, Eva, Gijs of Gijs, Eva, Floor. Bij de eerste liegen Eva en Gijs allebei; bij de tweede alleen Floor, dus Floor liegt."
+      "answer": 1,
+      "explain": "Er werd in series gezwommen en de tijd telde. Lotte won haar eigen serie, maar een meisje uit een andere serie, dat zij dus niet had zien zwemmen, was sneller en kreeg goud."
     },
     "en": {
-      "title": "The bake-off",
+      "title": "First touch, still silver",
       "story": [
-        "Eva, Floor and Gijs enter a baking contest; nobody finishes at the same time.",
-        "Eva: ‘I finished before Floor.’",
-        "Floor: ‘I finished before Gijs.’",
-        "Gijs: ‘I finished before Eva.’",
-        "At most one of them is lying.",
-        "The judges only reveal that Eva finished second."
+        "At the swimming gala, Lotte touched the wall first, well ahead of the rest.",
+        "There was no false start, and the judges had seen everything properly.",
+        "Yet at the prize-giving she got silver, and she was pleased with it.",
+        "On the top step stood a girl Lotte had not seen in the water that day."
       ],
-      "question": "Who is lying?",
+      "question": "How can that be?",
       "options": [
-        "Floor",
-        "Eva",
-        "Gijs",
-        "None of them"
+        "She got penalty points at her turn",
+        "A girl in another heat was faster",
+        "The clock had missed her touch",
+        "The winner had a nicer swimming stroke"
       ],
-      "answer": 0,
-      "explain": "With Eva second, the order is Floor, Eva, Gijs or Gijs, Eva, Floor. In the first, Eva and Gijs both lie; in the second only Floor does, so Floor is lying."
+      "answer": 1,
+      "explain": "The races were swum in heats and the times counted. Lotte won her own heat, but a girl from another heat, one Lotte never saw swim, was faster and got gold."
     }
   },
   {
     "id": "r056",
-    "kind": "why",
+    "kind": "word",
     "level": 3,
     "key": 2,
     "nl": {
-      "title": "Het gekreukte flesje",
+      "title": "Alleen maar krullen",
       "story": [
-        "Op de top van een hoge berg drinkt Tim zijn plastic flesje water leeg.",
-        "Hij draait de dop er stevig op en stopt het flesje in zijn rugzak.",
-        "Thuis, aan zee, haalt hij het eruit: het is helemaal in elkaar gedrukt.",
-        "Er lag niets zwaars op en niemand heeft eraan gezeten."
+        "Voor de grote geschiedenistoets legt juf Vera één vel papier op elke tafel en zegt: ‘Alle vragen samen leveren precies honderd punten op.’",
+        "Luuk heeft de hele week hard geleerd, schrijft zijn antwoorden zonder aarzelen op en levert zijn blad al na een kwartier tevreden in.",
+        "De volgende dag ziet hij op de voorkant van zijn blad een dikke groene krul achter werkelijk elk antwoord.",
+        "Toch staat er bovenaan in rode pen maar vijftig van de honderd punten geschreven."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Waarom kreeg Luuk maar vijftig van de honderd punten voor zijn toets?",
       "options": [
-        "Het werd te warm in de rugzak",
-        "Er lag iets zwaars op",
-        "Er zat een gaatje in de dop",
-        "Beneden is de luchtdruk hoger"
+        "Juf Vera telde zijn punten per ongeluk verkeerd",
+        "Hij miste alle vragen op de achterkant",
+        "De andere helft was voor een mondeling deel",
+        "Hij kreeg veel aftrek voor zijn spelfouten"
       ],
-      "answer": 3,
-      "explain": "Boven op de berg is de lucht ijler, en die ijle lucht zit opgesloten in het dichte flesje. Beneden aan zee drukt de zwaardere buitenlucht het flesje in elkaar."
+      "answer": 1,
+      "explain": "Lees het woordje ‘voorkant’ goed: alle vragen stonden op één vel papier, en hij was al na een kwartier klaar. Luuk vergat het blad om te draaien en liet de achterkant leeg."
     },
     "en": {
-      "title": "The crumpled bottle",
+      "title": "Nothing but ticks",
       "story": [
-        "At the top of a high mountain, Tim finishes his plastic bottle of water.",
-        "He screws the cap on tightly and puts the bottle in his rucksack.",
-        "Back home by the sea, he takes it out: it is completely crushed.",
-        "Nothing heavy was on top of it and nobody touched it."
+        "For the history test, Miss Vera sets one sheet on each desk and says: ‘All the questions together are worth a hundred points.’",
+        "Luuk studied hard all week, writes down his answers without hesitation and happily hands his sheet in after just fifteen minutes.",
+        "The next day, he sees a big green tick beside every single answer across the front of his sheet.",
+        "Yet written at the top in red pen is only fifty out of a hundred points."
       ],
-      "question": "How can this be?",
+      "question": "Why did Luuk get only fifty out of a hundred points on his test?",
       "options": [
-        "It got too warm in the rucksack",
-        "Something heavy squashed it",
-        "There was a hole in the cap",
-        "Air pressure is higher down below"
+        "Miss Vera accidentally added his points wrong",
+        "He missed the questions on the back",
+        "The other half was for a spoken part",
+        "He lost half the marks for spelling errors"
       ],
-      "answer": 3,
-      "explain": "At the summit the air is thinner, and that thin air is sealed inside the bottle. Down by the sea, the denser air outside squeezes the bottle flat."
+      "answer": 1,
+      "explain": "Spot the small word ‘front’: all the questions were on one sheet, and he finished in just fifteen minutes. Luuk never turned the paper over and left the back blank."
     }
   },
   {
     "id": "r057",
-    "kind": "missing",
+    "kind": "who",
     "level": 3,
-    "key": 4,
+    "key": 2,
     "nl": {
-      "title": "Bellen om negen uur",
+      "title": "De droge plek",
       "story": [
-        "Linda werkt in Amsterdam en mailt een collega in New York.",
-        "‘Laten we morgen om negen uur bellen,’ schrijft ze.",
-        "Haar collega antwoordt meteen: ‘Prima, negen uur!’",
-        "De volgende ochtend om negen uur zit Linda klaar, maar niemand neemt op.",
-        "Om drie uur ’s middags gaat haar telefoon: ‘Daar ben ik, precies op tijd!’"
+        "Oma logeert bij de familie en gaat om twee uur slapen; de tuintafel is dan nog leeg.",
+        "Om vijf uur staat er een cadeau zonder kaartje op die tafel, kletsnat, want het regent al sinds drie uur.",
+        "Als oma het optilt, is de tafel eronder kurkdroog.",
+        "Papa en mama werken de hele dag, en Isa komt om twee uur uit school.",
+        "Bram is van één tot vier uur op voetbal, en Noah, die altijd cadeautjes voor oma inpakt, komt om half vier thuis."
       ],
-      "question": "Wat is Linda vergeten te zeggen?",
+      "question": "Wie heeft het cadeau neergezet?",
       "options": [
-        "Haar telefoonnummer",
-        "Welke dag ze bedoelde",
-        "De naam van haar collega",
-        "Welke tijdzone ze bedoelde"
+        "Noah, die altijd cadeautjes inpakt",
+        "Bram, die op voetbal was",
+        "Isa, die uit school kwam",
+        "Noah en Bram samen"
       ],
-      "answer": 3,
-      "explain": "Linda bedoelde negen uur in Amsterdam, haar collega negen uur in New York. Dat is bij Linda drie uur ’s middags: ze vergat de tijdzone te noemen."
+      "explain": "Onder het cadeau is de tafel droog, dus het stond er al voordat het om drie uur ging regenen. Tussen twee en drie uur was alleen Isa thuis. Noah en Bram kwamen pas toen het al regende.",
+      "answer": 2
     },
     "en": {
-      "title": "A call at nine",
+      "title": "The dry patch",
       "story": [
-        "Linda works in Amsterdam and emails a colleague in New York.",
-        "‘Let’s call tomorrow at nine,’ she writes.",
-        "Her colleague replies at once: ‘Fine, nine o’clock!’",
-        "The next morning at nine Linda is ready, but nobody answers.",
-        "At three in the afternoon her phone rings: ‘Here I am, right on time!’"
+        "Grandma is staying with the family and goes for a nap at two; the garden table is still empty then.",
+        "At five there is a present without a card on that table, soaking wet, because it has been raining since three.",
+        "When Grandma lifts it up, the table underneath is bone dry.",
+        "Dad and Mum are at work all day, and Isa gets home from school at two.",
+        "Bram is at football from one until four, and Noah, who always wraps presents for Grandma, gets home at half past three."
       ],
-      "question": "What did Linda forget to say?",
+      "question": "Who left the present?",
       "options": [
-        "Her phone number",
-        "Which day she meant",
-        "Her colleague’s name",
-        "Which time zone she meant"
+        "Noah, who always wraps presents",
+        "Bram, who was at football",
+        "Isa, who came home from school",
+        "Noah and Bram together"
       ],
-      "answer": 3,
-      "explain": "Linda meant nine in Amsterdam; her colleague meant nine in New York. That is three in the afternoon for Linda: she forgot to name the time zone."
+      "explain": "The table under the present is dry, so it was there before the rain started at three. Between two and three only Isa was at home. Noah and Bram arrived when it was already raining.",
+      "answer": 2
     }
   },
   {
     "id": "r058",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 3,
-    "key": 3,
+    "key": 2,
     "nl": {
-      "title": "Thee op de berg",
+      "title": "Een groene slaper",
       "story": [
-        "Na een lange klim zetten Bas en Mirte hun tent op, hoog in de Alpen.",
-        "Ze koken water in een open pannetje op een brandertje, voor thee.",
-        "Bas steekt zijn keukenthermometer in de pan.",
-        "‘Het kookt nu, en het is precies honderd graden,’ zegt hij.",
-        "Mirte vindt het te heet en laat haar thee eerst afkoelen."
+        "Ik ben lang en groen, en ik slaap de hele winter opgerold in een donker hoekje.",
+        "In de zomer lig ik in het gras, en kinderen gillen als ik naar ze spuug.",
+        "Ik eet nooit iets, maar ik drink pas als iemand aan de kraan draait.",
+        "Ga op mijn lijf staan, en ik word meteen stil."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Kokend water van precies honderd graden",
-        "Thee zetten op een brandertje",
-        "Een tent hoog in de bergen",
-        "Thee die eerst moet afkoelen"
+        "Een ringslang",
+        "Een waterpistool",
+        "Een sproeier",
+        "Een tuinslang"
       ],
-      "answer": 0,
-      "explain": "Hoog in de bergen is de luchtdruk lager, dus kookt water daar al onder de honderd graden. Precies honderd graden kan daar dus niet bij kokend water in een open pan."
+      "answer": 3,
+      "explain": "Het verhaal laat je aan een dier denken: lang, opgerold in de winter, in het gras. Maar geen dier drinkt pas als iemand aan de kraan draait. Het is een tuinslang, en het spugen is de straal water."
     },
     "en": {
-      "title": "Tea on the mountain",
+      "title": "A green sleeper",
       "story": [
-        "After a long climb, Bas and Mirte pitch their tent high in the Alps.",
-        "They boil water for tea in an open pan on a little stove.",
-        "Bas puts his kitchen thermometer in the pan.",
-        "‘It’s boiling now, and it’s exactly a hundred degrees Celsius,’ he says.",
-        "Mirte thinks that is too hot and lets her tea cool first."
+        "I'm long and green, and I sleep all winter curled up in a dark corner.",
+        "In summer I lie in the grass, and children shriek when I spit at them.",
+        "I never eat, but I only drink when someone turns the tap.",
+        "Stand on my body and I go quiet at once."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "Boiling water at exactly 100 °C",
-        "Making tea on a little stove",
-        "A tent high in the mountains",
-        "Tea that has to cool first"
+        "A grass snake",
+        "A water pistol",
+        "A sprinkler",
+        "A garden hose"
       ],
-      "answer": 0,
-      "explain": "High in the mountains the air pressure is lower, so water boils below a hundred degrees. Exactly a hundred degrees for boiling water in an open pan is impossible up there."
+      "answer": 3,
+      "explain": "The story makes you picture an animal: long, curled up in winter, lying in the grass. But no animal drinks only when someone turns a tap. It is a garden hose, and the spitting is the jet of water."
     }
   },
   {
     "id": "r059",
-    "kind": "liar",
+    "kind": "how",
     "level": 3,
-    "key": 5,
+    "key": 3,
     "nl": {
-      "title": "De afstandsbediening",
+      "title": "Drie of negen uur",
       "story": [
-        "In het vakantiehuis heeft één van de vier vrienden de afstandsbediening verstopt.",
-        "Precies één van hen liegt.",
-        "Anna: ‘Bart heeft hem.’",
-        "Bart: ‘Dirk heeft hem.’",
-        "Carla: ‘Ik heb hem niet.’",
-        "Dirk: ‘Bart liegt.’"
+        "Daan en zijn zus Roos kijken op hetzelfde moment naar dezelfde klok in de badkamer.",
+        "De klok heeft geen cijfers, alleen streepjes en twee wijzers.",
+        "Roos zegt dat het negen uur is, Daan zegt drie uur, en allebei lezen ze goed af.",
+        "Daan staat met zijn rug naar de klok, met een tandenborstel in zijn mond."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe kan dat?",
       "options": [
-        "Anna",
-        "Dirk",
-        "Bart",
-        "Carla"
+        "Daan ziet de klok in de spiegel",
+        "Een van hen staat op zijn hoofd",
+        "De klok heeft aan twee kanten een wijzerplaat",
+        "Daan kan nog geen klok kijken"
       ],
-      "answer": 2,
-      "explain": "Bart en Dirk spreken elkaar tegen, dus één van die twee liegt en Anna en Carla spreken de waarheid. Dan heeft Bart hem, en is zijn beschuldiging van Dirk de leugen."
+      "answer": 0,
+      "explain": "Daan staat met zijn rug naar de klok en ziet hem al poetsend in de badkamerspiegel. In een spiegel staat negen uur precies waar drie uur hoort, dus lezen ze allebei goed af."
     },
     "en": {
-      "title": "The remote control",
+      "title": "Three or nine",
       "story": [
-        "In the holiday cottage, one of four friends has hidden the TV remote.",
-        "Exactly one of them is lying.",
-        "Anna: ‘Bart has it.’",
-        "Bart: ‘Dirk has it.’",
-        "Carla: ‘I don’t have it.’",
-        "Dirk: ‘Bart is lying.’"
+        "Daan and his sister Roos look at the same bathroom clock at the same moment.",
+        "The clock has no numbers, just marks and two hands.",
+        "Roos says it is nine o'clock, Daan says three, and both read it correctly.",
+        "Daan is standing with his back to the clock, a toothbrush in his mouth."
       ],
-      "question": "Who is lying?",
+      "question": "How can that be?",
       "options": [
-        "Anna",
-        "Dirk",
-        "Bart",
-        "Carla"
+        "Daan sees the clock in the mirror",
+        "One of them is standing on their head",
+        "The clock has a face on both sides",
+        "Daan cannot tell the time yet"
       ],
-      "answer": 2,
-      "explain": "Bart and Dirk contradict each other, so one of them lies and Anna and Carla tell the truth. Then Bart has it, and blaming Dirk is his lie."
+      "answer": 0,
+      "explain": "Daan has his back to the clock and sees it in the bathroom mirror while brushing. In a mirror, nine o'clock sits exactly where three o'clock belongs, so they both read it correctly."
     }
   },
   {
     "id": "r060",
-    "kind": "why",
+    "kind": "word",
     "level": 3,
-    "key": 4,
+    "key": 0,
     "nl": {
-      "title": "Een lege maand",
+      "title": "Een dik boek",
       "story": [
-        "Sterrenkijker Hanna houdt al jaren bij wanneer het volle maan is.",
-        "Bijna elke maand heeft er één, soms zelfs twee.",
-        "Maar in één jaar was er in februari geen enkele volle maan.",
-        "Het lag niet aan de wolken: ook de sterrenwacht telde er nul.",
-        "Op 31 januari en op 2 maart was het wel volle maan."
+        "Gisteravond las Iris een dik boek van driehonderd bladzijden uit.",
+        "Ze begon om negen uur, en om kwart over negen lag het boek dicht op haar kastje.",
+        "Iris leest niet snel en slaat nooit iets over.",
+        "Er staan geen plaatjes in, alleen tekst."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Hoe kreeg Iris dat in een kwartier voor elkaar?",
       "options": [
-        "Er was een maansverduistering",
-        "Februari is korter dan één maancyclus",
-        "Het was de hele maand bewolkt",
-        "Het was een schrikkeljaar"
+        "Ze sloeg stiekem grote stukken over",
+        "De letters waren heel groot gedrukt",
+        "Ze bladerde snel door naar het einde",
+        "Ze had de rest al eerder gelezen"
       ],
-      "answer": 1,
-      "explain": "Van volle maan tot volle maan duurt ruim 29,5 dag, en februari heeft er hooguit 29. Valt de volle maan op 31 januari, dan komt de volgende pas in maart."
+      "answer": 3,
+      "explain": "Lees goed: Iris las het boek uit, ze las het niet in één avond. Het grootste deel had ze al eerder gelezen; alleen de laatste bladzijden had ze nog. Dat lukt makkelijk in een kwartier."
     },
     "en": {
-      "title": "An empty month",
+      "title": "A thick book",
       "story": [
-        "Stargazer Hanna has kept track of full moons for years.",
-        "Almost every month has one, sometimes even two.",
-        "But one year, February had no full moon at all.",
-        "It was not the clouds: the observatory counted none as well.",
-        "There was a full moon on 31 January and another on 2 March."
+        "Last night Iris finished a thick book of three hundred pages.",
+        "She started at nine, and by quarter past nine the book lay closed on her bedside table.",
+        "Iris is not a fast reader and never skips anything.",
+        "There are no pictures in it, only text."
       ],
-      "question": "How can this be?",
+      "question": "How did Iris manage that in a quarter of an hour?",
       "options": [
-        "There was an eclipse",
-        "February is shorter than one moon cycle",
-        "It was cloudy all month",
-        "It was a leap year"
+        "She secretly skipped big chunks",
+        "The letters were printed very large",
+        "She flipped quickly to the ending",
+        "She had read the rest before"
       ],
-      "answer": 1,
-      "explain": "From one full moon to the next takes over 29.5 days, and February has 29 at most. With a full moon on 31 January, the next one only comes in March."
+      "answer": 3,
+      "explain": "Read carefully: Iris finished the book; she did not read it all in one evening. She had read most of it before and only had the last pages left. That is easy in a quarter of an hour."
     }
   },
   {
     "id": "r061",
-    "kind": "missing",
+    "kind": "who",
     "level": 3,
-    "key": 3,
+    "key": 4,
     "nl": {
-      "title": "Pasta voor acht",
+      "title": "De deurbel",
       "story": [
-        "Het recept voor vier personen: 400 gram pasta, 4 eieren, 100 gram kaas en 150 gram spek.",
-        "Joost kookt voor acht, dus hij verdubbelt alles.",
-        "Hij koopt 800 gram pasta, 200 gram kaas en 300 gram spek.",
-        "De eieren pakt hij uit de koelkast: één doosje van zes.",
-        "De saus wordt droog en dik."
+        "Mevrouw Bakker stapt de straat op, waar drie buurkinderen op de stoep zitten.",
+        "'Vanmiddag heeft iemand bij mij aangebeld en is weggerend,' zegt ze streng.",
+        "Siem hijgt nog na en vertelt dat hij net een rondje om het blok heeft gefietst.",
+        "Fien giechelt en zegt dat ze vandaag om alles moet lachen.",
+        "Jelle zegt rustig: 'Ik was het niet, mevrouw, om drie uur zat ik allang thuis aan tafel.'"
       ],
-      "question": "Wat ontbreekt er?",
+      "question": "Wie belde aan en rende weg?",
       "options": [
-        "100 gram kaas",
-        "400 gram pasta",
-        "Twee eieren",
-        "150 gram spek"
+        "Siem, die nog nahijgt",
+        "Jelle, die allang thuis zat",
+        "Fien, die zit te giechelen",
+        "Een bezorger die niet wilde wachten"
       ],
-      "answer": 2,
-      "explain": "Voor acht personen zijn acht eieren nodig, maar het doosje heeft er zes. Pasta, kaas en spek heeft hij wel netjes verdubbeld."
+      "answer": 1,
+      "explain": "Mevrouw Bakker zei alleen ‘vanmiddag’, niet hoe laat. Toch geeft Jelle meteen een alibi voor precies drie uur. Dat tijdstip kent alleen wie zelf heeft aangebeld."
     },
     "en": {
-      "title": "Pasta for eight",
+      "title": "The doorbell",
       "story": [
-        "The recipe for four: 400 g pasta, 4 eggs, 100 g cheese and 150 g bacon.",
-        "Joost is cooking for eight, so he doubles everything.",
-        "He buys 800 g pasta, 200 g cheese and 300 g bacon.",
-        "He takes the eggs from the fridge: one box of six.",
-        "The sauce comes out dry and thick."
+        "Mrs Bakker steps out into the street, where three neighbourhood children are sitting on the pavement.",
+        "'This afternoon someone rang my doorbell and ran off,' she says sternly.",
+        "Siem is still out of breath and says he has just cycled around the block.",
+        "Fien giggles and says everything makes her laugh today.",
+        "Jelle says calmly: 'It wasn't me, Mrs Bakker, at three o'clock I was already home at the table.'"
       ],
-      "question": "What is missing?",
+      "question": "Who rang the bell and ran off?",
       "options": [
-        "100 g of cheese",
-        "400 g of pasta",
-        "Two eggs",
-        "150 g of bacon"
+        "Siem, who is still out of breath",
+        "Jelle, who was already home",
+        "Fien, who keeps giggling",
+        "A delivery driver who didn't wait"
       ],
-      "answer": 2,
-      "explain": "Eight people need eight eggs, but the box holds six. He did double the pasta, cheese and bacon."
+      "answer": 1,
+      "explain": "Mrs Bakker only said ‘this afternoon’, not what time. Yet Jelle offers an alibi for exactly three o'clock. Only the one who rang the bell could know the time."
     }
   },
   {
     "id": "r062",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 3,
-    "key": 3,
+    "key": 0,
     "nl": {
-      "title": "Fles in de vriezer",
+      "title": "Even een vogel",
       "story": [
-        "Merel vult een plastic fles voor de helft met water en zet een streepje bij het waterniveau.",
-        "Ze zet de fles zonder dop rechtop in de vriezer.",
-        "De volgende ochtend is het water helemaal bevroren.",
-        "Het ijs staat een flink stuk onder het streepje.",
-        "De fles is heel gebleven."
+        "Ik maak van jou heel even een geplukte vogel.",
+        "Een koude wind kan mij brengen, maar een spannend verhaal ook.",
+        "Ik zet alle kleine haartjes op je arm overeind, zonder ze aan te raken.",
+        "Na een paar tellen ben ik weer weg, en is je huid weer glad."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Water dat in één nacht bevriest",
-        "Het ijs onder het streepje",
-        "Een fles die heel blijft",
-        "Een rechtopstaande fles zonder dop"
+        "Een rilling",
+        "Een blos",
+        "Kippenvel",
+        "Statische elektriciteit"
       ],
-      "answer": 1,
-      "explain": "Water zet uit als het bevriest. Het ijs moet dus boven het streepje uitkomen, niet eronder."
+      "answer": 2,
+      "explain": "Een rilling komt ook van kou en van een eng verhaal. Maar de geplukte vogel is de sleutel: je huid lijkt even op die van een geplukte kip of gans, met alle haartjes overeind. Dat is kippenvel."
     },
     "en": {
-      "title": "Bottle in the freezer",
+      "title": "Briefly a bird",
       "story": [
-        "Merel half-fills a plastic bottle with water and marks the water level with a line.",
-        "She stands the bottle upright in the freezer without its cap.",
-        "By the next morning the water has frozen solid.",
-        "The ice sits well below the line.",
-        "The bottle is undamaged."
+        "For a moment I turn you into a plucked bird.",
+        "A cold wind can bring me, but so can a spooky story.",
+        "I make all the tiny hairs on your arm stand up without touching them.",
+        "After a few seconds I'm gone again, and your skin is smooth once more."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "Water freezing in one night",
-        "The ice below the line",
-        "A bottle that stays whole",
-        "An upright bottle without a cap"
+        "A shiver",
+        "A blush",
+        "Goosebumps",
+        "Static electricity"
       ],
-      "answer": 1,
-      "explain": "Water expands when it freezes. The ice should rise above the line, not sit below it."
+      "answer": 2,
+      "explain": "A shiver also comes from cold and from a spooky story. But the plucked bird is the key: for a moment your skin looks like a plucked goose or chicken, every little hair standing up. Those are goosebumps."
     }
   },
   {
     "id": "r063",
-    "kind": "liar",
+    "kind": "how",
     "level": 3,
-    "key": 5,
+    "key": 3,
     "nl": {
-      "title": "De regenboog",
+      "title": "Eén schone auto",
       "story": [
-        "Vroeg in de ochtend breekt de zon door na een flinke bui.",
-        "Vier vrienden op een camping vertellen wat ze zagen; precies één zegt iets wat niet kan.",
-        "Ada: ‘Ik zag een prachtige regenboog in het westen.’",
-        "Bob: ‘Ik stond met de zon in mijn rug en zag hem ook.’",
-        "Cleo: ‘Er stond een tweede, flauwere boog boven de eerste.’",
-        "Dirk: ‘Ik keek recht in de opkomende zon en zag diezelfde regenboog vlak naast de zon.’"
+        "Vannacht sneeuwde het in de straat van Fleur, van vijf tot zeven uur.",
+        "Om acht uur waren alle auto's wit, behalve die van Fleurs ouders.",
+        "Niemand had hem schoongeveegd, en hij stond gewoon buiten langs de stoep.",
+        "Papa gaapte aan het ontbijt en zei dat opa's vliegtuig om zeven uur netjes was vertrokken."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe kan dat?",
       "options": [
-        "Ada",
-        "Bob",
-        "Cleo",
-        "Dirk"
+        "De auto stond onder een grote boom",
+        "De wind had de sneeuw eraf geblazen",
+        "De auto was weg toen het sneeuwde",
+        "Het dak van die auto is verwarmd"
       ],
-      "answer": 3,
-      "explain": "Een regenboog zie je alleen met de zon in je rug, aan de andere kant van de hemel. Wie in de opkomende zon kijkt, ziet die regenboog niet naast de zon: Dirk liegt."
+      "answer": 2,
+      "explain": "Papa bracht opa die nacht naar het vliegveld en was weg zolang het sneeuwde. Toen hij na zevenen terugkwam, was het al gestopt, dus zijn auto bleef als enige schoon."
     },
     "en": {
-      "title": "The rainbow",
+      "title": "One clean car",
       "story": [
-        "Early in the morning, the sun breaks through after a heavy shower.",
-        "Four friends at a campsite say what they saw; exactly one says something impossible.",
-        "Ada: ‘I saw a beautiful rainbow in the west.’",
-        "Bob: ‘I stood with the sun at my back and saw it too.’",
-        "Cleo: ‘There was a second, fainter bow above the first one.’",
-        "Dirk: ‘I looked straight into the rising sun and saw that same rainbow right beside it.’"
+        "Last night it snowed in Fleur's street, from five until seven.",
+        "At eight o'clock every car was white, except the one belonging to Fleur's parents.",
+        "Nobody had brushed it off, and it was simply parked outside by the kerb.",
+        "Dad yawned at breakfast and said Grandpa's plane had left right on time at seven."
       ],
-      "question": "Who is lying?",
+      "question": "How can that be?",
       "options": [
-        "Ada",
-        "Bob",
-        "Cleo",
-        "Dirk"
+        "The car was parked under a big tree",
+        "The wind had blown the snow off",
+        "The car was away while it snowed",
+        "That car has a heated roof"
       ],
-      "answer": 3,
-      "explain": "You only see a rainbow with the sun behind you, on the opposite side of the sky. Looking into the rising sun, you cannot see that rainbow beside it: Dirk is lying."
+      "answer": 2,
+      "explain": "Dad drove Grandpa to the airport that night and was gone the whole time it snowed. When he got back after seven, it had already stopped, so his car was the only clean one."
     }
   },
   {
     "id": "r064",
-    "kind": "why",
+    "kind": "word",
     "level": 3,
-    "key": 4,
+    "key": 2,
     "nl": {
-      "title": "Vissen onder het ijs",
+      "title": "Nooit in het buitenland",
       "story": [
-        "In januari vriest het twee weken lang hard, en de vijver in de tuin ligt dicht.",
-        "Er staat geen pomp of verwarming in de vijver.",
-        "Niemand haalt de vissen eruit of komt aan de vijver.",
-        "In het voorjaar zwemmen alle vissen weer vrolijk rond.",
-        "De vijver is anderhalve meter diep."
+        "Thijs is de enige in zijn gezin die niet in Nederland is geboren.",
+        "Zijn vader, moeder en grote zus komen alle drie uit Utrecht.",
+        "Toch is Thijs de enige van hen die nog nooit in het buitenland is geweest."
       ],
       "question": "Hoe kan dat?",
       "options": [
-        "Het ijs drijft en onderin bleef water",
-        "De vissen zaten binnen",
-        "De vijver had een verwarming",
-        "Het vroor maar één nacht"
+        "Hij is op vakantie in Spanje geboren",
+        "Hij was te klein om het te onthouden",
+        "Hij woont nog in zijn geboorteland",
+        "Zijn ouders reizen altijd zonder hem"
       ],
-      "answer": 0,
-      "explain": "IJs drijft en ligt als een deken boven op het water. In een diepe vijver blijft onderin vloeibaar water over, waarin de vissen de winter doorkomen."
+      "answer": 2,
+      "explain": "Lees goed: buitenland hangt af van waar je woont. Het gezin woont in het land waar Thijs geboren is, bijvoorbeeld België. Voor hen is Nederland het buitenland, en daar komen zijn ouders en zus vandaan."
     },
     "en": {
-      "title": "Fish under the ice",
+      "title": "Never been abroad",
       "story": [
-        "In January it freezes hard for two weeks, and the garden pond ices over.",
-        "There is no pump or heater in the pond.",
-        "Nobody takes the fish out or touches the pond.",
-        "In spring all the fish are happily swimming about again.",
-        "The pond is a metre and a half deep."
+        "Thijs is the only one in his family who was not born in the Netherlands.",
+        "His father, mother and big sister all come from Utrecht.",
+        "Yet Thijs is the only one of them who has never been abroad."
       ],
-      "question": "How can this be?",
+      "question": "How is that possible?",
       "options": [
-        "Ice floats, so water stayed below",
-        "The fish were kept indoors",
-        "The pond had a heater",
-        "It only froze for one night"
+        "He was born on holiday in Spain",
+        "He was too small to remember it",
+        "He still lives where he was born",
+        "His parents always travel without him"
       ],
-      "answer": 0,
-      "explain": "Ice floats and lies like a blanket on top of the water. In a deep pond, liquid water stays at the bottom, and the fish get through the winter there."
+      "answer": 2,
+      "explain": "Read carefully: abroad depends on where you live. The family lives in the country where Thijs was born, say Belgium. For them the Netherlands is abroad, and that is where his parents and sister come from."
     }
   },
   {
     "id": "r065",
-    "kind": "missing",
+    "kind": "who",
     "level": 3,
-    "key": 2,
+    "key": 5,
     "nl": {
-      "title": "De nachtwacht",
+      "title": "De grote laarzen",
       "story": [
-        "In het lammerseizoen moet er van tien uur ’s avonds tot zes uur ’s ochtends iemand bij de schapen zijn.",
-        "Ans begint om tien uur en houdt het tweeënhalf uur vol.",
-        "Cas neemt het van Ans over en blijft drie uur.",
-        "Ben doet de laatste twee uur, tot de boer om zes uur komt.",
-        "Iedereen houdt zich precies aan het rooster."
+        "Op een winterochtend staat er ineens een sneeuwpop in de voortuin, met papa's sjaal om.",
+        "Er lopen voetstappen naartoe, precies zo groot als papa's laarzen, die nat bij de deur staan.",
+        "Papa zegt dat hij heeft uitgeslapen, en dat hij die sjaal al dagen kwijt was.",
+        "Sven, die net zulke grote voeten heeft als papa, haalt zijn schouders op.",
+        "De kleine Pien, nog in haar pyjama, zegt dat haar eigen laarzen nog nat zijn van gisteren.",
+        "De voetstappen zijn groot, maar de pasjes piepklein, vlak achter elkaar."
       ],
-      "question": "Wat ontbreekt er in het rooster?",
+      "question": "Wie heeft de sneeuwpop gebouwd?",
       "options": [
-        "Iemand van zes tot acht",
-        "Iemand van half vier tot vier",
-        "Iemand van tien tot half elf",
-        "Iemand voor de laatste twee uur"
+        "Pien, nog in haar pyjama",
+        "Papa, die zegt dat hij uitsliep",
+        "Sven, met zijn grote voeten",
+        "Papa en Sven samen"
       ],
-      "answer": 1,
-      "explain": "Ans waakt van tien tot half een, Cas van half een tot half vier en Ben van vier tot zes. Van half vier tot vier is er niemand."
+      "explain": "Grote afdrukken, maar piepkleine stapjes: iemand met korte beentjes liep in papa's grote laarzen. Sven en papa maken grote passen. Pien had geen droge laarzen en leende die van papa.",
+      "answer": 0
     },
     "en": {
-      "title": "The night watch",
+      "title": "The big boots",
       "story": [
-        "In lambing season, someone must be with the sheep from ten at night until six in the morning.",
-        "Ans starts at ten and lasts two and a half hours.",
-        "Cas takes over from Ans and stays for three hours.",
-        "Ben does the last two hours, until the farmer arrives at six.",
-        "Everyone sticks exactly to the rota."
+        "One winter morning a snowman suddenly stands in the front garden, wearing Dad's scarf.",
+        "Footprints lead to it, exactly the size of Dad's boots, which are standing wet by the door.",
+        "Dad says he slept in, and that he had lost that scarf days ago.",
+        "Sven, whose feet are just as big as Dad's, shrugs.",
+        "Little Pien, still in her pyjamas, says her own boots are still wet from yesterday.",
+        "The footprints are big, but the steps are tiny, one right behind the other."
       ],
-      "question": "What is missing from the rota?",
+      "question": "Who built the snowman?",
       "options": [
-        "Someone from six to eight",
-        "Someone from half past three to four",
-        "Someone from ten to half past ten",
-        "Someone for the last two hours"
+        "Pien, still in her pyjamas",
+        "Dad, who says he slept in",
+        "Sven, with his big feet",
+        "Dad and Sven together"
       ],
-      "answer": 1,
-      "explain": "Ans watches from ten to half past twelve, Cas from half past twelve to half past three, and Ben from four to six. From half past three to four, nobody is there."
+      "explain": "Big footprints but tiny steps: someone with short legs walked in Dad's big boots. Sven and Dad take long strides. Pien had no dry boots of her own and borrowed Dad's.",
+      "answer": 0
     }
   },
   {
     "id": "r066",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 3,
-    "key": 3,
+    "key": 0,
     "nl": {
-      "title": "Sterren kijken",
+      "title": "Veel handen, niets vast",
       "story": [
-        "Op een heldere nacht in mei ligt Thijs in zijn tuin in Groningen.",
-        "Hij heeft een sterrenkaart en een rode zaklamp bij zich.",
-        "Eerst vindt hij de Grote Beer, hoog aan de hemel.",
-        "Daarna wijst hij laag in het zuiden het Zuiderkruis aan.",
-        "Om twee uur gaat hij tevreden naar bed."
+        "Ik word gemaakt door honderden handen, maar niemand kan mij vasthouden.",
+        "Meestal word ik pas geboren als iets voorbij is.",
+        "Hoe meer mensen er zijn, hoe harder ik klink.",
+        "Je kunt mij niet kopen, maar artiesten buigen diep voor mij."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Het Zuiderkruis in het zuiden",
-        "Een rode zaklamp",
-        "De Grote Beer hoog aan de hemel",
-        "Een heldere nacht in mei"
+        "Applaus",
+        "Gejuich",
+        "Een bos bloemen",
+        "Een wave in het stadion"
       ],
       "answer": 0,
-      "explain": "Het Zuiderkruis staat zo ver naar het zuiden dat je het vanuit Nederland nooit ziet. Daarvoor moet je veel dichter bij de evenaar zijn, of eronder."
+      "explain": "Gejuich klinkt ook aan het eind, wordt harder met meer mensen, en artiesten buigen ervoor. Maar juichen doe je met je mond. Honderden handen die iets maken wat niemand vast kan houden: applaus."
     },
     "en": {
-      "title": "Stargazing",
+      "title": "Many hands, nothing held",
       "story": [
-        "On a clear night in May, Thijs lies in his garden in York.",
-        "He has a star map and a red torch with him.",
-        "First he finds the Plough, high in the sky.",
-        "Then he points out the Southern Cross, low in the south.",
-        "At two o’clock he goes to bed, content."
+        "I'm made by hundreds of hands, but nobody can hold me.",
+        "I'm usually only born when something is over.",
+        "The more people there are, the louder I sound.",
+        "You can't buy me, but performers bow deeply for me."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "The Southern Cross in the south",
-        "A red torch",
-        "The Plough high in the sky",
-        "A clear night in May"
+        "Applause",
+        "Cheering",
+        "A bunch of flowers",
+        "A stadium wave"
       ],
       "answer": 0,
-      "explain": "The Southern Cross lies so far south that it can never be seen from England. You need to be much closer to the equator, or south of it."
+      "explain": "Cheering also comes at the end, grows louder with more people, and performers bow for it. But you cheer with your mouth. Hundreds of hands making something nobody can hold: applause."
     }
   },
   {
     "id": "r067",
-    "kind": "liar",
+    "kind": "how",
     "level": 3,
-    "key": 2,
+    "key": 3,
     "nl": {
-      "title": "Naar de film",
+      "title": "Op de concertfoto",
       "story": [
-        "De film begint om acht uur en duurt precies drie uur, zonder pauze.",
-        "Vanaf de bioscoop ben je in een halfuur thuis.",
-        "Gert: ‘Ik heb de hele film gezien en was om half elf thuis.’",
-        "Hanna: ‘Ik ben halverwege weggegaan en was om tien uur thuis.’",
-        "Ivo: ‘Ik bleef tot het eind en was om half twaalf thuis.’",
-        "Juul: ‘Ik kwam een uur te laat binnen en heb de rest gezien.’"
+        "Op de avond van het schoolconcert lag Iris verkouden thuis in bed.",
+        "Toch stond ze de volgende ochtend in de krant, op de foto bij het stuk over het concert.",
+        "Ze draagt op die foto haar nieuwe rode bril, die ze pas een week heeft.",
+        "Alle kinderen op de foto dragen gewone kleren, terwijl ze op het concert in zwart en wit moesten komen."
       ],
-      "question": "Wie liegt er?",
+      "question": "Hoe kan dat?",
       "options": [
-        "Hanna",
-        "Gert",
-        "Ivo",
-        "Juul"
+        "De krant gebruikte een foto van vorig jaar",
+        "Een dubbelganger stond op haar plek",
+        "Ze deed via een groot scherm mee",
+        "De foto is bij een repetitie gemaakt"
       ],
-      "answer": 1,
-      "explain": "De film is om elf uur afgelopen, en dan ben je om half twaalf thuis. Na de hele film kan Gert niet al om half elf thuis zijn geweest."
+      "answer": 3,
+      "explain": "De foto is eerder die week bij een repetitie gemaakt. De nieuwe bril laat zien dat hij recent is, en de gewone kleren dat het niet het concert zelf was."
     },
     "en": {
-      "title": "At the cinema",
+      "title": "In the concert photo",
       "story": [
-        "The film starts at eight and lasts exactly three hours, with no interval.",
-        "From the cinema it takes half an hour to get home.",
-        "Gert: ‘I watched the whole film and was home by half past ten.’",
-        "Hanna: ‘I left halfway through and was home at ten.’",
-        "Ivo: ‘I stayed to the end and was home at half past eleven.’",
-        "Juul: ‘I came in an hour late and saw the rest.’"
+        "On the evening of the school concert, Iris was at home in bed with a cold.",
+        "Yet the next morning she was in the newspaper, in the photo with the article about the concert.",
+        "In that photo she wears her new red glasses, which she has only had for a week.",
+        "All the children in the photo wear ordinary clothes, while at the concert they had to wear black and white."
       ],
-      "question": "Who is lying?",
+      "question": "How can that be?",
       "options": [
-        "Hanna",
-        "Gert",
-        "Ivo",
-        "Juul"
+        "The paper used a photo from last year",
+        "A look-alike girl took her place",
+        "She took part via a big screen",
+        "The photo was taken at a rehearsal"
       ],
-      "answer": 1,
-      "explain": "The film ends at eleven, so the earliest you can be home is half past eleven. After the whole film, Gert cannot have been home by half past ten."
+      "answer": 3,
+      "explain": "The photo was taken at a rehearsal earlier that week. The new glasses show it is recent, and the ordinary clothes show it was not the concert itself."
     }
   },
   {
     "id": "r068",
-    "kind": "why",
+    "kind": "word",
     "level": 3,
     "key": 1,
     "nl": {
-      "title": "Twee keer zonsondergang",
+      "title": "De verjaardagsfoto",
       "story": [
-        "Kaya staat aan de voet van een heel hoge toren en ziet de zon ondergaan.",
-        "Meteen daarna stapt ze in de snelle lift naar de bovenste verdieping.",
-        "Een minuut later kijkt ze uit het raam en ziet ze de zon opnieuw ondergaan.",
-        "Er hangt geen wolk, en het is geen weerspiegeling."
+        "Op de verjaardagsfoto staat Jesse naast de enige zoon van opa Henk.",
+        "De vader van Jesse heeft twee broers.",
+        "Jesse zelf heeft geen broers of zussen.",
+        "Opa Henk staat ook op de foto, aan de andere kant."
       ],
-      "question": "Hoe kan dat?",
+      "question": "Wie staat er naast Jesse?",
       "options": [
-        "De zon kwam even terug op",
-        "Ze zag een weerspiegeling in het glas",
-        "Haar horloge liep een uur achter",
-        "Van hoog ligt de horizon verder weg"
+        "Zijn vader",
+        "Zijn oom",
+        "Opa Henk",
+        "Zijn broer"
       ],
-      "answer": 3,
-      "explain": "Hoe hoger je staat, hoe verder je over de bolling van de aarde kijkt. Boven in de toren staat de zon dus nog net boven de horizon, en zie je hem een tweede keer zakken."
+      "answer": 1,
+      "explain": "Lees goed: opa Henk heeft maar één zoon, maar de vader van Jesse heeft twee broers. Henk is dus de vader van Jesses moeder. Zijn enige zoon is de broer van zijn moeder: Jesses oom."
     },
     "en": {
-      "title": "Two sunsets",
+      "title": "The birthday photo",
       "story": [
-        "Kaya stands at the foot of a very tall tower and watches the sun set.",
-        "Straight afterwards she takes the high-speed lift to the top floor.",
-        "A minute later she looks out of the window and sees the sun set again.",
-        "There are no clouds, and it is not a reflection."
+        "In the birthday photo, Jesse stands next to Grandpa Henk's only son.",
+        "Jesse's father has two brothers.",
+        "Jesse himself has no brothers or sisters.",
+        "Grandpa Henk is in the photo too, on the other side."
       ],
-      "question": "How can this be?",
+      "question": "Who is standing next to Jesse?",
       "options": [
-        "The sun briefly rose again",
-        "She saw a reflection in the glass",
-        "Her watch was an hour slow",
-        "From high up the horizon lies farther away"
+        "His father",
+        "His uncle",
+        "Grandpa Henk",
+        "His brother"
       ],
-      "answer": 3,
-      "explain": "The higher you are, the further you can see over the curve of the Earth. At the top of the tower the sun is still just above the horizon, so she watches it set a second time."
+      "answer": 1,
+      "explain": "Read carefully: Grandpa Henk has only one son, but Jesse's father has two brothers. So Henk is his mother's father, and Henk's only son is his mother's brother: Jesse's uncle."
     }
   },
   {
     "id": "r069",
-    "kind": "missing",
+    "kind": "who",
     "level": 3,
-    "key": 3,
+    "key": 4,
     "nl": {
-      "title": "Een weekendje weg",
+      "title": "Het lege pak",
       "story": [
-        "Mira boekt een hotel voor drie nachten, vanaf vrijdag.",
-        "Zaterdag wil ze naar een museum en zondag naar de markt.",
-        "Maandag wil ze nog een rondvaart maken.",
-        "Haar treinkaartje naar huis heeft ze al: dinsdagochtend om tien uur."
+        "Mama pakt een pak melk uit de koelkast en merkt dat iemand het leeg heeft teruggezet.",
+        "Ties drinkt bij elke maaltijd melk, maar zegt dat hij vanochtend thee had.",
+        "Zijn mok staat inderdaad nog op het aanrecht, met het theezakje erin.",
+        "Milan heeft een witte snor en zegt dat die van zijn yoghurt komt; het lege bakje staat naast hem.",
+        "Rosa zegt: 'Ik niet, ik heb niks gedronken, ik heb alleen een kom cornflakes gegeten, net als altijd.'"
       ],
-      "question": "Wat ontbreekt er in haar plan?",
+      "question": "Wie heeft het lege pak teruggezet?",
       "options": [
-        "Een museumkaart",
-        "Een treinkaartje",
-        "Een vierde nacht",
-        "Een paraplu"
+        "Ties, die altijd melk drinkt",
+        "Milan, met zijn witte snor",
+        "Ties en Milan samen",
+        "Rosa, die niets dronk"
       ],
-      "answer": 2,
-      "explain": "Drie nachten vanaf vrijdag zijn vrijdag, zaterdag en zondag; maandag moet ze uitchecken. Voor haar trein van dinsdagochtend mist ze de nacht van maandag op dinsdag."
+      "answer": 3,
+      "explain": "Rosa denkt dat het om drinken gaat, maar ze at een kom cornflakes, en daar giet je melk over. Ze heeft de melk dus wel opgemaakt, alleen niet gedronken. Milans snor komt van zijn yoghurt."
     },
     "en": {
-      "title": "A short break",
+      "title": "The empty carton",
       "story": [
-        "Mira books a hotel for three nights, starting on Friday.",
-        "On Saturday she wants to visit a museum, and on Sunday the market.",
-        "On Monday she wants to take a boat tour.",
-        "She already has her train ticket home: Tuesday morning at ten."
+        "Mum takes a carton of milk out of the fridge and finds that someone has put it back empty.",
+        "Ties drinks milk with every meal, but says he had tea this morning.",
+        "Sure enough, his mug is still on the counter with the tea bag in it.",
+        "Milan has a white moustache and says it is from his yoghurt; the empty pot is next to him.",
+        "Rosa says: 'Not me, I didn't drink anything, I only had a bowl of cornflakes, same as always.'"
       ],
-      "question": "What is missing from her plan?",
+      "question": "Who put the empty carton back?",
       "options": [
-        "A museum pass",
-        "A train ticket",
-        "A fourth night",
-        "An umbrella"
+        "Ties, who always drinks milk",
+        "Milan, with his white moustache",
+        "Ties and Milan together",
+        "Rosa, who drank nothing"
       ],
-      "answer": 2,
-      "explain": "Three nights from Friday are Friday, Saturday and Sunday, so she checks out on Monday. For her Tuesday morning train she is missing Monday night."
+      "answer": 3,
+      "explain": "Rosa thinks the question is about drinking, but she had a bowl of cornflakes, and you pour milk on those. She did use up the milk, she just didn't drink it. Milan's moustache is from his yoghurt."
     }
   },
   {
     "id": "r070",
-    "kind": "contradiction",
+    "kind": "what",
     "level": 3,
-    "key": 3,
+    "key": 2,
     "nl": {
-      "title": "Kaars in de ruimte",
+      "title": "Altijd weer terug",
       "story": [
-        "Aan boord van het ruimtestation doet astronaut Lena een proef met vuur.",
-        "Ze steekt een kaars aan in een dichte, veilige testkast.",
-        "Alles in het station zweeft, ook de kruimels van haar ontbijt.",
-        "De vlam staat lang en spits omhoog, net als thuis op tafel.",
-        "Ze maakt er foto’s van voor haar kinderen."
+        "Niemand maakt mij, en toch ben ik er elke week weer.",
+        "Ik groei onder je bed zonder ooit iets te eten.",
+        "Een zonnestraal laat mij in de lucht dansen, terwijl je me anders niet ziet.",
+        "Ik hou van plekken waar niemand kijkt, zoals boven op de kast."
       ],
-      "question": "Welk detail kan niet kloppen?",
+      "question": "Wat ben ik?",
       "options": [
-        "Zwevende kruimels",
-        "Een proef in een dichte testkast",
-        "Foto’s voor haar kinderen",
-        "Een lange, spitse vlam"
+        "Een spinnenweb",
+        "Stof",
+        "Schimmel",
+        "Een mot"
       ],
-      "answer": 3,
-      "explain": "Op aarde stijgt warme lucht op en trekt die de vlam lang en spits. In gewichtloosheid gebeurt dat niet, en wordt een kaarsvlam een klein, rond bolletje."
+      "answer": 1,
+      "explain": "Een spinnenweb zit ook waar niemand kijkt, maar een spin maakt het. Een mot fladdert in de zon, maar eet wel. Wat in een zonnestraal danst en verder onzichtbaar is: stof."
     },
     "en": {
-      "title": "A candle in space",
+      "title": "Always coming back",
       "story": [
-        "On board the space station, astronaut Lena does an experiment with fire.",
-        "She lights a candle inside a sealed, safe test box.",
-        "Everything on the station floats, even the crumbs from her breakfast.",
-        "The flame stands tall and pointed, just like on the table at home.",
-        "She takes photos of it for her children."
+        "Nobody makes me, and yet I'm back every week.",
+        "I grow under your bed without ever eating a thing.",
+        "A sunbeam makes me dance in the air, though otherwise you can't see me.",
+        "I love places nobody looks, like the top of the wardrobe."
       ],
-      "question": "Which detail cannot be true?",
+      "question": "What am I?",
       "options": [
-        "Floating crumbs",
-        "An experiment in a sealed box",
-        "Photos for her children",
-        "A tall, pointed flame"
+        "A cobweb",
+        "Dust",
+        "Mould",
+        "A moth"
       ],
-      "answer": 3,
-      "explain": "On Earth, hot air rises and pulls a flame tall and pointed. In weightlessness that does not happen, and a candle flame becomes a small, round ball."
-    }
-  },
-  {
-    "id": "r071",
-    "kind": "liar",
-    "level": 3,
-    "key": 5,
-    "nl": {
-      "title": "Onweer tellen",
-      "story": [
-        "Vier wandelaars schuilen voor onweer; precies één van hen zegt iets wat niet kan kloppen.",
-        "Geluid legt ongeveer een kilometer af in drie seconden.",
-        "Ron: ‘Ik telde negen seconden tussen flits en donder, dus zo’n drie kilometer.’",
-        "Sien: ‘Bij de laatste knalde het meteen: die was vlakbij.’",
-        "Uma: ‘De flits zie je altijd eerder dan je de donder hoort.’",
-        "Tom: ‘Ik telde drie seconden, dus die bliksem was zeker tien kilometer weg.’"
-      ],
-      "question": "Wie zegt iets wat niet kan kloppen?",
-      "options": [
-        "Ron",
-        "Sien",
-        "Tom",
-        "Uma"
-      ],
-      "answer": 2,
-      "explain": "Drie seconden betekent ongeveer één kilometer, niet tien. Ron, Sien en Uma hebben gelijk; Tom zit ernaast."
-    },
-    "en": {
-      "title": "Counting thunder",
-      "story": [
-        "Four walkers shelter from a thunderstorm; exactly one of them says something that cannot be right.",
-        "Sound travels about one kilometre in three seconds.",
-        "Ron: ‘I counted nine seconds between flash and thunder, so about three kilometres.’",
-        "Sien: ‘The last one cracked straight away: that was close by.’",
-        "Uma: ‘You always see the flash before you hear the thunder.’",
-        "Tom: ‘I counted three seconds, so that lightning was at least ten kilometres away.’"
-      ],
-      "question": "Who says something that cannot be right?",
-      "options": [
-        "Ron",
-        "Sien",
-        "Tom",
-        "Uma"
-      ],
-      "answer": 2,
-      "explain": "Three seconds means about one kilometre, not ten. Ron, Sien and Uma are right; Tom is wrong."
-    }
-  },
-  {
-    "id": "r072",
-    "kind": "why",
-    "level": 3,
-    "key": 3,
-    "nl": {
-      "title": "Twee glazen",
-      "story": [
-        "In een nacht met lichte vorst, net onder nul, zet Noor twee gelijke glazen naast elkaar op het balkon.",
-        "Ze vult ze allebei tot dezelfde hoogte.",
-        "In het ene glas doet ze kraanwater.",
-        "In het andere doet ze zeewater dat ze die middag van het strand meenam.",
-        "De volgende ochtend is het kraanwater bevroren, maar in het andere glas klotst het nog."
-      ],
-      "question": "Hoe kan dat?",
-      "options": [
-        "Zeewater bevriest pas bij een lagere temperatuur",
-        "Het tweede glas stond dichter bij de warme muur",
-        "Het water in het tweede glas was eerst lauw",
-        "Het tweede glas was eerst met heet water omgespoeld"
-      ],
-      "answer": 0,
-      "explain": "Het tweede glas komt uit zee en is dus zout. Zeewater bevriest pas rond twee graden onder nul, kraanwater al bij nul. Naast elkaar en een hele nacht lang koelen beide glazen even ver af."
-    },
-    "en": {
-      "title": "Two glasses",
-      "story": [
-        "On a night of light frost, just below zero, Noor puts two identical glasses side by side on her balcony.",
-        "She fills them both to the same height.",
-        "One glass gets tap water.",
-        "The other gets sea water she brought home from the beach that afternoon.",
-        "The next morning the tap water is frozen, but the other glass still sloshes."
-      ],
-      "question": "How can that be?",
-      "options": [
-        "Sea water freezes at a lower temperature",
-        "The second glass stood closer to the warm wall",
-        "The water in the second glass started out lukewarm",
-        "The second glass was rinsed with hot water first"
-      ],
-      "answer": 0,
-      "explain": "The second glass holds sea water, which is salty. Sea water only freezes at about two degrees below zero; tap water freezes at zero. Side by side for a whole night, both glasses cool down just as far."
+      "answer": 1,
+      "explain": "A cobweb also hides where nobody looks, but a spider makes it. A moth flutters in the sun, but it does eat. What dances in a sunbeam and is otherwise invisible: dust."
     }
   }
 ];
