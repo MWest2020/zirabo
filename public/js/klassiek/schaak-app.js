@@ -98,7 +98,7 @@ async function boot() {
     },
   });
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
-  $('themName').textContent = `Computer · ${word(LABELS[ctx.level])}`;
+  $('themName').textContent = `${msg('Computer')} · ${word(LABELS[ctx.level])}`;
   $('youName').textContent = msg('Jij');
   // on a wide screen the move list stands open in the rail; on a phone it waits folded under the tools
   if (matchMedia('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches) $('moves').open = true;
@@ -134,7 +134,7 @@ function load(r) {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
+  if (b) b.textContent = b.textContent.replace(msg('Nieuwe puzzel'), msg('Nieuw spel')).replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
 }
 
 /** White at the foot (your side, unless the board is turned). */
@@ -386,7 +386,7 @@ function apply(m) {
   st.sans.push(text);
   st.last = m;
   st.over = st.game.over;
-  const who = colorOf(m.piece) === st.you ? msg('Jij') : 'Computer';
+  const who = colorOf(m.piece) === st.you ? msg('Jij') : msg('Computer');
   say(`${who}: ${text}`);
   if (colorOf(m.piece) === st.cpu && isCheck(st.game.pos) && !st.over) status(msg('Schaak! Zet je koning veilig.'));
   render();

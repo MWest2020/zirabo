@@ -98,7 +98,8 @@ const DATA_WORDS = [
   'Je kunt oude apparaten zelf weghalen.',
 ];
 
-const placeholders = (s) => [...s.matchAll(/\{(\w+)(\|[^|{}]*\|[^|{}]*)?\}/g)].map((m) => m[1] + (m[2] ? '|plural' : '')).sort();
+// the names filled in; a translation may add a plural form ({n|one|other}) for a number the Dutch only fills in
+const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)(?:\|[^|{}]*\|[^|{}]*)?\}/g)].map((m) => m[1]))].sort();
 
 for (const [l, pack] of Object.entries(PACKS)) {
   test(`${l}: every key of EN and every data word, with the same placeholders; nothing empty`, () => {
@@ -214,5 +215,35 @@ test('the flags: taal-en on, taal-defres on a preview only; every page starts it
   assert.match(read('public/js/theme.js'), /read\('honeybomb:v1:klassiek:taal-defres'\) === 1 \?/);
   assert.match(read('public/js/theme.js'), /data-lang-wait[\s\S]*setTimeout\(function \(\) \{ root\.removeAttribute\('data-lang-wait'\); \}, 1500\)/);
   assert.match(read('public/css/klassiek.css'), /html\[data-lang-wait\] body \{ visibility: hidden; \}/);
-  for (const f of ['lang', 'lang-de', 'lang-fr', 'lang-es']) assert.match(read('public/sw.js'), new RegExp(`'/js/klassiek/${f}\\.js'`));
+  assert.match(read('public/sw.js'), /'\/js\/klassiek\/lang\.js'/);
+  // German, French and Spanish are not precached (a Dutch or English visitor never needs them): the worker
+  // keeps the one a page loaded, like every script it has seen
+  for (const f of ['lang-de', 'lang-fr', 'lang-es']) assert.doesNotMatch(read('public/sw.js'), new RegExp(`'/js/klassiek/${f}\\.js'`));
+});
+
+test('every file that calls msg, tx, word or lang imports it from lang.js (Verdubbel once called msg without)', () => {
+  const dir = new URL('../../public/js/klassiek/', import.meta.url);
+  const missing = [];
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js') && !/^lang(-\w+)?\.js$/.test(x))) {
+    const src = readFileSync(new URL(f, dir), 'utf8');
+    const imported = new Set((/import \{([^}]*)\} from '\.\/lang\.js'/.exec(src)?.[1] ?? '').split(',').map((x) => x.trim()));
+    for (const name of ['msg', 'tx', 'word', 'lang', 'locale', 'gameInLang']) {
+      // a call of the name, not a method, a property or a parameter of the same name
+      const local = new RegExp(`(?:const|let|function)\\s+${name}\\b|[({,]\\s*${name}\\s*[=,)}]|\\b${name}\\s*=>`).test(src);
+      if (new RegExp(`(?<![\\w$.'"])${name}\\(`).test(src) && !imported.has(name) && !local) missing.push(`${f}: ${name}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('numbers in Dutch and English stay as they were; elsewhere a thousands mark from 10 000 on', async () => {
+  await useLang('nl');
+  assert.equal(fill('{n}', { n: 16384 }), '16384');
+  await useLang('en');
+  assert.equal(fill('{n} zetten', { n: 1234 }), '1234 zetten');
+  assert.equal(fill('{n}', { n: 16384 }), '16384');
+  await useLang('es');
+  assert.equal(fill('{n}', { n: 2048 }), '2048');
+  assert.match(fill('{n}', { n: 16384 }), /^16\.384$/);
+  await useLang('nl');
 });

@@ -48,17 +48,20 @@ export const tx = (nl, en) => (current === 'nl' ? nl : current === 'en' ? en : t
 /** `obj[lang]` for data with a text per language ({ nl, en, de? ... }): the page's, else English, else Dutch. */
 export const pick = (obj) => obj?.[current] ?? (current === 'nl' ? undefined : obj?.en) ?? obj?.nl;
 
-let numFmt = null;
-let numFor = '';
-/** A number the language's way (a thousands mark from 10 000 on). */
+const numFmts = new Map();
+/**
+ * A number the language's way: in German, French and Spanish a thousands mark from 10 000 on (a year or a
+ * tile of 2048 keeps none); Dutch and English as they always were, plain. useGrouping is a plain true or
+ * false, so an older WebView that does not know 'min2' cannot group from 1 000.
+ */
 export function num(n) {
   if (typeof n !== 'number' || !Number.isFinite(n)) return String(n);
+  if (current === 'nl' || current === 'en' || Math.abs(n) < 10000) return String(n);
   const loc = locale();
-  if (numFor !== loc) {
-    numFor = loc;
-    try { numFmt = new Intl.NumberFormat(loc, { useGrouping: 'min2', maximumFractionDigits: 2 }); } catch { numFmt = null; }
+  if (!numFmts.has(loc)) {
+    try { numFmts.set(loc, new Intl.NumberFormat(loc, { useGrouping: true, maximumFractionDigits: 2 })); } catch { numFmts.set(loc, null); }
   }
-  try { return numFmt ? numFmt.format(n) : String(n); } catch { return String(n); }
+  try { return numFmts.get(loc)?.format(n) ?? String(n); } catch { return String(n); }
 }
 
 const plurals = new Map();
@@ -646,6 +649,7 @@ export const EN = {
   '{v}, al gelegd': '{v}, already laid',
   '{v}, de nieuwe letter': '{v}, the new letter',
   'Opgelost in {time}{hints}.': 'Solved in {time}{hints}.',
+  'Opgelost in {time} ({hints} {hints|hint|hints}).': 'Solved in {time} ({hints} {hints|hint|hints}).',
   'Laatste woord': 'Last word',
   'Verder waar je was.': 'Picking up where you left off.',
   'Rijen: {rows}.': 'Rows: {rows}.',
@@ -830,14 +834,18 @@ export const EN = {
 const packs = { en: { default: EN } };
 
 /** Loads a language's table (and its how-to cards); EN is here already. */
-export async function loadPack(l) {
+export async function loadPack(l, { waitMs = PACK_WAIT_MS } = {}) {
   if (!packs[l]) {
-    if (l === 'de') packs.de = await import('./lang-de.js');
-    else if (l === 'fr') packs.fr = await import('./lang-fr.js');
-    else if (l === 'es') packs.es = await import('./lang-es.js');
+    const load = l === 'de' ? import('./lang-de.js') : l === 'fr' ? import('./lang-fr.js') : l === 'es' ? import('./lang-es.js') : null;
+    if (!load) return null;
+    // a table that does not come (offline on a first visit, a stalled network) never holds the page: English
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`lang-${l}.js: no answer`)), waitMs); });
+    try { packs[l] = await Promise.race([load, late]); } finally { clearTimeout(timer); }
   }
   return packs[l] ?? null;
 }
+const PACK_WAIT_MS = 3000;
 
 /** Makes `l` the language of msg(), tx() and word() without a page (tests, a worker); loads its table. */
 export async function useLang(l) {
@@ -971,8 +979,8 @@ export function saveLang(choice) {
   }
 }
 
-/** The kept choice: a language or 'auto'. */
-export const keptLang = () => (ALL.includes(read(PREF)) ? read(PREF) : 'auto');
+/** The kept choice: a language or 'auto'; German, French or Spanish only under the flag taal-defres (`more`). */
+export const keptLang = (more = false) => ((more ? ALL : LANGS).includes(read(PREF)) ? read(PREF) : 'auto');
 
 /** A fixed Dutch word or line in the page's language (a level's name inside a sentence). */
 export const word = (nl) => (current === 'nl' ? nl : translated(nl) ?? (current === 'en' ? nl : english(nl) ?? nl));

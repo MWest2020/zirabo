@@ -318,8 +318,7 @@ function finish(ms, fresh) {
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
-  const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(msg('Opgelost in {time}{hints}.', { time: formatTime(ms), hints }));
+  status(st.hints ? msg('Opgelost in {time} ({hints} {hints|hint|hints}).', { time: formatTime(ms), hints: st.hints }) : msg('Opgelost in {time}.', { time: formatTime(ms) }));
   render();
   bindLevels(ctx, TRAPJES_LABELS);
   renderMore(ctx);

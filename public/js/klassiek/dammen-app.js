@@ -75,7 +75,7 @@ async function boot() {
     onPage: (r) => chooseMove(r.board, VARIANTS[r.variant], r.player, r.level, mulberry32(r.seed), { nodes: PAGE_NODES }),
   });
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
-  $('themName').textContent = `Computer · ${word(LABELS[ctx.level])}`;
+  $('themName').textContent = `${msg('Computer')} · ${word(LABELS[ctx.level])}`;
   $('youName').textContent = msg('Jij');
   bindTools();
   bindKeys();
@@ -96,7 +96,7 @@ async function boot() {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
+  if (b) b.textContent = b.textContent.replace(msg('Nieuwe puzzel'), msg('Nieuw spel')).replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
 }
 
 function build() {
@@ -238,7 +238,7 @@ function apply(move) {
   st.plies += 1;
   st.last = move;
   status(move.promote ? (owner(st.g.board[move.to]) === YOU ? msg('Je schijf is een dam.') : msg('De computer heeft een dam.')) : '');
-  say(`${owner(st.g.board[move.to]) === YOU ? msg('Jij') : 'Computer'}: ${squareName(move.from)}${move.captured.length ? '×' : '-'}${squareName(move.to)}`);
+  say(`${owner(st.g.board[move.to]) === YOU ? msg('Jij') : msg('Computer')}: ${squareName(move.from)}${move.captured.length ? '×' : '-'}${squareName(move.to)}`);
   render();
   persist();
   if (st.g.over) finish(true);

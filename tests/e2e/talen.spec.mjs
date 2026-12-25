@@ -53,11 +53,11 @@ async function ready(page, name, path, l) {
 
 // texts every language may share with Dutch or English: names, symbols, numbers, and words that really are
 // the same (de "Normal", fr "Puzzle", es "Normal" ...)
-const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo|Backgammon|Backgammon · Cortibo|Westerweel Works|Privacy|OK|Menu|Normal|Computer|Puzzle|Puzzle · Cortibo|Start|Tempo|Pause|Bar|Nederlands|English|Deutsch|Français|Español|NL|EN|Google Play|App Store|[\W\d_]*|[A-Z]|[a-h]|\d+[×x]\d+|\d+ ?(letters)?|Stripe|iDEAL|pips|Hint|Hints|Archief \(volledige versie\))$/;
+const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo|Backgammon|Backgammon · Cortibo|Westerweel Works|Privacy|OK|Menu|Normal|Computer|Puzzle|Puzzle · Cortibo|Start|Tempo|Pause|Bar|Nederlands|English|Deutsch|Français|Español|NL|EN|Google Play|App Store|[\W\d_]*|[A-Z]|[a-h]|\d+[×x]\d+|\d+ ?(letters)?|Stripe|iDEAL|pips|Hint|Hints|Archief \(volledige versie\)|BZB1\.…)$/;
 const SAME_LANG = {
-  de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Schach · Cortibo|Info|Tresor|Normal)$/,
-  fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Instructions)$/,
-  es: /^(Normal|Puzle|Info|Total)$/,
+  de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Info|Normal|Automatisch|Level|Start|Pause|Ⅱ Pause|Match)$/,
+  fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie)$/,
+  es: /^(Normal|Puzle|Info|Total|Pausa)$/,
 };
 
 function shownTexts() {
@@ -131,7 +131,8 @@ function overflow() {
   for (const el of document.querySelectorAll('button, .kl-btn, .z-tile, .z-name, h1, h2, label, .kl-levels button')) {
     if (el.closest('[hidden], dialog:not([open]), .sr-only')) continue;
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) continue;
+    // a visually hidden heading (the 1 px clip of .sr-only and the like) is for a screen reader only
+    if (r.width < 4 || r.height < 4) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     if (el.scrollWidth > el.clientWidth + 2 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') out.push(`${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40)}" ${el.scrollWidth} > ${el.clientWidth}`);

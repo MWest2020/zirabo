@@ -88,11 +88,11 @@ function bindLang(more = false) {
     box.dataset.more = '';
   }
   const buttons = [...card.querySelectorAll('button[data-choice]')];
-  const kept = keptLang();
+  const kept = keptLang(more);
   for (const b of buttons) {
     b.setAttribute('aria-pressed', String(b.dataset.choice === kept));
     b.addEventListener('click', () => {
-      if (b.dataset.choice === keptLang()) return;
+      if (b.dataset.choice === keptLang(more)) return;
       saveLang(b.dataset.choice);
       location.reload(); // every word of the page in the new language at once
     });

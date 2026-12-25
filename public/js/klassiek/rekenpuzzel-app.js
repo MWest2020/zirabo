@@ -369,8 +369,7 @@ function finish(ms, fresh) {
   $('app').dataset.done = 'true';
   render();
   $('helper').hidden = true;
-  const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(msg('Opgelost in {time}{hints}.', { time: formatTime(ms), hints }));
+  status(st.hints ? msg('Opgelost in {time} ({hints} {hints|hint|hints}).', { time: formatTime(ms), hints: st.hints }) : msg('Opgelost in {time}.', { time: formatTime(ms) }));
   bindLevels(ctx, REKEN_LABELS);
   renderMore(ctx);
   if (fresh) showEnd({ title: msg('Opgelost'), lines: [[msg('Tijd'), formatTime(ms)], ['Hints', st.hints || 0]] });

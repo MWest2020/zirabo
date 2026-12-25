@@ -249,7 +249,7 @@ function moveIds(side, s, back = false) {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
+  if (b) b.textContent = b.textContent.replace(msg('Nieuwe puzzel'), msg('Nieuw spel')).replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
 }
 
 const svg = (tag, attrs = {}) => {
@@ -1105,7 +1105,7 @@ async function cpuTurn() {
   render();
   if (!steps.length) status(msg('Computer kan niet met {rollWords}. Jij gooit.', { rollWords: rollWords(req.roll) }));
   else status(hit ? msg('Geslagen! Gooi.') : rollLine());
-  say(steps.length ? `Computer: ${text}${hit ? msg(', jij bent geslagen') : ''}` : $('status').textContent);
+  say(steps.length ? `${msg('Computer')}: ${text}${hit ? msg(', jij bent geslagen') : ''}` : $('status').textContent);
   persist();
 }
 
@@ -1351,7 +1351,7 @@ function throwList() {
       list.append(h('li', { class: 'bg-throws-game' }, `${msg('Spel')} ${e.g + 1}`));
     }
     if (e.w === 'o') list.append(h('li', { class: 'bg-throws-open' }, h('i', { class: 'bs-chip light', 'aria-hidden': 'true' }), `${e.d[0]} `, h('i', { class: 'bs-chip dark', 'aria-hidden': 'true' }), `${e.d[1]}`, h('span', { class: 'sr-only' }, msg(' (begin)'))));
-    else list.append(h('li', {}, h('i', { class: `bs-chip ${e.w === YOU ? 'light' : 'dark'}`, 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, e.w === YOU ? msg('Jij: ') : 'Computer: '), `${e.d[0]}-${e.d[1]}`));
+    else list.append(h('li', {}, h('i', { class: `bs-chip ${e.w === YOU ? 'light' : 'dark'}`, 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, e.w === YOU ? msg('Jij: ') : `${msg('Computer')}: `), `${e.d[0]}-${e.d[1]}`));
   }
   box.append(list);
   return box;

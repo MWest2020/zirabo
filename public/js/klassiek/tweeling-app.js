@@ -6,7 +6,7 @@
 import { TW_LEVELS, TW_LABELS, newGame, move, canMove, tone, validState, biggest } from './tweeling.js';
 import { loadProgress, saveProgress, loadPref, savePref, rememberExtra } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished } from './shell.js';
-import { tx } from './lang.js';
+import { msg, tx } from './lang.js';
 import { decorateEnd } from './endcard.js';
 
 const GAME = 'tweeling';
