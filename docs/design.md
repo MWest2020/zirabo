@@ -1878,6 +1878,76 @@ says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with
 - **Not yet:** dragging a checker (tap and tap); our own trained weights; a match equity table for the cube in
   matches; the name needs no check ("backgammon" is the game's generic name).
 
+## Logigram (25 Dec 2026)
+
+Mark, chat of 25 Dec 2026: logic question games for Cortibo, "het voorbeeld met dokter" (five houses, five people,
+their jobs and pets; "De dokter woont direct links van het groene huis", "De bakker heeft geen kat"). The design
+card was [Speurwerk](plans/new-games-2026-12.md#6-speurwerk--en-deduce--logic-riddles--speurwerk); the game is
+called **Logigram** (EN *Logic Grid*). Behind the flag `logigram` (`preview`: previews and localhost; not on
+cortibo.nl, not in the apps); tile in **Logica**; page `/klassiek/logigram/`; colour `--z-logic` (`#0f7868`, the
+card's teal).
+
+- **Rules:** a short scene and numbered clues. Every person has exactly one thing of each kind. Who has what? In
+  the cross grid a ✗ says "no", a ✓ "yes"; the puzzle is solved when every ✓ is in place (the open squares are then
+  crossed out by themselves).
+- **Levels** (kinds × people): **3 × 4** (free: new puzzles as often as you like), **4 × 4**, **4 × 5** and
+  **5 × 5** (full version: Bazibo's code or the store purchase, as every game). 5 × 5 is Mark's example: five
+  houses, five people. Under KISS there is no puzzle of the day (as in every Klassiek game); a date still seeds
+  its own puzzle (`?datum=`, the archive), a new puzzle its random seed.
+- **Worlds** (`public/js/klassiek/logigram-themes.js`, our own words): *De straat* (house 1 to 5 from left to right,
+  name, job, pet, colour of the house), *De wachtkamer* (the doctor's: the time from 9:00 by the half hour, name,
+  complaint, what they read, what they drink), *De markt* (price €2 to €6, name, what they sell, where they come
+  from, the awning) and *Het concert* (the choir's Christmas solos: the turn, name, song, voice, flower). Each world
+  has one ordered kind; a puzzle has it in 60 % (3 × 4) to 100 % (5 × 5) of the cases, with the comparisons that
+  go with it ("woont links van", "is direct na … aan de beurt", "vraagt precies één euro meer dan", "zingt direct
+  vóór"). A kind gives, per language, its subject ("de dokter", "wie de krant leest"), its predicate and the
+  negative ("heeft de kat", "heeft geen kat"), its "of"-form and its object; the better subject comes first (a name
+  before a job, a job before a house number); Dutch puts a comma after a clause ("Wie thee drinkt, heeft …").
+- **Clue kinds:** is, is not, either … or (within one kind), before/after, directly before/after, next to. The
+  levels weigh them differently (3 × 4: more "is"; 5 × 5: few "is", more order and "of").
+- **Solver = hints** (`public/js/klassiek/logigram.js`): the steps a person takes, in the order a person tries
+  them: a ✓ crosses its row and column; an "is"/"is not" read off; the last open square of a row or column; A is B
+  and B is (not) C, so A is (not) C; an "of" clue; an order clue against what is known of the order; and the hard
+  step, *sets*: A is one of B1, B2 (…), none of those is C, so A is not C. Each step is sound, so a puzzle they solve
+  has exactly one solution.
+- **Generator:** a random world, kinds, items and solution; random true clues added while they tell something new,
+  until the rules solve the grid (3 × 4 without the hard step); then every clue the others can do without is
+  dropped, the give-aways ("is") first. A level asks for the hard step in the hint chain at least 0/0/1/2 times
+  (4 × 5, 5 × 5), else up to 60 tries for a harder one. 4 × 5 and 5 × 5 are made in a worker.
+- **Stats** (agent LXC, 20 seeds a level; the tests make 1,000):
+
+  | level | clues (min–max) | hint steps | hard steps | made in, mean (worst) |
+  |---|---|---|---|---|
+  | 3 × 4 | 6.0 (4–8) | 28 | 0 | 3 ms (8 ms) |
+  | 4 × 4 | 9.2 (8–12) | 64 | 0.1 | 6 ms (18 ms) |
+  | 4 × 5 | 11.8 (10–15) | 101 | 3.0 | 29 ms (88 ms) |
+  | 5 × 5 | 17.2 (15–20) | 171 | 5.0 | 89 ms (277 ms) |
+
+- **Play:** a tap goes empty → ✗ → ✓ → empty. **Auto-✗** (on by default, kept on the device): a ✓ crosses out the
+  rest of its row and column in its block with a quieter ✗; taking the ✓ away takes those back (unless another ✓
+  still asks for them). A clue tapped is struck through (kept with the progress). **Ongedaan** (Ctrl+Z).
+  **Controleer** only says whether something is wrong, never where. **Hint:** a wrong mark first (a wrong ✓ before
+  a wrong ✗; cleared and lit), else the next step of the chain from what is marked: its squares marked and lit, its
+  sentence under the grid ("Aanwijzing 4: …, dus …"; "Anna is de dokter en de dokter heeft geen kat, dus Anna heeft
+  geen kat"), its clue lit in the list. No timer pressure: the clock counts up, as everywhere.
+- **Screen:** the classic staircase: kinds 1 … k-1 across, the people and then the kinds k-1 … 2 down, so every pair
+  of kinds once; each block in its own frame, the names to the left and on top (turned), the kind's name beside
+  its group; the chosen square's names light up. The page measures the room: the **whole grid** where a square
+  stays at least 30 px (a finger) or 26 px (a mouse), else **one block at a time** with a small map of the blocks in
+  the grid's corner (a tap or Page Up/Down switches; each block's map square fills as it is marked). So a phone
+  held upright shows 3 × 4 whole (30 px) and the bigger ones block by block (41 to 63 px); 1280×800 shows even
+  5 × 5 whole (26 px). The clues scroll in their own box: under the grid on a phone, in the rail on a wide screen,
+  beside the grid on a phone on its side (with the hint's words above them).
+- **Keys and screen readers:** arrows move (across a block's edge into the next block), Space/Enter cycles, X, V,
+  Delete, Ctrl+Z, Page Up/Down; a square's name says both things and its mark ("Anna, Beroep dokter: nee,
+  kruisje"), and every change is read out.
+- **Tests:** `tests/unit/logigram.test.mjs` (1,000 puzzles over the four levels, each exactly one solution by an
+  independent search over the permutations that shares no code with the solver, solved square for square by the
+  hint chain from an empty grid; 3 × 4 never needs the hard step, at least 95 % of 4 × 5 and 5 × 5 do; every clue,
+  label and step a sentence in both languages; determinism, timing, wrong marks), `tests/e2e/logigram.spec.mjs`
+  (tile, the tap cycle, Auto-✗ and its switch, undo, check, hints, struck clues kept, solved to the end card,
+  keys, the block view and its map on a phone, locked levels, flag off), and the layout, focus and English suites.
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

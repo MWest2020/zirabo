@@ -60,6 +60,10 @@ export const HOWTO = {
     nl: ['Leg een rij symbolen en tik Probeer.', 'Stip: goede plek. Ring: zit er elders in.', 'Vaag: niet in de code. Houd vast: wegstrepen.'],
     en: ['Fill a row with symbols and tap Try.', 'Dot: right place. Ring: elsewhere.', 'Faded: not in the code. Hold to cross out.'],
   },
+  logigram: {
+    nl: ['Lees de aanwijzingen: wie hoort bij wat?', 'Tik een vakje: kruisje, nog eens: vinkje.', 'Eén vinkje per rij en kolom in elk blok.'],
+    en: ['Read the clues: who goes with what?', 'Tap a square: a cross; again: a tick.', 'One tick per row and column in each block.'],
+  },
   rekenpuzzel: {
     nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
     en: ['Each run adds up to its sum.', 'No repeated digits in a run.', 'Tap a square twice to switch row and column.'],

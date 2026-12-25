@@ -22,6 +22,7 @@
         { "name": "honeybomb:v1:klassiek:how:schaak", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:backgammon", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:rekenpuzzel", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:logigram", "value": "1" },
         { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }

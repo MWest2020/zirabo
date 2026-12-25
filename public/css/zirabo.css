@@ -52,6 +52,7 @@
   --z-steps: #4b7a1c;       --z-steps-soft: #e2efd0;  --z-steps-ink: #33560f;  --z-steps-on: #ffffff;
   --z-grow: #c2560e;        --z-grow-soft: #fde5cf;   --z-grow-ink: #863a06;   --z-grow-on: #ffffff;
   --z-vault: #47677a;       --z-vault-soft: #dde8ee;  --z-vault-ink: #2e4858;  --z-vault-on: #ffffff;
+  --z-logic: #0f7868;       --z-logic-soft: #d8eeea;  --z-logic-ink: #0b5449;  --z-logic-on: #ffffff;
   --z-chess: #8f2536;       --z-chess-soft: #f6dfe2;  --z-chess-ink: #6c1727;  --z-chess-on: #ffffff;
   --z-gammon: #783383;      --z-gammon-soft: #f1e1f3; --z-gammon-ink: #56225f; --z-gammon-on: #ffffff;
   /* Kluis's symbols: each a colour and a shape (the shape alone tells them apart) */
@@ -120,6 +121,7 @@
     --z-steps: #a3d16b; --z-steps-soft: #232f14; --z-steps-ink: #cbe8a4; --z-steps-on: #13161d;
     --z-grow: #f0a26b; --z-grow-soft: #3a2616; --z-grow-ink: #f7cba8; --z-grow-on: #13161d;
     --z-vault: #9dbccd; --z-vault-soft: #1f2c34; --z-vault-ink: #c5dbe6; --z-vault-on: #13161d;
+    --z-logic: #6ccdb9; --z-logic-soft: #15302b; --z-logic-ink: #a8e6d9; --z-logic-on: #13161d;
     --z-chess: #ef97a5; --z-chess-soft: #3a1d24; --z-chess-ink: #f7c3cb; --z-chess-on: #13161d;
     --z-gammon: #d9a0e2; --z-gammon-soft: #33203a; --z-gammon-ink: #ecc8f1; --z-gammon-on: #13161d;
     --z-ks0: #f29a62; --z-ks1: #7fb6e8; --z-ks2: #e3b04f; --z-ks3: #6cc79a; --z-ks4: #c4a0ec; --z-ks5: #ef8fbd; --z-ks6: #d3d7e0; --z-ks7: #5fc6d2;
@@ -175,6 +177,7 @@
   --z-steps: #a3d16b; --z-steps-soft: #232f14; --z-steps-ink: #cbe8a4; --z-steps-on: #13161d;
   --z-grow: #f0a26b; --z-grow-soft: #3a2616; --z-grow-ink: #f7cba8; --z-grow-on: #13161d;
   --z-vault: #9dbccd; --z-vault-soft: #1f2c34; --z-vault-ink: #c5dbe6; --z-vault-on: #13161d;
+  --z-logic: #6ccdb9; --z-logic-soft: #15302b; --z-logic-ink: #a8e6d9; --z-logic-on: #13161d;
   --z-chess: #ef97a5; --z-chess-soft: #3a1d24; --z-chess-ink: #f7c3cb; --z-chess-on: #13161d;
   --z-gammon: #d9a0e2; --z-gammon-soft: #33203a; --z-gammon-ink: #ecc8f1; --z-gammon-on: #13161d;
   --z-ks0: #f29a62; --z-ks1: #7fb6e8; --z-ks2: #e3b04f; --z-ks3: #6cc79a; --z-ks4: #c4a0ec; --z-ks5: #ef8fbd; --z-ks6: #d3d7e0; --z-ks7: #5fc6d2;
@@ -210,6 +213,7 @@
 [data-game="trapjes"] { --accent: var(--z-steps); --accent-soft: var(--z-steps-soft); --accent-ink: var(--z-steps-ink); --accent-on: var(--z-steps-on); }
 [data-game="groeiwoord"] { --accent: var(--z-grow); --accent-soft: var(--z-grow-soft); --accent-ink: var(--z-grow-ink); --accent-on: var(--z-grow-on); }
 [data-game="kluis"] { --accent: var(--z-vault); --accent-soft: var(--z-vault-soft); --accent-ink: var(--z-vault-ink); --accent-on: var(--z-vault-on); }
+[data-game="logigram"] { --accent: var(--z-logic); --accent-soft: var(--z-logic-soft); --accent-ink: var(--z-logic-ink); --accent-on: var(--z-logic-on); }
 [data-game="schaak"] { --accent: var(--z-chess); --accent-soft: var(--z-chess-soft); --accent-ink: var(--z-chess-ink); --accent-on: var(--z-chess-on); }
 [data-game="backgammon"] { --accent: var(--z-gammon); --accent-soft: var(--z-gammon-soft); --accent-ink: var(--z-gammon-ink); --accent-on: var(--z-gammon-on); }
 [data-game="rekenpuzzel"] { --accent: var(--z-sum); --accent-soft: var(--z-sum-soft); --accent-ink: var(--z-sum-ink); --accent-on: var(--z-sum-on); }

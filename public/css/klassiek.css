@@ -2963,3 +2963,135 @@ dialog.z-menu {
   .kl[data-game][data-focus] > :is(.kl-levels, .kl-switches, .kl-more) { display: none; }
   dialog.z-menu { max-height: calc(100dvh - var(--menu-top, 56px) - 8px); }
 }
+
+/* ---------- logigram (the logic grid: the cross grid of ✗ and ✓, the clues beside or under it) ----------
+   The grid is built of blocks, one per pair of kinds, each n×n squares in its own frame; the items'
+   names to the left (rows) and on top (columns, turned), each kind's name beside its group. --cell is
+   set by the page (logigram-app.js) from the room there is: the whole grid where the squares stay big
+   enough, else one block at a time with a small map of the blocks in the corner. A ✓ is a filled square
+   in the puzzle's colour, a ✗ a quiet cross; an automatic ✗ quieter still. */
+.kl[data-game="logigram"] { height: 100vh; }
+@supports (height: 100dvh) { .kl[data-game="logigram"] { height: 100dvh; } }
+.kl[data-game="logigram"] > main { flex: none; min-height: 0; container-type: normal; }
+@media (max-width: 599px) { .kl[data-game="logigram"] { --pp: 6px; padding-inline: 10px; } }
+.kl[data-game="logigram"] > .lg-clues { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; }
+.kl[data-game="logigram"] > .lg-status { font-size: 15px; line-height: 1.35; min-height: 1.35em; }
+.lg-board {
+  --cell: 40px;
+  --n: 4;
+  display: grid;
+  grid-template-columns: auto auto repeat(var(--groups, 1), calc(var(--n) * var(--cell) + 4px));
+  grid-template-rows: auto auto repeat(var(--rgroups, 1), calc(var(--n) * var(--cell) + 4px));
+  font-size: 13px;
+  line-height: 1.15;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lg-board[data-view="block"] { font-size: 15px; }
+@media (min-width: 960px) { .lg-board[data-view="full"] { font-size: 14px; } }
+.lg-block {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-auto-rows: var(--cell);
+  border: 2px solid var(--z-board-line, var(--z-line-strong));
+  background: var(--z-surface);
+}
+.lg-c {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: inset -1px -1px 0 var(--z-line);
+  color: var(--z-ink-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lg-c svg { width: 64%; height: 64%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lg-c[data-v="1"] { color: var(--z-ink); }
+.lg-c[data-v="3"] { color: color-mix(in srgb, var(--z-ink-soft) 60%, var(--z-surface)); }
+.lg-c[data-v="3"] svg { stroke-width: 2; width: 52%; height: 52%; }
+.lg-c[data-v="2"] { background: var(--accent); color: var(--accent-on); box-shadow: inset 0 0 0 2px var(--z-surface); }
+.lg-c[data-v="2"] svg { stroke-width: 3; }
+.lg-c.hinted:not([data-v="2"]) { background: var(--accent-soft); color: var(--accent-ink); }
+.lg-c.hinted[data-v="2"] { box-shadow: inset 0 0 0 3px var(--accent-soft); }
+.lg-c.sel { box-shadow: inset 0 0 0 3px var(--accent); }
+.lg-c.sel[data-v="2"] { box-shadow: inset 0 0 0 3px var(--z-ink); }
+.lg-c:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.lg-c:disabled { cursor: default; }
+/* the names: rows to the left, columns on top (turned, read from the bottom up) */
+.lg-rows { display: grid; grid-auto-rows: var(--cell); padding: 2px 0; }
+.lg-rl { display: flex; align-items: center; justify-content: flex-end; padding: 0 8px 0 4px; white-space: nowrap; }
+.lg-cols { display: flex; align-items: flex-end; padding: 0 2px; }
+.lg-cl { flex: none; display: flex; justify-content: center; align-items: flex-end; width: var(--cell); padding: 4px 0 8px; }
+.lg-cl > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.lg-rl.on, .lg-cl.on { color: var(--accent-ink); font-weight: 750; }
+.lg-cgroup, .lg-rgroup { color: var(--accent-ink); font-weight: 750; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+.lg-cgroup { margin: 0 2px; padding-bottom: 3px; border-bottom: 2px solid var(--accent-soft); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-rgroup { display: flex; align-items: center; justify-content: center; margin: 2px 0; padding-right: 3px; border-right: 2px solid var(--accent-soft); }
+.lg-rgroup > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+/* the corner: the map of the blocks (block view) */
+.lg-corner { display: flex; align-items: center; justify-content: center; padding: 4px 6px 8px 0; }
+.lg-map { display: grid; grid-template-columns: repeat(var(--m), 24px); grid-auto-rows: 24px; gap: 4px; }
+.lg-mb {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 55%, var(--z-surface)) calc(var(--fill, 0) * 100%), var(--accent-soft) 0);
+  box-shadow: inset 0 0 0 1px var(--z-rim);
+  cursor: pointer;
+}
+.lg-mb[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--accent-ink); }
+.lg-mb:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+/* the clues: the scene, then one button per clue (a tap strikes it through) */
+.lg-clues {
+  padding: 8px 10px;
+  border-radius: var(--z-radius);
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim);
+}
+.lg-intro { margin: 2px 4px 8px; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
+.lg-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.lg-clue {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: var(--z-radius-s);
+  background: transparent;
+  color: var(--z-ink);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.lg-qn { flex: none; min-width: 1.5em; color: var(--accent-ink); font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+.lg-list li.struck .lg-qt { color: var(--z-ink-soft); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.lg-list li.struck .lg-qn { color: var(--z-ink-soft); }
+.lg-list li.hinted .lg-clue { background: var(--accent-soft); }
+.lg-clue:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.kl[data-game="logigram"][data-done] .lg-clue { cursor: default; }
+@media (max-height: 700px) and (max-width: 959px) {
+  .kl[data-game="logigram"] .lg-clue { padding: 5px 4px; font-size: 15px; }
+  .kl[data-game="logigram"] .lg-intro { font-size: 14px; }
+}
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .kl[data-game="logigram"] > .lg-clues { flex: none; max-height: calc(100vh - 430px); min-height: 160px; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 430px); } }
+  .kl[data-game="logigram"] > .lg-status { font-size: 1rem; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .kl[data-game="logigram"] { --ls-side: minmax(220px, 40vw); }
+  .kl[data-game="logigram"] > .lg-clues { max-height: calc(100vh - 110px); min-height: 0; padding: 4px 6px; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 110px); } }
+  .kl[data-game="logigram"] .lg-clue { padding: 4px; font-size: 14px; }
+  .kl[data-game="logigram"] .lg-intro { font-size: 13px; margin-bottom: 4px; }
+  /* the hint's words stay in view here: they say why */
+  .kl[data-game="logigram"] > .kl-status:not(:empty) { position: static; width: auto; height: auto; margin: 0 0 6px; overflow: visible; clip: auto; white-space: normal; font-size: 13px; text-align: left; }
+}
+.z-art .a-lg-x { fill: none; stroke: var(--z-ink-soft); stroke-width: 2.4; stroke-linecap: round; }

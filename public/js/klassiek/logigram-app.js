@@ -1,0 +1,597 @@
+// Logigram page (flag 'logigram'): the classic cross grid of ✗ and ✓, the clues beside or under it.
+// A tap goes empty → ✗ → ✓ → empty; a ✓ crosses out the rest of its row and column by itself (Auto-✗,
+// a switch kept on this device). A clue can be struck through. Undo; a gentle check that only says
+// whether something is wrong; a hint that gives the next logical step and the clue it comes from.
+// A wide screen shows the whole grid; where the squares would get too small (a phone, the bigger
+// puzzles) one block at a time, with a small map of the blocks in the grid's corner.
+import {
+  generateLogigram, LOGIGRAM_LEVELS, LOGIGRAM_LABELS, SHAPE, cellIndex, nextHint, isSolved, wrongMarks,
+  clueText, stepText, wrongText, intro, catLabel, itemLabel, themeTitle, stateSize, cellAt,
+  EMPTY, CROSS, TICK, AUTO, YES, solutionState,
+} from './logigram.js';
+import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
+import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, SHORT_LANDSCAPE } from './shell.js';
+import { tx, lang } from './lang.js';
+import { showEnd } from './endcard.js';
+
+const GAME = 'logigram';
+const MAX_UNDO = 400;
+const WIDE = '(min-width: 960px) and (min-aspect-ratio: 5/4)';
+// the smallest square worth showing the whole grid with: a finger needs more than a mouse
+const MIN_FULL = () => (matchMedia('(pointer: fine)').matches ? 26 : 30);
+
+const SVG = {
+  [CROSS]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  [AUTO]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  [TICK]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+};
+
+const st = {
+  ctx: null,
+  p: null,
+  sol: null,
+  marks: null, // Int8Array: EMPTY, CROSS, TICK, AUTO per square (logigram.js state order)
+  struck: new Set(), // clues struck through
+  undo: [],
+  hints: 0,
+  checks: 0,
+  auto: true,
+  watch: null,
+  done: false,
+  view: 'full', // 'full' (every block) or 'block' (one block, with the map)
+  block: 0, // the block shown in the block view (index in shownBlocks())
+  sel: { h: 0, r: 0, g: 0, c: 0 }, // the chosen square: row group h, row r, column group g, column c
+  flash: new Set(), // squares the last hint touched
+  hinted: -1, // the clue the last hint used
+};
+
+/** The puzzle in a worker (a big grid takes a moment); on the page itself where a worker cannot start. */
+function makePuzzle(seed, level) {
+  if (SHAPE[level].k * SHAPE[level].n <= 16) return Promise.resolve(generateLogigram(seed, level));
+  return new Promise((resolve) => {
+    let worker;
+    const here = () => resolve(generateLogigram(seed, level));
+    try {
+      worker = new Worker(new URL('./logigram-worker.js', import.meta.url), { type: 'module' });
+    } catch {
+      here();
+      return;
+    }
+    const timer = setTimeout(() => { worker.terminate(); here(); }, 20000);
+    worker.onmessage = (e) => {
+      clearTimeout(timer);
+      worker.terminate();
+      if (e.data?.ok) resolve(e.data.puzzle); else here();
+    };
+    worker.onerror = () => { clearTimeout(timer); worker.terminate(); here(); };
+    worker.postMessage({ seed, level });
+  });
+}
+
+async function boot() {
+  const ctx = await startPage({ game: GAME, levels: LOGIGRAM_LEVELS, defaultLevel: '4x4', flag: 'logigram' });
+  if (!ctx) return;
+  st.ctx = ctx;
+  $('meta').textContent = puzzleTitle(ctx.pick);
+  bindLevels(ctx, LOGIGRAM_LABELS);
+  renderMore(ctx);
+  $('status').textContent = tx('De puzzel wordt gemaakt…', 'Making the puzzle…');
+  st.p = await makePuzzle(ctx.pick.seed, ctx.level);
+  st.sol = solutionState(st.p);
+  const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  st.marks = new Int8Array(stateSize(st.p));
+  // a kept game only for the same puzzle (the generator may have changed since)
+  if (saved && saved.id === st.p.id && typeof saved.marks === 'string' && saved.marks.length === st.marks.length) {
+    for (let x = 0; x < st.marks.length; x++) {
+      const v = Number(saved.marks[x]);
+      st.marks[x] = v >= EMPTY && v <= AUTO ? v : EMPTY;
+    }
+    if (Array.isArray(saved.struck)) for (const q of saved.struck) if (Number.isInteger(q) && q >= 0 && q < st.p.clues.length) st.struck.add(q);
+  }
+  st.hints = Number.isInteger(saved?.hints) && saved.id === st.p.id ? saved.hints : 0;
+  st.checks = Number.isInteger(saved?.checks) && saved.id === st.p.id ? saved.checks : 0;
+  st.auto = loadPref('logigram:auto', true) !== false;
+  st.watch = stopwatch(saved?.id === st.p.id ? Number(saved?.ms) || 0 : 0, (ms) => { $('timer').textContent = formatTime(ms); });
+  $('app').dataset.k = String(st.p.k);
+  $('app').dataset.n = String(st.p.n);
+  buildClues();
+  bindTools();
+  bindKeys();
+  layout();
+  new ResizeObserver(() => layout()).observe(document.querySelector('main'));
+  matchMedia(WIDE).addEventListener?.('change', () => layout());
+  if (isSolved(st.p, st.marks, st.sol)) {
+    const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
+    finish(done?.ms ?? (Number(saved?.ms) || 0), false);
+  } else {
+    st.watch.start();
+    status(progressLine());
+  }
+  window.addEventListener('pagehide', persist);
+}
+
+// ---------- the grid's shape ----------
+// Column groups: categories 1 .. k-1. Row groups: category 0, then k-1 down to 2. Row group h and
+// column group g share a block when h + g <= k - 2: together every pair of categories once.
+
+const colCat = (g) => g + 1;
+const rowCat = (hh) => (hh === 0 ? 0 : st.p.k - hh);
+const hasBlock = (hh, g) => hh + g <= st.p.k - 2;
+/** Every block of the grid as [h, g], row by row (the map's order). */
+function allBlocks() {
+  const out = [];
+  for (let hh = 0; hh < st.p.k - 1; hh++) for (let g = 0; g < st.p.k - 1; g++) if (hasBlock(hh, g)) out.push([hh, g]);
+  return out;
+}
+const xOf = (hh, r, g, c) => cellIndex(st.p, rowCat(hh), r, colCat(g), c);
+/** A square's place in the grid ([h, r, g, c]) from its state index. */
+function placeOf(x) {
+  const { c1, i, c2, j } = cellAt(st.p, x);
+  for (const [hh, g] of allBlocks()) {
+    if (rowCat(hh) === c1 && colCat(g) === c2) return { h: hh, r: i, g, c: j };
+    if (rowCat(hh) === c2 && colCat(g) === c1) return { h: hh, r: j, g, c: i };
+  }
+  return null;
+}
+const blockOf = (sel) => allBlocks().findIndex(([hh, g]) => hh === sel.h && g === sel.g);
+
+const L = () => lang();
+const itemName = (c, i) => (c === 0 ? itemLabel(st.p, c, i, L()) : `${catLabel(st.p, c, L())} ${itemLabel(st.p, c, i, L())}`);
+
+// ---------- drawing the grid ----------
+
+/** Lays the grid out for the room there is: the whole grid, or one block at a time. */
+function layout() {
+  if (!st.p) return;
+  const main = document.querySelector('main');
+  const panel = document.querySelector('.kl-panel');
+  const pp = parseFloat(getComputedStyle(panel).paddingLeft) || 12;
+  const wide = matchMedia(WIDE).matches;
+  const side = matchMedia(SHORT_LANDSCAPE).matches;
+  const W = Math.max(160, main.clientWidth - 2 * pp - 2);
+  // on a phone held upright the grid shares the height with the clues
+  const H = wide || side ? Math.max(160, main.clientHeight - 2 * pp - 6) : Math.max(220, Math.min(innerHeight - 380, innerHeight * 0.62));
+  // the same room as last time (the board's own size change woke the observer): nothing to do
+  const key = `${W}x${H}:${wide}:${side}:${lang()}`;
+  if (key === st.room && $('board').childElementCount) return;
+  st.room = key;
+  const { k, n } = st.p;
+  // the whole grid first: its labels' room measured, then the squares that fit
+  build('full');
+  const room = labelRoom();
+  const full = Math.floor(Math.min((W - room.w) / ((k - 1) * n), (H - room.h) / ((k - 1) * n)) - 0.5);
+  $('board').dataset.debug = `${W} ${H} ${room.w} ${room.h} ${full}`;
+  if (full >= MIN_FULL()) {
+    size(Math.min(full, 54));
+    st.view = 'full';
+  } else {
+    st.view = 'block';
+    if (st.block < 0 || st.block >= allBlocks().length) st.block = 0;
+    build('block');
+    const r = labelRoom();
+    size(Math.max(28, Math.floor(Math.min((W - r.w) / n, (H - r.h) / n, 64) - 0.5)));
+  }
+  $('app').dataset.view = st.view;
+  render();
+}
+
+/** The room the labels take: the row labels' width and the column labels' height, with their groups. */
+function labelRoom() {
+  const board = $('board');
+  let w = 0;
+  let hh = 0;
+  for (const el of board.querySelectorAll('.lg-rows')) w = Math.max(w, el.getBoundingClientRect().width);
+  for (const el of board.querySelectorAll('.lg-cols')) hh = Math.max(hh, el.getBoundingClientRect().height);
+  const gw = board.querySelector('.lg-rgroup')?.getBoundingClientRect().width ?? 0;
+  const gh = board.querySelector('.lg-cgroup')?.getBoundingClientRect().height ?? 0;
+  // every block's frame (2px a side)
+  const frames = st.view === 'full' ? 4 * (st.p.k - 1) : 4;
+  return { w: w + gw + frames + 4, h: hh + gh + frames + 4 };
+}
+
+function size(cell) {
+  const board = $('board');
+  board.style.setProperty('--cell', `${cell}px`);
+  board.style.setProperty('--n', String(st.p.n));
+}
+
+/** Builds the grid's elements: the whole grid ('full') or the shown block with the map ('block'). */
+function build(view) {
+  st.view = view;
+  const { k, n } = st.p;
+  const board = $('board');
+  board.textContent = '';
+  board.dataset.view = view;
+  const rowsShown = view === 'full' ? [...Array(k - 1).keys()] : [allBlocks()[st.block][0]];
+  const colsShown = view === 'full' ? [...Array(k - 1).keys()] : [allBlocks()[st.block][1]];
+  board.style.setProperty('--groups', String(colsShown.length));
+  board.style.setProperty('--rgroups', String(rowsShown.length));
+  board.setAttribute('aria-label', tx(
+    `Logigram, ${themeTitle(st.p, 'nl').toLowerCase()}. Pijltjes verplaatsen; spatie of Enter: leeg, kruisje, vinkje; X: kruisje, V: vinkje, Delete: leeg.${view === 'block' ? ' Page Up en Page Down: ander blok.' : ''}`,
+    `Logic grid, ${themeTitle(st.p, 'en').toLowerCase()}. Arrows move; Space or Enter: empty, cross, tick; X: cross, V: tick, Delete: empty.${view === 'block' ? ' Page Up and Page Down: another block.' : ''}`));
+  // the corner: in the block view the map of the blocks
+  const corner = h('div', { class: 'lg-corner' });
+  corner.style.gridArea = '1 / 1 / 3 / 3';
+  if (view === 'block') corner.append(buildMap());
+  board.append(corner);
+  colsShown.forEach((g, gi) => {
+    const c = colCat(g);
+    const head = h('div', { class: 'lg-cgroup' }, catLabel(st.p, c, L()));
+    head.style.gridArea = `1 / ${gi + 3}`;
+    const labels = h('div', { class: 'lg-cols', 'aria-hidden': 'true' },
+      ...Array.from({ length: n }, (_, i) => h('span', { class: 'lg-cl', 'data-g': g, 'data-c': i }, h('span', {}, itemLabel(st.p, c, i, L())))));
+    labels.style.gridArea = `2 / ${gi + 3}`;
+    board.append(head, labels);
+  });
+  rowsShown.forEach((hh, hi) => {
+    const c = rowCat(hh);
+    const head = h('div', { class: 'lg-rgroup' }, h('span', {}, catLabel(st.p, c, L())));
+    head.style.gridArea = `${hi + 3} / 1`;
+    const labels = h('div', { class: 'lg-rows', 'aria-hidden': 'true' },
+      ...Array.from({ length: n }, (_, i) => h('span', { class: 'lg-rl', 'data-h': hh, 'data-r': i }, itemLabel(st.p, c, i, L()))));
+    labels.style.gridArea = `${hi + 3} / 2`;
+    board.append(head, labels);
+    colsShown.forEach((g, gi) => {
+      if (!hasBlock(hh, g)) return;
+      const block = h('div', { class: 'lg-block', 'data-h': hh, 'data-g': g });
+      block.style.gridArea = `${hi + 3} / ${gi + 3}`;
+      for (let r = 0; r < n; r++) {
+        for (let cc = 0; cc < n; cc++) {
+          const x = xOf(hh, r, g, cc);
+          const b = h('button', { type: 'button', class: 'lg-c', 'data-x': x, 'data-h': hh, 'data-r': r, 'data-g': g, 'data-c': cc, tabindex: '-1' });
+          b.addEventListener('click', () => {
+            st.sel = { h: hh, r, g, c: cc };
+            cycle(x);
+          });
+          block.append(b);
+        }
+      }
+      board.append(block);
+    });
+  });
+}
+
+/** The map of the blocks (block view): one small square per block, in the grid's staircase. */
+function buildMap() {
+  const { k } = st.p;
+  const map = h('div', { class: 'lg-map', role: 'group', 'aria-label': tx('Blokken', 'Blocks') });
+  map.style.setProperty('--m', String(k - 1));
+  allBlocks().forEach(([hh, g], bi) => {
+    const name = `${catLabel(st.p, rowCat(hh), L())} × ${catLabel(st.p, colCat(g), L())}`;
+    const b = h('button', { type: 'button', class: 'lg-mb', 'data-b': bi, 'aria-label': name, title: name });
+    b.style.gridArea = `${hh + 1} / ${g + 1}`;
+    b.addEventListener('click', () => showBlock(bi, true));
+    map.append(b);
+  });
+  return map;
+}
+
+function showBlock(bi, focusMap = false) {
+  if (st.view !== 'block' || bi === st.block) return;
+  st.block = bi;
+  const [hh, g] = allBlocks()[bi];
+  st.sel = { h: hh, r: Math.min(st.sel.r, st.p.n - 1), g, c: Math.min(st.sel.c, st.p.n - 1) };
+  const cell = $('board').style.getPropertyValue('--cell');
+  build('block');
+  $('board').style.setProperty('--cell', cell);
+  $('board').style.setProperty('--n', String(st.p.n));
+  render();
+  if (focusMap) $('board').querySelector(`.lg-mb[data-b="${bi}"]`)?.focus();
+}
+
+function render() {
+  if (!st.p) return;
+  const board = $('board');
+  const { n } = st.p;
+  const nn = n * n;
+  for (const b of board.querySelectorAll('.lg-c')) {
+    const x = Number(b.dataset.x);
+    const v = st.marks[x];
+    if (b.dataset.v !== String(v)) {
+      b.dataset.v = String(v);
+      b.innerHTML = SVG[v] ?? '';
+    }
+    const hh = Number(b.dataset.h);
+    const r = Number(b.dataset.r);
+    const g = Number(b.dataset.g);
+    const c = Number(b.dataset.c);
+    const sel = st.sel.h === hh && st.sel.r === r && st.sel.g === g && st.sel.c === c;
+    b.classList.toggle('sel', sel);
+    b.classList.toggle('hinted', st.flash.has(x));
+    b.tabIndex = sel ? 0 : -1;
+    const what = v === TICK ? tx('ja, vinkje', 'yes, tick') : v === EMPTY ? tx('leeg', 'empty') : tx('nee, kruisje', 'no, cross');
+    b.setAttribute('aria-label', `${itemName(rowCat(hh), r)}, ${itemName(colCat(g), c)}: ${what}`);
+    b.disabled = st.done;
+  }
+  // the chosen square's row and column labels light up
+  for (const el of board.querySelectorAll('.lg-rl')) el.classList.toggle('on', Number(el.dataset.h) === st.sel.h && Number(el.dataset.r) === st.sel.r);
+  for (const el of board.querySelectorAll('.lg-cl')) el.classList.toggle('on', Number(el.dataset.g) === st.sel.g && Number(el.dataset.c) === st.sel.c);
+  // the map: the shown block, and how far each block is
+  for (const b of board.querySelectorAll('.lg-mb')) {
+    const bi = Number(b.dataset.b);
+    const [hh, g] = allBlocks()[bi];
+    let set = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (st.marks[xOf(hh, r, g, c)] !== EMPTY) set++;
+    b.style.setProperty('--fill', String(set / nn));
+    b.setAttribute('aria-current', String(bi === st.block));
+    b.setAttribute('aria-label', `${b.title}${bi === st.block ? tx(', getoond', ', shown') : ''}`);
+  }
+  for (const li of $('clueList').children) {
+    const q = Number(li.dataset.q);
+    li.firstChild.setAttribute('aria-pressed', String(st.struck.has(q)));
+    li.classList.toggle('struck', st.struck.has(q));
+    li.classList.toggle('hinted', q === st.hinted);
+  }
+  $('undoBtn').disabled = st.done || !st.undo.length;
+  $('hintBtn').disabled = st.done;
+  $('checkBtn').disabled = st.done;
+  $('autoBtn').setAttribute('aria-pressed', String(st.auto));
+  if (document.activeElement?.classList?.contains('lg-c')) focusSel();
+}
+
+function focusSel() {
+  const { h: hh, r, g, c } = st.sel;
+  $('board').querySelector(`.lg-c[data-h="${hh}"][data-r="${r}"][data-g="${g}"][data-c="${c}"]`)?.focus();
+}
+
+// ---------- the clues ----------
+
+function buildClues() {
+  const { text, note } = intro(st.p, L());
+  $('intro').textContent = note ? `${text} ${note}` : text;
+  const list = $('clueList');
+  list.textContent = '';
+  st.p.clues.forEach((cl, q) => {
+    const b = h('button', { type: 'button', class: 'lg-clue', 'aria-pressed': 'false' },
+      h('span', { class: 'lg-qn', 'aria-hidden': 'true' }, `${q + 1}`), h('span', { class: 'lg-qt' }, clueText(st.p, cl, L())));
+    b.addEventListener('click', () => {
+      if (st.done) return;
+      if (st.struck.has(q)) st.struck.delete(q); else st.struck.add(q);
+      render();
+      persist();
+    });
+    list.append(h('li', { 'data-q': q }, b));
+  });
+}
+
+// ---------- marking ----------
+
+function snapshot() {
+  st.undo.push({ marks: Int8Array.from(st.marks), sel: { ...st.sel } });
+  if (st.undo.length > MAX_UNDO) st.undo.shift();
+}
+
+/** The squares in x's row and column within its block (state indices). */
+function lineMates(x) {
+  const { n } = st.p;
+  const nn = n * n;
+  const base = Math.floor(x / nn) * nn;
+  const i = Math.floor((x - base) / n);
+  const j = (x - base) % n;
+  const out = [];
+  for (let t = 0; t < n; t++) {
+    if (t !== j) out.push(base + i * n + t);
+    if (t !== i) out.push(base + t * n + j);
+  }
+  return out;
+}
+
+/** Sets square x to v; a ✓ crosses out its row and column (Auto-✗), taking it away takes those back. */
+function setMark(x, v) {
+  const was = st.marks[x];
+  st.marks[x] = v;
+  if (was === TICK && v !== TICK) {
+    // an auto ✗ stays only where another ✓ in its row or column still asks for it
+    for (const y of lineMates(x)) {
+      if (st.marks[y] === AUTO && !lineMates(y).some((z) => st.marks[z] === TICK)) st.marks[y] = EMPTY;
+    }
+  }
+  if (v === TICK && st.auto) for (const y of lineMates(x)) if (st.marks[y] === EMPTY) st.marks[y] = AUTO;
+}
+
+const NEXT = { [EMPTY]: CROSS, [CROSS]: TICK, [AUTO]: TICK, [TICK]: EMPTY };
+
+function cycle(x) {
+  put(x, NEXT[st.marks[x]]);
+}
+
+function put(x, v) {
+  if (st.done || st.marks[x] === v) { render(); return; }
+  snapshot();
+  clearFlash();
+  setMark(x, v);
+  say(x);
+  changed();
+}
+
+function say(x) {
+  const v = st.marks[x];
+  const p = placeOf(x);
+  if (!p) return;
+  const what = v === TICK ? tx('ja', 'yes') : v === EMPTY ? tx('leeg', 'empty') : tx('nee', 'no');
+  $('say').textContent = `${itemName(rowCat(p.h), p.r)}, ${itemName(colCat(p.g), p.c)}: ${what}`;
+}
+
+function clearFlash() {
+  st.flash.clear();
+  st.hinted = -1;
+}
+
+function undo() {
+  if (st.done || !st.undo.length) return;
+  const prev = st.undo.pop();
+  st.marks = prev.marks;
+  st.sel = prev.sel;
+  clearFlash();
+  if (st.view === 'block') {
+    const bi = blockOf(st.sel);
+    if (bi >= 0 && bi !== st.block) { showBlock(bi); }
+  }
+  changed();
+}
+
+function hint() {
+  if (st.done) return;
+  const next = nextHint(st.p, st.marks);
+  if (!next) return;
+  snapshot();
+  clearFlash();
+  st.hints += 1;
+  let first;
+  let text;
+  if (next.why === 'wrong') {
+    setMark(next.x, EMPTY);
+    st.flash.add(next.x);
+    first = next.x;
+    text = wrongText(L());
+  } else {
+    const { step } = next;
+    for (const [x, v] of step.marks) {
+      setMark(x, v === YES ? TICK : CROSS);
+      st.flash.add(x);
+    }
+    first = step.marks[0][0];
+    if (Number.isInteger(step.clue)) st.hinted = step.clue;
+    text = stepText(st.p, step, L());
+  }
+  const place = placeOf(first);
+  if (place) {
+    st.sel = place;
+    if (st.view === 'block') {
+      const bi = blockOf(place);
+      if (bi !== st.block) showBlock(bi);
+    }
+  }
+  changed(true);
+  if (st.done) return;
+  status(`${tx('Hint', 'Hint')}: ${text}`);
+  if (st.hinted >= 0) $('clueList').querySelector(`li[data-q="${st.hinted}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+function check() {
+  if (st.done) return;
+  st.checks += 1;
+  const wrong = wrongMarks(st.p, st.marks, st.sol).length;
+  const any = st.marks.some((v) => v !== EMPTY);
+  status(wrong ? tx('Er staat ergens iets dat niet klopt.', 'Something somewhere is not right.')
+    : any ? tx('Alles wat je hebt ingevuld, klopt.', 'Everything you have filled in is right.')
+      : tx('Er staat nog niets in het rooster.', 'The grid is still empty.'));
+  persist();
+}
+
+function changed(keepLine = false) {
+  render();
+  persist();
+  if (isSolved(st.p, st.marks, st.sol)) {
+    finish(st.watch.stop(), true);
+    return;
+  }
+  if (!keepLine) status(progressLine());
+}
+
+function progressLine() {
+  const { k, n } = st.p;
+  const need = ((k * (k - 1)) / 2) * n;
+  const ticks = st.marks.reduce((s, v) => s + (v === TICK ? 1 : 0), 0);
+  const left = need - ticks;
+  if (left <= 0) return tx('Elk vinkje staat, maar er klopt nog iets niet.', 'Every tick is placed, but something is not right yet.');
+  return tx(`Nog ${left} ${left === 1 ? 'vinkje' : 'vinkjes'} te gaan.`, `${left} ${left === 1 ? 'tick' : 'ticks'} to go.`);
+}
+
+function bindTools() {
+  $('undoBtn').addEventListener('click', () => undo());
+  $('hintBtn').addEventListener('click', () => hint());
+  $('checkBtn').addEventListener('click', () => check());
+  $('autoBtn').addEventListener('click', () => {
+    st.auto = !st.auto;
+    savePref('logigram:auto', st.auto);
+    render();
+    status(st.auto ? tx('Auto-kruisjes aan: een vinkje kruist de rest van zijn rij en kolom weg.', 'Auto-crosses on: a tick crosses out the rest of its row and column.')
+      : tx('Auto-kruisjes uit: je zet elk kruisje zelf.', 'Auto-crosses off: you place every cross yourself.'));
+  });
+}
+
+function bindKeys() {
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
+    const k = e.key;
+    if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !st.p || st.done) return;
+    const inBoard = e.target === document.body || e.target?.classList?.contains('lg-c');
+    if (!inBoard) {
+      if (e.target?.classList?.contains('lg-mb') && (k === 'PageUp' || k === 'PageDown')) e.preventDefault(); else return;
+    }
+    const x = xOf(st.sel.h, st.sel.r, st.sel.g, st.sel.c);
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (k in moves) {
+      e.preventDefault();
+      move(...moves[k]);
+      return;
+    }
+    if (k === 'PageUp' || k === 'PageDown') {
+      e.preventDefault();
+      if (st.view === 'block') {
+        const count = allBlocks().length;
+        showBlock((st.block + (k === 'PageDown' ? 1 : count - 1)) % count);
+        focusSel();
+      }
+      return;
+    }
+    if (k === 'x' || k === 'X') { e.preventDefault(); put(x, CROSS); return; }
+    if (k === 'v' || k === 'V') { e.preventDefault(); put(x, TICK); return; }
+    if (k === 'Backspace' || k === 'Delete' || k === '0') { e.preventDefault(); put(x, EMPTY); }
+  });
+}
+
+/** One square on: across a block's edge into the next block where the grid has one. */
+function move(dr, dc) {
+  const { n } = st.p;
+  let { h: hh, r, g, c } = st.sel;
+  r += dr;
+  c += dc;
+  if (r < 0 || r >= n) {
+    const nh = hh + (r < 0 ? -1 : 1);
+    if (st.view === 'full' && nh >= 0 && hasBlock(nh, g)) { hh = nh; r = r < 0 ? n - 1 : 0; } else r = Math.max(0, Math.min(n - 1, r));
+  }
+  if (c < 0 || c >= n) {
+    const ng = g + (c < 0 ? -1 : 1);
+    if (st.view === 'full' && ng >= 0 && hasBlock(hh, ng)) { g = ng; c = c < 0 ? n - 1 : 0; } else c = Math.max(0, Math.min(n - 1, c));
+  }
+  st.sel = { h: hh, r, g, c };
+  render();
+  focusSel();
+}
+
+// ---------- the end ----------
+
+function finish(ms, fresh) {
+  st.done = true;
+  st.watch.stop();
+  // the rest of the grid crossed out: the solution reads at a glance
+  for (let x = 0; x < st.marks.length; x++) if (st.marks[x] === EMPTY) st.marks[x] = AUTO;
+  clearFlash();
+  $('timer').textContent = formatTime(ms);
+  const { ctx } = st;
+  if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  puzzleFinished(ctx);
+  persist();
+  $('app').dataset.done = 'true';
+  const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
+  status(tx(`Opgelost in ${formatTime(ms)}${hints}.`, `Solved in ${formatTime(ms)}${hints}.`));
+  render();
+  bindLevels(ctx, LOGIGRAM_LABELS);
+  renderMore(ctx);
+  if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0], [tx('Controles', 'Checks'), st.checks || 0]] });
+}
+
+function status(text) { $('status').textContent = text; }
+
+function persist() {
+  const { ctx } = st;
+  if (!ctx || !st.p || !st.marks) return;
+  saveProgress(GAME, ctx.level, ctx.pick.id, {
+    id: st.p.id, marks: st.marks.join(''), struck: [...st.struck], hints: st.hints, checks: st.checks, ms: Math.round(st.watch.value()),
+  });
+}
+
+boot();
