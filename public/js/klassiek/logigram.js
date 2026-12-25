@@ -413,6 +413,14 @@ function randomClue(p, rng, t) {
   return cl;
 }
 
+/** Does clue cl say something about the same pair as an "or" (or an "or" about the same pair as a "not")? */
+function overlaps(cl, clues) {
+  const pairs = (c) => (c.t === 'or' || c.t === 'nor' ? [[c.a, c.b], [c.a, c.b2]] : c.t === 'not' || c.t === 'is' ? [[c.a, c.b]] : []);
+  const same = (x, y) => String(x[0]) === String(y[0]) && String(x[1]) === String(y[1]);
+  const mine = pairs(cl);
+  return clues.some((c) => (c.t === 'or') !== (cl.t === 'or') && pairs(c).some((q) => mine.some((m) => same(m, q))));
+}
+
 /** The puzzle's skeleton for one try: world, categories, items and the solution. */
 function skeleton(rng, level) {
   const { k, n } = SHAPE[level];
@@ -461,6 +469,9 @@ export function generateLogigram(seed, level) {
       const cl = randomClue(p, rng, weighted(rng, p.ord >= 0 ? L.w : { ...L.w, lt: 0, lt1: 0, adj: 0, nadj: 0 }));
       if (!cl || seen.has(keyOf(cl))) continue;
       seen.add(keyOf(cl));
+      // texture: neither-nor at most twice (three times at 5 x 5); no "not" beside an "or" on the same pair
+      if (cl.t === 'nor' && clues.filter((c) => c.t === 'nor').length >= (p.k === 5 ? 3 : 2)) continue;
+      if (overlaps(cl, clues)) continue;
       const next = closure({ ...p, clues: [...clues, cl] }, m, { hard: L.hard });
       if (next.some((v, x) => v !== m[x])) { clues.push(cl); m = next; }
     }
@@ -601,6 +612,14 @@ function clueRaw(p, cl, lang) {
     const ph = phr(p, cl.a[0], lang);
     const pred = ph.p(themeItem(p, ...cl.a));
     const [b1, b2] = cl.b[0] === p.ord && cl.b2[1] < cl.b[1] ? [cl.b2, cl.b] : [cl.b, cl.b2];
+    // a name says it best as the subject: "Iris is niet de bakker en ook niet de visser"
+    if (cl.a[0] === 0) {
+      const pb = phr(p, cl.b[0], lang);
+      // Dutch leaves the verb out the second time ("… en ook geen keelpijn"); English keeps it
+      const second = pb.n(themeItem(p, ...b2));
+      return lang === 'nl' ? `${subj(p, cl.a, lang)} ${pb.n(themeItem(p, ...b1))} en ook ${second.replace(/^\S+ /, '')}`
+        : `${subj(p, cl.a, lang)} ${pb.n(themeItem(p, ...b1))} and ${second}`;
+    }
     return lang === 'nl' ? `noch ${subj(p, b1, lang)}, noch ${subj(p, b2, lang)} ${pred}` : `neither ${subj(p, b1, lang)} nor ${subj(p, b2, lang)} ${pred}`;
   }
   if (cl.t === 'or') {

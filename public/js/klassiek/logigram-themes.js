@@ -107,13 +107,13 @@ const READS = [
   { label: { nl: 'krant', en: 'paper' }, nl: 'de krant', nlNo: 'geen krant', en: 'the newspaper' },
   { label: { nl: 'roman', en: 'novel' }, nl: 'een roman', nlNo: 'geen roman', en: 'a novel' },
   { label: { nl: 'strip', en: 'comic' }, nl: 'een strip', nlNo: 'geen strip', en: 'a comic' },
-  { label: { nl: 'kookboek', en: 'cookbook' }, nl: 'een kookboek', nlNo: 'geen kookboek', en: 'a cookbook' },
+  { label: { nl: 'kookboek', en: 'cookbook' }, nl: 'een kookboek', nlNo: 'geen kookboek', nlThe: 'het kookboek', en: 'a cookbook' },
   { label: { nl: 'reisgids', en: 'guide' }, nl: 'een reisgids', nlNo: 'geen reisgids', en: 'a travel guide' },
   { label: { nl: 'gedichten', en: 'poetry' }, nl: 'gedichten', nlNo: 'geen gedichten', en: 'poetry' },
 ];
-const lectuur = cat('lectuur', 5, { nl: 'Leest', en: 'Reads', noun: { nl: 'leesvoer', en: 'reading matter' } }, READS, {
+const lectuur = cat('lectuur', 5, { nl: 'Lectuur', en: 'Reading', noun: { nl: 'lectuur', en: 'thing to read' } }, READS, {
   s: (it) => `wie ${it.nl} leest`, p: (it) => `leest ${it.nl}`, n: (it) => `leest ${it.nlNo}`,
-  o: (it) => `de lezer van ${it.nl.replace(/^een /, 'de ')}`, alt: (xs) => `leest ${nlOr(xs.map((it) => it.nl))}`,
+  o: (it) => `de lezer van ${it.nlThe ?? it.nl.replace(/^een /, 'de ')}`, alt: (xs) => `leest ${nlOr(xs.map((it) => it.nl))}`,
 }, {
   s: (it) => `the person reading ${it.en}`, p: (it) => `is reading ${it.en}`, n: (it) => `is not reading ${it.en}`,
   o: (it) => `the person reading ${it.en}`, alt: (xs) => `is reading ${enOr(xs.map((it) => it.en))}`,
@@ -122,7 +122,7 @@ const lectuur = cat('lectuur', 5, { nl: 'Leest', en: 'Reads', noun: { nl: 'leesv
 const DRINKS = [
   ['koffie', 'coffee'], ['thee', 'tea'], ['water', 'water'], ['sap', 'juice'], ['cacao', 'cocoa'], ['melk', 'milk'],
 ].map(([nl, en]) => ({ label: { nl, en }, nl, en }));
-const drankje = cat('drankje', 6, { nl: 'Drinkt', en: 'Drinks', noun: { nl: 'drankje', en: 'drink' } }, DRINKS, {
+const drankje = cat('drankje', 6, { nl: 'Drankje', en: 'Drink', noun: { nl: 'drankje', en: 'drink' } }, DRINKS, {
   s: (it) => `wie ${it.nl} drinkt`, p: (it) => `drinkt ${it.nl}`, n: (it) => `drinkt geen ${it.nl}`,
   o: (it) => `de ${it.nl}drinker`, alt: (xs) => `drinkt ${nlOr(xs.map((it) => it.nl))}`,
 }, {
@@ -145,7 +145,7 @@ const GOODS = [
   ['brood', 'bread', 'the bread seller'], ['honing', 'honey', 'the honey seller'], ['vis', 'fish', 'the fish seller'],
   ['eieren', 'eggs', 'the egg seller'], ['olijven', 'olives', 'the olive seller'],
 ].map(([nl, en, enS]) => ({ label: { nl, en }, nl, en, enS }));
-const product = cat('product', 5, { nl: 'Verkoopt', en: 'Sells', noun: { nl: 'product', en: 'product' } }, GOODS, {
+const product = cat('product', 5, { nl: 'Product', en: 'Goods', noun: { nl: 'product', en: 'product' } }, GOODS, {
   s: (it) => `wie ${it.nl} verkoopt`, p: (it) => `verkoopt ${it.nl}`, n: (it) => `verkoopt geen ${it.nl}`,
   o: (it) => `de verkoper van ${it.nl}`, alt: (xs) => `verkoopt ${nlOr(xs.map((it) => it.nl))}`,
 }, {
@@ -155,7 +155,7 @@ const product = cat('product', 5, { nl: 'Verkoopt', en: 'Sells', noun: { nl: 'pr
 
 const TOWNS = ['Gouda', 'Delft', 'Zwolle', 'Breda', 'Assen', 'Hoorn', 'Leiden', 'Venlo']
   .map((w) => ({ label: { nl: w, en: w }, w }));
-const herkomst = cat('herkomst', 2, { nl: 'Komt uit', en: 'From', noun: { nl: 'woonplaats', en: 'home town' } }, TOWNS, {
+const herkomst = cat('herkomst', 2, { nl: 'Woonplaats', en: 'Home town', noun: { nl: 'woonplaats', en: 'home town' } }, TOWNS, {
   s: (it) => `de verkoper uit ${it.w}`, p: (it) => `komt uit ${it.w}`, n: (it) => `komt niet uit ${it.w}`,
   o: (it) => `de verkoper uit ${it.w}`, alt: (xs) => `komt uit ${nlOr(xs.map((it) => it.w))}`,
 }, {
@@ -179,7 +179,7 @@ const luifel = cat('luifel', 3, { nl: 'Luifel', en: 'Awning', noun: { nl: 'luife
 
 // ---------- the choir's concert ----------
 const beurt = cat('beurt', 9, { nl: 'Beurt', en: 'Turn', noun: { nl: 'beurt', en: 'turn' } },
-  [['eerst', 'first', '1e', '1st'], ['als tweede', 'second', '2e', '2nd'], ['als derde', 'third', '3e', '3rd'],
+  [['als eerste', 'first', '1e', '1st'], ['als tweede', 'second', '2e', '2nd'], ['als derde', 'third', '3e', '3rd'],
     ['als vierde', 'fourth', '4e', '4th'], ['als vijfde', 'fifth', '5e', '5th']]
     .map(([nl, en, ln, le]) => ({ label: { nl: ln, en: le }, nl, en })), {
     s: (it) => `wie ${it.nl} zingt`, p: (it) => `zingt ${it.nl}`, n: (it) => `zingt niet ${it.nl}`,

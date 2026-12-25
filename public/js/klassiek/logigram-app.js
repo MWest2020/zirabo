@@ -639,6 +639,9 @@ function status(text, hinted = false, quiet = false) {
   const el = $('status');
   el.setAttribute('aria-live', quiet ? 'off' : 'polite');
   el.textContent = text;
+  // a hint: its label ("Hint: Aanwijzing 4:") bold, the reasoning in plain type
+  const m = hinted && text.match(/^(Hint: (?:(?:Aanwijzing|Clue) \d+: )?)([\s\S]*)$/);
+  if (m) { el.textContent = ''; el.append(h('b', {}, m[1]), m[2]); }
   // a hint's words stand in a soft card, so they read as the hint and not as the score line
   if (hinted) el.dataset.hint = ''; else delete el.dataset.hint;
 }

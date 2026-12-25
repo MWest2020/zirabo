@@ -2976,8 +2976,16 @@ dialog.z-menu {
 @media (max-width: 599px) { .kl[data-game="logigram"] { --pp: 6px; padding-inline: 10px; } }
 .kl[data-game="logigram"] > .lg-clues { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; }
 .kl[data-game="logigram"] > .lg-status { font-size: 15px; line-height: 1.35; min-height: 1.35em; }
-@media (max-width: 959px) { .kl[data-game="logigram"] > .lg-status { max-height: 5.6em; overflow-y: auto; } }
-.kl[data-game="logigram"] > .lg-status[data-hint] { padding: 8px 12px; border-radius: var(--z-radius-s); background: var(--accent-soft); color: var(--accent-ink); text-align: left; font-weight: 600; }
+@media (max-width: 959px) { .kl[data-game="logigram"] > .lg-status { max-height: 7.2em; overflow-y: auto; } }
+.kl[data-game="logigram"] > .lg-status[data-hint] { padding: 8px 12px; border-radius: var(--z-radius-s); background: var(--accent-soft); color: var(--z-ink); text-align: left; text-wrap: pretty; font-weight: 450; }
+.lg-status b { color: var(--accent-ink); font-weight: 750; }
+/* the four tools carry their name under the icon: a lens and a tick with crosses do not explain themselves */
+/* (not in the slim rail of a phone on its side: there the popover names them) */
+@media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip] { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip]::after { content: attr(data-tip); font-size: 11.5px; font-weight: 650; line-height: 1.1; white-space: nowrap; }
+  .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip] .kl-ico { width: 20px; height: 20px; }
+}
 .lg-board {
   --cell: 40px;
   --n: 4;
@@ -3143,6 +3151,9 @@ dialog.z-menu {
 .rd-letter { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; }
 .rd-opt:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
 .rd-opt:disabled { cursor: default; }
+.rd-opt.picked { box-shadow: inset 0 0 0 3px var(--accent), 0 2px 0 var(--z-edge); background: var(--accent-soft); }
+.rd-opt.picked .rd-letter { background: var(--accent); color: var(--accent-on); }
+.rd-pick:disabled { opacity: .55; }
 .rd-opt.struck .rd-text { color: var(--z-ink-soft); text-decoration: line-through; }
 .rd-opt.struck { opacity: .7; }
 .rd-opt.right { background: var(--accent); color: var(--accent-on); box-shadow: none; }
@@ -3152,11 +3163,15 @@ dialog.z-menu {
 .rd-opt.wrong .rd-letter { background: color-mix(in srgb, var(--z-bad) 18%, var(--z-surface)); color: var(--z-bad); }
 .rd-result { display: grid; gap: 8px; padding: 12px; border-radius: var(--z-radius); background: color-mix(in srgb, var(--accent-soft) 60%, var(--z-surface)); }
 .rd-verdict { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
-.rd-verdict[data-right="true"] { color: var(--accent-ink); }
+.rd-verdict[data-right="true"] { color: var(--z-good); }
+.rd-quote { display: block; margin: 0 0 6px; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--z-ink); font-style: italic; }
+.rd-quote::before, .rd-quote::after { content: none; }
 .rd-explain { margin: 0; font-size: 16px; line-height: 1.45; }
 @media (max-height: 700px) and (max-width: 959px) {
   .rd-story li, .rd-q { font-size: 16px; }
-  .rd-opt { min-height: 46px; font-size: 15px; }
+  .rd-opt { min-height: 44px; padding-block: 6px; font-size: 15px; }
+  .rd-story li { padding-block: 2px; }
+  .rd-card { gap: 8px; }
   .rd-title { font-size: 1.25rem; }
 }
 .z-art .a-rd-line { fill: none; stroke: var(--z-ink-soft); stroke-width: 4; stroke-linecap: round; opacity: .55; }

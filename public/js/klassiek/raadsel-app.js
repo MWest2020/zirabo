@@ -1,8 +1,9 @@
 // Raadsel page (flag 'raadsel'): one story riddle. Read the story, pick one of four answers; then the
-// verdict, the sentence that gives it away lit, and a short explanation. Two gentle hints: first the
-// sentence to read again, then one wrong answer struck out. No timer pressure: the clock counts up.
+// verdict, the sentence that gives it away lit and quoted, and a short explanation. A tap picks an answer,
+// "Kies" (or a second tap) gives it, so a slip of the thumb costs nothing. Three gentle hints: a nudge by
+// kind, one wrong answer struck out, then the sentence to read again (that one gives the most away). No timer pressure: the clock counts up.
 // A new riddle skips the ones this device has seen until the level's list is through.
-import { RAADSEL_LEVELS, RAADSEL_LABELS, KIND, pickRiddle, byId, isRight } from './raadsel.js';
+import { RAADSEL_LEVELS, RAADSEL_LABELS, KIND, NUDGE, pickRiddle, byId, isRight, pool } from './raadsel.js';
 import { loadProgress, saveProgress, markDone, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { tx, lang } from './lang.js';
@@ -13,8 +14,9 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 const st = {
   ctx: null,
   r: null, // the riddle
-  choice: -1, // the answer chosen (index), -1 before
-  hints: 0, // 0, 1 (the sentence lit), 2 (also a wrong answer struck out)
+  choice: -1, // the answer given (index), -1 before
+  picked: -1, // the answer tapped but not yet given
+  hints: 0, // 0, 1 (the nudge), 2 (a wrong answer struck out), 3 (also the sentence lit)
   struck: -1, // the wrong answer the second hint struck out
   watch: null,
   done: false,
@@ -34,12 +36,13 @@ async function boot() {
   // a riddle begun stays this riddle after a reload, whatever has been seen since
   st.r = (saved?.id && byId(saved.id)) || pickRiddle(ctx.pick.seed, ctx.level, loadPref('raadsel:seen', []));
   if (!st.r) return;
-  st.hints = Math.min(2, Number.isInteger(saved?.hints) ? saved.hints : 0);
+  st.hints = Math.min(3, Number.isInteger(saved?.hints) ? saved.hints : 0);
   st.struck = Number.isInteger(saved?.struck) ? saved.struck : -1;
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
   build();
   $('hintBtn').addEventListener('click', hint);
   $('nextBtn').addEventListener('click', () => $('newPuzzle')?.click());
+  $('pickBtn').addEventListener('click', () => { if (st.picked >= 0) answer(st.picked, true); });
   bindKeys();
   if (Number.isInteger(saved?.choice) && saved.choice >= 0 && saved.choice < 4) {
     answer(saved.choice, false);
@@ -63,7 +66,7 @@ function build() {
   t.options.forEach((text, i) => {
     const b = h('button', { type: 'button', class: 'rd-opt', 'data-i': i },
       h('span', { class: 'rd-letter', 'aria-hidden': 'true' }, LETTERS[i]), h('span', { class: 'rd-text' }, text));
-    b.addEventListener('click', () => answer(i, true));
+    b.addEventListener('click', () => pick(i));
     opts.append(b);
   });
   render();
@@ -71,11 +74,13 @@ function build() {
 
 function render() {
   const t = T();
-  for (const li of $('story').children) li.classList.toggle('key', (st.hints >= 1 || st.done) && Number(li.dataset.i) === st.r.key);
+  for (const li of $('story').children) li.classList.toggle('key', (st.hints >= 3 || st.done) && Number(li.dataset.i) === st.r.key);
   for (const b of $('options').children) {
     const i = Number(b.dataset.i);
     const right = i === t.answer;
     b.classList.toggle('struck', i === st.struck && !st.done);
+    b.classList.toggle('picked', i === st.picked && !st.done);
+    b.setAttribute('aria-pressed', String(i === st.picked && !st.done));
     b.classList.toggle('right', st.done && right);
     b.classList.toggle('wrong', st.done && i === st.choice && !right);
     b.disabled = st.done || i === st.struck;
@@ -85,23 +90,38 @@ function render() {
     else if (i === st.struck) label += tx(' (valt af)', ' (ruled out)');
     b.setAttribute('aria-label', label);
   }
-  $('hintBtn').disabled = st.done || st.hints >= 2;
+  $('hintBtn').disabled = st.done || st.hints >= 3;
+  $('pickBtn').hidden = st.done;
+  $('pickBtn').disabled = st.picked < 0;
+  $('pickBtn').textContent = st.picked >= 0 ? tx(`Kies ${LETTERS[st.picked]}`, `Choose ${LETTERS[st.picked]}`) : tx('Kies een antwoord', 'Pick an answer');
 }
 
 function hint() {
-  if (st.done || st.hints >= 2) return;
+  if (st.done || st.hints >= 3) return;
   st.hints += 1;
   const t = T();
   if (st.hints === 1) {
-    status(tx(`Hint: lees zin ${st.r.key + 1} nog eens goed.`, `Hint: read sentence ${st.r.key + 1} again carefully.`));
-  } else {
+    status(`${tx('Hint', 'Hint')}: ${NUDGE[st.r.kind][L()]}`);
+  } else if (st.hints === 2) {
     // one wrong answer out, always the same one for this riddle
     const wrong = [0, 1, 2, 3].filter((i) => i !== t.answer);
     st.struck = wrong[st.r.id.charCodeAt(st.r.id.length - 1) % wrong.length];
+    if (st.picked === st.struck) st.picked = -1;
     status(tx(`Hint: ${LETTERS[st.struck]} valt af.`, `Hint: ${LETTERS[st.struck]} is ruled out.`));
+  } else {
+    status(tx(`Hint: lees zin ${st.r.key + 1} nog eens goed.`, `Hint: read sentence ${st.r.key + 1} again carefully.`));
   }
   render();
   persist();
+}
+
+/** A tap picks an answer; a second tap on the same one gives it (as "Kies" does). */
+function pick(i) {
+  if (st.done || i === st.struck) return;
+  if (st.picked === i) { answer(i, true); return; }
+  st.picked = i;
+  render();
+  status(tx(`Gekozen: ${LETTERS[i]}. Tik nog eens of op Kies.`, `Picked: ${LETTERS[i]}. Tap again or Choose.`));
 }
 
 function answer(i, fresh) {
@@ -124,11 +144,16 @@ function answer(i, fresh) {
   $('app').dataset.done = 'true';
   $('verdict').textContent = right ? tx('Goed!', 'Right!') : tx(`Net niet. Het goede antwoord is ${LETTERS[t.answer]}.`, `Not quite. The right answer is ${LETTERS[t.answer]}.`);
   $('verdict').dataset.right = String(right);
-  $('explain').textContent = t.explain;
+  // the sentence that gives it away, quoted: on a phone the story may have scrolled out of view
+  $('explain').textContent = '';
+  $('explain').append(h('q', { class: 'rd-quote' }, t.story[st.r.key]), ' ', t.explain);
   $('result').hidden = false;
   render();
   const score = loadPref('raadsel:score', { right: 0, all: 0 });
-  status(tx(`${score.right} van ${score.all} raadsels goed.`, `${score.right} of ${score.all} riddles right.`));
+  const seen = new Set(loadPref('raadsel:seen', []));
+  const inLevel = pool(ctx.level).filter((x) => seen.has(x.id)).length;
+  status(tx(`Goed: ${score.right} van ${score.all} · gespeeld op dit niveau: ${inLevel} van ${pool(ctx.level).length}.`,
+    `Right: ${score.right} of ${score.all} · played at this level: ${inLevel} of ${pool(ctx.level).length}.`));
   persist();
   bindLevels(ctx, RAADSEL_LABELS);
   renderMore(ctx);
@@ -143,8 +168,9 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key.toUpperCase();
+    if (k === 'ENTER' && st.picked >= 0 && !e.target?.closest?.('button')) { e.preventDefault(); answer(st.picked, true); return; }
     const i = ['1', '2', '3', '4'].indexOf(k) >= 0 ? Number(k) - 1 : LETTERS.indexOf(k);
-    if (i >= 0 && i !== st.struck) { e.preventDefault(); answer(i, true); }
+    if (i >= 0 && i !== st.struck) { e.preventDefault(); pick(i); }
   });
 }
 

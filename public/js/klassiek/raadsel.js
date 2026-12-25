@@ -10,12 +10,20 @@ export const RAADSEL_LEVELS = ['makkelijk', 'normaal', 'moeilijk'];
 export const RAADSEL_LABELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk: 'Moeilijk' };
 const LEVEL_NUM = { makkelijk: 1, normaal: 2, moeilijk: 3 };
 
-/** The kind of a riddle as a short heading, per language. */
+/** The kind of a riddle as a short heading, per language ("who has it wrong" covers a lie and an honest slip). */
 export const KIND = {
   missing: { nl: 'Wat ontbreekt er?', en: 'What is missing?' },
   contradiction: { nl: 'Wat klopt er niet?', en: 'What does not add up?' },
-  liar: { nl: 'Wie liegt er?', en: 'Who is lying?' },
+  liar: { nl: 'Wie zit ernaast?', en: 'Who has it wrong?' },
   why: { nl: 'Hoe kan dat?', en: 'How can that be?' },
+};
+
+/** The first hint: a nudge by kind, that names no sentence and no answer. */
+export const NUDGE = {
+  missing: { nl: 'Loop na wat er nodig is, en wat er al is.', en: 'Go over what is needed, and what is already there.' },
+  contradiction: { nl: 'Eén detail botst met hoe de wereld werkt: let op data, tijden en natuur.', en: 'One detail clashes with how the world works: watch dates, times and nature.' },
+  liar: { nl: 'Leg elke bewering naast wat vaststaat in het verhaal.', en: 'Hold each claim up against what the story says for certain.' },
+  why: { nl: 'Er is een gewone verklaring: welk detail lijkt bijzaak?', en: 'There is an ordinary explanation: which detail looks beside the point?' },
 };
 
 /** A level's riddles in a fixed shuffled order (the same on every device). */

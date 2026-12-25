@@ -1979,8 +1979,17 @@ says he'll die in 3 days; the user is asked what the sailor missed". Behind the 
 - **Content:** all 72 written for Cortibo, in Dutch and in English (each language natural on its own, the same logic
   and answer), no puns that work in one language only, gentle (no gore; the worst is a toppled snowman), facts that
   hold in the places the story names. A tally of right answers stays on the device ("12 van 15 raadsels goed").
-- **Hints:** two, gentle: first "lees zin 3 nog eens goed" (the sentence lit), then one wrong answer struck out.
-- **Keys and screen readers:** 1 to 4 or A to D answer; every answer's name says its letter and, afterwards, which is
+- **Answering:** a tap picks an answer (ringed), "Kies B" (or a second tap, or Enter) gives it, so a slip of the thumb
+  costs nothing.
+- **Hints:** three, gentle: a nudge by kind ("Leg elke bewering naast wat vaststaat in het verhaal"), then one wrong
+  answer struck out, then "lees zin 3 nog eens goed" (the sentence lit; it gives the most away, so it comes last).
+- **Review round 1** (25 Dec): Opus 7 (fun 6.5, clarity 8, look 7.5), agy 6. Done after it: pick-then-choose, the
+  three hints in that order, the key sentence quoted in the explanation, "Goed!" in green, the heading "Wie zit
+  ernaast?" (it covers a lie and an honest slip), "hooguit één liegt" where "niemand" is an answer, riddles that
+  told their own answer now let it be inferred (r029 the shortest day, r036 two house numbers with two flags, r049
+  the last weekend of March, r057 the colleague's reply), r025, r032, r058 tightened, and two riddles too close to
+  well-known trivia replaced by new ones (r052 the bike ride uphill, r072 the glass of sea water).
+- **Keys and screen readers:** 1 to 4 or A to D pick, Enter gives; every answer's name says its letter and, afterwards, which is
   right and which was chosen.
 - **Tests:** `tests/unit/raadsel.test.mjs` (72 riddles, the shares per kind and level, both languages whole with the
   same answer and sentence count, lengths for a phone, the answer spread, the daily rotation, skipping seen riddles,
