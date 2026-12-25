@@ -375,7 +375,7 @@ export default {
   'Ook een code van onze andere apps': 'Auch ein Code aus unseren anderen Apps',
   'Nederlands': 'Nederlands',
   'English': 'English',
-  'Tik Gooi om te beginnen.': 'Tippe auf Würfeln, um zu beginnen.',
+  'Tik Gooi om te beginnen.': 'Tippe auf Würfeln.',
   ', {shownScore} van {target} punten': ', {shownScore} von {target} Punkten',
   ', Crawford-spel zonder kubus': ', Crawford-Spiel ohne Verdopplungswürfel',
   'Jij: nog {pips} pips': 'Du: noch {pips} Augen',

@@ -10,7 +10,7 @@ import {
   wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE, ONE_CODE_SETTINGS, OTHER_APPS_TIP,
 } from './shell.js';
 import { countLine } from './devices.js';
-import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, NAMES } from './lang.js';
+import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, NAMES, gameInLang } from './lang.js';
 
 async function boot() {
   bindSettings();
@@ -98,7 +98,11 @@ function bindLang(more = false) {
     });
   }
   // the links to Honeybomb's pages in the same language
-  for (const a of document.querySelectorAll('a[href^="/about?lang="]')) a.href = `/about?lang=${LANGS.includes(lang()) ? lang() : 'en'}`;
+  for (const a of document.querySelectorAll('a[href^="/about?lang="]')) {
+    a.href = `/about?lang=${LANGS.includes(lang()) ? lang() : 'en'}`;
+    // Honeybomb waits for its word lists in German, French and Spanish (lang.js GAME_LANGS): no link to it there
+    if (!gameInLang('honeybomb')) (a.closest('li') ?? a).hidden = true;
+  }
 }
 
 const FREE = 'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.';

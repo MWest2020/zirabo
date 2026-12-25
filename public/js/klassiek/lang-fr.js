@@ -375,7 +375,7 @@ export default {
   'Ook een code van onze andere apps': 'Un code de nos autres apps aussi',
   'Nederlands': 'Nederlands',
   'English': 'English',
-  'Tik Gooi om te beginnen.': 'Touchez Lancer pour commencer.',
+  'Tik Gooi om te beginnen.': 'Touchez Lancer.',
   ', {shownScore} van {target} punten': ', {shownScore} sur {target} points',
   ', Crawford-spel zonder kubus': ', partie Crawford sans videau',
   'Jij: nog {pips} pips': 'Vous : encore {pips} pips',

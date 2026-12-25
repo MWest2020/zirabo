@@ -375,7 +375,7 @@ export default {
   'Ook een code van onze andere apps': 'También un código de nuestras otras apps',
   'Nederlands': 'Nederlands',
   'English': 'English',
-  'Tik Gooi om te beginnen.': 'Toca Tirar para empezar.',
+  'Tik Gooi om te beginnen.': 'Toca Tirar.',
   ', {shownScore} van {target} punten': ', {shownScore} de {target} puntos',
   ', Crawford-spel zonder kubus': ', juego Crawford sin cubo',
   'Jij: nog {pips} pips': 'Tú: faltan {pips} pips',
