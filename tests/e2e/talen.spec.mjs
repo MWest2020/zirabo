@@ -6,9 +6,12 @@
 // TALEN_SHOTS=<dir>: also writes a screenshot of every page in every language there (the mail to Mark).
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { picturesFromDisk } from './pictures.mjs';
+import { siteFromDisk } from './site-from-disk.mjs';
 
-test.beforeEach(({ context }) => picturesFromDisk(context));
+// every page from public/ itself (site-from-disk.mjs: the dev server would run out of memory under this many
+// pages), and no service worker in between (it would fetch past the route)
+test.use({ serviceWorkers: 'block' });
+test.beforeEach(({ context }) => siteFromDisk(context));
 
 const LANGS = ['de', 'fr', 'es'];
 const H1 = { de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes' };
@@ -101,8 +104,8 @@ for (const [name, path, open] of STATES) {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'read once, in desktop Chromium');
     test.setTimeout(120_000);
     const read = async (l) => {
-      const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json' });
-      await picturesFromDisk(ctx);
+      const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json', serviceWorkers: 'block' });
+      await siteFromDisk(ctx);
       const page = await ctx.newPage();
       await choose(page, l);
       await page.goto(path);
@@ -148,8 +151,8 @@ for (const [w, h, label] of [[360, 740, 'phone 360'], [1280, 800, 'desktop']]) {
       test.setTimeout(120_000);
       const shots = process.env.TALEN_SHOTS;
       for (const l of LANGS) {
-        const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json', viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1, hasTouch: w < 500 });
-        await picturesFromDisk(ctx);
+        const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json', serviceWorkers: 'block', viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1, hasTouch: w < 500 });
+        await siteFromDisk(ctx);
         const page = await ctx.newPage();
         await choose(page, l);
         await page.goto(path);
