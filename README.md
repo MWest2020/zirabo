@@ -220,6 +220,24 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   undo, hints, the sum helper, "Fouten tonen". Rules and generator `public/js/klassiek/rekenpuzzel.js`, page
   `rekenpuzzel-app.js`: [docs/design.md](docs/design.md#rekenpuzzel-24-dec-2026).
 
+- **Logigram** (EN *Logic Grid*, section **Logica**, flag `logigram` = `"preview"` since 25 Dec 2026: previews and
+  localhost only, `/klassiek/logigram/`; planned as Speurwerk): the logic grid puzzle. A short scene and numbered
+  clues; who has what? Mark the cross grid with ✗ and ✓ (a tap: ✗, again: ✓, again: empty; a ✓ crosses out its row
+  and column by itself, "Auto-✗"). 3 × 4 free, 4 × 4, 4 × 5 and 5 × 5 in the full version. Our own generator, worlds
+  and clue wording in NL and EN (`logigram-themes.js`): exactly one solution, solved by the hint chain alone; the
+  hint gives the next logical step and the clue it comes from; "Controleer" only says whether something is wrong.
+  The whole grid where the squares stay big enough, else one block at a time with a map of the blocks. Generator,
+  solver and words `public/js/klassiek/logigram.js`, page `logigram-app.js`:
+  [docs/design.md](docs/design.md#logigram-25-dec-2026).
+
+- **Raadsel** (EN *Riddle*, section **Logica**, flag `raadsel` = `"preview"` since 25 Dec 2026: previews and localhost
+  only, `/klassiek/raadsel/`): short story riddles of our own. A story of three to six sentences, one question, four
+  answers; then the verdict, the sentence that gives it away and a short explanation. Four kinds: what is missing,
+  what does not add up, who is lying, how can that be. 72 riddles at launch (24 per level, NL and EN), Makkelijk free,
+  Normaal and Moeilijk in the full version; a new riddle skips the ones seen until a level's list is through. Two
+  gentle hints (the sentence to read again, one wrong answer out). Riddles `public/js/klassiek/raadsel-data.js`, pick
+  `raadsel.js`, page `raadsel-app.js`: [docs/design.md](docs/design.md#raadsel-25-dec-2026).
+
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
   promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,

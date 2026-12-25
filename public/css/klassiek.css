@@ -2963,3 +2963,235 @@ dialog.z-menu {
   .kl[data-game][data-focus] > :is(.kl-levels, .kl-switches, .kl-more) { display: none; }
   dialog.z-menu { max-height: calc(100dvh - var(--menu-top, 56px) - 8px); }
 }
+
+/* ---------- logigram (the logic grid: the cross grid of ✗ and ✓, the clues beside or under it) ----------
+   The grid is built of blocks, one per pair of kinds, each n×n squares in its own frame; the items'
+   names to the left (rows) and on top (columns, turned), each kind's name beside its group. --cell is
+   set by the page (logigram-app.js) from the room there is: the whole grid where the squares stay big
+   enough, else one block at a time with a small map of the blocks in the corner. A ✓ is a filled square
+   in the puzzle's colour, a ✗ a quiet cross; an automatic ✗ quieter still. */
+.kl[data-game="logigram"] { height: 100vh; }
+@supports (height: 100dvh) { .kl[data-game="logigram"] { height: 100dvh; } }
+.kl[data-game="logigram"] > main { flex: none; min-height: 0; container-type: normal; }
+@media (max-width: 599px) { .kl[data-game="logigram"] { --pp: 6px; padding-inline: 10px; } }
+.kl[data-game="logigram"] > .lg-clues { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; }
+.kl[data-game="logigram"] > .lg-status { font-size: 15px; line-height: 1.35; min-height: 1.35em; }
+@media (max-width: 959px) { .kl[data-game="logigram"] > .lg-status { max-height: 7.2em; overflow-y: auto; } }
+.kl[data-game="logigram"] > .lg-status[data-hint] { padding: 8px 12px; border-radius: var(--z-radius-s); background: var(--accent-soft); color: var(--z-ink); text-align: left; text-wrap: pretty; font-weight: 450; }
+.lg-status b { color: var(--accent-ink); font-weight: 750; }
+/* the four tools carry their name under the icon: a lens and a tick with crosses do not explain themselves */
+/* (not in the slim rail of a phone on its side: there the popover names them) */
+@media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="raadsel"] > .sd-tools #hintBtn[data-tip] { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .kl[data-game="raadsel"] > .sd-tools #hintBtn[data-tip]::after { content: attr(data-tip); font-size: 11.5px; font-weight: 650; line-height: 1.1; }
+  .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip] { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip]::after { content: attr(data-tip); font-size: 11.5px; font-weight: 650; line-height: 1.1; white-space: nowrap; }
+  .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip] .kl-ico { width: 20px; height: 20px; }
+}
+.lg-board {
+  --cell: 40px;
+  --n: 4;
+  display: grid;
+  grid-template-columns: auto auto repeat(var(--groups, 1), calc(var(--n) * var(--cell) + 4px));
+  grid-template-rows: auto auto repeat(var(--rgroups, 1), calc(var(--n) * var(--cell) + 4px));
+  font-size: 13px;
+  line-height: 1.15;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lg-board[data-view="block"] { font-size: 15px; }
+@media (min-width: 960px) { .lg-board[data-view="full"] { font-size: 14px; } }
+.lg-block {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-auto-rows: var(--cell);
+  border: 2px solid var(--z-board-line, var(--z-line-strong));
+  background: var(--z-surface);
+}
+.lg-c {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: inset -1px -1px 0 var(--z-line);
+  color: var(--z-ink-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lg-c svg { width: 64%; height: 64%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lg-c[data-v="1"] { color: var(--z-ink); }
+.lg-c[data-v="3"] { color: color-mix(in srgb, var(--z-ink-soft) 60%, var(--z-surface)); }
+.lg-c[data-v="3"] svg { stroke-width: 2; width: 52%; height: 52%; }
+.lg-c[data-v="2"] { background: var(--accent); color: var(--accent-on); box-shadow: inset 0 0 0 2px var(--z-surface); }
+.lg-c[data-v="2"] svg { stroke-width: 3; }
+.lg-c.hinted:not([data-v="2"]) { background: var(--accent-soft); color: var(--accent-ink); }
+.lg-c.hinted[data-v="2"] { box-shadow: inset 0 0 0 3px var(--accent-soft); }
+.lg-c.src:not(.sel) { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.lg-c.src[data-v="2"]:not(.sel) { box-shadow: inset 0 0 0 2px var(--z-surface), inset 0 0 0 4px var(--accent-ink); }
+.lg-c.sel { box-shadow: inset 0 0 0 3px var(--accent); }
+.lg-c.sel[data-v="2"] { box-shadow: inset 0 0 0 3px var(--z-ink); }
+.lg-c:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.lg-c:disabled { cursor: default; }
+/* the names: rows to the left, columns on top (turned, read from the bottom up) */
+.lg-rows { display: grid; grid-auto-rows: var(--cell); padding: 2px 0; }
+.lg-rl { display: flex; align-items: center; justify-content: flex-end; padding: 0 8px 0 4px; white-space: nowrap; }
+.lg-cols { display: flex; align-items: flex-end; padding: 0 2px; }
+.lg-cl { flex: none; display: flex; justify-content: center; align-items: flex-end; width: var(--cell); padding: 4px 0 8px; }
+.lg-cl > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.lg-rl.on, .lg-cl.on { color: var(--accent-ink); font-weight: 750; }
+.lg-cgroup, .lg-rgroup { color: var(--accent-ink); font-weight: 750; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+.lg-cgroup { margin: 0 2px; padding-bottom: 3px; border-bottom: 2px solid var(--accent-soft); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-rgroup { display: flex; align-items: center; justify-content: center; margin: 2px 0; padding-right: 3px; border-right: 2px solid var(--accent-soft); }
+.lg-rgroup > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+/* the corner: the map of the blocks (block view) */
+.lg-corner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px 8px 0; }
+.lg-mapcap { max-width: 100%; color: var(--accent-ink); font-size: 12px; font-weight: 750; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.lg-map { display: grid; grid-template-columns: repeat(var(--m), 24px); grid-auto-rows: 24px; gap: 4px; }
+@media (max-height: 700px) { .lg-map { grid-template-columns: repeat(var(--m), 20px); grid-auto-rows: 20px; gap: 3px; } .lg-corner { gap: 3px; } }
+.lg-mb {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 55%, var(--z-surface)) calc(var(--fill, 0) * 100%), var(--accent-soft) 0);
+  box-shadow: inset 0 0 0 1px var(--z-rim);
+  cursor: pointer;
+}
+.lg-mb[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--accent-ink); }
+.lg-mb:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+/* the clues: the scene, then one button per clue (a tap strikes it through) */
+.lg-clues {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: var(--z-radius);
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim);
+}
+.lg-intro { margin: 2px 4px 8px; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
+.lg-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.lg-clue {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: var(--z-radius-s);
+  background: transparent;
+  color: var(--z-ink);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.lg-qn { flex: none; min-width: 1.5em; color: var(--accent-ink); font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+.lg-list li.struck .lg-qt { color: var(--z-ink-soft); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.lg-list li.struck .lg-qn { color: var(--z-ink-soft); }
+.lg-list li.hinted .lg-clue { background: var(--accent-soft); }
+.lg-clue:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.kl[data-game="logigram"][data-done] .lg-clue { cursor: default; }
+@media (max-height: 700px) and (max-width: 959px) {
+  .kl[data-game="logigram"] .lg-clue { padding: 5px 4px; font-size: 15px; }
+  .kl[data-game="logigram"] .lg-intro { font-size: 14px; }
+}
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .kl[data-game="logigram"] > main { container-type: size; }
+  .kl[data-game="logigram"] > .lg-clues { flex: none; max-height: calc(100vh - 330px); min-height: 160px; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 330px); } }
+  .kl[data-game="logigram"] > .lg-status { font-size: 1rem; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .kl[data-game="logigram"] { --ls-side: minmax(220px, 40vw); }
+  /* the stage's height comes from the page's grid here, not from the board (which measures it) */
+  .kl[data-game="logigram"] > main { container-type: size; }
+  .kl[data-game="logigram"] > .lg-clues { max-height: calc(100vh - 152px); min-height: 0; padding: 4px 6px; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 152px); } }
+  .kl[data-game="logigram"] .lg-clue { padding: 4px; font-size: 14px; }
+  .kl[data-game="logigram"] .lg-intro { font-size: 13px; margin-bottom: 4px; }
+  /* the hint's words stay in view here: they say why */
+  .kl[data-game="logigram"] > .kl-status:not(:empty) { position: static; width: auto; height: auto; max-height: 4.3em; margin: 0 0 6px; overflow-y: auto; clip: auto; white-space: normal; font-size: 13px; line-height: 1.3; text-align: left; }
+  .kl[data-game="logigram"] > .lg-status[data-hint] { padding: 4px 8px; }
+}
+.z-art .a-lg-x { fill: none; stroke: var(--z-ink-soft); stroke-width: 2.4; stroke-linecap: round; }
+
+/* ---------- raadsel (story riddles: a story, one question, four answers, then the why) ----------
+   The story stands on paper in the play panel, its sentences numbered quietly (a hint names one); the
+   answers are four wide buttons with a letter. Afterwards the right answer in the puzzle's colour, a wrong
+   choice struck through, the sentence that gives it away lit, and the explanation under them. The panel
+   scrolls inside itself where a long story meets a short screen. */
+.kl[data-game="raadsel"] .kl-panel { align-items: stretch; width: min(100%, 680px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* more below (or above) in the card: a soft shade at that edge, gone once scrolled there (the shades scroll with the content's covers) */
+.kl[data-game="raadsel"] .kl-panel {
+  background:
+    linear-gradient(var(--z-surface) 30%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--z-surface) 70%) bottom / 100% 28px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--z-ink) 16%, transparent), transparent) top / 100% 12px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--z-ink) 16%, transparent), transparent) bottom / 100% 12px no-repeat scroll,
+    var(--z-surface);
+}
+.kl[data-game="raadsel"] > main { justify-content: flex-start; }
+.rd-card { display: flex; flex-direction: column; gap: 10px; padding: 4px 6px 8px; }
+.rd-kind { margin: 0; color: var(--accent-ink); font-size: 13px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.rd-title { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+.rd-story { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: zin; }
+.rd-story li { position: relative; padding: 4px 8px 4px 30px; border-radius: var(--z-radius-s); font-size: 17px; line-height: 1.45; counter-increment: zin; }
+.rd-story li::before { content: counter(zin); position: absolute; left: 6px; top: 5px; min-width: 1.2em; color: var(--z-ink-soft); font-size: 13px; font-weight: 700; text-align: right; }
+.rd-story li.key { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.rd-q { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+.rd-options { display: grid; gap: 8px; }
+.rd-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--z-radius);
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+  color: var(--z-ink);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.rd-letter { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; }
+.rd-opt:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.rd-opt:disabled { cursor: default; }
+.rd-opt.picked { box-shadow: inset 0 0 0 3px var(--accent), 0 2px 0 var(--z-edge); background: var(--accent-soft); }
+.rd-opt.picked .rd-letter { background: var(--accent); color: var(--accent-on); }
+.rd-pick:disabled { opacity: .55; }
+.rd-opt.struck .rd-text { color: var(--z-ink-soft); text-decoration: line-through; }
+.rd-opt.struck { opacity: .7; }
+.rd-opt.right { background: var(--z-good); color: var(--z-surface); box-shadow: none; }
+.rd-opt.right .rd-letter { background: var(--z-surface); color: var(--z-good); }
+/* afterwards only the right answer and a wrong choice stay: the explanation gets the room */
+.kl[data-game="raadsel"][data-done] .rd-opt:not(.right, .wrong) { display: none; }
+.rd-opt.wrong { box-shadow: inset 0 0 0 2px var(--z-bad); }
+.rd-opt.wrong .rd-text { text-decoration: line-through; color: var(--z-ink-soft); }
+.rd-opt.wrong .rd-letter { background: color-mix(in srgb, var(--z-bad) 18%, var(--z-surface)); color: var(--z-bad); }
+.rd-result { display: grid; gap: 8px; padding: 12px; border-radius: var(--z-radius); background: var(--z-surface-2); }
+.rd-verdict { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
+.rd-verdict[data-right="true"] { color: var(--z-good); }
+.rd-quote { display: block; margin: 0 0 6px; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--z-ink); font-style: italic; }
+.rd-quote::before, .rd-quote::after { content: none; }
+.rd-explain { margin: 0; font-size: 16px; line-height: 1.45; }
+@media (max-height: 700px) and (max-width: 959px) {
+  .rd-story li, .rd-q { font-size: 16px; }
+  .rd-opt { min-height: 44px; padding-block: 6px; font-size: 15px; }
+  .rd-story li { padding-block: 2px; }
+  .rd-card { gap: 8px; }
+  .rd-title { font-size: 1.25rem; }
+}
+.z-art .a-rd-line { fill: none; stroke: var(--z-ink-soft); stroke-width: 4; stroke-linecap: round; opacity: .55; }
+.z-art .a-rd-q { fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; }
+.kl[data-game="raadsel"][data-done] > .sd-tools { display: none; }
+@media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="raadsel"] > .sd-tools #hintBtn { flex: 0 0 auto; min-width: 84px; }
+  .kl[data-game="raadsel"] > .sd-tools .rd-pick { flex: 1 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .kl[data-game="raadsel"] > .sd-tools .rd-pick { padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: normal; } }
