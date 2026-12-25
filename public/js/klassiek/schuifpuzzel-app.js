@@ -14,7 +14,7 @@ import { loadProgress, saveProgress, formatTime, loadPref, savePref, flagOn } fr
 import { isPhotoSeed, loadPhoto, photoPicture, SQUARE_KEY } from './foto.js';
 import { fotoButton } from './foto-kaart.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx, lang } from './lang.js';
+import { msg, tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'schuifpuzzel';
@@ -86,7 +86,7 @@ async function boot() {
   render();
   if (isSolved(st.tiles)) finish(ms, false);
   else st.watch.start();
-  if (lost && !st.done) status(tx('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.', 'That photo is no longer on this device: this is one of our pictures.'));
+  if (lost && !st.done) status(msg('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.'));
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 }
@@ -137,7 +137,7 @@ function look() {
   const img = new Image();
   img.addEventListener('error', () => {
     st.picture = false; // the next switch to the picture tries again
-    if (st.mode === 'plaat') status(tx('De plaat kon niet laden. Kies Cijfers of herlaad de pagina.', 'The picture could not load. Choose Numbers or reload the page.'));
+    if (st.mode === 'plaat') status(msg('De plaat kon niet laden. Kies Cijfers of herlaad de pagina.'));
   });
   img.addEventListener('load', () => {
     $('board').style.setProperty('--sp-pic', `url("${url}")`);
@@ -161,8 +161,8 @@ function render() {
     el.tabIndex = can ? 0 : -1;
     el.classList.toggle('sp-home', t === place + 1);
     el.disabled = st.done;
-    el.setAttribute('aria-label', tx(`Tegel ${t}, rij ${row + 1}, kolom ${col + 1}${can ? `, schuift ${word(slideDirection(st.tiles, n, place))}` : ''}`,
-      `Tile ${t}, row ${row + 1}, column ${col + 1}${can ? `, slides ${slideDirection(st.tiles, n, place)}` : ''}`));
+    el.setAttribute('aria-label', msg(can ? 'Tegel {tile}, rij {row}, kolom {col}, schuift {dir}' : 'Tegel {tile}, rij {row}, kolom {col}',
+      { tile: t, row: row + 1, col: col + 1, dir: can ? word(slideDirection(st.tiles, n, place)) : '' }));
   });
   const last = st.els.get(0);
   const { row, col } = rc(hole, n);
@@ -170,7 +170,7 @@ function render() {
   last.style.setProperty('--c', String(col));
   // solved: the last part of the picture fills the empty place (the numbers have no 9th, 16th or 25th)
   last.hidden = !st.done || st.mode !== 'plaat';
-  $('moves').textContent = tx(`${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}`, `${st.moves} ${st.moves === 1 ? 'move' : 'moves'}`);
+  $('moves').textContent = msg('{moves} {moves|zet|zetten}', { moves: st.moves });
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('peekBtn').setAttribute('aria-pressed', String(st.peek));
   $('peekBtn').disabled = st.done;
@@ -179,7 +179,7 @@ function render() {
 }
 
 const WORDS = { left: 'naar links', right: 'naar rechts', up: 'omhoog', down: 'omlaag' };
-const word = (dir) => WORDS[dir] ?? '';
+const word = (dir) => (WORDS[dir] ? tx(WORDS[dir], dir) : '');
 
 // ---------- playing ----------
 
@@ -189,7 +189,7 @@ function move(place) {
   if (st.done) return false;
   const res = slide(st.tiles, st.n, place);
   if (!res) {
-    status(tx('Die tegel staat niet in lijn met het lege vakje.', 'That tile is not in line with the empty place.'));
+    status(msg('Die tegel staat niet in lijn met het lege vakje.'));
     return false;
   }
   const t = st.tiles[place];
@@ -201,8 +201,7 @@ function move(place) {
   st.moves += res.moved;
   st.peek = false;
   status('');
-  say(tx(`Tegel ${t}${others ? ` en ${others} andere` : ''} ${word(dir)}.`,
-    `Tile ${t}${others ? ` and ${others} ${others === 1 ? 'other' : 'others'}` : ''} ${dir}.`));
+  say(msg(others ? 'Tegel {tile} en {others} {others|andere|andere} {dir}.' : 'Tegel {tile} {dir}.', { tile: t, others, dir: word(dir) }));
   changed();
   return true;
 }
@@ -215,7 +214,7 @@ function undo() {
   st.moves = prev.moves;
   st.peek = false;
   status('');
-  say(tx('Ongedaan.', 'Undone.'));
+  say(msg('Ongedaan.'));
   changed();
 }
 
@@ -360,9 +359,9 @@ function finish(ms, fresh) {
   more();
   $('tools').hidden = true;
   if (fresh) {
-    const name = st.mode === 'plaat' ? (lang() === 'en' ? pz.picture.en : pz.picture.nl) : '';
-    showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Zetten', 'Moves'), st.moves], [tx('Tijd', 'Time'), formatTime(ms)]], note: name });
-    say(tx(`Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`, `Solved in ${st.moves} ${st.moves === 1 ? 'move' : 'moves'}, ${formatTime(ms)}.`));
+    const name = st.mode === 'plaat' ? tx(pz.picture.nl, pz.picture.en) : '';
+    showEnd({ title: msg('Opgelost'), lines: [[msg('Zetten'), st.moves], [msg('Tijd'), formatTime(ms)]], note: name });
+    say(msg('Opgelost in {moves} {moves|zet|zetten}, {time}.', { moves: st.moves, time: formatTime(ms) }));
   }
 }
 

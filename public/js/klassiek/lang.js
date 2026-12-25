@@ -1,23 +1,102 @@
-// The platform's language (flag 'taal-en'; Mark, 17 Dec 2026, after Chrome had machine-translated a
-// Dutch page into "Notes / Knowledge / Undone"): Dutch or English for every Cortibo page. Behind the
-// flag the pages pick English unless the player chose Dutch (Instellingen › Taal), Honeybomb's EN/NL
-// switch said Dutch, or the browser asks for Dutch. Flag off: Dutch, as before.
+// The platform's language. Flag 'taal-en' (Mark, 17 Dec 2026, after Chrome had machine-translated a
+// Dutch page into "Notes / Knowledge / Undone"): Dutch or English for every Cortibo page. Flag
+// 'taal-defres' (Mark, 25 Dec 2026: "I think we need Cortibo to also work with German, French and
+// Spanish"): German, French and Spanish as well, 'preview' until Mark says they may go live. The
+// pages pick the player's choice (Instellingen › Taal), else Honeybomb's EN/NL switch, else the
+// browser's first language Cortibo speaks; Dutch when none. Both flags off: Dutch, as before.
 //
-// How: the pages are written in Dutch. In English, the page's fixed words (HTML and the shell's
-// labels) are swapped through EN below, by one MutationObserver on the body, so a line set later
-// (a status, a dialog) is swapped before it paints. A sentence with a number or a name in it is
-// written in both languages where it is made: tx(nl, en).
+// How: the pages are written in Dutch, and every language has one message table keyed by that Dutch
+// text: EN below, DE/FR/ES in lang-de.js, lang-fr.js and lang-es.js (loaded only for that language).
+//   - the page's fixed words (HTML, the shell's labels) are swapped through the table by one
+//     MutationObserver on the body, so a line set later (a status, a dialog) is swapped before it paints;
+//   - a sentence made in code is msg('Dutch {name} text', { name }): the table's line for that Dutch
+//     template, its {name} filled in (numbers in the language's own way, Intl), {n|one|other} the
+//     word for n by the language's plural rules (Intl.PluralRules);
+//   - tx(nl, en), the old pair: the Dutch, the English, and in another language the table's line for
+//     the Dutch (a word from a game's data, a name), else the English. Kept for code not yet moved to msg().
+// Every key of EN is in DE, FR and ES, with the same {placeholders} (tests/unit/lang.test.mjs).
 
-const PREF = 'honeybomb:v1:klassiek:pref:taal'; // 'nl' | 'en' (absent: automatic)
+import { addHowTo } from './howto.js';
+
+const PREF = 'honeybomb:v1:klassiek:pref:taal'; // 'nl' | 'en' | 'de' | 'fr' | 'es' (absent: automatic)
 const HB_PREF = 'honeybomb:v1:lang'; // Honeybomb's EN/NL choice (js/storage.js)
+/** The languages of the flag taal-en. */
 export const LANGS = ['nl', 'en'];
+/** The languages the flag taal-defres adds. */
+export const MORE = ['de', 'fr', 'es'];
+/** Every language Cortibo can speak. */
+export const ALL = [...LANGS, ...MORE];
+/** The locale for dates and numbers. */
+export const LOCALES = Object.freeze({ nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' });
+/** Each language's own name (Instellingen › Taal). */
+export const NAMES = Object.freeze({ nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español' });
 
 let current = 'nl';
+let table = null; // the current language's table (null for Dutch)
 
-/** The page's language: 'nl' or 'en'. */
+/** The page's language: 'nl', 'en', 'de', 'fr' or 'es'. */
 export const lang = () => current;
-/** The Dutch or the English text, for the page's language. */
-export const tx = (nl, en) => (current === 'en' ? en : nl);
+/** The page's locale ('nl-NL', 'en-GB', ...). */
+export const locale = () => LOCALES[current] ?? LOCALES.nl;
+
+/**
+ * The Dutch, the English, or the line for the Dutch in the page's other language (else the English).
+ * The old pair; new code says msg().
+ */
+export const tx = (nl, en) => (current === 'nl' ? nl : current === 'en' ? en : table?.[nl] ?? en);
+
+/** `obj[lang]` for data with a text per language ({ nl, en, de? ... }): the page's, else English, else Dutch. */
+export const pick = (obj) => obj?.[current] ?? (current === 'nl' ? undefined : obj?.en) ?? obj?.nl;
+
+const numFmts = new Map();
+/**
+ * A number the language's way: in German, French and Spanish a thousands mark from 10 000 on (a year or a
+ * tile of 2048 keeps none); Dutch and English as they always were, plain. useGrouping is a plain true or
+ * false, so an older WebView that does not know 'min2' cannot group from 1 000.
+ */
+export function num(n) {
+  if (typeof n !== 'number' || !Number.isFinite(n)) return String(n);
+  if (current === 'nl' || current === 'en' || Math.abs(n) < 10000) return String(n);
+  const loc = locale();
+  if (!numFmts.has(loc)) {
+    try { numFmts.set(loc, new Intl.NumberFormat(loc, { useGrouping: true, maximumFractionDigits: 2 })); } catch { numFmts.set(loc, null); }
+  }
+  try { return numFmts.get(loc)?.format(n) ?? String(n); } catch { return String(n); }
+}
+
+const plurals = new Map();
+/** 'one' or 'other' for n, by the page's language. */
+function plural(n) {
+  const loc = locale();
+  if (!plurals.has(loc)) {
+    try { plurals.set(loc, new Intl.PluralRules(loc)); } catch { plurals.set(loc, null); }
+  }
+  const rules = plurals.get(loc);
+  if (!rules) return n === 1 ? 'one' : 'other';
+  return rules.select(n) === 'one' ? 'one' : 'other';
+}
+
+/** A template's {name} and {name|one|other} filled in from `vars`. */
+export function fill(s, vars = {}) {
+  return s.replace(/\{(\w+)(?:\|([^|{}]*)\|([^|{}]*))?\}/g, (all, name, one, other) => {
+    if (!(name in vars)) return all;
+    const v = vars[name];
+    if (one !== undefined) return plural(Number(v)) === 'one' ? one : other;
+    return typeof v === 'number' ? num(v) : String(v ?? '');
+  });
+}
+
+/** The table's line for a Dutch text, or null (Dutch, or no line). */
+const lookup = (key) => (table ? table[key] ?? null : null);
+
+/**
+ * A sentence or word in the page's language: the line for the Dutch template `key`, with `vars`
+ * filled in. A key a language misses shows its English, never the Dutch, outside Dutch.
+ */
+export function msg(key, vars) {
+  const s = current === 'nl' ? key : lookup(key) ?? EN[key] ?? key;
+  return vars ? fill(s, vars) : s;
+}
 
 const read = (k) => {
   try { return JSON.parse(globalThis.localStorage?.getItem(k) ?? 'null'); } catch { return null; }
@@ -25,15 +104,17 @@ const read = (k) => {
 
 /**
  * The language to use: the player's choice in Instellingen, else Honeybomb's EN/NL choice, else the
- * browser's first language that is Dutch or English (Dutch when none is either).
+ * browser's first language that Cortibo speaks (Dutch when none). `on`: the flag taal-en; `more`:
+ * the flag taal-defres (German, French and Spanish too).
  */
-export function chooseLang({ on = true, chosen = read(PREF), honeybomb = read(HB_PREF), languages = globalThis.navigator?.languages ?? [] } = {}) {
+export function chooseLang({ on = true, more = false, chosen = read(PREF), honeybomb = read(HB_PREF), languages = globalThis.navigator?.languages ?? [] } = {}) {
   if (!on) return 'nl';
-  if (LANGS.includes(chosen)) return chosen;
+  const known = more ? ALL : LANGS;
+  if (known.includes(chosen)) return chosen;
   if (LANGS.includes(honeybomb)) return honeybomb;
   for (const l of languages) {
     const b = String(l).toLowerCase().slice(0, 2);
-    if (LANGS.includes(b)) return b;
+    if (known.includes(b)) return b;
   }
   return 'nl';
 }
@@ -447,41 +528,372 @@ export const EN = {
   'Ook een code van onze andere apps': 'A code from our other apps too',
   'Nederlands': 'Nederlands',
   'English': 'English',
+
+  // sentences and words made in code (msg(); until 25 Dec 2026 tx(nl, en) pairs where they were made)
+  'Tik Gooi om te beginnen.': 'Tap Roll to start.',
+  ', {shownScore} van {target} punten': ', {shownScore} of {target} points',
+  ', Crawford-spel zonder kubus': ', Crawford game, no cube',
+  'Jij: nog {pips} pips': 'You: {pips} pips to go',
+  'Computer: nog {pips} pips': 'Computer: {pips} pips to go',
+  'Klaar': 'Done',
+  'Volgend spel': 'Next game',
+  'Verdubbelen naar {v}': 'Double to {v}',
+  '; kubus in het midden op {v}': '; cube in the middle at {v}',
+  '; kubus op {v}, van jou': '; cube at {v}, yours',
+  '; kubus op {v}, van de computer': '; cube at {v}, the computer\'s',
+  'Bar: {mine} van jou, {theirs} van de computer': 'Bar: you {mine}, computer {theirs}',
+  'Afgespeeld: {v} van jou, {v2} van de computer': 'Borne off: you {v}, computer {v2}',
+  '{mine} van jou': '{mine} of yours',
+  '{theirs} van de computer': '{theirs} of the computer\'s',
+  'leeg': 'empty',
+  'Punt {p}: {what}': 'Point {p}: {what}',
+  ', gekozen': ', selected',
+  ', kan lopen': ', can move',
+  ', hierheen en slaan': ', move here and hit',
+  ', hierheen': ', move here',
+  '1 punt': '1 point',
+  '{n} punten': '{n} points',
+  'Gooi, of verdubbel.': 'Roll, or double.',
+  'Jouw beurt: gooi.': 'Your turn: roll.',
+  'dubbel {v}': 'double {v}s',
+  '{v} en {v2}': '{v} and {v2}',
+  'Geen zet met {rollWords}. Tik Klaar.': 'No move with {rollWords}. Tap Done.',
+  'Tik Klaar, of maak ongedaan.': 'Tap Done, or undo.',
+  'Eerst van de bar.': 'Come in from the bar first.',
+  'Jij gooit {rollWords}.': 'You rolled {rollWords}.',
+  'Eerst je steen van de bar.': 'Bring your checker in from the bar first.',
+  'Deze steen kan nu niet.': 'This checker cannot move.',
+  ', geslagen': ', hit',
+  'Jij {a}, computer {b}: jij begint.': 'You {a}, computer {b}: you start.',
+  'Jij {a}, computer {b}: de computer begint.': 'You {a}, computer {b}: the computer starts.',
+  'verder om {next}': 'play on at {next}×',
+  'verlies {pts}': 'lose {pts}',
+  'Computer verdubbelt naar {next}.': 'The computer doubles to {next}.',
+  'Aannemen: je speelt door om {next} keer de inzet en de kubus is van jou. Weigeren: je verliest dit spel, {pts}.': 'Take: play on for {next} times the stake; the cube is yours. Drop: you lose this game, {pts}.',
+  'Aangenomen: de kubus staat op {value} en is van jou.': 'Taken: the cube is on {value} and it is yours.',
+  'Jij verdubbelt naar {next}…': 'You double to {next}…',
+  'Aangenomen. Gooi.': 'Taken. Roll.',
+  'De computer neemt aan: de kubus staat op {value} en is van de computer. Gooi.': 'The computer takes and now owns the cube at {value}. Roll.',
+  'Computer gooit {rollWords}.': 'The computer rolled {rollWords}.',
+  'Computer kan niet met {rollWords}. Jij gooit.': 'The computer cannot move with {rollWords}. Your roll.',
+  'Geslagen! Gooi.': 'You were hit! Roll.',
+  ', jij bent geslagen': ', you were hit',
+  'Spel gewonnen': 'Game won',
+  'Spel verloren': 'Game lost',
+  'Stand': 'Score',
+  'Tot': 'Playing to',
+  'Crawford, zonder kubus': 'Crawford, no cube',
+  'De computer weigerde je verdubbeling.': 'The computer dropped your double.',
+  'Je weigerde de verdubbeling.': 'You dropped the double.',
+  'Backgammon: de computer had nog niets afgespeeld en nog een steen in jouw thuisvak of op de bar. Dat telt drie keer.': 'Backgammon: the computer had not borne off any checkers and still had a checker in your home board or on the bar. It counts triple.',
+  'Backgammon: jij had nog niets afgespeeld en nog een steen in het thuisvak van de computer of op de bar. Dat telt drie keer.': 'Backgammon: you had not borne off any checkers and still had a checker in the computer\'s home board or on the bar. It counts triple.',
+  'Gammon: de computer had nog niets afgespeeld. Dat telt dubbel.': 'Gammon: the computer had not borne off any checkers. It counts double.',
+  'Gammon: jij had nog niets afgespeeld. Dat telt dubbel.': 'Gammon: you had not borne off any checkers. It counts double.',
+  ' Kubus op {cube}.': ' Cube on {cube}.',
+  'Het spel is {pts} waard.': 'The game is worth {pts}.',
+  'Crawford-spel: een speler staat één punt van de winst, dus zonder kubus. Tik Gooi.': 'Crawford game: a player is one point from winning, so no cube. Tap Roll.',
+  'Nieuw spel: tik Gooi.': 'New game: tap Roll.',
+  'Even kijken…': 'Thinking…',
+  'Tik nog eens op de vlag om op te geven.': 'Tap the flag again to resign.',
+  'Gewonnen': 'You won',
+  'Verloren': 'You lost',
+  'Je hebt opgegeven.': 'You resigned.',
+  'Hints': 'Hints',
+  'Worpen': 'Rolls',
+  'Ogen: jij {v}, computer {v2}. Dubbel: jij {v3}, computer {v4}.': 'Pips rolled: you {v}, computer {v2}. Doubles: you {v3}, computer {v4}.',
+  'Spel': 'Game',
+  ' (begin)': ' (opening)',
+  'Jij: ': 'You: ',
+  '{you} {you|schijf|schijven}': '{you} {you|man|men}',
+  '{them} {them|schijf|schijven}': '{them} {them|man|men}',
+  'Slaan is verplicht.': 'You must capture.',
+  'Slaan is verplicht: je slaat {most} schijven.': 'You must capture: you take {most} men.',
+  '{where}, leeg, hierheen': '{where}, empty, move here',
+  '{where}, leeg': '{where}, empty',
+  'jouw': 'your',
+  'computer:': 'computer\'s',
+  'dam': 'king',
+  'schijf': 'man',
+  ', kan zetten': ', can move',
+  'Maak de slag af: tik het volgende veld.': 'Finish the capture: tap the next square.',
+  'Tik waar hij slaat.': 'Tap where it captures.',
+  'Tik de sprongen een voor een ({most} schijven).': 'Tap the jumps one by one ({most} men).',
+  'Slaan is verplicht: kies een van de oplichtende schijven.': 'You must capture: pick one of the lit men.',
+  'Deze schijf kan nu niet zetten.': 'This man cannot move now.',
+  'Je schijf is een dam.': 'Your man is crowned.',
+  'De computer heeft een dam.': 'The computer has a king.',
+  'Hint: {squareName} naar {squareName2}.': 'Hint: {squareName} to {squareName2}.',
+  'Dezelfde stand voor de derde keer.': 'The same position for the third time.',
+  '{v} zetten met alleen dammen, niets geslagen.': '{v} moves with kings only, nothing taken.',
+  'De computer kan niet meer zetten.': 'The computer cannot move.',
+  'Je kunt niet meer zetten.': 'You cannot move.',
+  'Niveau en meer': 'Level and more',
+  'Bord bekijken': 'View the board',
+  'Eigen foto': 'Your own photo',
+  'Foto maken': 'Take a photo',
+  'Uit galerij kiezen': 'Choose from gallery',
+  'Je vorige foto': 'Your last photo',
+  'Er is op dit apparaat geen plek om de foto te bewaren.': 'There is no room on this device to keep the photo.',
+  'Deze foto kan de puzzel niet lezen. Kies een andere.': 'The puzzle cannot read this photo. Choose another one.',
+  'De foto blijft op dit apparaat. Hij wordt nergens heen gestuurd.': 'The photo stays on this device. It is never sent anywhere.',
+  'Hint: plek {v} is een {v2}.': 'Hint: slot {v} is {v2}.',
+  '{v}: goed! {rungLine}': '{v}: well done! {rungLine}',
+  '{v} kennen we niet als woord. Tik een letter terug of wis.': '{v} is not a word we know. Tap a letter back or clear.',
+  'Trede {rung} van {total}.': 'Step {rung} of {total}.',
+  '{v}, de nieuwe letter was de {v2}': '{v}, the new letter was {v2}',
+  '{v}, het beginwoord': '{v}, the starting word',
+  'Trede {i}: {n} letters': 'Step {i}: {n} letters',
+  'plek {v}: {v2}': 'slot {v}: {v2}',
+  'plek {v}: leeg': 'slot {v}: empty',
+  'Trede {i}: {n} letters, nog te doen': 'Step {i}: {n} letters, still to solve',
+  '{v}, al gelegd': '{v}, already laid',
+  '{v}, de nieuwe letter': '{v}, the new letter',
+  'Opgelost in {time}{hints}.': 'Solved in {time}{hints}.',
+  'Opgelost in {time} ({hints} {hints|hint|hints}).': 'Solved in {time} ({hints} {hints|hint|hints}).',
+  'Laatste woord': 'Last word',
+  'Verder waar je was.': 'Picking up where you left off.',
+  'Rijen: {rows}.': 'Rows: {rows}.',
+  'Een symbool mag vaker in de code': 'A symbol may repeat in the code',
+  'Elk symbool hoogstens één keer in de code': 'Each symbol at most once in the code',
+  '{symName} weggestreept als niet in de code.': '{symName} marked as not in the code.',
+  '{symName} weer in het spel.': '{symName} back in play.',
+  '{symName} staat al in deze rij: elk symbool één keer.': '{symName} is already in this row: use each symbol once.',
+  'Hint: deze rij past bij elk antwoord tot nu toe. Probeer maar.': 'Hint: this row fits every clue so far. Give it a try.',
+  'Vul eerst alle {len} plekken (nog {empty}).': 'Fill all {len} slots first ({empty} left).',
+  '{exact} op de goede plek, {near} elders in de code': '{exact} in the right place, {near} elsewhere in the code',
+  'zit elders in de code': 'elsewhere in the code',
+  'Kraak de code in {n} pogingen. Elk symbool krijgt een teken: een stip op de goede plek, een ring als het elders in de code zit, vaag als het er niet in zit.': 'Crack the code in {n} tries. Each symbol gets a mark: a dot means the right place, a ring means elsewhere in the code, and faded means not in the code.',
+  'Nog {left} {left|poging|pogingen}.': '{left} {left|try|tries} left.',
+  'Poging {n} van {max}: klaar om te proberen.': 'Try {n} of {max}: ready to submit.',
+  'Poging {n} van {max}.': 'Try {n} of {max}.',
+  'Poging {v}': 'Try {v}',
+  'Poging {v}, nu aan de beurt': 'Try {v}, current',
+  'plek': 'slot',
+  'De pogingen: {n} van de {max} gebruikt.': 'Your tries: {n} of {max} used.',
+  '{symName}, weggestreept': '{symName}, crossed out',
+  'Gekraakt in {n} {n|poging|pogingen}, in {time}.': 'Cracked in {n} {n|try|tries} ({time}).',
+  'De kluis blijft dicht. De code was:': 'The vault stays shut. The code was:',
+  'Gekraakt': 'Cracked',
+  'Pogingen': 'Tries',
+  'Niet gekraakt': 'Not cracked',
+  'De code': 'The code',
+  '{n} woorden. Tik een vakje en typ.': '{n} words. Tap a square and type.',
+  '{size} {size|letter klopt|letters kloppen} niet (rood doorgestreept).': '{size} {size|letter is|letters are} wrong (struck through in red).',
+  ', klopt niet': ', wrong',
+  '{was} stukjes worden te klein op dit scherm: deze plaat in {level}.': '{was} pieces get too small on this screen: this picture in {level}.',
+  'De plaat kon niet laden. Herlaad de pagina.': 'The picture could not load. Reload the page.',
+  'Die foto staat niet meer op dit apparaat: dit is een plaat van ons.': 'That photo is no longer on this device: this is one of our pictures.',
+  '{size} van {n} stukjes gelegd': '{size} of {n} pieces placed',
+  'Tik zijn plek op de plaat.': 'Tap its place on the picture.',
+  'Gepakt. Rij {v}, kolom {v2}. Pijltjes kiezen een plek, Enter legt het neer, Escape legt het terug.': 'Picked up. Row {v}, column {v2}. The arrows choose a place, Enter lays it there, Escape puts it back.',
+  'Daar hoort dit stukje niet.': 'This piece does not go there.',
+  'Op zijn plek. Nog {left}.': 'In place. {left} to go.',
+  'Alle randstukjes liggen.': 'Every edge piece is in place.',
+  'Alle randstukjes liggen al.': 'Every edge piece is already in place.',
+  'Stukjes {v} van {pages}.': 'Pieces {v} of {pages}.',
+  'Klaar: {n} stukjes in {time}.': 'Done: {n} pieces in {time}.',
+  'Stukjes': 'Pieces',
+  'De puzzel wordt gemaakt…': 'Building the puzzle…',
+  'rij {r}, kolom {c}': 'row {r}, column {c}',
+  'Rekenpuzzel, {cols} breed en {rows} hoog. Pijltjes verplaatsen, cijfers vullen in, N wisselt het potlood, spatie wisselt tussen rij en kolom.': 'Sum Grid, {cols} wide and {rows} high. Arrows move, digits fill in, N toggles the pencil, space switches between row and column.',
+  'omlaag {d}': 'down {d}',
+  'opzij {a}': 'across {a}',
+  'Hint: op {where} hoort geen {was}.': 'Hint: {was} does not belong in {where}.',
+  'Hint: op {where} staat een {to}.': 'Hint: {to} goes in {where}.',
+  'Een cijfer staat twee keer in een rij of kolom (rood).': 'A digit is repeated in a row or column (red).',
+  'Een rij is al {total}, meer dan {sum}.': 'A row already adds up to {total}, more than {sum}.',
+  'Een kolom is al {total}, meer dan {sum}.': 'A column already adds up to {total}, more than {sum}.',
+  'Een rij telt op tot {total}, niet {sum}.': 'A row adds up to {total}, not {sum}.',
+  'Een kolom telt op tot {total}, niet {sum}.': 'A column adds up to {total}, not {sum}.',
+  'opzij': 'across',
+  'omlaag': 'down',
+  'in {len}': 'in {len}',
+  'kan niet met deze cijfers': 'impossible with these digits',
+  'potlood': 'pencil',
+  'Nog {left} {left|vakje|vakjes}.': '{left} {left|square|squares} to go.',
+  'Schaak! Zet je koning veilig.': 'Check! Get your king to safety.',
+  '{where}, {what}, slaan': '{where}, {what}, capture',
+  '{n} genomen': '{n} captured',
+  'Je staat schaak: dit stuk helpt niet.': 'You are in check: this piece has no legal moves.',
+  'Dit stuk kan nu niet zetten.': 'This piece has no legal moves.',
+  'Terug': 'Back',
+  'Je pion is aan de overkant: kies een stuk.': 'Your pawn has reached the last rank: choose a piece to promote to.',
+  'Schaakmat: de computer kan niets meer.': 'Checkmate: the computer has no way out.',
+  'Schaakmat: je koning kan nergens heen.': 'Checkmate: your king has no way out.',
+  'Pat: wie aan zet is kan niet zetten, maar staat niet schaak.': 'Stalemate: the side to move has no legal moves, but is not in check.',
+  'Te weinig stukken om nog mat te zetten.': 'Insufficient material to checkmate.',
+  '{v} zetten zonder slaan of pionzet.': '{v} moves without a capture or a pawn move.',
+  'Buis {v} gekozen.': 'Tube {v} picked.',
+  'Ongedaan.': 'Undone.',
+  '{moves} {moves|zet|zetten}': '{moves} {moves|move|moves}',
+  'Opgelost in {moves} {moves|zet|zetten}, {time}.': 'Solved in {moves} {moves|move|moves}, {time}.',
+  'De plaat kon niet laden. Kies Cijfers of herlaad de pagina.': 'The picture could not load. Choose Numbers or reload the page.',
+  'Die tegel staat niet in lijn met het lege vakje.': 'That tile is not in line with the empty place.',
+  'Alles open voor {price}': 'Open everything for {price}',
+  'Zie welke apps': 'See which apps',
+  '{forgotten} andere apparaten zijn vergeten.': '{forgotten} other devices have been forgotten.',
+  'De andere apparaten zijn vergeten.': 'The other devices have been forgotten.',
+  'Deze code staat al op {limit} apparaten met Cortibo.': 'This code is already on {limit} devices with Cortibo.',
+  'Betaal {price} bij Stripe.': 'Pay {price} via Stripe.',
+  'Naar betalen ({price})': 'Go to payment ({price})',
+  'Tik op "Naar betalen ({price})": je gaat naar Stripe.': 'Tap "Go to payment ({price})": this takes you to Stripe.',
+  'Betaal {price} (bijvoorbeeld iDEAL of kaart) en vul je e-mailadres in.': 'Pay {price} (for example by card) and fill in your email address.',
+  'Archief': 'Archive',
+  'Meer': 'More',
+  'Menu: niveau en nieuwe puzzel': 'Menu: level and new puzzle',
+  'Menu': 'Menu',
+  'Menu sluiten': 'Close the menu',
+  'Gratis: zo vaak je wilt op {easy}. De andere niveaus horen bij de volledige versie.': 'Free: as often as you like at {easy}. The other levels come with the full version.',
+  'Gratis: zo vaak je wilt een nieuwe puzzel op {easy}. Elk niveau en het archief horen bij de volledige versie.': 'Free: as many new puzzles as you like at {easy}. Every level and the archive come with the full version.',
+  'Gratis: elke dag de puzzel van vandaag, en zo vaak je wilt een nieuwe puzzel op {easy}. Andere niveaus en het archief horen bij de volledige versie.': 'Free: today\'s puzzle every day, and as many new puzzles as you like at {easy}. Other levels and the archive come with the full version.',
+  '{puzzleTitle} hoort bij de volledige versie.': '{puzzleTitle} comes with the full version.',
+  '{n} sterren te plaatsen.': '{n} stars to place.',
+  'rij {v}, kolom {v2}': 'row {v}, column {v2}',
+  'Hint: op {where} hoort geen ster.': 'Hint: no star belongs at {where}.',
+  'Hint: op {where} hoort geen kruisje.': 'Hint: no cross belongs at {where}.',
+  'Hint: op {where} staat een ster.': 'Hint: a star goes at {where}.',
+  'Nog {left} {left|ster|sterren}.': '{left} {left|star|stars} to go.',
+  'ster': 'star',
+  'kruisje': 'cross',
+  'leeg, kan geen ster': 'empty, no star possible',
+  'Nog {v} vakjes.': '{v} squares to go.',
+  '{givens} cijfers gegeven. Tik een vakje en kies een cijfer.': '{givens} digits given. Tap a square and pick a digit.',
+  'Dit cijfer staat vast. Kies een leeg vakje.': 'This digit is fixed. Pick an empty square.',
+  'rij {rowOf}, kolom {colOf}': 'row {rowOf}, column {colOf}',
+  'notities': 'notes',
+  ', gegeven': ', given',
+  ', botst': ', clashes',
+  'Opgelost in {time}.': 'Solved in {time}.',
+  'Trapjes, {n} bij {n}. Pijltjes verplaatsen, cijfers vullen in, N wisselt het potlood.': 'Steps, {n} by {n}. Arrows move, digits fill in, N toggles the pencil.',
+  'kleiner dan': 'less than',
+  'groter dan': 'greater than',
+  'boven kleiner dan onder': 'top less than bottom',
+  'boven groter dan onder': 'top greater than bottom',
+  '{a} is niet kleiner dan {b}.': '{a} is not less than {b}.',
+  '{a} is niet groter dan {b}.': '{a} is not greater than {b}.',
+  'Raad het woord van {n} letters in {TRIES} beurten.': 'Guess the {n}-letter word in {TRIES} tries.',
+  '{g} staat niet in de woordenlijst.': '{g} is not in the word list.',
+  'Een woord van {n} letters, graag.': 'A {n}-letter word, please.',
+  '{g}: {right} op de goede plek, {elsewhere} op een andere plek. Nog {left} {left|poging|pogingen}.': '{g}: {right} in the right place, {elsewhere} elsewhere. {left} {left|try|tries} left.',
+  'Geraden in {n} {n|poging|pogingen}, in {time}.': 'Guessed in {n} {n|try|tries}, in {time}.',
+  'Helaas: het woord was {answer}.': 'Bad luck: the word was {answer}.',
+  'Geraden': 'Guessed',
+  'Niet geraden': 'Not guessed',
+  'Het woord': 'The word',
+  'Thema': 'Theme (Dutch words)',
+  '{size} van {size2} woorden gevonden.': '{size} of {size2} words found.',
+  'Letterrooster van {rows} rijen en {cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.': 'Letter grid, {rows} rows by {cols} columns. Drag from the first to the last letter of a word, or tap both. With the keyboard: arrows, Enter on the first and on the last letter.',
+  '{v}, rij {v2}, kolom {v3}': '{v}, row {v2}, column {v3}',
+  ' (gevonden)': ' (found)',
+  'Begin bij {v}. Ga naar de laatste letter en druk weer op Enter.': 'Starting at {v}. Go to the last letter and press Enter again.',
+  'Geen woord uit de lijst.': 'Not a word from the list.',
+  '{v} had je al.': 'You already have {v}.',
+  '{v}: {size} van {total} gevonden.': '{v}: {size} of {total} found.',
+  'Opgelost in {time}. De oplossing: {v}.': 'Solved in {time}. Solution: {v}.',
+  'Alle {n} woorden gevonden in {time}.': 'All {n} words found in {time}.',
+  'Oplossing (getoond)': 'Solution (revealed)',
+  'Alles gevonden': 'All found',
+  'Alle woorden gevonden. De letters die over zijn vormen de oplossing.': 'All words found. The letters left over spell the solution.',
+  'Dat is het nog niet. Lees de lichte letters van links naar rechts, rij voor rij.': 'Not quite. Read the highlighted letters left to right, row by row.',
+  'Dit apparaat is 1 van {devices} (max {limit}).': 'This device is 1 of {devices} (max {limit}).',
+  'Dit apparaat is 1 van {devices}.': 'This device is 1 of {devices}.',
+  'Hint: {play}': 'Hint: {play}',
+  'Een rij weg: +{points}.': 'Row cleared: +{points}.',
+  '{rows} rijen tegelijk weg: +{points}.': '{rows} rows at once: +{points}.',
+  'Hierna: vier kiezels, {mark}': 'Next: four pebbles, {mark}',
+  'Stukje {n} van {total}, rand': 'Piece {n} of {total}, edge',
+  'Stukje {n} van {total}': 'Piece {n} of {total}',
+  'Rij {row}, kolom {col}, bezet': 'Row {row}, column {col}, taken',
+  'Rij {row}, kolom {col}': 'Row {row}, column {col}',
+  '{dir}: {sum} in {len} vakjes: {sets}': '{dir}: {sum} in {len} squares: {sets}',
+  'of': 'or',
+  'Hint: {move}, van {from} naar {to}.': 'Hint: {move}, from {from} to {to}.',
+  'Eén laagje {what} naar buis {tube}.': 'One layer of {what} to tube {tube}.',
+  '{n} laagjes {what} naar buis {tube}.': '{n} layers of {what} to tube {tube}.',
+  'van onder naar boven {list}': 'bottom to top {list}',
+  'Buis {tube}: {what}, klaar': 'Tube {tube}: {what}, done',
+  'Buis {tube}: {what}': 'Tube {tube}: {what}',
+  'Tegel {tile}, rij {row}, kolom {col}, schuift {dir}': 'Tile {tile}, row {row}, column {col}, slides {dir}',
+  'Tegel {tile}, rij {row}, kolom {col}': 'Tile {tile}, row {row}, column {col}',
+  'Tegel {tile} en {others} {others|andere|andere} {dir}.': 'Tile {tile} and {others} {others|other|others} {dir}.',
+  'Tegel {tile} {dir}.': 'Tile {tile} {dir}.',
+  'Eén keer {price}: elk niveau en het archief, in elk spel.': '{price} once: every level and the archive, in every game.',
+  'Eén keer betalen: elk niveau en het archief, in elk spel.': 'Pay once: every level and the archive, in every game.',
+  'Eén keer {price} opent onbeperkt nieuwe puzzels op elk niveau en het archief.': 'Paying {price} once unlocks unlimited new puzzles at every level and the archive.',
+  'Eén keer betalen opent onbeperkt nieuwe puzzels op elk niveau en het archief.': 'Paying once unlocks unlimited new puzzles at every level and the archive.',
+  'Eén keer {price}, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.': '{price} once, for good: unlimited new puzzles at every level and every day of the archive, in every game. No account, no ads.',
+  'Eén keer betalen, voor altijd: onbeperkt nieuwe puzzels op elk niveau en alle dagen uit het archief, in elk spel. Geen account, geen reclame.': 'Pay once, for good: unlimited new puzzles at every level and every day of the archive, in every game. No account, no ads.',
+  '{n} {n|ster|sterren} te veel.': '{n} {n|star|stars} too many.',
+  'rij {row}, kolom {col}, kleur {colour}: {what}': 'row {row}, column {col}, colour {colour}: {what}',
+  'Naar {dir} schuift niets.': 'Nothing slides {dir}.',
+  'rij {row}, kolom {col}: {v}': 'row {row}, column {col}: {v}',
 };
+
+// ---------- the other languages' tables (lang-de.js, lang-fr.js, lang-es.js) ----------
+
+const packs = { en: { default: EN } };
+
+/** Loads a language's table (and its how-to cards); EN is here already. */
+export async function loadPack(l, { waitMs = PACK_WAIT_MS } = {}) {
+  if (!packs[l]) {
+    const load = l === 'de' ? import('./lang-de.js') : l === 'fr' ? import('./lang-fr.js') : l === 'es' ? import('./lang-es.js') : null;
+    if (!load) return null;
+    // a table that does not come (offline on a first visit, a stalled network) never holds the page: English
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`lang-${l}.js: no answer`)), waitMs); });
+    try { packs[l] = await Promise.race([load, late]); } finally { clearTimeout(timer); }
+  }
+  return packs[l] ?? null;
+}
+const PACK_WAIT_MS = 3000;
+
+/** Makes `l` the language of msg(), tx() and word() without a page (tests, a worker); loads its table. */
+export async function useLang(l) {
+  const pack = l === 'nl' ? null : await loadPack(l);
+  current = l === 'nl' || pack ? l : 'nl';
+  table = pack?.default ?? null;
+  if (pack?.HOWTO) addHowTo(l, pack.HOWTO, pack.HOWTO_UI);
+  return current;
+}
 
 // ---------- swapping the page's words ----------
 
 const ATTRS = ['aria-label', 'title', 'placeholder', 'data-tip', 'data-label', 'alt', 'content'];
 
-/** The English for a Dutch text, keeping its outer spaces; null when there is none. */
-export function english(text) {
-  if (typeof text !== 'string') return null;
+/** A Dutch text in `tab`'s language, keeping its outer spaces; null when there is none. */
+function swapped(text, tab) {
+  if (typeof text !== 'string' || !tab) return null;
   const core = text.trim();
   if (!core) return null;
-  const en = EN[core];
-  if (en === undefined || en === core) return null;
-  return text.replace(core, en);
+  const out = tab[core];
+  if (out === undefined || out === core) return null;
+  return text.replace(core, out);
 }
+
+/** The English for a Dutch text, keeping its outer spaces; null when there is none. */
+export const english = (text) => swapped(text, EN);
+/** A Dutch text in the page's language, keeping its outer spaces; null when there is none (or Dutch). */
+export const translated = (text) => swapped(text, table);
 
 const KEEP = '[data-no-swap], [lang="nl"]:not(html)'; // the puzzle's own Dutch words
 
 function swapNode(node) {
   if ((node.nodeType === 3 ? node.parentElement : node)?.closest?.(KEEP)) return;
   if (node.nodeType === 3) {
-    const en = english(node.data);
-    if (en !== null) node.data = en;
+    const out = translated(node.data);
+    if (out !== null) node.data = out;
     return;
   }
   if (node.nodeType !== 1) return;
   for (const a of ATTRS) {
     if (!node.hasAttribute(a)) continue;
-    const en = english(node.getAttribute(a));
-    if (en !== null) node.setAttribute(a, en);
+    const out = translated(node.getAttribute(a));
+    if (out !== null) node.setAttribute(a, out);
   }
   for (const child of node.childNodes) swapNode(child);
 }
 
-/** Swaps the fixed Dutch words of everything under `root` for English. */
+/** Swaps the fixed Dutch words of everything under `root` for the page's language. */
 export function swapTree(root) {
   if (root) swapNode(root);
 }
@@ -489,26 +901,36 @@ export function swapTree(root) {
 let observer = null;
 let pageshowBound = false;
 const FLAG = 'honeybomb:v1:klassiek:taal-en';
+const FLAG_MORE = 'honeybomb:v1:klassiek:taal-defres';
 
 /**
- * Starts the page's language: sets <html lang>, and in English swaps the page's words now and every
- * time something changes. `on` is the flag 'taal-en'. Returns the language.
+ * Starts the page's language: sets <html lang>, and outside Dutch swaps the page's words now and
+ * every time something changes. `on` is the flag 'taal-en', `more` the flag 'taal-defres'. Returns
+ * (a promise of) the language; German, French and Spanish first load their table. Should that fail
+ * (offline, never cached), the page shows in English.
  */
-export function startLang(on, doc = globalThis.document) {
-  current = chooseLang({ on });
+export async function startLang(on, { more = false, doc = globalThis.document } = {}) {
+  let want = chooseLang({ on, more: on && more });
+  if (MORE.includes(want)) {
+    try { await useLang(want); } catch { want = 'en'; }
+  }
+  if (!MORE.includes(want)) await useLangNow(want);
   const root = doc?.documentElement;
   if (!root) return current;
   root.lang = current;
   if (on) root.dataset.zbLang = current;
-  // js/theme.js holds an English page unpainted only where the flag was on at the last visit
-  try { globalThis.localStorage?.setItem(FLAG, on ? '1' : '0'); } catch { /* storage blocked */ }
+  // js/theme.js holds a page in another language unpainted only where the flags were on at the last visit
+  try {
+    globalThis.localStorage?.setItem(FLAG, on ? '1' : '0');
+    globalThis.localStorage?.setItem(FLAG_MORE, on && more ? '1' : '0');
+  } catch { /* storage blocked */ }
   // back from Instellingen through the back/forward cache: a language changed meanwhile reloads
   if (on && !pageshowBound) {
     pageshowBound = true;
-    globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted && chooseLang({ on: true }) !== current) location.reload(); });
+    globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted && chooseLang({ on: true, more }) !== current) location.reload(); });
   }
-  if (current === 'en') {
-    doc.title = english(doc.title) ?? doc.title;
+  if (current !== 'nl') {
+    doc.title = translated(doc.title) ?? doc.title;
     swapTree(doc.head.querySelector('meta[name="description"]'));
     swapTree(doc.body);
     if (!observer && typeof MutationObserver === 'function') {
@@ -526,13 +948,19 @@ export function startLang(on, doc = globalThis.document) {
   return current;
 }
 
-function swapAttr(el, a) {
-  if (el.closest?.(KEEP)) return;
-  const en = english(el.getAttribute(a));
-  if (en !== null) el.setAttribute(a, en);
+/** Dutch or English: nothing to load, so no wait (useLang without the await). */
+function useLangNow(l) {
+  current = l === 'en' ? 'en' : 'nl';
+  table = current === 'en' ? EN : null;
 }
 
-/** Keeps the choice: 'nl', 'en' or 'auto' (Instellingen › Taal); Honeybomb follows a firm choice. */
+function swapAttr(el, a) {
+  if (el.closest?.(KEEP)) return;
+  const out = translated(el.getAttribute(a));
+  if (out !== null) el.setAttribute(a, out);
+}
+
+/** Keeps the choice: a language or 'auto' (Instellingen › Taal); Honeybomb follows a firm Dutch or English. */
 export function saveLang(choice) {
   try {
     if (choice === 'auto') {
@@ -542,7 +970,8 @@ export function saveLang(choice) {
     }
     else {
       globalThis.localStorage.setItem(PREF, JSON.stringify(choice));
-      globalThis.localStorage.setItem(HB_PREF, JSON.stringify(choice));
+      // Honeybomb speaks Dutch and English only: another language leaves its own choice alone
+      if (LANGS.includes(choice)) globalThis.localStorage.setItem(HB_PREF, JSON.stringify(choice));
     }
     return true;
   } catch {
@@ -550,8 +979,29 @@ export function saveLang(choice) {
   }
 }
 
-/** The kept choice: 'nl', 'en' or 'auto'. */
-export const keptLang = () => (LANGS.includes(read(PREF)) ? read(PREF) : 'auto');
+/** The kept choice: a language or 'auto'; German, French or Spanish only under the flag taal-defres (`more`). */
+export const keptLang = (more = false) => ((more ? ALL : LANGS).includes(read(PREF)) ? read(PREF) : 'auto');
 
 /** A fixed Dutch word or line in the page's language (a level's name inside a sentence). */
-export const word = (nl) => (current === 'en' ? english(nl) ?? nl : nl);
+export const word = (nl) => (current === 'nl' ? nl : translated(nl) ?? (current === 'en' ? nl : english(nl) ?? nl));
+
+// ---------- which games a language has (flag taal-defres) ----------
+
+/**
+ * The games whose content is words or text written per language: only in the languages listed
+ * here. Phase 2 (the word lists for German, French and Spanish) adds a language to a game once its
+ * lists are in. Every other game plays in every language.
+ */
+export const GAME_LANGS = Object.freeze({
+  honeybomb: ['nl', 'en'],
+  woordzoeker: ['nl', 'en'],
+  kruiswoord: ['nl', 'en'],
+  woordraden: ['nl', 'en'],
+  groeiwoord: ['nl', 'en'],
+  // the logic grid's clues and the riddles' stories are written in Dutch and English
+  logigram: ['nl', 'en'],
+  raadsel: ['nl', 'en'],
+});
+
+/** Whether `game` plays in `l` (the page's language). */
+export const gameInLang = (game, l = current) => !GAME_LANGS[game] || GAME_LANGS[game].includes(l);

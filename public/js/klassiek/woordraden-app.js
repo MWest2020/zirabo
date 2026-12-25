@@ -5,7 +5,7 @@
 import { score, keyMarks, answerFor, WR_LEVELS, WR_LABELS, WR_LANGS, TRIES } from './guess.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx, lang } from './lang.js';
+import { msg, tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'woordraden';
@@ -66,8 +66,8 @@ async function boot() {
   } else {
     st.watch.start();
     const left = TRIES - st.guesses.length;
-    status(st.guesses.length ? tx(`Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`, `${left} ${left === 1 ? 'try' : 'tries'} left.`)
-      : st.ctx.kiss ? '' : tx(`Raad het woord van ${st.n} letters in ${TRIES} beurten.`, `Guess the ${st.n}-letter word in ${TRIES} tries.`));
+    status(st.guesses.length ? msg('Nog {left} {left|poging|pogingen}.', { left })
+      : st.ctx.kiss ? '' : msg('Raad het woord van {n} letters in {TRIES} beurten.', { n: st.n, TRIES }));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -139,7 +139,7 @@ function refuse(g) {
   row.classList.remove('wr-shake');
   void row.offsetWidth; // restart the animation
   row.classList.add('wr-shake');
-  if (!again) status(tx(`${g} staat niet in de woordenlijst.`, `${g} is not in the word list.`));
+  if (!again) status(msg('{g} staat niet in de woordenlijst.', { g }));
 }
 
 // the last letter of the row is the guess itself: no Enter needed (Mark, 17 Dec 2026: "laatste letter
@@ -164,7 +164,7 @@ function submit() {
   const g = st.typing;
   // an empty row: nothing to guess (also Enter right after the last letter already guessed)
   if (!g) return;
-  if (g.length < st.n) { status(tx(`Een woord van ${st.n} letters, graag.`, `A ${st.n}-letter word, please.`)); return; }
+  if (g.length < st.n) { status(msg('Een woord van {n} letters, graag.', { n: st.n })); return; }
   if (!st.allowed.has(g)) { refuse(g); return; }
   st.guesses.push(g);
   st.typing = '';
@@ -176,8 +176,7 @@ function submit() {
   const marks = score(g, st.answer);
   const right = marks.filter((m) => m === 'right').length;
   const elsewhere = marks.filter((m) => m === 'elsewhere').length;
-  status(tx(`${g}: ${right} op de goede plek, ${elsewhere} op een andere plek. Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`,
-    `${g}: ${right} in the right place, ${elsewhere} elsewhere. ${left} ${left === 1 ? 'try' : 'tries'} left.`));
+  status(msg('{g}: {right} op de goede plek, {elsewhere} op een andere plek. Nog {left} {left|poging|pogingen}.', { g, right, elsewhere, left }));
 }
 
 // ---------- drawing ----------
@@ -193,7 +192,7 @@ function render() {
     [...row.children].forEach((tile, i) => {
       tile.textContent = text[i] ?? '';
       tile.className = `wr-tile${marks ? ` ${marks[i]}` : text[i] ? ' typed' : ''}`;
-      tile.setAttribute('aria-label', text[i] ? `${text[i]}${marks ? `, ${SAID[marks[i]]}` : ''}` : tx('leeg', 'empty'));
+      tile.setAttribute('aria-label', text[i] ? `${text[i]}${marks ? `, ${SAID[marks[i]]}` : ''}` : msg('leeg'));
     });
   }
   const keys = keyMarks(st.guesses, st.answer);
@@ -216,16 +215,15 @@ function finish(won, ms, fresh) {
   persist();
   $('app').dataset.done = st.done;
   status(won
-    ? tx(`Geraden in ${st.guesses.length} ${st.guesses.length === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`,
-      `Guessed in ${st.guesses.length} ${st.guesses.length === 1 ? 'try' : 'tries'}, in ${formatTime(ms)}.`)
-    : tx(`Helaas: het woord was ${st.answer}.`, `Bad luck: the word was ${st.answer}.`));
+    ? msg('Geraden in {n} {n|poging|pogingen}, in {time}.', { n: st.guesses.length, time: formatTime(ms) })
+    : msg('Helaas: het woord was {answer}.', { answer: st.answer }));
   render();
   bindLevels(ctx, WR_LABELS);
   renderMore(ctx);
   if (fresh) {
     showEnd(won
-      ? { title: tx('Geraden', 'Guessed'), lines: [[tx('Pogingen', 'Tries'), `${st.guesses.length} / ${TRIES}`], [tx('Tijd', 'Time'), formatTime(ms)]] }
-      : { title: tx('Niet geraden', 'Not guessed'), kind: 'over', lines: [[tx('Het woord', 'The word'), String(st.answer).toUpperCase()], [tx('Tijd', 'Time'), formatTime(ms)]] });
+      ? { title: msg('Geraden'), lines: [[msg('Pogingen'), `${st.guesses.length} / ${TRIES}`], [msg('Tijd'), formatTime(ms)]] }
+      : { title: msg('Niet geraden'), kind: 'over', lines: [[msg('Het woord'), String(st.answer).toUpperCase()], [msg('Tijd'), formatTime(ms)]] });
   }
 }
 

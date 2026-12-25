@@ -11,7 +11,7 @@
 import { klassiekOpen, registerOffline, flagOn } from './platform.js';
 import { layoutHome, simplifyTiles } from './home.js';
 import { $, loadJson, startUnlock, watchUnlockLink, showLinkResult, kissOn, markKiss } from './shell.js';
-import { startLang, lang } from './lang.js';
+import { startLang, lang, LANGS } from './lang.js';
 
 async function boot() {
   let cfg;
@@ -22,7 +22,7 @@ async function boot() {
     return; // the tiles are plain links: they still work
   }
   const host = location.hostname;
-  startLang(flagOn(cfg, 'taal-en', host));
+  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host) });
   if (!klassiekOpen(cfg, host)) {
     location.replace('/honeybomb/');
     return;
@@ -33,8 +33,8 @@ async function boot() {
     markKiss();
     $('gear').dataset.tip = 'Instellingen';
   }
-  // Honeybomb opens in the platform's language
-  for (const a of document.querySelectorAll('a[href^="/honeybomb/?lang="]')) a.href = a.getAttribute('href').replace(/lang=nl/, `lang=${lang()}`);
+  // Honeybomb opens in the platform's language (it speaks Dutch and English)
+  for (const a of document.querySelectorAll('a[href^="/honeybomb/?lang="]')) a.href = a.getAttribute('href').replace(/lang=nl/, `lang=${LANGS.includes(lang()) ? lang() : 'en'}`);
   registerOffline();
   // the code from the buyer's mail (#unlock=) may land here: say what it did
   const linked = await startUnlock(cfg, host);

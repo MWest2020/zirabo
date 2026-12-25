@@ -4,7 +4,7 @@
 import { generateCrossword, KW_LEVELS, KW_LABELS, KW_LANGS, cellsOfEntry, nextSquare, prevSquare } from './crossword.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx, lang } from './lang.js';
+import { msg, tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'kruiswoord';
@@ -72,7 +72,7 @@ async function boot() {
   } else {
     st.watch.start();
     // KISS: how to play is on the card; nothing to say yet
-    status(st.ctx.kiss ? '' : tx(`${st.p.entries.length} woorden. Tik een vakje en typ.`, `${st.p.entries.length} words. Tap a square and type.`));
+    status(st.ctx.kiss ? '' : msg('{n} woorden. Tik een vakje en typ.', { n: st.p.entries.length }));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -286,7 +286,7 @@ function check() {
   st.wrong.clear();
   st.letters.forEach((ch, i) => { if (ch && ch !== answer(i)) st.wrong.add(i); });
   render();
-  status(st.wrong.size ? tx(`${st.wrong.size} ${st.wrong.size === 1 ? 'letter klopt' : 'letters kloppen'} niet (rood doorgestreept).`, `${st.wrong.size} ${st.wrong.size === 1 ? 'letter is' : 'letters are'} wrong (struck through in red).`) : 'Alles wat er staat, klopt.');
+  status(st.wrong.size ? msg('{size} {size|letter klopt|letters kloppen} niet (rood doorgestreept).', { size: st.wrong.size }) : 'Alles wat er staat, klopt.');
 }
 
 function hint() {
@@ -335,7 +335,7 @@ function render() {
     const across = entryAt(i, 'across');
     const down = entryAt(i, 'down');
     const where = [across && `${across.num} ${dirWord('across')}`, down && `${down.num} ${dirWord('down')}`].filter(Boolean).join(', ');
-    cell.setAttribute('aria-label', `${where}: ${st.letters[i] || tx('leeg', 'empty')}${st.wrong.has(i) ? tx(', klopt niet', ', wrong') : ''}${st.revealed.has(i) ? ', hint' : ''}`);
+    cell.setAttribute('aria-label', `${where}: ${st.letters[i] || msg('leeg')}${st.wrong.has(i) ? msg(', klopt niet') : ''}${st.revealed.has(i) ? ', hint' : ''}`);
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
   if (e) {
@@ -373,11 +373,11 @@ function finish(ms, fresh) {
   persist();
   $('app').dataset.done = 'true';
   const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(tx(`Opgelost in ${formatTime(ms)}${hints}.`, `Solved in ${formatTime(ms)}${hints}.`));
+  status(msg('Opgelost in {time}{hints}.', { time: formatTime(ms), hints }));
   render();
   bindLevels(ctx, KW_LABELS);
   renderMore(ctx);
-  if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
+  if (fresh) showEnd({ title: msg('Opgelost'), lines: [[msg('Tijd'), formatTime(ms)], ['Hints', st.hints || 0]] });
 }
 
 function status(text) { $('status').textContent = text; }

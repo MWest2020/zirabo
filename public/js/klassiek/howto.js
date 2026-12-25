@@ -99,6 +99,15 @@ const UI = {
   en: { title: 'How to play', ok: 'Play', gotIt: 'OK', help: 'How to play' },
 };
 
+/**
+ * The cards of another language (flag taal-defres: German, French, Spanish), from its table in
+ * lang-<l>.js, which lang.js loads: `cards` per game, `ui` the card's own words.
+ */
+export function addHowTo(l, cards = {}, ui = null) {
+  for (const [game, lines] of Object.entries(cards)) if (HOWTO[game]) HOWTO[game][l] = lines;
+  if (ui) UI[l] = ui;
+}
+
 /** The "?" button's name. */
 export const helpLabel = (lang) => (UI[lang] ?? UI.nl).help;
 
@@ -109,7 +118,7 @@ export const helpLabel = (lang) => (UI[lang] ?? UI.nl).help;
 export function howLang(win = globalThis.window) {
   // the platform's language (flag taal-en, lang.js startLang) decides when it is on
   const page = win?.document?.documentElement?.dataset?.zbLang;
-  if (page === 'en' || page === 'nl') return page;
+  if (page === 'en' || page === 'nl' || (page && UI[page])) return page;
   try {
     const kept = JSON.parse(win.localStorage.getItem(LANG_PREF) ?? 'null');
     if (kept === 'en' || kept === 'nl') return kept;
@@ -164,7 +173,7 @@ function art(game) {
  * (Spelen, Escape) marks it seen on this device.
  */
 export function showHowTo(game, { lang = howLang(), onClose = null, okLabel = null, auto = false } = {}) {
-  const text = HOWTO[game]?.[lang] ?? HOWTO[game]?.nl;
+  const text = HOWTO[game]?.[lang] ?? (lang === 'nl' ? null : HOWTO[game]?.en) ?? HOWTO[game]?.nl;
   if (!text) return null;
   const ui = UI[lang] ?? UI.nl;
   let dlg = document.getElementById('howDialog');
