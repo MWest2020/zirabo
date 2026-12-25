@@ -10,11 +10,11 @@ Cortibo: puzzles & games
 
 ## Short description
 
-Seventeen puzzles and games, in English and Dutch. No ads, no account.
+Eighteen puzzles and games, in English and Dutch. No ads, no account.
 
 ## Full description
 
-Cortibo: seventeen calm puzzles and games in one app, in English and Dutch.
+Cortibo: eighteen calm puzzles and games in one app, in English and Dutch.
 
 Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
 faster you find them, the more points you score; afterwards you see which words you found and missed. Word Search:
@@ -35,7 +35,8 @@ own photo, which stays on your phone.
 
 Board games. Draughts: play the computer on an 8 × 8 board, with international rules, at three
 difficulty levels. Chess: play the computer with full rules, at three difficulty levels, as white or
-black.
+black. Backgammon: play the computer with the doubling cube, one game or a match to five points, at
+three difficulty levels.
 
 While you play, you see only the game, in landscape too; everything else sits behind one button.
 
