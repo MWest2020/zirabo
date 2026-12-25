@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import {
   YOU, CPU, BAR, OFF, CHECKERS, newPosition, clonePos, pips, allHome, diceOf, target, doStep, undoStep, maxUse,
   turnRule, diceLeft, afterSteps, nextSteps, legalPlays, keyOf, result, validPosition, throwDie, playText,
-  CUBE_MAX, newCube, mayDouble, takeDouble, gameValue, dropResult, crawfordAfter, validCube,
+  CUBE_MAX, newCube, mayDouble, takeDouble, gameValue, dropResult, crawfordAfter, keptCrawford, validCube,
 } from '../../public/js/klassiek/backgammon.js';
 import { makeRng } from '../../public/js/klassiek/rng.js';
 
@@ -813,4 +813,19 @@ test('review fixes: the evaluation reads the same from both sides; a closed-out 
   assert.ok(ranked.every((p) => p.ahead === undefined));
   // a step from outside the board is never legal
   assert.equal(target(at({}, { 6: 15 }).s[YOU], at({}, { 6: 15 }).s[CPU], OFF, 1), -1);
+});
+
+test('go-live review: a match kept before the cube (no crawford field) at one point from the target is the Crawford game', () => {
+  // PR #95's saves had matches to five but no Crawford state: read it from the score, the safe way (no cube now)
+  assert.equal(keptCrawford({ score: [4, 1] }, 5), 'now');
+  assert.equal(keptCrawford({ score: [2, 4] }, 5), 'now');
+  assert.equal(keptCrawford({ score: [3, 2] }, 5), 'no');
+  assert.equal(keptCrawford({ score: [0, 0] }, 5), 'no');
+  assert.equal(keptCrawford({ score: [4, 1] }, 1), 'no');
+  // a kept state is kept as it is; a broken one is read from the score as well
+  for (const c of ['no', 'now', 'done']) assert.equal(keptCrawford({ score: [4, 1], crawford: c }, 5), c);
+  assert.equal(keptCrawford({ score: [4, 1], crawford: 'x' }, 5), 'now');
+  // after that game the cube is back, and no second Crawford game comes
+  assert.equal(crawfordAfter(keptCrawford({ score: [4, 1] }, 5), [4, 2], 5), 'done');
+  assert.equal(crawfordAfter('done', [4, 3], 5), 'done');
 });

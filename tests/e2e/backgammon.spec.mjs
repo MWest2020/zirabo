@@ -148,7 +148,7 @@ test('backgammon: a checker on the bar comes in first: only the bar is lit, only
   await lay(page, 'e2ebar', { bar: 1, 13: 5, 6: 9 }, { 6: 2, 8: 13 }, [6, 5]);
   await open(page, URL('makkelijk', 'e2ebar'));
   await expect(page.locator('#status')).toHaveText('Eerst van de bar.');
-  await expect(hit(page, 25)).toHaveAttribute('aria-label', /^Bar: 1 van jou, 0 van de computer, gekozen$/);
+  await expect(hit(page, 25)).toHaveAttribute('aria-label', /^Bar: 1 van jou, 0 van de computer, gekozen; kubus in het midden op 1$/);
   // in on our 20 with the 5, or on with the 6 as well (bar/20/14); never on the closed 19
   await expect(page.locator('#hits .bg-hit.go')).toHaveCount(2);
   await expect(hit(page, 20)).toHaveClass(/go/);
@@ -494,6 +494,50 @@ test('backgammon: in the Crawford game you cannot double; after it you can', asy
   // after the Crawford game the side at 4 always takes
   await page2.locator('#doubleBtn').click();
   await expect(page2.locator('#app')).toHaveAttribute('data-cube', '2');
+});
+
+test('backgammon: a match kept before the cube at 4 of 5 restores as the Crawford game: no double, the score shown', async ({ page }) => {
+  // the go-live review (25 Dec 2026): a save of PR #95 has no crawford field; it was read as an ordinary game
+  await lay(page, 'e2ev1craw', EVEN[0], EVEN[1], null, { target: 5, score: [4, 2] });
+  await open(page, URL('makkelijk', 'e2ev1craw'));
+  await expect(page.locator('#doubleBtn')).toBeDisabled();
+  await expect(page.locator('#youScore')).toHaveText('4/5');
+  await expect(page.locator('#themScore')).toHaveText('2/5');
+  await expect(page.locator('#youScore')).toHaveClass(/crawford/);
+  await expect(page.locator('#youPips')).toHaveAttribute('aria-label', /4 van 5 punten, Crawford-spel zonder kubus$/);
+});
+
+test('backgammon: the match score beside the pips while a match is played, never in a single game; the cube in the bar\'s name', async ({ page }) => {
+  await lay(page, 'e2escore', EVEN[0], EVEN[1], null, { target: 5, score: [1, 3], crawford: 'no' });
+  await open(page, URL('makkelijk', 'e2escore'));
+  await expect(page.locator('#youScore')).toBeVisible();
+  await expect(page.locator('#youScore')).toHaveText('1/5');
+  await expect(page.locator('#themScore')).toHaveText('3/5');
+  await expect(page.locator('#youScore')).not.toHaveClass(/crawford/);
+  await expect(hit(page, 25)).toHaveAttribute('aria-label', /kubus in het midden op 1$/);
+  // you double with the keyboard: the computer takes; the focus goes to the board, not to the page
+  await page.locator('#doubleBtn').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app')).toHaveAttribute('data-cube', '2');
+  await expect(hit(page, 25)).toHaveAttribute('aria-label', /kubus op 2, van de computer$/);
+  expect(await page.evaluate(() => document.activeElement?.closest('#hits') !== null)).toBe(true);
+  const page2 = await page.context().newPage();
+  await lay(page2, 'e2escore1', EVEN[0], EVEN[1], null);
+  await open(page2, URL('makkelijk', 'e2escore1'));
+  await expect(page2.locator('#youScore')).toBeHidden();
+  await expect(page2.locator('#themScore')).toBeHidden();
+});
+
+test('backgammon: a match won by a gammon shows the score at the target, not past it; reopened, the line says who won', async ({ page }) => {
+  await lay(page, 'e2ecap', { 1: 1 }, { 6: 14, 19: 1 }, [6, 5], { target: 5, score: [3, 0], crawford: 'done' });
+  await open(page, URL('makkelijk', 'e2ecap'));
+  await hit(page, 0).click();
+  await page.locator('#rollBtn').click();
+  const card = page.locator('#endCard');
+  await expect(card.locator('h2')).toHaveText('Gewonnen');
+  await expect(card).toContainText('5 – 0');
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Gewonnen. Stand 5 – 0.');
 });
 
 test('backgammon: a backgammon counts three, times the cube: a checker still in your home when you bear off the last', async ({ page }) => {
