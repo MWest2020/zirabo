@@ -1,4 +1,4 @@
-// Backgammon (flag 'backgammon', 'preview': on at localhost; Mark, 24 Dec 2026): the tile in Bordspellen; a turn played
+// Backgammon (flag 'backgammon', 'on' since 25 Dec 2026; Mark, 24 Dec 2026): the tile in Bordspellen; a turn played
 // by tapping at 360x780 (Mark's S23, focus on), 390x844 and 1280x800 and on a phone on its side, with the targets lit and
 // the computer answering from its worker; points at least 40 px to tap on the phone; the opening throw; in from the bar
 // first; the larger die when only one can be played; bearing off; undo within the turn; the hint (arrows, counted);

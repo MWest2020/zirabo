@@ -1732,7 +1732,8 @@ Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design 
 
 Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design card and mockup:
 [plans/new-games-2026-12.md](plans/new-games-2026-12.md#3-backgammon--en-backgammon--backgammon). Behind the flag
-`backgammon` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in **Bordspellen**; page
+`backgammon` (`on` since 25 Dec 2026, Mark's mail of 25 Dec 11:26 CET: "Live."; before that `preview`; the apps only with
+their next store build); tile in **Bordspellen**; page
 `/klassiek/backgammon/`; the same name in English. **The standard rules of backgammon, all of them**, in Cortibo's
 own code: no other engine's source was read or ported (GNU Backgammon and other GPL code are excluded).
 
@@ -1872,8 +1873,8 @@ says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with
   the Crawford game; it was only on the cards between games); the score never shown past the target; the cube in
   the bar's name for a screen reader; the focus to the board after a cube button; a finished game opened again says
   in the line who won.
-- **Store listing:** counts only tiles whose flag is `on`, so Backgammon (preview) is not required and the test says
-  so; when it goes live the listing and screenshots must name it.
+- **Store listing:** counts only tiles whose flag is `on`. Since the go-live of 25 Dec 2026 the Play and App Store texts
+  for the next build (1.4.0) name Backgammon (eighteen games); it has no screenshot slot of its own.
 - **Not yet:** dragging a checker (tap and tap); our own trained weights; a match equity table for the cube in
   matches; the name needs no check ("backgammon" is the game's generic name).
 

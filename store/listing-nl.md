@@ -9,11 +9,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Zeventien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
+Achttien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: zeventien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
+Cortibo: achttien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
@@ -35,6 +35,8 @@ eigen foto; die blijft op je telefoon.
 
 Bordspellen. Dammen: tegen de computer op een bord van 8 × 8, met de internationale regels, op drie
 sterktes. Schaak: tegen de computer met alle regels, op drie sterktes, met wit of zwart.
+Backgammon: tegen de computer met de verdubbelkubus, één partij of een match tot vijf punten, op
+drie sterktes.
 
 Tijdens het spelen zie je alleen het spel, ook liggend; de rest zit achter één knop.
 
@@ -54,7 +56,7 @@ Gemaakt door Westerweel Works.
 - Screenshots, Dutch (`node scripts/store-screenshots.mjs` with `npm run dev` running; the app with the
   full version, every how-to card seen, light, focus on; 24 Dec 2026 for the next build: Schaak and
   Rekenpuzzel made with `--flags=schaak,rekenpuzzel` just before those flags went 'on'; Kluis (slot 5,
-  before: Kruiswoord) and the tablet home made with kluis 'on', 24 Dec 2026 evening): phone
+  before: Kruiswoord) and the tablet home made with kluis 'on', 24 Dec 2026 evening; Backgammon went 'on' on 25 Dec 2026 without a slot of its own): phone
   1080×1920 (the page as on a Galaxy S23, 360×780, on Play's 9:16) `store/screenshots/nl/phone/1-puzzels.png`,
   `2-honeybomb`, `3-schaak`, `4-trapjes`, `5-kluis`, `6-rekenpuzzel`, `7-groeiwoord`, `8-legpuzzel`;
   tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight, for 7-inch and 10-inch tablets)

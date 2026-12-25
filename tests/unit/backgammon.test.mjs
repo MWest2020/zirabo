@@ -746,15 +746,15 @@ test('the worker answers a job with a legal play (also a hint), and an error for
 
 // ---------- the page and the platform ----------
 
-test("the flag 'backgammon' is 'preview': previews and localhost, never cortibo.nl or the store apps", () => {
+test("the flag 'backgammon' is 'on' since 25 Dec 2026 (Mark: 'Live.'): cortibo.nl, the previews and the next store build", () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.backgammon, 'preview');
+  assert.equal(cfg.platform.flags.backgammon, 'on');
   assert.equal(flagOn(cfg, 'backgammon', 'backgammon-preview.honeybomb.pages.dev'), true);
   assert.equal(flagOn(cfg, 'backgammon', 'localhost'), true);
-  for (const host of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'backgammon', host), false, host);
-  assert.equal(appConfig(cfg).platform.flags.backgammon, 'off');
-  assert.equal(appConfig(cfg, { testFlags: true }).platform.flags.backgammon, 'on');
+  for (const host of ['cortibo.nl', 'www.cortibo.nl']) assert.equal(flagOn(cfg, 'backgammon', host), true, host);
+  assert.equal(appConfig(cfg).platform.flags.backgammon, 'on');
   assert.match(cfg.platform.flags._comment, /backgammon \(Mark, 24 Dec 2026/);
+  assert.match(cfg.platform.flags._comment, /'on' since 25 Dec 2026 \(Mark, mail 25 Dec 11:26 CET: 'Live\.'/);
 });
 
 test('the page, its tile in Bordspellen, offline, the mark, the colour, the how-to and English', () => {
@@ -787,11 +787,11 @@ test('the page, its tile in Bordspellen, offline, the mark, the colour, the how-
   assert.ok(EN[board], "the board's name");
 });
 
-test('the store listing names only the games the build shows: a preview game such as Backgammon is not one of them', () => {
+test('the store listing names Backgammon now that its flag is on: the Play texts, the App Store review notes', () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.notEqual(cfg.platform.flags.backgammon, 'on');
+  assert.equal(cfg.platform.flags.backgammon, 'on');
   assert.match(read('tests/unit/store-listing.test.mjs'), /cfg\.platform\.flags\[g\.flag\] === 'on'/);
-  for (const f of ['store/listing-nl.md', 'store/listing-en.md']) assert.doesNotMatch(read(f), /Backgammon/, f);
+  for (const f of ['store/listing-nl.md', 'store/listing-en.md', 'store/app-store.md']) assert.match(read(f), /Backgammon: |Backgammon against/, f);
 });
 
 test('review fixes: the evaluation reads the same from both sides; a closed-out side shoots at nothing; a 0 ms budget looks at nothing', () => {
