@@ -209,3 +209,95 @@ test('logigram: 5 × 5 fits a small phone upright and on its side, with long hin
     await expect(page.locator('.lg-c[tabindex="0"]')).toHaveCount(1);
   }
 });
+
+// Mark (mail 25 Dec 2026): "Je wil de tips naar boven kunnen halen zonder te scrollen." Upright the clues'
+// handle draws them up over the grid's lower part; every clue can then be read while the page itself never
+// scrolls, and the chosen square stays in sight above them. Beside the grid (wide) every clue of a 4 × 4 shows.
+test('logigram: upright the clues draw up over the grid: every clue readable without the page scrolling, the chosen square in sight; Escape; kept', async ({ page }) => {
+  for (const [w, hgt] of [[360, 640], [390, 844], [414, 896], [768, 1024]]) {
+    await page.setViewportSize({ width: w, height: hgt });
+    await open(page, '/klassiek/logigram/?niveau=5x5&nr=e2e00008', { full: true });
+    const btn = page.locator('#cluesBtn');
+    await expect(btn).toBeVisible();
+    // drawn up from the size before (the choice is kept): let down first
+    if (await btn.getAttribute('aria-expanded') === 'true') await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    // a square in the grid's lowest row chosen (by the keys: a tap would mark it)
+    await page.locator('.lg-c[tabindex="0"]').focus();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowDown');
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#app')).toHaveAttribute('data-sheet', '');
+    await page.waitForTimeout(400); // the drawer's slide
+    const m = await page.evaluate(() => {
+      const body = document.getElementById('clueBody');
+      const out = { bad: [], over: document.documentElement.scrollHeight - innerHeight, y: scrollY, n: 0 };
+      const sel = document.querySelector('.lg-c.sel');
+      const s = sel.getBoundingClientRect();
+      const hit = document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2);
+      out.selSeen = hit?.closest('.lg-c') === sel;
+      for (const li of document.querySelectorAll('#clueList li')) {
+        out.n++;
+        const b0 = body.getBoundingClientRect();
+        body.scrollTop += li.getBoundingClientRect().top - b0.top - 4;
+        const b = body.getBoundingClientRect();
+        const r = li.getBoundingClientRect();
+        const inBox = r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.bottom <= innerHeight && r.top >= 0;
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 12));
+        if (!inBox || !li.contains(top)) out.bad.push(`${li.dataset.q}: ${Math.round(r.top)}-${Math.round(r.bottom)} in ${Math.round(b.top)}-${Math.round(b.bottom)}`);
+      }
+      out.over = Math.max(out.over, document.documentElement.scrollHeight - innerHeight);
+      out.y = Math.max(out.y, scrollY);
+      return out;
+    });
+    expect(m.n, `${w}×${hgt}: clues`).toBeGreaterThan(8);
+    expect(m.bad, `${w}×${hgt}: clues out of reach`).toEqual([]);
+    expect(m.over, `${w}×${hgt}: the page scrolls`).toBeLessThanOrEqual(0);
+    expect(m.y, `${w}×${hgt}: the page scrolled`).toBe(0);
+    expect(m.selSeen, `${w}×${hgt}: the chosen square is hidden`).toBe(true);
+    // a clue struck in the drawer stays struck; the count says so
+    const li = page.locator(`#clueList li[data-q="${w % 7}"]`);
+    const was = /struck/.test(await li.getAttribute('class'));
+    await li.locator('button').click();
+    if (was) await expect(li).not.toHaveClass(/struck/); else await expect(li).toHaveClass(/struck/);
+    if (was) await li.locator('button').click();
+    await expect(page.locator('#cluesCount')).toHaveText(/\d+ (van|of) \d+/);
+    // Escape lets the clues down, the focus back on the handle; the choice is kept
+    await page.keyboard.press('Escape');
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(btn).toBeFocused();
+    await btn.click();
+    await page.reload();
+    await expect(page.locator('.lg-c').first()).toBeVisible();
+    await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'true');
+  }
+  // a swipe down on the handle lets them down, a swipe up draws them up
+  const swipe = (dy) => page.locator('#cluesBtn').evaluate((b, d) => {
+    const r = b.getBoundingClientRect();
+    const at = (type, y) => b.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: r.left + 40, clientY: y }));
+    at('pointerdown', r.top + 10);
+    at('pointerup', r.top + 10 + d);
+    b.click(); // what a browser may send after it: no second toggle
+  }, dy);
+  await swipe(80);
+  await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'false');
+  await swipe(-80);
+  await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('logigram: wide, the clues stand beside the grid without a handle; every clue of a 4 × 4 in view, nothing scrolls', async ({ page }) => {
+  for (const [w, hgt] of [[1280, 800], [1440, 900]]) {
+    await page.setViewportSize({ width: w, height: hgt });
+    await open(page, '/klassiek/logigram/?niveau=4x4&nr=e2e00001', { full: true });
+    await expect(page.locator('#app')).toHaveAttribute('data-dock', 'wide');
+    await expect(page.locator('#cluesBtn')).toBeHidden();
+    const m = await page.evaluate(() => {
+      const body = document.getElementById('clueBody');
+      const d = document.getElementById('dock').getBoundingClientRect();
+      return { over: document.documentElement.scrollHeight - innerHeight, inner: body.scrollHeight - body.clientHeight, bottom: d.bottom, h: innerHeight };
+    });
+    expect(m.over, `${w}×${hgt}: the page scrolls`).toBeLessThanOrEqual(0);
+    expect(m.inner, `${w}×${hgt}: the clues scroll`).toBeLessThanOrEqual(1);
+    expect(m.bottom, `${w}×${hgt}: the clues below the window`).toBeLessThanOrEqual(m.h);
+  }
+});
