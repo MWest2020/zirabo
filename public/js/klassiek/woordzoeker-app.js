@@ -12,7 +12,7 @@ import { makeRng } from './rng.js';
 import {
   $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl,
 } from './shell.js';
-import { tx, word } from './lang.js';
+import { msg, tx, word } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'woordzoeker';
@@ -71,7 +71,7 @@ async function boot() {
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
-  $('meta').append(...(title ? [`${title} · `] : []), `${tx('Thema', 'Theme (Dutch words)')}: `, h('span', { lang: 'nl' }, theme.title));
+  $('meta').append(...(title ? [`${title} · `] : []), `${msg('Thema')}: `, h('span', { lang: 'nl' }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
@@ -94,7 +94,7 @@ async function boot() {
     finish(done?.ms ?? (Number(saved?.ms) || 0), false);
   } else {
     st.watch.start();
-    status(note || tx(`${st.found.size} van ${words.size} woorden gevonden.`, `${st.found.size} of ${words.size} words found.`));
+    status(note || msg('{size} van {size2} woorden gevonden.', { size: st.found.size, size2: words.size }));
   }
   window.addEventListener('pagehide', persist);
 }
@@ -142,13 +142,13 @@ function drawGrid() {
     el.style.setProperty('--rows', rows);
     el.style.setProperty('--cols', cols);
   }
-  box.setAttribute('aria-label', tx(`Letterrooster van ${rows} rijen en ${cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.`, `Letter grid, ${rows} rows by ${cols} columns. Drag from the first to the last letter of a word, or tap both. With the keyboard: arrows, Enter on the first and on the last letter.`));
+  box.setAttribute('aria-label', msg('Letterrooster van {rows} rijen en {cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.', { rows, cols }));
   for (let r = 0; r < rows; r++) {
     const row = h('div', { class: 'ws-row', role: 'row' });
     for (let c = 0; c < cols; c++) {
       row.append(h('span', {
         class: 'ws-cell', role: 'gridcell', id: `ws-${r}-${c}`, 'data-r': r, 'data-c': c,
-        'aria-label': tx(`${grid[r][c]}, rij ${r + 1}, kolom ${c + 1}`, `${grid[r][c]}, row ${r + 1}, column ${c + 1}`),
+        'aria-label': msg('{v}, rij {v2}, kolom {v3}', { v: grid[r][c], v2: r + 1, v3: c + 1 }),
       }, grid[r][c]));
     }
     box.append(row);
@@ -165,7 +165,7 @@ function drawWords() {
     const found = st.found.has(p.word);
     // the words are Dutch: read with a Dutch voice on an English page
     list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: 'nl' }, p.word.toLowerCase()),
-      found ? h('span', { class: 'sr-only' }, tx(' (gevonden)', ' (found)')) : null));
+      found ? h('span', { class: 'sr-only' }, msg(' (gevonden)')) : null));
   }
 }
 
@@ -285,7 +285,7 @@ function bindInput() {
       if (!st.anchor) {
         st.anchor = st.cursor;
         st.sel = [];
-        status(tx(`Begin bij ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Ga naar de laatste letter en druk weer op Enter.`, `Starting at ${st.puzzle.grid[st.cursor[0]][st.cursor[1]]}. Go to the last letter and press Enter again.`));
+        status(msg('Begin bij {v}. Ga naar de laatste letter en druk weer op Enter.', { v: st.puzzle.grid[st.cursor[0]][st.cursor[1]] }));
       } else {
         const sel = lineCells(st.anchor, st.cursor, st.puzzle);
         st.anchor = null;
@@ -299,15 +299,15 @@ function bindInput() {
 
 function tryWord(sel) {
   const hit = matchSelection(st.puzzle, sel);
-  if (!hit) { status(tx('Geen woord uit de lijst.', 'Not a word from the list.')); return; }
-  if (st.found.has(hit.word)) { status(tx(`${hit.word.toLowerCase()} had je al.`, `You already have ${hit.word.toLowerCase()}.`)); return; }
+  if (!hit) { status(msg('Geen woord uit de lijst.')); return; }
+  if (st.found.has(hit.word)) { status(msg('{v} had je al.', { v: hit.word.toLowerCase() })); return; }
   st.found.add(hit.word);
   drawWords();
   persist();
   const total = st.puzzle.words.length;
   if (st.found.size === total && st.puzzle.solution && !st.sol) askSolution();
   else if (st.found.size === total) finish(st.watch.stop(), true);
-  else status(tx(`${hit.word.toLowerCase()}: ${st.found.size} van ${total} gevonden.`, `${hit.word.toLowerCase()}: ${st.found.size} of ${total} found.`));
+  else status(msg('{v}: {size} van {total} gevonden.', { v: hit.word.toLowerCase(), size: st.found.size, total }));
 }
 
 function finish(ms, fresh) {
@@ -319,15 +319,15 @@ function finish(ms, fresh) {
   persist();
   $('app').dataset.done = 'true';
   status(st.puzzle.solution
-    ? tx(`Opgelost in ${formatTime(ms)}. De oplossing: ${st.puzzle.solution.toLowerCase()}.`, `Solved in ${formatTime(ms)}. Solution: ${st.puzzle.solution.toLowerCase()}.`)
-    : tx(`Alle ${st.puzzle.words.length} woorden gevonden in ${formatTime(ms)}.`, `All ${st.puzzle.words.length} words found in ${formatTime(ms)}.`));
+    ? msg('Opgelost in {time}. De oplossing: {v}.', { time: formatTime(ms), v: st.puzzle.solution.toLowerCase() })
+    : msg('Alle {n} woorden gevonden in {time}.', { n: st.puzzle.words.length, time: formatTime(ms) }));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
   const sol = st.puzzle.solution;
   if (sol) showSolution();
-  const lines = [[tx('Woorden', 'Words'), st.puzzle.words.length], [tx('Tijd', 'Time'), formatTime(ms)]];
-  if (sol) lines.push([st.sol === 'shown' ? tx('Oplossing (getoond)', 'Solution (revealed)') : tx('Oplossing', 'Solution'), sol]);
-  if (fresh) showEnd({ title: tx('Alles gevonden', 'All found'), lines });
+  const lines = [[msg('Woorden'), st.puzzle.words.length], [msg('Tijd'), formatTime(ms)]];
+  if (sol) lines.push([st.sol === 'shown' ? msg('Oplossing (getoond)') : msg('Oplossing'), sol]);
+  if (fresh) showEnd({ title: msg('Alles gevonden'), lines });
 }
 
 // ---------- the solution: the letters no word uses (flag 'woordzoeker-oplossing') ----------
@@ -347,7 +347,7 @@ function askSolution() {
   $('solutionInput').setAttribute('aria-label', tx(
     `Oplossing, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'woorden' : 'woord'}`,
     `Solution, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'words' : 'word'}`));
-  status(tx('Alle woorden gevonden. De letters die over zijn vormen de oplossing.', 'All words found. The letters left over spell the solution.'));
+  status(msg('Alle woorden gevonden. De letters die over zijn vormen de oplossing.'));
   persist();
 }
 
@@ -377,7 +377,7 @@ function bindSolution() {
     const typed = $('solutionInput').value;
     if (!solutionLetters(typed)) return;
     if (!solutionMatches(typed, st.puzzle.solution)) {
-      status(tx('Dat is het nog niet. Lees de lichte letters van links naar rechts, rij voor rij.', 'Not quite. Read the highlighted letters left to right, row by row.'));
+      status(msg('Dat is het nog niet. Lees de lichte letters van links naar rechts, rij voor rij.'));
       $('solutionInput').select();
       return;
     }

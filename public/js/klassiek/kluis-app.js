@@ -9,7 +9,7 @@ import {
 } from './kluis.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx, lang } from './lang.js';
+import { msg, tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'kluis';
@@ -43,7 +43,7 @@ const st = {
   done: false, // false | 'won' | 'lost'
 };
 
-const symName = (s) => SYMBOLS[s]?.[lang() === 'en' ? 'en' : 'nl'] ?? '';
+const symName = (s) => (SYMBOLS[s] ? tx(SYMBOLS[s].nl, SYMBOLS[s].en) : '');
 
 /** A symbol as a small drawing (aria-hidden: its button or row says its name). */
 function symbol(s) {
@@ -108,8 +108,8 @@ function bindVariants() {
   for (const b of $('variants').querySelectorAll('button')) {
     const v = b.dataset.variant;
     b.setAttribute('aria-pressed', String(v === st.variant));
-    b.setAttribute('aria-label', v === 'd' ? tx('Een symbool mag vaker in de code', 'A symbol may repeat in the code')
-      : tx('Elk symbool hoogstens één keer in de code', 'Each symbol at most once in the code'));
+    b.setAttribute('aria-label', v === 'd' ? msg('Een symbool mag vaker in de code')
+      : msg('Elk symbool hoogstens één keer in de code'));
     b.addEventListener('click', () => {
       if (v === st.variant) return;
       persist();
@@ -179,8 +179,8 @@ function strike(s) {
   render();
   persist();
   status(out
-    ? tx(`${cap(symName(s))} weggestreept als niet in de code.`, `${cap(symName(s))} marked as not in the code.`)
-    : tx(`${cap(symName(s))} weer in het spel.`, `${cap(symName(s))} back in play.`));
+    ? msg('{symName} weggestreept als niet in de code.', { symName: cap(symName(s)) })
+    : msg('{symName} weer in het spel.', { symName: cap(symName(s)) }));
 }
 
 function bindTools() {
@@ -216,7 +216,7 @@ function bindKeys() {
 function lay(s) {
   if (st.done) return;
   if (st.variant === 'u' && st.cur.includes(s) && st.cur[st.at] !== s) {
-    status(tx(`${cap(symName(s))} staat al in deze rij: elk symbool één keer.`, `${cap(symName(s))} is already in this row: use each symbol once.`));
+    status(msg('{symName} staat al in deze rij: elk symbool één keer.', { symName: cap(symName(s)) }));
     shake();
     return;
   }
@@ -266,14 +266,14 @@ function hint() {
   st.at = st.len - 1;
   st.hints += 1;
   changed();
-  status(tx('Hint: deze rij past bij elk antwoord tot nu toe. Probeer maar.', 'Hint: this row fits every clue so far. Give it a try.'));
+  status(msg('Hint: deze rij past bij elk antwoord tot nu toe. Probeer maar.'));
 }
 
 function submit() {
   if (st.done) return;
   const empty = st.cur.filter((s) => s < 0).length;
   if (empty) {
-    status(tx(`Vul eerst alle ${st.len} plekken (nog ${empty}).`, `Fill all ${st.len} slots first (${empty} left).`));
+    status(msg('Vul eerst alle {len} plekken (nog {empty}).', { len: st.len, empty }));
     shake();
     return;
   }
@@ -298,22 +298,20 @@ function changed() {
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /** What a row's answer says, in words. */
-const answerText = ({ exact, near }) => tx(`${exact} op de goede plek, ${near} elders in de code`, `${exact} in the right place, ${near} elsewhere in the code`);
+const answerText = ({ exact, near }) => msg('{exact} op de goede plek, {near} elders in de code', { exact, near });
 
 /** A place's mark in words (its symbol's label in a played row). */
-const markText = (m) => (m === HIT ? tx('goede plek', 'right place') : m === NEAR ? tx('zit elders in de code', 'elsewhere in the code') : tx('niet in de code', 'not in the code'));
+const markText = (m) => (m === HIT ? msg('goede plek') : m === NEAR ? msg('zit elders in de code') : msg('niet in de code'));
 
 /** The rules line above the board, with the level's rows. */
 function rulesLine() {
   const n = st.max;
-  $('rules').textContent = tx(
-    `Kraak de code in ${n} pogingen. Elk symbool krijgt een teken: een stip op de goede plek, een ring als het elders in de code zit, vaag als het er niet in zit.`,
-    `Crack the code in ${n} tries. Each symbol gets a mark: a dot means the right place, a ring means elsewhere in the code, and faded means not in the code.`);
+  $('rules').textContent = msg('Kraak de code in {n} pogingen. Elk symbool krijgt een teken: een stip op de goede plek, een ring als het elders in de code zit, vaag als het er niet in zit.', { n });
 }
 
 function answerLine(s) {
   const left = st.max - st.rows.length;
-  return `${cap(answerText(s))}. ${tx(`Nog ${left} ${left === 1 ? 'poging' : 'pogingen'}.`, `${left} ${left === 1 ? 'try' : 'tries'} left.`)}`;
+  return `${cap(answerText(s))}. ${msg('Nog {left} {left|poging|pogingen}.', { left })}`;
 }
 
 /** Each place's mark in words, for a screen reader (the count alone ties no mark to a place). */
@@ -322,8 +320,8 @@ const placesLine = (guess, marks) => `${guess.map((g, i) => `${symName(g)}: ${ma
 function rowLine() {
   const n = st.rows.length + 1;
   const empty = st.cur.filter((s) => s < 0).length;
-  if (!empty) return tx(`Poging ${n} van ${st.max}: klaar om te proberen.`, `Try ${n} of ${st.max}: ready to submit.`);
-  return tx(`Poging ${n} van ${st.max}.`, `Try ${n} of ${st.max}.`);
+  if (!empty) return msg('Poging {n} van {max}: klaar om te proberen.', { n, max: st.max });
+  return msg('Poging {n} van {max}.', { n, max: st.max });
 }
 
 function shake() {
@@ -350,7 +348,7 @@ function render() {
     const row = h('div', { class: `ks-row${played ? ' played' : r === nowRow ? ' now' : ' todo'}`, 'data-row': r });
     if (played) {
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', tx(`Poging ${r + 1}`, `Try ${r + 1}`));
+      row.setAttribute('aria-label', msg('Poging {v}', { v: r + 1 }));
       played.guess.forEach((s, i) => {
         const m = played.marks[i];
         const slot = h('span', { class: `ks-slot set ${MARK_CLASS[m]}`, role: 'img', 'aria-label': `${symName(s)}: ${markText(m)}` });
@@ -359,12 +357,12 @@ function render() {
       });
     } else if (r === nowRow) {
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', tx(`Poging ${r + 1}, nu aan de beurt`, `Try ${r + 1}, current`));
+      row.setAttribute('aria-label', msg('Poging {v}, nu aan de beurt', { v: r + 1 }));
       for (let i = 0; i < st.len; i++) {
         const s = st.cur[i];
         const slot = h('button', {
           type: 'button', class: `ks-slot${s >= 0 ? ' set' : ''}${i === st.at ? ' next' : ''}`, 'data-i': i,
-          'aria-label': `${tx('plek', 'slot')} ${i + 1}: ${s >= 0 ? symName(s) : tx('leeg', 'empty')}`,
+          'aria-label': `${msg('plek')} ${i + 1}: ${s >= 0 ? symName(s) : msg('leeg')}`,
           'aria-current': i === st.at ? 'true' : null,
         });
         if (s >= 0) slot.append(symbol(s));
@@ -377,13 +375,13 @@ function render() {
     }
     board.append(row);
   }
-  board.setAttribute('aria-label', tx(`De pogingen: ${st.rows.length} van de ${st.max} gebruikt.`, `Your tries: ${st.rows.length} of ${st.max} used.`));
+  board.setAttribute('aria-label', msg('De pogingen: {n} van de {max} gebruikt.', { n: st.rows.length, max: st.max }));
   if (slotFocus) board.querySelector(`.ks-row.now .ks-slot[data-i="${st.at}"]`)?.focus();
   for (const b of $('tray').children) {
     const s = Number(b.dataset.s);
     b.classList.toggle('used', st.variant === 'u' && st.cur.includes(s));
     b.classList.toggle('out', st.out.has(s));
-    b.setAttribute('aria-label', st.out.has(s) ? tx(`${symName(s)}, weggestreept`, `${symName(s)}, crossed out`) : symName(s));
+    b.setAttribute('aria-label', st.out.has(s) ? msg('{symName}, weggestreept', { symName: symName(s) }) : symName(s));
     b.disabled = !!st.done;
   }
   const full = !st.cur.includes(-1);
@@ -413,17 +411,17 @@ function finish(result, ms, fresh) {
   render();
   const n = st.rows.length;
   status(won
-    ? tx(`Gekraakt in ${n} ${n === 1 ? 'poging' : 'pogingen'}, in ${formatTime(ms)}.`, `Cracked in ${n} ${n === 1 ? 'try' : 'tries'} (${formatTime(ms)}).`)
-    : tx('De kluis blijft dicht. De code was:', 'The vault stays shut. The code was:'));
+    ? msg('Gekraakt in {n} {n|poging|pogingen}, in {time}.', { n, time: formatTime(ms) })
+    : msg('De kluis blijft dicht. De code was:'));
   if (!won) $('status').append(' ', codeRow());
   bindLevels(ctx, KLUIS_LABELS);
   renderMore(ctx);
   if (!fresh) return;
   const card = showEnd(won
-    ? { title: tx('Gekraakt', 'Cracked'), lines: [[tx('Pogingen', 'Tries'), `${n} / ${st.max}`], [tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] }
-    : { title: tx('Niet gekraakt', 'Not cracked'), kind: 'over', lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
+    ? { title: msg('Gekraakt'), lines: [[msg('Pogingen'), `${n} / ${st.max}`], [msg('Tijd'), formatTime(ms)], ['Hints', st.hints || 0]] }
+    : { title: msg('Niet gekraakt'), kind: 'over', lines: [[msg('Tijd'), formatTime(ms)], ['Hints', st.hints || 0]] });
   if (card && !won) {
-    const line = h('p', { class: 'z-end-line ks-end-code' }, h('span', {}, tx('De code', 'The code')), ' ', codeRow());
+    const line = h('p', { class: 'z-end-line ks-end-code' }, h('span', {}, msg('De code')), ' ', codeRow());
     card.querySelector('h2')?.after(line);
   }
 }

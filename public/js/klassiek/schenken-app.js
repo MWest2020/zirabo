@@ -6,7 +6,7 @@ import { generateSchenken, SCHENKEN_LEVELS, SCHENKEN_LABELS, COLOURS, SHAPES, CA
 import { loadProgress, saveProgress, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
-import { tx } from './lang.js';
+import { msg, tx } from './lang.js';
 import { decorateEnd } from './endcard.js';
 
 const GAME = 'schenken';
@@ -157,7 +157,7 @@ function tap(i) {
     if (!st.tubes[i].length) { status('Die buis is leeg.'); render(); return; }
     st.picked = i;
     status('');
-    say(tx(`Buis ${i + 1} gekozen.`, `Tube ${i + 1} picked.`));
+    say(msg('Buis {v} gekozen.', { v: i + 1 }));
     render();
     return;
   }
@@ -174,7 +174,7 @@ function tap(i) {
   const what = colourName(topRun(st.tubes[from]).colour);
   st.tubes = pour(st.tubes, from, i);
   st.moves += 1;
-  say(tx(`${n === 1 ? 'Eén laagje' : `${n} laagjes`} ${what} naar buis ${i + 1}.`, `${n === 1 ? 'One layer' : `${n} layers`} of ${what} to tube ${i + 1}.`));
+  say(msg(n === 1 ? 'Eén laagje {what} naar buis {tube}.' : '{n} laagjes {what} naar buis {tube}.', { n, what, tube: i + 1 }));
   changed();
 }
 
@@ -189,7 +189,7 @@ function undo() {
   st.tubes = prev.tubes;
   st.moves = prev.moves;
   st.picked = -1;
-  say(tx('Ongedaan.', 'Undone.'));
+  say(msg('Ongedaan.'));
   changed();
 }
 
@@ -229,12 +229,12 @@ function render() {
     b.classList.toggle('picked', i === st.picked);
     b.classList.toggle('full', full);
     b.setAttribute('aria-pressed', String(i === st.picked));
-    const what = t.length ? tx(`van onder naar boven ${t.map(colourName).join(', ')}`, `bottom to top ${t.map(colourName).join(', ')}`) : tx('leeg', 'empty');
-    b.setAttribute('aria-label', tx(`Buis ${i + 1}: ${what}${full ? ', klaar' : ''}`, `Tube ${i + 1}: ${what}${full ? ', done' : ''}`));
+    const what = t.length ? msg('van onder naar boven {list}', { list: t.map(colourName).join(', ') }) : msg('leeg');
+    b.setAttribute('aria-label', msg(full ? 'Buis {tube}: {what}, klaar' : 'Buis {tube}: {what}', { tube: i + 1, what }));
     b.disabled = st.done;
     b.tabIndex = i === st.focus ? 0 : -1;
   });
-  $('moves').textContent = tx(`${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}`, `${st.moves} ${st.moves === 1 ? 'move' : 'moves'}`);
+  $('moves').textContent = msg('{moves} {moves|zet|zetten}', { moves: st.moves });
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('restartBtn').disabled = st.done || !st.moves;
 }
@@ -250,7 +250,7 @@ function finish(ms, fresh) {
   $('app').dataset.done = 'true';
   // one calm card says it all: the counter, the tools and the bar under the game step aside
   status('');
-  const line = tx(`Opgelost in ${st.moves} ${st.moves === 1 ? 'zet' : 'zetten'}, ${formatTime(ms)}.`, `Solved in ${st.moves} ${st.moves === 1 ? 'move' : 'moves'}, ${formatTime(ms)}.`);
+  const line = msg('Opgelost in {moves} {moves|zet|zetten}, {time}.', { moves: st.moves, time: formatTime(ms) });
   $('doneLine').textContent = line;
   $('doneMoves').textContent = String(st.moves);
   $('doneTime').textContent = formatTime(ms);

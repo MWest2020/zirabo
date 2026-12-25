@@ -2963,3 +2963,8 @@ dialog.z-menu {
   .kl[data-game][data-focus] > :is(.kl-levels, .kl-switches, .kl-more) { display: none; }
   dialog.z-menu { max-height: calc(100dvh - var(--menu-top, 56px) - 8px); }
 }
+
+/* Instellingen › Taal with German, French and Spanish (flag taal-defres, settings.js): six choices,
+   three to a row, so "Automatisch" and "Nederlands" keep their room on a 360 px phone */
+#langSwitch[data-more] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#langSwitch[data-more] button { min-width: 0; padding: 0 4px; }

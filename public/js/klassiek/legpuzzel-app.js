@@ -17,7 +17,7 @@ import { loadProgress, saveProgress, formatTime, loadPref, savePref, rememberExt
 import { isPhotoSeed, loadPhoto, photoPicture, KEY } from './foto.js';
 import { fotoButton } from './foto-kaart.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
-import { tx, lang } from './lang.js';
+import { msg, tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'legpuzzel';
@@ -81,8 +81,7 @@ async function boot() {
     const extra = ctx.pick.kind === 'extra';
     history.replaceState(history.state, '', puzzleUrl(GAME, ctx.level, extra ? { seed: ctx.pick.seed } : {}) + location.hash);
     if (extra) st.remember = true;
-    st.smaller = tx(`${was} stukjes worden te klein op dit scherm: deze plaat in ${ctx.level}.`,
-      `${was} pieces get too small on this screen: this picture in ${ctx.level}.`);
+    st.smaller = msg('{was} stukjes worden te klein op dit scherm: deze plaat in {level}.', { was, level: ctx.level });
   }
   offerLevels(fits);
   // a photo puzzle (its seed starts with "foto"): the photo kept on this device for that seed. Gone (a
@@ -101,7 +100,7 @@ async function boot() {
   // the picture is fetched once: the board's faint picture, the peek and the pieces' pattern take it
   // when it is in (several requests at once for the same file each went over the wire in WebKit)
   const img = new Image();
-  img.addEventListener('error', () => status(tx('De plaat kon niet laden. Herlaad de pagina.', 'The picture could not load. Reload the page.')));
+  img.addEventListener('error', () => status(msg('De plaat kon niet laden. Herlaad de pagina.')));
   img.addEventListener('load', () => {
     for (const id of ['ghost', 'peek']) $(id).style.backgroundImage = `url("${url}")`;
     document.getElementById('lpPicImage')?.setAttribute('href', url);
@@ -113,7 +112,7 @@ async function boot() {
   let saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   if (saved?.pic && saved.pic !== pz.picture.id) saved = null;
   st.lost = lost;
-  if (lost && !saved) st.smaller = (st.smaller ? `${st.smaller} ` : '') + tx('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.', 'That photo is no longer on this device: this is one of our pictures.');
+  if (lost && !saved) st.smaller = (st.smaller ? `${st.smaller} ` : '') + msg('Die foto staat niet meer op dit apparaat: dit is een plaat van ons.');
   let ms = 0;
   if (saved && validPlaced(saved.placed, pz)) {
     for (const i of saved.placed) st.placed.add(i);
@@ -301,12 +300,11 @@ function render(jump = false) {
     el.tabIndex = p.i === st.focus ? 0 : -1;
     el.classList.toggle('picked', st.sel === p.i);
     el.setAttribute('aria-pressed', String(st.sel === p.i));
-    el.setAttribute('aria-label', tx(`Stukje ${el.dataset.n} van ${pz.pieces.length}${p.edge ? ', rand' : ''}`,
-      `Piece ${el.dataset.n} of ${pz.pieces.length}${p.edge ? ', edge' : ''}`));
+    el.setAttribute('aria-label', msg(p.edge ? 'Stukje {n} van {total}, rand' : 'Stukje {n} van {total}', { n: Number(el.dataset.n), total: pz.pieces.length }));
   }
   if (jump) requestAnimationFrame(() => { for (const el of st.els) el.classList.remove('lp-jump'); });
   $('count').textContent = `${st.placed.size}/${pz.pieces.length}`;
-  $('count').setAttribute('aria-label', tx(`${st.placed.size} van ${pz.pieces.length} stukjes gelegd`, `${st.placed.size} of ${pz.pieces.length} pieces placed`));
+  $('count').setAttribute('aria-label', msg('{size} van {n} stukjes gelegd', { size: st.placed.size, n: pz.pieces.length }));
   $('ghost').classList.toggle('on', st.ghost);
   $('ghostBtn').setAttribute('aria-pressed', String(st.ghost));
   $('edgeBtn').setAttribute('aria-pressed', String(st.edgesOnly));
@@ -458,12 +456,11 @@ function pick(i, keys) {
     st.peek = false; // the picture would hide the board the piece goes to
     st.focus = i;
     st.els[i].style.zIndex = String(++st.z);
-    status(keys ? '' : tx('Tik zijn plek op de plaat.', 'Tap its place on the picture.'));
+    status(keys ? '' : msg('Tik zijn plek op de plaat.'));
     if (keys) {
       const col = st.cursor % st.pz.cols;
       const row = Math.floor(st.cursor / st.pz.cols);
-      say(tx(`Gepakt. Rij ${row + 1}, kolom ${col + 1}. Pijltjes kiezen een plek, Enter legt het neer, Escape legt het terug.`,
-        `Picked up. Row ${row + 1}, column ${col + 1}. The arrows choose a place, Enter lays it there, Escape puts it back.`));
+      say(msg('Gepakt. Rij {v}, kolom {v2}. Pijltjes kiezen een plek, Enter legt het neer, Escape legt het terug.', { v: row + 1, v2: col + 1 }));
     }
   } else {
     status('');
@@ -477,7 +474,7 @@ function layAt(i, cell) {
   if (!cell) { pick(-1, false); return; }
   if (cell.i === i) { placeIt(i); return; }
   // said once (the status line is read out); the same words again are read again
-  const line = tx('Daar hoort dit stukje niet.', 'This piece does not go there.');
+  const line = msg('Daar hoort dit stukje niet.');
   status($('status').textContent === line ? `${line} ` : line);
   render();
 }
@@ -494,12 +491,12 @@ function placeIt(i) {
   el.classList.add('snap');
   setTimeout(() => el.classList.remove('snap'), 400);
   const left = st.pz.pieces.length - st.placed.size;
-  say(left ? tx(`Op zijn plek. Nog ${left}.`, `In place. ${left} to go.`) : '');
+  say(left ? msg('Op zijn plek. Nog {left}.', { left }) : '');
   status('');
   // the edge filter goes off by itself once every edge piece lies
   if (st.edgesOnly && left && !st.pz.pieces.some((p) => p.edge && !st.placed.has(p.i))) {
     st.edgesOnly = false;
-    status(tx('Alle randstukjes liggen.', 'Every edge piece is in place.'));
+    status(msg('Alle randstukjes liggen.'));
     fillTray();
   } else if (!st.tray.at.size) {
     // this turn of the tray is empty: the next one
@@ -527,7 +524,7 @@ function bindTools() {
     st.edgesOnly = !st.edgesOnly;
     if (st.edgesOnly && !st.pz.pieces.some((p) => p.edge && !st.placed.has(p.i))) {
       st.edgesOnly = false;
-      status(tx('Alle randstukjes liggen al.', 'Every edge piece is already in place.'));
+      status(msg('Alle randstukjes liggen al.'));
     }
     if (st.sel >= 0 && st.edgesOnly && !st.pz.pieces[st.sel].edge) pick(-1, false);
     fillTray();
@@ -541,7 +538,7 @@ function bindTools() {
     if (st.sel >= 0 && !st.free.has(st.sel)) pick(-1, false);
     fillTray(true);
     render();
-    say(tx(`Stukjes ${tr.page + 1} van ${tr.pages}.`, `Pieces ${tr.page + 1} of ${tr.pages}.`));
+    say(msg('Stukjes {v} van {pages}.', { v: tr.page + 1, pages: tr.pages }));
   });
 }
 
@@ -571,7 +568,7 @@ function bindKeys() {
         const row = Math.min(pz.rows - 1, Math.max(0, Math.floor(st.cursor / pz.cols) + dy));
         st.cursor = row * pz.cols + col;
         drawCursor();
-        say(tx(`Rij ${row + 1}, kolom ${col + 1}${st.placed.has(st.cursor) ? ', bezet' : ''}`, `Row ${row + 1}, column ${col + 1}${st.placed.has(st.cursor) ? ', taken' : ''}`));
+        say(msg(st.placed.has(st.cursor) ? 'Rij {row}, kolom {col}, bezet' : 'Rij {row}, kolom {col}', { row: row + 1, col: col + 1 }));
         return;
       }
       if (k === 'Enter' || k === ' ') {
@@ -619,15 +616,15 @@ function finish(ms, fresh) {
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
-  const name = lang() === 'en' ? pz.picture.en : pz.picture.nl;
-  status(tx(`Klaar: ${pz.pieces.length} stukjes in ${formatTime(ms)}.`, `Done: ${pz.pieces.length} pieces in ${formatTime(ms)}.`));
+  const name = tx(pz.picture.nl, pz.picture.en);
+  status(msg('Klaar: {n} stukjes in {time}.', { n: pz.pieces.length, time: formatTime(ms) }));
   // the finished picture takes the whole table
   layout(true);
   bindLevels(ctx, LEG_LABELS);
   more();
   $('tools').hidden = true;
   if (fresh) {
-    showEnd({ title: tx('Klaar', 'Done'), lines: [[tx('Stukjes', 'Pieces'), pz.pieces.length], [tx('Tijd', 'Time'), formatTime(ms)]], note: name });
+    showEnd({ title: msg('Klaar'), lines: [[msg('Stukjes'), pz.pieces.length], [msg('Tijd'), formatTime(ms)]], note: name });
   }
 }
 

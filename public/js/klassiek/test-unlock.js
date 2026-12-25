@@ -29,8 +29,8 @@ export function testUnlockOn(flag, { host = '', native = false } = {}) {
 /** The badge's text in the page's language ('nl' or 'en'). */
 export const testText = (flag, key, lang = 'nl') => flag?.strings?.[lang]?.[key] ?? flag?.strings?.nl?.[key] ?? '';
 
-/** The page's language as its <html lang> says ('en…' is English, anything else Dutch). */
-const pageLang = (doc) => (String(doc?.documentElement?.lang ?? '').toLowerCase().startsWith('en') ? 'en' : 'nl');
+/** The page's language as its <html lang> says ('nl…' or none is Dutch; English for every other language). */
+const pageLang = (doc) => { const l = String(doc?.documentElement?.lang ?? '').toLowerCase(); return !l || l.startsWith('nl') ? 'nl' : 'en'; };
 
 /**
  * The small "Testversie" badge, fixed at the top of every page (styled here, so no stylesheet of the

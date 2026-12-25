@@ -16,7 +16,7 @@ import { createThinker } from './think.js';
 import { loadProgress, saveProgress, loadPref, savePref, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleUrl, stopwatch, puzzleFinished } from './shell.js';
 import { randomSeed } from './rng.js';
-import { tx, word, lang } from './lang.js';
+import { msg, tx, word, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'schaak';
@@ -28,9 +28,11 @@ const NAMES = {
   nl: { [PAWN]: ['pion', 'witte', 'zwarte'], [KNIGHT]: ['paard', 'wit', 'zwart'], [BISHOP]: ['loper', 'witte', 'zwarte'], [ROOK]: ['toren', 'witte', 'zwarte'], [QUEEN]: ['dame', 'witte', 'zwarte'], [KING]: ['koning', 'witte', 'zwarte'] },
   en: { [PAWN]: ['pawn', 'white', 'black'], [KNIGHT]: ['knight', 'white', 'black'], [BISHOP]: ['bishop', 'white', 'black'], [ROOK]: ['rook', 'white', 'black'], [QUEEN]: ['queen', 'white', 'black'], [KING]: ['king', 'white', 'black'] },
 };
+/** 'witte pion', 'white pawn'; another language has the Dutch phrase in its table (lang.js). */
 const pieceName = (p) => {
-  const [name, w, b] = NAMES[lang() === 'en' ? 'en' : 'nl'][kindOf(p)];
-  return `${colorOf(p) === WHITE ? w : b} ${name}`;
+  const side = colorOf(p) === WHITE ? 1 : 2;
+  const [nl, en] = [NAMES.nl[kindOf(p)], NAMES.en[kindOf(p)]];
+  return tx(`${nl[side]} ${nl[0]}`, `${en[side]} ${en[0]}`);
 };
 
 const st = {
@@ -97,7 +99,7 @@ async function boot() {
   });
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
   $('themName').textContent = `Computer · ${word(LABELS[ctx.level])}`;
-  $('youName').textContent = tx('Jij', 'You');
+  $('youName').textContent = msg('Jij');
   // on a wide screen the move list stands open in the rail; on a phone it waits folded under the tools
   if (matchMedia('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches) $('moves').open = true;
   bindSides();
@@ -132,7 +134,7 @@ function load(r) {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, tx('Nieuw spel', 'New game'));
+  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
 }
 
 /** White at the foot (your side, unless the board is turned). */
@@ -206,15 +208,15 @@ function render() {
   $('undoBtn').disabled = st.done || st.hinting || undoTarget() < 0;
   $('hintBtn').disabled = !yourTurn();
   $('resignBtn').disabled = st.done;
-  if (yourTurn() && st.sel < 0 && !st.hint && !st.resignArmed && !st.promo) status(isCheck(pos) ? tx('Schaak! Zet je koning veilig.', 'Check! Get your king to safety.') : '');
+  if (yourTurn() && st.sel < 0 && !st.hint && !st.resignArmed && !st.promo) status(isCheck(pos) ? msg('Schaak! Zet je koning veilig.') : '');
 }
 
 function label(i, p, target, movable) {
   const where = squareName(i);
-  if (!p) return target ? tx(`${where}, leeg, hierheen`, `${where}, empty, move here`) : tx(`${where}, leeg`, `${where}, empty`);
+  if (!p) return target ? msg('{where}, leeg, hierheen', { where }) : msg('{where}, leeg', { where });
   const what = pieceName(p);
-  if (target) return tx(`${where}, ${what}, slaan`, `${where}, ${what}, capture`);
-  return `${where}, ${what}${movable ? tx(', kan zetten', ', can move') : ''}`;
+  if (target) return msg('{where}, {what}, slaan', { where, what });
+  return `${where}, ${what}${movable ? msg(', kan zetten') : ''}`;
 }
 
 /** The hint as an arrow from the piece to its square. */
@@ -265,7 +267,7 @@ function taken() {
     if (el.dataset.k === key) return;
     el.dataset.k = key;
     el.innerHTML = victims.map((k) => pieceSvg(k, other(by), 'sk-mini')).join('') + (lead > 0 ? `<b class="sk-lead">+${lead}</b>` : '');
-    el.setAttribute('aria-label', victims.length ? tx(`${victims.length} genomen`, `${victims.length} captured`) : '');
+    el.setAttribute('aria-label', victims.length ? msg('{n} genomen', { n: victims.length }) : '');
   };
   draw('youTaken', st.you);
   draw('themTaken', st.cpu);
@@ -317,7 +319,7 @@ function tap(i) {
   st.sel = -1;
   render();
   if (p && colorOf(p) === st.you) {
-    status(isCheck(st.game.pos) ? tx('Je staat schaak: dit stuk helpt niet.', 'You are in check: this piece has no legal moves.') : tx('Dit stuk kan nu niet zetten.', 'This piece has no legal moves.'));
+    status(isCheck(st.game.pos) ? msg('Je staat schaak: dit stuk helpt niet.') : msg('Dit stuk kan nu niet zetten.'));
   }
 }
 
@@ -334,7 +336,7 @@ function choosePromotion(options) {
   for (const k of PROMOS) {
     const m = options.find((x) => x.promo === k);
     if (!m) continue;
-    const b = h('button', { type: 'button', class: 'sk-promo-btn', 'data-k': String(k), 'aria-label': NAMES[lang() === 'en' ? 'en' : 'nl'][k][0] });
+    const b = h('button', { type: 'button', class: 'sk-promo-btn', 'data-k': String(k), 'aria-label': tx(NAMES.nl[k][0], NAMES.en[k][0]) });
     b.innerHTML = pieceSvg(k, st.you);
     b.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -346,12 +348,12 @@ function choosePromotion(options) {
     });
     box.append(b);
   }
-  const cancel = h('button', { type: 'button', class: 'sk-promo-x', 'aria-label': tx('Terug', 'Back') }, '×');
+  const cancel = h('button', { type: 'button', class: 'sk-promo-x', 'aria-label': msg('Terug') }, '×');
   cancel.addEventListener('click', (e) => { e.stopPropagation(); closePromotion(); st.sel = -1; render(); focusCursor(); });
   box.append(cancel);
   box.hidden = false;
   render(); // the tools wait while the card is open
-  status(tx('Je pion is aan de overkant: kies een stuk.', 'Your pawn has reached the last rank: choose a piece to promote to.'));
+  status(msg('Je pion is aan de overkant: kies een stuk.'));
   box.querySelector('button')?.focus();
 }
 
@@ -384,9 +386,9 @@ function apply(m) {
   st.sans.push(text);
   st.last = m;
   st.over = st.game.over;
-  const who = colorOf(m.piece) === st.you ? tx('Jij', 'You') : 'Computer';
+  const who = colorOf(m.piece) === st.you ? msg('Jij') : 'Computer';
   say(`${who}: ${text}`);
-  if (colorOf(m.piece) === st.cpu && isCheck(st.game.pos) && !st.over) status(tx('Schaak! Zet je koning veilig.', 'Check! Get your king to safety.'));
+  if (colorOf(m.piece) === st.cpu && isCheck(st.game.pos) && !st.over) status(msg('Schaak! Zet je koning veilig.'));
   render();
   persist();
   if (st.over) finish(true);
@@ -442,7 +444,7 @@ function bindTools() {
     // the move the Normaal computer would play for you, in the worker
     st.hinting = true;
     st.sel = -1;
-    status(tx('Even kijken…', 'Thinking…'));
+    status(msg('Even kijken…'));
     render();
     const job = ++st.job;
     st.thinker.ask(job, { moves: st.moves.slice(), level: 'normaal', hint: true, seed: seedOf(st.ctx.pick.seed, 1000 + st.moves.length) }).then((move) => {
@@ -453,7 +455,7 @@ function bindTools() {
       st.hints += 1;
       st.hint = m;
       render();
-      status(tx(`Hint: ${san(st.game.pos, m, 'nl')}, van ${squareName(m.from)} naar ${squareName(m.to)}.`, `Hint: ${san(st.game.pos, m, 'en')}, from ${squareName(m.from)} to ${squareName(m.to)}.`));
+      status(msg('Hint: {move}, van {from} naar {to}.', { move: san(st.game.pos, m, lang()), from: squareName(m.from), to: squareName(m.to) }));
       persist();
     });
   });
@@ -469,7 +471,7 @@ function bindTools() {
     if (!st.resignArmed || Date.now() - st.resignArmed > 5000) {
       st.resignArmed = Date.now();
       $('resignBtn').setAttribute('aria-pressed', 'true');
-      status(tx('Tik nog eens op de vlag om op te geven.', 'Tap the flag again to resign.'));
+      status(msg('Tik nog eens op de vlag om op te geven.'));
       return;
     }
     st.job += 1;
@@ -539,21 +541,21 @@ function finish(fresh) {
   more();
   $('tools').hidden = true;
   if (!fresh) return;
-  const title = o?.draw ? tx('Remise', 'Draw') : won ? tx('Gewonnen', 'You won') : tx('Verloren', 'You lost');
+  const title = o?.draw ? msg('Remise') : won ? msg('Gewonnen') : msg('Verloren');
   const why = {
-    mate: won ? tx('Schaakmat: de computer kan niets meer.', 'Checkmate: the computer has no way out.') : tx('Schaakmat: je koning kan nergens heen.', 'Checkmate: your king has no way out.'),
-    stalemate: tx('Pat: wie aan zet is kan niet zetten, maar staat niet schaak.', 'Stalemate: the side to move has no legal moves, but is not in check.'),
-    material: tx('Te weinig stukken om nog mat te zetten.', 'Insufficient material to checkmate.'),
-    repeat: tx('Dezelfde stand voor de derde keer.', 'Threefold repetition: the same position three times.'),
-    fifty: tx(`${FIFTY_PLIES / 2} zetten zonder slaan of pionzet.`, `${FIFTY_PLIES / 2} moves without a capture or a pawn move.`),
-    resign: tx('Je hebt opgegeven.', 'You resigned.'),
+    mate: won ? msg('Schaakmat: de computer kan niets meer.') : msg('Schaakmat: je koning kan nergens heen.'),
+    stalemate: msg('Pat: wie aan zet is kan niet zetten, maar staat niet schaak.'),
+    material: msg('Te weinig stukken om nog mat te zetten.'),
+    repeat: msg('Dezelfde stand voor de derde keer.'),
+    fifty: msg('{v} zetten zonder slaan of pionzet.', { v: FIFTY_PLIES / 2 }),
+    resign: msg('Je hebt opgegeven.'),
   }[o?.reason] ?? '';
   const yours = st.played.filter((m) => colorOf(m.piece) === st.you).length;
-  const lines = [[tx('Zetten', 'Moves'), yours], [tx('Tijd', 'Time'), formatTime(ms)]];
-  if (st.hints) lines.push([tx('Hints', 'Hints'), st.hints]);
+  const lines = [[msg('Zetten'), yours], [msg('Tijd'), formatTime(ms)]];
+  if (st.hints) lines.push([msg('Hints'), st.hints]);
   showEnd({ title, lines, kind: won ? 'won' : 'over', note: why });
   const again = $('endNew');
-  if (again) again.textContent = tx('Nieuw spel', 'New game');
+  if (again) again.textContent = msg('Nieuw spel');
   say(`${title}. ${why}`);
   status(why);
 }

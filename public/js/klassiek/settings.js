@@ -10,7 +10,7 @@ import {
   wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE, ONE_CODE_SETTINGS, OTHER_APPS_TIP,
 } from './shell.js';
 import { countLine } from './devices.js';
-import { startLang, tx, lang, keptLang, saveLang } from './lang.js';
+import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, NAMES } from './lang.js';
 
 async function boot() {
   bindSettings();
@@ -24,8 +24,9 @@ async function boot() {
   }
   const host = location.hostname;
   const langOn = flagOn(cfg, 'taal-en', host);
-  startLang(langOn);
-  if (langOn) bindLang();
+  const more = langOn && flagOn(cfg, 'taal-defres', host);
+  await startLang(langOn, { more });
+  if (langOn) bindLang(more);
   if (!klassiekOpen(cfg, host)) {
     location.replace('/honeybomb/');
     return;
@@ -74,11 +75,18 @@ function bindSettings() {
 }
 
 // ---------- Instellingen › Taal (flag taal-en, lang.js): Automatisch, Nederlands, English ----------
+// With the flag taal-defres also Deutsch, Français and Español, each in its own language (made here,
+// so the switch is as before where the flag is off); three to a row.
 
-function bindLang() {
+function bindLang(more = false) {
   const card = $('langCard');
   if (!card) return;
   card.hidden = false;
+  const box = $('langSwitch');
+  if (more && box && !box.querySelector('[data-choice="de"]')) {
+    for (const l of MORE) box.append(h('button', { type: 'button', 'data-choice': l, 'aria-pressed': 'false', lang: l, 'data-no-swap': true }, NAMES[l]));
+    box.dataset.more = '';
+  }
   const buttons = [...card.querySelectorAll('button[data-choice]')];
   const kept = keptLang();
   for (const b of buttons) {
@@ -90,7 +98,7 @@ function bindLang() {
     });
   }
   // the links to Honeybomb's pages in the same language
-  for (const a of document.querySelectorAll('a[href^="/about?lang="]')) a.href = `/about?lang=${lang()}`;
+  for (const a of document.querySelectorAll('a[href^="/about?lang="]')) a.href = `/about?lang=${LANGS.includes(lang()) ? lang() : 'en'}`;
 }
 
 const FREE = 'Gratis: elke dag de dagpuzzel van elk spel, en zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau.';
@@ -248,18 +256,16 @@ function renderFull(cfg, host) {
     box.append(h('h2', {}, 'Volledige versie'), h('p', {}, 'Alles is open op dit apparaat (preview, zonder betaling).'), lock);
     return;
   }
-  const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, price ? tx(`Alles open voor ${price}`, `Open everything for ${price}`) : 'Alles open');
+  const btn = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fullBtn' }, price ? msg('Alles open voor {price}', { price }) : 'Alles open');
   btn.addEventListener('click', () => openUnlock({ cfg, host }, { after: again }));
   const kiss = kissOn(cfg, host);
   box.append(
     h('h2', {}, 'Volledige versie'),
     ...(refused ? [h('p', { id: 'codeRefused', role: 'status' }, REFUSED[refused])] : []),
     // KISS: one line; what is free shows on the games themselves (the locks)
-    ...(kiss ? [h('p', {}, tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'}: elk niveau en het archief, in elk spel.`,
-      `${price ? `${price} once` : 'Pay once'}: every level and the archive, in every game.`))] : [
+    ...(kiss ? [h('p', {}, (price ? msg('Eén keer {price}: elk niveau en het archief, in elk spel.', { price }) : msg('Eén keer betalen: elk niveau en het archief, in elk spel.')))] : [
       h('p', {}, FREE),
-      h('p', {}, tx(`${price ? `Eén keer ${price}` : 'Eén keer betalen'} opent onbeperkt nieuwe puzzels op elk niveau en het archief.`,
-        `${price ? `Paying ${price} once` : 'Paying once'} unlocks unlimited new puzzles at every level and the archive.`)),
+      h('p', {}, (price ? msg('Eén keer {price} opent onbeperkt nieuwe puzzels op elk niveau en het archief.', { price }) : msg('Eén keer betalen opent onbeperkt nieuwe puzzels op elk niveau en het archief.'))),
     ]),
   );
   if (mode === 'off') {

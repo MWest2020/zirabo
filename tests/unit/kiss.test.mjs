@@ -110,9 +110,9 @@ test('KISS step 2: no "Puzzel van vandaag" in a game; a bare address plays a new
   assert.match(shell, /const daily = !kiss && archive;\n\s+if \(params\.has\('nieuw'\) \|\| \(!daily && pickPuzzle\(params, today\(cfg\), days\)\.kind === 'daily'\)\)/);
   assert.match(shell, /if \(ctx\.pick\.kind !== 'daily' && ctx\.daily !== false\) \{\n\s+container\.append\(replacing\(h\('a', \{ class: 'kl-btn', id: 'dailyPuzzle'/);
   assert.match(shell, /const daily = ctx\.daily === false \? null : /);
-  assert.match(shell, /Gratis: zo vaak je wilt een nieuwe puzzel op \$\{easy\}\. Elk niveau en het archief horen bij de volledige versie\./);
+  assert.match(shell, /Gratis: zo vaak je wilt een nieuwe puzzel op \{easy\}\. Elk niveau en het archief horen bij de volledige versie\./);
   // the unlock card's line still says what €1 adds: every level and the archive
-  assert.match(shell, /: elk niveau en het archief, in elk spel\.`/);
+  assert.match(shell, /: elk niveau en het archief, in elk spel\.'/);
   // Honeybomb: the end of a Vrij spel round has no Dagpuzzel under KISS
   assert.match(read('public/js/app.js'), /if \(state\.kiss\) row\.append\(again\);\n\s+else row\.append\(again, replacing\(daily\)\);/);
 });
