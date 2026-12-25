@@ -121,7 +121,7 @@ function pick(i) {
   if (st.picked === i) { answer(i, true); return; }
   st.picked = i;
   render();
-  status(tx(`Gekozen: ${LETTERS[i]}. Tik nog eens of op Kies.`, `Picked: ${LETTERS[i]}. Tap again or Choose.`));
+  status(tx(`Tik ${LETTERS[i]} nog eens, of Kies ${LETTERS[i]}.`, `Tap ${LETTERS[i]} again, or Choose ${LETTERS[i]}.`));
 }
 
 function answer(i, fresh) {

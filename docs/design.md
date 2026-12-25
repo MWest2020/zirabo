@@ -1950,6 +1950,13 @@ card's teal).
   held upright shows 3 × 4 whole (30 px) and the bigger ones block by block (41 to 63 px); 1280×800 shows even
   5 × 5 whole (26 px). The clues scroll in their own box: under the grid on a phone, in the rail on a wide screen,
   beside the grid on a phone on its side (with the hint's words above them).
+- **Review rounds 2 to 4** (25 Dec): Opus 7.5, 8, **8** (fun 8, clarity 8, look 8); agy 7, 7, **8** (fun 7, clarity 9,
+  look 8). Done in them: Dutch articles and word order, names first in neither-nor, at most two or three of those, no
+  "not" beside an "or" on the same pair, nouns as group labels, the hint's label bold, names under the tool icons,
+  and hint sentences that name their subject once ("Max krijgt geen lelie, geen anjer en ook geen dahlia"; "de alt heet
+  niet Lotte, niet Max en ook niet Noor"). **Follow-up** (both reviewers): a step that marks two kinds still names its
+  subject twice; an order step does not say which earlier marks it stands on ("Eva woont in 2 of 5"); one placement
+  carried across the blocks takes several hint presses; more worlds.
 - **Keys and screen readers:** arrows move (across a block's edge into the next block), Space/Enter cycles, X, V,
   Delete, Ctrl+Z, Page Up/Down; a square's name says both things and its mark ("Anna, Beroep dokter: nee,
   kruisje"), and every change is read out.
@@ -1989,6 +1996,11 @@ says he'll die in 3 days; the user is asked what the sailor missed". Behind the 
   told their own answer now let it be inferred (r029 the shortest day, r036 two house numbers with two flags, r049
   the last weekend of March, r057 the colleague's reply), r025, r032, r058 tightened, and two riddles too close to
   well-known trivia replaced by new ones (r052 the bike ride uphill, r072 the glass of sea water).
+- **Review rounds 2 and 3** (25 Dec): Opus 7.5, 7.5 (fun 7, clarity 8, look 8); agy 6, **7** (fun 7, clarity 8, look 8).
+  Done in them: "Kies B" in the bar beside a captioned Hint, the other answers folded away after answering, a soft
+  shade where the card scrolls, wording in r014, r046, r049, r072, wrong answers in r052 and r072 the story does not
+  rule out word for word. **Follow-up:** more riddles (72 run out); in a few riddles a sentence still rules out a
+  wrong answer word for word (r021, r024, r060, r069 named); the level-3 science riddles are well-known ideas.
 - **Keys and screen readers:** 1 to 4 or A to D pick, Enter gives; every answer's name says its letter and, afterwards, which is
   right and which was chosen.
 - **Tests:** `tests/unit/raadsel.test.mjs` (72 riddles, the shares per kind and level, both languages whole with the

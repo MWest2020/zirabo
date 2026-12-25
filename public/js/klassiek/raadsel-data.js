@@ -3117,7 +3117,7 @@ export const RAADSELS = [
         "In een nacht met lichte vorst, net onder nul, zet Noor twee gelijke glazen naast elkaar op het balkon.",
         "Ze vult ze allebei tot dezelfde hoogte.",
         "In het ene glas doet ze kraanwater.",
-        "In het andere doet ze water uit de fles die ze die middag in zee heeft gevuld.",
+        "In het andere doet ze zeewater dat ze die middag van het strand meenam.",
         "De volgende ochtend is het kraanwater bevroren, maar in het andere glas klotst het nog."
       ],
       "question": "Hoe kan dat?",
@@ -3125,7 +3125,7 @@ export const RAADSELS = [
         "Zeewater bevriest pas bij een lagere temperatuur",
         "Het tweede glas stond dichter bij de warme muur",
         "Het water in het tweede glas was eerst lauw",
-        "Het tweede glas was van plastic"
+        "Het tweede glas was eerst met heet water omgespoeld"
       ],
       "answer": 0,
       "explain": "Het tweede glas komt uit zee en is dus zout. Zeewater bevriest pas rond twee graden onder nul, kraanwater al bij nul. Naast elkaar en een hele nacht lang koelen beide glazen even ver af."
@@ -3136,7 +3136,7 @@ export const RAADSELS = [
         "On a night of light frost, just below zero, Noor puts two identical glasses side by side on her balcony.",
         "She fills them both to the same height.",
         "One glass gets tap water.",
-        "The other gets water from the bottle she filled in the sea that afternoon.",
+        "The other gets sea water she brought home from the beach that afternoon.",
         "The next morning the tap water is frozen, but the other glass still sloshes."
       ],
       "question": "How can that be?",
@@ -3144,7 +3144,7 @@ export const RAADSELS = [
         "Sea water freezes at a lower temperature",
         "The second glass stood closer to the warm wall",
         "The water in the second glass started out lukewarm",
-        "The second glass was plastic"
+        "The second glass was rinsed with hot water first"
       ],
       "answer": 0,
       "explain": "The second glass holds sea water, which is salty. Sea water only freezes at about two degrees below zero; tap water freezes at zero. Side by side for a whole night, both glasses cool down just as far."

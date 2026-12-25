@@ -3124,6 +3124,15 @@ dialog.z-menu {
    choice struck through, the sentence that gives it away lit, and the explanation under them. The panel
    scrolls inside itself where a long story meets a short screen. */
 .kl[data-game="raadsel"] .kl-panel { align-items: stretch; width: min(100%, 680px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* more below (or above) in the card: a soft shade at that edge, gone once scrolled there (the shades scroll with the content's covers) */
+.kl[data-game="raadsel"] .kl-panel {
+  background:
+    linear-gradient(var(--z-surface) 30%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--z-surface) 70%) bottom / 100% 28px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--z-ink) 16%, transparent), transparent) top / 100% 12px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--z-ink) 16%, transparent), transparent) bottom / 100% 12px no-repeat scroll,
+    var(--z-surface);
+}
 .kl[data-game="raadsel"] > main { justify-content: flex-start; }
 .rd-card { display: flex; flex-direction: column; gap: 10px; padding: 4px 6px 8px; }
 .rd-kind { margin: 0; color: var(--accent-ink); font-size: 13px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
