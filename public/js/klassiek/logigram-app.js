@@ -44,6 +44,9 @@ const st = {
   flash: new Set(), // squares the last hint touched
   src: new Set(), // the marks a hint's step stands on (A is B, B is not C)
   hinted: -1, // the clue the last hint used
+  sheet: false, // the clues drawn up over the grid (a phone upright, a tablet upright); kept on this device
+  lift: 0, // px the grid's rows are moved up so the chosen square stays above the drawn-up clues
+  swiped: 0, // when the handle was last swiped (its click then does nothing)
 };
 
 /** The puzzle in a worker (a big grid takes a moment); on the page itself where a worker cannot start. */
@@ -73,6 +76,8 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: LOGIGRAM_LEVELS, defaultLevel: '4x4', flag: 'logigram' });
   if (!ctx) return;
   st.ctx = ctx;
+  // where the clues stand, before the puzzle is made (the wide and side rules hang on it)
+  $('app').dataset.dock = dockMode();
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, LOGIGRAM_LABELS);
   renderMore(ctx);
@@ -97,9 +102,11 @@ async function boot() {
   $('app').dataset.n = String(st.p.n);
   buildClues();
   bindTools();
+  bindSheet();
   bindKeys();
   layout();
   new ResizeObserver(() => layout()).observe(document.querySelector('main'));
+  new ResizeObserver(() => fitClues()).observe($('dock'));
   // the labels measured again once the web font is in (it can be wider than the fallback)
   document.fonts?.ready.then(() => { st.room = null; layout(); });
   matchMedia(WIDE).addEventListener?.('change', () => layout());
@@ -157,7 +164,7 @@ function layout() {
   // upright: the room the other rows leave, with two lines for a hint (a longer one scrolls in its card or takes from the clues) and a clue box of
   // at least 120 px kept free; at most 62 % of the height, so the clues keep a fair share
   const app = $('app');
-  const clues = $('clues');
+  const clues = $('dock');
   const line = $('status');
   const hintRoom = Math.max(line.offsetHeight, parseFloat(getComputedStyle(line).fontSize) * 2.8 || 42);
   const others = app.scrollHeight - main.offsetHeight - clues.offsetHeight - line.offsetHeight + hintRoom;
@@ -188,6 +195,7 @@ function layout() {
   }
   $('app').dataset.view = st.view;
   render();
+  fitClues();
   if (hadFocus) focusSel();
 }
 
@@ -300,6 +308,7 @@ function showBlock(bi, focusMap = false) {
   $('board').style.setProperty('--cell', cell);
   $('board').style.setProperty('--n', String(st.p.n));
   render();
+  fitClues(); // another block, other column names: the drawn-up clues measured again
   if (focusMap) $('board').querySelector(`.lg-mb[data-b="${bi}"]`)?.focus();
   else if (hadFocus) focusSel();
 }
@@ -348,11 +357,15 @@ function render() {
     li.classList.toggle('struck', st.struck.has(q));
     li.classList.toggle('hinted', q === st.hinted);
   }
+  const total = st.p.clues.length;
+  const left = total - st.struck.size;
+  $('cluesCount').textContent = st.struck.size ? tx(`${left} van ${total} over`, `${left} of ${total} left`) : String(total);
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('hintBtn').disabled = st.done;
   $('checkBtn').disabled = st.done;
   $('autoBtn').setAttribute('aria-pressed', String(st.auto));
   if (document.activeElement?.classList?.contains('lg-c')) focusSel();
+  liftSel();
 }
 
 function focusSel() {
@@ -363,6 +376,7 @@ function focusSel() {
 // ---------- the clues ----------
 
 function buildClues() {
+  $('cluesTitle').textContent = tx('Aanwijzingen', 'Clues');
   const { text, note } = intro(st.p, L());
   $('intro').textContent = note ? `${text} ${note}` : text;
   const list = $('clueList');
@@ -379,6 +393,184 @@ function buildClues() {
     });
     list.append(h('li', { 'data-q': q }, b));
   });
+  fitClues();
+}
+
+// ---------- the clues drawn up (Mark, 25 Dec: "de tips naar boven halen zonder te scrollen") ----------
+// Upright on a phone or a tablet the clues stand under the grid in what room is left. Their handle (a tap,
+// or a swipe up) draws them up over the lower part of the grid as far as they need, never higher than
+// one row under the grid's column names; the grid's rows move up under those names so the chosen square
+// stays in sight above the clues, and you keep playing while you read. A tap, a swipe down or Escape
+// lets them down. On a wide screen the clues stand beside the grid and take the whole height of the rail.
+
+/** Where the clues stand: 'sheet' (under the grid, drawn up by the handle), 'wide' or 'side' (beside it). */
+const dockMode = () => (matchMedia(WIDE).matches ? 'wide' : matchMedia(SHORT_LANDSCAPE).matches ? 'side' : 'sheet');
+
+function bindSheet() {
+  st.sheet = loadPref('logigram:clues', false) === true;
+  const btn = $('cluesBtn');
+  let y0 = null;
+  btn.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0) return;
+    y0 = e.clientY;
+    // a swipe may end off the handle: its pointer stays with the handle
+    try { btn.setPointerCapture(e.pointerId); } catch { /* an old browser: a tap still works */ }
+  });
+  btn.addEventListener('pointercancel', () => { y0 = null; });
+  btn.addEventListener('pointerup', (e) => {
+    if (y0 === null) return;
+    const dy = e.clientY - y0;
+    y0 = null;
+    if (Math.abs(dy) > 24) { st.swiped = performance.now(); setSheet(dy < 0); }
+  });
+  btn.addEventListener('click', () => {
+    // the click a browser may send after a swipe: once, and only right after it
+    if (performance.now() - st.swiped < 400) { st.swiped = 0; return; }
+    setSheet(!st.sheet);
+  });
+  bindDrag();
+}
+
+/** Drawn up, a vertical drag on the grid moves its rows (the ones under the clues come up); no square is marked by it. */
+function bindDrag() {
+  const board = $('board');
+  let drag = null;
+  board.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0 || !$('app').hasAttribute('data-sheet')) return;
+    drag = { y: e.clientY, lift: st.lift, moved: false, id: e.pointerId };
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dy) < 10) return;
+    if (!drag.moved) { drag.moved = true; board.dataset.drag = ''; try { board.setPointerCapture(e.pointerId); } catch { /* fine */ } }
+    setLift(Math.max(0, Math.min(maxLift(), drag.lift - dy)));
+  });
+  const end = () => {
+    if (drag?.moved) { st.dragged = performance.now(); delete board.dataset.drag; }
+    drag = null;
+  };
+  board.addEventListener('pointerup', end);
+  board.addEventListener('pointercancel', end);
+  // the click at the end of a drag marks nothing
+  board.addEventListener('click', (e) => {
+    if (performance.now() - (st.dragged || 0) < 400) { st.dragged = 0; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  board.addEventListener('wheel', (e) => {
+    if (!$('app').hasAttribute('data-sheet') || !e.deltaY) return;
+    e.preventDefault();
+    setLift(Math.max(0, Math.min(maxLift(), st.lift + e.deltaY)));
+  }, { passive: false });
+}
+
+/** The most the rows may move up: the grid's last row just above the drawn-up clues. */
+function maxLift() {
+  const board = $('board');
+  let bottom = 0;
+  for (const b of board.querySelectorAll('.lg-block')) bottom = Math.max(bottom, b.offsetTop + b.offsetHeight);
+  return Math.max(0, board.getBoundingClientRect().top + bottom + 8 - st.sheetTop);
+}
+
+function setSheet(open) {
+  if (open === st.sheet) return;
+  st.sheet = open;
+  savePref('logigram:clues', open);
+  fitClues();
+  // drawn up: the hinted clue in view, once the clues have slid up
+  if (open && st.hinted >= 0) setTimeout(() => showClue(st.hinted), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+}
+
+/** The clues' room for the layout: the rail's full height on a wide screen, the drawn-up height upright. */
+function fitClues() {
+  if (!st.p) return;
+  const app = $('app');
+  const mode = dockMode();
+  app.dataset.dock = mode;
+  const open = mode === 'sheet' && st.sheet;
+  if (open) app.dataset.sheet = ''; else delete app.dataset.sheet;
+  $('cluesBtn').setAttribute('aria-expanded', String(open));
+  const clues = $('clues');
+  if (mode === 'wide') fitWide();
+  else { $('dock').style.removeProperty('--dock-max'); delete clues.dataset.fit; }
+  if (!open) {
+    clues.style.removeProperty('--sheet-h');
+    setLift(0);
+    return;
+  }
+  const dock = $('dock').getBoundingClientRect();
+  const body = $('clueBody');
+  const cs = getComputedStyle(clues);
+  // the list's own height (not the box's, which may already be drawn up)
+  const content = $('clueList').getBoundingClientRect().bottom - body.getBoundingClientRect().top + body.scrollTop + parseFloat(getComputedStyle(body).paddingBottom);
+  const want = $('cluesBtn').offsetHeight + content + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
+  // never higher than one row of squares under the column names
+  const cell = parseFloat($('board').style.getPropertyValue('--cell')) || 40;
+  const top = namesBottom() + cell + 12;
+  const sheetH = Math.round(Math.max(dock.height, Math.min(want, dock.bottom - top)));
+  clues.style.setProperty('--sheet-h', `${sheetH}px`);
+  st.sheetTop = dock.bottom - sheetH;
+  // measured anew: only a move between squares keeps the rows where they were
+  st.lift = 0;
+  liftSel();
+}
+
+/** The bottom of the column names (where the first row of squares starts), on screen. */
+function namesBottom() {
+  const board = $('board');
+  const cols = board.querySelector('.lg-cols');
+  return board.getBoundingClientRect().top + (cols ? cols.offsetTop + cols.offsetHeight : 0);
+}
+
+/** The grid's rows moved up just enough to keep the chosen square above the drawn-up clues. */
+function liftSel() {
+  if (!st.p || !$('app').hasAttribute('data-sheet')) return;
+  const board = $('board');
+  const sel = board.querySelector('.lg-c.sel');
+  if (!sel) { setLift(0); return; }
+  // offsetTop leaves the rows' own shift out: the square's place as if nothing moved
+  let y = 0;
+  for (let el = sel; el && el !== board; el = el.offsetParent) y += el.offsetTop;
+  const selTop = board.getBoundingClientRect().top + y;
+  const need = selTop + sel.offsetHeight + 8 - st.sheetTop;
+  const most = selTop - namesBottom();
+  const lift = Math.max(0, Math.min(most, Math.max(need, st.lift)));
+  // the top row: all the way down (not a block's frame width short of it)
+  setLift(lift <= 4 && need <= 0 ? 0 : lift);
+}
+
+function setLift(px) {
+  st.lift = Math.round(px);
+  $('board').style.setProperty('--lift', `${st.lift}px`);
+  $('board').toggleAttribute('data-lifted', st.lift > 0);
+}
+
+/** Wide: the clues take what the rail leaves; a long list in a smaller type first, then it scrolls in its box. */
+function fitWide() {
+  const app = $('app');
+  const dock = $('dock');
+  const clues = $('clues');
+  const body = $('clueBody');
+  delete clues.dataset.fit;
+  dock.style.removeProperty('--dock-max');
+  const cs = getComputedStyle(app);
+  let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  let rail = 0;
+  for (const el of app.children) {
+    if (el.tagName === 'MAIN' || el.tagName === 'DIALOG') continue;
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.position === 'absolute' || s.position === 'fixed') continue;
+    const hh = el.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
+    used += hh;
+    if (!el.classList.contains('kl-top')) rail += hh;
+  }
+  // the rail no higher than the window leaves, nor than the grid's panel (it stands beside it)
+  const panel = document.querySelector('.kl-panel').getBoundingClientRect().height;
+  const room = Math.floor(dock.offsetHeight + Math.min(app.clientHeight - used, panel - rail) - 2);
+  dock.style.setProperty('--dock-max', `${Math.max(48, room)}px`);
+  for (const fit of ['1', '2', '3']) {
+    if (body.scrollHeight <= body.clientHeight + 1) break;
+    clues.dataset.fit = fit;
+  }
 }
 
 // ---------- marking ----------
@@ -509,13 +701,13 @@ function hint() {
 
 /** Scrolls the clue box (only the box, never the page) so clue q is in view. */
 function showClue(q) {
-  const box = $('clues');
+  const box = $('clueBody');
   const li = $('clueList').querySelector(`li[data-q="${q}"]`);
   if (!li) return;
-  const top = li.offsetTop;
-  const bottom = top + li.offsetHeight;
-  if (top < box.scrollTop) box.scrollTop = top - 6;
-  else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 6;
+  const b = box.getBoundingClientRect();
+  const r = li.getBoundingClientRect();
+  if (r.top < b.top) box.scrollTop -= b.top - r.top + 6;
+  else if (r.bottom > b.bottom) box.scrollTop += Math.min(r.bottom - b.bottom + 6, r.top - b.top - 6);
 }
 
 function check() {
@@ -566,6 +758,13 @@ function bindKeys() {
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     const k = e.key;
+    if (k === 'Escape' && st.sheet && dockMode() === 'sheet') {
+      e.preventDefault();
+      const inside = $('clues').contains(document.activeElement);
+      setSheet(false);
+      if (inside) $('cluesBtn').focus();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || !st.p || st.done) return;
     const inBoard = e.target === document.body || e.target?.classList?.contains('lg-c');
@@ -618,6 +817,8 @@ function move(dr, dc) {
 function finish(ms, fresh) {
   st.done = true;
   st.watch.stop();
+  // solved: the clues let down for the end card and the grid (the kept choice stays for the next puzzle)
+  if (fresh && st.sheet) { st.sheet = false; fitClues(); }
   // the rest of the grid crossed out: the solution reads at a glance
   for (let x = 0; x < st.marks.length; x++) if (st.marks[x] === EMPTY) st.marks[x] = AUTO;
   clearFlash();
@@ -644,6 +845,7 @@ function status(text, hinted = false, quiet = false) {
   if (m) { el.textContent = ''; el.append(h('b', {}, m[1]), m[2]); }
   // a hint's words stand in a soft card, so they read as the hint and not as the score line
   if (hinted) el.dataset.hint = ''; else delete el.dataset.hint;
+  if (dockMode() === 'wide') fitClues();
 }
 
 function persist() {
