@@ -582,7 +582,7 @@ export const RAADSELS = [
     "nl": {
       "title": "Vroeg op het strand",
       "story": [
-        "Ruben en Lies kamperen in de duinen aan een westkust.",
+        "Ruben en Lies kamperen in de duinen, vlak achter het strand.",
         "Vanuit hun tent kijken ze recht naar het westen, over zee.",
         "Ze zetten de wekker op vijf uur.",
         "Met een kop koffie zien ze de zon uit de zee opkomen."
@@ -600,7 +600,7 @@ export const RAADSELS = [
     "en": {
       "title": "Early on the beach",
       "story": [
-        "Ruben and Lies are camping in the dunes on a west coast.",
+        "Ruben and Lies are camping in the dunes, just behind the beach.",
         "From their tent they look due west, out to sea.",
         "They set their alarm for five o’clock.",
         "With a cup of coffee, they watch the sun rise out of the sea."
@@ -1978,7 +1978,7 @@ export const RAADSELS = [
       "question": "Welk detail kan niet kloppen?",
       "options": [
         "Een camping in Frankrijk",
-        "Een album uit 1985",
+        "Vriendinnen op de foto",
         "Een foto met haar mobiele telefoon",
         "Opa met een nieuwe fiets"
       ],
@@ -1996,7 +1996,7 @@ export const RAADSELS = [
       "question": "Which detail cannot be true?",
       "options": [
         "A campsite in France",
-        "An album from 1985",
+        "Friends in the photo",
         "A photo taken on her mobile phone",
         "Grandad with a new bike"
       ],
@@ -2103,7 +2103,7 @@ export const RAADSELS = [
         "Bram moet zondag de trein van kwart over acht halen.",
         "Hij zet zijn ouderwetse opwindwekker op zeven uur en gaat vroeg slapen.",
         "Het is het laatste weekend van maart.",
-        "Zijn wekker gaat keurig af toen de wijzers op zeven stonden.",
+        "Zijn wekker gaat keurig af als de wijzers op zeven staan.",
         "Volgens zijn horloge is hij ruim op tijd, maar de stationsklok staat op kwart voor negen."
       ],
       "question": "Wat is Bram vergeten?",
@@ -2236,36 +2236,36 @@ export const RAADSELS = [
       "story": [
         "Sem fietst elke ochtend vijf kilometer naar zijn werk, in vijftien minuten.",
         "’s Avonds fietst hij precies dezelfde weg terug, maar dan doet hij er vijfentwintig minuten over.",
-        "Het waait nooit hard, zijn fiets is in orde, hij is niet moe en de weg is altijd even rustig.",
+        "Hij trapt beide keren even hard, en de wind komt elke dag uit een andere hoek.",
         "Vanuit zijn slaapkamerraam ziet Sem het hele dorp onder zich liggen."
       ],
       "question": "Hoe kan dat?",
       "options": [
         "Hij heeft ’s avonds tegenwind",
-        "’s Avonds is het drukker op de weg",
+        "Hij fietst ’s avonds een omweg",
         "Zijn huis staat boven op een heuvel",
         "Hij is ’s avonds moe"
       ],
       "answer": 2,
-      "explain": "Sem ziet het hele dorp onder zich: hij woont hoog. ’s Ochtends rolt hij naar beneden, ’s avonds moet hij dezelfde helling weer op."
+      "explain": "Sem ziet het hele dorp onder zich: hij woont hoog. ’s Ochtends rolt hij naar beneden, ’s avonds moet hij dezelfde helling op. Wind uit steeds een andere hoek verklaart geen verschil dat er elke dag is."
     },
     "en": {
       "title": "There and back",
       "story": [
         "Every morning Sem cycles five kilometres to work in fifteen minutes.",
         "In the evening he rides exactly the same road home, but it takes him twenty-five minutes.",
-        "There is never a strong wind, his bike is fine, he is not tired and the road is always just as quiet.",
+        "He pedals just as hard both ways, and the wind comes from a different direction every day.",
         "From his bedroom window Sem sees the whole village spread out below him."
       ],
       "question": "How can that be?",
       "options": [
         "He has a headwind in the evening",
-        "The road is busier in the evening",
+        "He takes a detour in the evening",
         "His house is at the top of a hill",
         "He is tired in the evening"
       ],
       "answer": 2,
-      "explain": "Sem sees the whole village below him: he lives up high. In the morning he rolls downhill; in the evening he has to climb the same slope."
+      "explain": "Sem sees the whole village below him: he lives up high. In the morning he rolls downhill; in the evening he climbs the same slope. A wind that changes every day cannot explain a difference that is there every day."
     }
   },
   {
@@ -3123,12 +3123,12 @@ export const RAADSELS = [
       "question": "Hoe kan dat?",
       "options": [
         "Zeewater bevriest pas bij een lagere temperatuur",
-        "Het tweede glas stond meer in de zon",
-        "Er zat minder water in het tweede glas",
-        "Het tweede glas was dikker"
+        "Het tweede glas stond dichter bij de warme muur",
+        "Het water in het tweede glas was eerst lauw",
+        "Het tweede glas was van plastic"
       ],
       "answer": 0,
-      "explain": "Het tweede glas komt uit zee en is dus zout. Zeewater bevriest pas rond twee graden onder nul, kraanwater al bij nul."
+      "explain": "Het tweede glas komt uit zee en is dus zout. Zeewater bevriest pas rond twee graden onder nul, kraanwater al bij nul. Naast elkaar en een hele nacht lang koelen beide glazen even ver af."
     },
     "en": {
       "title": "Two glasses",
@@ -3142,12 +3142,12 @@ export const RAADSELS = [
       "question": "How can that be?",
       "options": [
         "Sea water freezes at a lower temperature",
-        "The second glass stood in the sun",
-        "There was less water in the second glass",
-        "The second glass was thicker"
+        "The second glass stood closer to the warm wall",
+        "The water in the second glass started out lukewarm",
+        "The second glass was plastic"
       ],
       "answer": 0,
-      "explain": "The second glass holds sea water, which is salty. Sea water only freezes at about two degrees below zero; tap water freezes at zero."
+      "explain": "The second glass holds sea water, which is salty. Sea water only freezes at about two degrees below zero; tap water freezes at zero. Side by side for a whole night, both glasses cool down just as far."
     }
   }
 ];

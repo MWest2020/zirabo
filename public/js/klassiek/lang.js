@@ -117,7 +117,7 @@ export const EN = {
   'Een kort verhaal, één vraag: wat ontbreekt, wat klopt er niet, wie liegt er, hoe kan dat?': 'A short story, one question: what is missing, what does not add up, who is lying, how can that be?',
   'Dagpuzzel Raadsel': 'Daily Riddle',
   'Volgend raadsel': 'Next riddle',
-  'Kies een antwoord': 'Pick an answer',
+  'Kies': 'Choose',
   'Logigram': 'Logic Grid',
   'Logigram · Cortibo': 'Logic Grid · Cortibo',
   'Logigram heeft JavaScript nodig.': 'Logic Grid needs JavaScript.',

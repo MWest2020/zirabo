@@ -282,7 +282,7 @@ export const THEMES = [
         lt: (S, O) => `${S} is eerder aan de beurt dan ${O}`, gt: (S, O) => `${S} is later aan de beurt dan ${O}`,
         lt1: (S, O) => `${S} is direct vóór ${O} aan de beurt`, gt1: (S, O) => `${S} is direct na ${O} aan de beurt`,
         adj: (S, O) => `${S} is direct vóór of direct na ${O} aan de beurt`,
-        nadj: (S, O) => `${S} is niet direct vóór of direct na ${O} aan de beurt`,
+        nadj: (S, O) => `${S} is niet direct vóór en ook niet direct na ${O} aan de beurt`,
       },
     },
     en: {
@@ -312,7 +312,7 @@ export const THEMES = [
         lt: (S, O) => `${S} vraagt minder dan ${O}`, gt: (S, O) => `${S} vraagt meer dan ${O}`,
         lt1: (S, O) => `${S} vraagt precies één euro minder dan ${O}`, gt1: (S, O) => `${S} vraagt precies één euro meer dan ${O}`,
         adj: (S, O) => `${S} vraagt één euro meer of één euro minder dan ${O}`,
-        nadj: (S, O) => `${S} vraagt niet één euro meer of één euro minder dan ${O}`,
+        nadj: (S, O) => `${S} vraagt niet één euro meer en ook niet één euro minder dan ${O}`,
       },
     },
     en: {
@@ -343,7 +343,7 @@ export const THEMES = [
         lt: (S, O) => `${S} zingt eerder dan ${O}`, gt: (S, O) => `${S} zingt later dan ${O}`,
         lt1: (S, O) => `${S} zingt direct vóór ${O}`, gt1: (S, O) => `${S} zingt direct na ${O}`,
         adj: (S, O) => `${S} zingt direct vóór of direct na ${O}`,
-        nadj: (S, O) => `${S} zingt niet direct vóór of direct na ${O}`,
+        nadj: (S, O) => `${S} zingt niet direct vóór en ook niet direct na ${O}`,
       },
     },
     en: {

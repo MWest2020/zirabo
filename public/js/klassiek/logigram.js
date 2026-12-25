@@ -575,8 +575,8 @@ export function intro(p, lang) {
   for (let c = 1; c < p.k; c++) {
     if (c === p.ord) continue;
     const tc = themeCat(p, c);
-    kinds.push(tc.label.noun[lang]);
     if (th.scene?.[tc.id]) scenes.push(th.scene[tc.id][lang]);
+    else kinds.push(tc.label.noun[lang]);
   }
   const list = kinds.length <= 1 ? kinds.join('') : `${kinds.slice(0, -1).join(', ')} ${lang === 'nl' ? 'en' : 'and'} ${kinds[kinds.length - 1]}`;
   const each = kinds.length ? (lang === 'nl' ? `Ieder heeft een eigen ${list}.` : `Each of them has a different ${list}.`) : '';
@@ -605,6 +605,24 @@ export function statement(p, x, y, yes, lang) {
   return join(p, a[0], lang, subj(p, a, lang), yes ? ph.p(it) : ph.n(it));
 }
 
+/**
+ * Two (or more) negative predicates of one subject in one go. Dutch leaves the verb out after the first and
+ * the words they end on alike ("is niet om 9:00 en ook niet om 9:30 aan de beurt"); English keeps each whole.
+ */
+function negatives(preds, lang) {
+  if (preds.length === 1) return preds[0];
+  if (lang === 'en') return `${preds.slice(0, -1).join(', ')} and ${preds[preds.length - 1]}`;
+  const rest = preds.slice(1).map((x) => x.replace(/^\S+ /, ''));
+  // the words all of them end on, said once at the end
+  const words = [preds[0], ...rest].map((x) => x.split(' '));
+  let tail = 0;
+  while (words.every((w) => w.length > tail + 2 && w[w.length - 1 - tail] === words[0][words[0].length - 1 - tail])) tail++;
+  const cut = (w) => w.slice(0, w.length - tail).join(' ');
+  const end = tail ? ` ${words[0].slice(-tail).join(' ')}` : '';
+  const parts = [cut(words[0]), ...words.slice(1).map(cut)];
+  return `${parts.slice(0, -1).join(', ')} en ook ${parts[parts.length - 1]}${end}`;
+}
+
 /** A clue as a sentence part: lower case, no full stop (a name keeps its capital). */
 function clueRaw(p, cl, lang) {
   if (cl.t === 'is' || cl.t === 'not') return statement(p, cl.a, cl.b, cl.t === 'is', lang);
@@ -615,10 +633,7 @@ function clueRaw(p, cl, lang) {
     // a name says it best as the subject: "Iris is niet de bakker en ook niet de visser"
     if (cl.a[0] === 0) {
       const pb = phr(p, cl.b[0], lang);
-      // Dutch leaves the verb out the second time ("… en ook geen keelpijn"); English keeps it
-      const second = pb.n(themeItem(p, ...b2));
-      return lang === 'nl' ? `${subj(p, cl.a, lang)} ${pb.n(themeItem(p, ...b1))} en ook ${second.replace(/^\S+ /, '')}`
-        : `${subj(p, cl.a, lang)} ${pb.n(themeItem(p, ...b1))} and ${second}`;
+      return `${subj(p, cl.a, lang)} ${negatives([pb.n(themeItem(p, ...b1)), pb.n(themeItem(p, ...b2))], lang)}`;
     }
     return lang === 'nl' ? `noch ${subj(p, b1, lang)}, noch ${subj(p, b2, lang)} ${pred}` : `neither ${subj(p, b1, lang)} nor ${subj(p, b2, lang)} ${pred}`;
   }
@@ -673,9 +688,32 @@ const T = {
 export function stepText(p, step, lang) {
   const t = T[lang];
   const first = step.marks[0];
-  const said = (k = 2) => {
-    const parts = step.marks.slice(0, k).map(([x, v]) => markText(p, x, v, lang));
-    const rest = step.marks.length - parts.length;
+  // what the step marks, a subject named once: "de zanger met de lelie zingt niet als eerste en ook niet als tweede"
+  const said = (k = 3) => {
+    const groups = [];
+    for (const [x, v] of step.marks) {
+      const [a, b] = cellItems(p, x);
+      let [sj, pr] = [a, b];
+      if (themeCat(p, b[0]).rank < themeCat(p, a[0]).rank) [sj, pr] = [b, a];
+      const pairKey = `${themeCat(p, sj[0]).id}|${themeCat(p, pr[0]).id}`;
+      const g = v === NO && !themeById(p.theme).pair?.[pairKey] && groups.find((q) => q.v === NO && q.sj[0] === sj[0] && q.sj[1] === sj[1] && q.cat === pr[0]);
+      if (g) g.items.push(pr); else groups.push({ sj, cat: pr[0], v, items: [pr], x });
+    }
+    // single "no"s about one thing from several sides: turned round, that thing named once
+    // ("de alt heet niet Lotte, niet Max en ook niet Noor")
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i];
+      if (g.v !== NO || g.items.length !== 1 || g.merged) continue;
+      const same = groups.filter((q, j) => j > i && q.v === NO && q.items.length === 1 && !q.merged
+        && q.items[0][0] === g.items[0][0] && q.items[0][1] === g.items[0][1] && q.sj[0] === g.sj[0]);
+      if (!same.length || themeById(p.theme).pair?.[`${themeCat(p, g.items[0][0]).id}|${themeCat(p, g.sj[0]).id}`]) continue;
+      for (const q of same) q.merged = true;
+      groups[i] = { sj: g.items[0], cat: g.sj[0], v: NO, items: [g.sj, ...same.map((q) => q.sj)], x: g.x };
+    }
+    for (let i = groups.length - 1; i >= 0; i--) if (groups[i].merged) groups.splice(i, 1);
+    const parts = groups.slice(0, k).map((g) => (g.items.length === 1 ? markText(p, g.x, g.v, lang)
+      : join(p, g.sj[0], lang, subj(p, g.sj, lang), negatives(g.items.map((it) => phr(p, g.cat, lang).n(themeItem(p, ...it))), lang))));
+    const rest = groups.slice(k).reduce((sum, g) => sum + g.items.length, 0);
     return `${parts.join(` ${t.and} `)}${rest > 0 ? t.more(rest) : ''}`;
   };
   switch (step.kind) {

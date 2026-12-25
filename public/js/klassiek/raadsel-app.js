@@ -93,7 +93,7 @@ function render() {
   $('hintBtn').disabled = st.done || st.hints >= 3;
   $('pickBtn').hidden = st.done;
   $('pickBtn').disabled = st.picked < 0;
-  $('pickBtn').textContent = st.picked >= 0 ? tx(`Kies ${LETTERS[st.picked]}`, `Choose ${LETTERS[st.picked]}`) : tx('Kies een antwoord', 'Pick an answer');
+  $('pickBtn').textContent = st.picked >= 0 ? tx(`Kies ${LETTERS[st.picked]}`, `Choose ${LETTERS[st.picked]}`) : tx('Kies', 'Choose');
 }
 
 function hint() {

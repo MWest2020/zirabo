@@ -2982,6 +2982,8 @@ dialog.z-menu {
 /* the four tools carry their name under the icon: a lens and a tick with crosses do not explain themselves */
 /* (not in the slim rail of a phone on its side: there the popover names them) */
 @media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="raadsel"] > .sd-tools #hintBtn[data-tip] { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .kl[data-game="raadsel"] > .sd-tools #hintBtn[data-tip]::after { content: attr(data-tip); font-size: 11.5px; font-weight: 650; line-height: 1.1; }
   .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip] { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
   .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip]::after { content: attr(data-tip); font-size: 11.5px; font-weight: 650; line-height: 1.1; white-space: nowrap; }
   .kl[data-game="logigram"] > .sd-tools .kl-btn[data-tip] .kl-ico { width: 20px; height: 20px; }
@@ -3156,12 +3158,14 @@ dialog.z-menu {
 .rd-pick:disabled { opacity: .55; }
 .rd-opt.struck .rd-text { color: var(--z-ink-soft); text-decoration: line-through; }
 .rd-opt.struck { opacity: .7; }
-.rd-opt.right { background: var(--accent); color: var(--accent-on); box-shadow: none; }
-.rd-opt.right .rd-letter { background: var(--accent-on); color: var(--accent); }
+.rd-opt.right { background: var(--z-good); color: var(--z-surface); box-shadow: none; }
+.rd-opt.right .rd-letter { background: var(--z-surface); color: var(--z-good); }
+/* afterwards only the right answer and a wrong choice stay: the explanation gets the room */
+.kl[data-game="raadsel"][data-done] .rd-opt:not(.right, .wrong) { display: none; }
 .rd-opt.wrong { box-shadow: inset 0 0 0 2px var(--z-bad); }
 .rd-opt.wrong .rd-text { text-decoration: line-through; color: var(--z-ink-soft); }
 .rd-opt.wrong .rd-letter { background: color-mix(in srgb, var(--z-bad) 18%, var(--z-surface)); color: var(--z-bad); }
-.rd-result { display: grid; gap: 8px; padding: 12px; border-radius: var(--z-radius); background: color-mix(in srgb, var(--accent-soft) 60%, var(--z-surface)); }
+.rd-result { display: grid; gap: 8px; padding: 12px; border-radius: var(--z-radius); background: var(--z-surface-2); }
 .rd-verdict { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
 .rd-verdict[data-right="true"] { color: var(--z-good); }
 .rd-quote { display: block; margin: 0 0 6px; padding-left: 10px; border-left: 3px solid var(--accent); color: var(--z-ink); font-style: italic; }
@@ -3177,3 +3181,8 @@ dialog.z-menu {
 .z-art .a-rd-line { fill: none; stroke: var(--z-ink-soft); stroke-width: 4; stroke-linecap: round; opacity: .55; }
 .z-art .a-rd-q { fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; }
 .kl[data-game="raadsel"][data-done] > .sd-tools { display: none; }
+@media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="raadsel"] > .sd-tools #hintBtn { flex: 0 0 auto; min-width: 84px; }
+  .kl[data-game="raadsel"] > .sd-tools .rd-pick { flex: 1 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .kl[data-game="raadsel"] > .sd-tools .rd-pick { padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: normal; } }
