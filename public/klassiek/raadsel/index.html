@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Raadsel · Cortibo</title>
+  <meta name="description" content="Een kort verhaal, één vraag: wat ontbreekt, wat klopt er niet, wie liegt er, hoe kan dat?">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/raadsel-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="raadsel">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#raadsel"/></svg>
+      <h1>Raadsel</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-levels" role="group" aria-label="Niveau" id="levels"></div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="kl-panel">
+        <article class="rd-card" id="card" aria-labelledby="title">
+          <p class="rd-kind" id="kind"></p>
+          <h2 class="rd-title" id="title"></h2>
+          <ol class="rd-story" id="story"></ol>
+          <p class="rd-q" id="question"></p>
+          <div class="rd-options" id="options" role="group" aria-labelledby="question"></div>
+          <div class="rd-result" id="result" hidden>
+            <p class="rd-verdict" id="verdict"></p>
+            <p class="rd-explain" id="explain"></p>
+            <button type="button" class="kl-btn kl-primary" id="nextBtn">Volgend raadsel</button>
+          </div>
+        </article>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint">Hint</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Raadsel heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

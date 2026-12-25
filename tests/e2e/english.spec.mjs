@@ -28,6 +28,7 @@ const PAGES = [
   ['backgammon', '/klassiek/backgammon/?niveau=makkelijk&nr=layout01'],
   ['rekenpuzzel', '/klassiek/rekenpuzzel/?niveau=6&nr=layout01'],
   ['logigram', '/klassiek/logigram/?niveau=3x4&nr=layout01'],
+  ['raadsel', '/klassiek/raadsel/?niveau=makkelijk&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 
@@ -45,7 +46,7 @@ const english = async (page) => {
 /** Every Dutch-looking text a player sees or a screen reader reads, outside the puzzle's own words. */
 function dutchLeft(src) {
   const re = new RegExp(src, 'i');
-  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, .lg-board, .lg-clues, #clue, .wr-board, .gw-ladder, .gw-pool, [data-no-swap], [lang="nl"]:not(html), .sr-only');
+  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, .lg-board, .lg-clues, .rd-options, #clue, .wr-board, .gw-ladder, .gw-pool, [data-no-swap], [lang="nl"]:not(html), .sr-only');
   const out = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -149,7 +150,7 @@ test.describe('flag taal-en off', () => {
 // is a missing translation, unless it is a name or a word that both languages share (SAME).
 const SAME = /^(Cortibo|Honeybomb|Sudoku|Sudoku · Cortibo|Later|Menu|Westerweel Works|Privacy|Hints?|NL|EN|OK|Start|Normaal|Normal|Tempo|Nederlands|English|4 letters|Pauze?|Archief \(volledige versie\)|[\W\d_]*|[A-Z]|[a-h]|Computer|Backgammon|Backgammon · Cortibo|pips|\d+[×x]\d+|\d+ ?(letters)?)$/;
 function shownTexts() {
-  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, .lg-board, .lg-clues, #clue, .wr-board, .kw-keys, .sd-grid, .sd-pad, .st-grid, .tw-board, .kz-tray, .sc-tubes, .z-art, [data-no-swap], [lang="nl"]:not(html), .kl-timer, [hidden], script, style, noscript, option');
+  const skip = (el) => el.closest('.ws-words, .ws-grid, #meta, .kw-clues, .lg-board, .lg-clues, .rd-options, #clue, .wr-board, .kw-keys, .sd-grid, .sd-pad, .st-grid, .tw-board, .kz-tray, .sc-tubes, .z-art, [data-no-swap], [lang="nl"]:not(html), .kl-timer, [hidden], script, style, noscript, option');
   const out = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {

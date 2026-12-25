@@ -9,9 +9,11 @@
 //   cats[c] = { id, items: [index into the theme category's items] }  (k categories, n items each)
 //   ord     the ordered category (houses, times, prices, turns) or -1; its items stay in order
 //   sol[c][e] the item of category c that person e has (people are category 0's items: sol[0][e] = e)
-//   clues   [{ t, a, b, b2?, f? }]: t 'is' | 'not' | 'or' | 'lt' | 'lt1' | 'adj'; a, b = [c, i]
+//   clues   [{ t, a, b, b2?, f? }]: t 'is' | 'not' | 'or' | 'nor' | 'lt' | 'lt1' | 'adj' | 'nadj'; a, b = [c, i]
 //           lt: a comes before b in the order; lt1: directly before; adj: next to each other;
-//           or: a is b or b2 (b and b2 of one category); f: say it the other way round (b after a)
+//           nadj: not next to each other (the same person allowed: the words do not rule it out);
+//           or: a is b or b2 (b and b2 of one category); nor: a is neither b nor b2;
+//           f: say it the other way round (b after a)
 //
 // The grid: one block per pair of categories c1 < c2, n×n squares (row: c1's item, column: c2's).
 // A state is an Int8Array of all blocks' squares: 0 unknown, 1 no (✗), 2 yes (✓).
@@ -39,11 +41,12 @@ export const YES = 2;
 
 // What a level asks for: the hard step ('sets') at least `sets` times in the hint chain (0: never
 // needed), the clue kinds' weights, and how often the ordered category is in the puzzle.
+// `maxIs`: at most this many give-aways ("is") in the puzzle; `minTrans`: the chain links kinds at least so often.
 const LEVEL = {
-  '3x4': { hard: false, minSets: 0, ordP: 0.6, w: { is: 3, not: 4, or: 1, lt: 1, lt1: 1, adj: 0.5 } },
-  '4x4': { hard: true, minSets: 0, ordP: 0.8, w: { is: 2, not: 4, or: 1.5, lt: 1.5, lt1: 1, adj: 1 } },
-  '4x5': { hard: true, minSets: 1, ordP: 0.85, w: { is: 1.2, not: 4, or: 2, lt: 2, lt1: 1.5, adj: 1.5 } },
-  '5x5': { hard: true, minSets: 2, ordP: 1, w: { is: 0.8, not: 4, or: 2, lt: 2, lt1: 1.5, adj: 1.5 } },
+  '3x4': { hard: false, minSets: 0, maxIs: 2, minTrans: 1, ordP: 0.7, w: { is: 1, not: 4, or: 1.5, nor: 1, lt: 1.5, lt1: 1, adj: 0.7, nadj: 0.3 } },
+  '4x4': { hard: true, minSets: 0, maxIs: 3, minTrans: 2, ordP: 0.8, w: { is: 1.2, not: 3.5, or: 1.5, nor: 1.2, lt: 1.5, lt1: 1, adj: 1, nadj: 0.6 } },
+  '4x5': { hard: true, minSets: 1, maxIs: 3, minTrans: 2, ordP: 0.85, w: { is: 1, not: 3, or: 2, nor: 1.5, lt: 2, lt1: 1.5, adj: 1.5, nadj: 0.8 } },
+  '5x5': { hard: true, minSets: 2, maxIs: 3, minTrans: 2, ordP: 1, w: { is: 0.7, not: 3, or: 2, nor: 1.5, lt: 2, lt1: 1.5, adj: 1.5, nadj: 0.8 } },
 };
 
 // ---------- the grid's geometry ----------
@@ -111,13 +114,17 @@ const highBit = (mask) => 31 - Math.clz32(mask);
  * It returns true to stop. `hard` false leaves the 'sets' rule out. The rules come in the order a
  * person tries them, so the first step found is the simplest.
  */
-function scan(p, m, emit, { hard = true, cheap = true } = {}) {
+function scan(p, m, emit, opts = {}) {
+  const { hard = true, cheap = true } = opts;
   const { k, n } = p;
   const nn = n * n;
   const bl = blocks(k);
   const fresh = (marks) => marks.filter(([x]) => m[x] === UNKNOWN);
   const out = (step) => {
+    // a rule that wants the opposite of a mark: the marks (or clues) were wrong
+    if (step.marks.some(([x, v]) => m[x] !== UNKNOWN && m[x] !== v)) step.clash = true;
     step.marks = fresh(step.marks);
+    if (step.clash && opts.onClash) opts.onClash(step);
     return step.marks.length ? emit(step) : false;
   };
   if (cheap && scanCheap(p, m, out, bl, nn)) return;
@@ -144,6 +151,11 @@ function scanCheap(p, m, out, bl, nn) {
   // clue: an 'is' or a 'not', read off directly
   for (let q = 0; q < p.clues.length; q++) {
     const cl = p.clues[q];
+    if (cl.t === 'nor') {
+      const marks = [cl.b, cl.b2].map((b) => [cellIndex(p, cl.a[0], cl.a[1], b[0], b[1]), NO]);
+      if (out({ kind: 'clue', clue: q, marks })) return true;
+      continue;
+    }
     if (cl.t !== 'is' && cl.t !== 'not') continue;
     const x = cellIndex(p, cl.a[0], cl.a[1], cl.b[0], cl.b[1]);
     if (out({ kind: 'clue', clue: q, marks: [[x, cl.t === 'is' ? YES : NO]] })) return true;
@@ -203,17 +215,29 @@ function scanCheap(p, m, out, bl, nn) {
   if (p.ord >= 0) {
     for (let q = 0; q < p.clues.length; q++) {
       const cl = p.clues[q];
-      if (cl.t !== 'lt' && cl.t !== 'lt1' && cl.t !== 'adj') continue;
+      if (cl.t !== 'lt' && cl.t !== 'lt1' && cl.t !== 'adj' && cl.t !== 'nadj') continue;
       const [ca, ia] = cl.a;
       const [cb, ib] = cl.b;
       const marks = [];
-      // two different people
-      if (ca !== cb) marks.push([cellIndex(p, ca, ia, cb, ib), NO]);
+      // two different people (not said by 'nadj')
+      if (ca !== cb && cl.t !== 'nadj') marks.push([cellIndex(p, ca, ia, cb, ib), NO]);
       const ra = ranks(p, m, ca, ia);
       const rb = ranks(p, m, cb, ib);
       let okA;
       let okB;
-      if (cl.t === 'lt') {
+      if (cl.t === 'nadj') {
+        // a rank stays when some rank of the other is not next to it
+        const away = (mine, theirs) => {
+          let ok = 0;
+          for (let r = 0; r < n; r++) {
+            if (!(mine & (1 << r))) continue;
+            for (let t = 0; t < n; t++) if ((theirs & (1 << t)) && Math.abs(t - r) !== 1) { ok |= 1 << r; break; }
+          }
+          return ok;
+        };
+        okA = away(ra, rb);
+        okB = away(rb, ra);
+      } else if (cl.t === 'lt') {
         // a before b: a below b's highest, b above a's lowest
         okA = rb ? (1 << highBit(rb)) - 1 : 0;
         okB = ra ? ((1 << n) - 1) & ~((1 << (lowBit(ra) + 1)) - 1) : 0;
@@ -288,10 +312,11 @@ export function closure(p, m0, opts) {
   const hard = opts?.hard !== false;
   for (;;) {
     // the simple rules until they give nothing more, then the hard one once
-    do { changed = false; scan(p, m, apply, { hard: false }); } while (changed);
+    const onClash = () => { contradiction = true; };
+    do { changed = false; scan(p, m, apply, { hard: false, onClash }); } while (changed);
     if (!hard) break;
     changed = false;
-    scan(p, m, apply, { cheap: false, hard: true });
+    scan(p, m, apply, { cheap: false, hard: true, onClash });
     if (!changed) break;
   }
   return Object.assign(m, { contradiction });
@@ -326,6 +351,8 @@ export function holds(p, cl) {
     case 'is': return ea === eb;
     case 'not': return ea !== eb;
     case 'or': return ea === eb || ea === personOf(p, cl.b2[0], cl.b2[1]);
+    case 'nor': return ea !== eb && ea !== personOf(p, cl.b2[0], cl.b2[1]);
+    case 'nadj': return Math.abs(rank(ea) - rank(eb)) !== 1;
     case 'lt': return rank(ea) < rank(eb);
     case 'lt1': return rank(eb) === rank(ea) + 1;
     case 'adj': return Math.abs(rank(ea) - rank(eb)) === 1;
@@ -364,14 +391,25 @@ function randomClue(p, rng, t) {
     const pair = rng.int(2) ? [item(cb, e1), item(cb, e2)] : [item(cb, e2), item(cb, e1)];
     return { t, a: item(ca, e1), b: pair[0], b2: pair[1] };
   }
+  if (t === 'nor') {
+    // "Noch de bakker, noch de visser heeft de kat": the two as subjects, so no clause kinds there
+    const th = themeById(p.theme);
+    const ca = rng.int(k);
+    const fit = [...Array(k).keys()].filter((c) => c !== ca && !th.cats[p.cats[c].t].clause?.nl);
+    if (!fit.length || n < 3) return null;
+    const cb = rng.pick(fit);
+    const others = rng.shuffle([...Array(n).keys()].filter((e) => e !== e1)).slice(0, 2);
+    return { t, a: item(ca, e1), b: item(cb, others[0]), b2: item(cb, others[1]) };
+  }
   if (ord < 0) return null;
   const rank = (e) => p.sol[ord][e];
   const others = [...Array(n).keys()].filter((e) => e !== e1);
-  const fits = others.filter((e) => (t === 'lt' ? rank(e1) < rank(e) : t === 'lt1' ? rank(e) === rank(e1) + 1 : Math.abs(rank(e) - rank(e1)) === 1));
+  const fits = others.filter((e) => (t === 'lt' ? rank(e1) < rank(e) : t === 'lt1' ? rank(e) === rank(e1) + 1
+    : t === 'nadj' ? Math.abs(rank(e) - rank(e1)) > 1 : Math.abs(rank(e) - rank(e1)) === 1));
   if (!fits.length) return null;
   const e2 = rng.pick(fits);
   const cl = { t, a: item(rng.pick(free), e1), b: item(rng.pick(free), e2) };
-  if (t !== 'adj') cl.f = rng.int(2);
+  if (t === 'lt' || t === 'lt1') cl.f = rng.int(2);
   return cl;
 }
 
@@ -420,7 +458,7 @@ export function generateLogigram(seed, level) {
     const clues = [];
     let m = new Int8Array(stateSize(p));
     for (let tries = 0; tries < 600 && !isComplete(m); tries++) {
-      const cl = randomClue(p, rng, weighted(rng, p.ord >= 0 ? L.w : { ...L.w, lt: 0, lt1: 0, adj: 0 }));
+      const cl = randomClue(p, rng, weighted(rng, p.ord >= 0 ? L.w : { ...L.w, lt: 0, lt1: 0, adj: 0, nadj: 0 }));
       if (!cl || seen.has(keyOf(cl))) continue;
       seen.add(keyOf(cl));
       const next = closure({ ...p, clues: [...clues, cl] }, m, { hard: L.hard });
@@ -438,18 +476,22 @@ export function generateLogigram(seed, level) {
     const tr = trace(p, { hard: L.hard });
     if (!tr.solved) continue;
     const sets = tr.steps.filter((s) => s.kind === 'sets').length;
-    p.grade = { steps: tr.steps.length, sets, clues: p.clues.length };
+    const trans = tr.steps.filter((s) => s.kind === 'trans').length;
+    const gifts = p.clues.filter((cl) => cl.t === 'is').length;
+    p.grade = { steps: tr.steps.length, sets, trans, gifts, clues: p.clues.length };
     p.id = fingerprint(p);
-    if (sets >= L.minSets) return p;
-    if (!best || sets > best.grade.sets) best = p;
+    // how far from what the level asks (0: all of it)
+    const miss = Math.max(0, L.minSets - sets) * 2 + Math.max(0, gifts - L.maxIs) + Math.max(0, L.minTrans - trans);
+    if (!miss) return p;
+    if (!best || miss < best.miss) best = Object.assign(p, { miss });
   }
-  if (best) return best;
+  if (best) { delete best.miss; return best; }
   throw new Error(`logigram: no puzzle for ${level} ${seed}`);
 }
 
 /** A short fingerprint of a puzzle (a kept game checks that the puzzle is still the same). */
 export function fingerprint(p) {
-  const s = JSON.stringify([p.theme, p.cats.map((c) => c.items), p.sol, p.clues]);
+  const s = JSON.stringify([p.theme, p.cats.map((c) => [c.t, c.items]), p.sol, p.clues]);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36);
@@ -514,8 +556,21 @@ export const themeTitle = (p, lang) => themeById(p.theme)[lang].title;
 
 /** The scene: one or two sentences, and the note on the order words when there is an order. */
 export function intro(p, lang) {
-  const t = themeById(p.theme)[lang];
-  return { text: t.intro(p.n, p.ord >= 0), note: p.ord >= 0 ? t.note : '' };
+  const th = themeById(p.theme);
+  const t = th[lang];
+  // every kind in the puzzle named once: "Ieder heeft een eigen beroep, huisdier en huiskleur."
+  const kinds = [];
+  const scenes = [];
+  for (let c = 1; c < p.k; c++) {
+    if (c === p.ord) continue;
+    const tc = themeCat(p, c);
+    kinds.push(tc.label.noun[lang]);
+    if (th.scene?.[tc.id]) scenes.push(th.scene[tc.id][lang]);
+  }
+  const list = kinds.length <= 1 ? kinds.join('') : `${kinds.slice(0, -1).join(', ')} ${lang === 'nl' ? 'en' : 'and'} ${kinds[kinds.length - 1]}`;
+  const each = kinds.length ? (lang === 'nl' ? `Ieder heeft een eigen ${list}.` : `Each of them has a different ${list}.`) : '';
+  const text = [t.intro(p.n, p.ord >= 0), ...scenes, each].filter(Boolean).join(' ');
+  return { text, note: p.ord >= 0 ? t.note : '' };
 }
 
 const phr = (p, c, lang) => themeCat(p, c)[lang];
@@ -542,6 +597,12 @@ export function statement(p, x, y, yes, lang) {
 /** A clue as a sentence part: lower case, no full stop (a name keeps its capital). */
 function clueRaw(p, cl, lang) {
   if (cl.t === 'is' || cl.t === 'not') return statement(p, cl.a, cl.b, cl.t === 'is', lang);
+  if (cl.t === 'nor') {
+    const ph = phr(p, cl.a[0], lang);
+    const pred = ph.p(themeItem(p, ...cl.a));
+    const [b1, b2] = cl.b[0] === p.ord && cl.b2[1] < cl.b[1] ? [cl.b2, cl.b] : [cl.b, cl.b2];
+    return lang === 'nl' ? `noch ${subj(p, b1, lang)}, noch ${subj(p, b2, lang)} ${pred}` : `neither ${subj(p, b1, lang)} nor ${subj(p, b2, lang)} ${pred}`;
+  }
   if (cl.t === 'or') {
     // an order's items low to high ("om 9:30 of 11:00", "in huis 2 of 4")
     const two = cl.b[0] === p.ord && cl.b2[1] < cl.b[1] ? [cl.b2, cl.b] : [cl.b, cl.b2];
@@ -551,7 +612,7 @@ function clueRaw(p, cl, lang) {
   const order = themeById(p.theme)[lang].order;
   // a comparison's subject: Dutch puts the comma after a clause here too
   const S = (it) => `${subj(p, it, lang)}${isClause(p, it[0], lang) ? ',' : ''}`;
-  if (cl.t === 'adj') return order.adj(S(cl.a), obj(p, cl.b, lang));
+  if (cl.t === 'adj' || cl.t === 'nadj') return order[cl.t](S(cl.a), obj(p, cl.b, lang));
   const fn = cl.t === 'lt' ? (cl.f ? order.gt : order.lt) : (cl.f ? order.gt1 : order.lt1);
   // f: the other way round, b after a
   return cl.f ? fn(S(cl.b), obj(p, cl.a, lang)) : fn(S(cl.a), obj(p, cl.b, lang));

@@ -60,9 +60,13 @@ export const HOWTO = {
     nl: ['Leg een rij symbolen en tik Probeer.', 'Stip: goede plek. Ring: zit er elders in.', 'Vaag: niet in de code. Houd vast: wegstrepen.'],
     en: ['Fill a row with symbols and tap Try.', 'Dot: right place. Ring: elsewhere.', 'Faded: not in the code. Hold to cross out.'],
   },
+  raadsel: {
+    nl: ['Lees het korte verhaal goed.', 'Kies het antwoord dat klopt.', 'Daarna lees je waarom.'],
+    en: ['Read the short story carefully.', 'Pick the answer that fits.', 'Then read why.'],
+  },
   logigram: {
-    nl: ['Lees de aanwijzingen: wie hoort bij wat?', 'Tik een vakje: kruisje, nog eens: vinkje.', 'Eén vinkje per rij en kolom in elk blok.'],
-    en: ['Read the clues: who goes with what?', 'Tap a square: a cross; again: a tick.', 'One tick per row and column in each block.'],
+    nl: ['Lees de aanwijzingen: wie hoort bij wat?', 'Tik een vakje: kruisje. Nog eens: vinkje.', 'Een vinkje kruist zijn rij en kolom weg.'],
+    en: ['Read the clues: who goes with what?', 'Tap a square: a cross. Again: a tick.', 'A tick crosses out its row and column.'],
   },
   rekenpuzzel: {
     nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
@@ -229,6 +233,8 @@ const ICONS = {
   peek: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   edges: '<path d="M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h8v8H8z" stroke-dasharray="2 2.4"/>',
   more: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="M16 14l4 3-4 3"/>',
+  lens: '<path d="M15.3 15.3l5.2 5.2"/><circle cx="10.5" cy="10.5" r="6.5"/>',
+  autox: '<path d="M7.5 12.5l3 3 6-6.5"/><path d="M3 3.5l3 3M6 3.5l-3 3M18 3.5l3 3M21 3.5l-3 3M3 17.5l3 3M6 17.5l-3 3M18 17.5l3 3M21 17.5l-3 3" stroke-width="1.6"/>',
   alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4.5M12 17.2h.01"/>',
   shuffle: '<path d="M3.5 7.5h3.2c2.6 0 3.9 1.5 5.3 4.5s2.7 4.5 5.3 4.5h3.2"/><path d="M3.5 16.5h3.2c1.3 0 2.3-.4 3.1-1.1M13.9 8.6c.8-.7 1.8-1.1 3.4-1.1h3.2"/><path d="M18 5l2.5 2.5L18 10M18 14l2.5 2.5L18 19"/>',
   cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',

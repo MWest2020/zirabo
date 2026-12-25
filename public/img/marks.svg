@@ -111,6 +111,12 @@
     <circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/>
     <path d="M24 24l5-5M24 10.5v2.5M24 35v2.5M10.5 24H13M35 24h2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="24" cy="24" r="2.2" fill="currentColor"/>
+  <symbol id="raadsel" viewBox="0 0 48 48">
+    <path d="M10 8h28a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H22l-8 7v-7h-4a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="currentColor" opacity=".3"/>
+    <path d="M10 8h28a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H22l-8 7v-7h-4a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M19.5 16.5a4.5 4.5 0 1 1 6.4 4.1c-1.2.6-1.9 1.5-1.9 2.8v.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="24" cy="28.5" r="1.7" fill="currentColor"/>
+  </symbol>
   <symbol id="logigram" viewBox="0 0 48 48">
     <rect x="5" y="5" width="38" height="38" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
     <rect x="18" y="18" width="12" height="12" fill="currentColor" opacity=".3"/>

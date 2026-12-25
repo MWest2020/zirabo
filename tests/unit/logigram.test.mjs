@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   generateLogigram, LOGIGRAM_LEVELS, SHAPE, nextHint, isSolved, solutionState, trace, clueText, stepText, intro,
-  catLabel, itemLabel, stateSize, cellAt, wrongMarks, EMPTY, CROSS, TICK, AUTO, YES, NO, wrongText,
+  catLabel, itemLabel, stateSize, cellAt, wrongMarks, EMPTY, CROSS, TICK, AUTO, YES, NO, wrongText, closure,
 } from '../../public/js/klassiek/logigram.js';
+import { THEMES } from '../../public/js/klassiek/logigram-themes.js';
 
 /**
  * An independent count of the solutions: every category but the first is a permutation of its items
@@ -28,7 +29,7 @@ export function countSolutions(p, limit = 2) {
   const has = []; // has[c][e]: the item of category c that person e has
   has[0] = [...Array(n).keys()];
   const who = (c, i) => has[c].indexOf(i);
-  const cats = (cl) => [cl.a[0], cl.b[0], ...(cl.b2 ? [cl.b2[0]] : []), ...(['lt', 'lt1', 'adj'].includes(cl.t) ? [p.ord] : [])];
+  const cats = (cl) => [cl.a[0], cl.b[0], ...(cl.b2 ? [cl.b2[0]] : []), ...(['lt', 'lt1', 'adj', 'nadj'].includes(cl.t) ? [p.ord] : [])];
   const ok = (cl) => {
     const ea = who(...cl.a);
     const eb = who(...cl.b);
@@ -36,6 +37,8 @@ export function countSolutions(p, limit = 2) {
     if (cl.t === 'is') return ea === eb;
     if (cl.t === 'not') return ea !== eb;
     if (cl.t === 'or') return ea === eb || ea === who(...cl.b2);
+    if (cl.t === 'nor') return ea !== eb && ea !== who(...cl.b2);
+    if (cl.t === 'nadj') return Math.abs(rank(eb) - rank(ea)) !== 1;
     if (cl.t === 'lt') return rank(ea) < rank(eb);
     if (cl.t === 'lt1') return rank(eb) - rank(ea) === 1;
     if (cl.t === 'adj') return Math.abs(rank(eb) - rank(ea)) === 1;
@@ -76,6 +79,7 @@ for (const level of LOGIGRAM_LEVELS) {
   test(`logigram ${level}: ${SEEDS[level]} seeds, each exactly one solution (independent search), every clue true, solved by the hint chain`, () => {
     const { k, n } = SHAPE[level];
     let sets = 0;
+    let gifts = 0;
     for (let s = 0; s < SEEDS[level]; s++) {
       const p = generateLogigram(`seed${s}`, level);
       assert.equal(p.k, k);
@@ -92,8 +96,10 @@ for (const level of LOGIGRAM_LEVELS) {
       if (p.grade.sets) sets++;
       // the easiest level never needs the hard step
       if (level === '3x4') assert.ok(trace(p, { hard: false }).solved, `seed${s}: 3x4 without the hard step`);
+      if (p.grade.gifts <= 3) gifts++;
     }
     // the hard levels: most puzzles need the hard step at least once
+    assert.ok(gifts >= SEEDS[level] * 0.95, `${level}: ${gifts} of ${SEEDS[level]} with at most three give-aways`);
     if (level === '4x5' || level === '5x5') assert.ok(sets >= SEEDS[level] * 0.95, `${level}: ${sets} of ${SEEDS[level]} need the hard step`);
   });
 }
@@ -148,6 +154,11 @@ test('logigram: every clue, label and step reads as a sentence in Dutch and Engl
     }
   }
   assert.equal(themes.size, 4, 'every world shows up');
+  // no name is also a thing's name (a clue would read two ways: "Iris" and "een iris")
+  for (const th of THEMES) {
+    const names = new Set(th.cats[0].items.map((it) => it.label.nl.toLowerCase()));
+    for (const c of th.cats.slice(1)) for (const it of c.items) for (const l of ['nl', 'en']) assert.ok(!names.has(it.label[l].toLowerCase()), `${th.id}: ${it.label[l]}`);
+  }
   assert.ok(wrongText('nl') && wrongText('en'));
 });
 
@@ -177,4 +188,13 @@ test('logigram: a hint takes a wrong mark away first (a wrong ✓ before a wrong
   assert.ok(h.step.marks.every(([x]) => marks[x] === EMPTY));
   const { c1, c2 } = cellAt(p, h.step.marks[0][0]);
   assert.ok(c1 < c2);
+});
+
+test('logigram: the rules notice a wrong mark (a contradiction), and none with right marks', () => {
+  const p = generateLogigram('clash', '4x4');
+  const sol = solutionState(p);
+  assert.equal(closure(p, new Int8Array(stateSize(p))).contradiction, false);
+  const m = new Int8Array(stateSize(p));
+  m[[...sol.keys()].find((x) => sol[x] === YES)] = NO;
+  assert.equal(closure(p, m).contradiction, true);
 });

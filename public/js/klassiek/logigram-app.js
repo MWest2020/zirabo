@@ -42,6 +42,7 @@ const st = {
   block: 0, // the block shown in the block view (index in shownBlocks())
   sel: { h: 0, r: 0, g: 0, c: 0 }, // the chosen square: row group h, row r, column group g, column c
   flash: new Set(), // squares the last hint touched
+  src: new Set(), // the marks a hint's step stands on (A is B, B is not C)
   hinted: -1, // the clue the last hint used
 };
 
@@ -99,6 +100,8 @@ async function boot() {
   bindKeys();
   layout();
   new ResizeObserver(() => layout()).observe(document.querySelector('main'));
+  // the labels measured again once the web font is in (it can be wider than the fallback)
+  document.fonts?.ready.then(() => { st.room = null; layout(); });
   matchMedia(WIDE).addEventListener?.('change', () => layout());
   if (isSolved(st.p, st.marks, st.sol)) {
     const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
@@ -143,6 +146,7 @@ const itemName = (c, i) => (c === 0 ? itemLabel(st.p, c, i, L()) : `${catLabel(s
 /** Lays the grid out for the room there is: the whole grid, or one block at a time. */
 function layout() {
   if (!st.p) return;
+  const hadFocus = !!document.activeElement?.classList?.contains('lg-c');
   const main = document.querySelector('main');
   const panel = document.querySelector('.kl-panel');
   const pp = parseFloat(getComputedStyle(panel).paddingLeft) || 12;
@@ -150,7 +154,15 @@ function layout() {
   const side = matchMedia(SHORT_LANDSCAPE).matches;
   const W = Math.max(160, main.clientWidth - 2 * pp - 2);
   // on a phone held upright the grid shares the height with the clues
-  const H = wide || side ? Math.max(160, main.clientHeight - 2 * pp - 6) : Math.max(220, Math.min(innerHeight - 380, innerHeight * 0.62));
+  // upright: the room the other rows leave, with two lines for a hint (a longer one scrolls in its card or takes from the clues) and a clue box of
+  // at least 120 px kept free; at most 62 % of the height, so the clues keep a fair share
+  const app = $('app');
+  const clues = $('clues');
+  const line = $('status');
+  const hintRoom = Math.max(line.offsetHeight, parseFloat(getComputedStyle(line).fontSize) * 2.8 || 42);
+  const others = app.scrollHeight - main.offsetHeight - clues.offsetHeight - line.offsetHeight + hintRoom;
+  const H = wide || side ? Math.max(160, main.clientHeight - 2 * pp - 6)
+    : Math.max(200, Math.min(app.clientHeight - others - 120, innerHeight * 0.62) - 2 * pp - 6);
   // the same room as last time (the board's own size change woke the observer): nothing to do
   const key = `${W}x${H}:${wide}:${side}:${lang()}`;
   if (key === st.room && $('board').childElementCount) return;
@@ -166,13 +178,17 @@ function layout() {
     st.view = 'full';
   } else {
     st.view = 'block';
-    if (st.block < 0 || st.block >= allBlocks().length) st.block = 0;
+    // the block of the chosen square: keys and Tab act on what is on screen
+    const bi = blockOf(st.sel);
+    st.block = bi >= 0 ? bi : 0;
+    if (bi < 0) { const [bh, bg] = allBlocks()[0]; st.sel = { h: bh, r: 0, g: bg, c: 0 }; }
     build('block');
     const r = labelRoom();
     size(Math.max(28, Math.floor(Math.min((W - r.w) / n, (H - r.h) / n, 64) - 0.5)));
   }
   $('app').dataset.view = st.view;
   render();
+  if (hadFocus) focusSel();
 }
 
 /** The room the labels take: the row labels' width and the column labels' height, with their groups. */
@@ -186,7 +202,11 @@ function labelRoom() {
   const gh = board.querySelector('.lg-cgroup')?.getBoundingClientRect().height ?? 0;
   // every block's frame (2px a side)
   const frames = st.view === 'full' ? 4 * (st.p.k - 1) : 4;
-  return { w: w + gw + frames + 4, h: hh + gh + frames + 4 };
+  // the corner (the block map and its caption) may stand taller or wider than the labels
+  const corner = board.querySelector('.lg-corner');
+  const cw = corner ? corner.scrollWidth : 0;
+  const ch = corner ? corner.scrollHeight : 0;
+  return { w: Math.max(w + gw, cw) + frames + 4, h: Math.max(hh + gh, ch) + frames + 4 };
 }
 
 function size(cell) {
@@ -212,7 +232,10 @@ function build(view) {
   // the corner: in the block view the map of the blocks
   const corner = h('div', { class: 'lg-corner' });
   corner.style.gridArea = '1 / 1 / 3 / 3';
-  if (view === 'block') corner.append(buildMap());
+  if (view === 'block') {
+    const [bh, bg] = allBlocks()[st.block];
+    corner.append(buildMap(), h('span', { class: 'lg-mapcap', 'aria-hidden': 'true' }, `${catLabel(st.p, rowCat(bh), L())} × ${catLabel(st.p, colCat(bg), L())}`));
+  }
   board.append(corner);
   colsShown.forEach((g, gi) => {
     const c = colCat(g);
@@ -268,6 +291,7 @@ function buildMap() {
 
 function showBlock(bi, focusMap = false) {
   if (st.view !== 'block' || bi === st.block) return;
+  const hadFocus = !!document.activeElement?.classList?.contains('lg-c');
   st.block = bi;
   const [hh, g] = allBlocks()[bi];
   st.sel = { h: hh, r: Math.min(st.sel.r, st.p.n - 1), g, c: Math.min(st.sel.c, st.p.n - 1) };
@@ -277,6 +301,7 @@ function showBlock(bi, focusMap = false) {
   $('board').style.setProperty('--n', String(st.p.n));
   render();
   if (focusMap) $('board').querySelector(`.lg-mb[data-b="${bi}"]`)?.focus();
+  else if (hadFocus) focusSel();
 }
 
 function render() {
@@ -298,10 +323,11 @@ function render() {
     const sel = st.sel.h === hh && st.sel.r === r && st.sel.g === g && st.sel.c === c;
     b.classList.toggle('sel', sel);
     b.classList.toggle('hinted', st.flash.has(x));
+    b.classList.toggle('src', st.src.has(x));
     b.tabIndex = sel ? 0 : -1;
     const what = v === TICK ? tx('ja, vinkje', 'yes, tick') : v === EMPTY ? tx('leeg', 'empty') : tx('nee, kruisje', 'no, cross');
     b.setAttribute('aria-label', `${itemName(rowCat(hh), r)}, ${itemName(colCat(g), c)}: ${what}`);
-    b.disabled = st.done;
+    b.setAttribute('aria-disabled', String(st.done));
   }
   // the chosen square's row and column labels light up
   for (const el of board.querySelectorAll('.lg-rl')) el.classList.toggle('on', Number(el.dataset.h) === st.sel.h && Number(el.dataset.r) === st.sel.r);
@@ -343,7 +369,8 @@ function buildClues() {
   list.textContent = '';
   st.p.clues.forEach((cl, q) => {
     const b = h('button', { type: 'button', class: 'lg-clue', 'aria-pressed': 'false' },
-      h('span', { class: 'lg-qn', 'aria-hidden': 'true' }, `${q + 1}`), h('span', { class: 'lg-qt' }, clueText(st.p, cl, L())));
+      h('span', { class: 'lg-qn', 'aria-hidden': 'true' }, `${q + 1}`), h('span', { class: 'sr-only' }, `${tx('Aanwijzing', 'Clue')} ${q + 1}: `),
+      h('span', { class: 'lg-qt' }, clueText(st.p, cl, L())));
     b.addEventListener('click', () => {
       if (st.done) return;
       if (st.struck.has(q)) st.struck.delete(q); else st.struck.add(q);
@@ -392,6 +419,7 @@ function setMark(x, v) {
 const NEXT = { [EMPTY]: CROSS, [CROSS]: TICK, [AUTO]: TICK, [TICK]: EMPTY };
 
 function cycle(x) {
+  if (st.done) return;
   put(x, NEXT[st.marks[x]]);
 }
 
@@ -401,7 +429,7 @@ function put(x, v) {
   clearFlash();
   setMark(x, v);
   say(x);
-  changed();
+  changed(false, true);
 }
 
 function say(x) {
@@ -414,6 +442,7 @@ function say(x) {
 
 function clearFlash() {
   st.flash.clear();
+  st.src.clear();
   st.hinted = -1;
 }
 
@@ -452,6 +481,16 @@ function hint() {
     }
     first = step.marks[0][0];
     if (Number.isInteger(step.clue)) st.hinted = step.clue;
+    if (step.kind === 'trans') {
+      const [a, b, c] = step.via;
+      st.src.add(cellIndex(st.p, a[0], a[1], b[0], b[1]));
+      st.src.add(cellIndex(st.p, b[0], b[1], c[0], c[1]));
+    }
+    // a row of the stored block may be a column on screen (the lower blocks stand turned)
+    if (step.kind === 'last') {
+      const place = placeOf(first);
+      if (place && rowCat(place.h) !== cellAt(st.p, first).c1) step.line = step.line === 'row' ? 'col' : 'row';
+    }
     text = stepText(st.p, step, L());
   }
   const place = placeOf(first);
@@ -464,8 +503,19 @@ function hint() {
   }
   changed(true);
   if (st.done) return;
-  status(`${tx('Hint', 'Hint')}: ${text}`);
-  if (st.hinted >= 0) $('clueList').querySelector(`li[data-q="${st.hinted}"]`)?.scrollIntoView({ block: 'nearest' });
+  status(`${tx('Hint', 'Hint')}: ${text}`, true);
+  if (st.hinted >= 0) showClue(st.hinted);
+}
+
+/** Scrolls the clue box (only the box, never the page) so clue q is in view. */
+function showClue(q) {
+  const box = $('clues');
+  const li = $('clueList').querySelector(`li[data-q="${q}"]`);
+  if (!li) return;
+  const top = li.offsetTop;
+  const bottom = top + li.offsetHeight;
+  if (top < box.scrollTop) box.scrollTop = top - 6;
+  else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 6;
 }
 
 function check() {
@@ -479,14 +529,15 @@ function check() {
   persist();
 }
 
-function changed(keepLine = false) {
+function changed(keepLine = false, quiet = false) {
   render();
   persist();
   if (isSolved(st.p, st.marks, st.sol)) {
     finish(st.watch.stop(), true);
     return;
   }
-  if (!keepLine) status(progressLine());
+  // after a plain mark the square itself was read out (#say): the count changes without a second voice
+  if (!keepLine) status(progressLine(), false, quiet);
 }
 
 function progressLine() {
@@ -584,7 +635,13 @@ function finish(ms, fresh) {
   if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0], [tx('Controles', 'Checks'), st.checks || 0]] });
 }
 
-function status(text) { $('status').textContent = text; }
+function status(text, hinted = false, quiet = false) {
+  const el = $('status');
+  el.setAttribute('aria-live', quiet ? 'off' : 'polite');
+  el.textContent = text;
+  // a hint's words stand in a soft card, so they read as the hint and not as the score line
+  if (hinted) el.dataset.hint = ''; else delete el.dataset.hint;
+}
 
 function persist() {
   const { ctx } = st;

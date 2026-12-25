@@ -2976,6 +2976,8 @@ dialog.z-menu {
 @media (max-width: 599px) { .kl[data-game="logigram"] { --pp: 6px; padding-inline: 10px; } }
 .kl[data-game="logigram"] > .lg-clues { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; }
 .kl[data-game="logigram"] > .lg-status { font-size: 15px; line-height: 1.35; min-height: 1.35em; }
+@media (max-width: 959px) { .kl[data-game="logigram"] > .lg-status { max-height: 5.6em; overflow-y: auto; } }
+.kl[data-game="logigram"] > .lg-status[data-hint] { padding: 8px 12px; border-radius: var(--z-radius-s); background: var(--accent-soft); color: var(--accent-ink); text-align: left; font-weight: 600; }
 .lg-board {
   --cell: 40px;
   --n: 4;
@@ -3018,6 +3020,8 @@ dialog.z-menu {
 .lg-c[data-v="2"] svg { stroke-width: 3; }
 .lg-c.hinted:not([data-v="2"]) { background: var(--accent-soft); color: var(--accent-ink); }
 .lg-c.hinted[data-v="2"] { box-shadow: inset 0 0 0 3px var(--accent-soft); }
+.lg-c.src:not(.sel) { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.lg-c.src[data-v="2"]:not(.sel) { box-shadow: inset 0 0 0 2px var(--z-surface), inset 0 0 0 4px var(--accent-ink); }
 .lg-c.sel { box-shadow: inset 0 0 0 3px var(--accent); }
 .lg-c.sel[data-v="2"] { box-shadow: inset 0 0 0 3px var(--z-ink); }
 .lg-c:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
@@ -3034,8 +3038,10 @@ dialog.z-menu {
 .lg-rgroup { display: flex; align-items: center; justify-content: center; margin: 2px 0; padding-right: 3px; border-right: 2px solid var(--accent-soft); }
 .lg-rgroup > span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
 /* the corner: the map of the blocks (block view) */
-.lg-corner { display: flex; align-items: center; justify-content: center; padding: 4px 6px 8px 0; }
+.lg-corner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px 8px 0; }
+.lg-mapcap { max-width: 100%; color: var(--accent-ink); font-size: 12px; font-weight: 750; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .lg-map { display: grid; grid-template-columns: repeat(var(--m), 24px); grid-auto-rows: 24px; gap: 4px; }
+@media (max-height: 700px) { .lg-map { grid-template-columns: repeat(var(--m), 20px); grid-auto-rows: 20px; gap: 3px; } .lg-corner { gap: 3px; } }
 .lg-mb {
   min-width: 0;
   padding: 0;
@@ -3049,6 +3055,7 @@ dialog.z-menu {
 .lg-mb:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
 /* the clues: the scene, then one button per clue (a tap strikes it through) */
 .lg-clues {
+  position: relative;
   padding: 8px 10px;
   border-radius: var(--z-radius);
   background: var(--z-surface);
@@ -3057,6 +3064,7 @@ dialog.z-menu {
 .lg-intro { margin: 2px 4px 8px; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
 .lg-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .lg-clue {
+  position: relative;
   display: flex;
   gap: 10px;
   width: 100%;
@@ -3081,17 +3089,76 @@ dialog.z-menu {
   .kl[data-game="logigram"] .lg-intro { font-size: 14px; }
 }
 @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
-  .kl[data-game="logigram"] > .lg-clues { flex: none; max-height: calc(100vh - 430px); min-height: 160px; }
-  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 430px); } }
+  .kl[data-game="logigram"] > main { container-type: size; }
+  .kl[data-game="logigram"] > .lg-clues { flex: none; max-height: calc(100vh - 330px); min-height: 160px; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 330px); } }
   .kl[data-game="logigram"] > .lg-status { font-size: 1rem; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .kl[data-game="logigram"] { --ls-side: minmax(220px, 40vw); }
-  .kl[data-game="logigram"] > .lg-clues { max-height: calc(100vh - 110px); min-height: 0; padding: 4px 6px; }
-  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 110px); } }
+  /* the stage's height comes from the page's grid here, not from the board (which measures it) */
+  .kl[data-game="logigram"] > main { container-type: size; }
+  .kl[data-game="logigram"] > .lg-clues { max-height: calc(100vh - 152px); min-height: 0; padding: 4px 6px; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 152px); } }
   .kl[data-game="logigram"] .lg-clue { padding: 4px; font-size: 14px; }
   .kl[data-game="logigram"] .lg-intro { font-size: 13px; margin-bottom: 4px; }
   /* the hint's words stay in view here: they say why */
-  .kl[data-game="logigram"] > .kl-status:not(:empty) { position: static; width: auto; height: auto; margin: 0 0 6px; overflow: visible; clip: auto; white-space: normal; font-size: 13px; text-align: left; }
+  .kl[data-game="logigram"] > .kl-status:not(:empty) { position: static; width: auto; height: auto; max-height: 4.3em; margin: 0 0 6px; overflow-y: auto; clip: auto; white-space: normal; font-size: 13px; line-height: 1.3; text-align: left; }
+  .kl[data-game="logigram"] > .lg-status[data-hint] { padding: 4px 8px; }
 }
 .z-art .a-lg-x { fill: none; stroke: var(--z-ink-soft); stroke-width: 2.4; stroke-linecap: round; }
+
+/* ---------- raadsel (story riddles: a story, one question, four answers, then the why) ----------
+   The story stands on paper in the play panel, its sentences numbered quietly (a hint names one); the
+   answers are four wide buttons with a letter. Afterwards the right answer in the puzzle's colour, a wrong
+   choice struck through, the sentence that gives it away lit, and the explanation under them. The panel
+   scrolls inside itself where a long story meets a short screen. */
+.kl[data-game="raadsel"] .kl-panel { align-items: stretch; width: min(100%, 680px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.kl[data-game="raadsel"] > main { justify-content: flex-start; }
+.rd-card { display: flex; flex-direction: column; gap: 10px; padding: 4px 6px 8px; }
+.rd-kind { margin: 0; color: var(--accent-ink); font-size: 13px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.rd-title { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+.rd-story { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: zin; }
+.rd-story li { position: relative; padding: 4px 8px 4px 30px; border-radius: var(--z-radius-s); font-size: 17px; line-height: 1.45; counter-increment: zin; }
+.rd-story li::before { content: counter(zin); position: absolute; left: 6px; top: 5px; min-width: 1.2em; color: var(--z-ink-soft); font-size: 13px; font-weight: 700; text-align: right; }
+.rd-story li.key { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.rd-q { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+.rd-options { display: grid; gap: 8px; }
+.rd-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--z-radius);
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+  color: var(--z-ink);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.rd-letter { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; }
+.rd-opt:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.rd-opt:disabled { cursor: default; }
+.rd-opt.struck .rd-text { color: var(--z-ink-soft); text-decoration: line-through; }
+.rd-opt.struck { opacity: .7; }
+.rd-opt.right { background: var(--accent); color: var(--accent-on); box-shadow: none; }
+.rd-opt.right .rd-letter { background: var(--accent-on); color: var(--accent); }
+.rd-opt.wrong { box-shadow: inset 0 0 0 2px var(--z-bad); }
+.rd-opt.wrong .rd-text { text-decoration: line-through; color: var(--z-ink-soft); }
+.rd-opt.wrong .rd-letter { background: color-mix(in srgb, var(--z-bad) 18%, var(--z-surface)); color: var(--z-bad); }
+.rd-result { display: grid; gap: 8px; padding: 12px; border-radius: var(--z-radius); background: color-mix(in srgb, var(--accent-soft) 60%, var(--z-surface)); }
+.rd-verdict { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
+.rd-verdict[data-right="true"] { color: var(--accent-ink); }
+.rd-explain { margin: 0; font-size: 16px; line-height: 1.45; }
+@media (max-height: 700px) and (max-width: 959px) {
+  .rd-story li, .rd-q { font-size: 16px; }
+  .rd-opt { min-height: 46px; font-size: 15px; }
+  .rd-title { font-size: 1.25rem; }
+}
+.z-art .a-rd-line { fill: none; stroke: var(--z-ink-soft); stroke-width: 4; stroke-linecap: round; opacity: .55; }
+.z-art .a-rd-q { fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; }
+.kl[data-game="raadsel"][data-done] > .sd-tools { display: none; }

@@ -1903,8 +1903,20 @@ card's teal).
   vóór"). A kind gives, per language, its subject ("de dokter", "wie de krant leest"), its predicate and the
   negative ("heeft de kat", "heeft geen kat"), its "of"-form and its object; the better subject comes first (a name
   before a job, a job before a house number); Dutch puts a comma after a clause ("Wie thee drinkt, heeft …").
-- **Clue kinds:** is, is not, either … or (within one kind), before/after, directly before/after, next to. The
-  levels weigh them differently (3 × 4: more "is"; 5 × 5: few "is", more order and "of").
+- **Clue kinds:** is, is not, either … or (within one kind), neither … nor ("Noch de bakker, noch de visser heeft de
+  kat"), before/after, directly before/after, next to, not next to (which, as the words go, does not say the two are
+  different people, so the solver does not assume it). The levels weigh them differently; a puzzle has at most two
+  give-aways ("is") at 3 × 4 and three above, and its hint chain links kinds (A is B, B is not C) at least once (3 × 4)
+  or twice. The scene names every kind ("Ieder heeft een eigen beroep, huisdier en huiskleur."). No item shares its
+  name with a person (the flower *iris* became *dahlia*; a test checks every world).
+- **Review round 1** (25 Dec): Opus 7 (fun 6.5, clarity 7, look 7.5), agy 7 (fun 6, clarity 6, look 8). Done after it:
+  the name clash, the two new clue kinds, fewer give-aways at 3 × 4, the scene line, smoother Dutch objects ("de
+  lezer van de krant", "de theedrinker"), English templates after agy's proofread (7/10: "the patient with a cough",
+  "sings before", "neither of those sellers", sorted "or" pairs), icons of their own for Controleer (a lens) and
+  Auto-kruisjes (a tick with crosses), a caption under the block map, the hint in a soft card, the marks a link step
+  stands on outlined, "rij"/"kolom" as the screen shows it, and the code review's points (the block follows the chosen
+  square, labels measured again once the font is in, focus kept, clue numbers for screen readers, one voice per tap,
+  the page's real spare height instead of a guess, the clue box scrolled without moving the page).
 - **Solver = hints** (`public/js/klassiek/logigram.js`): the steps a person takes, in the order a person tries
   them: a ✓ crosses its row and column; an "is"/"is not" read off; the last open square of a row or column; A is B
   and B is (not) C, so A is (not) C; an "of" clue; an order clue against what is known of the order; and the hard
@@ -1947,6 +1959,33 @@ card's teal).
   label and step a sentence in both languages; determinism, timing, wrong marks), `tests/e2e/logigram.spec.mjs`
   (tile, the tap cycle, Auto-✗ and its switch, undo, check, hints, struck clues kept, solved to the end card,
   keys, the block view and its map on a phone, locked levels, flag off), and the layout, focus and English suites.
+
+## Raadsel (25 Dec 2026)
+
+Mark, chat of 25 Dec 2026, beyond the logic grid: riddles "like a sailor packing everything but water, and a kid who
+says he'll die in 3 days; the user is asked what the sailor missed". Behind the flag `raadsel` (`preview`); tile in
+**Logica**; page `/klassiek/raadsel/`; EN name *Riddle*; colour `--z-riddle` (`#a23e5c`).
+
+- **What:** a story of three to six short sentences, one question, four answers (A to D). Afterwards the verdict
+  ("Goed!" or "Net niet. Het goede antwoord is B."), the right answer in the puzzle's colour, a wrong choice struck
+  through, the sentence that gives it away lit, and an explanation of one to three sentences.
+- **Kinds** (18 each): *what is missing* (the boat still tied to the jetty, the scarf left out of the parcel), *what
+  does not add up* (ice that sinks, a 31 April, hands on a digital clock), *who is lying* (an alibi against a power
+  cut, the one-liar logic puzzles), *how can that be* (a birthday on 29 February, the border through a house).
+- **Levels:** Makkelijk (free), Normaal, Moeilijk (full version), 24 riddles each, 6 of each kind; the right answer
+  evenly over A to D. A date gives the day's riddle (one a day round the level's list); a new riddle starts at its
+  seed's place in the list and skips the riddles this device has seen (kept on the device, at most 300 ids) until the
+  list is through; a riddle begun stays that riddle after a reload.
+- **Content:** all 72 written for Cortibo, in Dutch and in English (each language natural on its own, the same logic
+  and answer), no puns that work in one language only, gentle (no gore; the worst is a toppled snowman), facts that
+  hold in the places the story names. A tally of right answers stays on the device ("12 van 15 raadsels goed").
+- **Hints:** two, gentle: first "lees zin 3 nog eens goed" (the sentence lit), then one wrong answer struck out.
+- **Keys and screen readers:** 1 to 4 or A to D answer; every answer's name says its letter and, afterwards, which is
+  right and which was chosen.
+- **Tests:** `tests/unit/raadsel.test.mjs` (72 riddles, the shares per kind and level, both languages whole with the
+  same answer and sentence count, lengths for a phone, the answer spread, the daily rotation, skipping seen riddles,
+  determinism), `tests/e2e/raadsel.spec.mjs` (tile, right and wrong answers, the explanation and key sentence, both
+  hints, reload, the next riddle, keys, English, locked levels, flag off), and the layout, focus and English suites.
 
 ## Focus: only the game while it is played (22 Dec 2026)
 

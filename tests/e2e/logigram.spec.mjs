@@ -163,7 +163,7 @@ test('logigram: on a phone a bigger puzzle shows one block at a time; the map an
   await expect(page.locator('.lg-mb')).toHaveCount(10);
   await expect(page.locator('.lg-mb[aria-current="true"]')).toHaveCount(1);
   const box = await page.locator('.lg-c').first().boundingBox();
-  expect(box.width).toBeGreaterThanOrEqual(36);
+  expect(box.width).toBeGreaterThanOrEqual(32); // with the switch and the bar on the page (focus off); in play they fold away
   await page.locator('.lg-mb[data-b="4"]').click();
   await expect(page.locator('.lg-mb[data-b="4"]')).toHaveAttribute('aria-current', 'true');
   await page.locator('.lg-c').first().click();
@@ -190,4 +190,22 @@ test('logigram: without the full version 4 × 4 and up are locked; the flag off 
   await page.goto('/klassiek/logigram/?niveau=3x4&nr=e2e00006');
   await expect(page).toHaveURL(/\/puzzels\/$/);
   await expect(page.locator('#tileLogigram')).toBeHidden();
+});
+
+test('logigram: 5 × 5 fits a small phone upright and on its side, with long hints: nothing scrolls, the grid stays in view', async ({ page }) => {
+  for (const [w, hgt] of [[360, 640], [640, 360], [740, 360]]) {
+    await page.setViewportSize({ width: w, height: hgt });
+    await open(page, '/klassiek/logigram/?niveau=5x5&nr=e2e00007', { full: true });
+    for (let i = 0; i < 6; i++) await page.locator('#hintBtn').click();
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const b = document.querySelector('.lg-board').getBoundingClientRect();
+      return { over: document.documentElement.scrollHeight - innerHeight, right: b.right, bottom: b.bottom, w: innerWidth, h: innerHeight };
+    });
+    expect(m.over, `${w}×${hgt} scrolls`).toBeLessThanOrEqual(0);
+    expect(m.right, `${w}×${hgt}: grid inside`).toBeLessThanOrEqual(m.w + 1);
+    expect(m.bottom, `${w}×${hgt}: grid inside`).toBeLessThanOrEqual(m.h + 1);
+    // the chosen square is on screen: the keys act on what is seen
+    await expect(page.locator('.lg-c[tabindex="0"]')).toHaveCount(1);
+  }
 });

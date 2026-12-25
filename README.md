@@ -230,6 +230,14 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   solver and words `public/js/klassiek/logigram.js`, page `logigram-app.js`:
   [docs/design.md](docs/design.md#logigram-25-dec-2026).
 
+- **Raadsel** (EN *Riddle*, section **Logica**, flag `raadsel` = `"preview"` since 25 Dec 2026: previews and localhost
+  only, `/klassiek/raadsel/`): short story riddles of our own. A story of three to six sentences, one question, four
+  answers; then the verdict, the sentence that gives it away and a short explanation. Four kinds: what is missing,
+  what does not add up, who is lying, how can that be. 72 riddles at launch (24 per level, NL and EN), Makkelijk free,
+  Normaal and Moeilijk in the full version; a new riddle skips the ones seen until a level's list is through. Two
+  gentle hints (the sentence to read again, one wrong answer out). Riddles `public/js/klassiek/raadsel-data.js`, pick
+  `raadsel.js`, page `raadsel-app.js`: [docs/design.md](docs/design.md#raadsel-25-dec-2026).
+
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
   promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,
