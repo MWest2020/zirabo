@@ -1976,16 +1976,27 @@ says he'll die in 3 days; the user is asked what the sailor missed". Behind the 
 - **What:** a story of three to six short sentences, one question, four answers (A to D). Afterwards the verdict
   ("Goed!" or "Net niet. Het goede antwoord is B."), the right answer in the puzzle's colour, a wrong choice struck
   through, the sentence that gives it away lit, and an explanation of one to three sentences.
-- **Kinds** (18 each): *what is missing* (the boat still tied to the jetty, the scarf left out of the parcel), *what
-  does not add up* (ice that sinks, a 31 April, hands on a digital clock), *who is lying* (an alibi against a power
-  cut, the one-liar logic puzzles), *how can that be* (a birthday on 29 February, the border through a house).
+- **Kinds** (17 or 18 each, since Mark's mail of 25 Dec 2026, 20:58: "De verhaalraadsels zijn geen raadsel, maar gewoon
+  vragen. Ze moeten meer raadsel zijn"): every riddle turns on a twist, never on a fact you need to know.
+  *Hoe kan dat?* (a situation that seems impossible: the last rider who wins a slow-cycling race, a snowman built
+  in July in an indoor ski hall), *Lees goed* (one word changes everything: three balls in the net, but whose net?),
+  *Wie was het?* (a friendly mystery in which someone knows what only the culprit can know), *Wat ben ik?* (a thing
+  that describes itself in disguise, every line seeming to contradict the others). The first hint nudges by kind
+  ("Wat neem je aan zonder dat het er staat?").
 - **Levels:** Makkelijk (free), Normaal, Moeilijk (full version), 24 riddles each, 6 of each kind; the right answer
   evenly over A to D. A date gives the day's riddle (one a day round the level's list); a new riddle starts at its
   seed's place in the list and skips the riddles this device has seen (kept on the device, at most 300 ids) until the
   list is through; a riddle begun stays that riddle after a reload.
-- **Content:** all 72 written for Cortibo, in Dutch and in English (each language natural on its own, the same logic
-  and answer), no puns that work in one language only, gentle (no gore; the worst is a toppled snowman), facts that
-  hold in the places the story names. A tally of right answers stays on the device ("12 van 15 raadsels goed").
+- **Content:** 70 riddles written for Cortibo (the first 72 of 25 Dec replaced the same night), in Dutch and in
+  English (each language natural on its own, the same logic and answer), no puns that work in one language only, no
+  retold classics, gentle (no death or injury; the worst is an eaten cake), wrong answers that fit all but one
+  detail.
+- **How the 70 were made** (25–26 Dec): four writers (one per kind) and later agy drafted; every riddle was scored
+  1–10 for "a real riddle with an aha" by an Opus reviewer and by agy, and anything under 7 was rewritten or
+  replaced over four rounds (means after round 1: Opus 6.75, agy 6.15). Recurring faults fixed: a last line that
+  states the answer, wrong options that contradict a line outright, retold classics, three vase stories, Dutch-only
+  knowledge (wadlopen, statiegeld). The two weakest that stayed under 7 were dropped; the scores are kept with the
+  working files, not in the repo. A tally of right answers stays on the device ("12 van 15 raadsels goed").
 - **Answering:** a tap picks an answer (ringed), "Kies B" (or a second tap, or Enter) gives it, so a slip of the thumb
   costs nothing.
 - **Hints:** three, gentle: a nudge by kind ("Leg elke bewering naast wat vaststaat in het verhaal"), then one wrong

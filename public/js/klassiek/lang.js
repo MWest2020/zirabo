@@ -114,7 +114,7 @@ export const EN = {
   'Raadsel': 'Riddle',
   'Raadsel · Cortibo': 'Riddle · Cortibo',
   'Raadsel heeft JavaScript nodig.': 'Riddle needs JavaScript.',
-  'Een kort verhaal, één vraag: wat ontbreekt, wat klopt er niet, wie liegt er, hoe kan dat?': 'A short story, one question: what is missing, what does not add up, who is lying, how can that be?',
+  'Een kort verhaal met een addertje: hoe kan dat, wie was het, wat ben ik? Lees goed en vind de truc.': 'A short story with a catch: how can that be, who was it, what am I? Read carefully and find the trick.',
   'Dagpuzzel Raadsel': 'Daily Riddle',
   'Volgend raadsel': 'Next riddle',
   'Kies': 'Choose',
