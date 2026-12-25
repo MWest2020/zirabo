@@ -7,7 +7,7 @@ import { generateSudoku } from '../../public/js/klassiek/sudoku.js';
 import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 
 const { themes } = JSON.parse(readFileSync(new URL('../../public/klassiek/woordzoeker/thema-nl.json', import.meta.url)));
@@ -51,9 +51,9 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
   // sections (flag home-secties is 'preview': on here): Woorden, then Logica; no tile for a game not built
   await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica', 'Klassiekers', 'Bordspellen']);
-  await expect(page.locator('[data-section="bordspellen"] .z-tile:visible')).toHaveCount(1); // dammen (flag 'preview': on here)
+  await expect(page.locator('[data-section="bordspellen"] .z-tile:visible')).toHaveCount(3); // dammen (flag 'on'), schaak and backgammon (flags 'preview': on here)
   await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(5); // + kruiswoord, woordraden, groeiwoord (flags 'on')
-  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(3); // sudoku, sterren, trapjes (flag 'on')
+  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(5); // sudoku, sterren, trapjes, kluis, rekenpuzzel (flags 'on')
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
   // the endless games in Klassiekers have no puzzle of the day, so no badge
   await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('[data-section]:not([data-section="klassiekers"], [data-section="bordspellen"]) .z-tile:visible').count());
@@ -64,9 +64,10 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await page.locator('#gear').click();
   await expect(page).toHaveURL(/\/puzzels\/instellingen\/$/);
   await expect(page.locator('#full')).toContainText('zo vaak je wilt een nieuwe puzzel op het makkelijkste niveau');
-  await expect(page.locator('#full')).toContainText('Eén code voor alles');
+  await expect(page.locator('#full')).toContainText('Eén code voor meerdere apps'); // code-andere-apps 'on': no single app named
   await page.locator('#fullBtn').click();
-  await expect(page.locator('#unlockDialog')).toContainText('opent ook de volledige versie van Bazibo');
+  await expect(page.locator('#unlockDialog')).toContainText('de code opent de puzzels en ook onze andere apps');
+  await expect(page.locator('#unlockDialog')).not.toContainText('Bazibo');
   await page.locator('#codeStart').click();
   await expect(page.locator('#payLink')).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//);
   await expect(page.locator('#payLink')).toHaveAttribute('target', '_blank');

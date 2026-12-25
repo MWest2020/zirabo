@@ -52,7 +52,8 @@ export function appPage(html, file = 'page', csp = APP_CSP) {
 
 /**
  * The app's config: the website's payment link and the comments (which name it) removed, and every
- * 'preview' flag decided: 'on' in a test build (`testFlags`), else 'off'. 'on' and 'off' stay.
+ * 'preview' and 'web' flag decided: 'on' in a test build (`testFlags`), else 'off' ('web' is the website's only:
+ * the store forms still say "no data"). 'on' and 'off' stay.
  */
 export function appConfig(cfg, { testFlags = false } = {}) {
   const strip = (v) => {
@@ -61,10 +62,13 @@ export function appConfig(cfg, { testFlags = false } = {}) {
     return Object.fromEntries(Object.entries(v).filter(([k]) => k !== '_comment').map(([k, x]) => [k, strip(x)]));
   };
   const out = strip(cfg);
-  if (out.platform?.unlock) delete out.platform.unlock.payUrl;
+  if (out.platform?.unlock) {
+    delete out.platform.unlock.payUrl;
+    delete out.platform.unlock.codePage; // westerweel.work/code/ names the websites, which sell the code
+  }
   if (out.platform?.flags) {
     for (const [name, v] of Object.entries(out.platform.flags)) {
-      out.platform.flags[name] = v === 'on' || (v === 'preview' && testFlags) ? 'on' : 'off';
+      out.platform.flags[name] = v === 'on' || ((v === 'preview' || v === 'web') && testFlags) ? 'on' : 'off';
     }
   }
   return out;
@@ -74,7 +78,7 @@ export function appConfig(cfg, { testFlags = false } = {}) {
 export const testFlagsFromEnv = (env = process.env) => env.ZIRABO_TEST_FLAGS === '1';
 
 /** Text that must never be in the app (a way to buy outside Google Play). */
-export const FORBIDDEN = [/buy\.stripe\.com/i];
+export const FORBIDDEN = [/buy\.stripe\.com/i, /westerweel\.work\/(en\/)?code/i];
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {

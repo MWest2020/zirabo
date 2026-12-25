@@ -281,10 +281,10 @@ a.kl-back::before {
    language goes on its own centred row under the levels */
 .kl-switches { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .kl-switches .kl-levels { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; }
-.kl-switches .kw-lang { flex: none; }
+.kl-switches :is(.kw-lang, .bs-switch) { flex: none; }
 /* beside the language the segments share by label, so both fit one row on a phone */
 .kl-switches .kl-levels button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
-.kl-switches .kw-lang button { min-width: 40px; padding: 0 8px; }
+.kl-switches :is(.kw-lang, .bs-switch) button { min-width: 40px; padding: 0 8px; }
 .kl-levels button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 .kl-tick { color: var(--z-good); }
 .kl-levels button[aria-pressed="true"] .kl-tick { color: inherit; }
@@ -334,12 +334,12 @@ a.kl-back::before {
 }
 
 /* the base ring has no weight of its own (:where), so the rules below for a kind of control win */
-:where(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, .kw-cell, .kw-key, .kw-li, .kw-step, .kw-lang button, select, .z-tile):focus-visible {
+:where(a, .kl-btn, .kl-link, .kl-levels button, .sd-cell, .sd-num, .st-cell, .kw-cell, .kw-key, .kw-li, .kw-step, :is(.kw-lang, .bs-switch) button, select, .z-tile):focus-visible {
   outline: 3px solid var(--z-focus);
   outline-offset: 2px;
 }
 /* a segment's ring inside the track; the raised buttons' ring clear of their pressed edge */
-.kl-levels button:focus-visible, .kw-lang button:focus-visible { outline-offset: 1px; }
+.kl-levels button:focus-visible, :is(.kw-lang, .bs-switch) button:focus-visible { outline-offset: 1px; }
 :is(.kl-btn, .kl-back, .kl-icon):focus-visible { outline: 3px solid var(--z-focus); outline-offset: 3px; }
 
 /* the bar under a game: its buttons share the column's width equally, all 48px high */
@@ -1067,6 +1067,280 @@ dialog p { margin: 0 0 10px; }
 .gw-key.gone { background: var(--z-surface-2); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim); opacity: .6; cursor: default; }
 .z-art .a-gw-hole { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
 
+/* ---------- kluis (the codebreaker: 7 or 8 rows of --len places, each place with its own answer) ----------
+   One size (--s, a place) follows the stage: the width decides it on a phone, the height on a wide or a
+   short screen. Since 24 Dec 2026 (Mark: a count of dots not tied to a place was "erg verwarrend") the
+   answer sits on each played symbol, so there is no answer column (--ks-fbw 0). The rows per level come
+   from the page (--ks-rows, and --ks-half for two columns): on a phone on its side they stand as two
+   columns, when that makes the places bigger. */
+.kl[data-game="kluis"] { --ks-g: 6px; --ks-rp: 8px; --ks-fbw: 0; --ks-len: 4; --ks-smax: 64px; --ks-rows: 8; --ks-half: 4; }
+.kl[data-game="kluis"][data-len="5"] { --ks-len: 5; }
+.kl[data-game="kluis"][data-len="6"] { --ks-len: 6; }
+/* a phone: a tighter frame, so six places and their answer keep their size at 360 wide */
+@media (max-width: 599px) {
+  .kl[data-game="kluis"] { --pp: 8px; --ks-g: 5px; --ks-rp: 6px; }
+  /* eight symbols stand as two rows of keys: a little lower each, and the room goes to the board */
+  .kl[data-len="6"] .ks-key { height: calc(var(--z-btn-h, 48px) - 6px); }
+}
+.ks-board {
+  --len: 4;
+  --g: var(--ks-g);
+  --cg: 12px; /* between two columns of rows */
+  --cols: 1;
+  --rows: var(--ks-rows, 8);
+  --fbc: 2; /* the answer's columns */
+  --fbw: var(--ks-fbw); /* the answer's width, in places */
+  --s: min(
+    calc(((var(--bw) - (var(--cols) - 1) * var(--cg)) / var(--cols) - var(--len) * var(--g) - 2 * var(--ks-rp)) / (var(--len) + var(--fbw))),
+    calc((var(--bh) - (var(--rows) - 1) * var(--g) - 10px) / var(--rows)),
+    var(--ks-smax));
+  --m: calc(.4 * var(--s)); /* an answer mark */
+  display: grid;
+  gap: var(--g) var(--cg);
+  padding-block: 5px; /* the row being played stands 5px out of its line */
+  flex: none;
+}
+.kl[data-len="5"] .ks-board, .kl[data-len="6"] .ks-board { --fbc: 3; }
+.ks-row {
+  display: grid;
+  grid-template-columns: repeat(var(--len), var(--s));
+  gap: var(--g);
+  align-items: center;
+  height: var(--s);
+  padding: 0 var(--ks-rp);
+  border-radius: 999px;
+}
+/* a place: a quiet sunk hole; with a symbol in it, a raised chip */
+.ks-slot {
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--z-surface-2);
+  box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1px var(--z-rim);
+}
+.ks-slot.set { background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge); }
+.ks-slot .ks-sym { width: 68%; height: 68%; }
+.ks-row.todo .ks-slot, .ks-row.todo .ks-fb { opacity: .5; }
+/* a played place's answer, on its own symbol (Mark, 24 Dec 2026): never colour alone. Right place: a filled
+   dot in the corner and a green edge; elsewhere in the code: an open ring and an amber edge; not in the
+   code: the symbol faded, no mark */
+.ks-row.played .ks-slot { position: relative; }
+.ks-slot > .ks-m { position: absolute; right: -3%; bottom: -3%; width: 34%; height: 34%; box-sizing: border-box; border-radius: 50%; background: var(--z-surface); }
+.ks-slot.hit { box-shadow: inset 0 0 0 max(3px, calc(.08 * var(--s))) var(--z-good), 0 2px 0 var(--z-edge); }
+.ks-slot.hit > .ks-m { background: var(--z-ink); box-shadow: 0 0 0 2px var(--z-surface); }
+.ks-slot.near { box-shadow: inset 0 0 0 max(2px, calc(.06 * var(--s))) var(--z-ks2), 0 2px 0 var(--z-edge); }
+.ks-slot.near > .ks-m { box-shadow: inset 0 0 0 max(2.5px, calc(.07 * var(--s))) var(--z-ink), 0 0 0 2px var(--z-surface); }
+.ks-slot.miss { background: var(--z-surface-2); box-shadow: inset 0 0 0 1px var(--z-rim); }
+.ks-slot.miss > .ks-sym { opacity: .3; }
+.ks-slot.miss > .ks-m { display: none; }
+/* the row being played: on the soft colour, framed; its empty places open holes, the next one ringed */
+.ks-row.now { height: calc(var(--s) + 10px); margin-block: -5px; background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.ks-row.now .ks-slot { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ks-row.now .ks-slot:not(.set) { background: var(--z-surface); box-shadow: inset 0 2px 3px -1px var(--z-shade), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, var(--z-surface)); }
+.ks-row.now .ks-slot.next { background: var(--z-surface); box-shadow: inset 0 0 0 max(3px, calc(.09 * var(--s))) var(--accent); }
+/* the next place, still empty: a small dot of the colour where the symbol lands */
+.ks-row.now .ks-slot.next:not(.set)::after { content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--accent); }
+.ks-row.now .ks-slot:focus-visible { outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ks-row.now.shake { animation: gw-shake .32s ease; }
+}
+/* the answer: the filled marks first, then the rings, then quiet spots */
+.ks-fb {
+  display: grid;
+  grid-template-columns: repeat(var(--fbc), var(--m));
+  grid-auto-rows: var(--m);
+  place-content: center;
+  place-items: center;
+  gap: calc(.07 * var(--s));
+  height: calc(.97 * var(--s));
+  border-radius: calc(.26 * var(--s));
+  background: var(--z-surface-2);
+  box-shadow: inset 0 0 0 1px var(--z-rim);
+}
+.ks-row.now .ks-fb, .ks-row.todo .ks-fb { background: transparent; box-shadow: inset 0 0 0 1.5px var(--z-line); }
+.ks-m { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.ks-m.on { background: var(--z-ink); }
+/* the legend's "not in the code": a faded chip, as a played symbol fades (no ring, no dot) */
+.ks-legend .ks-m.off { width: 13px; height: 13px; border-radius: 3px; background: var(--z-line-strong); opacity: .45; }
+.ks-m.ring { box-shadow: inset 0 0 0 max(2px, calc(.068 * var(--s))) var(--z-ink); }
+.ks-m.off { width: 26%; height: 26%; min-width: 3px; min-height: 3px; background: var(--z-line-strong); opacity: .7; }
+/* the symbols: a colour and a shape each */
+.ks-sym { display: block; flex: none; }
+.ks-sym .ks-round { stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.ks-sym.s0 { fill: var(--z-ks0); color: var(--z-ks0); } .ks-sym.s1 { fill: var(--z-ks1); color: var(--z-ks1); }
+.ks-sym.s2 { fill: var(--z-ks2); color: var(--z-ks2); } .ks-sym.s3 { fill: var(--z-ks3); color: var(--z-ks3); }
+.ks-sym.s4 { fill: var(--z-ks4); color: var(--z-ks4); } .ks-sym.s5 { fill: var(--z-ks5); color: var(--z-ks5); }
+.ks-sym.s6 { fill: var(--z-ks6); color: var(--z-ks6); } .ks-sym.s7 { fill: var(--z-ks7); color: var(--z-ks7); }
+/* the legend: what a dot and a ring say */
+.ks-legend { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin: 0; color: var(--z-ink-soft); font-size: 15px; font-weight: 600; }
+.ks-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ks-legend .ks-m { flex: none; width: 13px; height: 13px; }
+.ks-legend .ks-m.ring { box-shadow: inset 0 0 0 2.5px var(--z-ink); }
+/* the tray: the symbols as raised keys (one row; eight as two rows of four); one already in the row is faded (1×) */
+.ks-tray { --syms: 6; display: grid; grid-template-columns: repeat(var(--syms), minmax(0, 1fr)); gap: 8px; }
+.kl[data-len="6"] .ks-tray { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ks-key { display: grid; place-items: center; min-width: 0; height: var(--z-btn-h, 48px); padding: 0; border: 0; border-radius: var(--z-radius-s); background: var(--z-surface); box-shadow: var(--z-raised); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ks-key .ks-sym { width: 32px; height: 32px; }
+/* already in the row (1×): the key stays down, its symbol pale but whole */
+.ks-key.used { background: var(--z-surface-2); box-shadow: var(--z-sunk); transform: translateY(2px); }
+.ks-key.used .ks-sym { opacity: .42; }
+.ks-key:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--z-sunk); }
+.ks-key:disabled { cursor: default; opacity: .45; }
+/* crossed out by a long press: the player's note that it is not in the code */
+.ks-key { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ks-key.out .ks-sym { opacity: .3; }
+.ks-key.out::after { content: ""; position: absolute; top: 50%; left: 22%; right: 22%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--z-ink); transform: rotate(-35deg); pointer-events: none; }
+.ks-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: 8px; }
+.ks-tools .kl-btn { min-width: 0; padding: 6px 12px; }
+.ks-tools #tryBtn[data-ready="false"] { opacity: .8; }
+/* the code, shown when the vault stays shut */
+.ks-code { display: inline-flex; gap: 6px; vertical-align: middle; }
+.ks-code .ks-sym { width: 22px; height: 22px; }
+.z-end .ks-end-code .ks-code { gap: 4px; }
+.z-art .a-ks-dial { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.z-art .a-ks0 { fill: var(--z-ks0); } .z-art .a-ks1 { fill: var(--z-ks1); }
+.z-art .a-ks2 { fill: var(--z-ks2); stroke: var(--z-ks2); stroke-width: 2; stroke-linejoin: round; }
+.z-art .a-ks3 { fill: var(--z-ks3); stroke: var(--z-ks3); stroke-width: 1.5; stroke-linejoin: round; }
+/* the wide layout: the stage only as wide as the board's panel, so board and rail stand close together
+   (the place as the height gives it: the level's rows, their gaps, the frame) */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .kl[data-game="kluis"]:is([data-len], :not([data-len])) {
+    /* 7 or 8 rows (since the marks per place): the places may grow, so the board still fills the height */
+    --ks-smax: 88px;
+    --ks-s: min(calc((var(--sh) - 2 * var(--pp) - 4px - (var(--ks-rows) - 1) * var(--ks-g) - 10px) / var(--ks-rows)), var(--ks-smax));
+    --stage: calc(var(--ks-s) * (var(--ks-len) + var(--ks-fbw)) + var(--ks-len) * var(--ks-g) + 2 * var(--ks-rp) + 2 * var(--pp));
+  }
+  .ks-key .ks-sym { width: 36px; height: 36px; }
+  .ks-legend { font-size: 16px; }
+}
+/* a phone on its side: the keys as a slim column of two across with the tools under them, so the board
+   gets the width; and the ten rows as two columns of five where the stage is wide enough for that to
+   make the places bigger (the stage measures itself). No legend here, at any length (at 4 of 6 it
+   squeezed the header off the top of a 360 px high screen); the "?" card has it for all. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kl[data-game="kluis"]:is([data-len], :not([data-len])) { --ls-side: 116px; --ks-g: 5px; --ks-rp: 6px; }
+  .kl[data-game="kluis"] .ks-board { --cg: 10px; }
+  .kl[data-game="kluis"] > .ks-legend { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 4px; font-size: 14px; line-height: 1.35; }
+  .kl[data-game="kluis"] > .ks-legend { display: none; }
+  .kl[data-game="kluis"] > .ks-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .kl[data-game="kluis"] .ks-key { height: 40px; }
+  .kl[data-game="kluis"] > .ks-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .kl[data-game="kluis"] > .ks-tools #tryBtn { grid-column: 1 / -1; padding-inline: 4px; }
+  @container (min-aspect-ratio: 11/10) {
+    .kl[data-len="4"] .ks-board { --cols: 2; --rows: var(--ks-half); grid-auto-flow: column; grid-template-rows: repeat(var(--ks-half), auto); }
+  }
+  @container (min-aspect-ratio: 4/3) {
+    .kl[data-len="5"] .ks-board { --cols: 2; --rows: var(--ks-half); grid-auto-flow: column; grid-template-rows: repeat(var(--ks-half), auto); }
+  }
+  @container (min-aspect-ratio: 31/20) {
+    .kl[data-len="6"] .ks-board { --cols: 2; --rows: var(--ks-half); grid-auto-flow: column; grid-template-rows: repeat(var(--ks-half), auto); }
+  }
+}
+/* ---------- rekenpuzzel (the kakuro kind: white squares to fill, sum squares with a diagonal) ----------
+   The grid is --w squares across and --h down (the sum row and column included); a square's side --cell
+   measures the board (cqw). On a phone the panel's padding is small, so seven squares across (eight with
+   the sums) are 40 px at 360 wide. A sum square is quiet paper tinted with the puzzle's colour, split by
+   a drawn diagonal: the sum down in the lower left, the sum across in the upper right. */
+.kl[data-game="rekenpuzzel"] { --pp: 2px; }
+@media (min-width: 600px) { .kl[data-game="rekenpuzzel"] { --pp: 12px; } }
+.kl-panel > .rk-grid {
+  width: min(var(--bw), calc(var(--bh) * var(--w) / var(--h)), calc(var(--w) * var(--rk-max, 64px)));
+  flex: none;
+  container-type: inline-size;
+}
+.rk-grid {
+  --w: 7;
+  --h: 7;
+  --cell: calc(100cqw / var(--w));
+  display: grid;
+  grid-template-columns: repeat(var(--w), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--h), minmax(0, 1fr));
+  aspect-ratio: var(--w) / var(--h);
+  border: 2px solid var(--z-board-line, var(--z-line-strong));
+  border-radius: var(--z-radius-s);
+  overflow: hidden;
+  background: var(--z-surface);
+}
+.rk-c, .rk-k { position: relative; min-width: 0; min-height: 0; box-shadow: inset -1px -1px 0 var(--z-line); }
+.rk-c {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--z-surface);
+  font-size: max(20px, calc(var(--cell) * .6));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the chosen run a light wash, the chosen square the full soft colour inside a ring */
+.rk-c.run { background: color-mix(in srgb, var(--accent-soft) 55%, var(--z-surface)); }
+.rk-c.sel { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); }
+.rk-c.conflict { color: var(--z-bad); box-shadow: inset 0 0 0 3px var(--z-bad); }
+.rk-c.sel.conflict { box-shadow: inset 0 0 0 3px var(--z-bad); }
+/* a clash reads without the colour too: a folded corner */
+.rk-c.conflict::after {
+  content: "";
+  position: absolute; top: 0; right: 0; width: max(11px, 28%); height: max(11px, 28%);
+  background: linear-gradient(to bottom left, var(--z-bad) 50%, transparent 50.5%);
+}
+.rk-c:focus-visible { outline-offset: -3px; }
+/* pencil marks: nine in a square of 40 px, three rows of a third each */
+.rk-c .sd-notes { position: absolute; inset: 0; width: auto; height: auto; padding: 2px 3px; grid-auto-rows: minmax(0, 1fr); overflow: hidden; font-size: max(10px, calc(var(--cell) * .27)); font-weight: 650; color: var(--z-ink-soft); }
+.rk-c.sel .sd-notes { color: var(--accent-ink); }
+/* a sum square; one without a sum is only paper, a step quieter */
+.rk-k {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 9%, var(--z-surface-2));
+  box-shadow: inset -1px -1px 0 color-mix(in srgb, var(--z-line) 55%, transparent);
+  font-size: max(12px, calc(var(--cell) * .31));
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.01em;
+  color: var(--z-ink);
+  font-variant-numeric: tabular-nums;
+}
+.rk-k.cut { background: color-mix(in srgb, var(--accent) 16%, var(--z-surface-2)); }
+.rk-k.cut::before {
+  content: ""; position: absolute; z-index: 1; left: 0; top: 0; width: 141.5%; height: 1.5px; margin-top: -.75px;
+  background: var(--z-line-strong); transform-origin: 0 50%; transform: rotate(45deg);
+}
+/* each sum owns its half of the square, cut along the diagonal: the number in the half's corner, and a
+   highlight colours the whole half, so a plate never meets the diagonal or the other sum */
+.rk-k span { position: absolute; inset: 0; display: flex; padding: 10% 9%; }
+.rk-k .d { clip-path: polygon(0 0, 0 100%, 100% 100%); align-items: flex-end; justify-content: flex-start; }
+.rk-k .a { clip-path: polygon(0 0, 100% 0, 100% 100%); align-items: flex-start; justify-content: flex-end; }
+/* the sum of the chosen run on the puzzle's colour; a sum that does not hold on red (the line under the board says why in words; a stroke made a 3 read as an 8) */
+.rk-k span.on { background: var(--accent); color: var(--accent-on); }
+.rk-k span.bad { background: var(--z-bad); color: var(--z-surface); }
+/* the line under the board: a hint or what is wrong; else the helper: the sum, its length and the sets.
+   One height for both (two lines of words, or the chips), so the board does not move when they swap. */
+.rk-line { display: flex; align-items: center; justify-content: center; }
+.kl[data-game="rekenpuzzel"] > .kl-status.rk-line { min-height: 2.6em; line-height: 1.3; }
+.rk-line > #status:empty { display: none; }
+.rk-help { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-weight: 600; white-space: nowrap; }
+.rk-help[hidden] { display: none; }
+.rk-help .rk-sum, .rk-help .rk-combo, .rk-help .rk-more { display: inline-grid; place-items: center; height: 30px; border-radius: 9px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.rk-help .rk-sum { min-width: 34px; padding: 0 8px; background: var(--accent); color: var(--accent-on); }
+.rk-help .rk-in { margin-right: 4px; color: var(--z-ink-soft); }
+.rk-help .rk-combo { padding: 0 9px; background: var(--accent-soft); color: var(--accent-ink); letter-spacing: .02em; }
+.rk-help .rk-more { color: var(--z-ink-soft); font-weight: 650; }
+.rk-help .rk-none { color: var(--z-ink-soft); }
+/* the small puzzle on a phone held upright leaves room under the board: taller keys */
+@media (max-width: 599px) and (min-height: 700px) and (orientation: portrait) {
+  .kl[data-game="rekenpuzzel"]:has(.rk-grid[data-shape="6x6"]) > .sd-pad .sd-num { min-height: 60px; font-size: 1.5rem; }
+}
+.z-art .a-rk-line { fill: none; stroke: var(--z-line-strong); stroke-width: 1.6; }
+.z-art .a-rk-sum text { font-size: 8px; font-weight: 750; }
+
 /* ---------- sterren ---------- */
 
 .st-rules { margin: 0; color: var(--z-ink-soft); font-size: .92rem; text-align: center; }
@@ -1159,9 +1433,9 @@ dialog p { margin: 0 0 10px; }
 
 .kw-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .kw-meta .kl-meta { margin: 0; }
-.kw-lang { display: inline-flex; align-items: stretch; gap: 4px; height: var(--z-switch-h, 44px); padding: 4px; border-radius: var(--z-radius); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
-.kw-lang button { min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
-.kw-lang button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
+:is(.kw-lang, .bs-switch) { display: inline-flex; align-items: stretch; gap: 4px; height: var(--z-switch-h, 44px); padding: 4px; border-radius: var(--z-radius); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
+:is(.kw-lang, .bs-switch) button { min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink); font-weight: 700; font-size: 15px; cursor: pointer; }
+:is(.kw-lang, .bs-switch) button[aria-pressed="true"] { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 2px 0 var(--z-edge-primary), 0 4px 10px -6px var(--z-shade); }
 
 /* the grid: its columns and rows from the puzzle (--cols, --rows, kruiswoord-app.js); as big as the
    stage allows, a square at most 64px */
@@ -1850,7 +2124,7 @@ dialog p { margin: 0 0 10px; }
   .gw-key { height: 60px; border-radius: var(--z-radius); font-size: 1.6rem; }
   /* the status line leads the rail's controls: left to breathe */
   .kl[data-game] > .kl-status { min-height: 1.45em; font-size: 1.125rem; }
-  .kl[data-game] :is(.kl-levels button, .kw-lang button) { font-size: 16px; }
+  .kl[data-game] :is(.kl-levels button, :is(.kw-lang, .bs-switch) button) { font-size: 16px; }
   .kl[data-game] .kw-key:not([data-key="back"]) { font-size: 1.2rem; }
   .kl[data-game] .kw-clue { min-height: 64px; }
   .kl[data-game] .kw-clue p { font-size: 1.0625rem; }
@@ -1862,7 +2136,7 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .kl-switches { flex-wrap: nowrap; }
   .kl[data-game] .kw-all[open] > :not(summary) { max-height: 28vh; overflow-y: auto; }
   /* bigger squares where the window has the room */
-  .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; }
+  .kl[data-game] { --kw-cell-max: 84px; --wr-tile-max: 104px; --tw-max: 92px; --kz-max: 460px; --rk-max: 88px; }
   /* a narrow board (Kiezels' tray, Woordraden's rows): the stage only as wide as its panel, so board and
      rail stand close together and the pair in the middle of the window. --sh: the stage's height. */
   .kl[data-game] { --sh: calc(100vh - 104px); }
@@ -2109,8 +2383,8 @@ dialog p { margin: 0 0 10px; }
   }
   .kl[data-game] > .kl-levels[data-open] button, .kl[data-game] > .kl-switches[data-open] .kl-levels button { flex: none; justify-content: flex-start; min-height: 40px; padding: 0 12px; }
   .kl[data-game] > .kl-switches[data-open] > .kl-levels { flex-direction: column; height: auto; width: 100%; }
-  .kl[data-game] > .kl-switches[data-open] > .kw-lang { width: 100%; }
-  .kl[data-game] > .kl-switches[data-open] > .kw-lang button { flex: 1 1 0; }
+  .kl[data-game] > .kl-switches[data-open] > :is(.kw-lang, .bs-switch) { width: 100%; }
+  .kl[data-game] > .kl-switches[data-open] > :is(.kw-lang, .bs-switch) button { flex: 1 1 0; }
 
   /* the bar under the game: a small card that opens from "Meer", beside the rail */
   .kl[data-game] > .kl-more:not([data-open]) { display: none; }
@@ -2135,10 +2409,17 @@ dialog p { margin: 0 0 10px; }
   .kl[data-game] > .kl-more[data-open] > .kl-hint { margin: 0; font-size: 14px; }
 
   /* a game with keys: the status line stays, above the keys */
-  .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"], [data-game="groeiwoord"], [data-game="kruiswoord"], [data-game="woordraden"]) > .kl-status { position: static; width: auto; height: auto; margin: 0 0 var(--gap); overflow: visible; clip: auto; white-space: normal; min-height: 1.3em; font-size: 15px; line-height: 1.3; }
+  .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"], [data-game="rekenpuzzel"], [data-game="groeiwoord"], [data-game="kruiswoord"], [data-game="woordraden"]) > .kl-status { position: static; width: auto; height: auto; margin: 0 0 var(--gap); overflow: visible; clip: auto; white-space: normal; min-height: 1.3em; font-size: 15px; line-height: 1.3; }
   .kl[data-game] > .kl-status:empty { min-height: 0; margin: 0; }
   /* Sudoku: the board a square as high as the stage, the digits as a pad of three by three beside it */
-  .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"]) { --ls-side: minmax(132px, 200px); }
+  .kl[data-game]:is([data-game="sudoku"], [data-game="trapjes"], [data-game="rekenpuzzel"]) { --ls-side: minmax(132px, 200px); }
+  /* Rekenpuzzel: the helper in the narrow column takes two rows of smaller chips (the sum and its length,
+     then the sets); the line keeps that height, so the digits below it do not move */
+  .kl[data-game="rekenpuzzel"] > .kl-status.rk-line { min-height: 56px; }
+  .rk-help { flex-wrap: wrap; gap: 4px; font-size: 14px; }
+  .rk-help .rk-sum, .rk-help .rk-combo, .rk-help .rk-more { height: 26px; border-radius: 8px; }
+  .rk-help .rk-sum { min-width: 30px; padding: 0 6px; }
+  .rk-help .rk-combo { padding: 0 6px; letter-spacing: 0; }
   .kl[data-game] > .sd-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .kl[data-game] > .sd-pad .sd-num { grid-column: auto; min-height: 50px; font-size: 1.4rem; border-radius: var(--z-radius-s); }
   .kl[data-game="trapjes"] > .sd-pad, .kl[data-game="trapjes"] > .sd-pad[data-n] { --pad-n: 3; }
@@ -2265,6 +2546,339 @@ dialog p { margin: 0 0 10px; }
   .dm-main > .dm-you { flex-direction: row; align-content: flex-end; }
 }
 
+/* ---------- Schaak (flag 'schaak', 'preview'; Mark, 24 Dec 2026) ----------
+   A calm board in two tones of the game's wine red (not a tournament green or wood), Cortibo's own pieces
+   (schaak-pieces.js): each one silhouette with one outline around it and one mark at most. In the dark theme too
+   the light squares are the lighter tone (h1 is a light square), and the black pieces get a light outline.
+   Coordinates in the game's ink on both tones (sized from the board, with a floor), tight in their corners: the
+   pieces stand a little low and on a narrow foot so that they leave both free. A picked piece's squares get a
+   dot, a capture a ring behind the piece; the last move is tinted honey, a king in check glows, the hint is an
+   arrow. The two sides above and under the board: who, whose turn, what each has taken. */
+[data-game="schaak"] {
+  --sk-light: color-mix(in srgb, var(--accent-soft) 50%, #fbf6ee);
+  --sk-dark: color-mix(in srgb, var(--accent) 42%, #efe4dc);
+  --sk-coord: var(--accent-ink);
+  --sk-white: #fffdf8;
+  --sk-white-line: #1b1d28;
+  --sk-black: #2a2f42;
+  --sk-black-line: #0b0d14;
+  --sk-black-mark: #efe8da;
+  /* black off the board (the side dots, the taken minis): in the dark theme the board's near-black would sink
+     into the page and leave only the light outline, a hollow piece that reads as white (24 Dec 2026) */
+  --sk-black-solo: var(--sk-black);
+  /* the picked-up piece's square: green, apart from the gold last move and the blue hint (blue on the wine
+     board read as lavender, 24 Dec 2026) */
+  --sk-sel: #3f9a62;
+  --sk-side-h: 26px;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; --sk-black-solo: #545b78; }
+}
+:where(:root[data-theme="dark"]) [data-game="schaak"] { --sk-light: color-mix(in srgb, var(--accent) 42%, #3b3339); --sk-dark: color-mix(in srgb, var(--accent-soft) 80%, #2b2730); --sk-coord: #fbdde2; --sk-black: #1c2030; --sk-black-line: #d6cdbf; --sk-black-solo: #545b78; }
+.sk-main { gap: 6px; }
+.kl-panel > .sk-board {
+  width: min(var(--bw), calc(var(--bh) - 2 * (var(--sk-side-h) + 6px)), 760px);
+  flex: none;
+  container-type: inline-size;
+}
+.sk-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-ink) 55%, var(--z-surface));
+}
+.sk-sq { position: relative; display: block; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--sk-light); font: inherit; color: var(--sk-coord); cursor: pointer; }
+.sk-sq.sk-d { background: var(--sk-dark); }
+/* two quick taps (a piece, then its square) are two moves, never a double-tap zoom */
+.sk-board, .sk-sq { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sk-sq:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; z-index: 4; }
+.sk-sq.last { background: color-mix(in srgb, #f3cf6b 55%, var(--sk-light)); }
+.sk-sq.sk-d.last { background: color-mix(in srgb, #e8b23c 55%, var(--sk-dark)); }
+.sk-sq.sel { background: color-mix(in srgb, var(--sk-sel) 55%, var(--sk-light)); }
+.sk-sq.sk-d.sel { background: color-mix(in srgb, var(--sk-sel) 55%, var(--sk-dark)); }
+.sk-sq.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-light)); }
+.sk-sq.sk-d.hint { background: color-mix(in srgb, var(--z-focus) 30%, var(--sk-dark)); }
+.sk-sq.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-dark); }
+.sk-sq.sk-l.check { background: radial-gradient(circle, #e23b3b 0 30%, color-mix(in srgb, #e23b3b 50%, transparent) 55%, transparent 72%), var(--sk-light); }
+/* where the picked piece may go: a dot; a piece it may take: a ring around it */
+.sk-sq.target::before, .sk-sq.cap::before { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 50%; pointer-events: none; z-index: 3; }
+.sk-sq.target::before { width: 28%; height: 28%; background: var(--accent-ink); box-shadow: 0 0 0 2px var(--z-surface); }
+.sk-sq.cap::before { z-index: 1; width: 92%; height: 92%; box-shadow: inset 0 0 0 calc(1.5px + .45cqw) var(--accent-ink), 0 0 0 1.5px var(--z-surface); }
+/* the coordinates: the rank in the top left of the left column, the file in the bottom right of the foot row */
+.sk-rank, .sk-file { position: absolute; z-index: 1; font-size: clamp(12px, 3.3cqw, 17px); font-weight: 750; line-height: 1; pointer-events: none; font-variant-numeric: tabular-nums; }
+.sk-rank { top: 2px; left: 2px; }
+.sk-file { right: 2px; bottom: 1px; }
+/* a piece: the square less a margin, above the coordinates; it stands a little low, which keeps the corner of the
+   rank's digit free (a piece's foot is narrow enough to leave the file's letter free) */
+.sk-p { position: absolute; inset: 9% 6% 3%; z-index: 2; pointer-events: none; }
+.sk-p:empty { display: none; }
+/* the edge squares carry a coordinate (12 px at least): their piece steps aside from it, so on a small board (a
+   phone, upright or on its side: 35 to 41 px squares) the digit never grazes the piece; a1 (both) is drawn a little
+   smaller. A big board has room enough: its pieces stay centred */
+@container (max-width: 440px) {
+  .sk-sq:has(> .sk-rank) > .sk-p { inset: 10% 0 3% 18%; }
+  .sk-sq:has(> .sk-file) > .sk-p { inset: 9% 16% 3% 0; }
+  .sk-sq:has(> .sk-rank):has(> .sk-file) > .sk-p { inset: 16% 10% 3% 14%; }
+}
+.sk-pc, .sk-mini { display: block; width: 100%; height: 100%; overflow: visible; }
+.sk-pc .pb, .sk-mini .pb { stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+.sk-pc .pd, .sk-mini .pd { fill: none; stroke-width: 5.5; stroke-linecap: round; }
+.sk-white .pb { fill: var(--sk-white); stroke: var(--sk-white-line); }
+.sk-white .pd { stroke: var(--sk-white-line); }
+.sk-white .pe { fill: var(--sk-white-line); stroke: none; }
+.sk-black .pb { fill: var(--sk-black); stroke: var(--sk-black-line); }
+.sk-black .pd { stroke: var(--sk-black-mark); }
+.sk-black .pe { fill: var(--sk-black-mark); stroke: none; }
+.sk-mini.sk-black .pb { fill: var(--sk-black-solo); }
+.sk-sq.sel .sk-p { transform: translateY(-4%); transition: transform .12s ease; }
+@media (prefers-reduced-motion: reduce) { .sk-sq.sel .sk-p { transform: none; transition: none; } }
+/* the hint: an arrow over the squares */
+.sk-arrow { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.sk-arrow .sk-shaft { fill: none; stroke: color-mix(in srgb, var(--z-focus) 85%, transparent); stroke-width: 18; stroke-linecap: round; }
+.sk-arrow .sk-head { fill: color-mix(in srgb, var(--z-focus) 85%, transparent); }
+/* the two sides, above and under the board: who, whose turn, what each has taken */
+.sk-side { display: flex; align-items: center; gap: 8px; width: 0; min-width: 100%; height: var(--sk-side-h); margin: 0; font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; }
+.sk-side .sk-who { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.sk-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sk-white-line); }
+.sk-dot.sk-w { background: var(--sk-white); }
+.sk-dot.sk-b { background: var(--sk-black-solo); box-shadow: inset 0 0 0 1.5px var(--sk-black-line); }
+.bs-switch .sk-dot { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.bs-switch button { display: inline-flex; align-items: center; justify-content: center; }
+.sk-taken { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; color: var(--z-ink-soft); }
+.sk-mini { flex: none; width: 17px; height: 17px; margin-left: -6px; }
+.sk-mini:first-child { margin-left: 0; }
+.sk-lead { margin-left: 6px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the board turned: the computer's side at the foot */
+.sk-main[data-flip] > .sk-them { order: 3; }
+.sk-main[data-flip] > .sk-board { order: 2; }
+.sk-main[data-flip] > .sk-you { order: 1; }
+/* the promotion choice: four pieces in a card over the board */
+.sk-promo { position: absolute; top: 50%; left: 50%; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: var(--z-radius); background: var(--z-surface); box-shadow: 0 0 0 1px var(--z-rim), 0 14px 30px -10px var(--z-shade); transform: translate(-50%, -50%); }
+.sk-promo[hidden] { display: none; }
+.sk-promo-btn { width: 56px; height: 56px; padding: 4px; border: 0; border-radius: var(--z-radius-s); background: color-mix(in srgb, var(--accent-soft) 60%, var(--z-surface)); cursor: pointer; }
+.sk-promo-x { width: 44px; height: 56px; border: 0; border-radius: var(--z-radius-s); background: transparent; color: var(--z-ink-soft); font: inherit; font-size: 26px; cursor: pointer; }
+.sk-promo button:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 1px; }
+/* the move list: folded under the tools, the last move in its summary */
+.sk-moves { border-radius: var(--z-radius); background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim); }
+.sk-moves summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: var(--z-radius); font-size: 15px; font-weight: 650; cursor: pointer; list-style: none; }
+.sk-moves summary::-webkit-details-marker { display: none; }
+.sk-moves summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.sk-moves[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.sk-moves summary:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.sk-moves-last { margin-left: auto; color: var(--z-ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 2px 16px; max-height: 30vh; margin: 0; padding: 2px 14px 12px; overflow-y: auto; list-style: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sk-list li { display: grid; grid-template-columns: 2.4em 1fr 1fr; gap: 4px; padding: 3px 0; }
+.sk-list .sk-no { color: var(--z-ink-soft); }
+.kl[data-done] .sk-moves:not([open]) .sk-moves-last { color: var(--z-ink); }
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  [data-game="schaak"] { --sk-side-h: 32px; }
+  .sk-side { font-size: 17px; }
+  .sk-mini { width: 20px; height: 20px; }
+  .kl[data-game="schaak"] .sk-moves { box-shadow: inset 0 0 0 1px var(--z-rim); }
+}
+/* Schaak's drawing (home tile, how-to card): a knight and its eight squares */
+.z-art .a-sk-sq { fill: var(--accent-mark); }
+.z-art .a-sk-dot { fill: var(--accent); }
+.z-art .a-sk-n { fill: var(--z-ink); }
+/* Schaak on a phone on its side: the board as high as the panel, the two sides in a narrow column beside it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sk-main { display: grid; grid-template-columns: auto 118px; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
+  .kl-panel.sk-main > .sk-board { grid-column: 1; grid-row: 1 / 3; width: min(var(--bh), calc(var(--bw) - 128px)); }
+  .sk-main > .sk-them { grid-column: 2; grid-row: 1; align-self: start; }
+  .sk-main > .sk-you { grid-column: 2; grid-row: 2; align-self: end; }
+  .sk-main[data-flip] > .sk-them { grid-row: 2; align-self: end; }
+  .sk-main[data-flip] > .sk-you { grid-row: 1; align-self: start; }
+  .sk-main > .sk-side { flex-wrap: wrap; align-content: flex-start; width: auto; min-width: 0; height: auto; gap: 6px 8px; font-size: 14px; line-height: 1.2; white-space: normal; }
+  .sk-main > .sk-side .sk-taken { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; }
+  .sk-main > .sk-you { align-content: flex-end; }
+}
+
+/* ---------- Backgammon (flag 'backgammon', 'preview'; Mark, 24 Dec 2026) ----------
+   The board is drawn in pixels for its box (backgammon-app.js, geometry): lying on a wide stage, upright on a
+   phone (the points become rows a thumb can tap; your home stays at the bottom right). Points as slender tapers
+   in two quiet tones of the game's plum, the bar between the halves, a tray beside each home for the checkers
+   borne off (as slices, with their count). Flat checkers with a ring, light ones yours. Our own dice, in the band
+   between the rows: yours on the right, the computer's on the left; a used die dims. A chosen checker's targets:
+   a ghost where it lands and the point lit. A tap target is a point's whole half of the board. */
+[data-game="backgammon"] {
+  --bg-plum: #783383;
+  --bg-plum-deep: #4d1d56;
+  --bg-light: #fffdf8;
+  --bg-light-well: #f3ebdc;
+  --bg-light-dish: #d5c9b4;
+  --bg-light-edge: #c4baa7;
+  --bg-dark: #2f2842;
+  --bg-dark-well: #221c31;
+  --bg-dark-dish: #0e0b17;
+  --bg-dark-edge: #08090f;
+  --bg-dark-bead: #dcc6e2;
+  --bg-line: #151927;
+  --bg-cpu-line: #0b0a12;
+  --bg-hit: #b3261e;
+  --bg-frame: color-mix(in srgb, var(--accent) 24%, #ebe2d3);
+  --bg-field: color-mix(in srgb, var(--accent) 4%, #fbf7ee);
+  --bg-a: color-mix(in srgb, var(--accent) 50%, #fbf7ee);
+  --bg-b: color-mix(in srgb, var(--accent) 15%, #e9dfce);
+  --bg-well: color-mix(in srgb, var(--accent-ink) 13%, #f1e9dc);
+  --bg-groove: color-mix(in srgb, var(--accent-ink) 22%, #f1e9dc);
+  --bg-lit: color-mix(in srgb, var(--accent) 7%, #ffffff);
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) [data-game="backgammon"] { --bg-frame: color-mix(in srgb, var(--accent) 16%, #2b2731); --bg-field: color-mix(in srgb, var(--accent) 5%, #1a181f); --bg-a: color-mix(in srgb, var(--accent) 40%, #1f1c25); --bg-b: color-mix(in srgb, var(--accent) 14%, #37323d); --bg-well: color-mix(in srgb, var(--accent) 6%, #131117); --bg-groove: color-mix(in srgb, var(--accent) 16%, #24212a); --bg-lit: color-mix(in srgb, var(--accent) 26%, #1a181f); --bg-dark: #2d2640; --bg-dark-well: #201a2f; --bg-dark-dish: #0d0a15; --bg-dark-edge: #cfc3dc; --bg-cpu-line: #cfc3dc; --bg-hit: #ff9d8a; }
+}
+:where(:root[data-theme="dark"]) [data-game="backgammon"] { --bg-frame: color-mix(in srgb, var(--accent) 16%, #2b2731); --bg-field: color-mix(in srgb, var(--accent) 5%, #1a181f); --bg-a: color-mix(in srgb, var(--accent) 40%, #1f1c25); --bg-b: color-mix(in srgb, var(--accent) 14%, #37323d); --bg-well: color-mix(in srgb, var(--accent) 6%, #131117); --bg-groove: color-mix(in srgb, var(--accent) 16%, #24212a); --bg-lit: color-mix(in srgb, var(--accent) 26%, #1a181f); --bg-dark: #2d2640; --bg-dark-well: #201a2f; --bg-dark-dish: #0d0a15; --bg-dark-edge: #cfc3dc; --bg-cpu-line: #cfc3dc; --bg-hit: #ff9d8a; }
+.kl[data-game="backgammon"] .kl-panel.bg-main { --pp: 8px; gap: 0; }
+.kl-panel > .bg-board { position: relative; flex: none; }
+/* a phone held upright: tighter rows, so a point (a row of the board) is 40 px or more at 360x780 */
+@media (max-width: 959px) and (orientation: portrait) { .kl[data-game="backgammon"] { --gap: 10px; } .kl[data-game="backgammon"] > .bg-turn { min-height: 36px; } }
+/* the line between the pips: two lines at most, so a longer one never pushes the board (its rows stay 40 px) */
+@media (max-width: 959px) and (orientation: portrait) { .kl[data-game="backgammon"] > .bg-turn > .kl-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.4em; overflow: hidden; font-size: 14px; line-height: 1.2; } }
+.bg-main[data-orient="port"] > .bg-board, .bg-main:not([data-orient]) > .bg-board { width: min(var(--bw), calc(var(--bh) * .8)); height: min(var(--bh), calc(var(--bw) * 2.1)); }
+.bg-main[data-orient="land"] > .bg-board { width: min(var(--bw), calc(var(--bh) * 1.75)); height: min(var(--bh), calc(var(--bw) / 1.25)); }
+/* a phone on its side: the board lies as wide as the stage lets it (wider points to tap; the height is the limit) */
+@media (orientation: landscape) and (max-height: 500px) { .bg-main[data-orient="land"] > .bg-board { width: min(var(--bw), calc(var(--bh) * 2)); height: min(var(--bh), calc(var(--bw) / 1.6)); } }
+.bg-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.bg-hits { position: absolute; inset: 0; }
+.bg-hit { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bg-board, .bg-hit { touch-action: manipulation; }
+.bg-hit:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+.bg-frame { fill: var(--bg-frame); stroke: color-mix(in srgb, var(--accent-ink) 50%, var(--z-surface)); stroke-width: 1.5; }
+.bg-field { fill: var(--bg-field); }
+.bg-bar { fill: color-mix(in srgb, var(--accent-ink) 26%, var(--bg-frame)); }
+/* a tray: a well in the frame, a groove for each of the fifteen checkers, the count at its inner end */
+.bg-tray { fill: var(--bg-well); stroke: color-mix(in srgb, var(--accent-ink) 34%, var(--bg-frame)); stroke-width: 1; }
+.bg-groove { fill: var(--bg-groove); }
+.bg-tray.go { fill: var(--bg-lit); stroke: var(--accent-ink); stroke-width: 2; }
+.bg-pt.a { fill: var(--bg-a); }
+.bg-pt.b { fill: var(--bg-b); }
+/* where the computer last landed: the point keeps its tone, a dotted line round it */
+.bg-pt.last { stroke: color-mix(in srgb, var(--accent-ink) 80%, transparent); stroke-width: 1.6; stroke-dasharray: .1 4.6; stroke-linecap: round; }
+/* a point the chosen checker may go to: lit (the lightest tone on the board), a line in the game's ink */
+.bg-pt.go { fill: var(--bg-lit); stroke: var(--accent-ink); stroke-width: 1.75; stroke-dasharray: none; stroke-linejoin: round; }
+/* a checker: a flat disc on a thin edge, dished, a bead in the middle (yours a plum bead, the computer's an
+   open ring); it slides when it moves. One you can move: a plum line round the well; the chosen one: the well plum. */
+.bg-ck { transition: transform .22s ease, opacity .22s ease; }
+.bg-ck.you { --top: var(--bg-light); --edge: var(--bg-light-edge); --well: var(--bg-light-well); --dish: var(--bg-light-dish); --line: var(--bg-line); }
+.bg-ck.cpu { --top: var(--bg-dark); --edge: var(--bg-dark-edge); --well: var(--bg-dark-well); --dish: var(--bg-dark-dish); --line: var(--bg-cpu-line); }
+.bg-top { fill: var(--top); stroke: var(--line); stroke-width: 1.5; }
+.bg-edge { fill: var(--edge); stroke: var(--line); stroke-width: 1.5; }
+.bg-well { fill: var(--well); stroke: none; transition: fill .15s ease; }
+.bg-dish { fill: var(--dish); transition: fill .15s ease; }
+.bg-ck.you .bg-ring { fill: var(--bg-plum); stroke: none; }
+.bg-ck.cpu .bg-ring { fill: none; stroke: var(--bg-dark-bead); stroke-width: 1.6; }
+.bg-ck.can .bg-well { stroke: var(--bg-plum); stroke-width: 2; }
+.bg-ck.can .bg-dish { fill: none; }
+.bg-ck.sel .bg-top { stroke: var(--accent-ink); stroke-width: 3; }
+.bg-ck.sel .bg-well { fill: var(--bg-plum); }
+.bg-ck.sel .bg-dish { fill: var(--bg-plum-deep); }
+.bg-ck.sel .bg-ring { fill: var(--bg-light); }
+.bg-ck.gone { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .bg-ck { transition: none; } }
+.bg-count, .bg-traycount { font-weight: 750; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bg-count.you { fill: var(--bg-plum-deep); }
+.bg-count.cpu { fill: #f4eefb; }
+.bg-count.sel { fill: var(--bg-light); }
+.bg-ck.num .bg-ring { visibility: hidden; }
+.bg-traycount { fill: var(--z-ink); }
+.bg-traycount.none { fill: var(--z-ink-soft); }
+.bg-slice.you { fill: var(--bg-light); stroke: var(--bg-line); stroke-width: 1; }
+.bg-slice.cpu { fill: var(--bg-dark); stroke: var(--bg-cpu-line); stroke-width: 1; }
+/* where the chosen checker may land: a dashed ring with a dot; on a blot of the other side a closed ring
+   round that checker and a cross over it */
+.bg-ghost { fill: color-mix(in srgb, var(--bg-lit) 70%, transparent); stroke: var(--accent-ink); stroke-width: 2; stroke-dasharray: 4 3.4; stroke-linecap: round; pointer-events: none; }
+.bg-ghost-dot { fill: var(--accent-ink); pointer-events: none; }
+.bg-ghost.off { stroke-dasharray: none; stroke-width: 1.5; fill: var(--accent-ink); }
+.bg-ghost.hit { fill: none; stroke: var(--bg-hit); stroke-width: 3; stroke-dasharray: none; }
+.bg-cross { fill: none; stroke: var(--bg-hit); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.bg-cross.under { stroke: var(--bg-lit); stroke-width: 6.5; }
+/* the dice: a rounded tile on an edge like the buttons; a used one lies pressed down and dims */
+.bg-die-top { stroke: var(--bg-line); stroke-width: 1.5; }
+.bg-die-edge { stroke: var(--bg-line); stroke-width: 1.5; }
+.bg-die.you .bg-die-top { fill: var(--bg-light); }
+.bg-die.you .bg-die-edge { fill: var(--bg-light-edge); }
+.bg-die.you .bg-pip { fill: var(--bg-plum-deep); }
+.bg-die.cpu .bg-die-top { fill: var(--bg-dark); stroke: var(--bg-cpu-line); }
+.bg-die.cpu .bg-die-edge { fill: var(--bg-dark-dish); stroke: var(--bg-cpu-line); }
+.bg-die.cpu .bg-pip { fill: #f4eefb; }
+.bg-die.used { opacity: .42; }
+.bg-die.used .bg-die-edge { visibility: hidden; }
+/* the doubling cube: a block in the game's plum with its value in light, a fine line inside its face (so it is
+   never read as a die: those are light or dark, with pips), on the bar: in the middle, or at its owner's edge.
+   The same block for both sides: where it stands says whose it is. A ring round it while you may double. */
+.bg-cube-top { fill: var(--bg-plum); stroke: var(--bg-cpu-line); stroke-width: 1.5; }
+.bg-cube-edge { fill: var(--bg-plum-deep); stroke: var(--bg-cpu-line); stroke-width: 1.5; }
+.bg-cube-inset { fill: none; stroke: var(--bg-light); stroke-width: 1; opacity: .34; pointer-events: none; }
+.bg-cube-n { fill: var(--bg-light); font-weight: 800; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bg-cube-halo { display: none; fill: none; stroke: var(--accent-ink); stroke-width: 2; pointer-events: none; }
+.bg-cube.can .bg-cube-halo { display: block; }
+/* the computer's double: its cube lit on the bar, the question in the line, Aannemen and Weigeren in place of the
+   tools (the same height, so nothing moves; the board stays in view to decide on) */
+.bg-cube.offer .bg-cube-halo { display: block; stroke-width: 3; animation: bg-cube-ask 1.6s ease-in-out infinite; }
+@keyframes bg-cube-ask { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bg-cube.offer .bg-cube-halo { animation: none; } }
+.bg-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bg-answer > .kl-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; height: var(--z-btn-h); padding: 2px 8px; line-height: 1.15; }
+.bg-answer b { font-size: 16px; font-weight: 750; }
+.bg-answer small { font-size: 13px; font-weight: 600; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kl[data-game="backgammon"][data-answer] > .sd-tools { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .bg-answer { grid-template-columns: 1fr; gap: 6px; }
+  .kl[data-game="backgammon"][data-answer] > .sd-tools { display: flex; }
+}
+/* the hint: arrows from the checker to where it lands */
+.bg-shaft { fill: none; stroke: color-mix(in srgb, var(--z-focus) 85%, transparent); stroke-linecap: round; pointer-events: none; }
+.bg-head { fill: color-mix(in srgb, var(--z-focus) 85%, transparent); pointer-events: none; }
+/* under the board: the computer's pips, the line, your pips */
+.bg-turn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; }
+.bg-turn > .kl-status { min-height: 0; font-size: 15px; line-height: 1.25; }
+.bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bs-cell b { font-size: 16px; font-weight: 750; }
+.bs-chip { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--bg-line, var(--z-ink)); }
+.bs-chip.light { background: var(--bg-light, #fffdf8); }
+.bs-chip.dark { background: var(--bg-dark, #2a2438); box-shadow: inset 0 0 0 1.5px var(--bg-cpu-line, var(--z-ink)); }
+/* the throw button: "Gooi", then "Klaar"; wider than the tools beside it */
+.sd-tools > .bg-roll { display: inline-flex; align-items: center; justify-content: center; gap: 8px; grid-column: span 2; min-width: 0; padding: 0 12px; font-weight: 750; }
+.sd-tools > .bg-roll .kl-ico { flex: none; width: 22px; height: 22px; }
+.sd-tools > .bg-roll[data-ready="false"]:disabled { opacity: .55; }
+/* the end card: every throw of the match, both sides */
+/* with the throws open the card may be taller than the board: it scrolls inside the panel, from its top */
+.kl[data-game="backgammon"] .z-end:has(.bg-throws[open]) { justify-content: flex-start; overflow-y: auto; }
+.bg-throws { width: 100%; margin: 6px 0 2px; text-align: left; }
+.bg-throws summary { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+.bg-throws-sum { margin: 0 0 6px; font-size: 14px; color: var(--z-ink-soft); text-align: center; }
+.bg-throws-list { display: flex; flex-wrap: wrap; gap: 4px 6px; max-height: min(18vh, 112px); margin: 0; padding: 0 2px 4px; overflow-y: auto; list-style: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.bg-throws-list li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 999px; background: var(--z-surface-2); }
+.bg-throws-list .bs-chip { width: 11px; height: 11px; }
+.bg-throws-list .bg-throws-game { flex: 1 0 100%; padding: 4px 0 0; background: none; font-weight: 700; }
+/* Backgammon's drawing (home tile, how-to card): two dice and an arrow along the points */
+.z-art .a-bg-pt { fill: var(--accent-mark, var(--accent)); }
+.z-art .a-bg-die { fill: var(--z-surface); stroke: var(--z-ink); stroke-width: 3; }
+.z-art .a-bg-pip { fill: var(--z-ink); }
+.z-art .a-bg-arrow { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.z-art .a-bg-ck { fill: var(--z-surface); stroke: var(--z-ink); stroke-width: 2.6; }
+.z-art .a-bg-ck.dk { fill: var(--z-ink); }
+.z-art .a-bg-bead { fill: var(--accent); }
+.z-art .a-bg-bead.dk { fill: none; stroke: var(--z-surface); stroke-width: 1.4; }
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  /* a lying board is wider than the square stage of the other games */
+  .kl[data-game="backgammon"] { --stage: min(calc(var(--sh) * 1.4), calc(100vw - var(--rail) - 112px), 1040px); }
+  .kl[data-game="backgammon"] .kl-panel.bg-main { --pp: 14px; }
+  .bg-turn { min-height: 48px; }
+  .bg-turn > .kl-status { font-size: 1.0625rem; }
+  .bs-cell { min-height: 44px; font-size: 15px; }
+  .bs-cell b { font-size: 18px; }
+}
+/* a phone on its side: the pips and the line in the column beside the board, one under the other */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kl[data-game="backgammon"] { --ls-side: 118px; }
+  .kl[data-game="backgammon"] > .bg-turn { grid-template-columns: 1fr; justify-items: stretch; gap: 6px; }
+  .kl[data-game="backgammon"] > .bg-turn > .kl-status { order: 3; font-size: 14px; }
+  .kl[data-game="backgammon"] > .bg-turn > #youPips { order: 2; }
+  .kl[data-game="backgammon"] > .sd-tools > .bg-roll { padding: 0; }
+  .kl[data-game="backgammon"] > .sd-tools > .bg-roll .bg-roll-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* ---------- focus: while a game is played, only the game (Mark, 22 Dec 2026; flag 'focus', shell.js) ----------
    In play the page shows the header (back, name, timer, "?", the menu button), the board and the game's own
    controls. The level switch, the line above the board and the bar under the game wait in the menu; when the
@@ -2317,7 +2931,7 @@ dialog.z-menu {
 .z-menu-body > .kl-switches { justify-content: stretch; }
 .z-menu-body > .kl-switches > .kl-levels { flex: 1 1 100%; }
 .z-menu-body > .kl-more { padding-top: 0; }
-.z-menu-body .kl-levels button, .z-menu-body .kw-lang button { min-height: 44px; }
+.z-menu-body .kl-levels button, .z-menu-body :is(.kw-lang, .bs-switch) button { min-height: 44px; }
 .z-menu-body > .kl-more > :is(.kl-btn, select) { min-height: 48px; }
 .z-menu-links { display: flex; justify-content: center; gap: 16px; margin: 14px 0 0; }
 .z-menu-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--z-ink); text-decoration-line: underline; text-decoration-color: var(--z-line-strong); text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }

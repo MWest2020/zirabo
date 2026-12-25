@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schaak · Cortibo</title>
+  <meta name="description" content="Schaak tegen de computer.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <script type="module" src="/js/klassiek/schaak-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="schaak">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#schaak"/></svg>
+      <h1>Schaak</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd">0:00</span>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Computer" id="levels"></div>
+      <div class="bs-switch" role="group" aria-label="Speel als" id="sides">
+        <button type="button" data-side="w" aria-pressed="true"><span class="sk-dot sk-w" aria-hidden="true"></span>Wit</button>
+        <button type="button" data-side="b" aria-pressed="false"><span class="sk-dot sk-b" aria-hidden="true"></span>Zwart</button>
+      </div>
+    </div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="kl-panel sk-main" id="panel">
+        <p class="sk-side sk-them" id="them"><span class="sk-dot" id="themDot" aria-hidden="true"></span><span class="sk-who" id="themName">Computer</span><span class="dm-turn" id="thinking" hidden>denkt na<span class="dm-dots" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="sk-taken" id="themTaken"></span></p>
+        <div class="sk-board" id="board" role="grid" aria-label="Schaakbord. Pijltjes kiezen een veld, Enter of spatie pakt een stuk of zet het neer, Escape laat los."></div>
+        <p class="sk-side sk-you" id="you"><span class="sk-dot" id="youDot" aria-hidden="true"></span><span class="sk-who" id="youName">Jij</span><span class="dm-turn" id="yourTurn" hidden>aan zet</span><span class="sk-taken" id="youTaken"></span></p>
+        <div class="sk-promo" id="promo" role="dialog" aria-label="Kies een stuk" hidden></div>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <p class="sr-only" id="say" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" data-label="Ongedaan maken">↶ Ongedaan</button>
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint" data-label="Hint">Hint</button>
+      <button type="button" class="kl-btn" id="flipBtn" data-icon="turn" data-label="Draai bord" aria-pressed="false">Draai bord</button>
+      <button type="button" class="kl-btn" id="resignBtn" data-icon="flag" data-label="Opgeven" aria-pressed="false">Opgeven</button>
+    </div>
+    <details class="sk-moves" id="moves">
+      <summary><span class="sk-moves-name">Zetten</span> <span class="sk-moves-last" id="movesLast"></span></summary>
+      <ol class="sk-list" id="moveList" aria-label="Zetten"></ol>
+    </details>
+    <section class="kl-more" id="more" aria-label="Meer spellen"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Schaak heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

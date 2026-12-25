@@ -76,6 +76,24 @@ def open_edit(s):
     return ok(r)["id"]
 
 
+IN_REVIEW = 4
+
+
+def commit(s, edit, not_for_review=False):
+    """Commits the edit, never cancelling a review (ERROR_IF_IN_REVIEW). Exit 4 when Play still has
+    changes in review (CHANGES_ALREADY_IN_REVIEW): nothing changed, try again later."""
+    params = dict(COMMIT_PARAMS)
+    if not_for_review:
+        params["changesNotSentForReview"] = "true"
+    r = s.post(f"{API}/edits/{edit}:commit", params=params, timeout=300)
+    if r.status_code == 400 and ("CHANGES_ALREADY_IN_REVIEW" in r.text or "changes in review" in r.text):
+        print("Play: earlier changes are still in review; nothing committed (try again once that review is done)", file=sys.stderr)
+        sys.exit(IN_REVIEW)
+    if r.status_code == 400 and "changesNotSentForReview" in r.text:
+        print("Play cannot send these changes for review by itself: run again with --not-for-review", file=sys.stderr)
+    return ok(r)
+
+
 def highest_code(s, edit):
     codes = [int(b["versionCode"]) for b in ok(s.get(f"{API}/edits/{edit}/bundles", timeout=120)).get("bundles", [])]
     for t in ok(s.get(f"{API}/edits/{edit}/tracks", timeout=120)).get("tracks", []):

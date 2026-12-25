@@ -7,7 +7,7 @@ import {
 } from './platform.js';
 import {
   $, h, loadJson, openUnlock, startUnlock, watchUnlockLink, showLinkResult, openCodeCard, runStore,
-  wordingLine, forgetText, kissOn, markKiss,
+  wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE, ONE_CODE_SETTINGS, OTHER_APPS_TIP,
 } from './shell.js';
 import { countLine } from './devices.js';
 import { startLang, tx, lang, keptLang, saveLang } from './lang.js';
@@ -185,7 +185,27 @@ const CLAIM_PROBLEM = {
   offline: 'Dat lukt nu niet. Probeer het later nog eens.',
 };
 
+/**
+ * Over Cortibo: one code for several apps (flag code-andere-apps; Mark's mail of 24 Dec 2026: "En ook ergens in de over
+ * ons pagina in de app. Niet 1 app noemen."). The website always, with "Zie welke apps" to westerweel.work's page; the
+ * app only once the full version is open, and text only: no link, no address (Bazibo docs/reference/store-compliance.md
+ * rules 4 and 6).
+ */
+function renderAboutCode(cfg, host) {
+  const head = $('aboutHead');
+  const card = head?.closest('section');
+  if (!card) return;
+  const show = flagOn(cfg, 'code-andere-apps', host) && (!isNativeApp() || isUnlocked(cfg, host));
+  $('aboutCode')?.remove();
+  if (!show) return;
+  const link = codePageLink({ cfg, host })?.querySelector('a'); // null in the app
+  const p = h('p', { id: 'aboutCode' }, ONE_CODE);
+  if (link) p.append(' ', link);
+  (card.querySelector('p') ?? head).after(p);
+}
+
 function renderFull(cfg, host) {
+  renderAboutCode(cfg, host);
   const box = $('full');
   box.textContent = '';
   const mode = unlockMode(cfg, host);
@@ -209,12 +229,15 @@ function renderFull(cfg, host) {
       const forget = h('button', { type: 'button', class: 'kl-btn', id: 'forgetCode' }, 'Code van dit apparaat verwijderen');
       forget.addEventListener('click', () => { previewLock(); again(); });
       box.append(h('h2', {}, 'Volledige versie'),
-        h('p', {}, 'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.'));
+        h('p', {}, flagOn(cfg, 'code-andere-apps', host) ? `Alles is open op dit apparaat, met je code. ${OTHER_APPS}`
+          : 'Alles is open op dit apparaat, met je code. Dezelfde code opent ook Bazibo.'));
       const kept = keptCode();
       const count = countLine(kept ?? {});
       if (count) box.append(h('p', { id: 'fullCount' }, count));
       const line = wordingLine({ cfg, host }, kept?.home);
       if (line) box.append(h('p', { class: 'kl-hint', id: 'fullWording' }, line));
+      const page = codePageLink({ cfg, host });
+      if (page) box.append(page);
       const devices = kept ? forgetButtons(cfg, host, { code: kept.code, thisDevice: true }, again) : null;
       if (devices) box.append(devices);
       box.append(forget);
@@ -254,8 +277,10 @@ function renderFull(cfg, host) {
   }
   if (mode === 'code') {
     // KISS: for the eye in the popover of "Ik heb al een code"; a screen reader still hears it
-    box.append(h('p', { class: kiss ? 'kl-hint sr-only' : 'kl-hint' }, 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
-    const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? 'Ook een Bazibo-code' : null }, 'Ik heb al een code');
+    // with 'code-andere-apps' no single app named (Mark's mail of 24 Dec 2026, "Niet 1 app noemen")
+    const others = flagOn(cfg, 'code-andere-apps', host);
+    box.append(h('p', { class: kiss ? 'kl-hint sr-only' : 'kl-hint' }, others ? ONE_CODE_SETTINGS : 'Eén code voor alles: heb je Bazibo met een code gekocht, dan opent die code ook de puzzels.'));
+    const has = h('button', { type: 'button', class: 'kl-btn', id: 'codeBtn', 'data-tip': kiss ? (others ? OTHER_APPS_TIP : 'Ook een Bazibo-code') : null }, 'Ik heb al een code');
     has.addEventListener('click', () => openCodeCard({ cfg, host }, { after: again }));
     box.append(h('div', { class: 'kl-actions' }, btn, has));
     return;

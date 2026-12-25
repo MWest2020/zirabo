@@ -200,6 +200,33 @@ const codeProblem = (reason) => (isIosApp() && reason === 'unsupported' ? IOS_UN
   ?? (isNativeApp() ? APP_CODE_PROBLEM[reason] : null)
   ?? CODE_PROBLEM[reason] ?? 'Dit is geen geldige code. Kijk of je hem helemaal hebt gekopieerd.';
 
+/**
+ * On the website, where a code opened Cortibo: "Zie welke apps", a link to westerweel.work's page about the one code for
+ * all our apps (flag code-andere-apps; Mark, 23 and 24 Dec 2026: "Deze code werkt bij meerdere apps, zie link"). Never
+ * in the app, not even the address as text: the page names the websites, which sell the code (Google Play Payments
+ * policy section 4, App Store 3.1.1(a)/3.1.3; scripts/build-app.mjs removes unlock.codePage from the app's config).
+ * null otherwise.
+ */
+export function codePageLink(ctx) {
+  if (isNativeApp() || !flagOn(ctx.cfg, 'code-andere-apps', ctx.host)) return null;
+  const page = ctx.cfg.platform?.unlock?.codePage ?? {};
+  const href = lang() === 'en' ? page.en : page.nl;
+  if (typeof href !== 'string' || !/^https:\/\/westerweel\.work\/(en\/)?code\/$/.test(href)) return null;
+  return h('p', { class: 'kl-hint', id: 'codePage' },
+    h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, tx('Zie welke apps', 'See which apps')));
+}
+
+/** With code-andere-apps: the line that a code works in several of our apps, no single app named (Mark, 24 Dec 2026). */
+export const OTHER_APPS = 'Deze code werkt in meerdere apps van ons.';
+/** The same for Over Cortibo. */
+export const ONE_CODE = 'Eén code voor meerdere apps: met de code van de volledige versie open je ook onze andere apps.';
+/** The website before a code (the offer, the code card, Instellingen), with 'code-andere-apps': no single app named
+ *  (Mark's mail of 24 Dec 2026, "Niet 1 app noemen"); never in the app (mode 'store' has its own lines). */
+export const ONE_CODE_BEFORE = 'Eén code voor meerdere apps: de code opent de puzzels en ook onze andere apps. Een code die je al hebt van een van onze apps, werkt hier ook.';
+export const ONE_CODE_SETTINGS = 'Eén code voor meerdere apps: heb je al een code van een van onze apps, dan opent die ook de puzzels.';
+export const OTHER_APPS_CODE = 'Een code van onze andere apps werkt ook.';
+export const OTHER_APPS_TIP = 'Ook een code van onze andere apps';
+
 /** The line about the device limits for a code's home app, wherever a code is entered or shown; '' while codes are not counted. */
 export function wordingLine(ctx, home) {
   if (!flagOn(ctx.cfg, 'code-tellen', ctx.host)) return '';
@@ -287,7 +314,9 @@ export function showLinkResult(ctx, r, after, okText) {
     else { dlg.removeAttribute('open'); finish(); }
   });
   const text = r.ok && okText ? okText : r.ok
-    ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.' : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
+    ? (r.already ? 'Je hebt de volledige versie al op dit apparaat.'
+      : flagOn(ctx.cfg, 'code-andere-apps', ctx.host) ? `Gelukt: alle puzzels zijn open op dit apparaat. ${OTHER_APPS}`
+        : 'Gelukt: alle puzzels zijn open op dit apparaat. Dezelfde code opent ook Bazibo.')
     : codeProblem(r.reason);
   const extra = [];
   // a code that was counted (or tried): never under a Google Play purchase or restore
@@ -297,6 +326,9 @@ export function showLinkResult(ctx, r, after, okText) {
     const line = wordingLine(ctx, r.home);
     if (line) extra.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
   }
+  // a code (not a Google Play purchase) that opened everything: which other apps take it
+  const page = opened && !okText ? codePageLink(ctx) : null;
+  if (page) extra.push(page);
   dlg.append(h('h2', {}, 'Volledige versie'), h('p', { id: 'codeResult', role: 'status' }, text), ...extra, h('div', { class: 'kl-actions' }, ok));
   showDialog(dlg);
 }
@@ -333,10 +365,12 @@ export function openCodeCard(ctx, { after } = {}) {
       h('a', { class: 'kl-btn', id: 'payLink', href: payUrl, target: '_blank', rel: 'noopener noreferrer' }, tx(`Naar betalen (${price})`, `Go to payment (${price})`)),
     );
   }
-  if (kiss && !app) body.push(h('p', {}, 'Een Bazibo-code werkt ook.'));
+  // the website only (never the app): with 'code-andere-apps' no single app named (Mark's mail of 24 Dec 2026, "Niet 1 app noemen")
+  const others = flagOn(ctx.cfg, 'code-andere-apps', ctx.host);
+  if (kiss && !app) body.push(h('p', {}, others ? OTHER_APPS_CODE : 'Een Bazibo-code werkt ook.'));
   else body.push(h('p', { class: 'kl-hint' }, app
     ? 'Heb je al een code voor de volledige versie? Vul hem hier in.' // no other app named before a code is accepted (store-compliance.md)
-    : 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
+    : others ? ONE_CODE_BEFORE : 'Eén code voor alles: de code opent de puzzels en Bazibo. Een Bazibo-code die je al hebt, werkt hier ook.'));
   const line = entryLine(ctx);
   if (line) body.push(h('p', { class: 'kl-hint', id: 'codeWording' }, line));
   const input = h('textarea', { id: 'codeInput', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': app ? 'Je code' : 'Je code of de link uit de mail', placeholder: 'BZB1.…' });
@@ -705,7 +739,8 @@ export function openUnlock(ctx, { after } = {}) {
       body.push(h('p', {}, code));
     }
   } else if (mode === 'code') {
-    if (!kiss) body.push(h('p', {}, 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
+    if (!kiss) body.push(h('p', {}, flagOn(ctx.cfg, 'code-andere-apps', ctx.host) ? ONE_CODE_BEFORE
+      : 'Eén code voor alles: dezelfde code opent ook de volledige versie van Bazibo, en een Bazibo-code die je al hebt, opent ook de puzzels.'));
     const go = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'codeStart' }, 'Kopen of code invullen');
     go.addEventListener('click', () => openCodeCard(ctx, { after }));
     actions.append(go);

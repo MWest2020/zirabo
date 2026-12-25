@@ -7,7 +7,7 @@ import { b64urlEncode } from '../../public/js/klassiek/unlock-code.js';
 import { installFakeApp } from '../fake-play.mjs';
 import { withoutFocus } from './flags.mjs';
 
-// the games as cortibo.nl and the apps show them until Mark says live (flag 'focus' off; tests/e2e/flags.mjs)
+// the page without the focus layout (flag 'focus' forced off for this spec; tests/e2e/flags.mjs)
 withoutFocus(test);
 
 test.use({ serviceWorkers: 'block', bypassCSP: true });
@@ -160,7 +160,7 @@ test('app, code-ophalen: a Google Play buyer gets the code as plain text; no lin
   await expect(page.locator('#claimBtn')).toHaveText('Mijn code voor andere apparaten');
   await page.locator('#claimBtn').click();
   await expect(page.locator('#claimCode')).toHaveValue(code);
-  await expect(page.locator('#claimWording')).toHaveText('Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
+  await expect(page.locator('#claimWording')).toHaveText('Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app. Je kunt oude apparaten zelf weghalen.');
   expect(calls).toEqual([{ path: 'store-claim', body: { store: 'play', package: 'work.westerweel.zirabo', product: 'full_unlock', token: 'tok-play-1' } }]);
   const dialog = page.locator('#unlockDialog');
   await expect(dialog.locator('a')).toHaveCount(0);
@@ -200,4 +200,69 @@ test('app, flags off (as the app is built): no code button and no call', async (
   await expect(page.locator('#full')).toContainText('gekocht via Google Play', { timeout: 15_000 });
   await expect(page.locator('#claimBtn')).toHaveCount(0);
   expect(calls).toHaveLength(0);
+});
+
+// ---------- code-andere-apps: which apps take the code (Mark, 23 Dec 2026) ----------
+
+test('code-andere-apps, the website: after a code and in Instellingen a link to westerweel.work/code/, nothing loaded from it', async ({ page }) => {
+  const requests = [];
+  page.on('request', (r) => { if (!r.url().startsWith('http://localhost')) requests.push(r.url()); });
+  await openSite(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': true });
+  await page.locator('#codeBtn').click();
+  await expect(page.locator('#codePage')).toHaveCount(0, { timeout: 1000 });
+  await page.locator('#codeInput').fill(await signCode(40));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toHaveText('Gelukt: alle puzzels zijn open op dit apparaat. Deze code werkt in meerdere apps van ons.');
+  await expect(page.locator('#unlockDialog')).not.toContainText('Bazibo'); // Mark, 24 Dec 2026: "Niet 1 app noemen"
+  const link = page.locator('#codePage a');
+  await expect(link).toHaveText('Zie welke apps');
+  await expect(link).toHaveAttribute('href', 'https://westerweel.work/code/');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await page.locator('#codeDone').click();
+  await expect(page.locator('#full')).toContainText('met je code. Deze code werkt in meerdere apps van ons.');
+  await expect(page.locator('#full')).not.toContainText('opent ook Bazibo');
+  await expect(page.locator('#full #codePage a')).toHaveAttribute('href', 'https://westerweel.work/code/');
+  expect(requests).toEqual([]);
+});
+
+test('code-andere-apps off: no link', async ({ page }) => {
+  await openSite(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': false });
+  await page.locator('#codeBtn').click();
+  await page.locator('#codeInput').fill(await signCode(41));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toContainText('Gelukt');
+  await expect(page.locator('#codeResult')).toContainText('Dezelfde code opent ook Bazibo.'); // as before, until the flag
+  await expect(page.locator('#codePage')).toHaveCount(0);
+  await expect(page.locator('#aboutCode')).toHaveCount(0);
+});
+
+test('code-andere-apps, the app: the line without naming an app, never the link or the address', async ({ page }) => {
+  await openApp(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': true });
+  await page.locator('#codeBtn').click({ timeout: 15_000 });
+  // nothing in Over Cortibo before the full version is open (Bazibo store-compliance.md rule 6)
+  await expect(page.locator('#aboutCode')).toHaveCount(0);
+  await page.locator('#codeInput').fill(await signCode(42));
+  await page.locator('#codeSubmit').click();
+  await expect(page.locator('#codeResult')).toHaveText('Gelukt: alle puzzels zijn open op dit apparaat. Deze code werkt in meerdere apps van ons.');
+  await expect(page.locator('#codePage')).toHaveCount(0);
+  await expect(page.locator('#unlockDialog a')).toHaveCount(0);
+  await expect(page.locator('#unlockDialog')).not.toContainText('westerweel.work');
+  await page.locator('#codeDone').click();
+  // Over Cortibo, once open: the text only
+  const about = page.locator('#aboutCode');
+  await expect(about).toHaveText('Eén code voor meerdere apps: met de code van de volledige versie open je ook onze andere apps.');
+  await expect(about.locator('a')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('westerweel.work/code');
+});
+
+test('code-andere-apps, the website: Over Cortibo says one code for several apps, with the link, also before a code', async ({ page }) => {
+  await openSite(page, '/puzzels/instellingen/', { ...OFF, 'code-andere-apps': true });
+  const about = page.locator('#aboutCode');
+  await expect(about).toContainText('Eén code voor meerdere apps: met de code van de volledige versie open je ook onze andere apps.');
+  await expect(about).not.toContainText('Bazibo');
+  const link = about.locator('a');
+  await expect(link).toHaveText('Zie welke apps');
+  await expect(link).toHaveAttribute('href', 'https://westerweel.work/code/');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 });

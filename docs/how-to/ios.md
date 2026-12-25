@@ -124,6 +124,10 @@ Then the agent runs the workflow and `scripts/app-store.py` (below).
 
 ## Build and upload
 
+Every store build follows the release checklist in [android.md](android.md#every-release-the-checklist),
+the store listing check (step 4) included: the App Store texts in `store/app-store.md` and the
+screenshots in `store/app-store/` must match the build before it is submitted.
+
 ```sh
 gh workflow run ios.yml -R MWest2020/zirabo --ref main -f version=1.0 -f upload=true
 ```
@@ -145,6 +149,13 @@ $A check                     # the app, version 1.0, the purchase, the builds
 $A app texts iap shots       # price, availability, category, age rating; texts and review notes; full_unlock; screenshots
 $A build 3.1                 # attach build 3.1 (once VALID) to version 1.0
 ```
+
+`--version X.Y` (first) works on another version than 1.0, and makes it when App Store Connect has none
+yet (never submitted). The repo's texts and screenshots always describe the NEXT version: `app`,
+`texts`, `shots` and `build` refuse a version Apple no longer lets anyone change (in review, approved,
+for sale). Since 23 Dec 2026 1.0 is for sale (build 45.1, eleven games); the next version takes the
+1.3.0 texts: `$A --version 1.3.0 texts shots`, then `build <n>` once the iOS build of that content is
+VALID, then Mark submits.
 
 Screenshots: `node scripts/store-screenshots.mjs --ios` (with `npm run dev`) writes
 `store/app-store/<nl|en>/iphone/` (1320 × 2868, the 6.9-inch iPhone) and `ipad/` (2064 × 2752, the

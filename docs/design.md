@@ -505,9 +505,13 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
 - **Flag values.** `"off"`; `"preview"`: on the website's previews and localhost only, and in the app
   only in a test build (`ZIRABO_TEST_FLAGS=1 node scripts/build-app.mjs`, or the workflow `android`'s
   input `test_flags`: `scripts/build-app.mjs` writes `"on"` or `"off"` for every `"preview"` into the
-  app's config); `"on"`: everywhere. All three are `"preview"`. Going live: Play Data safety first
-  (store/forms.md step 11), then `"on"`, the main CSP in `public/_headers` (a unit test fails until it
-  allows the addresses of the flags that are on) and the privacy page's "testversies" sentences.
+  app's config); `"web"`: on the website (the public domain too), never in a store build (`build-app.mjs`
+  writes `"off"`, `"on"` in a test build); `"on"`: everywhere. **`code-tellen` is `"web"` since 24 Dec 2026**
+  (Mark's mail: "Code live"): cortibo.nl counts a code, the store builds do not until the forms change; the
+  other two are `"preview"`. Going live in the apps: Play Data safety and App Privacy first (store/forms.md
+  step 11, `PrivacyInfo.xcprivacy`; `tests/unit/ios.test.mjs` fails on a code flag `"on"`), then `"on"`;
+  the main CSP in `public/_headers` allows the address of each flag that is `"on"` or `"web"` (a unit test
+  checks it) and the privacy page says what is counted where.
 - **Never in the way.** Only 409 `limit`, 403 `revoked` and 400 `invalid` refuse a code at entry.
   Anything else (no network, 5 s without an answer, 429, 5xx, 503 `off`, 403 `origin`) opens it and
   marks it `pending`; the next start counts it once more in the background, and a `limit` or `revoked`
@@ -516,8 +520,8 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
 - **Clear about it** (Mark: "daar moeten we duidelijk over zijn"). Wherever a code is entered or
   shown, once counting is on: with a Bazibo code (also when the issuer does not say the home) "Deze
   Bazibo-code werkt op 3 apparaten in Cortibo. Je kunt oude apparaten zelf weghalen."; with a Cortibo
-  code "Werkt op 10 apparaten in Cortibo. In onze andere apps, zoals Bazibo, op 3 apparaten per app. Je
-  kunt oude apparaten zelf weghalen." (English in `devices.js` `wording` and on the privacy page).
+  code "Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app. Je kunt oude
+  apparaten zelf weghalen." (no other app named as an example: Mark, 24 Dec 2026) (English in `devices.js` `wording` and on the privacy page).
   Without the forget flag the last sentence is left out. When the answer carries counts: "Dit apparaat
   is 1 van N (max M)", M being this app's limit from the answer.
 - **Forgetting devices** (Instellingen): "Andere apparaten vergeten"
@@ -554,6 +558,24 @@ home app, where it was bought; 10 devices there, 3 in each of our other apps.
   "1 van N", the 409 with "Andere apparaten vergeten", "Dit apparaat vergeten", the store buyer's code
   without link or price, flags off: no call, no button). `window.__zbTestFlags` forces a flag on
   localhost with a port only (never the real app, never a preview).
+
+
+- **Which apps take the code** (flag `code-andere-apps`, Mark 23 Dec 2026: "als mensen hun code opzoeken dan
+  ook vermelden dat het bij andere apps te gebruiken is? En daar een page voor maken op westerweel.work?"; and his
+  mail of 24 Dec 2026: "Deze code werkt bij meerdere apps, zie link. En ook ergens in de over ons pagina in de app.
+  Niet 1 app noemen."). Without the flag Cortibo says "Dezelfde code opent ook Bazibo." after a code and in
+  Instellingen; with it "Deze code werkt in meerdere apps van ons." (`shell.js` `OTHER_APPS`), and Over Cortibo gets
+  "Eén code voor meerdere apps: met de code van de volledige versie open je ook onze andere apps." (`ONE_CODE`,
+  `settings.js` `renderAboutCode`: the website always, the app only once the full version is open). On the website
+  each is followed by a link "Zie welke apps" (EN "See which apps") to `platform.unlock.codePage`
+  (https://westerweel.work/code/, English /en/code/; `shell.js` `codePageLink`), in a new tab without opener and
+  referrer. Never in the app, not even the address as plain text: that page names the website versions of our apps,
+  which sell the code (Google Play Payments policy section 4: no "buttons, links, messaging ... or other calls to
+  action" that lead to another payment method; App Store 3.1.1(a)/3.1.3), so `scripts/build-app.mjs` removes
+  `codePage` from the app's config and `FORBIDDEN` fails an app build that carries the address. Nothing is loaded
+  from the page. `"on"` since 24 Dec 2026 (Mark's mail: "Code live"): with it the website's lines before a code
+  name no single app either ("Een code van onze andere apps werkt ook.", `ONE_CODE_BEFORE`, `ONE_CODE_SETTINGS`,
+  `OTHER_APPS_TIP` in `shell.js`); without the flag they say "Bazibo" as before.
 
 
 ## The home in sections, and new games behind flags (16 Dec 2026)
@@ -1511,6 +1533,342 @@ Behind the flag `groeiwoord` (`preview`: previews and localhost; not on cortibo.
   counting, the English ladder, locked 5 tot 9, flag off), and the layout, focus and English suites.
 - **Not yet:** a hand-checked answer list (verb forms such as VOERDE feel less fair than nouns: the same gap
   as Woordraden's); only 54 English ladders at 5 tot 9 (they repeat sooner); Dutch IJ is two letters here.
+
+## Kluis (24 Dec 2026)
+
+Mark, mail of 22 Dec 2026: "goede games zsm online brengen, met de unlock combo van bazibo". The design card and
+mockup: [plans/new-games-2026-12.md](plans/new-games-2026-12.md#9-kluis--en-vault--codebreaker--kluis).
+Behind the flag `kluis` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in
+**Logica**; page `/klassiek/kluis/`; EN name *Vault*.
+
+- **Rules:** the old public-domain game of right and almost-right guesses (bulls and cows), with our own symbols and
+  marks; no boxed game's name, pegs, colours or board. The computer hides a code; lay a symbol in every place of
+  the row and press **Probeer**. Since 24 Dec 2026 **each place gets its own mark, on its symbol** (Mark, mail 24
+  Dec: a filled dot shown first made him think place 1 was right; "erg verwarrend"): a filled dot and a green edge
+  = right symbol, right place; an open ring and an amber edge = in the code, at another place; the symbol faded,
+  no mark = not in the code. A symbol laid more often than the code holds it gets a ring only as often as the code
+  still has it, right places first (the word-game rule). Rows per level: **7 at 4 of 6, 8 at 5 of 7 and 6 of 8**
+  (were ten for the count: a mark per place tells far more).
+- **Symbols:** eight, each a colour **and** a shape (circle, square, triangle, diamond, hexagon, star, cross,
+  heart), so the shape alone tells them apart for a colour-blind player; `--z-ks0` to `--z-ks7` in `zirabo.css`,
+  each 3:1 or more on the board, a place and a key in light and dark (`zirabo-style.test.mjs`).
+- **Levels and variants:** 4 of 6 (free: new codes as often as you like), 5 of 7 and 6 of 8 (full version:
+  Bazibo's code, one for every app, or the store purchase; the archive too). Every level comes in two variants, a
+  switch beside the levels: **1×** (every symbol at most once in the code) and **2×** (repeats allowed). The
+  default follows the card (1× at 4 of 6 and 5 of 7, 2× at 6 of 8); the player's choice is kept per level, and
+  progress per variant. In 1× a symbol already in the row is shown pressed in on the tray and refused.
+- **Code and answers** (`public/js/klassiek/kluis.js`, our own): a code from the seed, the level and the variant
+  (`rng.js`), the answer a pure function. **Hint:** a whole row that fits every answer so far (a search over every
+  code of the level: 360 to 262,144), keeping the symbols the player laid where it can; never a wasted row. Among
+  the codes that tie it picks one by the seed over all of them (reservoir sampling; before the go-live review the
+  first 4,096 in order, so every first hint at 6 of 8 2× began with two circles); the first hint, with no answers
+  yet, is a fair draw without the search. A
+  player who only takes hints cracks every code within the level's rows (unit test, seeds per level 300/150/80, 20
+  at 6 of 8 2×; marks per place, 24 Dec 2026; the count version needed up to 9 of 10):
+
+  | | 4 of 6 | 5 of 7 | 6 of 8 |
+  |---|---|---|---|
+  | rows | 7 | 8 | 8 |
+  | 1×: rows, mean (worst) | 2.96 (5) | 3.38 (5) | 3.61 (5) |
+  | 2×: rows, mean (worst) | 3.65 (6) | 4.01 (7) | 4.80 (6) |
+  | slowest hint (laptop) | 5 ms | 7 ms | 66 ms |
+
+- **Play:** tap a symbol (or 1 to n on a keyboard): it goes to the ringed place, then on to the next empty one;
+  a tap on a place makes it the next one (a symbol in it comes out); **Wissen** and Backspace take the symbol at
+  the ringed place or the one before it; arrows move the ring; Enter is **Probeer**, also with the focus on a
+  tray symbol or a place once the row is full (with places left, Enter there is that button's own); a place
+  tapped by keyboard keeps the focus on the board. A half row says how many
+  places are empty and shakes. The status line counts the rows; after the last wrong row it shows the code, and
+  the end card ("Gekraakt" or "Niet gekraakt", with the code drawn) counts tries, time and hints.
+- **Screen** (Fable pass; marks per place since 24 Dec 2026): 7 or 8 rows of places, the mark in each played
+  place's lower corner (a dot or a ring, a third of the place) with its edge in green or amber, a miss faded; no
+  answer column, so the places are larger; one size, the place, from the stage. The legend under the board names
+  the three (not on a phone on its side, at any length: at 4 of 6 it squeezed the header off the top; the "?" card
+  has it). A screen reader hears each played symbol with its mark ("cirkel: zit elders in de code"), and after
+  Probeer the status reads the count and then every place's mark (that part not shown). The row being
+  played on the soft colour, the next place with a thick ring and a dot. Eight symbols stand on the tray as two
+  rows of four. A phone on its side puts the rows in two columns (four and four, or four and three) when that makes them bigger, the tray
+  two across beside them. Colour `--z-vault` (`#47677a`).
+- **Tests:** `tests/unit/kluis.test.mjs` (answers against an independent count over 20,000 pairs; codes seeded, in
+  range, no repeat in 1×, repeats in 2×, no bias per place; every code of each level and variant once; kept games
+  checked and cut off when tampered with; the hint fits and keeps laid symbols; hints alone crack every code
+  within the level's rows; marks per place by hand and against a long-way count), `tests/e2e/kluis.spec.mjs` (tile,
+  laying and taking out, a repeat refused, a half row refused, each place's mark and its words, 2×, the hint
+  fits, cracked by taps and by keys, all rows wrong show the code, resume, the tray cross-out, locked 6 of 8, flag
+  off), and the layout, focus and English suites.
+- **Games kept before #101** (ten rows a level): one with more guesses than its level's rows now keeps the old
+  ten (`rowsFor`), so a code cracked in row 9 stays cracked and a game in play keeps its rows.
+- **Tray cross-out** (24 Dec 2026): a long press on a tray symbol (a right click, Shift + its number) crosses it
+  out as the player's own note; again brings it back; kept with the progress.
+- **Not yet:** the names
+  Kluis and Vault are not checked in BOIP/EUIPO yet (as for every new name in the design round).
+## Rekenpuzzel (24 Dec 2026)
+
+Mark, mail of 22 Dec 2026: "goede games zsm online brengen, met de unlock combo van bazibo". The design card and
+mockup: [plans/new-games-2026-12.md](plans/new-games-2026-12.md#7-rekenpuzzel--en-sum-grid--the-kakuro-kind--rekenpuzzel).
+Behind the flag `rekenpuzzel` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in
+**Logica**; page `/klassiek/rekenpuzzel/`; EN name *Sum Grid*.
+
+- **Rules:** fill the white squares with 1 to 9; every run across or down adds up to the sum in the square before
+  it (split by a diagonal: down in the lower left, across in the upper right), no digit twice in a run.
+- **Levels and shapes:** 6×6 (free: new puzzles as often as you like), 8×8 and 10×10 (full version: Bazibo's code
+  or the store purchase; the archive too). Harder levels have longer runs (at most 4, 6, 7) and fewer one-way
+  sums (sums with one set of digits only: no limit, 45 %, 40 %). The grid's shape follows the screen
+  (`shapeFor`): square on a tablet or a computer; **a phone held upright gets at most seven squares across** (eight
+  with the sums, 40 px each at 360 wide with the panel's padding at 2 px), the bigger levels taller instead (8×8:
+  9 rows of 7, 10×10: 11 rows of 7); a phone on its side gets the same shape turned. A puzzle begun keeps its
+  shape (it is kept with the progress, so a reload needs no generator).
+- **Generator** (`public/js/klassiek/rekenpuzzel.js`, our own): a point-symmetric pattern of sum squares (no run of
+  one, none longer than the level allows, connected), digits filled with no repeat in a run, each run leaning to
+  low or high digits (sums near the ends of their range have few sets, so a person gets a foothold). Then a
+  person's reasoning runs: for every run, keep in each square only the digits that turn up in a full filling of
+  the run with its sum (the combination tables, also across crossing runs), until nothing changes. Where it gets
+  stuck, a few single-digit changes in the stuck squares are tried and the one that leaves the fewest digits open
+  is kept, until reasoning fills the whole grid. Since every step of that reasoning is sound, a puzzle it fills has
+  **exactly one solution**; the tests check that again with an independent search. Made in a worker
+  (`rekenpuzzel-worker.js`; on the page itself where a worker cannot start), with "De puzzel wordt gemaakt…" meanwhile.
+- **Stats** (`tests/unit/rekenpuzzel.test.mjs`, agent LXC, every puzzle also counted by the independent search: one
+  solution each, 0 failures):
+
+  | level, shape | seeds | white squares | longest run | one-way sums | made in, mean (worst) |
+  |---|---|---|---|---|---|
+  | 6×6 | 200 | 24.2 | 4 | 30 % | 42 ms (612 ms) |
+  | 8×8 | 40 | 47.6 | 6 | 28 % | 740 ms (2.8 s) |
+  | 8×8 phone 9×7 / turned 7×9 | 20 + 20 | 46.5 / 46.0 | 6 | 28 % | 469 / 627 ms (2.1 s) |
+  | 10×10 | 15 | 72.0 | 7 | 29 % | 834 ms (2.6 s) |
+  | 10×10 phone 11×7 / turned 7×11 | 8 + 8 | 55.6 / 55.1 | 7 | 27 to 29 % | 441 / 515 ms (1.8 s) |
+
+- **Play** (Sudoku's pad and pencil marks): tap a square, then a digit (the same digit again takes it out); a
+  second tap on the chosen square switches between its row and its column; the pencil (N), Wissen, undo (Ctrl+Z),
+  keys 1 to 9, arrows, Backspace, space. **Somhulp** (the helper; on by default at 6×6, off above it, kept per
+  level): under the board the chosen run's sum, its length and the sets of digits that can make it while holding
+  the digits already in it ("9 in 3: 1+2+6, 1+3+5, 2+3+4"; on a phone fewer sets and "+n" for longer runs).
+  **Hint:** a wrong digit first, else the chosen empty square, else the square reasoning pins down first.
+  **Fouten tonen** (on by default): a digit twice in a run turns both squares red (with a folded corner, so it reads
+  without colour), a run past its sum or full with another sum turns its sum's half red, and the line says why.
+- **Screen** (Fable pass): each sum owns its half of the square, so a highlight never meets the diagonal or the
+  other sum; at 360x780 a square is 40 px at 10×10 (sums 12 px, digits 24 px, pencil marks 11 px) and 45 px at 6×6;
+  the line under the board keeps one height whether it shows the helper or words. Colour `--z-sum` (`#5d4ac7`).
+- **Tests:** `tests/unit/rekenpuzzel.test.mjs` (every level and shape as above: one solution by an independent
+  depth-first search that shares no code with the generator, solved by reasoning, runs within the level, point
+  symmetry, connected, one-way share; determinism; shapes per screen with 40 px at 360 wide; kept puzzles and
+  tampered ones; timing; conflicts; hints alone solve a puzzle; the helper), `tests/e2e/rekenpuzzel.spec.mjs`
+  (tile, clash, broken sum, error switch, helper and its row/column switch, pencil marks, undo, hints, solved to the
+  end card by taps, keys and resume, the phone shape at 360x780 with 40 px squares, locked 10×10, flag off), and the
+  layout, focus and English suites.
+- **Not yet:** a grading beyond the level's rules (every puzzle is solved by the per-run reasoning; no harder
+  techniques are asked for); 10×10 on a phone is 11 rows of 7 (77 squares of room instead of 100); a struck sum
+  for colour-blind players is not drawn (the red half and the line in words carry it).
+
+## Schaak (24 Dec 2026)
+
+Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design card and mockup:
+[plans/new-games-2026-12.md](plans/new-games-2026-12.md#1-schaak--en-chess--schaak). Behind the flag `schaak`
+(`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in **Bordspellen**; page
+`/klassiek/schaak/`; EN name *Chess*.
+
+- **Rules** (`public/js/klassiek/schaak.js`): Bazibo's own (MIT, same maker, `web/games/schaak/rules.js`), the FIDE
+  laws: castling, taking in passing, promotion with a choice of piece, check, mate, stalemate, and the draws applied
+  at once (the same position a third time, fifty moves by each side without a capture or a pawn move, too little
+  material to mate). Cortibo adds the move list's notation (`san`: English letters K Q R B N, Dutch K D T L P) and a
+  kept game replayed from its moves (`replay`: a tampered or illegal list is refused and a new game starts).
+- **The computer** (`schaak-ai.js`, in `schaak-worker.js` through Dammen's `think.js`): Bazibo's evaluation
+  (material, piece-square tables, a lone king driven to the edge) plus the pair of bishops, doubled and passed
+  pawns and rooks on open files; a search of our own: negamax alpha-beta with a principal-variation window, a
+  transposition table on Zobrist keys (kept move by move, checked against keys from scratch in the tests), a null
+  move, late quiet moves searched shallower first, a check looked at one ply further, killer and history ordering,
+  and captures followed until quiet. A position that came before counts as a draw, so it neither walks into a
+  repetition when better nor misses one when worse. Every search stops at a budget of positions or a time limit,
+  whichever comes first; on the page (no worker) it has a smaller budget.
+
+  | | Makkelijk (free) | Normaal | Sterk |
+  |---|---|---|---|
+  | Depth | 2 plies + captures | 4 plies + captures | deepening to the budget |
+  | Budget, time | 30,000 positions, 0.7 s | 250,000, 1.5 s | 2,500,000, 3 s |
+  | Noise | picks among moves up to 0.7 pawn worse than its best | 0.12 pawn (0.25 in the first 8 plies) | none (0.12 in the first 6 plies) |
+  | Depth reached (laptop, Node) | 2 | 4 | 7 to 10 in a middle game |
+
+  Matches with half the time (laptop): Normaal beat Makkelijk 10 of 10, Sterk beat Normaal 10 of 10, Sterk beat
+  Bazibo's old top level (6 plies, no table) 6 of 6. A phone is two to four times slower, so Sterk reaches about
+  6 to 8 plies there: a solid club player's game, not a master's (the card's optional Meester level, Lozza, is
+  still not built). Makkelijk always takes a mate in one and never leaves its queen for nothing, but drops pawns
+  and plays odd moves now and then.
+- **Play:** tap a piece: its squares get a dot, a piece it may take a ring; tap where it goes. Castling is the king
+  two squares aside. A pawn on the far row opens a card with four pieces (queen first; Escape or × lets go). The
+  last move is tinted, a king in check glows. **Speel als** (Wit / Zwart) stands beside the levels (in the focus
+  menu) and starts a new game with that side; the side is kept for the next games. Keys: arrows walk the board,
+  Enter or space picks up and puts down, Escape lets go.
+- **Tools:** undo (your last move and the computer's answer; also while it thinks), hint (what Normaal would play,
+  without noise, from the worker: an arrow and the two squares tinted; counted in the end card), turn the board
+  (kept with the game), resign (two taps, as in Dammen). The move list folds open under the tools on a phone, its
+  summary shows the last move ("12… Pf6"); on a wide screen it stands open in the rail.
+- **Screen** (Fable pass): Cortibo's own piece set (`schaak-pieces.js`): each piece one solid silhouette with one
+  outline, no collars or stacked parts (an earlier draft read as "generic Staunton" to agy); pawn a ball on a cone,
+  rook a straight tower with a slit, bishop a pointed drop with a slash, knight a geometric head with one ear,
+  queen a cup with three points, king a thimble with a rounded plus. The board in two tones of `--z-chess`
+  (`#8f2536`), not tournament green or wood. Coordinates in the game's ink on both tones (4:1 or more), the rank
+  top left of the left column, the file bottom right of the foot row, `clamp(12px, 3.3cqw, 17px)`. At 360x780
+  (Galaxy S23, focus on) a square is about 38 px. The two side lines: who, whose turn, the pieces each side took
+  (17 px) and the lead in material (+2).
+- **End:** "Gewonnen", "Verloren" or "Remise" with why (schaakmat, pat, te weinig stukken, drie keer dezelfde
+  stand, 50 zetten, opgegeven), your moves, the time and the hints.
+- **Kept:** the moves from the start, the side, the board turned, the hints and the time, per game; it goes on
+  where it was left, offline too (`sw.js`).
+- **Tests:** `tests/unit/schaak.test.mjs` (Bazibo's rules tests: perft of the start to depth 4, Kiwipete to 3 and
+  the other standard positions; every special move and draw; 200 random games reach every ending; plus notation,
+  replay, keys move by move against keys from scratch over 40 games, every level within its time and budget, mates
+  in one and two, a free queen taken, Makkelijk varied but not careless, Normaal beats Makkelijk, Sterk mates with
+  K+Q and K+R, repetition avoided when better, the hint, the worker, the flag, the page and the listing),
+  `tests/e2e/schaak.spec.mjs` (moves at 360x780, 390x844 and 1280x800 with readable coordinates; tile; castling,
+  en passant, promotion with Escape; mate and stalemate to the end card; undo and resume; hint and resign; play as
+  black and the turned board; keys; locked levels and the flag off; English), and the layout, focus and English
+  suites.
+- **Store listing:** the listing check counts only tiles whose flag is `on`, so Schaak (preview) is not required in
+  the listing and the test says so; when it goes live the listing and screenshots must name it.
+- **Not yet:** a draw offer and a clock; dragging a piece (tap and tap only); the Meester level (Lozza); the name
+  check in BOIP/EUIPO is not needed for "Schaak"/"Chess" (generic words).
+
+## Backgammon (24 Dec 2026)
+
+Mark, chat of 24 Dec 2026: "chess and backgammon are coming right?". The design card and mockup:
+[plans/new-games-2026-12.md](plans/new-games-2026-12.md#3-backgammon--en-backgammon--backgammon). Behind the flag
+`backgammon` (`preview`: previews and localhost; not on cortibo.nl, not in the apps); tile in **Bordspellen**; page
+`/klassiek/backgammon/`; the same name in English. **The standard rules of backgammon, all of them**, in Cortibo's
+own code: no other engine's source was read or ported (GNU Backgammon and other GPL code are excluded).
+
+Mark, mail of 24 Dec 2026, after the first version: "Ik wil geen eigen regels. Net als dammen. Niet doen. Standaard
+regels. En het bord begint in portrait in kandscao. Als je dan kantelt ga je naar landscpse, maar zie je portrait.
+Best irritant." Our mail had said "own" for our own code, not our own rules; but the first version did leave parts of
+the standard game out (the doubling cube, the backgammon). Since then the game has them (below), and the how-to card
+says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with the screen (Screen, below).
+
+- **Rules** (`public/js/klassiek/backgammon.js`, pure): two sides of fifteen, each counting the points in its own
+  direction (24 down to 1, then off; a position keeps per side an array of 26: the points, the bar at 25, off at 0).
+  One checker per die, the dice in either order, a double four times; two or more checkers close a point, a single
+  one is hit to the bar, and a side on the bar comes in first. Both dice if they can be played, else the larger when
+  it can be (`turnRule`); bearing off once all fifteen are home, a higher die from the highest point only. A gammon
+  (the loser bore off none) counts two, a backgammon (none off and a checker still on the bar or in the winner's
+  home) three; times the cube (`result`, `gameValue`).
+- **The doubling cube** (standard; `mayDouble`, `takeDouble`, `dropResult`, `crawfordAfter`): at 1 in the middle at
+  the start of a game. At the start of its turn, before it throws, a side may double when the cube is in the middle
+  or its own; the other side takes (the cube doubles and becomes its own: only it may double next) or drops (it loses
+  the game at the cube's value before the double, no gammon counted). At most 64. The opening throw is no turn to
+  double before. In **Tot 5 punten** the Crawford rule: the game right after a side first comes one point from the
+  match is played without the cube, after it the cube is back. **Eén spel** is a single game for points: the cube,
+  gammons and backgammons count in its score. No Jacoby rule, beavers or automatic doubles (house options, not the
+  standard rules).
+  - **You:** **Verdubbelen** (the cube icon, beside Gooi) before you throw, when you may; the line says so ("Gooi,
+    of verdubbel."; short, so the line under the board never takes a third row). The computer answers after a
+    moment: it takes ("Aangenomen. Gooi."; the cube on the bar goes to its edge, you throw) or drops (you win the
+    game).
+  - **The computer:** it weighs a double at the start of each of its turns (in its worker). When it doubles, the
+    line says so ("Computer verdubbelt naar 2."), its cube is lit on the bar with the new value, and **Aannemen** ("verder om 2") and **Weigeren**
+    ("verlies 1 punt") stand in place of the tools, the same height, so nothing moves and the board stays in view to
+    decide on. The question is kept: a reload asks it again.
+  - **The cube on the board** (Fable pass): a block in the game's plum with its value in light and a fine line
+    inside its face, on the bar: in the middle while nobody owns it, at its owner's edge after a take (yours at your
+    side, the computer's at its side). One block for both sides, as on a real board: where it stands says whose it
+    is. Never read as a die: those are light or dark, with pips. A ring round it while you may double; the ring
+    heavier and breathing slowly while the computer's double waits (still with reduced motion). Lying, the bar is a
+    little wider than a tray (0.8 of a point against 0.68), so the cube stands inside it with air on both sides
+    (33 px at 844x390, its number 18 px). The checkers on the bar keep clear of it.
+  - **How the computer decides** (`backgammon-ai.js`, `cubeOffer`, `cubeTake`): the equity of the side on roll from
+    the same evaluation (Sterk one roll ahead over the 21 rolls), cubeless with gammons, against thresholds per level
+    (`CUBE`): it doubles from 0.45 (Normaal; Sterk 0.42, Makkelijk 0.5 with noise 0.14, so it errs now and then),
+    redoubles a little later (owning the cube is worth something), takes down to -0.5 (Sterk -0.55). Too good: with
+    gammon chances (the other side bore off none and has a checker on the bar or three far from home) from 0.92 it
+    plays on for the gammon. In a match the score first: no double that cannot change the match (a win at this cube
+    already wins it, or it is one point from the match itself); after the Crawford game the side behind doubles at
+    once and the side at match point always takes; a drop that would lose the match is never made. Not a match
+    equity table: a sensible player's rules, not a perfect one's.
+  `legalPlays` gives one play per resulting position (for the computer); `nextSteps` the steps the player may tap
+  next, so a turn played step by step can only end in a legal play.
+- **The computer** (`backgammon-ai.js`, in `backgammon-worker.js` through Dammen's `think.js`): a hand-written
+  evaluation in equity (-1 a loss, +1 a win, 2 a gammon). A race: effective pips (the pips, the waste of checkers deep
+  in the home, at least the rolls the last checkers need), the roll worth four pips, a normal curve for the dice's
+  spread, the gammon chances. Contact: the pip lead; every blot weighed by the rolls of 36 that hit it (direct, by
+  both dice with an open point between, by doubles) and what a hit costs (its pips, the tempo, the other home board);
+  made points by their worth (5, 4, 6 and bar point first) where the other side still has checkers to pass, the
+  longest prime, anchors, stacks and builders, for both sides (ours minus theirs, so the evaluation reads the same
+  from either side, which the look ahead needs); the home board against checkers on the bar. A side with a checker on
+  the bar shoots only as the rules let it (it must come in first).
+
+  | | Makkelijk (free) | Normaal | Sterk |
+  |---|---|---|---|
+  | Play | the evaluation with noise (0.09 equity) | the evaluation | one roll ahead: for its best plays (up to 16 within 0.4 of the best) the 21 rolls, each answered with the other side's best play |
+  | Time (laptop, Node) | 0.1 ms a move | 0.1 ms | 20 to 40 ms (budget 1.5 s in the worker, 0.5 s on the page, counted from the start; a look not finished in time is not counted) |
+
+  Matches on the same dice (`scripts/backgammon-match.mjs`: each pair of games played from both seats with one
+  seeded random source, so luck cancels as far as it can; a gammon counts two):
+
+  Cubeless, from before the cube came (the matches play without it):
+
+  | Pairing (games) | Games won | Points |
+  |---|---|---|
+  | Sterk against Normaal (200) | 119 – 81 (59.5 %) | 146 – 92 |
+  | Sterk against Makkelijk (200) | 149 – 51 (74.5 %) | 213 – 56 |
+  | Normaal against Makkelijk (600) | 406 – 194 (67.7 %) | 537 – 211 |
+
+  With the dice in it, a better player wins many games, not all: these are clear margins for backgammon.
+
+  The hint is what Sterk would play (also for the rest of a turn already begun). Not a strong player: a one-roll-ahead
+  evaluation misjudges priming battles and back games (the card said so); trained weights of our own would be a later
+  step.
+- **Dice:** the player taps **Gooi**; both sides' dice come from one random source made from the game's seed (the
+  computer never throws its own). The opening: one die each until they differ, the higher plays both. The end card
+  lists every throw of the match (**Worpen**: the opening, then per turn yours and the computer's) with the pips each
+  side rolled and the doubles, so nobody has to take the dice on trust.
+- **Play:** tap a checker, or anywhere on its point (a point's whole half of the board is its button): a ghost where
+  it may land and the point lit, also both dice at once for one checker (the shortest way; between two ways the
+  smaller dice, then the one that hits). A hit target has a red ring and a cross. The bar, or a single checker that
+  can move, is picked for you. Undo takes back a step of this turn; **Klaar** ends the turn. The computer throws and
+  plays by itself, step by step; its last play's points are outlined. Keys: arrows walk the points the way you play
+  (Home the bar, End your tray), Enter or space picks up and puts down, Escape lets go.
+- **Screen** (Fable pass): the board drawn in pixels for its box. On a phone held upright it stands upright (the
+  board turned a quarter and mirrored, so your home stays at the bottom right and the trays under the homes): a point
+  becomes a row of 40 px at 360x780 (Galaxy S23, focus on), a checker 30 px. **The screen decides the way** (since
+  Mark's mail of 24 Dec): a screen on its side (a phone turned, a laptop) gets the board lying, the points along the
+  top and the bottom and the bar down the middle; a screen held upright gets it standing. The same media query as the
+  page's layout (`(orientation: landscape)`), not the stage's shape, so a board never stands inside a screen on its
+  side. Turned in the middle of a game it is drawn again at once (the stage's size, the media query's change, the
+  screen's orientation event, and a look again 150, 400 and 900 ms later for browsers that tell the turn before the
+  page has its new size); the game, the turn's steps and a picked checker stay. On a phone on its side the lying
+  board takes the stage's width up to twice its height. Points in two quiet tones of `--z-gammon` (`#783383`); checkers with a dished well, yours with a
+  plum bead, the computer's with an open ring (they differ in shape, not only tone); our own dice, yours light on the
+  right, the computer's dark on the left, a used die pressed and dim; the trays with grooves and their count (0 too).
+  Under the board the computer's pips, the line, your pips.
+- **Partij** (beside the levels, in the focus menu): **Eén spel** or **Tot 5 punten**; another choice starts a new
+  match and is kept for the next ones. Between the games of a match a card with the score and **Volgend spel**.
+- **Tools:** Gooi/Klaar, Verdubbelen, undo, hint (arrows; counted in the end card), resign (two taps; it ends the
+  match). The cards between games and at the end say how the game was won (a gammon, a backgammon, a dropped double),
+  the cube and what the game was worth; the card before the Crawford game says it comes.
+- **Kept:** the match (score, game number, the throws so far, the cube, the Crawford state), the turn's start position, the roll and your steps of
+  this turn (each checked again against the rules on reading), the time and the hints; it goes on where it was left,
+  offline too (`sw.js`).
+- **Tests:** `tests/unit/backgammon.test.mjs` (rules first: closed points, hits, the bar, a closed board, two on the
+  bar, both dice in the order that works, the larger die, doubles, bearing off with the higher-die rule, a hit during
+  the bear-off, gammons and backgammons; the cube: who may double, take, the owner, 64 at most, the game's value, a
+  drop, the Crawford rule, a kept cube checked; the computer's cube: a big race lead doubled and dropped, a close one
+  not doubled and taken, too good with gammon chances, Makkelijk's noise, the match rules (dead cube, post-Crawford,
+  a drop that loses the match), Sterk's equity within its time, the cube job checked; 400 positions from random games checked against a plain reference that tries every order of
+  the dice, and 150 played step by step; 300 random games; the dice's spread; then every level legal on 200
+  positions and within its time, the evaluation, the openings, Makkelijk's variety, the hint, Normaal beats Makkelijk
+  over 200 games on the same dice, Sterk never worse one roll ahead than Normaal's play, the worker, the flag, the
+  page and the listing), `tests/e2e/backgammon.spec.mjs` (a turn at 360x780, 390x844, 1280x800 and 844x390 with
+  40 px rows and 34 px checkers at most on a phone, and 780x360, each lying or standing as the screen; the phone
+  turned in the middle of a turn, 390x844 to 844x390 and 360x780 to 780x360 and back, the board turning with it and
+  the turn kept; your double dropped and taken, the computer's double taken and dropped, the Crawford game without
+  the cube and after it with, a backgammon at cube 2 worth 6; tile; the opening; the bar; the larger die; undo; both dice at
+  once and the reload; bearing off and the hint; a gammon to the end card with the throws; a match with the card
+  between; resign; keys; locked levels and the flag off; English), and the layout, focus and English suites.
+- **Review:** agy (Gemini), independent, read-only, on the rules, the engine and the page: no rule faults found; fixed
+  from it: the structure counted for one side only, shots from a side on the bar, the time budget (now from the start,
+  per roll), a page closed during the computer's steps replaying its roll, a rejected save leaking its score into the
+  new game, a page closed during the opening throw throwing it again. English proofread by agy as well.
+- **Store listing:** counts only tiles whose flag is `on`, so Backgammon (preview) is not required and the test says
+  so; when it goes live the listing and screenshots must name it.
+- **Not yet:** dragging a checker (tap and tap); our own trained weights; a match equity table for the cube in
+  matches; the name needs no check ("backgammon" is the game's generic name).
 
 ## Focus: only the game while it is played (22 Dec 2026)
 

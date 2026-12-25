@@ -105,4 +105,29 @@
     <rect x="18" y="32" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
     <rect x="31" y="32" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
   </symbol>
+  <symbol id="kluis" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="24" cy="24" r="9" fill="currentColor" opacity=".3" stroke="none"/>
+    <circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M24 24l5-5M24 10.5v2.5M24 35v2.5M10.5 24H13M35 24h2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.2" fill="currentColor"/>
+  <symbol id="rekenpuzzel" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M6.5 17.7V12A5.5 5.5 0 0 1 12 6.5H41.5V17.7H17.7V41.5H6.5Z" fill="currentColor" opacity=".3" stroke="none"/>
+    <path d="M17.7 6.5V41.5M30.3 6.5V41.5M6.5 17.7H41.5M6.5 30.3H41.5M7 7L17.7 17.7M17.7 6.5L30.3 17.7M6.5 17.7L17.7 30.3" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="36.9" cy="36.9" r="3" fill="currentColor"/>
+  </symbol>
+  <symbol id="schaak" viewBox="0 0 48 48">
+    <path d="M14.5 33V10h4.5v4.5h3V10h4v4.5h3V10h4.5v23z" fill="currentColor" opacity=".3" stroke="none"/>
+    <path d="M14.5 33V10h4.5v4.5h3V10h4v4.5h3V10h4.5v23z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M24 21.5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="11" y="33" width="26" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="backgammon" viewBox="0 0 48 48">
+    <rect x="5" y="5" width="38" height="38" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M9.5 7L13.5 24L17.5 7ZM30.5 7L34.5 24L38.5 7Z" fill="currentColor"/>
+    <path d="M20 7L24 24L28 7Z" fill="currentColor" opacity=".35"/>
+    <circle cx="24" cy="33" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="24" cy="33" r="2.2" fill="currentColor"/>
+  </symbol>
 </svg>

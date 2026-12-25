@@ -56,9 +56,25 @@ export const HOWTO = {
     nl: ['Elk cijfer één keer per rij en kolom.', 'Het trapje wijst naar het kleinste cijfer.', 'Het potlood: notities aan of uit.'],
     en: ['Each digit once per row and column.', 'The step points to the smaller digit.', 'The pencil: notes on or off.'],
   },
+  kluis: {
+    nl: ['Leg een rij symbolen en tik Probeer.', 'Stip: goede plek. Ring: zit er elders in.', 'Vaag: niet in de code. Houd vast: wegstrepen.'],
+    en: ['Fill a row with symbols and tap Try.', 'Dot: right place. Ring: elsewhere.', 'Faded: not in the code. Hold to cross out.'],
+  },
+  rekenpuzzel: {
+    nl: ['Elke rij telt op tot zijn som.', 'Geen cijfer dubbel in een rij.', 'Tik een vakje twee keer: rij of kolom.'],
+    en: ['Each run adds up to its sum.', 'No repeated digits in a run.', 'Tap a square twice to switch row and column.'],
+  },
   groeiwoord: {
     nl: ['Elke trede: dezelfde letters plus één nieuwe.', 'Tik de letters in volgorde tot een woord.', 'Elk echt woord met die letters telt.'],
     en: ['Each step: the same letters plus a new one.', 'Tap the letters in order to make a word.', 'Any real word with those letters counts.'],
+  },
+  schaak: {
+    nl: ['Tik een stuk, dan waar het heen mag.', 'Pion aan de overkant: kies een stuk.', 'Schaakmat wint; pat of herhaling: remise.'],
+    en: ['Tap a piece, then where to move it.', 'Pawn on the last rank: pick a piece.', 'Checkmate wins; stalemate, repetition: draw.'],
+  },
+  backgammon: {
+    nl: ['Standaardregels, met de verdubbelingskubus.', 'Gooi, loop naar huis (rechtsonder), speel af.', 'Tik een steen, dan waar hij heen mag.'],
+    en: ['Standard rules, with the doubling cube.', 'Roll, run home (bottom right), bear off.', 'Tap a checker, then where it can go.'],
   },
   dammen: {
     nl: ['Tik een schijf, dan waar hij heen gaat.', 'Slaan moet, ook achteruit: zoveel je kunt.', 'Een dam vliegt over de hele lijn.'],
@@ -211,6 +227,7 @@ const ICONS = {
   more: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="M16 14l4 3-4 3"/>',
   alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4.5M12 17.2h.01"/>',
   shuffle: '<path d="M3.5 7.5h3.2c2.6 0 3.9 1.5 5.3 4.5s2.7 4.5 5.3 4.5h3.2"/><path d="M3.5 16.5h3.2c1.3 0 2.3-.4 3.1-1.1M13.9 8.6c.8-.7 1.8-1.1 3.4-1.1h3.2"/><path d="M18 5l2.5 2.5L18 10M18 14l2.5 2.5L18 19"/>',
+  cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   flag: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/>',
   dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',
   numbers: '<path d="M4.5 9l2-2v10"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.6-1.2 2.6-2.5 3.8L9.5 17h5"/><path d="M16.5 7.5H21l-2.5 3.5a3 3 0 1 1-2.4 5.2"/>',

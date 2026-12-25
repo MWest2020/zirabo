@@ -206,6 +206,36 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   rules `public/js/klassiek/groeiwoord.js`, page `groeiwoord-app.js`:
   [docs/design.md](docs/design.md#groeiwoord-23-dec-2026).
 
+- **Kluis** (EN *Vault*, section **Logica**, flag `kluis` = `"preview"` since 24 Dec 2026: previews and localhost
+  only, `/klassiek/kluis/`): the codebreaker. Crack a hidden code of symbols (each a colour and a shape) in ten
+  rows; after each row a filled dot for every symbol in its right place, an open ring for every right symbol in
+  another place. 4 of 6 free, 5 of 7 and 6 of 8 in the full version, each with every symbol once (1×) or with
+  repeats (2×). Hint: a whole row that fits every answer so far. Rules `public/js/klassiek/kluis.js`, page
+  `kluis-app.js`: [docs/design.md](docs/design.md#kluis-24-dec-2026).
+- **Rekenpuzzel** (EN *Sum Grid*, section **Logica**, flag `rekenpuzzel` = `"preview"` since 24 Dec 2026:
+  previews and localhost only, `/klassiek/rekenpuzzel/`): the kakuro kind. Fill the white squares with 1 to 9;
+  every run across or down adds up to its sum, no digit twice in a run. 6×6 free, 8×8 and 10×10 in the full
+  version; a phone held upright gets at most seven squares across (40 px at 360 wide), the bigger levels taller
+  instead. Our own generator: exactly one solution, solved by reasoning alone, made in a worker. Pencil marks,
+  undo, hints, the sum helper, "Fouten tonen". Rules and generator `public/js/klassiek/rekenpuzzel.js`, page
+  `rekenpuzzel-app.js`: [docs/design.md](docs/design.md#rekenpuzzel-24-dec-2026).
+
+- **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
+  localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
+  promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,
+  Normaal and Sterk in the full version; the computer in a worker with a budget of positions and time. Undo, a hint
+  (an arrow), turn the board, resign, the move list. Rules from Bazibo (MIT, same maker), search our own:
+  `public/js/klassiek/schaak.js`, `schaak-ai.js`, page `schaak-app.js`:
+  [docs/design.md](docs/design.md#schaak-24-dec-2026).
+
+- **Backgammon** (section **Bordspellen**, flag `backgammon` = `"preview"` since 24 Dec 2026: previews and localhost
+  only, `/klassiek/backgammon/`): backgammon against the computer with the full rules (bar, closed points, both dice
+  or the larger, bearing off; a gammon counts two; no doubling cube), one game or a match to five. Makkelijk free,
+  Normaal and Sterk (one roll ahead) in the full version, in a worker with a time budget. Both sides' dice from one
+  random source, every throw listed in the end card. Undo within the turn, a hint (arrows), resign. Rules and
+  computer player our own: `public/js/klassiek/backgammon.js`, `backgammon-ai.js`, page `backgammon-app.js`:
+  [docs/design.md](docs/design.md#backgammon-24-dec-2026).
+
 - **Public since 21 Dec 2026** (Mark, 20 Dec: "De Cortibo uit de store moet op cortibo.nl, net als
   bazibo"). `platform.klassiekPublic: true` in `public/config.json`: https://cortibo.nl is the
   platform, as in the apps. `false` would keep the Klassiek pages and Honeybomb's "Meer puzzels" link

@@ -145,7 +145,7 @@ for (const screen of [S23, { width: 390, height: 844 }]) {
   });
 }
 
-test('the flag off (cortibo.nl and the apps until Mark says live): the grid with fillers, no solution', async ({ page }) => {
+test('the flag off (as before 23 Dec 2026): the grid with fillers, no solution', async ({ page }) => {
   await page.addInitScript(() => { window.__zbTestFlags = { 'woordzoeker-oplossing': false, ...(window.__zbTestFlags ?? {}) }; });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=sol03');
