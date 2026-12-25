@@ -214,6 +214,8 @@ test('logigram: 5 × 5 fits a small phone upright and on its side, with long hin
 // handle draws them up over the grid's lower part; every clue can then be read while the page itself never
 // scrolls, and the chosen square stays in sight above them. Beside the grid (wide) every clue of a 4 × 4 shows.
 test('logigram: upright the clues draw up over the grid: every clue readable without the page scrolling, the chosen square in sight; Escape; kept', async ({ page }) => {
+  // no slides: the measures below are taken where the drawer ends up
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [w, hgt] of [[360, 640], [390, 844], [414, 896], [768, 1024]]) {
     await page.setViewportSize({ width: w, height: hgt });
     await open(page, '/klassiek/logigram/?niveau=5x5&nr=e2e00008', { full: true });
@@ -228,7 +230,7 @@ test('logigram: upright the clues draw up over the grid: every clue readable wit
     await btn.click();
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#app')).toHaveAttribute('data-sheet', '');
-    await page.waitForTimeout(400); // the drawer's slide
+    await page.evaluate(() => document.fonts.ready);
     const m = await page.evaluate(() => {
       const body = document.getElementById('clueBody');
       const out = { bad: [], over: document.documentElement.scrollHeight - innerHeight, y: scrollY, n: 0 };
@@ -262,7 +264,19 @@ test('logigram: upright the clues draw up over the grid: every clue readable wit
     if (was) await expect(li).not.toHaveClass(/struck/); else await expect(li).toHaveClass(/struck/);
     if (was) await li.locator('button').click();
     await expect(page.locator('#cluesCount')).toHaveText(/\d+ (van|of) \d+/);
-    // Escape lets the clues down, the focus back on the handle; the choice is kept
+    // another block while drawn up (block view): its chosen square is in sight too
+    if (await page.locator('#app').getAttribute('data-view') === 'block') {
+      await page.locator('.lg-c[tabindex="0"]').focus();
+      await page.keyboard.press('PageDown');
+      const seen = await page.evaluate(() => {
+        const sel = document.querySelector('.lg-c.sel');
+        const s = sel.getBoundingClientRect();
+        return document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2)?.closest('.lg-c') === sel;
+      });
+      expect(seen, `${w}×${hgt}: the chosen square hidden after Page Down`).toBe(true);
+    }
+    // Escape (from inside the clues) lets them down, the focus back on the handle; the choice is kept
+    await li.locator('button').focus();
     await page.keyboard.press('Escape');
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
     await expect(btn).toBeFocused();
@@ -283,6 +297,14 @@ test('logigram: upright the clues draw up over the grid: every clue readable wit
   await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'false');
   await swipe(-80);
   await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'true');
+  // solved with the clues drawn up: they come down for the end card and the grid
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/klassiek/logigram/?niveau=3x4&nr=e2e00009');
+  await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'true');
+  // solved by hints (the hint button stays under the drawer, never covered)
+  for (let i = 0; i < 80 && !(await page.locator('#app').getAttribute('data-done')); i++) await page.locator('#hintBtn').click();
+  await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
+  await expect(page.locator('#cluesBtn')).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('logigram: wide, the clues stand beside the grid without a handle; every clue of a 4 × 4 in view, nothing scrolls', async ({ page }) => {

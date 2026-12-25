@@ -3092,7 +3092,7 @@ dialog.z-menu {
   align-items: center;
   gap: 8px;
   width: calc(100% + 20px);
-  min-height: 40px;
+  min-height: 44px;
   margin: 0 -10px;
   padding: 10px 14px 4px;
   border: 0;
@@ -3113,12 +3113,14 @@ dialog.z-menu {
 .lg-handle:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .lg-clues, .lg-chev, .lg-board > :is(.lg-block, .lg-rows, .lg-rgroup) { transition: none; } }
 /* beside the grid: a plain box in the rail, as high as the page lets it be (--dock-max, set by the page) */
-.kl[data-game="logigram"]:is([data-dock="wide"], [data-dock="side"]) > .lg-dock { display: flex; flex-direction: column; max-height: var(--dock-max, none); }
+.kl[data-game="logigram"]:is([data-dock="wide"], [data-dock="side"]) > .lg-dock { display: flex; flex-direction: column; min-height: min(96px, var(--dock-max, 96px)); max-height: var(--dock-max, none); }
 .kl:is([data-dock="wide"], [data-dock="side"]) .lg-clues { position: relative; inset: auto; height: auto; min-height: 0; flex: 0 1 auto; padding-top: 8px; }
 .kl:is([data-dock="wide"], [data-dock="side"]) .lg-handle { display: none; }
 /* the rows move up under the column names: the names, their kinds and the corner stand above them */
 .lg-board { position: relative; }
 .lg-board > :is(.lg-block, .lg-rows, .lg-rgroup) { transform: translateY(calc(-1 * var(--lift, 0px))); transition: transform .2s ease; }
+.lg-board[data-drag] > :is(.lg-block, .lg-rows, .lg-rgroup) { transition: none; }
+.kl[data-sheet] .lg-board { touch-action: none; }
 .kl[data-sheet] .lg-board { overflow: clip; }
 .kl[data-sheet] .lg-board > :is(.lg-cols, .lg-cgroup, .lg-corner) { position: relative; z-index: 2; background: var(--z-surface); }
 .kl[data-sheet] .lg-board > .lg-cgroup { box-shadow: 0 0 0 2px var(--z-surface); }

@@ -76,6 +76,8 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: LOGIGRAM_LEVELS, defaultLevel: '4x4', flag: 'logigram' });
   if (!ctx) return;
   st.ctx = ctx;
+  // where the clues stand, before the puzzle is made (the wide and side rules hang on it)
+  $('app').dataset.dock = dockMode();
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, LOGIGRAM_LABELS);
   renderMore(ctx);
@@ -306,6 +308,7 @@ function showBlock(bi, focusMap = false) {
   $('board').style.setProperty('--cell', cell);
   $('board').style.setProperty('--n', String(st.p.n));
   render();
+  fitClues(); // another block, other column names: the drawn-up clues measured again
   if (focusMap) $('board').querySelector(`.lg-mb[data-b="${bi}"]`)?.focus();
   else if (hadFocus) focusSel();
 }
@@ -390,6 +393,7 @@ function buildClues() {
     });
     list.append(h('li', { 'data-q': q }, b));
   });
+  fitClues();
 }
 
 // ---------- the clues drawn up (Mark, 25 Dec: "de tips naar boven halen zonder te scrollen") ----------
@@ -407,6 +411,7 @@ function bindSheet() {
   const btn = $('cluesBtn');
   let y0 = null;
   btn.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0) return;
     y0 = e.clientY;
     // a swipe may end off the handle: its pointer stays with the handle
     try { btn.setPointerCapture(e.pointerId); } catch { /* an old browser: a tap still works */ }
@@ -419,9 +424,51 @@ function bindSheet() {
     if (Math.abs(dy) > 24) { st.swiped = performance.now(); setSheet(dy < 0); }
   });
   btn.addEventListener('click', () => {
-    if (performance.now() - st.swiped < 500) return;
+    // the click a browser may send after a swipe: once, and only right after it
+    if (performance.now() - st.swiped < 400) { st.swiped = 0; return; }
     setSheet(!st.sheet);
   });
+  bindDrag();
+}
+
+/** Drawn up, a vertical drag on the grid moves its rows (the ones under the clues come up); no square is marked by it. */
+function bindDrag() {
+  const board = $('board');
+  let drag = null;
+  board.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0 || !$('app').hasAttribute('data-sheet')) return;
+    drag = { y: e.clientY, lift: st.lift, moved: false, id: e.pointerId };
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dy) < 10) return;
+    if (!drag.moved) { drag.moved = true; board.dataset.drag = ''; try { board.setPointerCapture(e.pointerId); } catch { /* fine */ } }
+    setLift(Math.max(0, Math.min(maxLift(), drag.lift - dy)));
+  });
+  const end = () => {
+    if (drag?.moved) { st.dragged = performance.now(); delete board.dataset.drag; }
+    drag = null;
+  };
+  board.addEventListener('pointerup', end);
+  board.addEventListener('pointercancel', end);
+  // the click at the end of a drag marks nothing
+  board.addEventListener('click', (e) => {
+    if (performance.now() - (st.dragged || 0) < 400) { st.dragged = 0; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  board.addEventListener('wheel', (e) => {
+    if (!$('app').hasAttribute('data-sheet') || !e.deltaY) return;
+    e.preventDefault();
+    setLift(Math.max(0, Math.min(maxLift(), st.lift + e.deltaY)));
+  }, { passive: false });
+}
+
+/** The most the rows may move up: the grid's last row just above the drawn-up clues. */
+function maxLift() {
+  const board = $('board');
+  let bottom = 0;
+  for (const b of board.querySelectorAll('.lg-block')) bottom = Math.max(bottom, b.offsetTop + b.offsetHeight);
+  return Math.max(0, board.getBoundingClientRect().top + bottom + 8 - st.sheetTop);
 }
 
 function setSheet(open) {
@@ -429,8 +476,8 @@ function setSheet(open) {
   st.sheet = open;
   savePref('logigram:clues', open);
   fitClues();
-  // drawn up: the hinted clue (or the list's top) in view
-  if (open && st.hinted >= 0) showClue(st.hinted);
+  // drawn up: the hinted clue in view, once the clues have slid up
+  if (open && st.hinted >= 0) setTimeout(() => showClue(st.hinted), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
 }
 
 /** The clues' room for the layout: the rail's full height on a wide screen, the drawn-up height upright. */
@@ -453,13 +500,17 @@ function fitClues() {
   const dock = $('dock').getBoundingClientRect();
   const body = $('clueBody');
   const cs = getComputedStyle(clues);
-  const want = $('cluesBtn').offsetHeight + body.scrollHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
+  // the list's own height (not the box's, which may already be drawn up)
+  const content = $('clueList').getBoundingClientRect().bottom - body.getBoundingClientRect().top + body.scrollTop + parseFloat(getComputedStyle(body).paddingBottom);
+  const want = $('cluesBtn').offsetHeight + content + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
   // never higher than one row of squares under the column names
   const cell = parseFloat($('board').style.getPropertyValue('--cell')) || 40;
   const top = namesBottom() + cell + 12;
   const sheetH = Math.round(Math.max(dock.height, Math.min(want, dock.bottom - top)));
   clues.style.setProperty('--sheet-h', `${sheetH}px`);
   st.sheetTop = dock.bottom - sheetH;
+  // measured anew: only a move between squares keeps the rows where they were
+  st.lift = 0;
   liftSel();
 }
 
@@ -482,7 +533,9 @@ function liftSel() {
   const selTop = board.getBoundingClientRect().top + y;
   const need = selTop + sel.offsetHeight + 8 - st.sheetTop;
   const most = selTop - namesBottom();
-  setLift(Math.max(0, Math.min(most, Math.max(need, st.lift))));
+  const lift = Math.max(0, Math.min(most, Math.max(need, st.lift)));
+  // the top row: all the way down (not a block's frame width short of it)
+  setLift(lift <= 4 && need <= 0 ? 0 : lift);
 }
 
 function setLift(px) {
@@ -513,7 +566,7 @@ function fitWide() {
   // the rail no higher than the window leaves, nor than the grid's panel (it stands beside it)
   const panel = document.querySelector('.kl-panel').getBoundingClientRect().height;
   const room = Math.floor(dock.offsetHeight + Math.min(app.clientHeight - used, panel - rail) - 2);
-  dock.style.setProperty('--dock-max', `${room}px`);
+  dock.style.setProperty('--dock-max', `${Math.max(48, room)}px`);
   for (const fit of ['1', '2', '3']) {
     if (body.scrollHeight <= body.clientHeight + 1) break;
     clues.dataset.fit = fit;
@@ -651,10 +704,10 @@ function showClue(q) {
   const box = $('clueBody');
   const li = $('clueList').querySelector(`li[data-q="${q}"]`);
   if (!li) return;
-  const top = li.offsetTop;
-  const bottom = top + li.offsetHeight;
-  if (top < box.scrollTop) box.scrollTop = top - 6;
-  else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 6;
+  const b = box.getBoundingClientRect();
+  const r = li.getBoundingClientRect();
+  if (r.top < b.top) box.scrollTop -= b.top - r.top + 6;
+  else if (r.bottom > b.bottom) box.scrollTop += Math.min(r.bottom - b.bottom + 6, r.top - b.top - 6);
 }
 
 function check() {
@@ -764,6 +817,8 @@ function move(dr, dc) {
 function finish(ms, fresh) {
   st.done = true;
   st.watch.stop();
+  // solved: the clues let down for the end card and the grid (the kept choice stays for the next puzzle)
+  if (fresh && st.sheet) { st.sheet = false; fitClues(); }
   // the rest of the grid crossed out: the solution reads at a glance
   for (let x = 0; x < st.marks.length; x++) if (st.marks[x] === EMPTY) st.marks[x] = AUTO;
   clearFlash();

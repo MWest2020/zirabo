@@ -1954,13 +1954,17 @@ card's teal).
   upright (a phone, a tablet such as 768×1024) the clue box has a handle ("Aanwijzingen", the count, a chevron).
   A tap or a swipe up draws the clues up over the grid's lower part as far as they need, never higher than one
   row of squares under the column names; the grid's rows slide up under those names so the chosen square stays in
-  sight, and play goes on while you read (strike a clue, mark a square, a hint lights its clue in the drawer).
+  sight, and play goes on while you read (strike a clue, mark a square, a hint lights its clue in the drawer);
+  a vertical drag (or the wheel) on the grid brings the rows under the clues up without marking anything; solving
+  lets the clues down for the end card.
   A tap, a swipe down or Escape lets them down (focus back on the handle when it was inside); the choice is kept
   on the device (`pref:logigram:clues`). The status line stands under the clues there, so a hint is never
   covered. The handle is a disclosure button (`aria-expanded`, `aria-controls`) in the clues' region, not a modal:
   the grid keeps working. Wide (1280×800, 1440×900) the clues take the rail's full height beside the grid (no
   higher than the grid's panel), in a smaller type step by step before their box scrolls: every clue of a 4 × 4
-  shows at 1280×800, all 17 of a 5 × 5 at 1440×900. A toolbar button was left out: a fifth tool does not fit
+  shows at 1280×800, all 17 of a 5 × 5 at 1440×900. Reviews: agy 7, Opus 8 (findings fixed: the end card under
+  the drawer, the hinted clue's scroll, a new block's names measured again, the top row all the way down, the
+  drawer's height from its list, a 44 px handle, the dock's place set before the puzzle is made). A toolbar button was left out: a fifth tool does not fit
   360 px with its name, and the handle sits where the clues are.
   Raadsel's hints already stand in the line above its buttons; the answer a hint strikes out and the sentence it
   lights are now scrolled into the card's view.
