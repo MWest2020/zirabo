@@ -12,7 +12,7 @@
 // Levels Makkelijk (free), Normaal and Sterk (full version); Partij: Eén spel or Tot 5 punten.
 // Tools: undo, a hint (what Sterk would play, as arrows; counted in the end card), resign (two taps). A game is kept
 // on the device and goes on where it was left. An endless game: new games only.
-import { YOU, CPU, BAR, OFF, CHECKERS, newPosition, clonePos, pips, turnRule, nextSteps, afterSteps, diceOf, legalPlays, result, validPosition, throwDie, playText, keyOf, newCube, mayDouble, takeDouble, gameValue, dropResult, crawfordAfter, validCube } from './backgammon.js';
+import { YOU, CPU, BAR, OFF, CHECKERS, newPosition, clonePos, pips, turnRule, nextSteps, afterSteps, diceOf, legalPlays, result, validPosition, throwDie, playText, keyOf, newCube, mayDouble, takeDouble, gameValue, dropResult, crawfordAfter, validCube, keptCrawford } from './backgammon.js';
 import { LEVELS, LABELS, chooseMove, hintMove, cubeJob, mulberry32, seedOf, PAGE_MS, PAGE_CANDS } from './backgammon-ai.js';
 import { createThinker } from './think.js';
 import { loadProgress, saveProgress, loadPref, savePref, formatTime } from './platform.js';
@@ -163,7 +163,7 @@ function restore(saved) {
   st.score = saved.score.slice();
   // a game kept before the cube came: the cube in the middle at 1
   st.cube = validCube(saved.cube) ? { value: saved.cube.value, owner: saved.cube.owner } : newCube();
-  st.crawford = target > 1 && ['no', 'now', 'done'].includes(saved.crawford) ? saved.crawford : 'no';
+  st.crawford = keptCrawford(saved, target);
   if (saved.phase === 'offer' && !mayDouble(st.cube, CPU, st.crawford === 'now')) return null;
   st.gameNo = saved.gameNo;
   st.rng = makeRng(`${st.ctx.pick.seed}:${saved.gameNo}`);
@@ -462,6 +462,16 @@ function topOf(g, pos, side, place) {
   return stackAt(g, p, Math.max(0, n - 1), Math.max(1, n));
 }
 
+/** A match's score as shown: never past the target (a gammon at 4 – 0 in a match to 5 shows 5). */
+const shownScore = (s) => (st.target > 1 ? Math.min(s, st.target) : s);
+
+/** The keyboard's point takes the focus when a button that had it is gone or off (after a cube answer). */
+function focusBoard(from) {
+  const a = document.activeElement;
+  if (a && a !== document.body && a !== from) return;
+  $('hits').querySelector(`[data-p="${st.cursor}"]`)?.focus({ preventScroll: true });
+}
+
 function render() {
   const g = st.geo;
   const pos = current();
@@ -479,8 +489,19 @@ function render() {
   // the pips, the tools, the throw button
   $('youPipN').textContent = String(pips(pos.s[YOU]));
   $('themPipN').textContent = String(pips(pos.s[CPU]));
-  $('youPips').setAttribute('aria-label', tx(`Jij: nog ${pips(pos.s[YOU])} pips`, `You: ${pips(pos.s[YOU])} pips to go`));
-  $('themPips').setAttribute('aria-label', tx(`Computer: nog ${pips(pos.s[CPU])} pips`, `Computer: ${pips(pos.s[CPU])} pips to go`));
+  const match = st.target > 1;
+  const crawford = crawfordNow();
+  for (const [id, who] of [['you', YOU], ['them', CPU]]) {
+    const el = $(`${id}Score`);
+    el.hidden = !match;
+    el.textContent = match ? `${shownScore(st.score[who])}/${st.target}` : '';
+    el.classList.toggle('crawford', match && crawford);
+  }
+  const of = (who) => (match ? tx(`, ${shownScore(st.score[who])} van ${st.target} punten`, `, ${shownScore(st.score[who])} of ${st.target} points`) : '');
+  const cr = crawford ? tx(', Crawford-spel zonder kubus', ', Crawford game, no cube') : '';
+  $('youPips').setAttribute('aria-label', tx(`Jij: nog ${pips(pos.s[YOU])} pips`, `You: ${pips(pos.s[YOU])} pips to go`) + of(YOU) + cr);
+  $('themPips').setAttribute('aria-label', tx(`Computer: nog ${pips(pos.s[CPU])} pips`, `Computer: ${pips(pos.s[CPU])} pips to go`) + of(CPU) + cr);
+  $('turn').dataset.crawford = String(crawford);
   const roll = $('rollBtn');
   const text = $('rollText');
   let label = tx('Gooi', 'Roll');
@@ -743,6 +764,13 @@ function drawHint(g) {
   }
 }
 
+/** The cube for a screen reader (its drawing is hidden): its value and whose it is. */
+function cubeName() {
+  const v = st.cube.value;
+  if (st.cube.owner === null) return tx(`; kubus in het midden op ${v}`, `; cube in the middle at ${v}`);
+  return st.cube.owner === YOU ? tx(`; kubus op ${v}, van jou`, `; cube at ${v}, yours`) : tx(`; kubus op ${v}, van de computer`, `; cube at ${v}, the computer's`);
+}
+
 /** The tap targets' names for a screen reader, and which ones take the keyboard. */
 function labels(pos, src, sel, targets) {
   for (const b of $('hits').querySelectorAll('.bg-hit')) {
@@ -764,6 +792,7 @@ function labels(pos, src, sel, targets) {
     if (sel === p) name += tx(', gekozen', ', selected');
     else if (sel === null && src.has(p)) name += tx(', kan lopen', ', can move');
     if (t) name += t[t.length - 1].hit ? tx(', hierheen en slaan', ', move here and hit') : tx(', hierheen', ', move here');
+    if (p === BAR) name += cubeName();
     if (b.getAttribute('aria-label') !== name) b.setAttribute('aria-label', name);
     b.classList.toggle('src', sel === null && src.has(p));
     b.classList.toggle('go', !!t);
@@ -991,6 +1020,7 @@ function answerOffer(take) {
   if (!take) { gameOver(dropResult(CPU)); return; }
   st.cube = takeDouble(st.cube, YOU);
   say(tx(`Aangenomen: de kubus staat op ${st.cube.value} en is van jou.`, `Taken: the cube is on ${st.cube.value} and it is yours.`));
+  focusBoard($('takeBtn'));
   cpuRoll();
 }
 
@@ -1004,6 +1034,7 @@ async function yourDouble() {
   status(tx(`Jij verdubbelt naar ${next}…`, `You double to ${next}…`));
   say($('status').textContent);
   render();
+  focusBoard($('doubleBtn'));
   const job = ++st.job;
   const started = performance.now();
   const ans = await st.thinker.ask(job, cubeAsk('take', CPU));
@@ -1103,7 +1134,7 @@ function betweenCard(fresh) {
   const r = st.game;
   const won = r.winner === YOU;
   const title = won ? tx('Spel gewonnen', 'Game won') : tx('Spel verloren', 'Game lost');
-  const lines = [[tx('Stand', 'Score'), `${st.score[YOU]} – ${st.score[CPU]}`], [tx('Tot', 'Playing to'), st.target]];
+  const lines = [[tx('Stand', 'Score'), `${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}`], [tx('Tot', 'Playing to'), st.target]];
   if (st.crawford === 'now') lines.push([tx('Volgend spel', 'Next game'), tx('Crawford, zonder kubus', 'Crawford, no cube')]);
   const card = showEnd({ title, lines, kind: won ? 'won' : 'over', note: gameNote(r) });
   if (!card) return;
@@ -1113,7 +1144,7 @@ function betweenCard(fresh) {
   next.hidden = false;
   next.addEventListener('click', nextGame);
   again.replaceWith(next);
-  status(`${title}. ${tx('Stand', 'Score')} ${st.score[YOU]} – ${st.score[CPU]}.`);
+  status(`${title}. ${tx('Stand', 'Score')} ${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}.`);
   if (fresh) say($('status').textContent);
 }
 
@@ -1283,11 +1314,12 @@ function finish(fresh) {
   bindLevels(st.ctx, LABELS);
   more();
   $('tools').hidden = true;
-  if (!fresh) return;
   const title = won ? tx('Gewonnen', 'You won') : tx('Verloren', 'You lost');
+  // a finished game opened again: the line says how it ended (the card was shown when it ended)
+  if (!fresh) { status(st.target > 1 ? `${title}. ${tx('Stand', 'Score')} ${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}.` : `${title}.`); return; }
   const why = o?.resign ? tx('Je hebt opgegeven.', 'You resigned.') : o ? gameNote(o) : '';
   const lines = [];
-  if (st.target > 1 || (o && !o.resign && (o.value ?? o.points ?? 1) > 1)) lines.push([tx('Stand', 'Score'), `${st.score[YOU]} – ${st.score[CPU]}`]);
+  if (st.target > 1 || (o && !o.resign && (o.value ?? o.points ?? 1) > 1)) lines.push([tx('Stand', 'Score'), `${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}`]);
   lines.push([tx('Tijd', 'Time'), formatTime(ms)]);
   if (st.hints) lines.push([tx('Hints', 'Hints'), st.hints]);
   const card = showEnd({ title, lines, kind: won ? 'won' : 'over', note: why });

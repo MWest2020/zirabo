@@ -2834,6 +2834,15 @@ dialog p { margin: 0 0 10px; }
 .bg-turn > .kl-status { min-height: 0; font-size: 15px; line-height: 1.25; }
 .bs-cell { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: var(--z-radius-s); background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bs-cell b { font-size: 16px; font-weight: 750; }
+.bg-score { margin-left: 3px; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--z-ink); font-size: 13px; font-weight: 750; }
+.bg-score[hidden] { display: none; }
+/* the Crawford game: the score drawn with a ring (no cube in this game; the line said so at its start) */
+.bg-score.crawford { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* a phone (upright or on its side): the score takes the word's place, so the line between keeps its room */
+@media (max-width: 959px), (orientation: landscape) and (max-height: 500px) {
+  .bg-pips:has(> .bg-score:not([hidden])) > .bg-pip-word { display: none; }
+  .bg-score { margin-left: 0; padding: 1px 5px; }
+}
 .bs-chip { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--bg-line, var(--z-ink)); }
 .bs-chip.light { background: var(--bg-light, #fffdf8); }
 .bs-chip.dark { background: var(--bg-dark, #2a2438); box-shadow: inset 0 0 0 1.5px var(--bg-cpu-line, var(--z-ink)); }
