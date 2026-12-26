@@ -113,6 +113,18 @@ function hint() {
   }
   render();
   persist();
+  // what the hint points at (the answer struck out, the sentence lit) scrolled into the card's view
+  const at = st.hints === 2 ? $('options').querySelector(`[data-i="${st.struck}"]`) : st.hints === 3 ? $('story').querySelector(`[data-i="${st.r.key}"]`) : null;
+  if (at) reveal(at);
+}
+
+/** Scrolls the play panel (only the panel, never the page) so el is in view. */
+function reveal(el) {
+  const box = document.querySelector('.kl-panel');
+  const b = box.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (r.top < b.top + 8) box.scrollTop -= b.top + 8 - r.top;
+  else if (r.bottom > b.bottom - 8) box.scrollTop += Math.min(r.bottom - b.bottom + 8, r.top - b.top - 8);
 }
 
 /** A tap picks an answer; a second tap on the same one gives it (as "Kies" does). */

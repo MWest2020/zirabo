@@ -2974,7 +2974,10 @@ dialog.z-menu {
 @supports (height: 100dvh) { .kl[data-game="logigram"] { height: 100dvh; } }
 .kl[data-game="logigram"] > main { flex: none; min-height: 0; container-type: normal; }
 @media (max-width: 599px) { .kl[data-game="logigram"] { --pp: 6px; padding-inline: 10px; } }
-.kl[data-game="logigram"] > .lg-clues { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; }
+.kl[data-game="logigram"] > .lg-dock { position: relative; flex: 1 1 0; min-height: 96px; }
+/* upright (data-dock="sheet"): the status line under the clues, so drawn-up clues never cover a hint */
+.kl[data-game="logigram"][data-dock="sheet"] > .lg-status { order: 1; }
+.kl[data-game="logigram"][data-dock="sheet"] > :is(.sd-tools, .kl-more) { order: 2; }
 .kl[data-game="logigram"] > .lg-status { font-size: 15px; line-height: 1.35; min-height: 1.35em; }
 @media (max-width: 959px) { .kl[data-game="logigram"] > .lg-status { max-height: 7.2em; overflow-y: auto; } }
 .kl[data-game="logigram"] > .lg-status[data-hint] { padding: 8px 12px; border-radius: var(--z-radius-s); background: var(--accent-soft); color: var(--z-ink); text-align: left; text-wrap: pretty; font-weight: 450; }
@@ -3063,14 +3066,75 @@ dialog.z-menu {
 }
 .lg-mb[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--accent-ink); }
 .lg-mb:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
-/* the clues: the scene, then one button per clue (a tap strikes it through) */
+/* the clues: the scene, then one button per clue (a tap strikes it through). Upright they stand in the
+   room under the grid with a handle on top; the handle draws them up over the grid's lower part
+   (--sheet-h, set by the page) and the grid's rows move up under its column names (--lift) so the chosen
+   square stays in sight. Beside the grid (wide, on its side) there is no handle. */
 .lg-clues {
-  position: relative;
-  padding: 8px 10px;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 10px 8px;
   border-radius: var(--z-radius);
   background: var(--z-surface);
   box-shadow: inset 0 0 0 1px var(--z-rim);
+  transition: height .22s ease, box-shadow .22s ease;
 }
+.kl[data-sheet] .lg-clues { height: var(--sheet-h, 100%); box-shadow: inset 0 0 0 1px var(--z-rim), 0 -10px 28px color-mix(in srgb, var(--z-ink) 18%, transparent); }
+.lg-cbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 2px; }
+.lg-handle {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 20px);
+  min-height: 44px;
+  margin: 0 -10px;
+  padding: 10px 14px 4px;
+  border: 0;
+  border-radius: var(--z-radius) var(--z-radius) 0 0;
+  background: transparent;
+  color: var(--accent-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lg-grip { position: absolute; top: 4px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: color-mix(in srgb, var(--z-ink-soft) 45%, var(--z-surface)); }
+.lg-htitle { font-size: 13px; font-weight: 750; letter-spacing: .02em; text-transform: uppercase; }
+.lg-hcount { margin-left: auto; color: var(--z-ink-soft); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.lg-chev { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .22s ease; }
+.kl[data-sheet] .lg-chev { transform: rotate(180deg); }
+.lg-handle:focus-visible { outline: 3px solid var(--z-focus); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .lg-clues, .lg-chev, .lg-board > :is(.lg-block, .lg-rows, .lg-rgroup) { transition: none; } }
+/* beside the grid: a plain box in the rail, as high as the page lets it be (--dock-max, set by the page) */
+.kl[data-game="logigram"]:is([data-dock="wide"], [data-dock="side"]) > .lg-dock { display: flex; flex-direction: column; min-height: min(96px, var(--dock-max, 96px)); max-height: var(--dock-max, none); }
+.kl:is([data-dock="wide"], [data-dock="side"]) .lg-clues { position: relative; inset: auto; height: auto; min-height: 0; flex: 0 1 auto; padding-top: 8px; }
+.kl:is([data-dock="wide"], [data-dock="side"]) .lg-handle { display: none; }
+/* the rows move up under the column names: the names, their kinds and the corner stand above them */
+.lg-board { position: relative; }
+.lg-board > :is(.lg-block, .lg-rows, .lg-rgroup) { transform: translateY(calc(-1 * var(--lift, 0px))); transition: transform .2s ease; }
+.lg-board[data-drag] > :is(.lg-block, .lg-rows, .lg-rgroup) { transition: none; }
+.kl[data-sheet] .lg-board { touch-action: none; }
+.kl[data-sheet] .lg-board { overflow: clip; }
+.kl[data-sheet] .lg-board > :is(.lg-cols, .lg-cgroup, .lg-corner) { position: relative; z-index: 2; background: var(--z-surface); }
+.kl[data-sheet] .lg-board > .lg-cgroup { box-shadow: 0 0 0 2px var(--z-surface); }
+/* moved up, a kind's turned name would stand half under the column names: it steps aside until they come down */
+.lg-board > .lg-rgroup { transition: transform .2s ease, opacity .2s ease; }
+.kl[data-sheet] .lg-board[data-lifted] > .lg-rgroup { opacity: 0; }
+/* a long list beside the grid: a smaller type before it scrolls */
+.lg-clues[data-fit="1"] .lg-clue { padding: 5px 6px; font-size: 15px; }
+.lg-clues[data-fit="1"] .lg-intro { font-size: 14px; margin-bottom: 6px; }
+.lg-clues[data-fit="2"] .lg-clue { padding: 3px 4px; font-size: 14px; line-height: 1.3; }
+.lg-clues[data-fit="2"] .lg-intro { font-size: 13px; margin-bottom: 4px; }
+.lg-clues[data-fit="3"] .lg-clue { padding: 2px 4px; gap: 8px; font-size: 13px; line-height: 1.28; }
+.lg-clues[data-fit="3"] .lg-intro { font-size: 12.5px; line-height: 1.3; margin: 0 4px 4px; }
+.lg-clues[data-fit="3"] .lg-list { gap: 1px; }
 .lg-intro { margin: 2px 4px 8px; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
 .lg-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .lg-clue {
@@ -3100,16 +3164,16 @@ dialog.z-menu {
 }
 @media (min-width: 960px) and (min-aspect-ratio: 5/4) {
   .kl[data-game="logigram"] > main { container-type: size; }
-  .kl[data-game="logigram"] > .lg-clues { flex: none; max-height: calc(100vh - 330px); min-height: 160px; }
-  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 330px); } }
+  .kl[data-game="logigram"] { --rail: clamp(320px, 34vw, 460px); }
   .kl[data-game="logigram"] > .lg-status { font-size: 1rem; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .kl[data-game="logigram"] { --ls-side: minmax(220px, 40vw); }
   /* the stage's height comes from the page's grid here, not from the board (which measures it) */
   .kl[data-game="logigram"] > main { container-type: size; }
-  .kl[data-game="logigram"] > .lg-clues { max-height: calc(100vh - 152px); min-height: 0; padding: 4px 6px; }
-  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-clues { max-height: calc(100dvh - 152px); } }
+  .kl[data-game="logigram"] > .lg-dock { --dock-max: calc(100vh - 152px); min-height: 0; }
+  @supports (height: 100dvh) { .kl[data-game="logigram"] > .lg-dock { --dock-max: calc(100dvh - 152px); } }
+  .kl[data-game="logigram"] .lg-clues { padding: 4px 6px; }
   .kl[data-game="logigram"] .lg-clue { padding: 4px; font-size: 14px; }
   .kl[data-game="logigram"] .lg-intro { font-size: 13px; margin-bottom: 4px; }
   /* the hint's words stay in view here: they say why */
