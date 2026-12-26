@@ -47,16 +47,15 @@ jobs:
       - run: npm ci
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
-      # One run per browser, each with a fresh dev server: late in one long run (~1100 tests) the dev server
-      # (wrangler pages dev, workerd) stopped answering ("Connection refused" for every test after it).
-      # Each browser in two halves (--shard), each with a fresh server and browser: since 25 Dec 2026 (~565
-      # tests a browser) WebKit refused every page after about 540 ("page.goto: Blocked by Web Inspector").
+      # One run per browser and half of the suite, each with a fresh dev server: late in one long run the dev
+      # server (wrangler pages dev, workerd) runs out of memory ("Reached heap limit", then "Connection refused"
+      # for every test after it); on 25 Dec 2026 that happened about 470 tests into one browser's run.
       - name: Smoke tests (one browser at a time)
         run: |
           fail=0
           for project in desktop-chromium desktop-firefox android-chromium desktop-webkit iphone-webkit; do
             for shard in 1 2; do
-              echo "::group::$project ($shard/2)"
+              echo "::group::$project $shard/2"
               PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$project-$shard" npx playwright test --project="$project" --shard="$shard/2" --output="test-results/$project-$shard" || fail=1
               echo "::endgroup::"
             done

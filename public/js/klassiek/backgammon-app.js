@@ -18,7 +18,7 @@ import { createThinker } from './think.js';
 import { loadProgress, saveProgress, loadPref, savePref, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleUrl, stopwatch, puzzleFinished } from './shell.js';
 import { makeRng, randomSeed } from './rng.js';
-import { tx, word } from './lang.js';
+import { msg, tx, word, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'backgammon';
@@ -110,7 +110,7 @@ async function boot() {
     if (st.phase === 'offer') offerCard();
     if (st.phase === 'move') { autoPick(); render(); turnLine(); }
     if (st.phase === 'roll') status(rollLine());
-    if (st.phase === 'open') status(tx('Tik Gooi om te beginnen.', 'Tap Roll to start.'));
+    if (st.phase === 'open') status(msg('Tik Gooi om te beginnen.'));
   }
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
@@ -249,7 +249,7 @@ function moveIds(side, s, back = false) {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, tx('Nieuw spel', 'New game'));
+  if (b) b.textContent = b.textContent.replace(msg('Nieuwe puzzel'), msg('Nieuw spel')).replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
 }
 
 const svg = (tag, attrs = {}) => {
@@ -497,21 +497,21 @@ function render() {
     el.textContent = match ? `${shownScore(st.score[who])}/${st.target}` : '';
     el.classList.toggle('crawford', match && crawford);
   }
-  const of = (who) => (match ? tx(`, ${shownScore(st.score[who])} van ${st.target} punten`, `, ${shownScore(st.score[who])} of ${st.target} points`) : '');
-  const cr = crawford ? tx(', Crawford-spel zonder kubus', ', Crawford game, no cube') : '';
-  $('youPips').setAttribute('aria-label', tx(`Jij: nog ${pips(pos.s[YOU])} pips`, `You: ${pips(pos.s[YOU])} pips to go`) + of(YOU) + cr);
-  $('themPips').setAttribute('aria-label', tx(`Computer: nog ${pips(pos.s[CPU])} pips`, `Computer: ${pips(pos.s[CPU])} pips to go`) + of(CPU) + cr);
+  const of = (who) => (match ? msg(', {shownScore} van {target} punten', { shownScore: shownScore(st.score[who]), target: st.target }) : '');
+  const cr = crawford ? msg(', Crawford-spel zonder kubus') : '';
+  $('youPips').setAttribute('aria-label', msg('Jij: nog {pips} pips', { pips: pips(pos.s[YOU]) }) + of(YOU) + cr);
+  $('themPips').setAttribute('aria-label', msg('Computer: nog {pips} pips', { pips: pips(pos.s[CPU]) }) + of(CPU) + cr);
   $('turn').dataset.crawford = String(crawford);
   const roll = $('rollBtn');
   const text = $('rollText');
-  let label = tx('Gooi', 'Roll');
+  let label = msg('Gooi');
   let can = false;
   if (st.phase === 'open' || st.phase === 'roll') can = !st.busy && !st.opening;
   else if (st.phase === 'move') {
-    label = tx('Klaar', 'Done');
+    label = msg('Klaar');
     can = !st.hinting && flat().length >= st.rule.max;
   } else if (st.phase === 'between') {
-    label = tx('Volgend spel', 'Next game');
+    label = msg('Volgend spel');
     can = true;
   }
   if (text.textContent !== label) text.textContent = label;
@@ -522,7 +522,7 @@ function render() {
   const dbl = $('doubleBtn');
   const may = youMayDouble();
   dbl.disabled = !may;
-  const dname = may ? tx(`Verdubbelen naar ${st.cube.value * 2}`, `Double to ${st.cube.value * 2}`) : tx('Verdubbelen', 'Double');
+  const dname = may ? msg('Verdubbelen naar {v}', { v: st.cube.value * 2 }) : msg('Verdubbelen');
   if (dbl.getAttribute('aria-label') !== dname) { dbl.setAttribute('aria-label', dname); dbl.dataset.tip = dname; }
   $('undoBtn').disabled = st.done || st.hinting || st.phase !== 'move' || !st.taken.length;
   $('hintBtn').disabled = !yourTurn() || flat().length >= st.rule.max;
@@ -767,8 +767,8 @@ function drawHint(g) {
 /** The cube for a screen reader (its drawing is hidden): its value and whose it is. */
 function cubeName() {
   const v = st.cube.value;
-  if (st.cube.owner === null) return tx(`; kubus in het midden op ${v}`, `; cube in the middle at ${v}`);
-  return st.cube.owner === YOU ? tx(`; kubus op ${v}, van jou`, `; cube at ${v}, yours`) : tx(`; kubus op ${v}, van de computer`, `; cube at ${v}, the computer's`);
+  if (st.cube.owner === null) return msg('; kubus in het midden op {v}', { v });
+  return st.cube.owner === YOU ? msg('; kubus op {v}, van jou', { v }) : msg('; kubus op {v}, van de computer', { v });
 }
 
 /** The tap targets' names for a screen reader, and which ones take the keyboard. */
@@ -780,18 +780,18 @@ function labels(pos, src, sel, targets) {
     if (p === BAR) {
       const mine = pos.s[YOU][BAR];
       const theirs = pos.s[CPU][BAR];
-      name = tx(`Bar: ${mine} van jou, ${theirs} van de computer`, `Bar: you ${mine}, computer ${theirs}`);
+      name = msg('Bar: {mine} van jou, {theirs} van de computer', { mine, theirs });
     } else if (p === OFF) {
-      name = tx(`Afgespeeld: ${pos.s[YOU][OFF]} van jou, ${pos.s[CPU][OFF]} van de computer`, `Borne off: you ${pos.s[YOU][OFF]}, computer ${pos.s[CPU][OFF]}`);
+      name = msg('Afgespeeld: {v} van jou, {v2} van de computer', { v: pos.s[YOU][OFF], v2: pos.s[CPU][OFF] });
     } else {
       const mine = pos.s[YOU][p];
       const theirs = pos.s[CPU][25 - p];
-      const what = mine ? tx(`${mine} van jou`, `${mine} of yours`) : theirs ? tx(`${theirs} van de computer`, `${theirs} of the computer's`) : tx('leeg', 'empty');
-      name = tx(`Punt ${p}: ${what}`, `Point ${p}: ${what}`);
+      const what = mine ? msg('{mine} van jou', { mine }) : theirs ? msg('{theirs} van de computer', { theirs }) : msg('leeg');
+      name = msg('Punt {p}: {what}', { p, what });
     }
-    if (sel === p) name += tx(', gekozen', ', selected');
-    else if (sel === null && src.has(p)) name += tx(', kan lopen', ', can move');
-    if (t) name += t[t.length - 1].hit ? tx(', hierheen en slaan', ', move here and hit') : tx(', hierheen', ', move here');
+    if (sel === p) name += msg(', gekozen');
+    else if (sel === null && src.has(p)) name += msg(', kan lopen');
+    if (t) name += t[t.length - 1].hit ? msg(', hierheen en slaan') : msg(', hierheen');
     if (p === BAR) name += cubeName();
     if (b.getAttribute('aria-label') !== name) b.setAttribute('aria-label', name);
     b.classList.toggle('src', sel === null && src.has(p));
@@ -807,24 +807,24 @@ function say(text) { $('say').textContent = text; }
 /** Whether you may double now: before your throw, the cube in the middle or yours, not in the Crawford game. */
 const youMayDouble = () => !st.done && !st.busy && st.phase === 'roll' && mayDouble(st.cube, YOU, crawfordNow());
 const crawfordNow = () => st.target > 1 && st.crawford === 'now';
-const pts = (n) => (n === 1 ? tx('1 punt', '1 point') : tx(`${n} punten`, `${n} points`));
+const pts = (n) => (n === 1 ? msg('1 punt') : msg('{n} punten', { n }));
 
 /** The line before your throw: roll, or double first when you may. */
 function rollLine() {
-  if (youMayDouble()) return tx('Gooi, of verdubbel.', 'Roll, or double.');
-  return tx('Jouw beurt: gooi.', 'Your turn: roll.');
+  if (youMayDouble()) return msg('Gooi, of verdubbel.');
+  return msg('Jouw beurt: gooi.');
 }
 
-const rollWords = (roll) => (roll[0] === roll[1] ? tx(`dubbel ${roll[0]}`, `double ${roll[0]}s`) : tx(`${roll[0]} en ${roll[1]}`, `${roll[0]} and ${roll[1]}`));
+const rollWords = (roll) => (roll[0] === roll[1] ? msg('dubbel {v}', { v: roll[0] }) : msg('{v} en {v2}', { v: roll[0], v2: roll[1] }));
 
 /** The line under the board during your turn. */
 function turnLine() {
   if (st.phase !== 'move') return;
   const pos = current();
-  if (st.rule.max === 0) { status(tx(`Geen zet met ${rollWords(st.roll)}. Tik Klaar.`, `No move with ${rollWords(st.roll)}. Tap Done.`)); return; }
-  if (flat().length >= st.rule.max) { status(tx('Tik Klaar, of maak ongedaan.', 'Tap Done, or undo.')); return; }
-  if (pos.s[YOU][BAR]) { status(tx('Eerst van de bar.', 'Come in from the bar first.')); return; }
-  status(tx(`Jij gooit ${rollWords(st.roll)}.`, `You rolled ${rollWords(st.roll)}.`));
+  if (st.rule.max === 0) { status(msg('Geen zet met {rollWords}. Tik Klaar.', { rollWords: rollWords(st.roll) })); return; }
+  if (flat().length >= st.rule.max) { status(msg('Tik Klaar, of maak ongedaan.')); return; }
+  if (pos.s[YOU][BAR]) { status(msg('Eerst van de bar.')); return; }
+  status(msg('Jij gooit {rollWords}.', { rollWords: rollWords(st.roll) }));
 }
 
 // ---------- playing ----------
@@ -850,7 +850,7 @@ function tap(p) {
   render();
   const pos = current();
   const mine = p === BAR ? pos.s[YOU][BAR] : p === OFF ? 0 : pos.s[YOU][p];
-  if (mine && flat().length < st.rule.max) status(pos.s[YOU][BAR] && p !== BAR ? tx('Eerst je steen van de bar.', 'Bring your checker in from the bar first.') : tx('Deze steen kan nu niet.', 'This checker cannot move.'));
+  if (mine && flat().length < st.rule.max) status(pos.s[YOU][BAR] && p !== BAR ? msg('Eerst je steen van de bar.') : msg('Deze steen kan nu niet.'));
 }
 
 /** Plays a group of your steps (one tap: one die or more for one checker). */
@@ -860,7 +860,7 @@ function play(steps) {
   st.sel = null;
   st.hint = null;
   const hit = steps.some((s) => s.hit);
-  say(`${tx('Jij', 'You')}: ${playText(steps, tx('nl', 'en'))}${hit ? tx(', geslagen', ', hit') : ''}`);
+  say(`${msg('Jij')}: ${playText(steps, lang())}${hit ? msg(', geslagen') : ''}`);
   autoPick();
   render();
   turnLine();
@@ -916,7 +916,7 @@ async function openingThrow() {
   st.rule = you ? turnRule(st.start, YOU, st.roll) : null;
   st.opening = [a, b];
   st.busy = true;
-  status(you ? tx(`Jij ${a}, computer ${b}: jij begint.`, `You ${a}, computer ${b}: you start.`) : tx(`Jij ${a}, computer ${b}: de computer begint.`, `You ${a}, computer ${b}: the computer starts.`));
+  status(you ? msg('Jij {a}, computer {b}: jij begint.', { a, b }) : msg('Jij {a}, computer {b}: de computer begint.', { a, b }));
   say($('status').textContent);
   render();
   persist();
@@ -996,13 +996,13 @@ function cpuRoll() {
 /** The computer's double: the question in the line under the board, Aannemen and Weigeren in place of the tools. */
 function offerCard() {
   const next = st.cube.value * 2;
-  $('takeSub').textContent = tx(`verder om ${next}`, `play on at ${next}×`);
-  $('dropSub').textContent = tx(`verlies ${pts(st.cube.value)}`, `lose ${pts(st.cube.value)}`);
+  $('takeSub').textContent = msg('verder om {next}', { next });
+  $('dropSub').textContent = msg('verlies {pts}', { pts: pts(st.cube.value) });
   $('answer').hidden = false;
   $('app').dataset.answer = '';
-  const title = tx(`Computer verdubbelt naar ${next}.`, `The computer doubles to ${next}.`);
+  const title = msg('Computer verdubbelt naar {next}.', { next });
   status(title);
-  say(`${title} ${tx(`Aannemen: je speelt door om ${next} keer de inzet en de kubus is van jou. Weigeren: je verliest dit spel, ${pts(st.cube.value)}.`, `Take: play on for ${next} times the stake; the cube is yours. Drop: you lose this game, ${pts(st.cube.value)}.`)}`);
+  say(`${title} ${msg('Aannemen: je speelt door om {next} keer de inzet en de kubus is van jou. Weigeren: je verliest dit spel, {pts}.', { next, pts: pts(st.cube.value) })}`);
   if (!document.querySelector('dialog[open]')) $('takeBtn').focus({ preventScroll: true });
 }
 
@@ -1019,7 +1019,7 @@ function answerOffer(take) {
   offerDone();
   if (!take) { gameOver(dropResult(CPU)); return; }
   st.cube = takeDouble(st.cube, YOU);
-  say(tx(`Aangenomen: de kubus staat op ${st.cube.value} en is van jou.`, `Taken: the cube is on ${st.cube.value} and it is yours.`));
+  say(msg('Aangenomen: de kubus staat op {value} en is van jou.', { value: st.cube.value }));
   focusBoard($('takeBtn'));
   cpuRoll();
 }
@@ -1031,7 +1031,7 @@ async function yourDouble() {
   const next = st.cube.value * 2;
   st.phase = 'yourcube';
   st.busy = true;
-  status(tx(`Jij verdubbelt naar ${next}…`, `You double to ${next}…`));
+  status(msg('Jij verdubbelt naar {next}…', { next }));
   say($('status').textContent);
   render();
   focusBoard($('doubleBtn'));
@@ -1047,8 +1047,8 @@ async function yourDouble() {
   st.cube = takeDouble(st.cube, CPU);
   st.phase = 'roll';
   render();
-  status(tx('Aangenomen. Gooi.', 'Taken. Roll.'));
-  say(tx(`De computer neemt aan: de kubus staat op ${st.cube.value} en is van de computer. Gooi.`, `The computer takes and now owns the cube at ${st.cube.value}. Roll.`));
+  status(msg('Aangenomen. Gooi.'));
+  say(msg('De computer neemt aan: de kubus staat op {value} en is van de computer. Gooi.', { value: st.cube.value }));
   persist();
 }
 
@@ -1059,7 +1059,7 @@ async function cpuTurn() {
   st.cpuPos = null;
   st.lastCpu = [];
   render();
-  status(tx(`Computer gooit ${rollWords(st.roll)}.`, `The computer rolled ${rollWords(st.roll)}.`));
+  status(msg('Computer gooit {rollWords}.', { rollWords: rollWords(st.roll) }));
   persist();
   const job = ++st.job;
   const started = performance.now();
@@ -1095,7 +1095,7 @@ async function cpuTurn() {
   st.start = pos;
   st.cpuPos = null;
   st.lastCpu = steps;
-  const text = steps.length ? playText(steps, tx('nl', 'en')) : '';
+  const text = steps.length ? playText(steps, lang()) : '';
   const hit = steps.some((s) => s.hit);
   const r = result(st.start);
   if (r) { gameOver(r); return; }
@@ -1103,9 +1103,9 @@ async function cpuTurn() {
   st.turn = YOU;
   st.roll = null;
   render();
-  if (!steps.length) status(tx(`Computer kan niet met ${rollWords(req.roll)}. Jij gooit.`, `The computer cannot move with ${rollWords(req.roll)}. Your roll.`));
-  else status(hit ? tx('Geslagen! Gooi.', 'You were hit! Roll.') : rollLine());
-  say(steps.length ? `Computer: ${text}${hit ? tx(', jij bent geslagen', ', you were hit') : ''}` : $('status').textContent);
+  if (!steps.length) status(msg('Computer kan niet met {rollWords}. Jij gooit.', { rollWords: rollWords(req.roll) }));
+  else status(hit ? msg('Geslagen! Gooi.') : rollLine());
+  say(steps.length ? `${msg('Computer')}: ${text}${hit ? msg(', jij bent geslagen') : ''}` : $('status').textContent);
   persist();
 }
 
@@ -1133,18 +1133,18 @@ function gameOver(r) {
 function betweenCard(fresh) {
   const r = st.game;
   const won = r.winner === YOU;
-  const title = won ? tx('Spel gewonnen', 'Game won') : tx('Spel verloren', 'Game lost');
-  const lines = [[tx('Stand', 'Score'), `${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}`], [tx('Tot', 'Playing to'), st.target]];
-  if (st.crawford === 'now') lines.push([tx('Volgend spel', 'Next game'), tx('Crawford, zonder kubus', 'Crawford, no cube')]);
+  const title = won ? msg('Spel gewonnen') : msg('Spel verloren');
+  const lines = [[msg('Stand'), `${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}`], [msg('Tot'), st.target]];
+  if (st.crawford === 'now') lines.push([msg('Volgend spel'), msg('Crawford, zonder kubus')]);
   const card = showEnd({ title, lines, kind: won ? 'won' : 'over', note: gameNote(r) });
   if (!card) return;
   const again = $('endNew');
   const next = again.cloneNode(false);
-  next.textContent = tx('Volgend spel', 'Next game');
+  next.textContent = msg('Volgend spel');
   next.hidden = false;
   next.addEventListener('click', nextGame);
   again.replaceWith(next);
-  status(`${title}. ${tx('Stand', 'Score')} ${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}.`);
+  status(`${title}. ${msg('Stand')} ${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}.`);
   if (fresh) say($('status').textContent);
 }
 
@@ -1152,20 +1152,20 @@ function betweenCard(fresh) {
 function gameNote(r) {
   const won = r.winner === YOU;
   let how;
-  if (r.drop) how = won ? tx('De computer weigerde je verdubbeling.', 'The computer dropped your double.') : tx('Je weigerde de verdubbeling.', 'You dropped the double.');
-  else if (r.backgammon) how = won ? tx('Backgammon: de computer had nog niets afgespeeld en nog een steen in jouw thuisvak of op de bar. Dat telt drie keer.', 'Backgammon: the computer had not borne off any checkers and still had a checker in your home board or on the bar. It counts triple.') : tx('Backgammon: jij had nog niets afgespeeld en nog een steen in het thuisvak van de computer of op de bar. Dat telt drie keer.', 'Backgammon: you had not borne off any checkers and still had a checker in the computer\'s home board or on the bar. It counts triple.');
-  else if (r.gammon) how = won ? tx('Gammon: de computer had nog niets afgespeeld. Dat telt dubbel.', 'Gammon: the computer had not borne off any checkers. It counts double.') : tx('Gammon: jij had nog niets afgespeeld. Dat telt dubbel.', 'Gammon: you had not borne off any checkers. It counts double.');
+  if (r.drop) how = won ? msg('De computer weigerde je verdubbeling.') : msg('Je weigerde de verdubbeling.');
+  else if (r.backgammon) how = won ? msg('Backgammon: de computer had nog niets afgespeeld en nog een steen in jouw thuisvak of op de bar. Dat telt drie keer.') : msg('Backgammon: jij had nog niets afgespeeld en nog een steen in het thuisvak van de computer of op de bar. Dat telt drie keer.');
+  else if (r.gammon) how = won ? msg('Gammon: de computer had nog niets afgespeeld. Dat telt dubbel.') : msg('Gammon: jij had nog niets afgespeeld. Dat telt dubbel.');
   else how = '';
-  const cube = (r.cube ?? 1) > 1 && !r.drop ? tx(` Kubus op ${r.cube}.`, ` Cube on ${r.cube}.`) : '';
+  const cube = (r.cube ?? 1) > 1 && !r.drop ? msg(' Kubus op {cube}.', { cube: r.cube }) : '';
   const value = r.value ?? r.points;
-  return `${how}${cube} ${tx(`Het spel is ${pts(value)} waard.`, `The game is worth ${pts(value)}.`)}`.trim();
+  return `${how}${cube} ${msg('Het spel is {pts} waard.', { pts: pts(value) })}`.trim();
 }
 
 function nextGame() {
   $('endCard')?.remove();
   newGame(st.gameNo + 1);
   render();
-  status(crawfordNow() ? tx('Crawford-spel: een speler staat één punt van de winst, dus zonder kubus. Tik Gooi.', 'Crawford game: a player is one point from winning, so no cube. Tap Roll.') : tx('Nieuw spel: tik Gooi.', 'New game: tap Roll.'));
+  status(crawfordNow() ? msg('Crawford-spel: een speler staat één punt van de winst, dus zonder kubus. Tik Gooi.') : msg('Nieuw spel: tik Gooi.'));
   persist();
 }
 
@@ -1193,7 +1193,7 @@ function bindTools() {
     disarm();
     st.hinting = true;
     st.sel = null;
-    status(tx('Even kijken…', 'Thinking…'));
+    status(msg('Even kijken…'));
     render();
     const job = ++st.job;
     st.thinker.ask(job, { pos: clonePos(st.start), side: YOU, roll: st.roll.slice(), taken: flat(), hint: true, seed: 1 }).then((move) => {
@@ -1210,7 +1210,7 @@ function bindTools() {
       st.hints += 1;
       st.hint = steps;
       render();
-      status(tx(`Hint: ${playText(steps, 'nl')}`, `Hint: ${playText(steps, 'en')}`));
+      status(msg('Hint: {play}', { play: playText(steps, lang()) }));
       say($('status').textContent);
       persist();
     });
@@ -1220,7 +1220,7 @@ function bindTools() {
     if (!st.resignArmed || Date.now() - st.resignArmed > 5000) {
       st.resignArmed = Date.now();
       $('resignBtn').setAttribute('aria-pressed', 'true');
-      status(tx('Tik nog eens op de vlag om op te geven.', 'Tap the flag again to resign.'));
+      status(msg('Tik nog eens op de vlag om op te geven.'));
       return;
     }
     st.job += 1;
@@ -1314,18 +1314,18 @@ function finish(fresh) {
   bindLevels(st.ctx, LABELS);
   more();
   $('tools').hidden = true;
-  const title = won ? tx('Gewonnen', 'You won') : tx('Verloren', 'You lost');
+  const title = won ? msg('Gewonnen') : msg('Verloren');
   // a finished game opened again: the line says how it ended (the card was shown when it ended)
-  if (!fresh) { status(st.target > 1 ? `${title}. ${tx('Stand', 'Score')} ${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}.` : `${title}.`); return; }
-  const why = o?.resign ? tx('Je hebt opgegeven.', 'You resigned.') : o ? gameNote(o) : '';
+  if (!fresh) { status(st.target > 1 ? `${title}. ${msg('Stand')} ${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}.` : `${title}.`); return; }
+  const why = o?.resign ? msg('Je hebt opgegeven.') : o ? gameNote(o) : '';
   const lines = [];
-  if (st.target > 1 || (o && !o.resign && (o.value ?? o.points ?? 1) > 1)) lines.push([tx('Stand', 'Score'), `${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}`]);
-  lines.push([tx('Tijd', 'Time'), formatTime(ms)]);
-  if (st.hints) lines.push([tx('Hints', 'Hints'), st.hints]);
+  if (st.target > 1 || (o && !o.resign && (o.value ?? o.points ?? 1) > 1)) lines.push([msg('Stand'), `${shownScore(st.score[YOU])} – ${shownScore(st.score[CPU])}`]);
+  lines.push([msg('Tijd'), formatTime(ms)]);
+  if (st.hints) lines.push([msg('Hints'), st.hints]);
   const card = showEnd({ title, lines, kind: won ? 'won' : 'over', note: why });
   if (card) card.querySelector('#endNew')?.before(throwList());
   const again = $('endNew');
-  if (again) again.textContent = tx('Nieuw spel', 'New game');
+  if (again) again.textContent = msg('Nieuw spel');
   say(`${title}. ${why}`);
   status(title);
 }
@@ -1334,7 +1334,7 @@ function finish(fresh) {
 function throwList() {
   const box = h('details', { class: 'bg-throws', id: 'throws' });
   const turns = st.log.filter((e) => e.w !== 'o');
-  box.append(h('summary', {}, `${tx('Worpen', 'Rolls')} (${turns.length})`));
+  box.append(h('summary', {}, `${msg('Worpen')} (${turns.length})`));
   const sum = [0, 0];
   const doubles = [0, 0];
   for (const e of turns) {
@@ -1342,16 +1342,16 @@ function throwList() {
     if (e.d[0] === e.d[1]) doubles[e.w] += 1;
   }
   box.append(h('p', { class: 'bg-throws-sum' },
-    tx(`Ogen: jij ${sum[YOU]}, computer ${sum[CPU]}. Dubbel: jij ${doubles[YOU]}, computer ${doubles[CPU]}.`, `Pips rolled: you ${sum[YOU]}, computer ${sum[CPU]}. Doubles: you ${doubles[YOU]}, computer ${doubles[CPU]}.`)));
+    msg('Ogen: jij {v}, computer {v2}. Dubbel: jij {v3}, computer {v4}.', { v: sum[YOU], v2: sum[CPU], v3: doubles[YOU], v4: doubles[CPU] })));
   const list = h('ol', { class: 'bg-throws-list' });
   let game = -1;
   for (const e of st.log) {
     if (e.g !== game && st.target > 1) {
       game = e.g;
-      list.append(h('li', { class: 'bg-throws-game' }, `${tx('Spel', 'Game')} ${e.g + 1}`));
+      list.append(h('li', { class: 'bg-throws-game' }, `${msg('Spel')} ${e.g + 1}`));
     }
-    if (e.w === 'o') list.append(h('li', { class: 'bg-throws-open' }, h('i', { class: 'bs-chip light', 'aria-hidden': 'true' }), `${e.d[0]} `, h('i', { class: 'bs-chip dark', 'aria-hidden': 'true' }), `${e.d[1]}`, h('span', { class: 'sr-only' }, tx(' (begin)', ' (opening)'))));
-    else list.append(h('li', {}, h('i', { class: `bs-chip ${e.w === YOU ? 'light' : 'dark'}`, 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, e.w === YOU ? tx('Jij: ', 'You: ') : 'Computer: '), `${e.d[0]}-${e.d[1]}`));
+    if (e.w === 'o') list.append(h('li', { class: 'bg-throws-open' }, h('i', { class: 'bs-chip light', 'aria-hidden': 'true' }), `${e.d[0]} `, h('i', { class: 'bs-chip dark', 'aria-hidden': 'true' }), `${e.d[1]}`, h('span', { class: 'sr-only' }, msg(' (begin)'))));
+    else list.append(h('li', {}, h('i', { class: `bs-chip ${e.w === YOU ? 'light' : 'dark'}`, 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, e.w === YOU ? msg('Jij: ') : `${msg('Computer')}: `), `${e.d[0]}-${e.d[1]}`));
   }
   box.append(list);
   return box;

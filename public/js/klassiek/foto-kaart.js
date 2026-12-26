@@ -5,14 +5,14 @@
 // the puzzle of that photo (its seed). Nothing is sent anywhere.
 import { loadPhoto, savePhoto, processPhoto, KEY, SQUARE_KEY } from './foto.js';
 import { $, h, puzzleUrl } from './shell.js';
-import { tx } from './lang.js';
+import { msg, tx } from './lang.js';
 
 /**
  * The bar's "Eigen foto" button, after "Nieuwe puzzel". opts(): the card's options when it opens (the
  * level and the puzzle then), see openFotoCard.
  */
 export function fotoButton(opts) {
-  const b = h('button', { type: 'button', class: 'kl-btn', id: 'fotoBtn' }, tx('Eigen foto', 'Your own photo'));
+  const b = h('button', { type: 'button', class: 'kl-btn', id: 'fotoBtn' }, msg('Eigen foto'));
   b.addEventListener('click', () => openFotoCard(opts()));
   $('newPuzzle')?.after(b);
   return b;
@@ -32,15 +32,15 @@ export function openFotoCard({ game, level, seed, shape = 'jigsaw', key = shape 
   const camera = h('input', { type: 'file', accept: 'image/*', capture: 'environment', id: 'fotoCamera', hidden: true });
   const pick = h('input', { type: 'file', accept: 'image/*', id: 'fotoKies', hidden: true });
   const note = h('p', { class: 'kl-hint', id: 'fotoStatus', role: 'status' });
-  const take = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fotoMaken' }, tx('Foto maken', 'Take a photo'));
-  const gallery = h('button', { type: 'button', class: 'kl-btn', id: 'fotoGalerij' }, tx('Uit galerij kiezen', 'Choose from gallery'));
-  const cancel = h('button', { type: 'button', class: 'kl-btn', id: 'fotoAnnuleren' }, tx('Annuleren', 'Cancel'));
+  const take = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'fotoMaken' }, msg('Foto maken'));
+  const gallery = h('button', { type: 'button', class: 'kl-btn', id: 'fotoGalerij' }, msg('Uit galerij kiezen'));
+  const cancel = h('button', { type: 'button', class: 'kl-btn', id: 'fotoAnnuleren' }, msg('Annuleren'));
   take.addEventListener('click', () => camera.click());
   gallery.addEventListener('click', () => pick.click());
   cancel.addEventListener('click', () => dlg.close());
   const kept = loadPhoto(globalThis.localStorage, key);
   const again = kept && kept.seed !== seed
-    ? h('button', { type: 'button', class: 'kl-btn', id: 'fotoVerder' }, tx('Je vorige foto', 'Your last photo'))
+    ? h('button', { type: 'button', class: 'kl-btn', id: 'fotoVerder' }, msg('Je vorige foto'))
     : null;
   again?.addEventListener('click', () => location.replace(puzzleUrl(game, level, { seed: kept.seed })));
   // a photo still being read when the card closes is dropped (it never replaces the kept one)
@@ -51,7 +51,7 @@ export function openFotoCard({ game, level, seed, shape = 'jigsaw', key = shape 
     input.value = '';
     if (!file) return;
     const mine = turn;
-    note.textContent = tx('Even geduld…', 'One moment…');
+    note.textContent = msg('Even geduld…');
     for (const b of [take, gallery, again]) if (b) b.disabled = true;
     try {
       let photo = await processPhoto(file, { shape });
@@ -65,17 +65,17 @@ export function openFotoCard({ game, level, seed, shape = 'jigsaw', key = shape 
     } catch (e) {
       if (mine !== turn) return;
       note.textContent = e?.message === 'storage'
-        ? tx('Er is op dit apparaat geen plek om de foto te bewaren.', 'There is no room on this device to keep the photo.')
-        : tx('Deze foto kan de puzzel niet lezen. Kies een andere.', 'The puzzle cannot read this photo. Choose another one.');
+        ? msg('Er is op dit apparaat geen plek om de foto te bewaren.')
+        : msg('Deze foto kan de puzzel niet lezen. Kies een andere.');
       for (const b of [take, gallery, again]) if (b) b.disabled = false;
     }
   };
   camera.addEventListener('change', () => chosen(camera));
   pick.addEventListener('change', () => chosen(pick));
   dlg.append(
-    h('h2', { id: 'fotoTitle' }, tx('Eigen foto', 'Your own photo')),
+    h('h2', { id: 'fotoTitle' }, msg('Eigen foto')),
     h('p', {}, tx(intro[0], intro[1])),
-    h('p', { class: 'kl-hint' }, tx('De foto blijft op dit apparaat. Hij wordt nergens heen gestuurd.', 'The photo stays on this device. It is never sent anywhere.')),
+    h('p', { class: 'kl-hint' }, msg('De foto blijft op dit apparaat. Hij wordt nergens heen gestuurd.')),
     note, camera, pick,
     h('div', { class: 'kl-actions' }, take, gallery, again, cancel),
   );

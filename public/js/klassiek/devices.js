@@ -21,7 +21,7 @@
 // else (no network, 5 s without an answer, 429, 5xx, 503 "off", 403 "origin") opens it, and it is
 // counted once more on a later start (platform.js). Never throws, never logs the code.
 
-import { lang } from './lang.js';
+import { msg, tx } from './lang.js';
 
 export const API_BASE = 'https://api.westerweel.work';
 export const ACTIVATE_URL = `${API_BASE}/bazibo/activate`;
@@ -195,8 +195,7 @@ export async function storeClaim(proof, opts = {}) {
 /** "Dit apparaat is 1 van 3 (max 10)" from the counts an answer brought (its limit is this app's), or ''. */
 export function countLine({ devices, limit } = {}) {
   if (!Number.isInteger(devices) || devices < 1) return '';
-  if (lang() === 'en') return Number.isInteger(limit) ? `This device is 1 of ${devices} (max ${limit}).` : `This device is 1 of ${devices}.`;
-  return Number.isInteger(limit) ? `Dit apparaat is 1 van ${devices} (max ${limit}).` : `Dit apparaat is 1 van ${devices}.`;
+  return Number.isInteger(limit) ? msg('Dit apparaat is 1 van {devices} (max {limit}).', { devices, limit }) : msg('Dit apparaat is 1 van {devices}.', { devices });
 }
 
 /**
@@ -208,9 +207,10 @@ export function countLine({ devices, limit } = {}) {
  */
 export function wording(home, { lang = 'nl', forget = true } = {}) {
   const own = homeOf(home) === APP;
-  const t = lang === 'en'
-    ? (own ? ['Works on 10 devices in Cortibo. In our other apps, on 3 devices per app.'] : ['This Bazibo code works on 3 devices in Cortibo.'])
-    : (own ? ['Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app.'] : ['Deze Bazibo-code werkt op 3 apparaten in Cortibo.']);
-  if (forget) t.push(lang === 'en' ? 'You can remove old devices yourself.' : 'Je kunt oude apparaten zelf weghalen.');
+  // Dutch and English as asked; another language (the page's) from its table (lang.js tx)
+  const say = (nl, en) => (lang === 'en' ? en : lang === 'nl' ? nl : tx(nl, en));
+  const t = [own ? say('Werkt op 10 apparaten in Cortibo. In onze andere apps op 3 apparaten per app.', 'Works on 10 devices in Cortibo. In our other apps, on 3 devices per app.')
+    : say('Deze Bazibo-code werkt op 3 apparaten in Cortibo.', 'This Bazibo code works on 3 devices in Cortibo.')];
+  if (forget) t.push(say('Je kunt oude apparaten zelf weghalen.', 'You can remove old devices yourself.'));
   return t.join(' ');
 }

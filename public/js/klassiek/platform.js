@@ -11,7 +11,7 @@
 
 import { zonedDate } from '../daily.js';
 import { verifyCode, UNLOCK_PUBLIC_KEY } from './unlock-code.js';
-import { lang } from './lang.js';
+import { lang, locale } from './lang.js';
 import { REVOKED } from './revoked.js';
 import { activate, deviceId, forgetDevices, storeClaim, HOMES, APP } from './devices.js';
 import { TEST_BUILD } from './test-build.js';
@@ -76,7 +76,7 @@ export function testUnlocked(hostname, flag = TEST_BUILD) {
 
 /** The test build's own texts ('settings', 'badge', 'title') for the page's language; '' outside it. */
 export function testBuildText(hostname, key) {
-  return testUnlocked(hostname) ? TEST_BUILD.strings?.[lang()]?.[key] ?? TEST_BUILD.strings?.nl?.[key] ?? '' : '';
+  return testUnlocked(hostname) ? TEST_BUILD.strings?.[lang()]?.[key] ?? (lang() === 'nl' ? null : TEST_BUILD.strings?.en?.[key]) ?? TEST_BUILD.strings?.nl?.[key] ?? '' : '';
 }
 
 // every page that loads the platform shows the badge, as soon as there is a body
@@ -131,7 +131,7 @@ export const archiveDates = (date, n) => Array.from({ length: n }, (_, k) => add
 /** "ma 14 dec" for a date string. */
 export function dateLabel(date) {
   const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+  return new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(new Date(Date.UTC(y, m - 1, d)));
 }
 

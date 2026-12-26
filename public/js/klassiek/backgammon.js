@@ -358,13 +358,17 @@ export function validPosition(pos) {
 /** A die from the game's random source (rng.js makeRng): 1 to 6. */
 export const throwDie = (rng) => 1 + rng.int(6);
 
+/** The bar and borne off in a play's text, per language (playText). */
+export const PLAY_WORDS = Object.freeze({ nl: ['bar', 'af'], en: ['bar', 'off'], de: ['Bar', 'ab'], fr: ['barre', 'sortie'], es: ['barra', 'fuera'] });
+
 /**
  * A play as text, in the side's own numbering: "13/8 6/5*", a checker moving on with the next die "13/8/5",
  * from the bar "bar/22", borne off "6/af" (Dutch) or "6/off".
  */
 export function playText(steps, lang = 'nl') {
   if (!steps.length) return '';
-  const name = (p) => (p === BAR ? 'bar' : p === OFF ? (lang === 'en' ? 'off' : 'af') : String(p));
+  const [bar, off] = PLAY_WORDS[lang] ?? PLAY_WORDS.nl;
+  const name = (p) => (p === BAR ? bar : p === OFF ? off : String(p));
   const parts = [];
   let cur = null;
   for (const s of steps) {

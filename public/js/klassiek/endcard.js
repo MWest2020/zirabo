@@ -4,7 +4,7 @@
 // label and value, one main button, and a quiet way to look at the board again.
 // Tweeling, Kiezels and Schenken keep their own card in the page (their ids are part of the games);
 // decorateEnd gives it the same medal. The other games get theirs from showEnd.
-import { tx } from './lang.js';
+import { msg, tx } from './lang.js';
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -33,7 +33,7 @@ export function decorateEnd(card, kind = 'won') {
 function endMenu(card) {
   const menu = document.getElementById('menuBtn');
   if (!menu || card.querySelector('.z-end-menu')) return;
-  const b = el('button', { type: 'button', class: 'kl-btn z-end-menu', id: card.id ? `${card.id}Menu` : null }, tx('Niveau en meer', 'Level and more'));
+  const b = el('button', { type: 'button', class: 'kl-btn z-end-menu', id: card.id ? `${card.id}Menu` : null }, msg('Niveau en meer'));
   b.addEventListener('click', () => menu.click());
   const main = card.querySelector('.kl-primary');
   if (main) main.after(b); else card.append(b);
@@ -48,9 +48,9 @@ export function showEnd({ title, lines = [], kind = 'won', note = '' }) {
   const panel = document.querySelector('.kl-panel');
   if (!panel) return null;
   document.getElementById('endCard')?.remove();
-  const again = el('button', { type: 'button', class: 'kl-btn kl-primary', id: 'endNew' }, tx('Nieuwe puzzel', 'New puzzle'));
+  const again = el('button', { type: 'button', class: 'kl-btn kl-primary', id: 'endNew' }, msg('Nieuwe puzzel'));
   again.addEventListener('click', () => document.getElementById('newPuzzle')?.click());
-  const peek = el('button', { type: 'button', class: 'kl-link z-end-peek', id: 'endPeek' }, tx('Bord bekijken', 'View the board'));
+  const peek = el('button', { type: 'button', class: 'kl-link z-end-peek', id: 'endPeek' }, msg('Bord bekijken'));
   const card = el('section', { class: 'z-end', id: 'endCard', 'aria-labelledby': 'endTitle' },
     el('h2', { id: 'endTitle' }, title),
     ...lines.map(([label, value]) => el('p', { class: 'z-end-line' }, el('span', {}, label), ' ', el('strong', {}, String(value)))),
