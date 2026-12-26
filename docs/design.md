@@ -1272,8 +1272,8 @@ Phase 2 of `taal-defres` (docs/plans/talen-woordenlijsten.md). Mark, mail 26 Dec
   editor (all of it) and by an Opus reviewer per language (a 40% sample, then everything agy flagged and every
   fix); real errors fixed, taste-only rewordings left. Gameplay fixes from it:
   - **ß types SS** (`letters.js keyLetter`: a German keyboard's ß typed nothing): Woordraden types both letters
-    only if both fit in the row, Groeiwoord takes two S from the pool or none, Kruiswoord walks on as with
-    two keys.
+    only if both fit in the row, Groeiwoord takes two S from the pool or none, Kruiswoord only where
+    both land in the selected word (the square and the open one after it; never over a crossing letter or a hint).
   - **The word-search list in each language's own spelling**: `data/woordzoeker/de.txt`, `fr.txt`, `es.txt`
     write every word and solution as a reader writes it (German nouns with a capital and ß, French accents and
     œ, Spanish accents); `generator/woordzoeker.mjs` folds them for the grid (`SPELLED`) and gives the page a
