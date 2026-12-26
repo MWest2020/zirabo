@@ -1985,6 +1985,24 @@ card's teal).
   held upright shows 3 × 4 whole (30 px) and the bigger ones block by block (41 to 63 px); 1280×800 shows even
   5 × 5 whole (26 px). The clues scroll in their own box: under the grid on a phone, in the rail on a wide screen,
   beside the grid on a phone on its side (with the hint's words above them).
+- **The clues drawn up** (Mark, mail 25 Dec 19:43: "Je wil de tips naar boven kunnen halen zonder te scrollen"):
+  upright (a phone, a tablet such as 768×1024) the clue box has a handle ("Aanwijzingen", the count, a chevron).
+  A tap or a swipe up draws the clues up over the grid's lower part as far as they need, never higher than one
+  row of squares under the column names; the grid's rows slide up under those names so the chosen square stays in
+  sight, and play goes on while you read (strike a clue, mark a square, a hint lights its clue in the drawer);
+  a vertical drag (or the wheel) on the grid brings the rows under the clues up without marking anything; solving
+  lets the clues down for the end card.
+  A tap, a swipe down or Escape lets them down (focus back on the handle when it was inside); the choice is kept
+  on the device (`pref:logigram:clues`). The status line stands under the clues there, so a hint is never
+  covered. The handle is a disclosure button (`aria-expanded`, `aria-controls`) in the clues' region, not a modal:
+  the grid keeps working. Wide (1280×800, 1440×900) the clues take the rail's full height beside the grid (no
+  higher than the grid's panel), in a smaller type step by step before their box scrolls: every clue of a 4 × 4
+  shows at 1280×800, all 17 of a 5 × 5 at 1440×900. Reviews: agy 7, Opus 8 (findings fixed: the end card under
+  the drawer, the hinted clue's scroll, a new block's names measured again, the top row all the way down, the
+  drawer's height from its list, a 44 px handle, the dock's place set before the puzzle is made). A toolbar button was left out: a fifth tool does not fit
+  360 px with its name, and the handle sits where the clues are.
+  Raadsel's hints already stand in the line above its buttons; the answer a hint strikes out and the sentence it
+  lights are now scrolled into the card's view.
 - **Review rounds 2 to 4** (25 Dec): Opus 7.5, 8, **8** (fun 8, clarity 8, look 8); agy 7, 7, **8** (fun 7, clarity 9,
   look 8). Done in them: Dutch articles and word order, names first in neither-nor, at most two or three of those, no
   "not" beside an "or" on the same pair, nouns as group labels, the hint's label bold, names under the tool icons,
@@ -2000,7 +2018,9 @@ card's teal).
   hint chain from an empty grid; 3 × 4 never needs the hard step, at least 95 % of 4 × 5 and 5 × 5 do; every clue,
   label and step a sentence in both languages; determinism, timing, wrong marks), `tests/e2e/logigram.spec.mjs`
   (tile, the tap cycle, Auto-✗ and its switch, undo, check, hints, struck clues kept, solved to the end card,
-  keys, the block view and its map on a phone, locked levels, flag off), and the layout, focus and English suites.
+  keys, the block view and its map on a phone, locked levels, flag off; the clues drawn up at 360×640, 390×844,
+  414×896 and 768×1024: every clue readable while the page never scrolls and the chosen square in sight, Escape,
+  kept, swipes; beside the grid at 1280×800 and 1440×900), and the layout, focus and English suites.
 
 ## Raadsel (25 Dec 2026)
 

@@ -34,10 +34,20 @@
     </main>
     <p class="kl-status lg-status" id="status" aria-live="polite"></p>
     <p class="sr-only" id="say" aria-live="polite"></p>
-    <section class="lg-clues" id="clues" aria-label="Aanwijzingen">
-      <p class="lg-intro" id="intro"></p>
-      <ol class="lg-list" id="clueList"></ol>
-    </section>
+    <div class="lg-dock" id="dock">
+      <section class="lg-clues" id="clues" aria-label="Aanwijzingen">
+        <button type="button" class="lg-handle" id="cluesBtn" aria-expanded="false" aria-controls="clueBody">
+          <span class="lg-grip" aria-hidden="true"></span>
+          <span class="lg-htitle" id="cluesTitle">Aanwijzingen</span>
+          <span class="lg-hcount" id="cluesCount"></span>
+          <svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        </button>
+        <div class="lg-cbody" id="clueBody">
+          <p class="lg-intro" id="intro"></p>
+          <ol class="lg-list" id="clueList"></ol>
+        </div>
+      </section>
+    </div>
     <div class="sd-tools" id="tools">
       <button type="button" class="kl-btn" id="undoBtn" data-icon="undo">↶ Ongedaan</button>
       <button type="button" class="kl-btn" id="hintBtn" data-icon="hint">Hint</button>
