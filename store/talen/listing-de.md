@@ -6,13 +6,14 @@ Cortibo: Rätsel & Spiele
 
 ## Short description
 
-Fünfzehn ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
+Siebzehn ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
 
 ## Full description
 
-Cortibo: fünfzehn ruhige Rätsel und Spiele in einer App, auf Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
+Cortibo: siebzehn ruhige Rätsel und Spiele in einer App, auf Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
-Wörter. Wörterraten: errate das Wort in sechs Versuchen. Wortleiter: jede Stufe hat dieselben
+Wörter. Wortsuche: ein Thema, Wörter in acht Richtungen; auf Klein und Mittel ergeben die übrigen
+Buchstaben ein Lösungswort. Kreuzworträtsel: mit unseren eigenen Fragen. Wörterraten: errate das Wort in sechs Versuchen. Wortleiter: jede Stufe hat dieselben
 Buchstaben plus einen neuen, bis zu einem Wort mit sieben, acht oder neun Buchstaben.
 
 Logik. Sudoku: eine Lösung, immer ohne Raten lösbar, mit Notizen und Rückgängig. Sterne: ein Stern in jeder
@@ -45,6 +46,6 @@ Von Westerweel Works.
 - Name: Cortibo: Rätsel & Spiele
 - Subtitle: Ruhige Rätsel ohne Werbung
 - Keywords: schach,sudoku,kakuro,dame,puzzle,logik,backgammon,codeknacker,schiebepuzzle,denkspiel
-- Promotional text: Fünfzehn ruhige Rätsel und Spiele in einer App: Schach, Backgammon, Dame, Sudoku, Tresor und mehr. Ohne Werbung und ohne Konto.
+- Promotional text: Siebzehn ruhige Rätsel und Spiele in einer App: Schach, Backgammon, Dame, Sudoku, Tresor und mehr. Ohne Werbung und ohne Konto.
 - Purchase name: Vollversion
 - Purchase description: Jedes Level und das Archiv, in jedem Spiel

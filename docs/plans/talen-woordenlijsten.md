@@ -1,6 +1,11 @@
 # Word lists for German, French and Spanish (phase 2 of the flag taal-defres)
 
-Researched 25 Dec 2026. The games of words (Honeybomb, Woordzoeker, Kruiswoord, Woordraden, Groeiwoord) stay
+Researched 25 Dec 2026; decided by Mark on 26 Dec 2026 00:59 CET ("Ja, akkoord": MPL-2.0 for French and
+Spanish, issue #114; the letters, issue #115) and built the same night: `generator/wordlists-more.mjs`,
+`public/js/klassiek/letters.js`, `data/de|fr|es/`. Sizes of the first build: German 8 490 targets and
+147 376 dictionary words, French 8 270 and 225 174, Spanish 7 932 and 320 702. Woordraden, Groeiwoord,
+Kruiswoord (our own clues, first drafts by agy) and Woordzoeker (16 themes each) play in all three;
+Honeybomb (its daily puzzles, its own page and share texts) is the next step. The games of words (Honeybomb, Woordzoeker, Kruiswoord, Woordraden, Groeiwoord) stay
 hidden in German, French and Spanish (`public/js/klassiek/lang.js` GAME_LANGS) until their lists are in.
 The practice stays the one of [data/LICENSES.md](../../data/LICENSES.md): a spelling list for what is a word,
 Tatoeba's sentences only to count how common a word is, a blocklist for offensive words, sources downloaded
@@ -47,6 +52,5 @@ gives few bonus words.
 3. Per game: Honeybomb's daily puzzles and the validator per language, Woordraden's 4/5/6-letter lists,
    Groeiwoord's ladders, Woordzoeker's themes; Kruiswoord also needs its own clues per language.
 
-Decisions for Mark (GitHub issues labelled waiting-on-mark): MPL-2.0 for French and Spanish (default: yes), the
-letters policy above (default: as proposed). German is licence-clean and is built first once the letters policy
-stands.
+Both decisions were taken (issues #114 and #115, closed with Mark's words). The words a calm game should not
+show as an answer (an agy read of every built word, 26 Dec 2026) went into `generator/blocklist/<lang>.txt`.

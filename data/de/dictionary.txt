@@ -26264,6 +26264,7 @@ bummle
 bummler
 bums
 bumse
+bumsen
 bumsend
 bumsende
 bumsendem
@@ -46334,6 +46335,7 @@ flirteten
 flirtetest
 flirtetet
 flirts
+flittchen
 flittchens
 flitter
 flitz
@@ -47566,6 +47568,7 @@ frassest
 frasst
 frastanz
 fratres
+fratze
 fratzen
 frau
 frauchen
@@ -69615,6 +69618,7 @@ kampfhähne
 kampfjet
 kampfkraft
 kampfkunst
+kampflesbe
 kampflied
 kampflinie
 kampflos
@@ -71458,6 +71462,7 @@ kilowatts
 kiloweise
 kilt
 kimm
+kimme
 kimmen
 kimono
 kimonos
@@ -81811,6 +81816,7 @@ lügt
 lügte
 lügten
 lügtet
+lümmel
 lümmelei
 lümmeln
 lümmelt
@@ -87664,6 +87670,7 @@ muffiger
 muffiges
 muffins
 mufflons
+mufti
 muhamed
 muhen
 muhm
@@ -88465,6 +88472,7 @@ mönches
 mönchs
 mönchsberg
 mönchstum
+möpse
 mörbisch
 mörfelden
 mörlenbach
@@ -88473,6 +88481,7 @@ mörsern
 mörsers
 mörtel
 mörtels
+möse
 möwe
 möwen
 mücke
@@ -89288,6 +89297,7 @@ nackigem
 nackigen
 nackiger
 nackiges
+nackt
 nacktamöbe
 nacktarsch
 nacktbaden
@@ -90751,6 +90761,7 @@ nino
 niobe
 niobium
 nippe
+nippel
 nippels
 nippen
 nippend
@@ -92317,6 +92328,7 @@ omnium
 onanie
 onanier
 onaniere
+onanieren
 onanierend
 onanierst
 onaniert
@@ -92639,6 +92651,7 @@ organteil
 organuhr
 organum
 orgasmen
+orgasmus
 orgel
 orgelbau
 orgelbauer
@@ -95433,6 +95446,7 @@ pilzwurzel
 pimp
 pimpel
 pimpen
+pimpern
 pimpf
 pinadapter
 pinakothek
@@ -95455,6 +95469,7 @@ pinie
 pinienwald
 pink
 pinkafeld
+pinkeln
 pinkelt
 pinkelte
 pinkeltest
@@ -96456,6 +96471,7 @@ popo
 popobacke
 popokneten
 popos
+poppen
 popper
 poppern
 poppers
@@ -134833,6 +134849,7 @@ vögelchens
 vögele
 vögelein
 vögeli
+vögeln
 vögelnd
 vögelnde
 vögelndem

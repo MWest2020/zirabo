@@ -998,9 +998,10 @@ export const word = (nl) => (current === 'nl' ? nl : translated(nl) ?? (current 
  */
 export const GAME_LANGS = Object.freeze({
   honeybomb: ['nl', 'en'],
-  woordzoeker: ['nl', 'en'],
-  kruiswoord: ['nl', 'en'],
-  // their own word lists in every language since 26 Dec 2026 (generator/wordlists-more.mjs)
+  // their own word lists, clues and themes in every language since 26 Dec 2026 (generator/wordlists-more.mjs,
+  // data/kruiswoord/<lang>.txt, data/woordzoeker/<lang>.txt)
+  woordzoeker: ALL,
+  kruiswoord: ALL,
   woordraden: ALL,
   groeiwoord: ALL,
   // the logic grid's clues and the riddles' stories are written in Dutch and English

@@ -1,0 +1,979 @@
+# Woordzoeker: Spanish word lists by theme. Our own lists (Westerweel Works), written for Cortibo;
+# every word is checked against the Spanish list (data/es/dictionary.txt) by tests/unit/wordsearch.test.mjs.
+# Format: "## <id> | <title>" starts a theme (title in normal Spanish spelling), then one word per line
+# (lower case in the game alphabet of public/js/klassiek/letters.js: a-z plus ñ, other accents folded).
+# Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses spell a word
+# or a short phrase): lower case words in the same alphabet with single spaces, 5-22 letters; the grid takes one
+# with as many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
+
+## keuken | En la cocina
+sarten
+olla
+cuchillo
+tenedor
+cuchara
+plato
+vaso
+taza
+horno
+nevera
+fogon
+cafetera
+batidora
+tostadora
+colador
+rallador
+mortero
+tabla
+delantal
+mantel
+receta
+caldo
+salsa
+aceite
+vinagre
+harina
+azucar
+pimienta
+especia
+guiso
+asado
+sopa
+postre
+masa
+cazo
+jarra
+bandeja
+despensa
+= guisar
+= hervir
+= merienda
+= desayuno
+= sobremesa
+= aperitivo
+= fuego lento
+= mesa puesta
+= aroma fresco
+= sabor casero
+= buen provecho
+= receta casera
+= sopa caliente
+= cocina limpia
+= cocinar juntos
+= plato favorito
+= masa crujiente
+= comida recien hecha
+= aroma de cafe fresco
+= cocinar con paciencia
+= probar nuevos sabores
+= compartir buena comida
+
+## tuin | En el jardín
+flor
+cesped
+tierra
+semilla
+maceta
+regadera
+manguera
+pala
+rastrillo
+tijera
+abono
+brote
+raiz
+tallo
+hoja
+petalo
+arbusto
+seto
+valla
+banco
+fuente
+estanque
+rosa
+tulipan
+margarita
+lavanda
+girasol
+jazmin
+huerto
+sombrilla
+hamaca
+terraza
+sendero
+lombriz
+abeja
+mariposa
+caracol
+= regar
+= podar
+= sembrar
+= plantar
+= floracion
+= jardinero
+= cesped verde
+= aroma floral
+= riego diario
+= tierra humeda
+= huerto casero
+= sombra fresca
+= nuevas flores
+= brotes verdes
+= flores frescas
+= cortar el cesped
+= cosechar tomates
+= plantar nuevas flores
+= descansar a la sombra
+= primavera en el jardin
+= regar todas las macetas
+= escuchar a los pajaros
+
+## weer | El tiempo
+lluvia
+nieve
+viento
+nube
+niebla
+tormenta
+trueno
+rayo
+granizo
+brisa
+calor
+frio
+hielo
+escarcha
+rocio
+humedad
+sequia
+borrasca
+ciclon
+huracan
+tornado
+rafaga
+chubasco
+llovizna
+aguacero
+arcoiris
+clima
+cielo
+presion
+grado
+verano
+invierno
+otoño
+primavera
+paraguas
+veleta
+barometro
+termometro
+= nevar
+= llover
+= nublado
+= soleado
+= ventoso
+= despejado
+= mañana fria
+= brisa fresca
+= lluvia suave
+= tarde calida
+= noche helada
+= viento fuerte
+= nubes blancas
+= tiempo estable
+= cielo despejado
+= tormenta estival
+= lluvia en la ventana
+= tarde de lluvia suave
+= pronostico del tiempo
+= sol despues de la lluvia
+= disfrutar dias soleados
+
+## muziek | Música
+piano
+guitarra
+violin
+flauta
+trompeta
+bateria
+tambor
+arpa
+bajo
+oboe
+saxofon
+clarinete
+acordeon
+organo
+maraca
+pandereta
+castañuela
+nota
+acorde
+ritmo
+melodia
+armonia
+compas
+escala
+partitura
+batuta
+orquesta
+coro
+banda
+concierto
+opera
+cancion
+estribillo
+cantante
+musico
+disco
+sonido
+= cantar
+= bailar
+= afinar
+= ensayo
+= sinfonia
+= serenata
+= canto coral
+= ritmo alegre
+= nota musical
+= banda sonora
+= tocar el piano
+= melodia suave
+= baile popular
+= gran concierto
+= musica clasica
+= escuchar discos
+= festival musical
+= bailar al mismo ritmo
+= escuchar musica suave
+= orquesta en concierto
+= cantar nuestra cancion
+= disfrutar del concierto
+
+## sport | Deporte
+futbol
+tenis
+baloncesto
+natacion
+ciclismo
+atletismo
+voleibol
+golf
+remo
+esqui
+patinaje
+rugby
+balon
+pelota
+raqueta
+cancha
+estadio
+pista
+piscina
+porteria
+arbitro
+equipo
+jugador
+campeon
+medalla
+trofeo
+torneo
+partido
+carrera
+meta
+salto
+empate
+victoria
+defensa
+ataque
+silbato
+= ganar
+= nadar
+= correr
+= maraton
+= entrenar
+= olimpiada
+= juego limpio
+= gran partido
+= buena jugada
+= torneo anual
+= primer puesto
+= cruzar la meta
+= medalla de oro
+= vuelta rapida
+= trabajo en equipo
+= ganar el campeonato
+= celebrar la victoria
+= entrenar cada mañana
+= hacer deporte a diario
+= entrenar con disciplina
+
+## gereedschap | Herramientas
+sierra
+taladro
+alicate
+llave
+tornillo
+clavo
+tuerca
+arandela
+broca
+serrucho
+formon
+cincel
+lima
+lija
+cepillo
+nivel
+metro
+escuadra
+compas
+tenaza
+pinza
+sargento
+torno
+yunque
+maza
+hacha
+espatula
+llana
+rodillo
+brocha
+escalera
+caja
+taller
+banco
+soldador
+navaja
+pegamento
+= lijar
+= medir
+= clavar
+= serrar
+= reparar
+= bricolaje
+= pintar pared
+= caja ordenada
+= llave inglesa
+= cortar madera
+= madera pulida
+= taller limpio
+= cinta metrica
+= trabajo manual
+= montar un mueble
+= arreglar la puerta
+= lijar toda la madera
+= apretar cada tornillo
+= trabajar con precision
+= arreglar muebles viejos
+
+## kleding | Ropa
+camisa
+pantalon
+falda
+vestido
+abrigo
+chaqueta
+jersey
+sueter
+camiseta
+blusa
+chaleco
+traje
+corbata
+bufanda
+gorro
+sombrero
+guante
+calcetin
+media
+zapato
+bota
+sandalia
+zapatilla
+cinturon
+bolsillo
+boton
+manga
+cuello
+tela
+algodon
+lana
+seda
+lino
+pijama
+bata
+bañador
+gabardina
+cazadora
+= coser
+= vestir
+= doblar
+= costura
+= planchar
+= elegante
+= ropa limpia
+= ropa comoda
+= talla exacta
+= estilo propio
+= abrigo calido
+= colores vivos
+= cambio de ropa
+= armario lleno
+= prenda favorita
+= ropa de invierno
+= estrenar ropa nueva
+= vestir con elegancia
+= abrigarse para el frio
+= doblar camisas limpias
+= combinar colores suaves
+
+## vogels | Aves
+aguila
+halcon
+buho
+lechuza
+paloma
+gorrion
+mirlo
+canario
+jilguero
+golondrina
+cigueña
+garza
+flamenco
+cisne
+pato
+ganso
+gaviota
+pelicano
+pinguino
+loro
+cotorra
+colibri
+cuervo
+urraca
+perdiz
+faisan
+codorniz
+avestruz
+buitre
+pavo
+gallo
+gallina
+ruiseñor
+alondra
+petirrojo
+pluma
+nido
+= volar
+= trinar
+= aleteo
+= plumaje
+= bandada
+= migracion
+= vuelo libre
+= nido seguro
+= canto alegre
+= pluma ligera
+= alas abiertas
+= aves viajeras
+= trino matinal
+= pajaro cantor
+= vuelo de altura
+= migracion anual
+= construir un nido
+= nido entre las ramas
+= observar las aves
+= aves cruzando el cielo
+= bandadas hacia el norte
+= escuchar trinos alegres
+
+## bomen | Árboles y plantas
+roble
+pino
+abeto
+sauce
+olivo
+cipres
+cedro
+haya
+olmo
+chopo
+fresno
+arce
+abedul
+encina
+alamo
+nogal
+castaño
+naranjo
+limonero
+manzano
+cerezo
+almendro
+palmera
+bambu
+cactus
+helecho
+hiedra
+musgo
+trebol
+ortiga
+romero
+tomillo
+menta
+albahaca
+tronco
+rama
+corteza
+copa
+= savia
+= brotar
+= crecer
+= follaje
+= florecer
+= botanica
+= arbol viejo
+= ramas altas
+= hojas verdes
+= planta verde
+= hojas caidas
+= raiz profunda
+= sombra fresca
+= tronco fuerte
+= hierba fresca
+= bosque frondoso
+= plantar un arbol
+= aroma de pino fresco
+= cuidar la naturaleza
+= flores abiertas al sol
+= descansar bajo un arbol
+
+## beroepen | Profesiones
+medico
+enfermera
+maestro
+profesor
+abogado
+juez
+bombero
+policia
+piloto
+marinero
+cocinero
+panadero
+carnicero
+pescadero
+frutero
+carpintero
+fontanero
+albañil
+pintor
+mecanico
+arquitecto
+ingeniero
+dentista
+optico
+periodista
+escritor
+actor
+bailarin
+escultor
+fotografo
+jardinero
+granjero
+pastor
+pescador
+sastre
+zapatero
+peluquero
+cartero
+= oficio
+= empleo
+= sueldo
+= talento
+= carrera
+= vocacion
+= buen trabajo
+= horario fijo
+= turno diario
+= primer empleo
+= trabajar duro
+= gran vocacion
+= tarea cumplida
+= manos expertas
+= aprender un oficio
+= jornada laboral
+= servicio publico
+= buscar un nuevo empleo
+= servir a la comunidad
+= aprender cada jornada
+= ayudar a otras personas
+
+## reizen | De viaje
+maleta
+mochila
+pasaporte
+billete
+avion
+tren
+barco
+autobus
+coche
+taxi
+hotel
+hostal
+camping
+mapa
+brujula
+guia
+turista
+viajero
+destino
+ruta
+escala
+vuelo
+aduana
+frontera
+estacion
+puerto
+anden
+asiento
+equipaje
+camara
+postal
+recuerdo
+moneda
+idioma
+paisaje
+ciudad
+crucero
+excursion
+= viajar
+= turismo
+= despegar
+= trayecto
+= aterrizar
+= buen viaje
+= viaje largo
+= rutas nuevas
+= mapa abierto
+= hacer maletas
+= vuelo directo
+= hotel cercano
+= tren nocturno
+= billete de ida
+= mirar paisajes
+= destino lejano
+= recorrer ciudades
+= enviar postal a casa
+= buscar un nuevo destino
+= conocer nuevos lugares
+= explorar nuevos caminos
+= disfrutar las vacaciones
+
+## zee | Mar y playa
+playa
+arena
+duna
+costa
+bahia
+isla
+cala
+marea
+espuma
+salitre
+orilla
+faro
+muelle
+velero
+barca
+ancla
+timon
+vela
+caracola
+coral
+alga
+estrella
+cangrejo
+medusa
+delfin
+ballena
+tiburon
+pulpo
+gaviota
+toalla
+sombrilla
+crema
+gafas
+chancla
+cubo
+paleta
+tabla
+= remar
+= bucear
+= oleaje
+= navegar
+= marea alta
+= marea baja
+= agua salada
+= olas suaves
+= arena blanca
+= brisa marina
+= puesta de sol
+= playa dorada
+= fondo marino
+= agua cristalina
+= nadar entre olas
+= castillo de arena
+= navegar sobre el mar
+= caminar por la orilla
+= sentir la brisa marina
+= buscar conchas bonitas
+= contemplar el horizonte
+
+## huis | En casa
+salon
+comedor
+cocina
+baño
+dormitorio
+pasillo
+escalera
+balcon
+patio
+garaje
+sotano
+desvan
+techo
+suelo
+pared
+puerta
+ventana
+persiana
+cortina
+alfombra
+sofa
+sillon
+mesa
+silla
+cama
+armario
+comoda
+estante
+espejo
+cuadro
+lampara
+bombilla
+enchufe
+reloj
+cojin
+manta
+sabana
+almohada
+= hogar
+= siesta
+= limpiar
+= chimenea
+= vivienda
+= descanso
+= dulce hogar
+= casa limpia
+= manta calida
+= hacer la cama
+= cena familiar
+= salon acogedor
+= puerta abierta
+= abrir ventanas
+= cuarto ordenado
+= tarde tranquila
+= ambiente calido
+= descansar en el sofa
+= sentir el calor del hogar
+= cenar todos en familia
+= recibir visitas en casa
+= compartir tiempo en casa
+
+## kantoor | En la oficina
+escritorio
+ordenador
+pantalla
+teclado
+raton
+impresora
+escaner
+telefono
+correo
+carpeta
+archivo
+folio
+papel
+libreta
+agenda
+calendario
+boligrafo
+lapiz
+goma
+regla
+grapadora
+grapa
+clip
+sello
+sobre
+nota
+informe
+contrato
+factura
+reunion
+proyecto
+cliente
+colega
+jefe
+silla
+papelera
+pizarra
+pausa
+= firmar
+= enviar
+= llamar
+= redactar
+= imprimir
+= archivar
+= nueva tarea
+= correo nuevo
+= fecha limite
+= buenas ideas
+= cerrar trato
+= mesa ordenada
+= enviar correo
+= tomar apuntes
+= reunion breve
+= pausa para cafe
+= informe semanal
+= escribir un informe
+= terminar el proyecto
+= responder cada correo
+= organizar la semana
+
+## groente | Frutas y verduras
+manzana
+pera
+platano
+naranja
+limon
+fresa
+cereza
+melon
+sandia
+mango
+piña
+ciruela
+durazno
+higo
+granada
+pomelo
+papaya
+tomate
+patata
+cebolla
+zanahoria
+lechuga
+espinaca
+pepino
+pimiento
+calabaza
+berenjena
+coliflor
+repollo
+apio
+puerro
+rabano
+guisante
+judia
+alcachofa
+= pelar
+= lavar
+= maduro
+= cosecha
+= ensalada
+= vitaminas
+= sabor dulce
+= cesta llena
+= comida sana
+= fruta fresca
+= zumo natural
+= fruta madura
+= verdura verde
+= mercado local
+= ensalada mixta
+= fruta de verano
+= producto fresco
+= cortar fruta madura
+= comprar fruta fresca
+= comer verduras frescas
+= preparar ensalada verde
+= exprimir naranjas dulces
+
+## bos | En el bosque
+arbol
+sendero
+camino
+claro
+arroyo
+cascada
+piedra
+roca
+musgo
+liquen
+seta
+hongo
+bellota
+piña
+castaña
+mora
+arandano
+frambuesa
+helecho
+zarza
+matorral
+hojarasca
+tronco
+tocon
+ciervo
+corzo
+jabali
+zorro
+lobo
+conejo
+liebre
+ardilla
+erizo
+tejon
+lechuza
+cabaña
+fogata
+sombra
+= paseo
+= madera
+= caminar
+= silencio
+= aire puro
+= espesura
+= aroma a pino
+= agua fresca
+= paso ligero
+= hojas secas
+= camino largo
+= bosque verde
+= buscar setas
+= arroyo limpio
+= cabaña aislada
+= fauna silvestre
+= sendero estrecho
+= pasear por el bosque
+= respirar aire limpio
+= caminar entre arboles
+= seguir el sendero verde
+= escuchar el viento pasar

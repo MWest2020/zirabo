@@ -43619,6 +43619,7 @@ asnilla
 asnillas
 asnillo
 asnillos
+asno
 asnos
 asobarca
 asobarcaba
@@ -63930,6 +63931,7 @@ cabuya
 cabuyas
 cabuyeria
 cabuyerias
+caca
 cacahuete
 cacahuetes
 cacao
@@ -77022,6 +77024,7 @@ chupabamos
 chupaban
 chupabas
 chupad
+chupada
 chupadas
 chupadera
 chupaderas
@@ -84232,6 +84235,7 @@ concesiva
 concesivas
 concesivo
 concesivos
+concha
 conchaba
 conchababa
 conchabad
@@ -149501,6 +149505,7 @@ esperiega
 esperiegas
 esperiego
 esperiegos
+esperma
 espernada
 espernadas
 espernanca
@@ -162185,6 +162190,7 @@ folladlas
 folladlo
 folladlos
 follado
+follador
 folladores
 follados
 follais
@@ -184978,6 +184984,7 @@ infiernas
 infierne
 infiernen
 infiernes
+infierno
 infiernos
 infiero
 infiltra
@@ -194543,6 +194550,7 @@ lambuceen
 lambucees
 lambuceo
 lame
+lameculos
 lamed
 lamedal
 lamedales
@@ -202520,6 +202528,7 @@ macilentos
 macillo
 macillos
 macis
+maciza
 macizaba
 macizabais
 macizaban
@@ -203543,6 +203552,7 @@ maldijiste
 maldijo
 maldita
 malditas
+maldito
 malditos
 maldiva
 maldivas
@@ -204496,6 +204506,7 @@ mamacallos
 mamacona
 mamaconas
 mamad
+mamada
 mamadas
 mamadera
 mamaderas
@@ -207628,6 +207639,7 @@ martillen
 martilleo
 martilleos
 martilles
+martillo
 martillos
 martin
 martina
@@ -226524,6 +226536,7 @@ orilles
 orillo
 orillos
 orin
+orina
 orinaba
 orinabais
 orinabamos
@@ -233223,6 +233236,7 @@ pedirtelos
 pedis
 pediste
 pedisteis
+pedo
 pedofilia
 pedofilias
 pedorra
@@ -236352,6 +236366,7 @@ pervertian
 pervertias
 pervertid
 pervertida
+pervertido
 pervertir
 pervertira
 pervertire
@@ -236875,6 +236890,7 @@ peyote
 peyotes
 pezolada
 pezoladas
+pezon
 pezonera
 pezoneras
 pezones
@@ -238097,6 +238113,7 @@ pinchases
 pinchaste
 pinchazo
 pinchazos
+pinche
 pincheis
 pinchemos
 pinchen
@@ -247129,6 +247146,7 @@ prostituia
 prostituid
 prostituir
 prostituis
+prostituta
 prostituto
 prostituya
 prostituye
@@ -250962,6 +250980,7 @@ racionista
 raciono
 racismo
 racismos
+racista
 racistas
 racor
 racord
@@ -251541,6 +251560,7 @@ rameada
 rameadas
 rameado
 rameados
+ramera
 rameras
 ramero
 rameros
@@ -279000,6 +279020,7 @@ sacudiste
 sacudo
 sadica
 sadicas
+sadico
 sadicos
 sadismo
 sadismos
@@ -282970,6 +282991,7 @@ semejemos
 semejen
 semejes
 semejo
+semen
 semencera
 semenceras
 sementaba
@@ -305346,6 +305368,7 @@ travesias
 travesio
 travesios
 traveso
+travesti
 travestia
 travestian
 travestias
@@ -306558,6 +306581,7 @@ trinquen
 trinques
 trinquete
 trinquetes
+trio
 trios
 trioxido
 trioxidos
@@ -317595,6 +317619,7 @@ vultuoso
 vultuosos
 vulturno
 vulturnos
+vulva
 vulvas
 vusted
 vustedes

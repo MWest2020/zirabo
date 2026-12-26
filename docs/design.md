@@ -1248,6 +1248,25 @@ Mark, 25 Dec 2026: "I think we need Cortibo to also work with German, French and
   du / vous / tú), proofread by a second model (agy) and fixed. Store texts for the release that turns the flag
   on: store/talen/.
 
+## The games of words in German, French and Spanish (26 Dec 2026)
+
+Phase 2 of `taal-defres` (docs/plans/talen-woordenlijsten.md). Mark, mail 26 Dec 2026 00:59 CET: "Ja, akkoord".
+
+- **The letters** (`public/js/klassiek/letters.js`, shared by the pages and the generator): Dutch, English and
+  French a to z (French folds every accent); German a to z plus Ä Ö Ü, ß written SS; Spanish a to z plus Ñ.
+  `fold()` puts a word into the alphabet, `KEYBOARDS` gives each language its keyboard (QWERTZ with Ü Ö Ä,
+  AZERTY, QWERTY with Ñ), `keyLetter()` takes a typed key (a French keyboard's é counts as E).
+- **The lists** (`generator/wordlists-more.mjs` through `generator/wordlists.mjs --lang de,fr,es`): spelling
+  list plus Tatoeba counts as for Dutch and English; German's name filter looks at what comes before a
+  capitalised word, since every German noun has a capital. `generator/blocklist/<lang>.txt` plus the
+  LDNOOBW lists at build time.
+- **The games:** on a German, French or Spanish page Woordraden, Groeiwoord, Kruiswoord and Woordzoeker play
+  in the page's language, without the NL/EN switch (Dutch and English pages keep theirs). Their files per
+  language: `generator/woordraden.mjs`, `generator/groeiwoord.mjs`, `generator/kruiswoord.mjs` (our own clues,
+  `data/kruiswoord/<lang>.txt`) and `generator/woordzoeker.mjs` (16 themes, `data/woordzoeker/<lang>.txt`;
+  filler letters by the language's letter frequency). `GAME_LANGS` in lang.js opens a game per language.
+  Honeybomb and Logigram/Raadsel stay Dutch and English for now.
+
 ## The first production version (18 Dec 2026)
 
 Mark, 17 Dec 2026 (issue #46): "zirabo kiss live", "live" for the games, and after the preview

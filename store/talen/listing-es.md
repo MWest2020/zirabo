@@ -6,13 +6,14 @@ Cortibo: puzles y juegos
 
 ## Short description
 
-Quince puzles y juegos tranquilos. Sin anuncios, sin cuenta.
+Diecisiete puzles y juegos tranquilos. Sin anuncios, sin cuenta.
 
 ## Full description
 
-Cortibo: quince puzles y juegos tranquilos en una sola app, en español, inglés, alemán, francés y neerlandés.
+Cortibo: diecisiete puzles y juegos tranquilos en una sola app, en español, inglés, alemán, francés y neerlandés.
 
-Palabras. Adivina la palabra: adivina la palabra en seis intentos. Palabra creciente: cada escalón
+Palabras. Sopa de letras: un tema, palabras en ocho direcciones; en Pequeño y Mediano, las letras
+que sobran forman una palabra oculta. Crucigrama: con nuestras propias definiciones. Adivina la palabra: adivina la palabra en seis intentos. Palabra creciente: cada escalón
 tiene las mismas letras más una nueva, hasta una palabra de siete, ocho o nueve letras.
 
 Lógica. Sudoku: una sola solución, siempre sin adivinar, con notas y deshacer. Estrellas: una estrella en
@@ -46,6 +47,6 @@ De Westerweel Works.
 - Name: Cortibo: puzles y juegos
 - Subtitle: Puzles tranquilos sin anuncios
 - Keywords: ajedrez,sudoku,kakuro,damas,puzle,lógica,backgammon,código,deslizante,rompecabezas
-- Promotional text: Quince puzles y juegos tranquilos en una sola app: ajedrez, backgammon, damas, sudoku, caja fuerte y más. Sin anuncios y sin cuenta.
+- Promotional text: Diecisiete puzles y juegos tranquilos en una sola app: ajedrez, backgammon, damas, sudoku, caja fuerte y más. Sin anuncios y sin cuenta.
 - Purchase name: Versión completa
 - Purchase description: Todos los niveles y el archivo, en cada juego

@@ -41,7 +41,7 @@ definition or other text from these sources is shipped.
    WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
 
-6. German words (Woordraden, Groeiwoord in German): the wortliste of the Trennmuster project
+6. German words (the games of words in German): the wortliste of the Trennmuster project
    (https://repo.or.cz/wortliste.git, commit 09e5221), by Stephan Hennig, Werner Lemberg, Guenter Milde
    and others, under the MIT License; its notice follows verbatim:
 
@@ -70,7 +70,7 @@ definition or other text from these sources is shipped.
    OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
    WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-7. French words (Woordraden, Groeiwoord in French): the Grammalecte "Lexique des formes fléchies du
+7. French words (the games of words in French): the Grammalecte "Lexique des formes fléchies du
    français" v7.7 by Olivier R. and the Dicollecte contributors (https://grammalecte.net), under the
    Mozilla Public License 2.0. The French word lists derived from it (data/fr/ in
    https://github.com/MWest2020/zirabo, /klassiek/groeiwoord/fr.json, /klassiek/woordraden/fr-*.json)
@@ -78,7 +78,7 @@ definition or other text from these sources is shipped.
    License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at
    https://mozilla.org/MPL/2.0/." Their source form is the repository above.
 
-8. Spanish words (Woordraden, Groeiwoord in Spanish): the RLA-ES es_ES dictionary by Santiago Bosio and
+8. Spanish words (the games of words in Spanish): the RLA-ES es_ES dictionary by Santiago Bosio and
    contributors (https://github.com/sbosio/rla-es, as shipped by LibreOffice dictionaries, commit
    79195b0), offered under GPL 3 or later, LGPL 3 or later or MPL 1.1 or later, used here under the Mozilla
    Public License 2.0. The Spanish word lists derived from it (data/es/ in

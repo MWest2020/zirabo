@@ -18644,6 +18644,7 @@ baisemains
 baisement
 baisements
 baisent
+baiser
 baisera
 baiserai
 baiserais
@@ -19433,6 +19434,7 @@ bandee
 bandees
 bandelette
 bandent
+bander
 bandera
 banderai
 banderais
@@ -24281,6 +24283,7 @@ bittasses
 bittassiez
 bittat
 bittates
+bitte
 bittee
 bittees
 bittent
@@ -27497,8 +27500,10 @@ bourrates
 bourratif
 bourratifs
 bourrative
+bourre
 bourreau
 bourreaux
+bourree
 bourrees
 bourrela
 bourrelai
@@ -31168,6 +31173,7 @@ cabrouet
 cabrouets
 cabs
 cabus
+caca
 cacaba
 cacabai
 cacabaient
@@ -38349,6 +38355,7 @@ chattasse
 chattasses
 chattat
 chattates
+chatte
 chattemite
 chattent
 chatter
@@ -39182,6 +39189,7 @@ chiasma
 chiasmas
 chiasme
 chiasmes
+chiasse
 chiassent
 chiasses
 chiassiez
@@ -42606,8 +42614,10 @@ clissions
 clissons
 clitique
 clitiques
+clito
 clitocybe
 clitocybes
+clitoris
 clitorisme
 clitos
 cliva
@@ -57652,9 +57662,11 @@ deconnants
 deconnas
 deconnat
 deconnates
+deconne
 deconnecta
 deconnecte
 deconnent
+deconner
 deconnera
 deconnerai
 deconneras
@@ -80659,6 +80671,7 @@ emmerdai
 emmerdais
 emmerdait
 emmerdames
+emmerdant
 emmerdante
 emmerdants
 emmerdas
@@ -83976,6 +83989,8 @@ enflions
 enflons
 enflure
 enflures
+enfoire
+enfoiree
 enfoirees
 enfoirer
 enfoires
@@ -92700,6 +92715,7 @@ etroite
 etroites
 etroitesse
 etroits
+etron
 etronconna
 etronconne
 etrusque
@@ -101424,6 +101440,7 @@ folklos
 folks
 folksong
 folksongs
+folle
 follement
 folles
 follet
@@ -107813,9 +107830,11 @@ gerbasses
 gerbassiez
 gerbat
 gerbates
+gerbe
 gerbee
 gerbees
 gerbent
+gerber
 gerbera
 gerberai
 gerberais
@@ -113051,6 +113070,7 @@ gueulasse
 gueulasses
 gueulat
 gueulates
+gueule
 gueulee
 gueulees
 gueulement
@@ -125199,6 +125219,7 @@ joui
 jouiez
 jouimes
 jouions
+jouir
 jouira
 jouirai
 jouiraient
@@ -139274,6 +139295,7 @@ meublez
 meubliez
 meublions
 meublons
+meuf
 meufs
 meugla
 meuglai
@@ -145810,6 +145832,7 @@ negrillon
 negrillons
 negritude
 negritudes
+negro
 negroide
 negroides
 negrophobe
@@ -153415,6 +153438,7 @@ paluche
 paluchee
 paluchees
 paluchent
+palucher
 paluchera
 palucherai
 palucheras
@@ -156608,6 +156632,7 @@ pedanterie
 pedantes
 pedantisme
 pedants
+pede
 pedege
 pedegee
 pedegees
@@ -158877,6 +158902,7 @@ petechies
 petee
 petees
 petent
+peter
 petera
 peterai
 peteraient
@@ -161243,6 +161269,7 @@ pipeurs
 pipeuse
 pipeuses
 pipez
+pipi
 pipier
 pipiere
 pipieres
@@ -161457,6 +161484,7 @@ pissements
 pissenlit
 pissenlits
 pissent
+pisser
 pissera
 pisserai
 pisserais
@@ -165470,6 +165498,7 @@ poufferons
 poufferont
 pouffes
 pouffez
+pouffiasse
 pouffiez
 pouffions
 pouffons
@@ -173070,6 +173099,7 @@ ramone
 ramonee
 ramonees
 ramonent
+ramoner
 ramonera
 ramonerai
 ramonerais
@@ -203252,6 +203282,7 @@ succulente
 succulents
 succursale
 succussion
+suce
 sucee
 sucees
 sucement
@@ -207281,6 +207312,7 @@ tancerons
 tanceront
 tances
 tancez
+tanche
 tanches
 tanciez
 tancions
@@ -215019,6 +215051,7 @@ tringle
 tringlee
 tringlees
 tringlent
+tringler
 tringlera
 tringlerai
 tringleras
@@ -215237,6 +215270,7 @@ triquasse
 triquasses
 triquat
 triquates
+trique
 triquee
 triquees
 triquent
@@ -215606,6 +215640,7 @@ tronche
 tronchee
 tronchees
 tronchent
+troncher
 tronchera
 troncherai
 troncheras
@@ -216615,6 +216650,7 @@ turlutas
 turlutasse
 turlutat
 turlutates
+turlute
 turlutee
 turlutees
 turlutent
@@ -224506,6 +224542,7 @@ zigouillee
 zigouiller
 zigouilles
 zigouillez
+zigounette
 zigs
 zigua
 ziguai
@@ -224684,6 +224721,7 @@ zirconiums
 zircons
 zizanie
 zizanies
+zizi
 zizis
 zkat
 zloty

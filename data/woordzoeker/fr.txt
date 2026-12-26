@@ -1,0 +1,973 @@
+# Woordzoeker: French word lists by theme. Our own lists (Westerweel Works), written for Cortibo;
+# every word is checked against the French list (data/fr/dictionary.txt) by tests/unit/wordsearch.test.mjs.
+# Format: "## <id> | <title>" starts a theme (title in normal French spelling), then one word per line
+# (lower case in the game alphabet of public/js/klassiek/letters.js: a-z, every accent folded, œ written oe).
+# Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses spell a word
+# or a short phrase): lower case words in the same alphabet with single spaces, no elisions, 5-22 letters; the
+# grid takes one with as many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
+
+## keuken | Dans la cuisine
+casserole
+poele
+four
+couteau
+fourchette
+cuillere
+assiette
+verre
+tasse
+carafe
+marmite
+passoire
+saladier
+planche
+louche
+fouet
+spatule
+mixeur
+balance
+tablier
+torchon
+evier
+robinet
+frigo
+recette
+farine
+sucre
+beurre
+huile
+poivre
+epice
+sauce
+soupe
+bouillon
+levure
+creme
+plat
+plateau
+= a table
+= mijoter
+= bon repas
+= pain frais
+= plat chaud
+= bon appetit
+= fait maison
+= pate brisee
+= gateau dore
+= tarte chaude
+= cuisson lente
+= menu gourmand
+= bonne cuisine
+= soupe fumante
+= repas familial
+= table bien mise
+= recette de famille
+= cuisiner avec amour
+= petits plats mijotes
+= bonne recette maison
+= plaisir de bien manger
+= repas partage en famille
+
+## tuin | Dans le jardin
+pelouse
+gazon
+fleur
+rose
+tulipe
+massif
+potager
+graine
+bulbe
+terreau
+compost
+arrosoir
+tuyau
+rateau
+pelle
+beche
+binette
+secateur
+tondeuse
+brouette
+serre
+cabanon
+cloture
+portail
+haie
+arbuste
+buisson
+allee
+terrasse
+pergola
+banc
+hamac
+bassin
+fontaine
+abeille
+papillon
+escargot
+herbe
+= arroser
+= coin vert
+= floraison
+= main verte
+= herbe fine
+= roses rouges
+= beau potager
+= jardin fleuri
+= terre fertile
+= parfum floral
+= herbes folles
+= calme au jardin
+= soleil matinal
+= semer des graines
+= tondre la pelouse
+= recolte du potager
+= fleurs de printemps
+= plaisir du jardinage
+= petit coin de verdure
+= parfums de mon jardin
+= detente sur la terrasse
+= planter de jolies fleurs
+
+## weer | La météo
+soleil
+pluie
+vent
+nuage
+orage
+eclair
+tonnerre
+neige
+grele
+verglas
+givre
+gelee
+brouillard
+brume
+rosee
+averse
+bruine
+tempete
+rafale
+brise
+cyclone
+ouragan
+tornade
+canicule
+chaleur
+froid
+climat
+saison
+meteo
+ciel
+azur
+rayon
+flocon
+goutte
+flaque
+humidite
+pression
+barometre
+= air doux
+= ciel bleu
+= beau temps
+= vent frais
+= eclaircie
+= douce brise
+= grand froid
+= plein soleil
+= ciel couvert
+= neige fraiche
+= nuages blancs
+= bulletin meteo
+= temps variable
+= averse passagere
+= chaleur estivale
+= orage en approche
+= previsions du temps
+= brouillard du matin
+= soleil apres la pluie
+= douce lumiere solaire
+= grosses gouttes de pluie
+= temps calme et ensoleille
+
+## muziek | La musique
+piano
+guitare
+violon
+flute
+trompette
+tambour
+batterie
+harpe
+orgue
+hautbois
+clarinette
+banjo
+cymbale
+accord
+melodie
+rythme
+tempo
+note
+gamme
+partition
+portee
+diese
+bemol
+refrain
+couplet
+chanson
+chant
+voix
+choeur
+chorale
+orchestre
+concert
+opera
+sonate
+valse
+tango
+jazz
+harmonie
+= solfege
+= note pure
+= en mesure
+= air connu
+= beau chant
+= jouer juste
+= rythme lent
+= joli refrain
+= voix celeste
+= douce melodie
+= grand concert
+= musique douce
+= jouer du piano
+= accord parfait
+= notes en cascade
+= chanter en choeur
+= suivre le bon rythme
+= douces notes de piano
+= chanter a pleine voix
+= belle soiree musicale
+= ecouter une belle chanson
+
+## sport | Le sport
+football
+tennis
+rugby
+basket
+volley
+golf
+judo
+natation
+cyclisme
+course
+sprint
+marathon
+escrime
+aviron
+kayak
+escalade
+patinage
+ballon
+balle
+raquette
+filet
+stade
+terrain
+piste
+piscine
+equipe
+joueur
+arbitre
+match
+score
+victoire
+medaille
+trophee
+podium
+maillot
+sifflet
+chrono
+= en forme
+= champion
+= bon match
+= coup franc
+= belle passe
+= ligne droite
+= record battu
+= course a pied
+= effort intense
+= jouer en equipe
+= premiere place
+= sport de plein air
+= travail collectif
+= medaille de bronze
+= monter sur le podium
+= gagner la rencontre
+= victoire bien meritee
+= courir vers la victoire
+= plaisir de faire du sport
+
+## gereedschap | Les outils
+marteau
+tournevis
+pince
+scie
+perceuse
+ponceuse
+rabot
+lime
+ciseau
+burin
+hache
+tenaille
+etau
+niveau
+metre
+equerre
+compas
+cutter
+agrafeuse
+pinceau
+rouleau
+truelle
+spatule
+maillet
+masse
+clou
+boulon
+ecrou
+rondelle
+cheville
+foret
+meche
+lame
+colle
+ruban
+echelle
+escabeau
+etabli
+= scier
+= clouer
+= visser
+= bricoler
+= bon outil
+= bien mesurer
+= couper droit
+= mains habiles
+= boite a outils
+= bon bricoleur
+= travail soigne
+= planter un clou
+= serrer un boulon
+= atelier bien range
+= fabriquer un meuble
+= bricolage du dimanche
+= reparer avec patience
+= petits travaux maison
+= outils bien entretenus
+= monter une belle etagere
+
+## kleding | Les vêtements
+pantalon
+chemise
+robe
+jupe
+pull
+gilet
+veste
+manteau
+blouson
+anorak
+parka
+short
+jean
+costume
+cravate
+echarpe
+bonnet
+chapeau
+casquette
+gant
+moufle
+chaussette
+collant
+chaussure
+botte
+sandale
+basket
+pantoufle
+pyjama
+peignoir
+ceinture
+bretelle
+poche
+bouton
+manche
+ourlet
+tissu
+laine
+= couture
+= bon style
+= soie fine
+= sur mesure
+= tissu leger
+= pull en laine
+= coupe droite
+= bien habille
+= mode actuelle
+= tenue de ville
+= robe elegante
+= manteau chaud
+= tenue de soiree
+= chemise repassee
+= chaussures neuves
+= vetements de saison
+= porter des couleurs
+= tenue simple et chic
+= nouvelle collection
+= choisir sa tenue du jour
+= se couvrir contre le froid
+
+## vogels | Les oiseaux
+moineau
+merle
+pigeon
+corbeau
+corneille
+hirondelle
+mesange
+pinson
+rossignol
+coucou
+aigle
+faucon
+buse
+vautour
+hibou
+chouette
+cygne
+canard
+heron
+cigogne
+flamant
+mouette
+goeland
+pelican
+pingouin
+manchot
+perroquet
+perruche
+canari
+paon
+faisan
+perdrix
+poule
+dindon
+autruche
+colibri
+plume
+aile
+= envol
+= nichoir
+= migration
+= beau cygne
+= plume douce
+= oiseau bleu
+= nid douillet
+= chant matinal
+= plumage colore
+= sur une branche
+= battre des ailes
+= prendre son envol
+= oiseaux chanteurs
+= observer les oiseaux
+= construire un joli nid
+= plumes douces et fines
+= chanter dans les arbres
+= ecouter chanter le merle
+
+## bomen | Arbres et plantes
+chene
+hetre
+bouleau
+sapin
+epicea
+cedre
+erable
+platane
+tilleul
+saule
+peuplier
+frene
+orme
+cypres
+olivier
+palmier
+pommier
+cerisier
+noyer
+marronnier
+acacia
+bambou
+fougere
+lierre
+mousse
+cactus
+lavande
+bruyere
+mimosa
+lilas
+jasmin
+orchidee
+tronc
+branche
+feuille
+racine
+ecorce
+bourgeon
+= rameau
+= bosquet
+= bois vert
+= feuillage
+= chene vert
+= grand arbre
+= jeune pousse
+= plante verte
+= fleurs en pot
+= saule pleureur
+= arbre fruitier
+= foret de sapins
+= feuilles mortes
+= ombre des arbres
+= jardin botanique
+= racines profondes
+= parfum de la lavande
+= nature verte et calme
+= bourgeons au printemps
+= grandes feuilles vertes
+
+## beroepen | Les métiers
+medecin
+infirmier
+dentiste
+pharmacien
+pompier
+policier
+avocat
+juge
+notaire
+professeur
+boulanger
+patissier
+boucher
+cuisinier
+serveur
+fermier
+jardinier
+fleuriste
+menuisier
+plombier
+macon
+peintre
+couvreur
+mecanicien
+chauffeur
+pilote
+marin
+facteur
+coiffeur
+tailleur
+cordonnier
+libraire
+comptable
+architecte
+ingenieur
+artiste
+musicien
+acteur
+= artisan
+= vocation
+= carriere
+= bon poste
+= en service
+= beau metier
+= jour de paie
+= bon collegue
+= plein emploi
+= travail utile
+= equipe soudee
+= metier manuel
+= travail de nuit
+= service public
+= metier passion
+= mission accomplie
+= formation continue
+= travailler en equipe
+= choisir un beau metier
+= exercer un metier utile
+= reussir dans son domaine
+= amour du travail bien fait
+
+## reizen | En voyage
+valise
+bagage
+passeport
+visa
+billet
+ticket
+avion
+train
+bateau
+ferry
+voiture
+autocar
+aeroport
+gare
+port
+quai
+escale
+depart
+arrivee
+trajet
+route
+carte
+boussole
+guide
+hotel
+auberge
+camping
+tente
+chambre
+sejour
+croisiere
+touriste
+visite
+musee
+monument
+souvenir
+photo
+douane
+= evasion
+= en route
+= en escale
+= bon voyage
+= belle route
+= long trajet
+= tour du monde
+= carte postale
+= pays lointain
+= carnet de route
+= billet de train
+= faire sa valise
+= nouveau paysage
+= prendre le large
+= grandes vacances
+= preparer ses bagages
+= partir vers le soleil
+= souvenirs de vacances
+= voyager autour du monde
+
+## zee | Mer et plage
+plage
+sable
+vague
+maree
+ecume
+ocean
+cote
+dune
+falaise
+crique
+baie
+ilot
+recif
+phare
+digue
+jetee
+voile
+voilier
+barque
+ancre
+bouee
+parasol
+serviette
+maillot
+palme
+masque
+tuba
+seau
+pelle
+coquillage
+galet
+algue
+crabe
+crevette
+moule
+huitre
+dauphin
+poisson
+= rivage
+= baignade
+= mer calme
+= bord de mer
+= maree haute
+= maree basse
+= plage doree
+= sable chaud
+= peche a pied
+= brise marine
+= etoile de mer
+= plongee libre
+= chateau de sable
+= soleil sur la mer
+= coucher de soleil
+= regarder les vagues
+= se baigner dans la mer
+= naviguer sur les flots
+= belle journee a la plage
+
+## huis | Dans la maison
+salon
+chambre
+cuisine
+couloir
+entree
+grenier
+cave
+garage
+balcon
+escalier
+plafond
+plancher
+parquet
+carrelage
+porte
+fenetre
+volet
+rideau
+tapis
+canape
+fauteuil
+table
+chaise
+tabouret
+armoire
+commode
+etagere
+buffet
+bureau
+matelas
+oreiller
+coussin
+couette
+drap
+lampe
+miroir
+horloge
+cheminee
+= foyer
+= bonne nuit
+= beau salon
+= bienvenue
+= piece claire
+= douce maison
+= grand confort
+= calme et repos
+= maison propre
+= feu de cheminee
+= faire le menage
+= decorer les murs
+= ranger sa chambre
+= ouvrir les volets
+= se reposer au calme
+= chambre bien rangee
+= lire dans son fauteuil
+= lumiere par la fenetre
+= grand menage de printemps
+
+## kantoor | Au bureau
+bureau
+chaise
+ecran
+clavier
+souris
+ordinateur
+imprimante
+scanner
+telephone
+casque
+dossier
+classeur
+chemise
+pochette
+feuille
+papier
+cahier
+carnet
+agenda
+stylo
+crayon
+feutre
+gomme
+regle
+agrafeuse
+trombone
+tampon
+enveloppe
+timbre
+courrier
+message
+rapport
+contrat
+facture
+reunion
+projet
+collegue
+pause
+= archive
+= en ligne
+= courriel
+= bon bilan
+= pause cafe
+= bon travail
+= bureau range
+= prise de notes
+= dossier urgent
+= envoyer un mail
+= journee chargee
+= reunion matinale
+= signer un contrat
+= travail de bureau
+= agenda bien rempli
+= classer les papiers
+= preparer un rapport
+= organiser sa semaine
+= repondre au telephone
+= ecrire un message clair
+= envoyer le rapport final
+
+## groente | Fruits et légumes
+pomme
+poire
+banane
+orange
+citron
+fraise
+framboise
+cerise
+peche
+abricot
+prune
+raisin
+melon
+pasteque
+ananas
+mangue
+kiwi
+figue
+myrtille
+tomate
+carotte
+poireau
+oignon
+salade
+laitue
+chou
+brocoli
+courgette
+aubergine
+poivron
+concombre
+radis
+navet
+haricot
+lentille
+epinard
+celeri
+potiron
+= verger
+= primeur
+= jus frais
+= gout sucre
+= salade verte
+= panier garni
+= fruits rouges
+= legumes verts
+= poire juteuse
+= haricots verts
+= fruits de saison
+= salade de fruits
+= carottes rapees
+= plein de vitamines
+= legumes du potager
+= cueillir des cerises
+= fruits frais du marche
+= panier de bons legumes
+= pommes bien croquantes
+= tomates mures au soleil
+= fraises sucrees du jardin
+
+## bos | Dans la forêt
+foret
+bois
+arbre
+sentier
+chemin
+clairiere
+ruisseau
+source
+mousse
+fougere
+champignon
+cepe
+girolle
+gland
+noisette
+chataigne
+mure
+baie
+souche
+buche
+brindille
+feuille
+humus
+cerf
+biche
+faon
+chevreuil
+sanglier
+renard
+blaireau
+ecureuil
+herisson
+lapin
+lievre
+loup
+ours
+hibou
+fourmi
+= balade
+= en foret
+= grand air
+= air frais
+= bois calme
+= cueillette
+= odeur de pin
+= biche timide
+= bruit du vent
+= petit sentier
+= ombre fraiche
+= calme naturel
+= tapis de mousse
+= feuilles mortes
+= animaux sauvages
+= promenade en foret
+= marcher dans les bois
+= promenade automnale
+= observer un chevreuil
+= grande foret paisible
+= silence au coeur des bois

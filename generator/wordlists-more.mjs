@@ -14,8 +14,8 @@
 //   fr: Grammalecte's lexicon of inflected forms (MPL-2.0), proper nouns (npr) left out;
 //   es: the RLA-ES es_ES hunspell dictionary (used under MPL-2.0), expanded with its affix rules here.
 //   all: Tatoeba's sentences (CC BY 2.0 FR) for commonness, counts only; the LDNOOBW lists (CC BY 4.0)
-//       keep their words out of every list at build time (nothing of them is shipped), and
-//       generator/blocklist/<lang>.txt does the rest.
+//       keep their words out of the common words at build time (nothing of them is shipped), and
+//       generator/blocklist/<lang>.txt keeps the offensive ones out of everything.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fetchPinned, tatoebaCounts, SOURCES } from './wordlists.mjs';
@@ -290,9 +290,13 @@ function spanish(cfg, opts) {
   return { common: commonPlain('es', valid, cfg, opts), dictionary: [...valid] };
 }
 
-/** { common, dictionary } for de, fr or es, without the words of the LDNOOBW list. */
+/**
+ * { common, dictionary } for de, fr or es. The LDNOOBW list keeps its words out of the common words (never
+ * hidden, never an answer) but not out of the dictionary: it holds ordinary words too (Spanish martillo,
+ * concha, asno; German nackt), and the truly offensive ones are hard entries of generator/blocklist/<lang>.txt.
+ */
 export function buildMore(lang, cfg, opts = {}) {
   const lists = lang === 'de' ? german(cfg, opts) : lang === 'fr' ? french(cfg, opts) : spanish(cfg, opts);
   const out = bad(lang);
-  return { common: lists.common.filter((w) => !out.has(w)), dictionary: lists.dictionary.filter((w) => !out.has(w)) };
+  return { common: lists.common.filter((w) => !out.has(w)), dictionary: lists.dictionary };
 }
