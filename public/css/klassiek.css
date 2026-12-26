@@ -3259,3 +3259,7 @@ dialog.z-menu {
   .kl[data-game="raadsel"] > .sd-tools .rd-pick { flex: 1 1 auto; }
 }
 @media (orientation: landscape) and (max-height: 500px) { .kl[data-game="raadsel"] > .sd-tools .rd-pick { padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: normal; } }
+/* Instellingen › Taal with German, French and Spanish (flag taal-defres, settings.js): six choices,
+   three to a row, so "Automatisch" and "Nederlands" keep their room on a 360 px phone */
+#langSwitch[data-more] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#langSwitch[data-more] button { min-width: 0; padding: 0 4px; font-size: 14px; white-space: normal; text-align: center; }

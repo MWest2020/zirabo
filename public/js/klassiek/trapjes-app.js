@@ -6,7 +6,7 @@ import {
 } from './trapjes.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx } from './lang.js';
+import { msg, tx } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'trapjes';
@@ -81,8 +81,7 @@ function buildGrid() {
   const grid = $('grid');
   grid.textContent = '';
   grid.dataset.n = String(n);
-  grid.setAttribute('aria-label', tx(`Trapjes, ${n} bij ${n}. Pijltjes verplaatsen, cijfers vullen in, N wisselt het potlood.`,
-    `Steps, ${n} by ${n}. Arrows move, digits fill in, N toggles the pencil.`));
+  grid.setAttribute('aria-label', msg('Trapjes, {n} bij {n}. Pijltjes verplaatsen, cijfers vullen in, N wisselt het potlood.', { n }));
   for (let i = 0; i < n * n; i++) {
     const r = Math.floor(i / n);
     const c = i % n;
@@ -99,7 +98,7 @@ function buildGrid() {
       const lt = st.p.h[k] === LT;
       const s = h('span', {
         class: `tr-s ${lt ? 'lt' : 'gt'}`, 'data-h': k, role: 'img',
-        'aria-label': lt ? tx('kleiner dan', 'less than') : tx('groter dan', 'greater than'),
+        'aria-label': lt ? msg('kleiner dan') : msg('groter dan'),
       });
       s.style.gridArea = `${2 * r + 1} / ${2 * c + 2}`;
       s.append(chevron());
@@ -110,7 +109,7 @@ function buildGrid() {
       const lt = st.p.v[k] === LT;
       const s = h('span', {
         class: `tr-s v ${lt ? 'up' : 'dn'}`, 'data-v': k, role: 'img',
-        'aria-label': lt ? tx('boven kleiner dan onder', 'top less than bottom') : tx('boven groter dan onder', 'top greater than bottom'),
+        'aria-label': lt ? msg('boven kleiner dan onder') : msg('boven groter dan onder'),
       });
       s.style.gridArea = `${2 * r + 2} / ${2 * c + 1}`;
       s.append(chevron());
@@ -171,7 +170,7 @@ function snapshot() {
 
 function editable() {
   if (st.done || st.sel < 0) return false;
-  if (st.p.givens[st.sel]) { status(tx('Dit cijfer staat vast. Kies een leeg vakje.', 'This digit is fixed. Pick an empty square.')); return false; }
+  if (st.p.givens[st.sel]) { status(msg('Dit cijfer staat vast. Kies een leeg vakje.')); return false; }
   return true;
 }
 
@@ -229,9 +228,9 @@ function hint() {
   st.hints += 1;
   changed();
   if (st.done) return; // the hint filled the last square: the result line stays
-  const where = tx(`rij ${Math.floor(next.i / n) + 1}, kolom ${(next.i % n) + 1}`, `row ${Math.floor(next.i / n) + 1}, column ${(next.i % n) + 1}`);
-  status(next.why === 'wrong' ? tx(`Hint: op ${where} hoort geen ${was}.`, `Hint: ${was} does not belong in ${where}.`)
-    : tx(`Hint: op ${where} staat een ${next.to}.`, `Hint: ${next.to} goes in ${where}.`));
+  const where = msg('rij {v}, kolom {v2}', { v: Math.floor(next.i / n) + 1, v2: (next.i % n) + 1 });
+  status(next.why === 'wrong' ? msg('Hint: op {where} hoort geen {was}.', { where, was })
+    : msg('Hint: op {where} staat een {to}.', { where, to: next.to }));
 }
 
 function changed() {
@@ -258,14 +257,14 @@ function progressLine() {
       return signLine(st.values[r * n + c], st.values[r * n + c + 1], st.p.h[hk] === LT);
     }
     if (vk !== undefined) return signLine(st.values[vk], st.values[vk + n], st.p.v[vk] === LT);
-    if (bad.cells.size) return tx('Een cijfer staat twee keer in een rij of kolom (rood).', 'A digit appears twice in a row or column (red).');
+    if (bad.cells.size) return msg('Een cijfer staat twee keer in een rij of kolom (rood).');
   }
-  if (!left) return tx('Alles is ingevuld, maar er zit nog een fout in.', 'Everything is filled in, but something is still wrong.');
-  return tx(`Nog ${left} ${left === 1 ? 'vakje' : 'vakjes'}.`, `${left} ${left === 1 ? 'square' : 'squares'} to go.`);
+  if (!left) return msg('Alles is ingevuld, maar er zit nog een fout in.');
+  return msg('Nog {left} {left|vakje|vakjes}.', { left });
 }
 
-const signLine = (a, b, lt) => (lt ? tx(`${a} is niet kleiner dan ${b}.`, `${a} is not less than ${b}.`)
-  : tx(`${a} is niet groter dan ${b}.`, `${a} is not greater than ${b}.`));
+const signLine = (a, b, lt) => (lt ? msg('{a} is niet kleiner dan {b}.', { a, b })
+  : msg('{a} is niet groter dan {b}.', { a, b }));
 
 // ---------- drawing ----------
 
@@ -286,9 +285,9 @@ function render() {
     const clash = bad.cells.has(i);
     cell.classList.toggle('sel', i === st.sel);
     cell.classList.toggle('conflict', clash);
-    const where = tx(`rij ${Math.floor(i / n) + 1}, kolom ${(i % n) + 1}`, `row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}`);
-    const what = d ? String(d) : st.notes[i] ? `${tx('potlood', 'pencil')} ${noteList(st.notes[i])}` : tx('leeg', 'empty');
-    cell.setAttribute('aria-label', `${where}: ${what}${st.p.givens[i] ? tx(', gegeven', ', given') : ''}${clash ? tx(', klopt niet', ', breaks a rule') : ''}`);
+    const where = msg('rij {v}, kolom {v2}', { v: Math.floor(i / n) + 1, v2: (i % n) + 1 });
+    const what = d ? String(d) : st.notes[i] ? `${msg('potlood')} ${noteList(st.notes[i])}` : msg('leeg');
+    cell.setAttribute('aria-label', `${where}: ${what}${st.p.givens[i] ? msg(', gegeven') : ''}${clash ? msg(', klopt niet') : ''}`);
     cell.tabIndex = i === st.sel ? 0 : -1;
   }
   for (const s of $('grid').querySelectorAll('.tr-s')) {
@@ -319,12 +318,11 @@ function finish(ms, fresh) {
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
-  const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(tx(`Opgelost in ${formatTime(ms)}${hints}.`, `Solved in ${formatTime(ms)}${hints}.`));
+  status(st.hints ? msg('Opgelost in {time} ({hints} {hints|hint|hints}).', { time: formatTime(ms), hints: st.hints }) : msg('Opgelost in {time}.', { time: formatTime(ms) }));
   render();
   bindLevels(ctx, TRAPJES_LABELS);
   renderMore(ctx);
-  if (fresh) showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
+  if (fresh) showEnd({ title: msg('Opgelost'), lines: [[msg('Tijd'), formatTime(ms)], ['Hints', st.hints || 0]] });
 }
 
 function status(text) { $('status').textContent = text; }
