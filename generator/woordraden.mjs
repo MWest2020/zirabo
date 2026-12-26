@@ -8,16 +8,17 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRng } from '../public/js/klassiek/rng.js';
+import { alphabet } from '../public/js/klassiek/letters.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const LANGS = ['nl', 'en'];
+export const LANGS = ['nl', 'en', 'de', 'fr', 'es'];
 export const LENGTHS = [4, 5, 6];
 export const out = (lang, n) => join(ROOT, `public/klassiek/woordraden/${lang}-${n}.json`);
 
 const words = (file) => readFileSync(join(ROOT, file), 'utf8').split('\n').map((w) => w.trim()).filter(Boolean);
 
 export function buildList(lang, n) {
-  const re = new RegExp(`^[a-z]{${n}}$`);
+  const re = new RegExp(`^[${alphabet(lang)}]{${n}}$`, 'u');
   const allowed = [...new Set(words(`data/${lang}/dictionary.txt`).filter((w) => re.test(w)))].sort();
   const known = new Set(allowed);
   const common = [...new Set(words(`data/${lang}/targets.txt`).filter((w) => re.test(w) && known.has(w)))].sort();

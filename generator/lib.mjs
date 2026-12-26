@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DIFFICULTY_LABELS, puzzleFileName } from '../public/js/difficulty.js';
+import { isGameWord, vowels } from '../public/js/klassiek/letters.js';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -27,15 +28,19 @@ const blocklistOf = (lang) => {
   return blocklists.get(lang);
 };
 
-/** Letters a-z only, at least one vowel (no "http", "zmlk"), length within config `puzzle`. */
-export function isPlainWord(word, cfg) {
+/**
+ * Letters of the language's alphabet only (a-z; German also ä ö ü, Spanish ñ: public/js/klassiek/letters.js),
+ * at least one vowel (no "http", "zmlk"), length within config `puzzle`.
+ */
+export function isPlainWord(word, cfg, lang = 'en') {
   const { minWordLength: lo, maxWordLength: hi } = cfg.puzzle;
-  return /^[a-z]+$/.test(word) && /[aeiouy]/.test(word) && word.length >= lo && word.length <= hi;
+  const n = [...word].length;
+  return isGameWord(word, lang) && [...word].some((c) => vowels(lang).includes(c)) && n >= lo && n <= hi;
 }
 
 /** May `word` be a hidden word (or a bonus word)? Plain, not blocked or avoided, not in the share text. */
 export function isTargetCandidate(word, lang, cfg) {
-  return isPlainWord(word, cfg) && !blocklistOf(lang).avoided(word) && !inShareText(word);
+  return isPlainWord(word, cfg, lang) && !blocklistOf(lang).avoided(word) && !inShareText(word);
 }
 
 /**
@@ -44,7 +49,7 @@ export function isTargetCandidate(word, lang, cfg) {
  * not good as hidden words.
  */
 export function isDictionaryWord(word, lang, cfg) {
-  return isPlainWord(word, cfg) && !blocklistOf(lang).blocked(word);
+  return isPlainWord(word, cfg, lang) && !blocklistOf(lang).blocked(word);
 }
 
 export function loadConfig() {
@@ -70,7 +75,7 @@ export function loadBlocklist(lang) {
     if (isSevere || isSoft) line = line.slice(1);
     const isRoot = line.startsWith('*');
     if (isRoot) line = line.slice(1);
-    if (!/^[a-z]+$/.test(line)) throw new Error(`blocklist ${lang}: malformed line "${raw}" (use !*root, !word, *root, word, ~*root or ~word)`);
+    if (!isGameWord(line, lang)) throw new Error(`blocklist ${lang}: malformed line "${raw}" (use !*root, !word, *root, word, ~*root or ~word)`);
     const set = isSoft ? soft : hard;
     if (isRoot) set.roots.push(line);
     else set.exact.add(line);

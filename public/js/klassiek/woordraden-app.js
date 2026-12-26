@@ -5,11 +5,11 @@
 import { score, keyMarks, answerFor, WR_LEVELS, WR_LABELS, WR_LANGS, TRIES } from './guess.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { msg, tx, lang } from './lang.js';
+import { msg, tx, lang, MORE } from './lang.js';
+import { KEYBOARDS, keyLetter } from './letters.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'woordraden';
-const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const SAID_NL = { right: 'goede plek', elsewhere: 'zit erin, andere plek', absent: 'zit er niet in' };
 const SAID_EN = { right: 'right place', elsewhere: 'in the word, elsewhere', absent: 'not in the word' };
 const SAID = new Proxy({}, { get: (_, k) => tx(SAID_NL[k], SAID_EN[k]) });
@@ -30,8 +30,12 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: WR_LEVELS, defaultLevel: '5', flag: 'woordraden' });
   if (!ctx) return;
   st.ctx = ctx;
-  const want = loadPref('woordraden:taal', lang()); // the platform's language until the player picks one here
+  // German, French and Spanish (flag taal-defres): the page's own language, no switch; Dutch and English
+  // pages keep their NL/EN choice (the platform's language until the player picks one here)
+  const own = MORE.includes(lang());
+  const want = own ? lang() : loadPref('woordraden:taal', lang());
   st.lang = WR_LANGS.includes(want) ? want : 'nl';
+  if (own) $('langs').hidden = true;
   st.n = Number(ctx.level);
   $('meta').textContent = puzzleTitle(ctx.pick);
   // the switches first: a list that cannot load still leaves the way to another
@@ -79,7 +83,7 @@ function buildBoard() {
   board.textContent = '';
   board.dataset.n = String(st.n);
   for (let r = 0; r < TRIES; r++) {
-    const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': tx(`Poging ${r + 1}`, `Guess ${r + 1}`) });
+    const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': msg('Raadpoging {n}', { n: r + 1 }) });
     for (let i = 0; i < st.n; i++) row.append(h('span', { class: 'wr-tile', role: 'cell' }));
     board.append(row);
   }
@@ -88,7 +92,7 @@ function buildBoard() {
 function buildKeys() {
   const keys = $('keys');
   keys.textContent = '';
-  KEYS.forEach((row, k) => {
+  (KEYBOARDS[st.lang] ?? KEYBOARDS.nl).forEach((row, k) => {
     const line = h('div', { class: 'kw-row' });
     if (k === 2) line.append(h('button', { type: 'button', class: 'kw-key kw-wide', 'data-key': 'enter', onclick: () => submit() }, 'Raad'));
     for (const ch of row) line.append(h('button', { type: 'button', class: 'kw-key', 'data-key': ch, onclick: () => type(ch) }, ch));
@@ -114,7 +118,8 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key;
-    if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }
+    const ch = keyLetter(k, st.lang); // a letter of the word's language (ä in German, ñ in Spanish)
+    if (ch) { e.preventDefault(); type(ch); return; }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
     // Enter guesses too (the last letter already does), also right after a tap on the page's
     // keyboard; on another button or link

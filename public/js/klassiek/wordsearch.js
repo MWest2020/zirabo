@@ -8,6 +8,7 @@
 // the fillers went in), and no hidden word contains another one, so a found word is never ambiguous.
 
 import { makeRng } from './rng.js';
+import { alphabet, fold } from './letters.js';
 
 /** The 8 directions as [dr, dc]: right, left, down, up and the four diagonals. */
 export const DIRECTIONS = [
@@ -83,14 +84,26 @@ export function parseShape(text) {
   return rows >= 5 && cols >= 5 && rows <= 20 && cols <= 20 ? { rows, cols } : null;
 }
 
-// Filler letters follow Dutch letter frequency (rounded per mille), so the fillers do not
-// stand out. Q, X and Y stay rare.
-const FILL = 'E180N100A75T68I65R64O60D59S37L36G34V25H24K23M22U20B16P16W15J15Z14C12F8X1Y1Q1';
-const FILL_POOL = (() => {
-  let pool = '';
-  for (const [, ch, n] of FILL.matchAll(/([A-Z])(\d+)/g)) pool += ch.repeat(Number(n));
-  return pool;
-})();
+// Filler letters follow the language's letter frequency (rounded per mille), so the fillers do not
+// stand out; rare letters stay rare. Dutch (and the English page, which plays the Dutch themes) as
+// before; German, French and Spanish (flag taal-defres) in their game alphabet (letters.js).
+const FILL = {
+  nl: 'E180N100A75T68I65R64O60D59S37L36G34V25H24K23M22U20B16P16W15J15Z14C12F8X1Y1Q1',
+  de: 'E174N98I76S73R70A65T62D51H48U44L34C31G30M25O25B19W19F17K12Z11P8V7Ü6Ä5Ö3J3Y1X1Q1',
+  fr: 'E147S79A76I75T72N71R66U63L55O54D37C33P30M30V16Q14F11G9B9H7J5X4Y3Z1K1W1',
+  es: 'E137A125O87S80R69N67I63D59L50C47T46U39M32P25B14G10V9Y9Q9H7F7Z5J4Ñ3X2K1W1',
+};
+const POOLS = new Map();
+/** The filler letters of a language, each as often as its frequency says. */
+function fillPool(lang = 'nl') {
+  const key = FILL[lang] ? lang : 'nl';
+  if (!POOLS.has(key)) {
+    let pool = '';
+    for (const [, ch, n] of FILL[key].matchAll(/(\p{Lu})(\d+)/gu)) pool += ch.repeat(Number(n));
+    POOLS.set(key, [...pool]);
+  }
+  return POOLS.get(key);
+}
 
 /** Word as grid letters: upper case A-Z. */
 export const normalizeWord = (w) => w.toUpperCase();
@@ -163,7 +176,7 @@ function lengthWeight(len, side) {
  * third of the words (as far as the directions allow); start cells are drawn evenly over every cell
  * where the word fits.
  */
-export function generateWordSearch({ words, size, rows = size, cols = size, count, seed, theme = '', dirs = DIRECTIONS }) {
+export function generateWordSearch({ words, size, rows = size, cols = size, count, seed, theme = '', dirs = DIRECTIONS, lang = 'nl' }) {
   const rng = makeRng(`woordzoeker:${rows}x${cols}:${count}:${seed}`);
   const longest = Math.max(...dirs.map((d) => lineLength(d, rows, cols)));
   const side = Math.min(rows, cols);
@@ -215,18 +228,25 @@ export function generateWordSearch({ words, size, rows = size, cols = size, coun
     // every kind of direction the level has, more than once in a grid of eight words or more
     const least = want >= 8 ? Math.max(2, Math.floor(want / 5)) : 0;
     if (kinds.some((k) => used[k] < least)) continue;
-    if (!fillGrid(grid, placed, rng)) continue;
+    if (!fillGrid(grid, placed, rng, fillPool(lang))) continue;
     placed.sort((a, b) => a.word.localeCompare(b.word, 'nl'));
     return { size: Math.max(rows, cols), rows, cols, grid: grid.map((row) => row.join('')), words: placed, theme, attempts: attempt };
   }
   throw new Error(`no woordzoeker for ${theme} ${rows}x${cols} ${seed}`);
 }
 
-/** A solution's letters as they go into the grid: upper case A-Z, without spaces or accents. */
-export const solutionLetters = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+/**
+ * A solution's letters as they go into the grid: upper case, without spaces; accents folded as the
+ * language does (letters.js: German keeps Ä Ö Ü, Spanish Ñ; Dutch and French fold every accent).
+ */
+export const solutionLetters = (text, lang = 'nl') => {
+  const keep = alphabet(lang).toUpperCase();
+  return [...fold(String(text ?? ''), lang).toUpperCase()].filter((ch) => keep.includes(ch)).join('');
+};
 
 /** Whether what the player typed is the solution: only the letters count (no case, spaces or accents). */
-export const solutionMatches = (typed, solution) => solutionLetters(typed).length > 0 && solutionLetters(typed) === solutionLetters(solution);
+const solutionLettersOf = (x, lang) => solutionLetters(x, lang);
+export const solutionMatches = (typed, solution, lang = 'nl') => solutionLetters(typed, lang).length > 0 && solutionLetters(typed, lang) === solutionLetters(solution, lang);
 
 /** The cells no word of `words` uses, left to right and top to bottom. */
 export function restCells(rows, cols, words) {
@@ -251,7 +271,8 @@ export function restCells(rows, cols, words) {
 /** The share of long words a full grid may have (a grid with filler letters: a quarter). */
 export const LONG_SHARE = 0.5;
 
-export function generateWithSolution({ words, solutions = [], size, rows = size, cols = size, min = 8, range, seed, theme = '', dirs = DIRECTIONS }) {
+export function generateWithSolution({ words, solutions = [], size, rows = size, cols = size, min = 8, range, seed, theme = '', dirs = DIRECTIONS, lang = 'nl' }) {
+  const solutionLetters = (x) => solutionLettersOf(x, lang);
   const [lo, hi] = range;
   const rng = makeRng(`woordzoeker-oplossing:${rows}x${cols}:${seed}`);
   const longest = Math.max(...dirs.map((d) => lineLength(d, rows, cols)));
@@ -302,13 +323,13 @@ export function generateWithSolution({ words, solutions = [], size, rows = size,
         used[dirKind([spot.dr, spot.dc])]++;
         if (isLong) long++;
         if (free > goal || !ready()) continue;
-        solved = fillSolution(grid, placed, rng.shuffle(solutionsOf(free)));
+        solved = fillSolution(grid, placed, rng.shuffle(solutionsOf(free)), lang);
         if (solved) break;
       }
       queue = later;
     }
     // no word fits any more: a rest over `goal` but within the range still makes a solution
-    if (!solved && free <= hi && ready()) solved = fillSolution(grid, placed, rng.shuffle(solutionsOf(free)));
+    if (!solved && free <= hi && ready()) solved = fillSolution(grid, placed, rng.shuffle(solutionsOf(free)), lang);
     if (solved) {
       placed.sort((a, b) => a.word.localeCompare(b.word, 'nl'));
       return {
@@ -369,11 +390,11 @@ function denseSpot(grid, word, dirs, kinds, used, lines, { free, lo, goal, fits 
 }
 
 /** Writes the first of `candidates` that keeps every word unique into the free cells; returns it, or null. */
-function fillSolution(grid, placed, candidates) {
+function fillSolution(grid, placed, candidates, lang = 'nl') {
   const rest = [];
   for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[r].length; c++) if (!grid[r][c]) rest.push([r, c]);
   for (const candidate of candidates) {
-    const letters = solutionLetters(candidate);
+    const letters = solutionLettersOf(candidate, lang);
     if (letters.length !== rest.length) continue;
     rest.forEach(([r, c], k) => { grid[r][c] = letters[k]; });
     if (placed.every((p) => occurrences(grid, p.word).length === 1)) return candidate;
@@ -441,10 +462,10 @@ function findSpot(grid, word, dirs, lines, rng) {
 }
 
 /** Fills the empty cells; retries the fillers until every hidden word appears exactly once. */
-function fillGrid(grid, placed, rng) {
+function fillGrid(grid, placed, rng, pool = fillPool('nl')) {
   const empty = [];
   for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[r].length; c++) if (!grid[r][c]) empty.push([r, c]);
-  for (const [r, c] of empty) grid[r][c] = FILL_POOL[rng.int(FILL_POOL.length)];
+  for (const [r, c] of empty) grid[r][c] = pool[rng.int(pool.length)];
   for (let round = 0; round < 30; round++) {
     const dupes = placed.filter((p) => occurrences(grid, p.word).length !== 1);
     if (!dupes.length) return true;
@@ -453,7 +474,7 @@ function fillGrid(grid, placed, rng) {
     for (const p of dupes) {
       for (const occ of occurrences(grid, p.word)) {
         for (const [r, c] of cellsOf(occ)) {
-          if (!fixed.has(`${r},${c}`)) grid[r][c] = FILL_POOL[rng.int(FILL_POOL.length)];
+          if (!fixed.has(`${r},${c}`)) grid[r][c] = pool[rng.int(pool.length)];
         }
       }
     }

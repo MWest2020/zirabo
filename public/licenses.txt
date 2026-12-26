@@ -1,4 +1,4 @@
-Cortibo (Honeybomb, Woordzoeker, Sudoku): third-party notices
+Cortibo (Honeybomb, Woordzoeker, Sudoku and more): third-party notices
 ============================================================
 
 Cortibo's code, puzzles, artwork and texts, Honeybomb included: (c) Westerweel Works. The hidden words come from
@@ -40,6 +40,55 @@ definition or other text from these sources is shipped.
    NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
    WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+
+6. German words (Woordraden, Groeiwoord in German): the wortliste of the Trennmuster project
+   (https://repo.or.cz/wortliste.git, commit 09e5221), by Stephan Hennig, Werner Lemberg, Guenter Milde
+   and others, under the MIT License; its notice follows verbatim:
+
+   The MIT License (MIT)
+
+   Copyright (c) 2013-2024 Stephan Hennig, Werner Lemberg, Guenter Milde,
+   Sander van Geloven, Georg Pfeiffer, Gisbert W. Selke, Tobias Wendorf,
+   Keno Wehr
+
+   Permission is hereby granted, free of charge, to any person obtaining
+   a copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so, subject to
+   the following conditions:
+
+   The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+   LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+   OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+7. French words (Woordraden, Groeiwoord in French): the Grammalecte "Lexique des formes fléchies du
+   français" v7.7 by Olivier R. and the Dicollecte contributors (https://grammalecte.net), under the
+   Mozilla Public License 2.0. The French word lists derived from it (data/fr/ in
+   https://github.com/MWest2020/zirabo, /klassiek/groeiwoord/fr.json, /klassiek/woordraden/fr-*.json)
+   are covered by the same licence: "This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at
+   https://mozilla.org/MPL/2.0/." Their source form is the repository above.
+
+8. Spanish words (Woordraden, Groeiwoord in Spanish): the RLA-ES es_ES dictionary by Santiago Bosio and
+   contributors (https://github.com/sbosio/rla-es, as shipped by LibreOffice dictionaries, commit
+   79195b0), offered under GPL 3 or later, LGPL 3 or later or MPL 1.1 or later, used here under the Mozilla
+   Public License 2.0. The Spanish word lists derived from it (data/es/ in
+   https://github.com/MWest2020/zirabo, /klassiek/groeiwoord/es.json, /klassiek/woordraden/es-*.json) are
+   covered by the same licence: "This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at
+   https://mozilla.org/MPL/2.0/." Their source form is the repository above.
+
+9. Word frequencies in German, French and Spanish: Tatoeba (https://tatoeba.org), the deu, fra and spa
+   sentence exports of 25 December 2026, CC BY 2.0 FR, by the Tatoeba contributors; only word counts.
 
 -------------------------------------------------------------------------------
 _for English, please see below_

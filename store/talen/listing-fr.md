@@ -6,11 +6,14 @@ Cortibo : casse-têtes et jeux
 
 ## Short description
 
-Treize casse-têtes et jeux calmes. Sans publicité, sans compte.
+Quinze casse-têtes et jeux calmes. Sans publicité, sans compte.
 
 ## Full description
 
-Cortibo : treize casse-têtes et jeux calmes dans une seule app, en français, anglais, allemand, espagnol et néerlandais.
+Cortibo : quinze casse-têtes et jeux calmes dans une seule app, en français, anglais, allemand, espagnol et néerlandais.
+
+Mots. Mot mystère : devinez le mot en six essais. Mot qui grandit : à chaque marche, les mêmes
+lettres plus une nouvelle, jusqu'à un mot de sept, huit ou neuf lettres.
 
 Logique. Sudoku : une seule solution, toujours sans deviner, avec notes et retour en arrière. Étoiles : une
 étoile dans chaque ligne, chaque colonne et chaque couleur, jamais côte à côte. Marches : chaque chiffre
@@ -47,6 +50,6 @@ Par Westerweel Works.
 - Name: Cortibo : casse-têtes et jeux
 - Subtitle: Jeux calmes sans publicité
 - Keywords: échecs,sudoku,kakuro,dames,puzzle,logique,backgammon,taquin,code,casse-tête
-- Promotional text: Treize casse-têtes et jeux calmes dans une seule app : échecs, backgammon, dames, sudoku, coffre-fort et plus. Sans publicité et sans compte.
+- Promotional text: Quinze casse-têtes et jeux calmes dans une seule app : échecs, backgammon, dames, sudoku, coffre-fort et plus. Sans publicité et sans compte.
 - Purchase name: Version complète
 - Purchase description: Tous les niveaux et les archives, dans chaque jeu

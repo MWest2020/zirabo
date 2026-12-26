@@ -33,9 +33,11 @@ const PAGES = [
   ['dammen', '/klassiek/dammen/?niveau=makkelijk&nr=layout01'],
   ['schaak', '/klassiek/schaak/?niveau=makkelijk&nr=layout01'],
   ['backgammon', '/klassiek/backgammon/?niveau=makkelijk&nr=layout01'],
+  ['woordraden', '/klassiek/woordraden/?niveau=5&nr=layout01'],
+  ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
-const WORD_GAMES = ['honeybomb', 'woordzoeker', 'kruiswoord', 'woordraden', 'groeiwoord', 'logigram', 'raadsel'];
+const WORD_GAMES = ['honeybomb', 'woordzoeker', 'kruiswoord', 'logigram', 'raadsel'];
 
 const choose = (page, l) => page.addInitScript((x) => {
   if (sessionStorage.getItem('zb-l')) return;
@@ -179,10 +181,37 @@ for (const l of LANGS) {
     await page.goto('/puzzels/');
     await ready(page, 'home', '/puzzels/', l);
     for (const g of WORD_GAMES) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeHidden();
-    await expect(page.locator('.z-section[data-section="woorden"]')).toBeHidden();
+    // Woordraden and Groeiwoord have their own word lists in every language (26 Dec 2026)
+    await expect(page.locator('.z-section[data-section="woorden"]')).toBeVisible();
+    for (const g of ['woordraden', 'groeiwoord']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
     for (const g of ['sudoku', 'schaak', 'backgammon', 'kluis']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
     await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=layout01');
     await expect(page).toHaveURL(/\/puzzels\/$/);
+  });
+}
+
+// the games of words in the page's own language: its words, its keyboard, no NL/EN switch
+const OWN_KEYS = { de: 'Ä', fr: 'A', es: 'Ñ' };
+for (const l of LANGS) {
+  test(`${l}: Woordraden plays its own words on its own keyboard`, async ({ page }) => {
+    await choose(page, l);
+    await page.goto('/klassiek/woordraden/?niveau=5&nr=layout01');
+    await ready(page, 'woordraden', '/klassiek/woordraden/', l);
+    await expect(page.locator('#langs')).toBeHidden();
+    await expect(page.locator(`#keys [data-key="${OWN_KEYS[l]}"]`)).toBeVisible();
+    if (l === 'fr') await expect(page.locator('#keys .kw-row').first()).toHaveText(/^AZERTY/);
+    // the answer is a word of this language's list
+    const ok = await page.evaluate(async (x) => {
+      const d = await (await fetch(`/klassiek/woordraden/${x}-5.json`)).json();
+      return d.language === x && d.answers.length > 500;
+    }, l);
+    expect(ok).toBe(true);
+  });
+  test(`${l}: Groeiwoord plays a ladder of this language`, async ({ page }) => {
+    await choose(page, l);
+    await page.goto('/klassiek/groeiwoord/?niveau=4-7&nr=layout01');
+    await ready(page, 'groeiwoord', '/klassiek/groeiwoord/', l);
+    await expect(page.locator('#app')).toHaveAttribute('data-lang', l);
   });
 }
 

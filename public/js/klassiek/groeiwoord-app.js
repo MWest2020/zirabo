@@ -7,7 +7,8 @@ import {
 } from './groeiwoord.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, loadJson } from './shell.js';
-import { msg, tx, lang } from './lang.js';
+import { msg, tx, lang, MORE } from './lang.js';
+import { keyLetter } from './letters.js';
 import { showEnd } from './endcard.js';
 import { makeRng, randomSeed } from './rng.js';
 
@@ -32,8 +33,12 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: GROEIWOORD_LEVELS, defaultLevel: '4-7', flag: 'groeiwoord' });
   if (!ctx) return;
   st.ctx = ctx;
-  const want = loadPref('groeiwoord:taal', lang()); // the platform's language until the player picks one here
+  // German, French and Spanish (flag taal-defres): the page's own language, no switch; Dutch and English
+  // pages keep their NL/EN choice (the platform's language until the player picks one here)
+  const own = MORE.includes(lang());
+  const want = own ? lang() : loadPref('groeiwoord:taal', lang());
   st.lang = GW_LANGS.includes(want) ? want : 'nl';
+  if (own && $('langs')) $('langs').hidden = true;
   try {
     st.list = await loadJson(`/klassiek/groeiwoord/${st.lang}.json`);
   } catch {
@@ -126,8 +131,9 @@ function bindKeys() {
     if (e.ctrlKey || e.metaKey || e.altKey || st.done || !st.p) return;
     const k = e.key;
     if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); takeLast(); return; }
-    if (/^[a-zA-Z]$/.test(k)) {
-      const ch = k.toLowerCase();
+    const typed = keyLetter(k, st.lang); // a letter of the word's language (ä in German, ñ in Spanish)
+    if (typed) {
+      const ch = typed.toLowerCase();
       const i = st.pool.findIndex((c, j) => c === ch && !st.laid.includes(j));
       if (i >= 0) { e.preventDefault(); lay(i); }
     }

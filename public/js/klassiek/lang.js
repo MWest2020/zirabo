@@ -795,6 +795,10 @@ export const EN = {
   'Alles gevonden': 'All found',
   'Alle woorden gevonden. De letters die over zijn vormen de oplossing.': 'All words found. The letters left over spell the solution.',
   'Dat is het nog niet. Lees de lichte letters van links naar rechts, rij voor rij.': 'Not quite. Read the highlighted letters left to right, row by row.',
+  // the games of words in German, French and Spanish (26 Dec 2026)
+  '{was} past niet op een telefoon: deze puzzel in {level}.': '{was} does not fit a phone: this puzzle in {level}.',
+  'Oplossing, {n} letters, {w} {w|woord|woorden}': 'Solution, {n} letters, {w} {w|word|words}',
+  'Raadpoging {n}': 'Guess {n}',
   'Dit apparaat is 1 van {devices} (max {limit}).': 'This device is 1 of {devices} (max {limit}).',
   'Dit apparaat is 1 van {devices}.': 'This device is 1 of {devices}.',
   'Hint: {play}': 'Hint: {play}',
@@ -996,8 +1000,9 @@ export const GAME_LANGS = Object.freeze({
   honeybomb: ['nl', 'en'],
   woordzoeker: ['nl', 'en'],
   kruiswoord: ['nl', 'en'],
-  woordraden: ['nl', 'en'],
-  groeiwoord: ['nl', 'en'],
+  // their own word lists in every language since 26 Dec 2026 (generator/wordlists-more.mjs)
+  woordraden: ALL,
+  groeiwoord: ALL,
   // the logic grid's clues and the riddles' stories are written in Dutch and English
   logigram: ['nl', 'en'],
   raadsel: ['nl', 'en'],

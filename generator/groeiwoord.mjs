@@ -1,5 +1,5 @@
 // Builds Groeiwoord's ladders for the site, from Cortibo's own derived word lists:
-//   node generator/groeiwoord.mjs   -> public/klassiek/groeiwoord/<lang>.json (lang = nl, en)
+//   node generator/groeiwoord.mjs   -> public/klassiek/groeiwoord/<lang>.json (lang = nl, en, de, fr, es)
 //
 // A ladder grows one letter a rung: every next word has all letters of the word before plus one new
 // letter, shuffled. The rungs are common words (data/<lang>/targets.txt: frequent in Tatoeba, no names,
@@ -17,9 +17,10 @@ import { fileURLToPath } from 'node:url';
 import { makeRng } from '../public/js/klassiek/rng.js';
 import { loadBlocklist } from './lib.mjs';
 import { GW_LEVELS, keyOf, isStep } from '../public/js/klassiek/groeiwoord.js';
+import { alphabet, isGameWord } from '../public/js/klassiek/letters.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const LANGS = ['nl', 'en'];
+export const LANGS = ['nl', 'en', 'de', 'fr', 'es'];
 export const out = (lang) => join(ROOT, `public/klassiek/groeiwoord/${lang}.json`);
 /** At most this many ladders per level and language (a new puzzle picks one by its seed). */
 export const MAX_LADDERS = 1500;
@@ -35,6 +36,9 @@ const MAX_PER_END_FEW = 12;
 export const OUT = {
   nl: ['dealen', 'dealer', 'dealers', 'downer', 'downers', 'plaatse', 'tepel', 'tepels', 'verdom', 'verdomd', 'verdomde', 'verdomme', 'vrijden', 'vrijend', 'vrijende'],
   en: ['downer', 'downers', 'genital', 'genitals', 'recta', 'rectal', 'rectum', 'scrota', 'scrotal', 'scrotum', 'slave', 'slaves', 'slavery', 'uppers'],
+  de: [],
+  fr: [],
+  es: [],
 };
 
 const words = (file) => readFileSync(join(ROOT, file), 'utf8').split('\n').map((w) => w.trim()).filter(Boolean);
@@ -42,7 +46,7 @@ const words = (file) => readFileSync(join(ROOT, file), 'utf8').split('\n').map((
 export function buildLadders(lang) {
   const block = loadBlocklist(lang);
   const out = new Set(OUT[lang]);
-  const plain = (w) => /^[a-z]+$/.test(w) && w.length >= 4 && w.length <= 9 && !out.has(w);
+  const plain = (w) => isGameWord(w, lang) && [...w].length >= 4 && [...w].length <= 9 && !out.has(w);
   const dict = [...new Set(words(`data/${lang}/dictionary.txt`))].filter((w) => plain(w) && !block.blocked(w));
   const known = new Set(dict);
   const targets = [...new Set(words(`data/${lang}/targets.txt`))].filter((w) => plain(w) && known.has(w) && !block.avoided(w)).sort();
@@ -57,8 +61,7 @@ export function buildLadders(lang) {
   for (const w of targets) {
     const k = keyOf(w);
     const out = [];
-    for (let c = 97; c <= 122; c++) {
-      const ch = String.fromCharCode(c);
+    for (const ch of alphabet(lang)) {
       const nk = keyOf(k + ch);
       for (const v of byKey.get(nk) ?? []) if (isStep(w, v)) out.push(v);
     }

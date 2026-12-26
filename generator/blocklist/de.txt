@@ -1,0 +1,87 @@
+# Honeybomb German blocklist (written for this project; flag taal-defres, phase 2).
+# Same format as nl.txt: a plain line blocks that exact word, *root every word containing it, ! is severe
+# (never traceable on a grid), ~ is soft (never hidden, but accepted when swiped). Words in the game
+# alphabet (public/js/klassiek/letters.js): lower case, ä ö ü kept, ß written ss.
+# The LDNOOBW German list is applied at build time as well (generator/wordlists-more.mjs).
+!*fick
+!*fotze
+!*wichs
+!*arschloch
+arsch
+arsche
+ärsche
+!*hure
+!huren
+!*nutte
+!*schlampe
+!*schwuchtel
+!*neger
+!*nigger
+!*kanake
+!*zigeun
+!*judensau
+!*spast
+*mongo
+*behindert
+!*missgeburt
+!*hurensohn
+!*wichser
+*schwanz
+*titte
+*muschi
+*pimmel
+*penis
+*vagina
+*scheiss
+*kacke
+*pisse
+*kotze
+*idiot
+*trottel
+*depp
+*vollidiot
+*bastard
+*miststück
+*dreckssau
+sau
+säue
+~*schwul
+~*lesb
+*porno
+*sex
+*nazi
+*hitler
+*vergewalt
+*selbstmord
+*suizid
+*töten
+*mörder
+*mord
+leiche
+leichen
+*kokain
+*heroin
+droge
+drogen
+# Found by an agy (Gemini) read of every word in the built Woordraden and Groeiwoord files, 26 Dec 2026:
+# fine elsewhere, but not as an answer in a calm game (vulgar and sexual words hard; violence soft).
+brüste
+busen
+chier
+dirne
+geilen
+inzest
+kondom
+rektal
+debil
+debilen
+~ersticht
+~folter
+~führer
+~galgen
+~geiseln
+~henker
+~sklave
+~töte
+~tötet
+~tötete

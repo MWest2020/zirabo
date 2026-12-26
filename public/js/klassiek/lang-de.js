@@ -202,7 +202,7 @@ export default {
   'Horizontaal': 'Waagerecht',
   'Verticaal': 'Senkrecht',
   'Kruiswoord heeft JavaScript nodig.': 'Kreuzworträtsel braucht JavaScript.',
-  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'Jeden Tag ein Kreuzworträtsel mit eigenen Fragen, auf Niederländisch oder Englisch.',
+  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'Jeden Tag ein Kreuzworträtsel mit eigenen Fragen.',
   'Alles wat er staat, klopt.': 'Alles, was dasteht, stimmt.',
   'Dit woord klopt al.': 'Dieses Wort stimmt schon.',
   'Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.': 'Alles ist ausgefüllt, aber es steckt noch ein Fehler drin. Prüfen hilft.',
@@ -219,7 +219,7 @@ export default {
   '(streep)': '(durchgestrichen)',
   'Raad': 'Raten',
   'Woordraden heeft JavaScript nodig.': 'Wörterraten braucht JavaScript.',
-  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Jeden Tag ein Wort zum Raten in sechs Versuchen, auf Niederländisch oder Englisch.',
+  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Jeden Tag ein Wort zum Raten in sechs Versuchen.',
   'Schenken · Cortibo': 'Umfüllen · Cortibo',
   'Tik een buis en dan een andere: de bovenste laagjes van één kleur gaan erheen, op een lege buis of op dezelfde kleur. Klaar als elke buis één kleur heeft.': 'Tippe ein Röhrchen an und dann ein anderes: Die oberen Schichten einer Farbe fließen hinüber, in ein leeres Röhrchen oder auf dieselbe Farbe. Fertig, wenn jedes Röhrchen nur eine Farbe hat.',
   'Buizen. Pijltjes kiezen een buis, Enter of spatie pakt of giet, cijfers kiezen buis 1 tot 10.': 'Röhrchen. Pfeiltasten wählen ein Röhrchen, Enter oder Leertaste nimmt es auf oder gießt um, Ziffern wählen Röhrchen 1 bis 10.',
@@ -625,7 +625,7 @@ export default {
   'Geraden': 'Erraten',
   'Niet geraden': 'Nicht erraten',
   'Het woord': 'Das Wort',
-  'Thema': 'Thema (niederländische Wörter)',
+  'Thema': 'Thema',
   '{size} van {size2} woorden gevonden.': '{size} von {size2} Wörtern gefunden.',
   'Letterrooster van {rows} rijen en {cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.': 'Buchstabengitter mit {rows} Zeilen und {cols} Spalten. Zieh vom ersten zum letzten Buchstaben eines Worts oder tippe beide an. Mit der Tastatur: Pfeiltasten, Enter auf dem ersten und auf dem letzten Buchstaben.',
   '{v}, rij {v2}, kolom {v3}': '{v}, Zeile {v2}, Spalte {v3}',
@@ -743,6 +743,10 @@ export default {
   'Dagpuzzel Logigram': 'Logikrätsel des Tages',
   'Aanwijzingen': 'Hinweise',
   'Auto-kruisjes': 'Auto-Kreuze',
+  // the games of words in German, French and Spanish (26 Dec 2026; first drafts by agy, reviewed)
+  '{was} past niet op een telefoon: deze puzzel in {level}.': '{was} passt nicht auf ein Smartphone: dieses Rätsel in {level}.',
+  'Oplossing, {n} letters, {w} {w|woord|woorden}': 'Lösung, {n} Buchstaben, {w} {w|Wort|Wörter}',
+  'Raadpoging {n}': 'Versuch {n}',
 };
 
 export const HOWTO = {

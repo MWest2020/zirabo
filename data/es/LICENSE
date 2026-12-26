@@ -1,0 +1,8 @@
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+The files in this folder (targets.txt, dictionary.txt) are derived from the RLA-ES es_ES dictionary by
+Santiago Bosio and contributors (offered under GPL 3+, LGPL 3+ or MPL 1.1+; used under the MPL 2.0) by
+generator/wordlists.mjs and generator/wordlists-more.mjs, and are covered by the MPL 2.0 too, as are
+the site files built from them (public/klassiek/groeiwoord/es.json, public/klassiek/woordraden/es-*.json).
+Every change to them is published in this repository. See data/LICENSES.md.

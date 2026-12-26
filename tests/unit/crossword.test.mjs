@@ -12,7 +12,7 @@ const site = Object.fromEntries(LANGS.map((lang) => [lang, JSON.parse(readFileSy
 for (const lang of LANGS) {
   test(`${lang}: every word is a real word of 4-10 letters, once, with its own clue that does not give it away`, () => {
     const dict = dictionary(lang);
-    assert.deepEqual(checkClues(lists[lang], (w) => dict.has(w)), []);
+    assert.deepEqual(checkClues(lists[lang], (w) => dict.has(w), lang), []);
     assert.ok(lists[lang].length >= 200, `${lists[lang].length} words`);
   });
 

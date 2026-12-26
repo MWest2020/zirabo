@@ -1,5 +1,6 @@
 // Woordraden: the marks (also with letters that occur twice), the keyboard's marks, the word of
 // the day, and the lists built from Cortibo's own word lists.
+import { alphabet } from '../../public/js/klassiek/letters.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,7 +51,7 @@ for (const lang of LANGS) {
       const file = JSON.parse(readFileSync(out(lang, n), 'utf8'));
       assert.deepEqual(file, buildList(lang, n), 'run node generator/woordraden.mjs');
       const allowed = new Set(file.allowed);
-      assert.ok(file.answers.every((w) => allowed.has(w) && new RegExp(`^[A-Z]{${n}}$`).test(w)));
+      assert.ok(file.answers.every((w) => allowed.has(w) && new RegExp(`^[${alphabet(lang).toUpperCase()}]{${n}}$`, 'u').test(w)));
       assert.equal(new Set(file.answers).size, file.answers.length);
       assert.ok(file.answers.length >= 500, `${file.answers.length} answers`);
       assert.ok(file.allowed.length > file.answers.length);
