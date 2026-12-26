@@ -119,3 +119,36 @@ test('the screenshot sets: the same shots for every language and device, the siz
     assert.ok(game === 'puzzels' || shown.has(game), `${f}: not a game the build shows`);
   }
 });
+
+// German, French and Spanish (flag taal-defres; store/talen/README.md): drafts for the release that turns the
+// flag on. They count and name the games each language plays (lang.js GAME_LANGS: the games of words wait).
+test('the drafts in German, French and Spanish count and name the games those languages play', async () => {
+  const { GAME_LANGS, gameInLang } = await import('../../public/js/klassiek/lang.js');
+  const html = read('public/puzzels/index.html');
+  const tiles = html.split('<div class="z-tile"').slice(1).map((t) => ({
+    game: /^[^>]*data-game="([^"]+)"/.exec(t)?.[1], flag: /^[^>]*data-flag="([^"]+)"/.exec(t)?.[1], name: /<span class="z-name">([^<]+)<\/span>/.exec(t)?.[1],
+  })).filter((g) => !g.flag || cfg.platform.flags[g.flag] === 'on');
+  assert.ok(Object.keys(GAME_LANGS).length);
+  const WORDS = { de: ['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn'],
+    fr: ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit'],
+    es: ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho'] };
+  const notes = JSON.parse(read('store/talen/release-notes.json'));
+  for (const l of ['de', 'fr', 'es']) {
+    const T = (await import(`../../public/js/klassiek/lang-${l}.js`)).default;
+    const mine = tiles.filter((g) => gameInLang(g.game, l));
+    const word = WORDS[l][mine.length];
+    const L = sections(read(`store/talen/listing-${l}.md`));
+    assert.match(L['Short description'], new RegExp(`^${word}\\b`, 'i'), `listing-${l}.md short description: "${word}"`);
+    assert.match(L['Full description'].split('\n\n')[0], new RegExp(`\\b${word}\\b`, 'i'), `listing-${l}.md first line`);
+    for (const g of mine) assert.ok(new RegExp(`${T[g.name] ?? g.name}\\s?:`).test(L['Full description']), `listing-${l}.md: ${T[g.name] ?? g.name}`);
+    // no game of words that this language does not play
+    for (const g of tiles.filter((x) => !gameInLang(x.game, l))) assert.ok(!L['Full description'].includes(`${T[g.name]}:`), `listing-${l}.md names ${T[g.name]}`);
+    assert.ok(L.Title.length <= 30 && L['Short description'].length <= 80 && L['Full description'].length <= 4000, l);
+    assert.doesNotMatch(L['Full description'], /Google|Android|Play Store|App Store|iPhone/, `${l}: the description is shared by both stores`);
+    const apple = sections(read(`store/talen/listing-${l}.md`), { join: false })['App Store'];
+    for (const [k, max] of [['Name', 30], ['Subtitle', 30], ['Keywords', 100], ['Promotional text', 170]]) assert.ok(field(apple, k).length <= max, `${l} ${k}`);
+    assert.match(field(apple, 'Promotional text'), new RegExp(`^${word}\\b`, 'i'), `${l} promotional text`);
+    const loc = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES' }[l];
+    assert.ok(notes[loc] && notes[loc].length <= 500, `release-notes ${loc}`);
+  }
+});

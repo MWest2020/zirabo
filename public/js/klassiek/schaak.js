@@ -504,12 +504,22 @@ export function moveFromText(pos, text) {
 // ---------- Cortibo: the move list's notation and a kept game ----------
 
 const SAN_LETTER = ' PNBRQK';
-/** The letters of the pieces in the move list: English (K Q R B N) and Dutch (K D T L P). */
-export const PIECE_LETTERS = Object.freeze({ en: Object.freeze({ K: 'K', Q: 'Q', R: 'R', B: 'B', N: 'N' }), nl: Object.freeze({ K: 'K', Q: 'D', R: 'T', B: 'L', N: 'P' }) });
+/**
+ * The letters of the pieces in the move list: English (K Q R B N), Dutch (K D T L P), German
+ * (K D T L S), French (R D T F C) and Spanish (R D T A C).
+ */
+export const PIECE_LETTERS = Object.freeze({
+  en: Object.freeze({ K: 'K', Q: 'Q', R: 'R', B: 'B', N: 'N' }),
+  nl: Object.freeze({ K: 'K', Q: 'D', R: 'T', B: 'L', N: 'P' }),
+  de: Object.freeze({ K: 'K', Q: 'D', R: 'T', B: 'L', N: 'S' }),
+  fr: Object.freeze({ K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' }),
+  es: Object.freeze({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' }),
+});
 
 /**
  * A move in standard algebraic notation ('e4', 'Nf3', 'exd5', 'O-O', 'e8=Q+', 'Qh7#'), from the
- * position before it. `lang` 'nl' gives the Dutch piece letters (Pf3, Dh7#, e8=D).
+ * position before it. `lang` 'nl' gives the Dutch piece letters (Pf3, Dh7#, e8=D), 'de', 'fr' and 'es'
+ * theirs (PIECE_LETTERS).
  */
 export function san(pos, m, lang = 'en') {
   let out;
@@ -537,7 +547,8 @@ export function san(pos, m, lang = 'en') {
   }
   const next = applyMove(pos, m);
   if (isCheck(next)) out += legalMoves(next).length ? '+' : '#';
-  if (lang === 'nl') out = out.replace(/[QRBN]/g, (c) => PIECE_LETTERS.nl[c]);
+  // the piece letters only (upper case; the files and 'O-O' stay): one pass, so French K -> R is not taken for a rook
+  if (lang !== 'en' && PIECE_LETTERS[lang]) out = out.replace(/[KQRBN]/g, (c) => PIECE_LETTERS[lang][c]);
   return out;
 }
 

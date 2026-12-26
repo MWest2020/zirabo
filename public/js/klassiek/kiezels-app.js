@@ -7,7 +7,7 @@ import {
 import { loadProgress, saveProgress, loadPref, savePref, isNativeApp } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
-import { tx } from './lang.js';
+import { msg, tx } from './lang.js';
 import { decorateEnd } from './endcard.js';
 
 const GAME = 'kiezels';
@@ -50,7 +50,7 @@ async function boot() {
   testHook();
   render();
   if (st.g.over) { end(); return; }
-  status(st.g.i ? `${tx('Verder waar je was.', 'Picking up where you left off.')} ${rowsLine()}` : 'Laat de kiezels vallen.');
+  status(st.g.i ? `${msg('Verder waar je was.')} ${rowsLine()}` : 'Laat de kiezels vallen.');
   window.addEventListener('pagehide', persist);
   run();
 }
@@ -154,12 +154,12 @@ function settled() {
   persist();
   if (r.over) { end(); return; }
   if (r.rows) {
-    status(tx(`${r.rows === 1 ? 'Een rij weg' : `${r.rows} rijen tegelijk weg`}: +${r.points}.`,
-      `${r.rows === 1 ? 'Row cleared' : `${r.rows} rows at once`}: +${r.points}.`));
+    status(r.rows === 1 ? msg('Een rij weg: +{points}.', { points: r.points })
+      : msg('{rows} rijen tegelijk weg: +{points}.', { rows: r.rows, points: r.points }));
   } else status(rowsLine());
 }
 
-const rowsLine = () => tx(`Rijen: ${st.g.rows}.`, `Rows: ${st.g.rows}.`);
+const rowsLine = () => msg('Rijen: {rows}.', { rows: st.g.rows });
 
 // ---------- drawing ----------
 
@@ -186,7 +186,7 @@ function render() {
   // a group one cell narrower or lower than the box would sit off centre: half a cell over (klassiek.css)
   $('next').dataset.dx = (NEXT_W - (Math.max(...cs) - Math.min(...cs) + 1)) % 2 ? '1' : '0';
   $('next').dataset.dy = (NEXT_H - (Math.max(...rs) - Math.min(...rs) + 1)) % 2 ? '1' : '0';
-  $('next').setAttribute('aria-label', tx(`Hierna: vier kiezels, ${MARKS[n.colour]}`, `Next: four pebbles, ${MARKS_EN[n.colour]}`));
+  $('next').setAttribute('aria-label', msg('Hierna: vier kiezels, {mark}', { mark: tx(MARKS[n.colour], MARKS_EN[n.colour]) }));
   $('score').textContent = String(g.score);
 }
 
@@ -216,7 +216,7 @@ function end() {
   $('endScore').textContent = String(g.score);
   $('endRows').textContent = String(g.rows);
   $('endBest').textContent = String(Math.max(best, g.score));
-  $('endNote').textContent = record ? (best ? tx('Je beste tot nu toe.', 'Your best so far.') : tx('Je eerste score op dit tempo.', 'Your first score at this pace.')) : '';
+  $('endNote').textContent = record ? (best ? msg('Je beste tot nu toe.') : msg('Je eerste score op dit tempo.')) : '';
   decorateEnd($('end'), 'over');
   $('end').hidden = false;
   $('tools').hidden = true;

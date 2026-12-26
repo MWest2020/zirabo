@@ -7,7 +7,7 @@ import {
 } from './groeiwoord.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, loadJson } from './shell.js';
-import { tx, lang } from './lang.js';
+import { msg, tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
 import { makeRng, randomSeed } from './rng.js';
 
@@ -37,7 +37,7 @@ async function boot() {
   try {
     st.list = await loadJson(`/klassiek/groeiwoord/${st.lang}.json`);
   } catch {
-    status(tx('De woordenlijst kon niet laden. Herlaad de pagina.', 'The word list failed to load. Reload the page.'));
+    status(msg('De woordenlijst kon niet laden. Herlaad de pagina.'));
     return;
   }
   st.p = makePuzzle(st.list, ctx.pick.seed, ctx.level);
@@ -200,7 +200,7 @@ function hint() {
   st.fixed.add(hnt.slot);
   st.hints += 1;
   changed();
-  if (!st.done && st.laid.includes(-1)) status(tx(`Hint: plek ${hnt.slot + 1} is een ${hnt.letter.toUpperCase()}.`, `Hint: slot ${hnt.slot + 1} is ${hnt.letter.toUpperCase()}.`));
+  if (!st.done && st.laid.includes(-1)) status(msg('Hint: plek {v} is een {v2}.', { v: hnt.slot + 1, v2: hnt.letter.toUpperCase() }));
 }
 
 function changed() {
@@ -219,13 +219,13 @@ function changed() {
       startRung();
       render();
       persist();
-      status(tx(`${guess.toUpperCase()}: goed! ${rungLine()}`, `${guess.toUpperCase()}: well done! ${rungLine()}`));
+      status(msg('{v}: goed! {rungLine}', { v: guess.toUpperCase(), rungLine: rungLine() }));
       return;
     }
     render();
     persist();
     $('ladder').querySelector('.gw-row.now')?.classList.add('wrong');
-    status(tx(`${guess.toUpperCase()} kennen we niet als woord. Tik een letter terug of wis.`, `${guess.toUpperCase()} is not a word we know. Tap a letter back or clear.`));
+    status(msg('{v} kennen we niet als woord. Tik een letter terug of wis.', { v: guess.toUpperCase() }));
     return;
   }
   render();
@@ -235,7 +235,7 @@ function changed() {
 
 function rungLine() {
   const total = st.p.rungs.length - 1;
-  return tx(`Trede ${st.rung} van ${total}.`, `Step ${st.rung} of ${total}.`);
+  return msg('Trede {rung} van {total}.', { rung: st.rung, total });
 }
 
 // ---------- drawing ----------
@@ -260,25 +260,25 @@ function render() {
       const at = i ? newAt(st.found[i - 1] ?? rungs[i - 1].word, word) : -1;
       const row = h('div', {
         class: 'gw-row done', role: 'img',
-        'aria-label': i ? tx(`${word.toUpperCase()}, de nieuwe letter was de ${word[at]?.toUpperCase()}`, `${word.toUpperCase()}, the new letter was ${word[at]?.toUpperCase()}`)
-          : tx(`${word.toUpperCase()}, het beginwoord`, `${word.toUpperCase()}, the starting word`),
+        'aria-label': i ? msg('{v}, de nieuwe letter was de {v2}', { v: word.toUpperCase(), v2: word[at]?.toUpperCase() })
+          : msg('{v}, het beginwoord', { v: word.toUpperCase() }),
       }, [...word].map((ch, j) => h('span', { class: `gw-t${j === at ? ' new' : ''}` }, ch.toUpperCase())));
       ladder.append(row);
     } else if (i === st.rung) {
-      const row = h('div', { class: 'gw-row now', role: 'group', 'aria-label': tx(`Trede ${i}: ${r.word.length} letters`, `Step ${i}: ${r.word.length} letters`) });
+      const row = h('div', { class: 'gw-row now', role: 'group', 'aria-label': msg('Trede {i}: {n} letters', { i, n: r.word.length }) });
       const next = st.laid.indexOf(-1);
       st.laid.forEach((k, s) => {
         const ch = k >= 0 ? st.pool[k] : '';
         const b = h('button', {
           type: 'button', class: `gw-t${ch ? ' put' : ''}${s === next ? ' next' : ''}${st.fixed.has(s) ? ' fixed' : ''}`,
-          'aria-label': ch ? tx(`plek ${s + 1}: ${ch.toUpperCase()}`, `slot ${s + 1}: ${ch.toUpperCase()}`) : tx(`plek ${s + 1}: leeg`, `slot ${s + 1}: empty`),
+          'aria-label': ch ? msg('plek {v}: {v2}', { v: s + 1, v2: ch.toUpperCase() }) : msg('plek {v}: leeg', { v: s + 1 }),
         }, ch.toUpperCase());
         b.addEventListener('click', () => takeBack(s));
         row.append(b);
       });
       ladder.append(row);
     } else {
-      ladder.append(h('div', { class: 'gw-row todo', role: 'img', 'aria-label': tx(`Trede ${i}: ${r.word.length} letters, nog te doen`, `Step ${i}: ${r.word.length} letters, still to solve`) },
+      ladder.append(h('div', { class: 'gw-row todo', role: 'img', 'aria-label': msg('Trede {i}: {n} letters, nog te doen', { i, n: r.word.length }) },
         [...r.word].map(() => h('span', { class: 'gw-t' }))));
     }
   });
@@ -296,8 +296,8 @@ function render() {
       const gone = st.laid.includes(j);
       const b = h('button', {
         type: 'button', class: `gw-key${j === mark && !gone ? ' new' : ''}${gone ? ' gone' : ''}`, disabled: gone,
-        'aria-label': gone ? tx(`${ch.toUpperCase()}, al gelegd`, `${ch.toUpperCase()}, already laid`)
-          : j === mark ? tx(`${ch.toUpperCase()}, de nieuwe letter`, `${ch.toUpperCase()}, the new letter`) : ch.toUpperCase(),
+        'aria-label': gone ? msg('{v}, al gelegd', { v: ch.toUpperCase() })
+          : j === mark ? msg('{v}, de nieuwe letter', { v: ch.toUpperCase() }) : ch.toUpperCase(),
       }, gone ? '' : ch.toUpperCase());
       b.addEventListener('click', () => lay(j));
       pool.append(b);
@@ -320,13 +320,13 @@ function finish(ms, fresh) {
   persist();
   $('app').dataset.done = 'true';
   const hints = st.hints ? ` (${st.hints} ${st.hints === 1 ? 'hint' : 'hints'})` : '';
-  status(tx(`Opgelost in ${formatTime(ms)}${hints}.`, `Solved in ${formatTime(ms)}${hints}.`));
+  status(msg('Opgelost in {time}{hints}.', { time: formatTime(ms), hints }));
   render();
   bindLevels(ctx, GROEIWOORD_LABELS);
   renderMore(ctx);
   if (fresh) {
     const last = st.found[st.found.length - 1].toUpperCase();
-    showEnd({ title: tx('Opgelost', 'Solved'), lines: [[tx('Laatste woord', 'Last word'), last], [tx('Tijd', 'Time'), formatTime(ms)], ['Hints', st.hints || 0]] });
+    showEnd({ title: msg('Opgelost'), lines: [[msg('Laatste woord'), last], [msg('Tijd'), formatTime(ms)], ['Hints', st.hints || 0]] });
   }
 }
 

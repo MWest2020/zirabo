@@ -1213,6 +1213,41 @@ machine-translated the Dutch page ("Wissen" read as German). The platform's own 
   button's name; Instellingen › Taal both ways; flag off stays Dutch). The rest of the suite plays in
   Dutch (`pref:taal` in `tests/e2e/how-seen.json`).
 
+## German, French and Spanish (25 Dec 2026)
+
+Mark, 25 Dec 2026: "I think we need Cortibo to also work with German, French and Spanish." Behind the flag
+`taal-defres` ('preview': the website's previews and localhost only, never the app; 'on' only after Mark's word).
+
+- **Message tables per language.** The pages stay written in Dutch, and every language has one table keyed by
+  that Dutch text: `EN` in `public/js/klassiek/lang.js`, German, French and Spanish in `lang-de.js`,
+  `lang-fr.js`, `lang-es.js` (each also carries its how-to cards and their words). Only the page's language is
+  loaded (a dynamic import; `startLang` is async and the three pages that start it await it).
+- **msg instead of tx pairs.** A sentence made in code is `msg('Nog {left} {left|poging|pogingen}.', { left })`:
+  the table's line for the Dutch template, `{name}` filled in (numbers through `Intl.NumberFormat`, a thousands
+  mark only from 10 000 on), `{n|one|other}` by `Intl.PluralRules` (French 0 is singular). The ~375 `tx(nl, en)`
+  pairs were turned into `msg` keys with their English moved into `EN`. `tx` stays as the way for a word from a
+  game's data (a symbol, a colour, a piece, a picture): the Dutch, the English, and in another language the
+  table's line for the Dutch. Logigram and Raadsel still use `tx` pairs: they are Dutch and English only.
+- **Which games a language has.** `GAME_LANGS` in lang.js: Honeybomb, Woordzoeker, Kruiswoord, Woordraden,
+  Groeiwoord (their word lists) and Logigram, Raadsel (their clues and stories) are Dutch and English only.
+  In German, French and Spanish their tiles are hidden (`home.js`, the section Woorden with them) and their
+  pages send the player home (`shell.js startPage`); thirteen games remain. Phase 2 adds a language to a game
+  once its word lists are in (licences in data/LICENSES.md practice).
+- **The choice.** Instellingen › Taal adds Deutsch, Français and Español (made by settings.js only under the
+  flag, three to a row); else the browser's first language Cortibo speaks. Honeybomb's own EN/NL choice is only
+  written for Dutch or English. A German choice made on a preview is ignored where the flag is off (the next
+  rule decides). `theme.js` holds the page unpainted until the table is in, as for English.
+- **Notation.** Chess moves in each language's piece letters (de K D T L S, fr R D T F C, es R D T A C);
+  backgammon's bar and borne off per language (`PLAY_WORDS`). Dates through `locale()`.
+- **Tests.** tests/unit/lang.test.mjs: every key of EN and every data word in every table with the same
+  placeholders, no swap that turns into another key, a how-to card for every game a language plays, numbers
+  and plurals, chess letters; tests/unit/msg-keys.mjs lists every `msg` key of the code. tests/e2e/talen.spec.mjs:
+  every page and card a language offers has no text left that is the same as in Dutch or English, nothing spills
+  out at 360 px and on a desktop, the games of words hidden, the switch, the flag off.
+- **Translations.** Written per language from the Dutch and the English with one glossary (game names,
+  du / vous / tú), proofread by a second model (agy) and fixed. Store texts for the release that turns the flag
+  on: store/talen/.
+
 ## The first production version (18 Dec 2026)
 
 Mark, 17 Dec 2026 (issue #46): "zirabo kiss live", "live" for the games, and after the preview

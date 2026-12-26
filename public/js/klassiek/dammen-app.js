@@ -12,7 +12,7 @@ import { LEVELS, LABELS, chooseMove, mulberry32, seedOf, PAGE_NODES } from './da
 import { createThinker } from './think.js';
 import { loadProgress, saveProgress, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { tx, word } from './lang.js';
+import { msg, tx, word } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'dammen';
@@ -75,8 +75,8 @@ async function boot() {
     onPage: (r) => chooseMove(r.board, VARIANTS[r.variant], r.player, r.level, mulberry32(r.seed), { nodes: PAGE_NODES }),
   });
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
-  $('themName').textContent = `Computer · ${word(LABELS[ctx.level])}`;
-  $('youName').textContent = tx('Jij', 'You');
+  $('themName').textContent = `${msg('Computer')} · ${word(LABELS[ctx.level])}`;
+  $('youName').textContent = msg('Jij');
   bindTools();
   bindKeys();
   build();
@@ -96,7 +96,7 @@ async function boot() {
 function more() {
   renderMore(st.ctx);
   const b = $('newPuzzle');
-  if (b) b.textContent = b.textContent.replace(/Nieuwe puzzel|New puzzle/, tx('Nieuw spel', 'New game'));
+  if (b) b.textContent = b.textContent.replace(msg('Nieuwe puzzel'), msg('Nieuw spel')).replace(/Nieuwe puzzel|New puzzle/, msg('Nieuw spel'));
 }
 
 function build() {
@@ -161,8 +161,8 @@ function render() {
     el.setAttribute('aria-label', label(i, shown, targets.has(i), movable.has(i)));
   }
   const [, you, them] = countPieces(board);
-  $('youCount').textContent = tx(`${you} ${you === 1 ? 'schijf' : 'schijven'}`, `${you} ${you === 1 ? 'man' : 'men'}`);
-  $('themCount').textContent = tx(`${them} ${them === 1 ? 'schijf' : 'schijven'}`, `${them} ${them === 1 ? 'man' : 'men'}`);
+  $('youCount').textContent = msg('{you} {you|schijf|schijven}', { you });
+  $('themCount').textContent = msg('{them} {them|schijf|schijven}', { them });
   $('thinking').hidden = !st.busy;
   $('yourTurn').hidden = st.busy || st.done || st.g.turn !== YOU;
   $('undoBtn').disabled = st.done || !st.history.length;
@@ -170,16 +170,16 @@ function render() {
   $('resignBtn').disabled = st.done;
   if (!st.done && !st.busy && st.g.turn === YOU && mustTake && !st.sel && !st.hint && !st.resignArmed) {
     const most = mine[0].captured.length;
-    status(most === 1 ? tx('Slaan is verplicht.', 'You must capture.') : tx(`Slaan is verplicht: je slaat ${most} schijven.`, `You must capture: you take ${most} men.`));
+    status(most === 1 ? msg('Slaan is verplicht.') : msg('Slaan is verplicht: je slaat {most} schijven.', { most }));
   }
 }
 
 function label(i, v, target, movable) {
   const where = squareName(i);
-  if (!v) return target ? tx(`${where}, leeg, hierheen`, `${where}, empty, move here`) : tx(`${where}, leeg`, `${where}, empty`);
-  const whose = owner(v) === YOU ? tx('jouw', 'your') : tx('computer:', "computer's");
-  const what = isKing(v) ? tx('dam', 'king') : tx('schijf', 'man');
-  return `${where}, ${whose} ${what}${movable ? tx(', kan zetten', ', can move') : ''}`;
+  if (!v) return target ? msg('{where}, leeg, hierheen', { where }) : msg('{where}, leeg', { where });
+  const whose = owner(v) === YOU ? msg('jouw') : msg('computer:');
+  const what = isKing(v) ? msg('dam') : msg('schijf');
+  return `${where}, ${whose} ${what}${movable ? msg(', kan zetten') : ''}`;
 }
 
 function status(text) { $('status').textContent = text; }
@@ -205,13 +205,13 @@ function tap(i) {
     // tapped the picked man again (before a jump): let go
     if (i === st.sel.from && !st.sel.steps.length) { st.sel = null; status(''); render(); return; }
     // in the middle of a capture another man cannot take over
-    if (st.sel.steps.length) { status(tx('Maak de slag af: tik het volgende veld.', 'Finish the capture: tap the next square.')); return; }
+    if (st.sel.steps.length) { status(msg('Maak de slag af: tik het volgende veld.')); return; }
   }
   if (mine.some((m) => m.from === i)) {
     st.sel = { from: i, steps: [] };
     st.hint = null;
     const most = mine[0].captured.length;
-    status(most ? (most === 1 ? tx('Tik waar hij slaat.', 'Tap where it captures.') : tx(`Tik de sprongen een voor een (${most} schijven).`, `Tap the jumps one by one (${most} men).`)) : '');
+    status(most ? (most === 1 ? msg('Tik waar hij slaat.') : msg('Tik de sprongen een voor een ({most} schijven).', { most })) : '');
     render();
     return;
   }
@@ -219,7 +219,7 @@ function tap(i) {
   render();
   if (st.g.board[i] && owner(st.g.board[i]) === YOU) {
     const caps = mine.length && mine[0].captured.length;
-    status(caps ? tx('Slaan is verplicht: kies een van de oplichtende schijven.', 'You must capture: pick one of the lit men.') : tx('Deze schijf kan nu niet zetten.', 'This man cannot move now.'));
+    status(caps ? msg('Slaan is verplicht: kies een van de oplichtende schijven.') : msg('Deze schijf kan nu niet zetten.'));
   }
 }
 
@@ -237,8 +237,8 @@ function apply(move) {
   st.g = play(st.g, st.cfg, move);
   st.plies += 1;
   st.last = move;
-  status(move.promote ? (owner(st.g.board[move.to]) === YOU ? tx('Je schijf is een dam.', 'Your man is crowned.') : tx('De computer heeft een dam.', 'The computer has a king.')) : '');
-  say(`${owner(st.g.board[move.to]) === YOU ? tx('Jij', 'You') : 'Computer'}: ${squareName(move.from)}${move.captured.length ? '×' : '-'}${squareName(move.to)}`);
+  status(move.promote ? (owner(st.g.board[move.to]) === YOU ? msg('Je schijf is een dam.') : msg('De computer heeft een dam.')) : '');
+  say(`${owner(st.g.board[move.to]) === YOU ? msg('Jij') : msg('Computer')}: ${squareName(move.from)}${move.captured.length ? '×' : '-'}${squareName(move.to)}`);
   render();
   persist();
   if (st.g.over) finish(true);
@@ -288,7 +288,7 @@ function bindTools() {
     st.hint = move;
     st.sel = null;
     render();
-    status(tx(`Hint: ${squareName(move.from)} naar ${squareName(move.to)}.`, `Hint: ${squareName(move.from)} to ${squareName(move.to)}.`));
+    status(msg('Hint: {squareName} naar {squareName2}.', { squareName: squareName(move.from), squareName2: squareName(move.to) }));
     persist();
   });
   $('resignBtn').addEventListener('click', () => {
@@ -297,7 +297,7 @@ function bindTools() {
     if (!st.resignArmed || Date.now() - st.resignArmed > 5000) {
       st.resignArmed = Date.now();
       $('resignBtn').setAttribute('aria-pressed', 'true');
-      status(tx('Tik nog eens op de vlag om op te geven.', 'Tap the flag again to resign.'));
+      status(msg('Tik nog eens op de vlag om op te geven.'));
       return;
     }
     st.job += 1;
@@ -353,16 +353,16 @@ function finish(fresh) {
   more();
   $('tools').hidden = true;
   if (!fresh) return;
-  const title = o?.draw ? tx('Remise', 'Draw') : won ? tx('Gewonnen', 'You won') : tx('Verloren', 'You lost');
+  const title = o?.draw ? msg('Remise') : won ? msg('Gewonnen') : msg('Verloren');
   const why = o?.draw
-    ? (o.reason === 'repeat' ? tx('Dezelfde stand voor de derde keer.', 'The same position for the third time.') : tx(`${QUIET_LIMIT / 2} zetten met alleen dammen, niets geslagen.`, `${QUIET_LIMIT / 2} moves with kings only, nothing taken.`))
-    : o?.reason === 'resign' ? tx('Je hebt opgegeven.', 'You resigned.')
-      : won ? tx('De computer kan niet meer zetten.', 'The computer cannot move.') : tx('Je kunt niet meer zetten.', 'You cannot move.');
-  const lines = [[tx('Zetten', 'Moves'), st.yourMoves], [tx('Tijd', 'Time'), formatTime(ms)]];
-  if (st.hints) lines.push([tx('Hints', 'Hints'), st.hints]);
+    ? (o.reason === 'repeat' ? msg('Dezelfde stand voor de derde keer.') : msg('{v} zetten met alleen dammen, niets geslagen.', { v: QUIET_LIMIT / 2 }))
+    : o?.reason === 'resign' ? msg('Je hebt opgegeven.')
+      : won ? msg('De computer kan niet meer zetten.') : msg('Je kunt niet meer zetten.');
+  const lines = [[msg('Zetten'), st.yourMoves], [msg('Tijd'), formatTime(ms)]];
+  if (st.hints) lines.push([msg('Hints'), st.hints]);
   showEnd({ title, lines, kind: won ? 'won' : 'over', note: why });
   const again = $('endNew');
-  if (again) again.textContent = tx('Nieuw spel', 'New game');
+  if (again) again.textContent = msg('Nieuw spel');
   say(`${title}. ${why}`);
   status(why);
 }
