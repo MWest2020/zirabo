@@ -732,7 +732,7 @@ export default {
   'Raadsel': 'Énigme',
   'Raadsel · Cortibo': 'Énigme · Cortibo',
   'Raadsel heeft JavaScript nodig.': 'Énigme a besoin de JavaScript.',
-  'Een kort verhaal, één vraag: wat ontbreekt, wat klopt er niet, wie liegt er, hoe kan dat?': 'Une courte histoire, une question : que manque-t-il, qu’est-ce qui cloche, qui ment, comment est-ce possible ?',
+  'Een kort verhaal met een addertje: hoe kan dat, wie was het, wat ben ik? Lees goed en vind de truc.': 'Une courte histoire avec un piège : comment est-ce possible, qui était-ce, que suis-je ? Lis bien et trouve l’astuce.',
   'Dagpuzzel Raadsel': 'Défi du jour : Énigme',
   'Volgend raadsel': 'Énigme suivante',
   'Kies': 'Choisir',

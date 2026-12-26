@@ -732,7 +732,7 @@ export default {
   'Raadsel': 'Acertijo',
   'Raadsel · Cortibo': 'Acertijo · Cortibo',
   'Raadsel heeft JavaScript nodig.': 'Acertijo necesita JavaScript.',
-  'Een kort verhaal, één vraag: wat ontbreekt, wat klopt er niet, wie liegt er, hoe kan dat?': 'Una historia corta, una pregunta: ¿qué falta, qué no cuadra, quién miente, cómo puede ser?',
+  'Een kort verhaal met een addertje: hoe kan dat, wie was het, wat ben ik? Lees goed en vind de truc.': 'Una historia corta con trampa: ¿cómo puede ser, quién fue, qué soy? Lee con atención y encuentra el truco.',
   'Dagpuzzel Raadsel': 'Reto del día: Acertijo',
   'Volgend raadsel': 'Siguiente acertijo',
   'Kies': 'Elegir',

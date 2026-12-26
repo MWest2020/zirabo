@@ -61,8 +61,8 @@ export const HOWTO = {
     en: ['Fill a row with symbols and tap Try.', 'Dot: right place. Ring: elsewhere.', 'Faded: not in the code. Hold to cross out.'],
   },
   raadsel: {
-    nl: ['Lees het korte verhaal goed.', 'Kies het antwoord dat klopt.', 'Daarna lees je waarom.'],
-    en: ['Read the short story carefully.', 'Pick the answer that fits.', 'Then read why.'],
+    nl: ['Lees goed: in elk verhaal zit een truc.', 'Kies het antwoord dat alles verklaart.', 'Daarna lees je waarom.'],
+    en: ['Read closely: every story hides a trick.', 'Pick the answer that explains it all.', 'Then read why.'],
   },
   logigram: {
     nl: ['Lees de aanwijzingen: wie hoort bij wat?', 'Tik een vakje: kruisje. Nog eens: vinkje.', 'Een vinkje kruist zijn rij en kolom weg.'],
