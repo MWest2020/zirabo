@@ -1,13 +1,14 @@
 # Woordzoeker: Spanish word lists by theme. Our own lists (Westerweel Works), written for Cortibo;
 # every word is checked against the Spanish list (data/es/dictionary.txt) by tests/unit/wordsearch.test.mjs.
 # Format: "## <id> | <title>" starts a theme (title in normal Spanish spelling), then one word per line
-# (lower case in the game alphabet of public/js/klassiek/letters.js: a-z plus ñ, other accents folded).
+# in normal Spanish spelling (with its accents; since 26 Dec 2026): the list shows it as written, the grid
+# takes it in the game alphabet of public/js/klassiek/letters.js (A-Z plus Ñ, other accents folded; generator/woordzoeker.mjs).
 # Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses spell a word
-# or a short phrase): lower case words in the same alphabet with single spaces, 5-22 letters; the grid takes one
+# or a short phrase): words spelled the same way with single spaces, 5-22 letters; the grid takes one
 # with as many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
 
 ## keuken | En la cocina
-sarten
+sartén
 olla
 cuchillo
 tenedor
@@ -17,7 +18,7 @@ vaso
 taza
 horno
 nevera
-fogon
+fogón
 cafetera
 batidora
 tostadora
@@ -33,7 +34,7 @@ salsa
 aceite
 vinagre
 harina
-azucar
+azúcar
 pimienta
 especia
 guiso
@@ -62,15 +63,15 @@ despensa
 = cocinar juntos
 = plato favorito
 = masa crujiente
-= comida recien hecha
-= aroma de cafe fresco
+= comida recién hecha
+= aroma de café recién hecho
 = cocinar con paciencia
 = probar nuevos sabores
 = compartir buena comida
 
 ## tuin | En el jardín
 flor
-cesped
+césped
 tierra
 semilla
 maceta
@@ -81,10 +82,10 @@ rastrillo
 tijera
 abono
 brote
-raiz
+raíz
 tallo
 hoja
-petalo
+pétalo
 arbusto
 seto
 valla
@@ -92,11 +93,11 @@ banco
 fuente
 estanque
 rosa
-tulipan
+tulipán
 margarita
 lavanda
 girasol
-jazmin
+jazmín
 huerto
 sombrilla
 hamaca
@@ -110,24 +111,24 @@ caracol
 = podar
 = sembrar
 = plantar
-= floracion
+= floración
 = jardinero
-= cesped verde
+= césped verde
 = aroma floral
 = riego diario
-= tierra humeda
+= tierra húmeda
 = huerto casero
 = sombra fresca
 = nuevas flores
 = brotes verdes
 = flores frescas
-= cortar el cesped
+= cortar el césped
 = cosechar tomates
 = plantar nuevas flores
 = descansar a la sombra
-= primavera en el jardin
+= primavera en el jardín
 = regar todas las macetas
-= escuchar a los pajaros
+= escuchar a los pájaros
 
 ## weer | El tiempo
 lluvia
@@ -141,24 +142,24 @@ rayo
 granizo
 brisa
 calor
-frio
+frío
 hielo
 escarcha
-rocio
+rocío
 humedad
-sequia
+sequía
 borrasca
-ciclon
-huracan
+ciclón
+huracán
 tornado
-rafaga
+ráfaga
 chubasco
 llovizna
 aguacero
-arcoiris
+arcoíris
 clima
 cielo
-presion
+presión
 grado
 verano
 invierno
@@ -166,18 +167,18 @@ otoño
 primavera
 paraguas
 veleta
-barometro
-termometro
+barómetro
+termómetro
 = nevar
 = llover
 = nublado
 = soleado
 = ventoso
 = despejado
-= mañana fria
+= mañana fría
 = brisa fresca
 = lluvia suave
-= tarde calida
+= tarde cálida
 = noche helada
 = viento fuerte
 = nubes blancas
@@ -186,34 +187,34 @@ termometro
 = tormenta estival
 = lluvia en la ventana
 = tarde de lluvia suave
-= pronostico del tiempo
-= sol despues de la lluvia
-= disfrutar dias soleados
+= pronóstico del tiempo
+= sol después de la lluvia
+= disfrutar del sol
 
 ## muziek | Música
 piano
 guitarra
-violin
+violín
 flauta
 trompeta
-bateria
+batería
 tambor
 arpa
 bajo
 oboe
-saxofon
+saxofón
 clarinete
-acordeon
-organo
+acordeón
+órgano
 maraca
 pandereta
 castañuela
 nota
 acorde
 ritmo
-melodia
-armonia
-compas
+melodía
+armonía
+compás
 escala
 partitura
 batuta
@@ -221,61 +222,61 @@ orquesta
 coro
 banda
 concierto
-opera
-cancion
+ópera
+canción
 estribillo
 cantante
-musico
+músico
 disco
 sonido
 = cantar
 = bailar
 = afinar
 = ensayo
-= sinfonia
+= sinfonía
 = serenata
 = canto coral
 = ritmo alegre
 = nota musical
 = banda sonora
 = tocar el piano
-= melodia suave
+= melodía suave
 = baile popular
 = gran concierto
-= musica clasica
+= música clásica
 = escuchar discos
 = festival musical
 = bailar al mismo ritmo
-= escuchar musica suave
+= escuchar música suave
 = orquesta en concierto
-= cantar nuestra cancion
+= cantar nuestra canción
 = disfrutar del concierto
 
 ## sport | Deporte
-futbol
+fútbol
 tenis
 baloncesto
-natacion
+natación
 ciclismo
 atletismo
 voleibol
 golf
 remo
-esqui
+esquí
 patinaje
 rugby
-balon
+balón
 pelota
 raqueta
 cancha
 estadio
 pista
 piscina
-porteria
-arbitro
+portería
+árbitro
 equipo
 jugador
-campeon
+campeón
 medalla
 trofeo
 torneo
@@ -288,10 +289,11 @@ victoria
 defensa
 ataque
 silbato
+judo
 = ganar
 = nadar
 = correr
-= maraton
+= maratón
 = entrenar
 = olimpiada
 = juego limpio
@@ -301,7 +303,7 @@ silbato
 = primer puesto
 = cruzar la meta
 = medalla de oro
-= vuelta rapida
+= vuelta rápida
 = trabajo en equipo
 = ganar el campeonato
 = celebrar la victoria
@@ -320,7 +322,7 @@ tuerca
 arandela
 broca
 serrucho
-formon
+formón
 cincel
 lima
 lija
@@ -328,7 +330,7 @@ cepillo
 nivel
 metro
 escuadra
-compas
+compás
 tenaza
 pinza
 sargento
@@ -336,7 +338,7 @@ torno
 yunque
 maza
 hacha
-espatula
+espátula
 llana
 rodillo
 brocha
@@ -353,30 +355,29 @@ pegamento
 = serrar
 = reparar
 = bricolaje
-= pintar pared
+= pintar la pared
 = caja ordenada
 = llave inglesa
 = cortar madera
 = madera pulida
 = taller limpio
-= cinta metrica
+= cinta métrica
 = trabajo manual
 = montar un mueble
 = arreglar la puerta
 = lijar toda la madera
 = apretar cada tornillo
-= trabajar con precision
+= trabajar con precisión
 = arreglar muebles viejos
 
 ## kleding | Ropa
 camisa
-pantalon
+pantalón
 falda
 vestido
 abrigo
 chaqueta
 jersey
-sueter
 camiseta
 blusa
 chaleco
@@ -386,19 +387,19 @@ bufanda
 gorro
 sombrero
 guante
-calcetin
+calcetín
 media
 zapato
 bota
 sandalia
 zapatilla
-cinturon
+cinturón
 bolsillo
-boton
+botón
 manga
 cuello
 tela
-algodon
+algodón
 lana
 seda
 lino
@@ -414,10 +415,10 @@ cazadora
 = planchar
 = elegante
 = ropa limpia
-= ropa comoda
+= ropa cómoda
 = talla exacta
 = estilo propio
-= abrigo calido
+= abrigo cálido
 = colores vivos
 = cambio de ropa
 = armario lleno
@@ -425,37 +426,37 @@ cazadora
 = ropa de invierno
 = estrenar ropa nueva
 = vestir con elegancia
-= abrigarse para el frio
+= abrigarse para el frío
 = doblar camisas limpias
 = combinar colores suaves
 
 ## vogels | Aves
-aguila
-halcon
-buho
+águila
+halcón
+búho
 lechuza
 paloma
-gorrion
+gorrión
 mirlo
 canario
 jilguero
 golondrina
-cigueña
+cigüeña
 garza
 flamenco
 cisne
 pato
 ganso
 gaviota
-pelicano
-pinguino
+pelícano
+pingüino
 loro
 cotorra
-colibri
+colibrí
 cuervo
 urraca
 perdiz
-faisan
+faisán
 codorniz
 avestruz
 buitre
@@ -467,12 +468,13 @@ alondra
 petirrojo
 pluma
 nido
+tucán
 = volar
 = trinar
 = aleteo
 = plumaje
 = bandada
-= migracion
+= migración
 = vuelo libre
 = nido seguro
 = canto alegre
@@ -480,9 +482,9 @@ nido
 = alas abiertas
 = aves viajeras
 = trino matinal
-= pajaro cantor
+= pájaro cantor
 = vuelo de altura
-= migracion anual
+= migración anual
 = construir un nido
 = nido entre las ramas
 = observar las aves
@@ -496,7 +498,7 @@ pino
 abeto
 sauce
 olivo
-cipres
+ciprés
 cedro
 haya
 olmo
@@ -505,7 +507,7 @@ fresno
 arce
 abedul
 encina
-alamo
+álamo
 nogal
 castaño
 naranjo
@@ -514,12 +516,12 @@ manzano
 cerezo
 almendro
 palmera
-bambu
+bambú
 cactus
 helecho
 hiedra
 musgo
-trebol
+trébol
 ortiga
 romero
 tomillo
@@ -534,32 +536,32 @@ copa
 = crecer
 = follaje
 = florecer
-= botanica
-= arbol viejo
+= botánica
+= árbol viejo
 = ramas altas
 = hojas verdes
 = planta verde
-= hojas caidas
-= raiz profunda
+= hojas caídas
+= raíz profunda
 = sombra fresca
 = tronco fuerte
 = hierba fresca
 = bosque frondoso
-= plantar un arbol
+= plantar un árbol
 = aroma de pino fresco
 = cuidar la naturaleza
 = flores abiertas al sol
-= descansar bajo un arbol
+= descansar bajo un árbol
 
 ## beroepen | Profesiones
-medico
+médico
 enfermera
 maestro
 profesor
 abogado
 juez
 bombero
-policia
+policía
 piloto
 marinero
 cocinero
@@ -571,17 +573,17 @@ carpintero
 fontanero
 albañil
 pintor
-mecanico
+mecánico
 arquitecto
 ingeniero
 dentista
-optico
+óptico
 periodista
 escritor
 actor
-bailarin
+bailarín
 escultor
-fotografo
+fotógrafo
 jardinero
 granjero
 pastor
@@ -591,9 +593,7 @@ zapatero
 peluquero
 cartero
 chef
-guia
-mozo
-monje
+guía
 minero
 obrero
 cajero
@@ -603,21 +603,21 @@ barbero
 = sueldo
 = talento
 = carrera
-= vocacion
+= vocación
 = buen trabajo
 = horario fijo
 = turno diario
 = primer empleo
 = trabajar duro
-= gran vocacion
+= gran vocación
 = tarea cumplida
 = manos expertas
 = aprender un oficio
 = jornada laboral
-= servicio publico
+= servicio público
 = buscar un nuevo empleo
 = servir a la comunidad
-= aprender cada jornada
+= aprender cada día
 = ayudar a otras personas
 
 ## reizen | De viaje
@@ -625,18 +625,18 @@ maleta
 mochila
 pasaporte
 billete
-avion
+avión
 tren
 barco
-autobus
+autobús
 coche
 taxi
 hotel
 hostal
 camping
 mapa
-brujula
-guia
+brújula
+guía
 turista
 viajero
 destino
@@ -645,12 +645,12 @@ escala
 vuelo
 aduana
 frontera
-estacion
+estación
 puerto
-anden
+andén
 asiento
 equipaje
-camara
+cámara
 postal
 recuerdo
 moneda
@@ -658,7 +658,7 @@ idioma
 paisaje
 ciudad
 crucero
-excursion
+excursión
 = viajar
 = turismo
 = despegar
@@ -676,7 +676,7 @@ excursion
 = mirar paisajes
 = destino lejano
 = recorrer ciudades
-= enviar postal a casa
+= enviar una postal a casa
 = buscar un nuevo destino
 = conocer nuevos lugares
 = explorar nuevos caminos
@@ -687,7 +687,7 @@ playa
 arena
 duna
 costa
-bahia
+bahía
 isla
 cala
 marea
@@ -699,7 +699,7 @@ muelle
 velero
 barca
 ancla
-timon
+timón
 vela
 caracola
 coral
@@ -707,9 +707,9 @@ alga
 estrella
 cangrejo
 medusa
-delfin
+delfín
 ballena
-tiburon
+tiburón
 pulpo
 gaviota
 toalla
@@ -718,7 +718,7 @@ crema
 gafas
 chancla
 cubo
-paleta
+pala
 tabla
 = remar
 = bucear
@@ -736,25 +736,25 @@ tabla
 = agua cristalina
 = nadar entre olas
 = castillo de arena
-= navegar sobre el mar
+= navegar por el mar
 = caminar por la orilla
 = sentir la brisa marina
 = buscar conchas bonitas
 = contemplar el horizonte
 
 ## huis | En casa
-salon
+salón
 comedor
 cocina
 baño
 dormitorio
 pasillo
 escalera
-balcon
+balcón
 patio
 garaje
-sotano
-desvan
+sótano
+desván
 techo
 suelo
 pared
@@ -763,23 +763,23 @@ ventana
 persiana
 cortina
 alfombra
-sofa
-sillon
+sofá
+sillón
 mesa
 silla
 cama
 armario
-comoda
+cómoda
 estante
 espejo
 cuadro
-lampara
+lámpara
 bombilla
 enchufe
 reloj
-cojin
+cojín
 manta
-sabana
+sábana
 almohada
 = hogar
 = siesta
@@ -789,16 +789,16 @@ almohada
 = descanso
 = dulce hogar
 = casa limpia
-= manta calida
+= manta cálida
 = hacer la cama
 = cena familiar
-= salon acogedor
+= salón acogedor
 = puerta abierta
 = abrir ventanas
 = cuarto ordenado
 = tarde tranquila
-= ambiente calido
-= descansar en el sofa
+= ambiente cálido
+= descansar en el sofá
 = sentir el calor del hogar
 = cenar todos en familia
 = recibir visitas en casa
@@ -809,10 +809,10 @@ escritorio
 ordenador
 pantalla
 teclado
-raton
+ratón
 impresora
-escaner
-telefono
+escáner
+teléfono
 correo
 carpeta
 archivo
@@ -821,8 +821,8 @@ papel
 libreta
 agenda
 calendario
-boligrafo
-lapiz
+bolígrafo
+lápiz
 goma
 regla
 grapadora
@@ -834,7 +834,7 @@ nota
 informe
 contrato
 factura
-reunion
+reunión
 proyecto
 cliente
 colega
@@ -851,14 +851,14 @@ pausa
 = archivar
 = nueva tarea
 = correo nuevo
-= fecha limite
+= fecha límite
 = buenas ideas
-= cerrar trato
+= cerrar un trato
 = mesa ordenada
-= enviar correo
+= enviar un correo
 = tomar apuntes
-= reunion breve
-= pausa para cafe
+= reunión breve
+= pausa para el café
 = informe semanal
 = escribir un informe
 = terminar el proyecto
@@ -868,17 +868,17 @@ pausa
 ## groente | Frutas y verduras
 manzana
 pera
-platano
+plátano
 naranja
-limon
+limón
 fresa
 cereza
-melon
-sandia
+melón
+sandía
 mango
 piña
 ciruela
-durazno
+melocotón
 higo
 granada
 pomelo
@@ -897,10 +897,13 @@ coliflor
 repollo
 apio
 puerro
-rabano
+rábano
 guisante
-judia
+judía
 alcachofa
+kiwi
+brócoli
+calabacín
 = pelar
 = lavar
 = maduro
@@ -913,7 +916,7 @@ alcachofa
 = fruta fresca
 = zumo natural
 = fruta madura
-= verdura verde
+= verdura fresca
 = mercado local
 = ensalada mixta
 = fruta de verano
@@ -925,7 +928,7 @@ alcachofa
 = exprimir naranjas dulces
 
 ## bos | En el bosque
-arbol
+árbol
 sendero
 camino
 claro
@@ -941,24 +944,24 @@ bellota
 piña
 castaña
 mora
-arandano
+arándano
 frambuesa
 helecho
 zarza
 matorral
 hojarasca
 tronco
-tocon
+tocón
 ciervo
 corzo
-jabali
+jabalí
 zorro
 lobo
 conejo
 liebre
 ardilla
 erizo
-tejon
+tejón
 lechuza
 cabaña
 fogata
@@ -982,6 +985,6 @@ sombra
 = sendero estrecho
 = pasear por el bosque
 = respirar aire limpio
-= caminar entre arboles
+= caminar entre árboles
 = seguir el sendero verde
 = escuchar el viento pasar

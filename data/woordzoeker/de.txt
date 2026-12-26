@@ -1,953 +1,954 @@
 # Woordzoeker: German word lists by theme. Our own lists (Westerweel Works), written for Cortibo;
 # every word is checked against the German list (data/de/dictionary.txt) by tests/unit/wordsearch.test.mjs.
 # Format: "## <id> | <title>" starts a theme (title in normal German spelling), then one word per line
-# (lower case in the game alphabet of public/js/klassiek/letters.js: a-z plus ä ö ü, ß written ss).
+# in normal German spelling (nouns with a capital, ß; since 26 Dec 2026): the list shows it as written, the grid
+# takes it in the game alphabet of public/js/klassiek/letters.js (A-Z plus Ä Ö Ü, ß as SS; generator/woordzoeker.mjs).
 # Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses spell a word
-# or a short phrase): lower case words in the same alphabet with single spaces, 5-22 letters; the grid takes one
+# or a short phrase): words spelled the same way with single spaces, 5-22 letters; the grid takes one
 # with as many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
 
 ## keuken | In der Küche
-herd
-ofen
-topf
-pfanne
-messer
-gabel
-löffel
-teller
-tasse
-becher
-kanne
-schüssel
-deckel
-sieb
-reibe
-waage
-mixer
-toaster
-spüle
-schürze
-lappen
-teig
-mehl
-salz
-zucker
-pfeffer
-butter
-milch
-käse
-brot
-suppe
-sosse
-rezept
-gewürz
-kelle
-brett
-flasche
-krug
-= kochen
-= backen
-= mahlzeit
-= genuss
-= es duftet
-= abendbrot
-= guten appetit
-= frisch gekocht
-= heisse suppe
-= lecker kochen
-= warmer kuchen
-= kuchen backen
-= feines rezept
-= tisch gedeckt
-= essen ist fertig
-= frisches brot backen
-= gemütlich zusammen essen
-= kochen macht freude
-= liebe geht durch den magen
-= mit liebe zubereitet
+Herd
+Ofen
+Topf
+Pfanne
+Messer
+Gabel
+Löffel
+Teller
+Tasse
+Becher
+Kanne
+Schüssel
+Deckel
+Sieb
+Reibe
+Waage
+Mixer
+Toaster
+Spüle
+Schürze
+Lappen
+Teig
+Mehl
+Salz
+Zucker
+Pfeffer
+Butter
+Milch
+Käse
+Brot
+Suppe
+Soße
+Rezept
+Gewürz
+Kelle
+Brett
+Flasche
+Krug
+= Kochen
+= Backen
+= Mahlzeit
+= Genuss
+= Es duftet
+= Abendbrot
+= Guten Appetit
+= Frisch gekocht
+= Heiße Suppe
+= Lecker kochen
+= Warmer Kuchen
+= Kuchen backen
+= Feines Rezept
+= Gedeckter Tisch
+= Essen ist fertig
+= Frisches Brot backen
+= Gemütlich zusammen essen
+= Kochen macht Freude
+= Liebe geht durch den Magen
+= Mit Liebe zubereitet
 
 ## tuin | Im Garten
-rasen
-beet
-blume
-rose
-tulpe
-hecke
-zaun
-teich
-laube
-bank
-erde
-mulch
-kompost
-spaten
-harke
-rechen
-schaufel
-schere
-schlauch
-kanne
-eimer
-topf
-samen
-zwiebel
-strauch
-busch
-kraut
-unkraut
-wiese
-terrasse
-biene
-hummel
-schnecke
-wurm
-obstbaum
-ernte
-blüte
-ranke
-= gärtnern
-= giessen
-= pflanzen
-= sommertag
-= gartentor
-= grünzeug
-= blumen giessen
-= rasen mähen
-= grüner daumen
-= bunte blumen
-= duftende rosen
-= kräuter ernten
-= frische luft
-= sonne tanken
-= ruhige oase
-= bienen summen leise
-= alles blüht und grünt
-= eigene ernte geniessen
-= kaffee auf der terrasse
-= entspannen im grünen
+Rasen
+Beet
+Blume
+Rose
+Tulpe
+Hecke
+Zaun
+Teich
+Laube
+Bank
+Erde
+Mulch
+Kompost
+Spaten
+Harke
+Rechen
+Schaufel
+Schere
+Schlauch
+Kanne
+Eimer
+Topf
+Samen
+Zwiebel
+Strauch
+Busch
+Kraut
+Unkraut
+Wiese
+Terrasse
+Biene
+Hummel
+Schnecke
+Wurm
+Obstbaum
+Ernte
+Blüte
+Ranke
+= Gärtnern
+= Gießen
+= Pflanzen
+= Sommertag
+= Gartentor
+= Grünzeug
+= Blumen gießen
+= Rasen mähen
+= Grüner Daumen
+= Bunte Blumen
+= Duftende Rosen
+= Kräuter ernten
+= Frische Luft
+= Sonne tanken
+= Ruhige Oase
+= Bienen summen leise
+= Alles blüht und grünt
+= Eigene Ernte genießen
+= Kaffee auf der Terrasse
+= Entspannen im Grünen
 
 ## weer | Das Wetter
-sonne
-regen
-wind
-sturm
-wolke
-nebel
-schnee
-hagel
-frost
-blitz
-donner
-gewitter
-schauer
-hitze
-kälte
-wärme
-brise
-orkan
-flaute
-glatteis
-dürre
-flut
-klima
-himmel
-luft
-pfütze
-grad
-front
-regenbogen
-barometer
-schwüle
-niesel
-tropfen
-flocke
-strahl
-wetter
-monsun
-= sonnig
-= windig
-= bewölkt
-= tauwetter
-= kaltfront
-= warmfront
-= platzregen
-= blauer himmel
-= klarer himmel
-= milde brise
-= frischer schnee
-= dichter nebel
-= starker wind
-= warme strahlen
-= regen bringt segen
-= nach regen folgt sonne
-= wolken ziehen vorüber
-= heute bleibt es trocken
-= schirm nicht vergessen
-= schönes wetter draussen
+Sonne
+Regen
+Wind
+Sturm
+Wolke
+Nebel
+Schnee
+Hagel
+Frost
+Blitz
+Donner
+Gewitter
+Schauer
+Hitze
+Kälte
+Wärme
+Brise
+Orkan
+Flaute
+Glatteis
+Dürre
+Flut
+Klima
+Himmel
+Luft
+Pfütze
+Grad
+Front
+Regenbogen
+Barometer
+Schwüle
+Nieselregen
+Tropfen
+Flocke
+Strahl
+Wetter
+Monsun
+= Sonnig
+= Windig
+= Bewölkt
+= Tauwetter
+= Kaltfront
+= Warmfront
+= Platzregen
+= Blauer Himmel
+= Klarer Himmel
+= Milde Brise
+= Frischer Schnee
+= Dichter Nebel
+= Starker Wind
+= Warme Strahlen
+= Regen bringt Segen
+= Sonne nach dem Regen
+= Wolken ziehen vorüber
+= Heute bleibt es trocken
+= Schirm nicht vergessen
+= Schönes Wetter draußen
 
 ## muziek | Musik
-klavier
-gitarre
-geige
-flöte
-trompete
-trommel
-harfe
-cello
-orgel
-saxofon
-klarinette
-posaune
-tuba
-fagott
-oboe
-pauke
-becken
-note
-takt
-klang
-melodie
-rhythmus
-akkord
-chor
-lied
-oper
-konzert
-orchester
-dirigent
-sänger
-stimme
-saite
-taste
-bogen
-tempo
-bass
-solo
-duett
-= singen
-= zugabe
-= applaus
-= harmonie
-= ohrwurm
-= tonleiter
-= reiner klang
-= lauter beifall
-= sanfte klänge
-= schöne melodie
-= takt halten
-= voller klang
-= klavier spielen
-= im chor singen
-= musik hören
-= hoher gesang
-= musik verbindet alle
-= musik liegt in der luft
-= gemeinsam musizieren
-= im richtigen rhythmus
-= ein lied auf den lippen
+Klavier
+Gitarre
+Geige
+Flöte
+Trompete
+Trommel
+Harfe
+Cello
+Orgel
+Saxofon
+Klarinette
+Posaune
+Tuba
+Fagott
+Oboe
+Pauke
+Becken
+Note
+Takt
+Klang
+Melodie
+Rhythmus
+Akkord
+Chor
+Lied
+Oper
+Konzert
+Orchester
+Dirigent
+Sänger
+Stimme
+Saite
+Taste
+Bogen
+Tempo
+Bass
+Solo
+Duett
+= Singen
+= Zugabe
+= Applaus
+= Harmonie
+= Ohrwurm
+= Tonleiter
+= Reiner Klang
+= Lauter Beifall
+= Sanfte Klänge
+= Schöne Melodie
+= Takt halten
+= Voller Klang
+= Klavier spielen
+= Im Chor singen
+= Musik hören
+= Klarer Gesang
+= Musik verbindet alle
+= Musik liegt in der Luft
+= Gemeinsam musizieren
+= Im richtigen Rhythmus
+= Ein Lied auf den Lippen
 
 ## sport | Sport
-fussball
-tennis
-handball
-golf
-judo
-turnen
-rudern
-segeln
-laufen
-schwimmen
-radfahren
-hockey
-fechten
-klettern
-ball
-netz
-schläger
-trikot
-stadion
-halle
-bahn
-feld
-team
-verein
-trainer
-spieler
-torwart
-pokal
-medaille
-sieg
-punkt
-runde
-sprint
-sprung
-wurf
-ziel
-start
-= fairplay
-= halbzeit
-= endspurt
-= teamgeist
-= abpfiff
-= gut trainiert
-= fit bleiben
-= sport macht fit
-= schnelle runde
-= fairer kampf
-= neuer rekord
-= weiter sprung
-= starker wurf
-= tor geschossen
-= volle ausdauer
-= gemeinsam siegen
-= dabei sein ist alles
-= bewegung hält gesund
-= immer am ball bleiben
-= auf die plätze fertig los
-= mit voller kraft voraus
+Fußball
+Tennis
+Handball
+Golf
+Judo
+Turnen
+Rudern
+Segeln
+Laufen
+Schwimmen
+Radfahren
+Hockey
+Fechten
+Klettern
+Ball
+Netz
+Schläger
+Trikot
+Stadion
+Halle
+Bahn
+Feld
+Team
+Verein
+Trainer
+Spieler
+Torwart
+Pokal
+Medaille
+Sieg
+Punkt
+Runde
+Sprint
+Sprung
+Wurf
+Ziel
+Start
+= Fairplay
+= Halbzeit
+= Endspurt
+= Teamgeist
+= Abpfiff
+= Gut trainiert
+= Fit bleiben
+= Sport macht fit
+= Schnelle Runde
+= Fairer Kampf
+= Neuer Rekord
+= Weiter Sprung
+= Starker Wurf
+= Tor geschossen
+= Viel Ausdauer
+= Gemeinsam siegen
+= Dabei sein ist alles
+= Bewegung hält gesund
+= Immer am Ball bleiben
+= Auf die Plätze fertig los
+= Mit voller Kraft voraus
 
 ## gereedschap | Werkzeug
-hammer
-säge
-zange
-bohrer
-feile
-hobel
-meissel
-beil
-spachtel
-kelle
-pinsel
-rolle
-leiter
-nagel
-schraube
-mutter
-dübel
-bolzen
-klammer
-zwinge
-schlüssel
-messer
-schere
-lineal
-zollstock
-massband
-winkel
-schleifer
-lötkolben
-werkbank
-koffer
-kiste
-kleber
-leim
-draht
-kabel
-akku
-= bohren
-= hämmern
-= werkeln
-= basteln
-= werkstatt
-= handwerk
-= selber machen
-= saubere arbeit
-= holz schleifen
-= genau gemessen
-= gerade sägen
-= kleine reparatur
-= wand streichen
-= gutes handwerk
-= frisch gestrichen
-= gutes werkzeug hilft
-= selbst ist der handwerker
-= alles wieder repariert
+Hammer
+Säge
+Zange
+Bohrer
+Feile
+Hobel
+Meißel
+Beil
+Spachtel
+Kelle
+Pinsel
+Rolle
+Leiter
+Nagel
+Schraube
+Mutter
+Dübel
+Bolzen
+Klammer
+Zwinge
+Schlüssel
+Messer
+Schere
+Lineal
+Zollstock
+Maßband
+Winkel
+Schleifer
+Lötkolben
+Werkbank
+Koffer
+Kiste
+Kleber
+Leim
+Draht
+Kabel
+Akku
+= Bohren
+= Hämmern
+= Werkeln
+= Basteln
+= Werkstatt
+= Handwerk
+= Selber machen
+= Saubere Arbeit
+= Holz schleifen
+= Genau gemessen
+= Gerade sägen
+= Kleine Reparatur
+= Wand streichen
+= Gutes Handwerk
+= Frisch gestrichen
+= Gutes Werkzeug hilft
+= Selbst ist der Handwerker
+= Alles wieder repariert
 
 ## kleding | Kleidung
-hose
-hemd
-kleid
-rock
-jacke
-mantel
-pullover
-bluse
-weste
-anzug
-sakko
-jeans
-schuh
-stiefel
-sandale
-socke
-strumpf
-mütze
-kappe
-schal
-gürtel
-krawatte
-fliege
-handschuh
-pyjama
-badehose
-trikot
-schürze
-kragen
-ärmel
-knopf
-tasche
-saum
-stoff
-wolle
-seide
-leinen
-baumwolle
-= modisch
-= bequem
-= schick
-= passform
-= garderobe
-= anziehen
-= warmer mantel
-= guter schnitt
-= weiche wolle
-= frische wäsche
-= bunte farben
-= feiner stoff
-= schicke mode
-= sitzt perfekt
-= wie angegossen
-= leichter schal
-= kleider machen leute
-= alles frisch gebügelt
-= bequem und zeitlos schön
-= neue schuhe einlaufen
+Hose
+Hemd
+Kleid
+Rock
+Jacke
+Mantel
+Pullover
+Bluse
+Weste
+Anzug
+Sakko
+Jeans
+Schuh
+Stiefel
+Sandale
+Socke
+Strumpf
+Mütze
+Kappe
+Schal
+Gürtel
+Krawatte
+Fliege
+Handschuh
+Pyjama
+Badehose
+Trikot
+Schürze
+Kragen
+Ärmel
+Knopf
+Tasche
+Saum
+Stoff
+Wolle
+Seide
+Leinen
+Baumwolle
+= Modisch
+= Bequem
+= Schick
+= Passform
+= Garderobe
+= Anziehen
+= Warmer Mantel
+= Guter Schnitt
+= Weiche Wolle
+= Frische Wäsche
+= Bunte Farben
+= Feiner Stoff
+= Schicke Mode
+= Sitzt perfekt
+= Wie angegossen
+= Leichter Schal
+= Kleider machen Leute
+= Alles frisch gebügelt
+= Bequem und zeitlos schön
+= Neue Schuhe einlaufen
 
 ## vogels | Vögel
-amsel
-drossel
-fink
-star
-meise
-spatz
-schwalbe
-lerche
-specht
-kuckuck
-krähe
-rabe
-elster
-taube
-möwe
-ente
-gans
-schwan
-storch
-reiher
-kranich
-adler
-falke
-habicht
-bussard
-eule
-kauz
-pfau
-fasan
-huhn
-hahn
-papagei
-pinguin
-feder
-flügel
-schnabel
-nest
-= gefieder
-= vogelzug
-= singvogel
-= brutzeit
-= nestbau
-= fliegen
-= frei wie ein vogel
-= hoch am himmel
-= buntes gefieder
-= leises zwitschern
-= weiter flug
-= zugvögel ziehen
-= vögel beobachten
-= der frühe vogel singt
-= vögel ziehen nach süden
-= hoch über den wolken
-= der specht klopft
-= schwalben im sommer
-= amsel und drossel
+Amsel
+Drossel
+Fink
+Star
+Meise
+Spatz
+Schwalbe
+Lerche
+Specht
+Kuckuck
+Krähe
+Rabe
+Elster
+Taube
+Möwe
+Ente
+Gans
+Schwan
+Storch
+Reiher
+Kranich
+Adler
+Falke
+Habicht
+Bussard
+Eule
+Kauz
+Pfau
+Fasan
+Huhn
+Hahn
+Papagei
+Pinguin
+Feder
+Flügel
+Schnabel
+Nest
+= Gefieder
+= Vogelzug
+= Singvogel
+= Brutzeit
+= Nestbau
+= Fliegen
+= Frei wie ein Vogel
+= Hoch am Himmel
+= Buntes Gefieder
+= Leises Zwitschern
+= Weiter Flug
+= Zugvögel ziehen
+= Vögel beobachten
+= Morgens singen die Vögel
+= Vögel ziehen nach Süden
+= Hoch über den Wolken
+= Der Specht klopft
+= Schwalben im Sommer
+= Amsel und Drossel
 
 ## bomen | Bäume und Pflanzen
-eiche
-buche
-birke
-linde
-ahorn
-tanne
-fichte
-kiefer
-lärche
-weide
-pappel
-erle
-esche
-kastanie
-palme
-eibe
-ulme
-farn
-moos
-efeu
-klee
-schilf
-bambus
-kaktus
-lilie
-nelke
-mohn
-lavendel
-distel
-heide
-stamm
-rinde
-wurzel
-zweig
-blatt
-knospe
-krone
-nadel
-= laubbaum
-= nadelbaum
-= grünland
-= wachsen
-= blühen
-= baumkrone
-= starke wurzeln
-= frisches laub
-= buntes herbstlaub
-= tiefe wurzeln
-= zarte knospen
-= grüne natur
-= alte eichen
-= hohe tannen
-= blühende wiesen
-= schatten spenden
-= blätter rauschen leise
-= natur in voller blüte
-= tiefe wurzeln schlagen
-= frühling weckt knospen
+Eiche
+Buche
+Birke
+Linde
+Ahorn
+Tanne
+Fichte
+Kiefer
+Lärche
+Weide
+Pappel
+Erle
+Esche
+Kastanie
+Palme
+Eibe
+Ulme
+Farn
+Moos
+Efeu
+Klee
+Schilf
+Bambus
+Kaktus
+Lilie
+Nelke
+Mohn
+Lavendel
+Distel
+Heide
+Stamm
+Rinde
+Wurzel
+Zweig
+Blatt
+Knospe
+Krone
+Nadel
+= Laubbaum
+= Nadelbaum
+= Grüner Wald
+= Wachsen
+= Blühen
+= Baumkrone
+= Starke Wurzeln
+= Frisches Laub
+= Buntes Herbstlaub
+= Tiefe Wurzeln
+= Zarte Knospen
+= Grüne Natur
+= Alte Eichen
+= Hohe Tannen
+= Blühende Wiesen
+= Schatten spenden
+= Blätter rauschen leise
+= Natur in voller Blüte
+= Tiefe Wurzeln schlagen
+= Frühling weckt Knospen
 
 ## beroepen | Berufe
-arzt
-lehrer
-bäcker
-koch
-maler
-tischler
-schreiner
-maurer
-schmied
-schneider
-friseur
-gärtner
-bauer
-förster
-fischer
-pilot
-kapitän
-fahrer
-polizist
-richter
-anwalt
-notar
-apotheker
-pfleger
-zahnarzt
-tierarzt
-optiker
-metzger
-kellner
-verkäufer
-kaufmann
-architekt
-ingenieur
-elektriker
-klempner
-dachdecker
-florist
-autor
-= berufung
-= fachkraft
-= lehrzeit
-= meister
-= karriere
-= traumjob
-= gute arbeit
-= fleissige hände
-= voller einsatz
-= echter profi
-= berufswahl
-= ausbildung
-= feierabend
-= hand in hand
-= treuer kunde
-= kluge beratung
-= starke leistung
-= arbeit macht freude
-= übung macht den meister
-= seinen traumberuf leben
-= mit herz und verstand
-= jeder beruf ist wichtig
+Arzt
+Lehrer
+Bäcker
+Koch
+Maler
+Tischler
+Schreiner
+Maurer
+Schmied
+Schneider
+Friseur
+Gärtner
+Bauer
+Förster
+Fischer
+Pilot
+Kapitän
+Fahrer
+Polizist
+Richter
+Anwalt
+Notar
+Apotheker
+Pfleger
+Zahnarzt
+Tierarzt
+Optiker
+Metzger
+Kellner
+Verkäufer
+Kaufmann
+Architekt
+Ingenieur
+Elektriker
+Klempner
+Dachdecker
+Florist
+Autor
+= Berufung
+= Fachkraft
+= Lehrzeit
+= Meister
+= Karriere
+= Traumjob
+= Gute Arbeit
+= Fleißige Hände
+= Voller Einsatz
+= Echter Profi
+= Berufswahl
+= Ausbildung
+= Feierabend
+= Hand in Hand
+= Treuer Kunde
+= Kluge Beratung
+= Starke Leistung
+= Mit Freude bei der Arbeit
+= Übung macht den Meister
+= Seinen Traumberuf leben
+= Mit Herz und Verstand
+= Jeder Beruf ist wichtig
 
 ## reizen | Auf Reisen
-koffer
-rucksack
-ticket
-pass
-visum
-hotel
-zimmer
-zelt
-flugzeug
-bahnhof
-flughafen
-fähre
-schiff
-auto
-bahn
-strasse
-karte
-kompass
-kamera
-foto
-souvenir
-postkarte
-urlaub
-ausflug
-tour
-route
-ziel
-grenze
-zoll
-gepäck
-abflug
-ankunft
-abfahrt
-hafen
-insel
-küste
-ferne
-= fernweh
-= reiselust
-= unterwegs
-= abenteuer
-= weltreise
-= aufbruch
-= gute heimreise
-= koffer packen
-= neue länder
-= weite reisen
-= sonnige tage
-= schöne aussicht
-= freie fahrt
-= ferne ziele
-= rundreise planen
-= reisen bildet den geist
-= die ganze welt entdecken
-= einfach mal abschalten
+Koffer
+Rucksack
+Ticket
+Pass
+Visum
+Hotel
+Zimmer
+Zelt
+Flugzeug
+Bahnhof
+Flughafen
+Fähre
+Schiff
+Auto
+Bahn
+Straße
+Karte
+Kompass
+Kamera
+Foto
+Souvenir
+Postkarte
+Urlaub
+Ausflug
+Tour
+Route
+Ziel
+Grenze
+Zoll
+Gepäck
+Abflug
+Ankunft
+Abfahrt
+Hafen
+Insel
+Küste
+Ferne
+= Fernweh
+= Reiselust
+= Unterwegs
+= Abenteuer
+= Weltreise
+= Aufbruch
+= Gute Heimreise
+= Koffer packen
+= Neue Länder
+= Weite Reisen
+= Sonnige Tage
+= Schöne Aussicht
+= Freie Fahrt
+= Ferne Ziele
+= Rundreise planen
+= Reisen bildet den Geist
+= Die ganze Welt entdecken
+= Einfach mal abschalten
 
 ## zee | Meer und Strand
-meer
-strand
-sand
-welle
-düne
-küste
-bucht
-insel
-klippe
-riff
-ebbe
-flut
-gezeiten
-brandung
-gischt
-salz
-alge
-tang
-muschel
-krabbe
-krebs
-seestern
-qualle
-fisch
-delfin
-robbe
-möwe
-leuchtturm
-strandkorb
-schirm
-handtuch
-liege
-badehose
-bikini
-eimer
-schaufel
-boot
-anker
-= seeluft
-= sandburg
-= horizont
-= nordsee
-= warmer sand
-= frische seeluft
-= muscheln suchen
-= klares wasser
-= hohe wellen
-= salzige luft
-= weite küste
-= barfuss im sand
-= den wellen lauschen
-= sandburgen am strand
-= sonne meer und strand
-= blick auf den horizont
-= ebbe und flut
-= wellen rauschen
-= segeln im wind
+Meer
+Strand
+Sand
+Welle
+Düne
+Küste
+Bucht
+Insel
+Klippe
+Riff
+Ebbe
+Flut
+Gezeiten
+Brandung
+Gischt
+Salz
+Alge
+Tang
+Muschel
+Krabbe
+Krebs
+Seestern
+Qualle
+Fisch
+Delfin
+Robbe
+Möwe
+Leuchtturm
+Strandkorb
+Schirm
+Handtuch
+Liege
+Badehose
+Bikini
+Eimer
+Schaufel
+Boot
+Anker
+= Seeluft
+= Sandburg
+= Horizont
+= Nordsee
+= Warmer Sand
+= Frische Seeluft
+= Muscheln suchen
+= Klares Wasser
+= Hohe Wellen
+= Salzige Luft
+= Weite Küste
+= Barfuß im Sand
+= Den Wellen lauschen
+= Sandburgen am Strand
+= Sonne Meer und Strand
+= Blick auf den Horizont
+= Ebbe und Flut
+= Wellen rauschen
+= Segeln im Wind
 
 ## huis | Im Haus
-zimmer
-flur
-küche
-keller
-dach
-balkon
-treppe
-haustür
-fenster
-wand
-decke
-boden
-teppich
-vorhang
-sofa
-sessel
-tisch
-stuhl
-schrank
-regal
-kommode
-bett
-kissen
-lampe
-spiegel
-bild
-wanduhr
-heizung
-kamin
-dusche
-wanne
-hocker
-klingel
-schloss
-schlüssel
-steckdose
-schalter
-garage
-= zuhause
-= daheim
-= wohnlich
-= gemütlich
-= heimelig
-= einzug
-= eigenes heim
-= trautes heim
-= eigene vier wände
-= warmes zuhause
-= wohnzimmer
-= schöner wohnen
-= gute nachbarn
-= kaminfeuer
-= helles zimmer
-= daheim ist es am schönsten
-= herzlich willkommen
-= ein dach über dem kopf
+Zimmer
+Flur
+Küche
+Keller
+Dach
+Balkon
+Treppe
+Haustür
+Fenster
+Wand
+Decke
+Boden
+Teppich
+Vorhang
+Sofa
+Sessel
+Tisch
+Stuhl
+Schrank
+Regal
+Kommode
+Bett
+Kissen
+Lampe
+Spiegel
+Bild
+Wanduhr
+Heizung
+Kamin
+Dusche
+Wanne
+Hocker
+Klingel
+Schloss
+Schlüssel
+Steckdose
+Schalter
+Garage
+= Zuhause
+= Daheim
+= Wohnlich
+= Gemütlich
+= Heimelig
+= Einzug
+= Eigenes Heim
+= Trautes Heim
+= Eigene vier Wände
+= Warmes Zuhause
+= Wohnzimmer
+= Schöner wohnen
+= Gute Nachbarn
+= Kaminfeuer
+= Helles Zimmer
+= Daheim ist es am schönsten
+= Herzlich willkommen
+= Ein Dach über dem Kopf
 
 ## kantoor | Im Büro
-computer
-laptop
-monitor
-tastatur
-maus
-drucker
-scanner
-telefon
-ordner
-mappe
-akte
-papier
-block
-notiz
-stift
-bleistift
-marker
-lineal
-schere
-locher
-hefter
-klammer
-stempel
-kalender
-termin
-post
-brief
-umschlag
-bericht
-vertrag
-rechnung
-projekt
-sitzung
-kollege
-chef
-pause
-kaffee
-bürostuhl
-= teamwork
-= zeitplan
-= protokoll
-= vorgang
-= abteilung
-= wichtiger termin
-= klare absprache
-= gute kollegen
-= pünktlich fertig
-= neue aufgabe
-= alles erledigt
-= besser planen
-= gemeinsam zum erfolg
-= verdienter feierabend
-= gute idee
-= kurze pause
-= akten ordnen
-= briefe schreiben
-= ruhiger arbeitstag
-= kaffee am morgen
+Computer
+Laptop
+Monitor
+Tastatur
+Maus
+Drucker
+Scanner
+Telefon
+Ordner
+Mappe
+Akte
+Papier
+Block
+Notiz
+Stift
+Bleistift
+Marker
+Lineal
+Schere
+Locher
+Hefter
+Klammer
+Stempel
+Kalender
+Termin
+Post
+Brief
+Umschlag
+Bericht
+Vertrag
+Rechnung
+Projekt
+Sitzung
+Kollege
+Chef
+Pause
+Kaffee
+Bürostuhl
+= Teamwork
+= Zeitplan
+= Protokoll
+= Vorgang
+= Abteilung
+= Wichtiger Termin
+= Klare Absprache
+= Gute Kollegen
+= Pünktlich fertig
+= Neue Aufgabe
+= Alles erledigt
+= Besser planen
+= Gemeinsam zum Erfolg
+= Verdienter Feierabend
+= Gute Idee
+= Kurze Pause
+= Akten ordnen
+= Briefe schreiben
+= Ruhiger Arbeitstag
+= Kaffee am Morgen
 
 ## groente | Obst und Gemüse
-apfel
-birne
-banane
-orange
-zitrone
-traube
-kirsche
-pflaume
-pfirsich
-aprikose
-erdbeere
-himbeere
-brombeere
-melone
-ananas
-mango
-feige
-tomate
-gurke
-paprika
-möhre
-karotte
-kartoffel
-zwiebel
-knoblauch
-salat
-spinat
-kohl
-brokkoli
-lauch
-sellerie
-bohne
-erbse
-kürbis
-zucchini
-spargel
-radieschen
-= vitamine
-= erntefest
-= rohkost
-= obstsalat
-= obstkorb
-= knackig
-= frisch geerntet
-= süsse früchte
-= bunter salat
-= reife äpfel
-= gesunde kost
-= voller geschmack
-= knackiges gemüse
-= direkt vom feld
-= saftige birnen
-= farbenfroh
-= gesund und voller kraft
-= bunte vielfalt der natur
-= täglich frische vitamine
+Apfel
+Birne
+Banane
+Orange
+Zitrone
+Traube
+Kirsche
+Pflaume
+Pfirsich
+Aprikose
+Erdbeere
+Himbeere
+Brombeere
+Melone
+Ananas
+Mango
+Feige
+Tomate
+Gurke
+Paprika
+Möhre
+Karotte
+Kartoffel
+Zwiebel
+Knoblauch
+Salat
+Spinat
+Kohl
+Brokkoli
+Lauch
+Sellerie
+Bohne
+Erbse
+Kürbis
+Zucchini
+Spargel
+Radieschen
+= Vitamine
+= Erntefest
+= Rohkost
+= Obstsalat
+= Obstkorb
+= Knackig
+= Frisch geerntet
+= Süße Früchte
+= Bunter Salat
+= Reife Äpfel
+= Gesunde Kost
+= Voller Geschmack
+= Knackiges Gemüse
+= Direkt vom Feld
+= Saftige Birnen
+= Farbenfroh
+= Gesund und voller Kraft
+= Bunte Vielfalt der Natur
+= Täglich frische Vitamine
 
 ## bos | Im Wald
-wald
-baum
-pfad
-lichtung
-dickicht
-forst
-förster
-hochsitz
-holz
-stumpf
-laub
-moos
-farn
-pilz
-steinpilz
-beere
-blaubeere
-zapfen
-eichel
-buchecker
-harz
-bach
-quelle
-hirsch
-fuchs
-dachs
-hase
-igel
-wolf
-marder
-luchs
-eule
-specht
-ameise
-käfer
-spur
-geweih
-schatten
-= waldrand
-= laubwald
-= nadelwald
-= stille
-= wandern
-= pilze sammeln
-= tiefe stille
-= würzige luft
-= weiches moos
-= klare quelle
-= ruhige lichtung
-= kühler schatten
-= spuren lesen
-= tiere beobachten
-= durch den wald wandern
-= ruhe in der natur finden
-= leises rauschen der bäume
+Wald
+Baum
+Pfad
+Lichtung
+Dickicht
+Forst
+Förster
+Hochsitz
+Holz
+Stumpf
+Laub
+Moos
+Farn
+Pilz
+Steinpilz
+Beere
+Blaubeere
+Zapfen
+Eichel
+Buchecker
+Harz
+Bach
+Quelle
+Hirsch
+Fuchs
+Dachs
+Hase
+Igel
+Wolf
+Marder
+Luchs
+Eule
+Specht
+Ameise
+Käfer
+Spur
+Geweih
+Schatten
+= Waldrand
+= Laubwald
+= Nadelwald
+= Stille
+= Wandern
+= Pilze sammeln
+= Tiefe Stille
+= Würzige Luft
+= Weiches Moos
+= Klare Quelle
+= Ruhige Lichtung
+= Kühler Schatten
+= Spuren lesen
+= Tiere beobachten
+= Durch den Wald wandern
+= Ruhe in der Natur finden
+= Leises Rauschen der Bäume

@@ -46,7 +46,11 @@ test('keyLetter: a typed key as a letter of the language', () => {
   assert.equal(keyLetter('ä', 'fr'), 'A');
   assert.equal(keyLetter('é', 'fr'), 'E');
   assert.equal(keyLetter('ñ', 'es'), 'Ñ');
-  for (const k of ['Enter', 'Dead', 'Unidentified', ' ', '1', 'ß', '']) assert.equal(keyLetter(k, 'de'), '', k);
+  for (const k of ['Enter', 'Dead', 'Unidentified', ' ', '1', '']) assert.equal(keyLetter(k, 'de'), '', k);
+  // German ß types SS, the way the games write it (it typed nothing before, 26 Dec 2026)
+  assert.equal(keyLetter('ß', 'de'), 'SS');
+  assert.equal(keyLetter('ẞ', 'de'), 'SS');
+  assert.equal(keyLetter('ß', 'nl'), '');
 });
 
 test('loose: what a player may type for a solution without the language\'s own letters', () => {

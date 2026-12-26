@@ -29,6 +29,7 @@ const st = {
   sel: [],
   watch: null,
   sol: '', // the solution: '' (none yet), 'solved' (typed in) or 'shown' (asked to see)
+  show: null, // the theme's spellings by word (de, fr, es)
 };
 
 /** The flag for the classic ending (a solution word in the letters left over). */
@@ -82,6 +83,7 @@ async function boot() {
     }
   }
   st.shape = shape.shape;
+  st.show = theme.show ?? null; // German, French, Spanish: each word as written (generator/woordzoeker.mjs SPELLED)
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
@@ -172,13 +174,17 @@ function drawGrid() {
   svg.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
 }
 
+/** A word or the solution as the list shows it: German, French and Spanish in their own spelling (the theme's
+ * `show`: Löffel, Straße, élève, calabacín), Dutch in lower case. */
+const shown = (w) => st.show?.[w] ?? w.toLowerCase();
+
 function drawWords() {
   const list = $('words');
   list.textContent = '';
   for (const p of st.puzzle.words) {
     const found = st.found.has(p.word);
     // the words are Dutch: read with a Dutch voice on an English page
-    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: wsLang() }, p.word.toLowerCase()),
+    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: wsLang() }, shown(p.word)),
       found ? h('span', { class: 'sr-only' }, msg(' (gevonden)')) : null));
   }
 }
@@ -314,14 +320,14 @@ function bindInput() {
 function tryWord(sel) {
   const hit = matchSelection(st.puzzle, sel);
   if (!hit) { status(msg('Geen woord uit de lijst.')); return; }
-  if (st.found.has(hit.word)) { status(msg('{v} had je al.', { v: hit.word.toLowerCase() })); return; }
+  if (st.found.has(hit.word)) { status(msg('{v} had je al.', { v: shown(hit.word) })); return; }
   st.found.add(hit.word);
   drawWords();
   persist();
   const total = st.puzzle.words.length;
   if (st.found.size === total && st.puzzle.solution && !st.sol) askSolution();
   else if (st.found.size === total) finish(st.watch.stop(), true);
-  else status(msg('{v}: {size} van {total} gevonden.', { v: hit.word.toLowerCase(), size: st.found.size, total }));
+  else status(msg('{v}: {size} van {total} gevonden.', { v: shown(hit.word), size: st.found.size, total }));
 }
 
 function finish(ms, fresh) {
@@ -333,14 +339,14 @@ function finish(ms, fresh) {
   persist();
   $('app').dataset.done = 'true';
   status(st.puzzle.solution
-    ? msg('Opgelost in {time}. De oplossing: {v}.', { time: formatTime(ms), v: st.puzzle.solution.toLowerCase() })
+    ? msg('Opgelost in {time}. De oplossing: {v}.', { time: formatTime(ms), v: shown(st.puzzle.solution) })
     : msg('Alle {n} woorden gevonden in {time}.', { n: st.puzzle.words.length, time: formatTime(ms) }));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
   const sol = st.puzzle.solution;
   if (sol) showSolution();
   const lines = [[msg('Woorden'), st.puzzle.words.length], [msg('Tijd'), formatTime(ms)]];
-  if (sol) lines.push([st.sol === 'shown' ? msg('Oplossing (getoond)') : msg('Oplossing'), sol]);
+  if (sol) lines.push([st.sol === 'shown' ? msg('Oplossing (getoond)') : msg('Oplossing'), st.show?.[sol] ?? sol]);
   if (fresh) showEnd({ title: msg('Alles gevonden'), lines });
 }
 

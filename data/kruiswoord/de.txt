@@ -20,7 +20,7 @@ bild | Gemaltes oder gerahmtes Werk als Schmuck an der Wand
 blau | Farbe eines wolkenlosen Himmels an einem Sommertag
 boot | Kleines Wasserfahrzeug zum Rudern oder Paddeln
 brot | Knuspriges Grundnahrungsmittel aus Mehl, Wasser und Hefe
-buch | Gebundene Seiten voller Geschichten oder Wissen
+buch | Gebundenes Werk voller Geschichten oder Wissen
 bunt | Fröhlich gemischt aus vielen verschiedenen Farben
 burg | Mittelalterliches Bauwerk aus Stein mit Türmen und Mauern
 büro | Arbeitsraum mit Schreibtisch, Computer und Akten
@@ -43,7 +43,7 @@ flut | Steigendes Meerwasser beim Wechsel der Gezeiten
 foto | Mit der Kamera festgehaltener Augenblick
 fuss | Unterster Teil des Beines, auf dem wir stehen
 gans | Großer Wasservogel mit langem Hals, größer als eine Ente
-gast | Eingeladene Person bei einer Feier oder im Hotel
+gast | Wer bei einer Feier eingeladen ist oder im Hotel wohnt
 gelb | Leuchtende Farbe von Sonnenblumen und reifen Zitronen
 glas | Durchsichtiges Trinkgefäß oder Material für Fenster
 gold | Glänzendes gelbes Edelmetall für Ringe und Medaillen
@@ -60,7 +60,7 @@ herd | Küchengerät mit Platten zum Kochen und Braten
 herz | Unermüdlicher Muskel in der Brust und Symbol der Liebe
 holz | Natürlicher Werkstoff aus dem Stamm gefällter Bäume
 hose | Kleidungsstück mit zwei Beinen von der Hüfte abwärts
-huhn | Friedlicher Hofvogel, der uns frische Eier schenkt
+huhn | Friedlicher Vogel vom Bauernhof, der uns frische Eier legt
 hund | Treuer vierbeiniger Begleiter, der gern Gassi geht
 idee | Plötzlicher kluger Einfall oder kreativer Gedanke
 igel | Kleiner Gartenbesucher mit Stachelkleid und spitzer Nase
@@ -82,17 +82,17 @@ meer | Weite, salzige Wasserfläche mit Wellen und Horizont
 mehl | Feines Pulver aus gemahlenem Getreide zum Backen
 mond | Silberner Begleiter der Erde am nächtlichen Himmel
 mund | Öffnung im Gesicht zum Sprechen, Lächeln und Essen
-müde | Erschöpft und bereit für eine ruhige Nachtruhe
+müde | Erschöpft und reif fürs Bett
 nase | Riechorgan mitten im Gesicht oberhalb der Lippen
 nest | Sorgfältig gebautes Zuhause aus Zweigen für Vögel
 nuss | Knackige Frucht mit harter Schale und öligem Kern
 obst | Sammelbegriff für süße Früchte wie Äpfel und Birnen
-ofen | Warmes Gerät zum Backen von Kuchen oder Heizen
+ofen | Gerät zum Backen, Braten oder Heizen
 park | Gepflegte Grünanlage mit Wegen und Bäumen in der Stadt
 pilz | Waldbewohner mit Stiel und Hut, beliebt in der Pfanne
-post | Bringt Briefe, Karten und Pakete bis an die Tür
+post | Dienst, der Briefe, Karten und Pakete zustellt
 rabe | Kluger, tiefschwarzer Vogel mit kräftigem Schnabel
-reis | Kleine weiße Körner, wichtigste Beilage in Asien
+reis | Kleine weiße Körner, Grundnahrungsmittel in Asien
 rose | Duftende Gartenblume mit samtigen Blüten und Dornen
 saft | Frisch gepresstes Getränk aus reifen Früchten
 salz | Weißes Gewürz aus dem Meer oder Bergwerk für jede Küche
@@ -100,7 +100,7 @@ sand | Feine Körnchen am Strand, ideal zum Burgenbauen
 seil | Starke gedrehte Schnur zum Klettern oder Vertäuen
 sieb | Küchenhelfer mit feinem Gitter zum Abgießen von Nudeln
 sofa | Bequemes Polstermöbel im Wohnzimmer zum Ausstrecken
-süss | Typischer Geschmack von Honig, Zucker und reifen Beeren
+süss | So schmecken Honig, Zucker und reife Beeren
 tanz | Rhythmische Bewegung zur Musik, allein oder als Paar
 teig | Geknetete Masse aus Mehl und Wasser vor dem Backen
 topf | Tiefer Behälter mit Henkeln zum Kochen von Suppe
@@ -118,7 +118,7 @@ abend | Ruhige Tageszeit, wenn die Sonne langsam untergeht
 adler | Großer, majestätischer Greifvogel mit breiten Schwingen
 ampel | Lichtanlage an Kreuzungen mit Rot, Gelb und Grün
 apfel | Knackige heimische Frucht, rund und reich an Vitaminen
-baden | Gemütlich in der warmen Wanne oder im See schwimmen
+baden | In der warmen Wanne liegen oder im See schwimmen
 besen | Langer Stiel mit Borsten zum Fegen von Hof und Flur
 biene | Fleißiges Insekt, das Blüten bestäubt und Honig macht
 birne | Saftige Obstsorte, oben schmal und unten schön bauchig
@@ -127,7 +127,7 @@ blume | Farbiges Gewächs mit duftender Blüte für Garten oder Vase
 brief | Persönliche Nachricht auf Papier in einem Umschlag
 bühne | Erhöhte Fläche im Theater für Schauspieler und Musiker
 decke | Kuscheliger Stoff, der abends auf dem Sofa schön wärmt
-eiche | Kräftiger Laubbaum mit gelappten Blättern
+eiche | Knorriger Laubbaum mit hartem Holz und buchtigen Blättern
 feder | Zartes, luftiges Stück aus dem Flügel eines Vogels
 fisch | Schuppiger Wasserbewohner mit Flossen und Kiemen
 flöte | Schlankes Blasinstrument aus Holz oder Silber
@@ -175,7 +175,7 @@ sonne | Heller Stern am Himmel, der Licht und Wärme spendet
 spatz | Kleiner, frecher Singvogel in Braun, oft im Stadtpark
 stern | Funkelnder Lichtpunkt am klaren Nachthimmel
 stuhl | Sitzmöbel mit vier Beinen und bequemer Lehne
-suppe | Warme, gelöffelte Mahlzeit aus Brühe und Gemüse
+suppe | Warme Mahlzeit zum Löffeln aus Brühe und Gemüse
 tasse | Kleines Trinkgefäß mit Henkel für Kaffee oder Tee
 taube | Friedlicher grauer Vogel, der gern auf Plätzen gurrt
 teich | Kleines, ruhiges Gewässer im Garten mit Seerosen
@@ -190,7 +190,7 @@ wolke | Wattebausch aus feinen Tröpfchen hoch oben am Himmel
 wüste | Sehr trockene Landschaft mit weiten Sanddünen
 ziege | Neugieriges Nutztier mit Hörnern und kleinem Kinnbart
 ameise | Winziges, enorm starkes Insekt, das im großen Staat lebt
-ananas | Tropische Südfrucht mit stacheligem Schopf und gelbem Kern
+ananas | Tropische Südfrucht mit stacheligem Schopf und gelbem Fruchtfleisch
 backen | Teig im heißen Ofen zu duftendem Brot oder Kuchen garen
 banane | Krumme, süße Tropenfrucht in einer gelben Schale
 brille | Gestell mit zwei Gläsern auf der Nase für scharfe Sicht
@@ -210,7 +210,7 @@ kaffee | Duftender Wachmacher aus gerösteten Bohnen am Morgen
 kamera | Gerät mit Objektiv zum Aufnehmen von Erinnerungsfotos
 kissen | Weich gefülltes Polster für Kopf und Nacken im Bett
 koffer | Stabiles Gepäckstück mit Griff für längere Reisen
-kuchen | Süßes Gebäck vom Blech oder aus der Form zum Nachmittag
+kuchen | Süßes Gebäck vom Blech oder aus der Form, gern zum Nachmittagskaffee
 kürbis | Große orange Herbstfrucht, beliebt für cremige Suppen
 löffel | Gewölbtes Besteckteil für Suppe, Joghurt oder Müsli
 mantel | Langes, warmes Kleidungsstück für windige Tage
@@ -235,14 +235,14 @@ elefant | Sanfter Riese mit langem Rüssel und großen Ohren
 fahrrad | Umweltfreundlicher Drahtesel mit Pedalen und Klingel
 fenster | Verglaste Öffnung in der Hauswand für Licht und Luft
 giraffe | Langhalsiges Tier der Savanne, das höchste Blätter erreicht
-gitarre | Beliebtes Zupfinstrument mit sechs Saiten für Lagerfeuer
+gitarre | Beliebtes Zupfinstrument mit sechs Saiten, ideal fürs Lagerfeuer
 hamster | Kleiner Nager mit großen Backentaschen für Vorräte
 joghurt | Cremiges, leicht säuerliches Milchprodukt für das Müsli
 klavier | Großes Instrument mit schwarzen und weißen Tasten
 melodie | Eingängige Folge von Tönen, die man gern vor sich hinsummt
 papagei | Bunter Tropenvogel, der Wörter erstaunlich gut nachspricht
 pfeffer | Würzige Körner aus der Mühle, die Speisen Schärfe geben
-spiegel | Glatte Glasfläche, die unser eigenes Gesicht zurückwirft
+spiegel | Glatte Glasfläche, in der wir unser eigenes Gesicht sehen
 strasse | Befestigter Weg in Stadt und Land für Autos und Busse
 teppich | Gewebter Bodenbelag, der Räume warm und wohnlich macht
 wandern | Zu Fuß über Berge, durch Wälder und weite Täler ziehen

@@ -10,15 +10,15 @@ Cortibo: puzzles & games
 
 ## Short description
 
-Eighteen puzzles and games, in English and Dutch. No ads, no account.
+Eighteen puzzles and games in five languages. No ads, no account.
 
 ## Full description
 
-Cortibo: eighteen calm puzzles and games in one app, in English and Dutch.
+Cortibo: eighteen calm puzzles and games in one app, in English, Dutch, German, French and Spanish (Honeybomb in English and Dutch).
 
 Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
 faster you find them, the more points you score; afterwards you see which words you found and missed. Word Search:
-a theme, words in eight directions (Dutch only); on Small and Medium the leftover letters spell a
+a theme, words in eight directions (Dutch words on the English page, German, French and Spanish their own); on Small and Medium the leftover letters spell a
 hidden word. Crossword: a crossword with our own clues. Word Guess: guess the word in six tries. Growing
 Words: each step uses the same letters plus one new one, up to a word of seven, eight or nine letters.
 

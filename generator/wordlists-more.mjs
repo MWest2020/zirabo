@@ -277,6 +277,13 @@ export function expandEntry(word, flags, affixes) {
   return out;
 }
 
+/**
+ * Spanish words the RLA-ES es_ES list leaves out though the RAE's dictionary has them (checked 26 Dec 2026:
+ * Wiktionary's Spanish entries and Tatoeba's Spanish sentences; the drafts of the themes had dropped them).
+ * Folded, with their plurals.
+ */
+export const ES_EXTRA = ['judo', 'kiwi', 'kiwis', 'tucan', 'tucanes', 'brocoli', 'brocolis', 'calabacin', 'calabacines'];
+
 function spanish(cfg, opts) {
   const affixes = parseAff(readFileSync(fetchPinned(SOURCES_MORE.esAff), 'utf8'));
   const lines = readFileSync(fetchPinned(SOURCES_MORE.esDic), 'utf8').split('\n').slice(1);
@@ -291,6 +298,7 @@ function spanish(cfg, opts) {
       if (isGameWord(w, 'es')) valid.add(w);
     }
   }
+  for (const w of ES_EXTRA) valid.add(w);
   return { common: commonPlain('es', valid, cfg, opts), dictionary: [...valid] };
 }
 

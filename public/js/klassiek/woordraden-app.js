@@ -119,7 +119,12 @@ function bindKeys() {
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key;
     const ch = keyLetter(k, st.lang); // a letter of the word's language (ä in German, ñ in Spanish)
-    if (ch) { e.preventDefault(); type(ch); return; }
+    if (ch) {
+      e.preventDefault();
+      // German ß types SS: both letters, and only when both still fit in the row
+      if (ch.length <= st.n - st.typing.length) for (const c of ch) type(c);
+      return;
+    }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
     // Enter guesses too (the last letter already does), also right after a tap on the page's
     // keyboard; on another button or link

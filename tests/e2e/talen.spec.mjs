@@ -64,7 +64,7 @@ const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo
 const SAME_LANG = {
   de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Info|Normal|Automatisch|Level|Start|Pause|Ⅱ Pause|Match)$/,
   fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie|\(rond\))$/,
-  es: /^(Normal|Puzle|Info|Total|Pausa)$/,
+  es: /^(Normal|Puzle|Info|Total|Pausa|Match)$/,
 };
 
 function shownTexts() {
@@ -206,6 +206,13 @@ for (const l of LANGS) {
     // (Playwright presses only US-layout keys: the keydown a German, French or Spanish keyboard sends)
     await page.evaluate((key) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })), typed[0]);
     await expect(page.locator('#board .wr-row').first().locator('.wr-tile').first()).toHaveText(typed[1]);
+    if (l === 'de') {
+      // ß types SS, as the games write it (it typed nothing before, 26 Dec 2026)
+      await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ß', bubbles: true, cancelable: true })));
+      const tiles = page.locator('#board .wr-row').first().locator('.wr-tile');
+      await expect(tiles.nth(1)).toHaveText('S');
+      await expect(tiles.nth(2)).toHaveText('S');
+    }
     // the answer is a word of this language's list
     const ok = await page.evaluate(async (x) => {
       const d = await (await fetch(`/klassiek/woordraden/${x}-4.json`)).json();
@@ -229,9 +236,16 @@ for (const l of LANGS) {
     await expect(page.locator('#langs')).toBeHidden();
     const clue = await page.evaluate(async (x) => (await (await fetch(`/klassiek/kruiswoord/woorden-${x}.json`)).json()).language, l);
     expect(clue).toBe(l);
+    if (l === 'de') {
+      // ß types S, S into the selected word (26 Dec 2026): two squares, nothing else
+      await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ß', bubbles: true, cancelable: true })));
+      await expect(page.locator('.kw-ch', { hasText: /^S$/ })).toHaveCount(2);
+    }
     await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=layout01');
     await ready(page, 'woordzoeker', '/klassiek/woordzoeker/', l);
     await expect(page.locator('#meta span[lang]')).toHaveAttribute('lang', l);
+    // the list in the language's own spelling (26 Dec 2026): German nouns with a capital
+    if (l === 'de') await expect(page.locator('#words li span[lang]').first()).toHaveText(/^[A-ZÄÖÜ]/);
   });
 }
 

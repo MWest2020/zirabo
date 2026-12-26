@@ -8,10 +8,10 @@
 abri | Lieu couvert où l'on se protège de la pluie
 aigu | Se dit d'un son très haut ou d'un bout pointu
 aile | Membre couvert de plumes qui porte l'oiseau
-amer | Saveur prononcée du pamplemousse ou du café noir
+amer | Qui a la saveur prononcée du pamplemousse ou du café noir
 aout | Huitième mois de l'année, souvent ensoleillé
 aube | Première lueur pâle qui annonce le lever du jour
-bain | Moment chaud et mousseux dans la salle d'eau
+bain | Moment chaud et mousseux dans la baignoire
 banc | Long siège de parc où l'on s'assoit au soleil
 beau | D'une grande harmonie visuelle, admirable
 bebe | Tout-petit qui dort souvent dans un berceau
@@ -29,7 +29,7 @@ chat | Petit félin domestique qui ronronne sur les genoux
 chef | Cuisinier expérimenté qui dirige une brigade
 chou | Légume d'hiver tout rond aux feuilles serrées
 ciel | Grande voûte au-dessus de nos têtes
-cire | Matière douce fabriquée par les abeilles
+cire | Matière fabriquée par les abeilles, dont on fait des bougies
 clou | Petite tige de métal qu'on enfonce au marteau
 coin | Endroit tranquille où deux murs se rejoignent
 cour | Espace extérieur où les écoliers jouent ensemble
@@ -75,16 +75,16 @@ menu | Liste des plats proposés dans un restaurant
 midi | Instant précis où le soleil est au plus haut
 miel | Douceur dorée produite dans la ruche
 mois | Chacune des douze divisions d'une année
-mont | Sommet naturel qui domine la vallée
+mont | Grande élévation naturelle qui domine la vallée
 noir | Teinte la plus foncée, comme une nuit sans étoiles
 noix | Fruit à coque dure dont on croque le cerneau
 note | Symbole musical placé sur une portée
 nuit | Temps obscur et calme où l'on s'endort
 oeuf | Trésor à coquille pondu par la poule
 onze | Nombre qui vient juste après dix
-orge | Céréale dorée cultivée dans nos campagnes
+orge | Céréale à épis barbus, proche du blé
 ours | Grand mammifère poilu amateur de baies et de miel
-page | Feuillet numéroté d'un livre ou d'un cahier
+page | Côté d’un feuillet de livre ou de cahier, souvent numéroté
 pain | Aliment doré sorti chaque matin de la boulangerie
 paix | État d'harmonie sereine et d'entente tranquille
 parc | Grand espace vert public pour se promener
@@ -112,7 +112,7 @@ veau | Petit de la vache qui gambade dans le pré
 vent | Courant d'air qui fait danser les feuilles
 vert | Couleur fraîche des feuilles au printemps
 voix | Son que l'on produit en parlant ou en chantant
-zero | Nombre rond qui représente l'absence de quantité
+zero | Chiffre rond qui représente l’absence de quantité
 aigle | Grand rapace majestueux aux ailes immenses
 ancre | Lourde pièce de métal qui retient un navire
 arbre | Grand végétal au tronc solide et au feuillage vert
@@ -144,7 +144,7 @@ figue | Fruit méditerranéen doux et violet à pépins fins
 fleur | Plante colorée et parfumée offerte en bouquet
 flute | Instrument à vent au son clair et léger
 foret | Vaste étendue peuplée de milliers d'arbres
-froid | Sensation vive de l'air par un matin d'hiver
+froid | Sensation vive ressentie dehors par un matin d’hiver
 givre | Fine couche de cristaux blancs sur l'herbe gelée
 glace | Dessert bien frais en boule ou en bâtonnet
 hibou | Oiseau nocturne aux grands yeux ronds et aux aigrettes
@@ -162,7 +162,7 @@ musee | Bâtiment où l'on admire des tableaux et des sculptures
 nager | Avancer dans l'eau grâce aux mouvements des bras
 nappe | Grand tissu posé sur la table avant le repas
 neige | Flocons blancs qui recouvrent doucement les toits
-noeud | Entrelacement de lacets qui tient bien fermé
+noeud | Entrelacement de lacets qui tient bien serré
 nuage | Masse cotonneuse qui dérive lentement dans le ciel
 ocean | Immense étendue d'eau salée entre les continents
 olive | Petit fruit du Sud, vert ou noir, riche en huile
@@ -172,7 +172,7 @@ orage | Temps agité mêlant éclairs, tonnerre et forte pluie
 piano | Instrument à touches blanches et noires très connu
 plage | Étendue de sable fin au bord de la mer
 pluie | Fines gouttes qui tombent des nuages gris
-plume | Parure légère qui couvre le corps des oiseaux
+plume | Élément léger du corps des oiseaux, jadis utilisé pour écrire
 pomme | Fruit croquant du verger, roi des tartes
 reine | Souveraine couronnée ou pièce maîtresse aux échecs
 ruche | Abri construit pour les abeilles et leur miel
@@ -249,9 +249,9 @@ riviere | Cours d'eau qui serpente à travers la campagne
 vanille | Gousse parfumée très utilisée dans les desserts
 boussole | Instrument de poche dont l'aiguille indique le nord
 calendrier | Tableau qui affiche tous les jours et mois de l'année
-champignon | Cueilli en sous-bois à l'automne, doté d'un chapeau
+champignon | Il pousse en sous-bois à l’automne et porte un chapeau
 chocolat | Gourmandise brune et fondante fabriquée avec du cacao
-croissant | Viennoiserie dorée et feuilletée en forme de lune
+croissant | Viennoiserie dorée et feuilletée, courbée comme un quartier de lune
 ecureuil | Petit rongeur agile à queue touffue qui aime les noisettes
 escargot | Petit mollusque lent qui porte sa coquille sur le dos
 grenouille | Petit amphibien vert qui coasse près des étangs

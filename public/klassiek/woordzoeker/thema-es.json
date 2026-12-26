@@ -64,11 +64,18 @@
     "PLATO FAVORITO",
     "MASA CRUJIENTE",
     "COMIDA RECIEN HECHA",
-    "AROMA DE CAFE FRESCO",
+    "AROMA DE CAFE RECIEN HECHO",
     "COCINAR CON PACIENCIA",
     "PROBAR NUEVOS SABORES",
     "COMPARTIR BUENA COMIDA"
-   ]
+   ],
+   "show": {
+    "SARTEN": "sartén",
+    "FOGON": "fogón",
+    "AZUCAR": "azúcar",
+    "COMIDA RECIEN HECHA": "comida recién hecha",
+    "AROMA DE CAFE RECIEN HECHO": "aroma de café recién hecho"
+   }
   },
   {
    "id": "tuin",
@@ -135,7 +142,20 @@
     "PRIMAVERA EN EL JARDIN",
     "REGAR TODAS LAS MACETAS",
     "ESCUCHAR A LOS PAJAROS"
-   ]
+   ],
+   "show": {
+    "CESPED": "césped",
+    "RAIZ": "raíz",
+    "PETALO": "pétalo",
+    "TULIPAN": "tulipán",
+    "JAZMIN": "jazmín",
+    "FLORACION": "floración",
+    "CESPED VERDE": "césped verde",
+    "TIERRA HUMEDA": "tierra húmeda",
+    "CORTAR EL CESPED": "cortar el césped",
+    "PRIMAVERA EN EL JARDIN": "primavera en el jardín",
+    "ESCUCHAR A LOS PAJAROS": "escuchar a los pájaros"
+   }
   },
   {
    "id": "weer",
@@ -201,8 +221,24 @@
     "TARDE DE LLUVIA SUAVE",
     "PRONOSTICO DEL TIEMPO",
     "SOL DESPUES DE LA LLUVIA",
-    "DISFRUTAR DIAS SOLEADOS"
-   ]
+    "DISFRUTAR DEL SOL"
+   ],
+   "show": {
+    "FRIO": "frío",
+    "ROCIO": "rocío",
+    "SEQUIA": "sequía",
+    "CICLON": "ciclón",
+    "HURACAN": "huracán",
+    "RAFAGA": "ráfaga",
+    "ARCOIRIS": "arcoíris",
+    "PRESION": "presión",
+    "BAROMETRO": "barómetro",
+    "TERMOMETRO": "termómetro",
+    "MAÑANA FRIA": "mañana fría",
+    "TARDE CALIDA": "tarde cálida",
+    "PRONOSTICO DEL TIEMPO": "pronóstico del tiempo",
+    "SOL DESPUES DE LA LLUVIA": "sol después de la lluvia"
+   }
   },
   {
    "id": "muziek",
@@ -269,7 +305,25 @@
     "ORQUESTA EN CONCIERTO",
     "CANTAR NUESTRA CANCION",
     "DISFRUTAR DEL CONCIERTO"
-   ]
+   ],
+   "show": {
+    "VIOLIN": "violín",
+    "BATERIA": "batería",
+    "SAXOFON": "saxofón",
+    "ACORDEON": "acordeón",
+    "ORGANO": "órgano",
+    "MELODIA": "melodía",
+    "ARMONIA": "armonía",
+    "COMPAS": "compás",
+    "OPERA": "ópera",
+    "CANCION": "canción",
+    "MUSICO": "músico",
+    "SINFONIA": "sinfonía",
+    "MELODIA SUAVE": "melodía suave",
+    "MUSICA CLASICA": "música clásica",
+    "ESCUCHAR MUSICA SUAVE": "escuchar música suave",
+    "CANTAR NUESTRA CANCION": "cantar nuestra canción"
+   }
   },
   {
    "id": "sport",
@@ -310,7 +364,8 @@
     "VICTORIA",
     "DEFENSA",
     "ATAQUE",
-    "SILBATO"
+    "SILBATO",
+    "JUDO"
    ],
    "solutions": [
     "GANAR",
@@ -333,7 +388,18 @@
     "ENTRENAR CADA MAÑANA",
     "HACER DEPORTE A DIARIO",
     "ENTRENAR CON DISCIPLINA"
-   ]
+   ],
+   "show": {
+    "FUTBOL": "fútbol",
+    "NATACION": "natación",
+    "ESQUI": "esquí",
+    "BALON": "balón",
+    "PORTERIA": "portería",
+    "ARBITRO": "árbitro",
+    "CAMPEON": "campeón",
+    "MARATON": "maratón",
+    "VUELTA RAPIDA": "vuelta rápida"
+   }
   },
   {
    "id": "gereedschap",
@@ -384,7 +450,7 @@
     "SERRAR",
     "REPARAR",
     "BRICOLAJE",
-    "PINTAR PARED",
+    "PINTAR LA PARED",
     "CAJA ORDENADA",
     "LLAVE INGLESA",
     "CORTAR MADERA",
@@ -398,7 +464,14 @@
     "APRETAR CADA TORNILLO",
     "TRABAJAR CON PRECISION",
     "ARREGLAR MUEBLES VIEJOS"
-   ]
+   ],
+   "show": {
+    "FORMON": "formón",
+    "COMPAS": "compás",
+    "ESPATULA": "espátula",
+    "CINTA METRICA": "cinta métrica",
+    "TRABAJAR CON PRECISION": "trabajar con precisión"
+   }
   },
   {
    "id": "kleding",
@@ -411,7 +484,6 @@
     "ABRIGO",
     "CHAQUETA",
     "JERSEY",
-    "SUETER",
     "CAMISETA",
     "BLUSA",
     "CHALECO",
@@ -465,7 +537,17 @@
     "ABRIGARSE PARA EL FRIO",
     "DOBLAR CAMISAS LIMPIAS",
     "COMBINAR COLORES SUAVES"
-   ]
+   ],
+   "show": {
+    "PANTALON": "pantalón",
+    "CALCETIN": "calcetín",
+    "CINTURON": "cinturón",
+    "BOTON": "botón",
+    "ALGODON": "algodón",
+    "ROPA COMODA": "ropa cómoda",
+    "ABRIGO CALIDO": "abrigo cálido",
+    "ABRIGARSE PARA EL FRIO": "abrigarse para el frío"
+   }
   },
   {
    "id": "vogels",
@@ -507,7 +589,8 @@
     "ALONDRA",
     "PETIRROJO",
     "PLUMA",
-    "NIDO"
+    "NIDO",
+    "TUCAN"
    ],
    "solutions": [
     "VOLAR",
@@ -532,7 +615,22 @@
     "AVES CRUZANDO EL CIELO",
     "BANDADAS HACIA EL NORTE",
     "ESCUCHAR TRINOS ALEGRES"
-   ]
+   ],
+   "show": {
+    "AGUILA": "águila",
+    "HALCON": "halcón",
+    "BUHO": "búho",
+    "GORRION": "gorrión",
+    "CIGUEÑA": "cigüeña",
+    "PELICANO": "pelícano",
+    "PINGUINO": "pingüino",
+    "COLIBRI": "colibrí",
+    "FAISAN": "faisán",
+    "TUCAN": "tucán",
+    "MIGRACION": "migración",
+    "PAJARO CANTOR": "pájaro cantor",
+    "MIGRACION ANUAL": "migración anual"
+   }
   },
   {
    "id": "bomen",
@@ -599,7 +697,19 @@
     "CUIDAR LA NATURALEZA",
     "FLORES ABIERTAS AL SOL",
     "DESCANSAR BAJO UN ARBOL"
-   ]
+   ],
+   "show": {
+    "CIPRES": "ciprés",
+    "ALAMO": "álamo",
+    "BAMBU": "bambú",
+    "TREBOL": "trébol",
+    "BOTANICA": "botánica",
+    "ARBOL VIEJO": "árbol viejo",
+    "HOJAS CAIDAS": "hojas caídas",
+    "RAIZ PROFUNDA": "raíz profunda",
+    "PLANTAR UN ARBOL": "plantar un árbol",
+    "DESCANSAR BAJO UN ARBOL": "descansar bajo un árbol"
+   }
   },
   {
    "id": "beroepen",
@@ -645,8 +755,6 @@
     "CARTERO",
     "CHEF",
     "GUIA",
-    "MOZO",
-    "MONJE",
     "MINERO",
     "OBRERO",
     "CAJERO",
@@ -672,9 +780,22 @@
     "SERVICIO PUBLICO",
     "BUSCAR UN NUEVO EMPLEO",
     "SERVIR A LA COMUNIDAD",
-    "APRENDER CADA JORNADA",
+    "APRENDER CADA DIA",
     "AYUDAR A OTRAS PERSONAS"
-   ]
+   ],
+   "show": {
+    "MEDICO": "médico",
+    "POLICIA": "policía",
+    "MECANICO": "mecánico",
+    "OPTICO": "óptico",
+    "BAILARIN": "bailarín",
+    "FOTOGRAFO": "fotógrafo",
+    "GUIA": "guía",
+    "VOCACION": "vocación",
+    "GRAN VOCACION": "gran vocación",
+    "SERVICIO PUBLICO": "servicio público",
+    "APRENDER CADA DIA": "aprender cada día"
+   }
   },
   {
    "id": "reizen",
@@ -737,12 +858,22 @@
     "MIRAR PAISAJES",
     "DESTINO LEJANO",
     "RECORRER CIUDADES",
-    "ENVIAR POSTAL A CASA",
+    "ENVIAR UNA POSTAL A CASA",
     "BUSCAR UN NUEVO DESTINO",
     "CONOCER NUEVOS LUGARES",
     "EXPLORAR NUEVOS CAMINOS",
     "DISFRUTAR LAS VACACIONES"
-   ]
+   ],
+   "show": {
+    "AVION": "avión",
+    "AUTOBUS": "autobús",
+    "BRUJULA": "brújula",
+    "GUIA": "guía",
+    "ESTACION": "estación",
+    "ANDEN": "andén",
+    "CAMARA": "cámara",
+    "EXCURSION": "excursión"
+   }
   },
   {
    "id": "zee",
@@ -783,7 +914,7 @@
     "GAFAS",
     "CHANCLA",
     "CUBO",
-    "PALETA",
+    "PALA",
     "TABLA"
    ],
    "solutions": [
@@ -803,12 +934,18 @@
     "AGUA CRISTALINA",
     "NADAR ENTRE OLAS",
     "CASTILLO DE ARENA",
-    "NAVEGAR SOBRE EL MAR",
+    "NAVEGAR POR EL MAR",
     "CAMINAR POR LA ORILLA",
     "SENTIR LA BRISA MARINA",
     "BUSCAR CONCHAS BONITAS",
     "CONTEMPLAR EL HORIZONTE"
-   ]
+   ],
+   "show": {
+    "BAHIA": "bahía",
+    "TIMON": "timón",
+    "DELFIN": "delfín",
+    "TIBURON": "tiburón"
+   }
   },
   {
    "id": "huis",
@@ -876,7 +1013,23 @@
     "CENAR TODOS EN FAMILIA",
     "RECIBIR VISITAS EN CASA",
     "COMPARTIR TIEMPO EN CASA"
-   ]
+   ],
+   "show": {
+    "SALON": "salón",
+    "BALCON": "balcón",
+    "SOTANO": "sótano",
+    "DESVAN": "desván",
+    "SOFA": "sofá",
+    "SILLON": "sillón",
+    "COMODA": "cómoda",
+    "LAMPARA": "lámpara",
+    "COJIN": "cojín",
+    "SABANA": "sábana",
+    "MANTA CALIDA": "manta cálida",
+    "SALON ACOGEDOR": "salón acogedor",
+    "AMBIENTE CALIDO": "ambiente cálido",
+    "DESCANSAR EN EL SOFA": "descansar en el sofá"
+   }
   },
   {
    "id": "kantoor",
@@ -932,18 +1085,29 @@
     "CORREO NUEVO",
     "FECHA LIMITE",
     "BUENAS IDEAS",
-    "CERRAR TRATO",
+    "CERRAR UN TRATO",
     "MESA ORDENADA",
-    "ENVIAR CORREO",
+    "ENVIAR UN CORREO",
     "TOMAR APUNTES",
     "REUNION BREVE",
-    "PAUSA PARA CAFE",
+    "PAUSA PARA EL CAFE",
     "INFORME SEMANAL",
     "ESCRIBIR UN INFORME",
     "TERMINAR EL PROYECTO",
     "RESPONDER CADA CORREO",
     "ORGANIZAR LA SEMANA"
-   ]
+   ],
+   "show": {
+    "RATON": "ratón",
+    "ESCANER": "escáner",
+    "TELEFONO": "teléfono",
+    "BOLIGRAFO": "bolígrafo",
+    "LAPIZ": "lápiz",
+    "REUNION": "reunión",
+    "FECHA LIMITE": "fecha límite",
+    "REUNION BREVE": "reunión breve",
+    "PAUSA PARA EL CAFE": "pausa para el café"
+   }
   },
   {
    "id": "groente",
@@ -961,7 +1125,7 @@
     "MANGO",
     "PIÑA",
     "CIRUELA",
-    "DURAZNO",
+    "MELOCOTON",
     "HIGO",
     "GRANADA",
     "POMELO",
@@ -983,7 +1147,10 @@
     "RABANO",
     "GUISANTE",
     "JUDIA",
-    "ALCACHOFA"
+    "ALCACHOFA",
+    "KIWI",
+    "BROCOLI",
+    "CALABACIN"
    ],
    "solutions": [
     "PELAR",
@@ -998,7 +1165,7 @@
     "FRUTA FRESCA",
     "ZUMO NATURAL",
     "FRUTA MADURA",
-    "VERDURA VERDE",
+    "VERDURA FRESCA",
     "MERCADO LOCAL",
     "ENSALADA MIXTA",
     "FRUTA DE VERANO",
@@ -1008,7 +1175,18 @@
     "COMER VERDURAS FRESCAS",
     "PREPARAR ENSALADA VERDE",
     "EXPRIMIR NARANJAS DULCES"
-   ]
+   ],
+   "show": {
+    "PLATANO": "plátano",
+    "LIMON": "limón",
+    "MELON": "melón",
+    "SANDIA": "sandía",
+    "MELOCOTON": "melocotón",
+    "RABANO": "rábano",
+    "JUDIA": "judía",
+    "BROCOLI": "brócoli",
+    "CALABACIN": "calabacín"
+   }
   },
   {
    "id": "bos",
@@ -1076,7 +1254,15 @@
     "CAMINAR ENTRE ARBOLES",
     "SEGUIR EL SENDERO VERDE",
     "ESCUCHAR EL VIENTO PASAR"
-   ]
+   ],
+   "show": {
+    "ARBOL": "árbol",
+    "ARANDANO": "arándano",
+    "TOCON": "tocón",
+    "JABALI": "jabalí",
+    "TEJON": "tejón",
+    "CAMINAR ENTRE ARBOLES": "caminar entre árboles"
+   }
   }
  ]
 }
