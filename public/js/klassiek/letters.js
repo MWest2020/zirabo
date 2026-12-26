@@ -61,7 +61,7 @@ export function keyLetter(key, lang) {
   key = key.normalize('NFC');
   if ([...key].length !== 1) return '';
   const f = fold(key, lang);
-  if (/^[ßẞ]$/.test(key)) return isGameWord(f, lang) ? f.toUpperCase() : '';
+  if (/^[ßẞ]$/.test(key)) return lang === 'de' ? 'SS' : '';
   return [...f].length === 1 && isGameWord(f, lang) ? f.toUpperCase() : '';
 }
 

@@ -346,7 +346,7 @@ function finish(ms, fresh) {
   const sol = st.puzzle.solution;
   if (sol) showSolution();
   const lines = [[msg('Woorden'), st.puzzle.words.length], [msg('Tijd'), formatTime(ms)]];
-  if (sol) lines.push([st.sol === 'shown' ? msg('Oplossing (getoond)') : msg('Oplossing'), sol]);
+  if (sol) lines.push([st.sol === 'shown' ? msg('Oplossing (getoond)') : msg('Oplossing'), st.show?.[sol] ?? sol]);
   if (fresh) showEnd({ title: msg('Alles gevonden'), lines });
 }
 

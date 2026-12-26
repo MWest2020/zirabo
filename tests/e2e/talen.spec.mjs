@@ -236,6 +236,11 @@ for (const l of LANGS) {
     await expect(page.locator('#langs')).toBeHidden();
     const clue = await page.evaluate(async (x) => (await (await fetch(`/klassiek/kruiswoord/woorden-${x}.json`)).json()).language, l);
     expect(clue).toBe(l);
+    if (l === 'de') {
+      // ß types S, S into the selected word (26 Dec 2026): two squares, nothing else
+      await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ß', bubbles: true, cancelable: true })));
+      await expect(page.locator('.kw-ch', { hasText: /^S$/ })).toHaveCount(2);
+    }
     await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=layout01');
     await ready(page, 'woordzoeker', '/klassiek/woordzoeker/', l);
     await expect(page.locator('#meta span[lang]')).toHaveAttribute('lang', l);
