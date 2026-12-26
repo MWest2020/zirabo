@@ -64,7 +64,7 @@ const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo
 const SAME_LANG = {
   de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Info|Normal|Automatisch|Level|Start|Pause|Ⅱ Pause|Match)$/,
   fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie|\(rond\))$/,
-  es: /^(Normal|Puzle|Info|Total|Pausa)$/,
+  es: /^(Normal|Puzle|Info|Total|Pausa|Match)$/,
 };
 
 function shownTexts() {
