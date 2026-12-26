@@ -217,7 +217,7 @@ export default {
   '(rond)': '(redondo)',
   'zit er niet in': 'no está',
   '(streep)': '(tachado)',
-  'Raad': 'Probar',
+  'Raad': 'OK', // the key is narrow: 'Probar' spilled out on a desktop
   'Woordraden heeft JavaScript nodig.': 'Adivina la palabra necesita JavaScript.',
   'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Cada día, una palabra que adivinar en seis intentos.',
   'Schenken · Cortibo': 'Trasvasar · Cortibo',

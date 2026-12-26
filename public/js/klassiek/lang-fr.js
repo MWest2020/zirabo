@@ -217,7 +217,7 @@ export default {
   '(rond)': '(rond)',
   'zit er niet in': 'pas dans le mot',
   '(streep)': '(barré)',
-  'Raad': 'Valider',
+  'Raad': 'OK', // the key is narrow: 'Valider' spilled out on a desktop
   'Woordraden heeft JavaScript nodig.': 'Mot mystère nécessite JavaScript.',
   'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Chaque jour, un mot à deviner en six essais.',
   'Schenken · Cortibo': 'Transvaser · Cortibo',
