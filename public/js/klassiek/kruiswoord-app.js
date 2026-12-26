@@ -4,11 +4,11 @@
 import { generateCrossword, KW_LEVELS, KW_LABELS, KW_LANGS, cellsOfEntry, nextSquare, prevSquare } from './crossword.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
-import { msg, tx, lang } from './lang.js';
+import { msg, tx, lang, MORE } from './lang.js';
+import { KEYBOARDS, keyLetter, isGameWord } from './letters.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'kruiswoord';
-const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 const DIR = { across: 'horizontaal', down: 'verticaal' };
 const DIR_EN = { across: 'across', down: 'down' };
 const dirWord = (d) => tx(DIR[d], DIR_EN[d]);
@@ -31,8 +31,12 @@ async function boot() {
   const ctx = await startPage({ game: GAME, levels: KW_LEVELS, defaultLevel: 'normaal', flag: 'kruiswoord' });
   if (!ctx) return;
   st.ctx = ctx;
-  const want = loadPref('kruiswoord:taal', lang()); // the platform's language until the player picks one here
+  // German, French and Spanish (flag taal-defres): the page's own language, no switch; Dutch and English
+  // pages keep their NL/EN choice (the platform's language until the player picks one here)
+  const own = MORE.includes(lang());
+  const want = own ? lang() : loadPref('kruiswoord:taal', lang());
   st.lang = KW_LANGS.includes(want) ? want : 'nl';
+  if (own && $('langs')) $('langs').hidden = true;
   let words;
   try {
     ({ words } = await loadJson(`/klassiek/kruiswoord/woorden-${st.lang}.json`));
@@ -51,7 +55,7 @@ async function boot() {
   const saved = all?.[st.lang];
   st.letters = new Array(rows * cols).fill('');
   if (saved && Array.isArray(saved.letters) && saved.letters.length === rows * cols) {
-    saved.letters.forEach((ch, i) => { if (typeof ch === 'string' && /^[A-Z]$/.test(ch) && isLetter(i)) st.letters[i] = ch; });
+    saved.letters.forEach((ch, i) => { if (typeof ch === 'string' && [...ch].length === 1 && ch === ch.toUpperCase() && isGameWord(ch.toLowerCase(), st.lang) && isLetter(i)) st.letters[i] = ch; });
     if (Array.isArray(saved.revealed)) for (const i of saved.revealed) if (Number.isInteger(i) && isLetter(i)) st.revealed.add(i);
   }
   st.hints = Number.isInteger(saved?.hints) ? saved.hints : 0;
@@ -119,7 +123,7 @@ function buildGrid() {
 function buildKeys() {
   const keys = $('keys');
   keys.textContent = '';
-  KEYS.forEach((row, k) => {
+  (KEYBOARDS[st.lang] ?? KEYBOARDS.nl).forEach((row, k) => {
     const line = h('div', { class: 'kw-row' });
     for (const ch of row) line.append(h('button', { type: 'button', class: 'kw-key', 'data-key': ch, onclick: () => type(ch) }, ch));
     if (k === 2) line.append(h('button', { type: 'button', class: 'kw-key kw-wide', 'data-key': 'back', 'aria-label': 'Wissen', onclick: () => back() }, '⌫'));
@@ -176,7 +180,8 @@ function bindKeys() {
     if (e.ctrlKey || e.metaKey || e.altKey || !st.p || st.done) return;
     const k = e.key;
     // letters and Backspace from anywhere on the page (nothing else here takes typing)
-    if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); type(k.toUpperCase()); return; }
+    const ch = keyLetter(k, st.lang); // a letter of the puzzle's language (ä in German, ñ in Spanish)
+    if (ch) { e.preventDefault(); type(ch); return; }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
     // the arrows and space on a square, or with nothing in focus (a click on a square in Safari does
     // not focus it); the arrows also right after a tap on the page's keys, the clue bar, a clue or a tool

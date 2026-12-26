@@ -56,7 +56,7 @@ export const SOURCES = {
   },
 };
 
-function fetchPinned(src, { acceptNew = false } = {}) {
+export function fetchPinned(src, { acceptNew = false } = {}) {
   mkdirSync(CACHE, { recursive: true });
   const fresh = acceptNew && src.tatoeba;
   const file = fresh ? src.file.replace(/\d{4}-\d{2}-\d{2}/, new Date().toISOString().slice(0, 10)) : src.file;
@@ -69,7 +69,14 @@ function fetchPinned(src, { acceptNew = false } = {}) {
   // Download to a temporary name; only a complete download with the right checksum (or, with
   // --accept-new-tatoeba, any complete download) becomes the cached file.
   const tmp = `${path}.tmp`;
-  execFileSync('curl', ['-sSfL', '-m', '600', '-o', tmp, src.url], { stdio: 'inherit' });
+  if (src.git) {
+    // a file of a git repository at a pinned commit (repo.or.cz serves no plain file to curl)
+    const dir = `${path}.git`;
+    execFileSync('git', ['init', '-q', dir]);
+    execFileSync('git', ['-C', dir, 'fetch', '-q', '--depth', '1', src.git.repo, src.git.commit], { stdio: 'inherit' });
+    writeFileSync(tmp, execFileSync('git', ['-C', dir, 'show', `FETCH_HEAD:${src.git.path}`], { maxBuffer: 1 << 28 }));
+    execFileSync('rm', ['-rf', dir]);
+  } else execFileSync('curl', ['-sSfL', '-m', '600', '-o', tmp, src.url], { stdio: 'inherit' });
   const got = createHash('sha256').update(readFileSync(tmp)).digest('hex');
   if (got !== src.sha256 && !fresh) {
     unlinkSync(tmp);
@@ -92,7 +99,7 @@ function unzipText(zip, member) {
  * right after . ! ? … or :); `capitals`: how often it was written with a capital there (a name,
  * like "Tom", "Harry" or "Sara").
  */
-function tatoebaCounts(src, opts) {
+export function tatoebaCounts(src, opts) {
   const tsv = execFileSync('bzcat', [fetchPinned(src, opts)], { maxBuffer: 1 << 30 }).toString('utf8');
   const counts = new Map();
   const mid = new Map();
@@ -191,7 +198,7 @@ function dutch(cfg, opts) {
   return { common: common('nl', valid, SOURCES.tatoebaNld, cfg, opts), dictionary: [...valid] };
 }
 
-function write(lang, { common: words, dictionary }, cfg) {
+export function write(lang, { common: words, dictionary }, cfg) {
   const targets = [...new Set(words)].filter((w) => isTargetCandidate(w, lang, cfg)).sort();
   // Every target is also a dictionary word (the dictionary lists include the target lists).
   const dict = [...new Set([...dictionary, ...targets])].filter((w) => isDictionaryWord(w, lang, cfg)).sort();
@@ -205,6 +212,17 @@ function write(lang, { common: words, dictionary }, cfg) {
 if (isMain(import.meta.url)) {
   const cfg = loadConfig();
   const opts = { acceptNew: process.argv.includes('--accept-new-tatoeba') };
-  write('en', english(cfg, opts), cfg);
-  write('nl', dutch(cfg, opts), cfg);
+  // --lang de,fr,es: only those (default: all five)
+  const at = process.argv.indexOf('--lang');
+  const only = at > 0 ? process.argv[at + 1].split(',') : ['en', 'nl', 'de', 'fr', 'es'];
+  if (only.includes('en')) write('en', english(cfg, opts), cfg);
+  if (only.includes('nl')) write('nl', dutch(cfg, opts), cfg);
+  // German, French and Spanish (flag taal-defres, phase 2): generator/wordlists-more.mjs
+  const more = only.filter((l) => ['de', 'fr', 'es'].includes(l));
+  // not awaited at the top: that module imports this one, which must finish loading first
+  if (more.length) {
+    import('./wordlists-more.mjs').then(({ buildMore }) => {
+      for (const lang of more) write(lang, buildMore(lang, cfg, opts), cfg);
+    });
+  }
 }

@@ -1,14 +1,16 @@
 // Builds Kruiswoord's word lists for the site from data/kruiswoord/<lang>.txt (our own clues):
-//   node generator/kruiswoord.mjs   -> public/klassiek/kruiswoord/woorden-nl.json, woorden-en.json
-// Every word must be 4-10 letters a-z and in the language's full list (data/<lang>/dictionary.txt:
-// OpenTaal for Dutch, 12dicts for English); a clue never holds its own word. The tests run the same
+//   node generator/kruiswoord.mjs   -> public/klassiek/kruiswoord/woorden-<lang>.json (nl, en, de, fr, es)
+// Every word must be 4-10 letters of the language's alphabet (public/js/klassiek/letters.js) and in its full
+// list (data/<lang>/dictionary.txt: OpenTaal for Dutch, 12dicts for English, the wortliste for German,
+// Grammalecte for French, RLA-ES for Spanish); a clue never holds its own word. The tests run the same
 // checks (tests/unit/crossword.test.mjs) and compare the built files with the sources.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { alphabet, fold, isGameWord } from '../public/js/klassiek/letters.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const LANGS = ['nl', 'en'];
+export const LANGS = ['nl', 'en', 'de', 'fr', 'es'];
 export const source = (lang) => join(ROOT, `data/kruiswoord/${lang}.txt`);
 export const out = (lang) => join(ROOT, `public/klassiek/kruiswoord/woorden-${lang}.json`);
 
@@ -26,16 +28,18 @@ export function parseClues(text) {
 }
 
 /** Problems with a list (empty = fine). `known(word)`: is it in the language's word list. */
-export function checkClues(list, known) {
+export function checkClues(list, known, lang = 'nl') {
   const problems = [];
   const seen = new Set();
   for (const [w, clue] of list) {
-    if (!/^[a-z]{4,10}$/.test(w)) problems.push(`"${w}" is not 4-10 letters a-z`);
+    const n = [...w].length;
+    if (!isGameWord(w, lang) || n < 4 || n > 10) problems.push(`"${w}" is not 4-10 letters of the ${lang} alphabet`);
     if (seen.has(w)) problems.push(`"${w}" twice`);
     seen.add(w);
     if (!known(w)) problems.push(`"${w}" is not in the word list`);
     // the word itself, or the start of a longer word (a compound such as "grasveld" for "gras")
-    if (/^[a-z]+$/.test(w) && new RegExp(`(^|[^a-z])${w}`).test(clue.toLowerCase())) problems.push(`"${w}": the clue holds the word`);
+    // (the clue folded as the words are: a French clue's accents do not hide the word)
+    if (isGameWord(w, lang) && new RegExp(`(^|[^${alphabet(lang)}])${w}`, 'u').test(fold(clue, lang))) problems.push(`"${w}": the clue holds the word`);
     if (clue.length < 3 || clue.length > 70) problems.push(`"${w}": clue of ${clue.length} characters`);
   }
   if (list.length < 150) problems.push(`only ${list.length} words`);
@@ -57,7 +61,7 @@ function main() {
   for (const lang of LANGS) {
     const list = parseClues(readFileSync(source(lang), 'utf8'));
     const dict = dictionary(lang);
-    const problems = checkClues(list, (w) => dict.has(w));
+    const problems = checkClues(list, (w) => dict.has(w), lang);
     if (problems.length) {
       console.error(`${lang}:\n  ${problems.join('\n  ')}`);
       process.exit(1);

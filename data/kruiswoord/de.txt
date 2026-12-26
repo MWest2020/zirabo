@@ -1,0 +1,261 @@
+# Kruiswoord: German words with our own clues (Westerweel Works), written for Cortibo.
+# Format: "Wort | Hinweis", one per line; words lower case in the game alphabet (public/js/klassiek/letters.js:
+# a-z plus ä ö ü, ß written ss, other accents folded), 4 to 10 letters. Every word is checked against the
+# German list (data/de/dictionary.txt) by tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs
+# Clues: in normal German spelling (with ß and capitals), short, plain, never copied from another puzzle;
+# a clue never contains its own word.
+
+affe | Geschickter Kletterer im Urwald, nah verwandt mit uns
+auge | Sinnesorgan im Gesicht, mit dem wir Farben sehen
+auto | Vierrädriges Fahrzeug für den Alltag auf der Straße
+baby | Neugeborenes Kind in den ersten Lebensmonaten
+bach | Kleiner, munter plätschernder Wasserlauf in der Natur
+ball | Rundes Spielgerät zum Werfen, Fangen oder Kicken
+bank | Gemütliche Sitzgelegenheit im Park für mehrere Personen
+baum | Großes Gewächs mit festem Stamm, Ästen und Krone
+bein | Körperteil von der Hüfte bis hinab zum Knöchel
+berg | Hohe Erhebung der Landschaft mit eigenem Gipfel
+bett | Gemütliches Möbelstück mit Matratze zum Schlafen
+bild | Gemaltes oder gerahmtes Werk als Schmuck an der Wand
+blau | Farbe eines wolkenlosen Himmels an einem Sommertag
+boot | Kleines Wasserfahrzeug zum Rudern oder Paddeln
+brot | Knuspriges Grundnahrungsmittel aus Mehl, Wasser und Hefe
+buch | Gebundene Seiten voller Geschichten oder Wissen
+bunt | Fröhlich gemischt aus vielen verschiedenen Farben
+burg | Mittelalterliches Bauwerk aus Stein mit Türmen und Mauern
+büro | Arbeitsraum mit Schreibtisch, Computer und Akten
+cafe | Gemütliches Lokal für Espresso, Cappuccino und Kuchen
+chor | Gruppe von Menschen, die mehrstimmig zusammen singen
+dach | Schützende Abdeckung ganz oben auf einem Haus
+dorf | Kleine ländliche Siedlung mit wenigen Straßen
+duft | Angenehmer Geruch von Blumen, Gebäck oder Parfüm
+ebbe | Gezeitenphase, bei der sich das Meer zurückzieht
+echo | Zurückgeworfener Schall, den man im Gebirge hört
+ecke | Punkt, an dem zwei Wände oder Kanten aufeinandertreffen
+ente | Wasservogel auf dem Teich, der fröhlich schnattert
+erde | Unser blauer Planet oder fruchtbarer Boden im Garten
+esel | Graues Lasttier mit langen Ohren und eigenem Kopf
+eule | Nachtaktiver Vogel mit großen Augen und leisem Flug
+feld | Großes Stück Ackerland für Getreide oder Gemüse
+fell | Weiches Haarkleid von Katzen, Hunden oder Bären
+film | Bewegte Geschichte auf der großen Kinoleinwand
+flut | Steigendes Meerwasser beim Wechsel der Gezeiten
+foto | Mit der Kamera festgehaltener Augenblick
+fuss | Unterster Teil des Beines, auf dem wir stehen
+gans | Großer Wasservogel mit langem Hals, größer als eine Ente
+gast | Eingeladene Person bei einer Feier oder im Hotel
+gelb | Leuchtende Farbe von Sonnenblumen und reifen Zitronen
+glas | Durchsichtiges Trinkgefäß oder Material für Fenster
+gold | Glänzendes gelbes Edelmetall für Ringe und Medaillen
+gras | Grüne Halme, aus denen Wiesen und Rasen bestehen
+grün | Frische Farbe von Blättern, Moos und Frühlingswiesen
+haar | Feiner Faden, der tausendfach auf unserem Kopf wächst
+hahn | Stolzer Vogel auf dem Bauernhof, der morgens kräht
+hals | Schmale Verbindung zwischen Kopf und Schultern
+hand | Greiforgan am Ende des Arms mit fünf Fingern
+hase | Flinkes Tier mit langen Ohren und kleinem Puschelschwanz
+haus | Festes Gebäude, in dem Familien wohnen und leben
+hemd | Oberbekleidung mit Kragen, Ärmeln und Knopfleiste
+herd | Küchengerät mit Platten zum Kochen und Braten
+herz | Unermüdlicher Muskel in der Brust und Symbol der Liebe
+holz | Natürlicher Werkstoff aus dem Stamm gefällter Bäume
+hose | Kleidungsstück mit zwei Beinen von der Hüfte abwärts
+huhn | Friedlicher Hofvogel, der uns frische Eier schenkt
+hund | Treuer vierbeiniger Begleiter, der gern Gassi geht
+idee | Plötzlicher kluger Einfall oder kreativer Gedanke
+igel | Kleiner Gartenbesucher mit Stachelkleid und spitzer Nase
+jahr | Zeitraum von zwölf Monaten oder 365 Tagen
+kalt | So fühlt sich frischer Schnee oder Winterwind an
+keks | Kleines knuspriges Gebäck, perfekt zu Tee oder Milch
+kind | Junger Mensch, der noch die Welt entdeckt und spielt
+kino | Dunkler Saal mit großer Leinwand und Duft nach Popcorn
+knie | Bewegliches Gelenk in der Mitte des Beines
+koch | Profi am Herd, im Restaurant oder in der Kantine
+kopf | Oberster Teil des Körpers, wo Gedanken entstehen
+korb | Geflochtener Behälter mit Henkel für Einkauf oder Picknick
+krug | Bauchiges Gefäß mit Griff für frisches Wasser oder Saft
+käse | Herzhaftes Milchprodukt, gern auf frischem Brot gegessen
+lamm | Sanftes junges Schaf mit lockigem weißem Fell
+lied | Kurzes Musikstück mit Melodie und gesungenem Text
+löwe | Majestätische Großkatze mit prächtiger Mähne
+meer | Weite, salzige Wasserfläche mit Wellen und Horizont
+mehl | Feines Pulver aus gemahlenem Getreide zum Backen
+mond | Silberner Begleiter der Erde am nächtlichen Himmel
+mund | Öffnung im Gesicht zum Sprechen, Lächeln und Essen
+müde | Erschöpft und bereit für eine ruhige Nachtruhe
+nase | Riechorgan mitten im Gesicht oberhalb der Lippen
+nest | Sorgfältig gebautes Zuhause aus Zweigen für Vögel
+nuss | Knackige Frucht mit harter Schale und öligem Kern
+obst | Sammelbegriff für süße Früchte wie Äpfel und Birnen
+ofen | Warmes Gerät zum Backen von Kuchen oder Heizen
+park | Gepflegte Grünanlage mit Wegen und Bäumen in der Stadt
+pilz | Waldbewohner mit Stiel und Hut, beliebt in der Pfanne
+post | Bringt Briefe, Karten und Pakete bis an die Tür
+rabe | Kluger, tiefschwarzer Vogel mit kräftigem Schnabel
+reis | Kleine weiße Körner, wichtigste Beilage in Asien
+rose | Duftende Gartenblume mit samtigen Blüten und Dornen
+saft | Frisch gepresstes Getränk aus reifen Früchten
+salz | Weißes Gewürz aus dem Meer oder Bergwerk für jede Küche
+sand | Feine Körnchen am Strand, ideal zum Burgenbauen
+seil | Starke gedrehte Schnur zum Klettern oder Vertäuen
+sieb | Küchenhelfer mit feinem Gitter zum Abgießen von Nudeln
+sofa | Bequemes Polstermöbel im Wohnzimmer zum Ausstrecken
+süss | Typischer Geschmack von Honig, Zucker und reifen Beeren
+tanz | Rhythmische Bewegung zur Musik, allein oder als Paar
+teig | Geknetete Masse aus Mehl und Wasser vor dem Backen
+topf | Tiefer Behälter mit Henkeln zum Kochen von Suppe
+turm | Schlankes, hohes Bauwerk mit weitem Ausblick
+ufer | Randbereich, an dem Land und Fluss oder See sich treffen
+vase | Schönes Gefäß mit Wasser für einen frischen Blumenstrauß
+wald | Dichtes Gebiet voller Bäume, Moos und singender Vögel
+warm | Angenehm temperiert wie eine Tasse Tee im Winter
+wind | Spürbar bewegte Luft, die Blätter tanzen lässt
+wolf | Wilder Vorfahr unserer Hunde, der gern im Rudel lebt
+zahn | Weißer Kauhelfer im Mund, den man zweimal täglich putzt
+zaun | Begrenzung aus Holz oder Draht rund um einen Garten
+zelt | Leichtes Stoffhaus zum Übernachten beim Camping
+abend | Ruhige Tageszeit, wenn die Sonne langsam untergeht
+adler | Großer, majestätischer Greifvogel mit breiten Schwingen
+ampel | Lichtanlage an Kreuzungen mit Rot, Gelb und Grün
+apfel | Knackige heimische Frucht, rund und reich an Vitaminen
+baden | Gemütlich in der warmen Wanne oder im See schwimmen
+besen | Langer Stiel mit Borsten zum Fegen von Hof und Flur
+biene | Fleißiges Insekt, das Blüten bestäubt und Honig macht
+birne | Saftige Obstsorte, oben schmal und unten schön bauchig
+blatt | Grüner Teil eines Zweiges oder einzelnes Stück Papier
+blume | Farbiges Gewächs mit duftender Blüte für Garten oder Vase
+brief | Persönliche Nachricht auf Papier in einem Umschlag
+bühne | Erhöhte Fläche im Theater für Schauspieler und Musiker
+decke | Kuscheliger Stoff, der abends auf dem Sofa schön wärmt
+eiche | Kräftiger Laubbaum mit gelappten Blättern
+feder | Zartes, luftiges Stück aus dem Flügel eines Vogels
+fisch | Schuppiger Wasserbewohner mit Flossen und Kiemen
+flöte | Schlankes Blasinstrument aus Holz oder Silber
+fuchs | Schlaues Waldtier mit rötlichem Fell und buschiger Rute
+fähre | Schiff, das Autos und Menschen über Flüsse oder Seen bringt
+gabel | Besteckteil mit Zinken zum Aufspießen von Speisen
+geige | Kleines Streichinstrument, das man unter dem Kinn hält
+hafen | Geschützter Anlegeplatz für Schiffe und Segelboote
+harfe | Großes Zupfinstrument mit vielen senkrechten Saiten
+heiss | Sehr warm, wie frisch aufgebrühter Kaffee
+honig | Goldgelber, süßer Brotaufstrich aus dem Bienenstock
+hotel | Haus mit gemütlichen Gästezimmern für Reisende
+insel | Stück Land, das rundherum von Wasser umgeben ist
+jacke | Kurzes Oberbekleidungsstück für kühle Tage draußen
+kamel | Genügsames Wüstentier mit einem oder zwei Höckern
+katze | Schnurrendes Haustier auf samtigen Pfoten
+kerze | Stange aus Wachs mit Docht für warmes Flackerlicht
+kleid | Einteiliges Gewand aus Oberteil und Rock
+krone | Kostbarer Kopfschmuck von Königen oder Spitze eines Baums
+käfer | Kleines Insekt mit hartem Panzer, oft gepunktet oder grün
+küche | Raum im Haus, in dem es herrlich nach Essen duftet
+lampe | Lichtquelle für Schreibtisch, Decke oder Nachttisch
+leise | Kaum hörbar, sanft und angenehm ruhig
+lesen | Wörter in einem Buch oder einer Zeitung entziffern
+malen | Mit Pinsel und bunten Farben ein Kunstwerk erschaffen
+milch | Weißes, nahrhaftes Getränk von Kühen für Müsli und Kaffee
+musik | Harmonische Kunst aus Tönen, Rhythmus und Melodien
+mütze | Warme gestrickte Kopfbedeckung für kalte Wintertage
+nebel | Dichte, feuchte Wolke direkt über Wiesen und Straßen
+nähen | Stoffstücke mit Nadel und Faden sorgfältig verbinden
+ozean | Riesiges Weltmeer zwischen den großen Kontinenten
+palme | Tropischer Baum mit schlankem Stamm und Fächerblättern
+perle | Rundes, schimmerndes Schmuckstück aus einer Muschel
+pferd | Edles Reittier mit langer Mähne und kräftigen Hufen
+pizza | Knuspriger italienischer Fladen mit Tomaten und Käse
+raupe | Hungrige Larve, aus der später ein Schmetterling wird
+regen | Wassertropfen, die aus grauen Wolken zur Erde fallen
+salat | Frische, knackige Beilage aus grünen Blättern und Dressing
+schaf | Friedliches Weidetier, das uns weiche Wolle schenkt
+schal | Langes, weiches Tuch zum Umwickeln des Halses im Winter
+schuh | Feste Fußbekleidung mit Sohle zum Spazierengehen
+segel | Großes Tuch am Mast, das den Wind für Boote einfängt
+seife | Duftendes Stück oder Schaum zum Händewaschen
+sonne | Heller Stern am Himmel, der Licht und Wärme spendet
+spatz | Kleiner, frecher Singvogel in Braun, oft im Stadtpark
+stern | Funkelnder Lichtpunkt am klaren Nachthimmel
+stuhl | Sitzmöbel mit vier Beinen und bequemer Lehne
+suppe | Warme, gelöffelte Mahlzeit aus Brühe und Gemüse
+tasse | Kleines Trinkgefäß mit Henkel für Kaffee oder Tee
+taube | Friedlicher grauer Vogel, der gern auf Plätzen gurrt
+teich | Kleines, ruhiges Gewässer im Garten mit Seerosen
+tiger | Große Wildkatze mit gestreiftem, orange-schwarzem Fell
+tisch | Möbelstück mit gerader Platte zum Essen oder Arbeiten
+torte | Festliches Gebäck aus mehreren Schichten mit Sahne
+vogel | Gefiedertes Tier mit Schnabel und zwei Flügeln
+waage | Messgerät in Küche oder Bad zum Bestimmen des Gewichts
+welle | Bewegter Wasserberg, der ans Meeresufer rollt
+wiese | Grüne Fläche voller Gras, Klee und bunter Blumen
+wolke | Wattebausch aus feinen Tröpfchen hoch oben am Himmel
+wüste | Sehr trockene Landschaft mit weiten Sanddünen
+ziege | Neugieriges Nutztier mit Hörnern und kleinem Kinnbart
+ameise | Winziges, enorm starkes Insekt, das im großen Staat lebt
+ananas | Tropische Südfrucht mit stacheligem Schopf und gelbem Kern
+backen | Teig im heißen Ofen zu duftendem Brot oder Kuchen garen
+banane | Krumme, süße Tropenfrucht in einer gelben Schale
+brille | Gestell mit zwei Gläsern auf der Nase für scharfe Sicht
+brücke | Bauwerk, das zwei Ufer über einen Fluss hinweg verbindet
+butter | Zartes, streichfähiges Milchfett für frische Brötchen
+bäcker | Frühaufsteher, der duftende Semmeln und Brote herstellt
+donner | Tiefes Grollen am Himmel kurz nach einem Blitz
+dusche | Erfrischender Wasserstrahl von oben im Badezimmer
+frosch | Grüner Hüpfer am Gartenteich, der abends munter quakt
+garten | Grünes Stück Land am Haus für Blumen, Rasen und Gemüse
+gipfel | Höchster Punkt eines Berges mit herrlichem Panorama
+glocke | Klingender Metallkörper, der läutet und weit zu hören ist
+gürtel | Band aus Leder oder Stoff, das die Hose sicher hält
+herbst | Bunte Jahreszeit mit fallendem Laub und kühler Luft
+himmel | Blaues Gewölbe über uns, durch das Wolken ziehen
+kaffee | Duftender Wachmacher aus gerösteten Bohnen am Morgen
+kamera | Gerät mit Objektiv zum Aufnehmen von Erinnerungsfotos
+kissen | Weich gefülltes Polster für Kopf und Nacken im Bett
+koffer | Stabiles Gepäckstück mit Griff für längere Reisen
+kuchen | Süßes Gebäck vom Blech oder aus der Form zum Nachmittag
+kürbis | Große orange Herbstfrucht, beliebt für cremige Suppen
+löffel | Gewölbtes Besteckteil für Suppe, Joghurt oder Müsli
+mantel | Langes, warmes Kleidungsstück für windige Tage
+museum | Haus voller Kunstwerke, Fundstücke und Geschichte
+orange | Saftige Zitrusfrucht mit kräftiger Farbe und viel Vitamin C
+papier | Dünnes Material aus Holzfasern zum Schreiben und Falten
+pfanne | Flaches Kochgeschirr mit langem Stiel zum Braten
+rätsel | Knifflige Frage zum Grübeln, genau wie in diesem Spiel
+schnee | Weiße Flockenpracht, die im Winter die Welt einhüllt
+sommer | Warme Jahreszeit mit langen Tagen, Eis und Badespaß
+strand | Heller Streifen aus Sand oder Kies direkt am Meer
+teller | Flaches Geschirr aus Porzellan, von dem wir essen
+urlaub | Verdiente freie Tage zum Abschalten und Verreisen
+wasser | Klares, lebenswichtiges Nass aus Quelle oder Hahn
+wecker | Kleine Uhr am Bett, die morgens pünktlich klingelt
+winter | Kalte Jahreszeit mit kurzen Tagen, Frost und Kerzenlicht
+zirkus | Buntes Zelt voller Akrobaten, Musik und Staunen
+zucker | Weiße, feine Kristalle aus Rüben zum Süßen von Gebäck
+ausflug | Kurze gemeinsame Tour ins Grüne am Wochenende
+bahnhof | Großer Haltepunkt, an dem Züge ankommen und abfahren
+elefant | Sanfter Riese mit langem Rüssel und großen Ohren
+fahrrad | Umweltfreundlicher Drahtesel mit Pedalen und Klingel
+fenster | Verglaste Öffnung in der Hauswand für Licht und Luft
+giraffe | Langhalsiges Tier der Savanne, das höchste Blätter erreicht
+gitarre | Beliebtes Zupfinstrument mit sechs Saiten für Lagerfeuer
+hamster | Kleiner Nager mit großen Backentaschen für Vorräte
+joghurt | Cremiges, leicht säuerliches Milchprodukt für das Müsli
+klavier | Großes Instrument mit schwarzen und weißen Tasten
+melodie | Eingängige Folge von Tönen, die man gern vor sich hinsummt
+papagei | Bunter Tropenvogel, der Wörter erstaunlich gut nachspricht
+pfeffer | Würzige Körner aus der Mühle, die Speisen Schärfe geben
+spiegel | Glatte Glasfläche, die unser eigenes Gesicht zurückwirft
+strasse | Befestigter Weg in Stadt und Land für Autos und Busse
+teppich | Gewebter Bodenbelag, der Räume warm und wohnlich macht
+wandern | Zu Fuß über Berge, durch Wälder und weite Täler ziehen
+zitrone | Gelbe, sehr saure Frucht, die Tee und Kuchen erfrischt
+erdbeere | Süße rote Sommerfrucht mit winzigen Nüsschen außen
+flugzeug | Schnelles Verkehrsmittel mit Tragflächen über den Wolken
+frühling | Freundliche Jahreszeit, in der Blumen und Knospen erwachen
+kalender | Praktische Übersicht aller Tage, Wochen und Monate im Jahr
+krokodil | Großes grünes Reptil am Flussufer mit kräftigem Gebiss
+rucksack | Praktisches Gepäckstück mit zwei Schultergurten zum Wandern
+trompete | Glänzendes Blechblasinstrument mit klarem, hellem Klang
+abenteuer | Spannendes Erlebnis voller Überraschungen und Entdeckerlust
+postkarte | Bunter Urlaubsgruß aus festem Karton ganz ohne Umschlag
+briefmarke | Kleines gezacktes Bildchen als Porto auf einem Umschlag
+regenbogen | Farbiges Band am Himmel, wenn Sonne auf Tropfen trifft
+schokolade | Zartschmelzende Süßigkeit aus Kakao, Milch und Zucker

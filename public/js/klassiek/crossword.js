@@ -17,13 +17,13 @@ export const KW_RULES = {
   normaal: { size: 11, words: [11, 13] },
   groot: { size: 13, words: [15, 18] },
 };
-export const KW_LANGS = ['nl', 'en'];
+export const KW_LANGS = ['nl', 'en', 'de', 'fr', 'es'];
 
 const ACROSS = 'across';
 const DOWN = 'down';
 
 /**
- * Builds a crossword. `list`: [[word, clue], ...] (words upper case A-Z). Returns
+ * Builds a crossword. `list`: [[word, clue], ...] (words upper case, in the language's alphabet: letters.js). Returns
  * { rows, cols, grid (rows of letters, '' for an empty square), entries: [{ num, dir, row, col,
  * word, clue }] } with entries in reading order (across first, then down, each by number).
  */

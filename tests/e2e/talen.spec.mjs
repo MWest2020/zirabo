@@ -33,9 +33,13 @@ const PAGES = [
   ['dammen', '/klassiek/dammen/?niveau=makkelijk&nr=layout01'],
   ['schaak', '/klassiek/schaak/?niveau=makkelijk&nr=layout01'],
   ['backgammon', '/klassiek/backgammon/?niveau=makkelijk&nr=layout01'],
+  ['woordraden', '/klassiek/woordraden/?niveau=4&nr=layout01'],
+  ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=layout01'],
+  ['kruiswoord', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
+  ['woordzoeker', '/klassiek/woordzoeker/?niveau=klein&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
-const WORD_GAMES = ['honeybomb', 'woordzoeker', 'kruiswoord', 'woordraden', 'groeiwoord', 'logigram', 'raadsel'];
+const WORD_GAMES = ['honeybomb', 'logigram', 'raadsel'];
 
 const choose = (page, l) => page.addInitScript((x) => {
   if (sessionStorage.getItem('zb-l')) return;
@@ -59,7 +63,7 @@ async function ready(page, name, path, l) {
 const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo|Backgammon|Backgammon · Cortibo|Westerweel Works|Privacy|OK|Menu|Normal|Computer|Puzzle|Puzzle · Cortibo|Start|Tempo|Pause|Bar|Nederlands|English|Deutsch|Français|Español|NL|EN|Google Play|App Store|[\W\d_]*|[A-Z]|[a-h]|\d+[×x]\d+|\d+ ?(letters)?|Stripe|iDEAL|pips|Hint|Hints|Archief \(volledige versie\)|BZB1\.…)$/;
 const SAME_LANG = {
   de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Info|Normal|Automatisch|Level|Start|Pause|Ⅱ Pause|Match)$/,
-  fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie)$/,
+  fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie|\(rond\))$/,
   es: /^(Normal|Puzle|Info|Total|Pausa)$/,
 };
 
@@ -179,10 +183,55 @@ for (const l of LANGS) {
     await page.goto('/puzzels/');
     await ready(page, 'home', '/puzzels/', l);
     for (const g of WORD_GAMES) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeHidden();
-    await expect(page.locator('.z-section[data-section="woorden"]')).toBeHidden();
+    // Woordraden and Groeiwoord have their own word lists in every language (26 Dec 2026)
+    await expect(page.locator('.z-section[data-section="woorden"]')).toBeVisible();
+    for (const g of ['woordraden', 'groeiwoord', 'kruiswoord', 'woordzoeker']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
     for (const g of ['sudoku', 'schaak', 'backgammon', 'kluis']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
+    // Honeybomb waits for its own puzzles in this language: its tile is hidden (above)
+  });
+}
+
+// the games of words in the page's own language: its words, its keyboard, no NL/EN switch
+const OWN_KEYS = { de: 'Ä', fr: 'A', es: 'Ñ' };
+for (const l of LANGS) {
+  test(`${l}: Woordraden plays its own words on its own keyboard`, async ({ page }) => {
+    await choose(page, l);
+    await page.goto('/klassiek/woordraden/?niveau=4&nr=layout01');
+    await ready(page, 'woordraden', '/klassiek/woordraden/', l);
+    await expect(page.locator('#langs')).toBeHidden();
+    await expect(page.locator(`#keys [data-key="${OWN_KEYS[l]}"]`)).toBeVisible();
+    if (l === 'fr') await expect(page.locator('#keys .kw-row').first()).toHaveText(/^AZERTY/);
+    // a physical keyboard's own letter lands on the board (German ä, Spanish ñ; a French é as E)
+    const typed = { de: ['ä', 'Ä'], fr: ['é', 'E'], es: ['ñ', 'Ñ'] }[l];
+    // (Playwright presses only US-layout keys: the keydown a German, French or Spanish keyboard sends)
+    await page.evaluate((key) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })), typed[0]);
+    await expect(page.locator('#board .wr-row').first().locator('.wr-tile').first()).toHaveText(typed[1]);
+    // the answer is a word of this language's list
+    const ok = await page.evaluate(async (x) => {
+      const d = await (await fetch(`/klassiek/woordraden/${x}-4.json`)).json();
+      return d.language === x && d.answers.length > 500;
+    }, l);
+    expect(ok).toBe(true);
+  });
+  test(`${l}: Groeiwoord plays a ladder of this language`, async ({ page }) => {
+    await choose(page, l);
+    await page.goto('/klassiek/groeiwoord/?niveau=4-7&nr=layout01');
+    await ready(page, 'groeiwoord', '/klassiek/groeiwoord/', l);
+    await expect(page.locator('#app')).toHaveAttribute('data-lang', l);
+  });
+}
+
+for (const l of LANGS) {
+  test(`${l}: Kruiswoord and Woordzoeker play this language's clues and themes`, async ({ page }) => {
+    await choose(page, l);
+    await page.goto('/klassiek/kruiswoord/?niveau=klein&nr=layout01');
+    await ready(page, 'kruiswoord', '/klassiek/kruiswoord/', l);
+    await expect(page.locator('#langs')).toBeHidden();
+    const clue = await page.evaluate(async (x) => (await (await fetch(`/klassiek/kruiswoord/woorden-${x}.json`)).json()).language, l);
+    expect(clue).toBe(l);
     await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=layout01');
-    await expect(page).toHaveURL(/\/puzzels\/$/);
+    await ready(page, 'woordzoeker', '/klassiek/woordzoeker/', l);
+    await expect(page.locator('#meta span[lang]')).toHaveAttribute('lang', l);
   });
 }
 

@@ -66,7 +66,10 @@
     "frequency": {
       "_comment": "Target words: at least minCount occurrences in Tatoeba, and at most maxCapitalShare of them capitalised other than at the start of a sentence (more = a name such as Harry or Sara).",
       "en": { "source": "Tatoeba eng sentences", "minCount": 80, "maxCapitalShare": 0.5 },
-      "nl": { "source": "Tatoeba nld sentences", "minCount": 8, "maxCapitalShare": 0.5 }
+      "nl": { "source": "Tatoeba nld sentences", "minCount": 8, "maxCapitalShare": 0.5 },
+      "de": { "source": "Tatoeba deu sentences", "minCount": 25, "maxCapitalShare": 0.5 },
+      "fr": { "source": "Tatoeba fra sentences", "minCount": 25, "maxCapitalShare": 0.5 },
+      "es": { "source": "Tatoeba spa sentences", "minCount": 20, "maxCapitalShare": 0.5 }
     }
   },
   "platform": {

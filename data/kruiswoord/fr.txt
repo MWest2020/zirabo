@@ -1,0 +1,263 @@
+# Kruiswoord: French words with our own clues (Westerweel Works), written for Cortibo.
+# Format: "mot | définition", one per line; words lower case in the game alphabet (public/js/klassiek/letters.js:
+# a-z, every accent folded, œ written oe), 4 to 10 letters. Every word is checked against the French list
+# (data/fr/dictionary.txt) by tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs
+# Clues: in normal French spelling (with accents), short, plain, never copied from another puzzle;
+# a clue never contains its own word.
+
+abri | Lieu couvert où l'on se protège de la pluie
+aigu | Se dit d'un son très haut ou d'un bout pointu
+aile | Membre couvert de plumes qui porte l'oiseau
+amer | Saveur prononcée du pamplemousse ou du café noir
+aout | Huitième mois de l'année, souvent ensoleillé
+aube | Première lueur pâle qui annonce le lever du jour
+bain | Moment chaud et mousseux dans la salle d'eau
+banc | Long siège de parc où l'on s'assoit au soleil
+beau | D'une grande harmonie visuelle, admirable
+bebe | Tout-petit qui dort souvent dans un berceau
+bleu | Couleur du ciel dégagé par une belle journée
+bois | Matière noble tirée du tronc des arbres
+boue | Mélange de terre et d'eau après une averse
+bras | Membre qui relie l'épaule à la main
+brun | Couleur chaude de la noisette et du chocolat
+cafe | Boisson chaude et parfumée servie au réveil
+cage | Enceinte à barreaux où chante un canari
+camp | Lieu où l'on plante ses tentes en vacances
+cave | Pièce fraîche en sous-sol pour garder ses provisions
+cerf | Grand mammifère des bois aux ramures majestueuses
+chat | Petit félin domestique qui ronronne sur les genoux
+chef | Cuisinier expérimenté qui dirige une brigade
+chou | Légume d'hiver tout rond aux feuilles serrées
+ciel | Grande voûte au-dessus de nos têtes
+cire | Matière douce fabriquée par les abeilles
+clou | Petite tige de métal qu'on enfonce au marteau
+coin | Endroit tranquille où deux murs se rejoignent
+cour | Espace extérieur où les écoliers jouent ensemble
+cube | Solide géométrique à six faces carrées égales
+date | Jour précis inscrit sur un calendrier
+dent | Pièce blanche et solide qui sert à mâcher les aliments
+dire | Exprimer une pensée avec des mots à voix haute
+doux | Agréable au toucher, comme de la soie ou du coton
+echo | Son qui revient vers nous en montagne
+faim | Sensation qui indique qu'il est l'heure de manger
+fete | Joyeux rassemblement pour célébrer un événement
+fier | Rempli d'orgueil légitime après une belle réussite
+film | Histoire racontée en images au cinéma
+foin | Herbe coupée et séchée pour nourrir le bétail
+fort | Doté d'une grande puissance physique ou morale
+four | Appareil de cuisine où dore le gâteau
+gant | Accessoire qui garde la main bien au chaud
+gare | Lieu animé où arrivent et partent les trains
+gout | Sens qui permet de savourer un bon plat
+gris | Teinte neutre entre le blanc et le noir
+grue | Grand oiseau échassier ou haute machine de chantier
+haie | Rangée d'arbustes qui borde un jardin
+haut | Situé loin du sol, vers le sommet
+hote | Personne accueillante qui reçoit des invités
+huit | Chiffre qui suit le sept et précède le neuf
+idee | Pensée nouvelle qui jaillit dans l'esprit
+joie | Sentiment lumineux de grand bonheur
+joli | Mignon et charmant, agréable à l'œil
+jour | Période de clarté entre le matin et le soir
+juin | Sixième mois de l'année, au début de l'été
+jupe | Vêtement léger qui descend depuis la taille
+kiwi | Fruit velu à la chair verte et acidulée
+lait | Boisson blanche et nourrissante donnée par la vache
+lent | Qui avance doucement, sans jamais se presser
+lion | Grand félin d'Afrique coiffé d'une crinière
+lire | Parcourir les pages d'un roman pour le plaisir
+long | Qui s'étire sur une grande distance
+loup | Cousin sauvage du chien qui hurle à la lune
+lune | Astre argenté qui éclaire les nuits sereines
+main | Extrémité du bras dotée de cinq doigts
+mare | Petite étendue d'eau calme où chantent les grenouilles
+menu | Liste des plats proposés dans un restaurant
+midi | Instant précis où le soleil est au plus haut
+miel | Douceur dorée produite dans la ruche
+mois | Chacune des douze divisions d'une année
+mont | Sommet naturel qui domine la vallée
+noir | Teinte la plus foncée, comme une nuit sans étoiles
+noix | Fruit à coque dure dont on croque le cerneau
+note | Symbole musical placé sur une portée
+nuit | Temps obscur et calme où l'on s'endort
+oeuf | Trésor à coquille pondu par la poule
+onze | Nombre qui vient juste après dix
+orge | Céréale dorée cultivée dans nos campagnes
+ours | Grand mammifère poilu amateur de baies et de miel
+page | Feuillet numéroté d'un livre ou d'un cahier
+pain | Aliment doré sorti chaque matin de la boulangerie
+paix | État d'harmonie sereine et d'entente tranquille
+parc | Grand espace vert public pour se promener
+peau | Enveloppe souple qui recouvre tout le corps
+pied | Partie du corps qui se glisse dans la chaussure
+pneu | Bande de caoutchouc qui entoure une roue
+pont | Ouvrage qui relie les deux rives d'une rivière
+port | Bassin abrité où viennent s'amarrer les bateaux
+quai | Bord aménagé où l'on attend le train ou le bateau
+reve | Histoire imaginaire que l'on vit en dormant
+rire | Éclater de gaieté devant une bonne blague
+robe | Vêtement d'une seule pièce, souvent léger en été
+rose | Fleur parfumée aux pétales tendres et aux épines
+roue | Cercle qui tourne pour faire avancer un chariot
+sage | Calme, raisonnable et plein de bon sens
+seau | Récipient à anse pour porter de l'eau ou du sable
+soie | Fil brillant et très fin issu d'un cocon
+soif | Envie pressante de boire un grand verre d'eau
+soir | Fin de journée, quand la lumière décline
+taxi | Voiture avec chauffeur qui vous mène à destination
+tete | Partie supérieure du corps qui porte le visage
+toit | Couverture inclinée qui protège une maison
+vase | Joli récipient où l'on met un bouquet de fleurs
+veau | Petit de la vache qui gambade dans le pré
+vent | Courant d'air qui fait danser les feuilles
+vert | Couleur fraîche des feuilles au printemps
+voix | Son que l'on produit en parlant ou en chantant
+zero | Nombre rond qui représente l'absence de quantité
+aigle | Grand rapace majestueux aux ailes immenses
+ancre | Lourde pièce de métal qui retient un navire
+arbre | Grand végétal au tronc solide et au feuillage vert
+avion | Appareil à ailes qui traverse le ciel en volant
+bague | Petit anneau précieux que l'on glisse au doigt
+balai | Long manche garni de poils pour nettoyer le sol
+blanc | Couleur lumineuse de la neige fraîche
+boeuf | Grand bovin de ferme, jadis attelé à la charrue
+boire | Avaler un liquide pour étancher sa soif
+boite | Récipient muni d'un couvercle pour ranger
+bulle | Petite sphère légère et irisée qui flotte dans l'air
+calin | Tendre étreinte qui réchauffe le cœur
+calme | Paisible et silencieux, loin de l'agitation
+carte | Plan détaillé d'une région ou d'un pays
+chaud | Se dit du chocolat qui fume dans la tasse
+chene | Arbre majestueux des forêts qui porte des glands
+chien | Fidèle compagnon à quatre pattes qui aime jouer
+coeur | Organe qui bat dans la poitrine, symbole d'affection
+conte | Récit merveilleux qu'on lit le soir avant de dormir
+corde | Long lien tressé utile pour grimper ou sauter
+coton | Fibre végétale douce et blanche utilisée en couture
+creme | Garniture onctueuse qui accompagne les fraises
+crepe | Fine galette sucrée que l'on fait sauter à la poêle
+doigt | Chacune des cinq parties mobiles de la main
+drole | Amusant, qui déclenche facilement le sourire
+ecole | Lieu où les enfants apprennent à lire et compter
+etang | Vaste pièce d'eau douce, plus petite qu'un lac
+figue | Fruit méditerranéen doux et violet à pépins fins
+fleur | Plante colorée et parfumée offerte en bouquet
+flute | Instrument à vent au son clair et léger
+foret | Vaste étendue peuplée de milliers d'arbres
+froid | Sensation vive de l'air par un matin d'hiver
+givre | Fine couche de cristaux blancs sur l'herbe gelée
+glace | Dessert bien frais en boule ou en bâtonnet
+hibou | Oiseau nocturne aux grands yeux ronds et aux aigrettes
+hiver | Saison la plus fraîche, temps des flocons et des pulls
+hotel | Établissement où les voyageurs louent une chambre
+huile | Liquide doré issu d'olives ou de graines pour cuisiner
+jaune | Couleur radieuse du soleil et du citron mûr
+jouet | Objet amusant conçu pour divertir les enfants
+laine | Fil chaud et moelleux issu de la toison du mouton
+lampe | Objet lumineux posé sur une table de chevet
+lapin | Petit animal aux longues oreilles qui aime les carottes
+livre | Ouvrage relié que l'on emprunte en bibliothèque
+melon | Fruit rond d'été à la chair orange très sucrée
+musee | Bâtiment où l'on admire des tableaux et des sculptures
+nager | Avancer dans l'eau grâce aux mouvements des bras
+nappe | Grand tissu posé sur la table avant le repas
+neige | Flocons blancs qui recouvrent doucement les toits
+noeud | Entrelacement de lacets qui tient bien fermé
+nuage | Masse cotonneuse qui dérive lentement dans le ciel
+ocean | Immense étendue d'eau salée entre les continents
+olive | Petit fruit du Sud, vert ou noir, riche en huile
+ombre | Zone fraîche dessinée au sol à l'abri du soleil
+oncle | Frère du père ou de la mère dans une famille
+orage | Temps agité mêlant éclairs, tonnerre et forte pluie
+piano | Instrument à touches blanches et noires très connu
+plage | Étendue de sable fin au bord de la mer
+pluie | Fines gouttes qui tombent des nuages gris
+plume | Parure légère qui couvre le corps des oiseaux
+pomme | Fruit croquant du verger, roi des tartes
+reine | Souveraine couronnée ou pièce maîtresse aux échecs
+ruche | Abri construit pour les abeilles et leur miel
+sable | Grains fins de la plage pour bâtir des châteaux
+sapin | Conifère toujours vert que l'on décore en décembre
+savon | Pain parfumé qui mousse pour nettoyer les mains
+singe | Animal malicieux qui bondit de branche en branche
+soeur | Fille qui partage les mêmes parents que nous
+table | Meuble à quatre pieds autour duquel on dîne
+tapis | Tissu épais et doux posé sur le sol d'un salon
+tasse | Petit récipient à anse pour le thé ou le chocolat
+tigre | Grand félin d'Asie au pelage orange rayé de noir
+train | Long convoi de wagons qui glisse sur des rails
+vache | Ruminant paisible des prés qui donne son lait
+verre | Récipient transparent pour servir de l'eau fraîche
+agneau | Petit du mouton à la laine toute douce
+ananas | Fruit tropical à la couronne de feuilles piquantes
+balcon | Petite terrasse en hauteur attachée à une façade
+ballon | Sphère légère gonflée d'air pour jouer dehors
+banane | Fruit jaune courbé que l'on pèle facilement
+bateau | Embarcation qui glisse sur les flots
+beurre | Produit laitier onctueux étalé sur les tartines
+bougie | Cylindre de cire qui brille sur un gâteau d'anniversaire
+cabane | Petit refuge en bois perché dans un arbre
+cadeau | Présent joliment emballé offert avec le sourire
+cahier | Carnet de pages lignées utilisé par les écoliers
+canape | Grand siège confortable où toute la famille s'installe
+canard | Oiseau aquatique au bec plat qui barbote dans l'étang
+cerise | Petit fruit rouge à noyau qui pend souvent par deux
+chaise | Siège à dossier que l'on glisse sous la table
+cheval | Noble animal galopant qui aime les grands espaces
+chevre | Animal agile des montagnes au lait savoureux
+cirque | Spectacle festif de jongleurs et d'acrobates
+citron | Agrume jaune très acide qui relève les plats
+crayon | Outil en bois à mine pour dessiner ou écrire
+dormir | Se reposer les yeux fermés toute la nuit
+etoile | Point scintillant qui brille dans le ciel nocturne
+farine | Fine poudre de blé indispensable au boulanger
+fleuve | Grand cours d'eau qui se jette dans la mer
+fraise | Fruit rouge d'été parsemé de minuscules grains
+gateau | Pâtisserie moelleuse que l'on partage au goûter
+girafe | Mammifère d'Afrique au cou d'une longueur record
+jardin | Terrain fleuri et verdoyant autour d'une maison
+maison | Habitation chaleureuse où l'on se sent chez soi
+miroir | Surface brillante qui renvoie notre propre image
+oiseau | Animal à plumes qui chante dans les branches
+panier | Corbeille en osier portée au bras au marché
+pigeon | Oiseau gris familier des places et des parcs
+poivre | Épice en grains noirs moulue pour relever un plat
+renard | Mammifère rusé au pelage roux et à la queue touffue
+soleil | Astre lumineux qui éclaire et réchauffe la Terre
+tomate | Fruit rouge et juteux, star des salades d'été
+tortue | Reptile calme protégé par sa solide carapace
+tulipe | Fleur printanière en coupe, emblème des Pays-Bas
+valise | Bagage rigide que l'on prépare avant de partir
+violon | Instrument à archet au son aigu tenu sous le menton
+abeille | Insecte travailleur qui butine de fleur en fleur
+abricot | Fruit d'été rond, orangé et velouté, à noyau
+automne | Saison douce où les feuilles prennent des tons dorés
+baleine | Géant paisible des océans au souffle impressionnant
+biscuit | Petit gâteau sec et croquant idéal avec le thé
+chapeau | Couvre-chef élégant qui protège du soleil
+chateau | Grande demeure ancienne flanquée de hautes tours
+colline | Douce élévation de terrain plus basse qu'une montagne
+dauphin | Mammifère marin joueur qui saute hors des vagues
+echarpe | Longue bande de laine enroulée autour du cou
+fenetre | Ouverture vitrée qui laisse entrer la lumière du jour
+fromage | Spécialité laitière affinée très appréciée en France
+guitare | Instrument à six cordes très populaire autour du feu
+manteau | Vêtement chaud et long porté dehors en hiver
+planete | Grand corps céleste qui tourne autour d'une étoile
+poisson | Animal à nageoires qui respire sous l'eau
+riviere | Cours d'eau qui serpente à travers la campagne
+vanille | Gousse parfumée très utilisée dans les desserts
+boussole | Instrument de poche dont l'aiguille indique le nord
+calendrier | Tableau qui affiche tous les jours et mois de l'année
+champignon | Cueilli en sous-bois à l'automne, doté d'un chapeau
+chocolat | Gourmandise brune et fondante fabriquée avec du cacao
+croissant | Viennoiserie dorée et feuilletée en forme de lune
+ecureuil | Petit rongeur agile à queue touffue qui aime les noisettes
+escargot | Petit mollusque lent qui porte sa coquille sur le dos
+grenouille | Petit amphibien vert qui coasse près des étangs
+herisson | Petit mammifère couvert de piquants qui se met en boule
+librairie | Boutique chaleureuse où l'on choisit des ouvrages
+montagne | Grand relief naturel aux sommets souvent enneigés
+papillon | Insecte délicat aux ailes colorées qui butine les fleurs
+parapluie | Accessoire pliable qui garde au sec lors d'une averse
+printemps | Saison fleurie qui suit l'hiver et réveille la nature

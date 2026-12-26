@@ -1,0 +1,263 @@
+# Kruiswoord: Spanish words with our own clues (Westerweel Works), written for Cortibo.
+# Format: "palabra | pista", one per line; words lower case in the game alphabet (public/js/klassiek/letters.js:
+# a-z plus ñ, other accents folded), 4 to 10 letters. Every word is checked against the Spanish list
+# (data/es/dictionary.txt) by tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs
+# Clues: in normal Spanish spelling (with accents), short, plain, never copied from another puzzle;
+# a clue never contains its own word.
+
+agua | Líquido claro esencial para toda la vida
+aire | Gas invisible que respiramos sin cesar
+alto | De gran estatura o muy elevado del suelo
+amor | Sentimiento profundo de afecto y ternura
+arco | Curva de piedra que corona puertas y puentes
+arte | Expresión creativa como pintar o esculpir
+atun | Pez marino muy usado en latas y ensaladas
+aula | Salón donde se reúnen alumnos y docentes
+azul | Color del cielo despejado al mediodía
+baul | Cofre grande para guardar ropa o recuerdos
+baño | Cuarto de la casa con ducha y lavabo
+bebe | Persona recién nacida que duerme en cuna
+beso | Muestra de cariño que se da con los labios
+boca | Parte del rostro con la que hablamos
+boda | Fiesta que celebra una unión matrimonial
+bola | Objeto esférico para jugar a los bolos
+buho | Ave nocturna de grandes ojos y suave ulular
+cafe | Bebida oscura que despierta por la mañana
+caja | Recipiente de cartón para guardar cosas
+cama | Mueble cómodo donde dormimos cada noche
+capa | Prenda sin mangas que llevan los magos
+cara | Parte frontal de la cabeza humana
+casa | Edificio pensado para vivir en familia
+cena | Última comida del día, al caer la noche
+cero | Número redondo que representa la nada
+cima | Punto más elevado de una montaña
+cine | Sala oscura donde se proyectan películas
+coco | Fruta tropical dura con pulpa blanca
+codo | Articulación que une brazo y antebrazo
+copa | Vaso con pie usado en brindis festivos
+coro | Grupo de personas que cantan en armonía
+cubo | Cuerpo geométrico de seis caras iguales
+cuna | Camita con barrotes para el recién nacido
+dedo | Cada una de las cinco puntas de la mano
+diez | Número que sigue al nueve al contar
+doce | Número de meses que tiene un año
+faro | Torre luminosa que guía a los marineros
+flor | Brote colorido y aromático de una planta
+frio | Sensación invernal que pide manta y té
+gato | Mascota felina que ronronea en el sofá
+goma | Útil escolar para borrar trazos de lápiz
+gota | Pequeña porción redonda de un líquido
+gris | Tono intermedio entre blanco y negro
+hilo | Hebra fina usada para coser botones
+hoja | Parte verde del árbol o página de papel
+hora | Medida de tiempo de sesenta minutos
+humo | Nube gris que sube desde una chimenea
+idea | Pensamiento nuevo que surge en la mente
+isla | Pedazo de tierra rodeado de mar
+lago | Gran depósito natural de agua dulce
+lana | Fibra suave que se obtiene de la oveja
+lata | Envase metálico para conservas o refrescos
+leer | Recorrer con la vista un buen libro
+leon | Gran felino africano de espesa melena
+leña | Trozos de madera listos para la chimenea
+lobo | Cánido salvaje que aúlla bajo la luna
+loro | Ave tropical famosa por imitar palabras
+luna | Astro plateado que ilumina la noche
+mago | Artista que hace trucos con chistera
+maiz | Cereal dorado con el que se hacen palomitas
+mano | Parte del cuerpo con la que saludamos
+mapa | Dibujo plano de países, ríos y caminos
+mayo | Quinto mes del calendario anual
+menu | Lista de platos que ofrece un restaurante
+mesa | Mueble con patas donde comemos juntos
+miel | Néctar dulce que elaboran las abejas
+mono | Primate ágil que trepa por las ramas
+nido | Refugio de ramitas donde nacen los pollos
+niño | Persona pequeña en etapa escolar
+nube | Masa de vapor blanco que flota en el cielo
+nudo | Lazo apretado que une dos cabos de cuerda
+nuez | Fruto seco de cáscara dura y forma arrugada
+ocho | Número de patas que tiene una araña
+oido | Sentido que nos permite disfrutar la música
+oler | Percibir aromas con la nariz
+olla | Recipiente hondo para preparar guisos
+once | Número entero que sigue al diez
+pais | Nación con territorio y cultura propios
+pato | Ave acuática de pico ancho y graznido
+pavo | Ave grande habitual en cenas navideñas
+pelo | Conjunto de cabellos que cubre la cabeza
+pera | Fruta jugosa más ancha por abajo
+piel | Capa exterior que envuelve nuestro cuerpo
+pino | Árbol de hojas en aguja y aroma fresco
+piña | Fruta tropical dorada de corona espinosa
+pure | Crema espesa de patatas o verduras cocidas
+raiz | Parte oculta bajo tierra de una planta
+rama | Brazo leñoso que brota del tronco
+rana | Anfibio verde que salta junto al estanque
+rayo | Destello eléctrico que cruza la tormenta
+reir | Expresar alegría con carcajadas
+risa | Sonido alegre que desata un buen chiste
+roca | Piedra grande y sólida de la naturaleza
+rojo | Color vivo de la amapola y la fresa
+ropa | Conjunto de prendas que vestimos a diario
+rosa | Flor aromática con tallo lleno de espinas
+seda | Tejido muy fino y brillante de origen animal
+sofa | Asiento mullido para descansar en el salón
+sopa | Plato caliente de caldo que se toma con cuchara
+taxi | Coche con tarifa que te lleva por la ciudad
+taza | Recipiente con asa para té o café
+tela | Tejido con el que se confeccionan prendas
+tiza | Barrita blanca para escribir en la pizarra
+tren | Medio de transporte que circula sobre rieles
+vaca | Animal de granja que nos da leche fresca
+vaso | Recipiente cilíndrico para servir agua
+vela | Cilindro de cera con mecha para dar luz
+zumo | Jugo natural exprimido de una fruta
+abeja | Insecto rayado que recoge polen y hace miel
+abril | Cuarto mes del año, famoso por sus lluvias
+aguja | Varilla fina con ojo usada para coser
+arbol | Planta alta de tronco leñoso y gran copa
+arena | Polvo de granitos finos que cubre la playa
+arroz | Grano blanco base de la paella y el sushi
+avion | Vehículo con alas que cruza las nubes
+baile | Movimiento alegre del cuerpo al compás
+balon | Esfera hinchable para jugar al fútbol
+barco | Nave grande que surca mares y océanos
+beber | Tragar agua, té o cualquier otro líquido
+boton | Pieza redonda que abrocha una camisa
+brisa | Viento suave y agradable junto al mar
+cabra | Mamífero ágil de monte con barba y cuernos
+cacao | Semilla tropical con la que nace el chocolate
+calle | Vía urbana flanqueada por casas y tiendas
+campo | Terreno abierto de cultivos y praderas
+carta | Mensaje escrito en papel dentro de un sobre
+cielo | Bóveda azul donde flotan nubes y estrellas
+circo | Carpa colorida con malabaristas y payasos
+ducha | Chorro de agua cálida para asearse de pie
+dulce | Sabor propio del azúcar, la miel y el pastel
+enero | Primer mes que inaugura el calendario
+erizo | Pequeño mamífero cubierto de púas
+falda | Prenda que cae desde la cintura
+feliz | Lleno de alegría y bienestar
+fresa | Fruta roja pequeña con semillas por fuera
+fuego | Llamas brillantes que dan luz y calor
+gallo | Ave de cresta roja que canta al amanecer
+globo | Esfera ligera de látex que flota en fiestas
+gorro | Prenda de punto que abriga la cabeza
+hielo | Agua congelada en cubitos transparentes
+hogar | Casa acogedora donde vive una familia
+horno | Aparato de cocina ideal para asar y hacer pan
+huevo | Alimento ovalado con yema y clara
+jabon | Pastilla espumosa para lavarse las manos
+jarra | Recipiente con asa y pico para servir agua
+lapiz | Barrita de grafito en madera para dibujar
+leche | Bebida blanca y nutritiva que da la vaca
+libro | Conjunto de páginas impresas para leer
+limon | Cítrico amarillo de jugo muy ácido
+llave | Pieza dentada de metal que abre cerraduras
+mango | Fruta tropical naranja o asa de una sartén
+manta | Tejido grueso para taparse en el sofá
+melon | Fruta grande de verano y pulpa muy jugosa
+museo | Edificio que exhibe arte e historia
+nadar | Desplazarse por el agua a brazadas
+nariz | Parte del rostro con la que olemos
+nieve | Copos blancos que cubren el invierno
+noche | Tiempo oscuro entre el ocaso y el alba
+oliva | Pequeño fruto verde o negro del que sale aceite
+oreja | Parte externa del oído a cada lado de la cara
+otoño | Estación dorada en la que caen las hojas
+oveja | Animal lanudo que pasta en rebaños
+panda | Oso blanco y negro amante del bambú
+papel | Lámina fina sobre la que escribimos
+pared | Muro vertical que separa habitaciones
+peine | Utensilio con púas para ordenar el cabello
+perro | Fiel mascota que mueve la cola al verte
+piano | Instrumento de teclas blancas y negras
+playa | Orilla de arena donde rompen las olas
+pulpo | Molusco marino inteligente de ocho brazos
+queso | Alimento curado o fresco hecho con leche
+raton | Pequeño roedor gris aficionado al queso
+reloj | Instrumento que marca las horas del día
+rueda | Pieza circular que hace girar un coche
+selva | Bosque tropical denso, húmedo y vibrante
+silla | Asiento individual con respaldo y patas
+soñar | Imaginar historias mientras dormimos
+techo | Superficie superior que cierra un cuarto
+tigre | Gran felino naranja con rayas oscuras
+torre | Construcción alta y estrecha con vistas
+verde | Color fresco de la hierba y los bosques
+volar | Surcar el aire como hacen las aves
+zorro | Mamífero astuto de pelaje rojizo y cola espesa
+abrigo | Prenda larga y cálida para días de invierno
+aceite | Líquido dorado de cocina que viene de la oliva
+aguila | Gran ave rapaz de vista extraordinaria
+anillo | Aro metálico que se lleva en el dedo
+azucar | Polvo blanco y dulce para postres y café
+balcon | Plataforma con barandilla que da al exterior
+bosque | Extensión amplia poblada de muchos árboles
+cabaña | Casita rústica de madera en el campo
+cabeza | Parte superior del cuerpo que aloja la mente
+camara | Aparato que captura fotos y vídeos
+camisa | Prenda con cuello y botones para el torso
+canela | Especia dulce y aromática de corteza marrón
+cesped | Alfombra verde de hierba corta en un jardín
+conejo | Mamífero suave de orejas largas y saltos
+delfin | Mamífero marino simpático que salta las olas
+escoba | Palo con cerdas para barrer el suelo
+espejo | Cristal pulido que devuelve tu reflejo
+flauta | Instrumento tubular de viento y sonido dulce
+granja | Finca rural con huertos y animales domésticos
+harina | Polvo fino de trigo para amasar pan
+helado | Postre frío y cremoso en cucurucho o tarrina
+jardin | Espacio verde con flores junto a una casa
+jirafa | Animal africano de cuello altísimo y manchas
+lluvia | Agua que cae del cielo en forma de gotas
+madera | Material noble obtenido del tronco de árboles
+maleta | Equipaje rígido o con ruedas para viajar
+molino | Torre con aspas movidas por el viento
+musica | Arte de combinar melodías, ritmos y sonidos
+nevera | Electrodoméstico que mantiene fríos los víveres
+oceano | Enorme masa de agua salada entre continentes
+paella | Plato típico valenciano de arroz y azafrán
+paloma | Ave urbana de arrullo suave, símbolo de paz
+pelota | Esfera elástica que bota en muchos juegos
+puente | Estructura que une las dos orillas de un río
+regalo | Obsequio envuelto para celebrar una ocasión
+sandia | Fruta grande de piel verde y pulpa roja
+sarten | Utensilio plano con mango para freír
+tambor | Instrumento de percusión golpeado con baquetas
+tomate | Fruto rojo jugoso, alma del gazpacho y salsas
+violin | Instrumento de cuatro cuerdas tocado con arco
+volcan | Montaña con cráter que puede expulsar lava
+ajedrez | Juego clásico de estrategia con reyes y torres
+ardilla | Roedor ágil de cola peluda que guarda bellotas
+ballena | Gigantesco mamífero marino que respira aire
+brujula | Aguja imantada que señala siempre el norte
+bufanda | Tira de lana suave que abriga el cuello
+caballo | Animal veloz y noble que galopa por prados
+caracol | Pequeño molusco lento que lleva su casa a cuestas
+cebolla | Bulbo de cocina en capas que hace llorar
+cuchara | Cubierto cóncavo ideal para tomar sopa
+galleta | Dulce horneado crujiente para acompañar el té
+hormiga | Insecto pequeño y laborioso que vive en colonias
+manzana | Fruta crujiente que puede ser roja, verde o amarilla
+mochila | Bolsa con dos correas para cargar a la espalda
+montaña | Gran elevación natural del terreno con cumbre
+naranja | Cítrico redondo y dulce o color entre rojo y amarillo
+planeta | Astro esférico que gira alrededor de una estrella
+tortuga | Reptil tranquilo protegido por su caparazón
+ventana | Abertura con cristal que deja entrar luz al cuarto
+almohada | Cojín blando donde apoyamos la cabeza al dormir
+castillo | Fortaleza antigua de piedra con torres y murallas
+elefante | Mamífero terrestre gigante de trompa larga
+estrella | Punto brillante que titila en el cielo nocturno
+guitarra | Instrumento musical de seis cuerdas muy popular
+mariposa | Insecto ligero de alas pintadas de mil colores
+paraguas | Bastón con tela plegable que protege de la lluvia
+bicicleta | Vehículo de dos ruedas movido a pedales
+chocolate | Dulce irresistible elaborado a partir del cacao
+horizonte | Línea lejana donde parecen juntarse cielo y tierra
+primavera | Estación florida que sigue al invierno
+biblioteca | Lugar tranquilo lleno de libros para consultar
+cumpleaños | Fiesta anual para celebrar el día en que naciste
+telescopio | Instrumento óptico para observar astros lejanos

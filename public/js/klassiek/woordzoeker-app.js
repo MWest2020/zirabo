@@ -12,7 +12,7 @@ import { makeRng } from './rng.js';
 import {
   $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl,
 } from './shell.js';
-import { msg, tx, word } from './lang.js';
+import { msg, tx, word, lang, MORE } from './lang.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'woordzoeker';
@@ -34,6 +34,14 @@ const st = {
 /** The flag for the classic ending (a solution word in the letters left over). */
 const SOLUTION_FLAG = 'woordzoeker-oplossing';
 
+
+/**
+ * The themes' language: German, French and Spanish pages (flag taal-defres) play their own themes
+ * (data/woordzoeker/<lang>.txt); Dutch and English pages the Dutch ones, as before.
+ */
+const wsLang = () => (MORE.includes(lang()) ? lang() : 'nl');
+/** Progress per themes' language: the Dutch key as before; German, French and Spanish their own (woordzoeker-de ...). */
+const progressGame = () => (wsLang() === 'nl' ? GAME : `${GAME}-${wsLang()}`);
 async function boot() {
   const ctx = await startPage({ game: GAME, levels: WS_SIZE_IDS, defaultLevel: 'middel' });
   if (!ctx) return;
@@ -49,36 +57,42 @@ async function boot() {
     ctx.level = offered.at(-1);
     const p = ctx.pick;
     history.replaceState(history.state, '', puzzleUrl(GAME, ctx.level, p.kind === 'archive' ? { date: p.date } : p.kind === 'extra' ? { seed: p.seed } : {}) + location.hash);
-    note = tx(`${LABELS[was]} past niet op een telefoon: deze puzzel in ${LABELS[ctx.level]}.`,
-      `${word(LABELS[was])} does not fit a phone: this puzzle in ${word(LABELS[ctx.level])}.`);
+    note = msg('{was} past niet op een telefoon: deze puzzel in {level}.', { was: word(LABELS[was]), level: word(LABELS[ctx.level]) });
   }
   let themes;
   try {
-    ({ themes } = await loadJson('/klassiek/woordzoeker/thema-nl.json'));
+    ({ themes } = await loadJson(`/klassiek/woordzoeker/thema-${wsLang()}.json`));
   } catch {
     $('status').textContent = 'De woordenlijst kon niet laden. Herlaad de pagina.';
     return;
   }
-  const theme = ctx.pick.kind === 'extra'
+  let theme = ctx.pick.kind === 'extra'
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
   // The grid's shape follows the screen (wordsearch.js wsShape: nine letters across on a phone, so they stay
   // readable); a puzzle already begun keeps the shape it was begun in, also after turning the phone.
-  const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  const saved = loadProgress(progressGame(), ctx.level, ctx.pick.id);
   const shape = shapeFor(ctx.level, saved);
-  st.puzzle = makePuzzle(ctx, theme, shape);
+  // a theme that cannot fill this shape (the tests check every theme, shape and many seeds) never leaves the
+  // page without a puzzle: the next theme takes over
+  for (let k = 0, at = themes.indexOf(theme); ; k++) {
+    try { st.puzzle = makePuzzle(ctx, theme, shape); break; } catch (e) {
+      if (k + 1 >= themes.length) throw e;
+      theme = themes[(at + k + 1) % themes.length];
+    }
+  }
   st.shape = shape.shape;
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
-  $('meta').append(...(title ? [`${title} · `] : []), `${msg('Thema')}: `, h('span', { lang: 'nl' }, theme.title));
+  $('meta').append(...(title ? [`${title} · `] : []), `${msg('Thema')}: `, h('span', { lang: wsLang() }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
   const words = new Set(st.puzzle.words.map((w) => w.word));
   if (saved && Array.isArray(saved.found)) for (const w of saved.found) if (words.has(w)) st.found.add(w);
   if (st.puzzle.solution && st.found.size === words.size && (saved?.sol === 'solved' || saved?.sol === 'shown')) st.sol = saved.sol;
-  const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
+  const done = ctx.pick.kind === 'extra' ? null : doneEntry(progressGame(), ctx.level, ctx.pick.id);
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
 
   drawGrid();
@@ -105,7 +119,7 @@ async function boot() {
  * the tests never saw happen) the grid with filler letters, as before.
  */
 function makePuzzle(ctx, theme, shape) {
-  const base = { words: theme.words, rows: shape.rows, cols: shape.cols, seed: ctx.pick.seed, theme: theme.id, dirs: shape.dirs };
+  const base = { words: theme.words, rows: shape.rows, cols: shape.cols, seed: ctx.pick.seed, theme: theme.id, dirs: shape.dirs, lang: wsLang() };
   if (shape.solution && theme.solutions?.length && flagOn(ctx.cfg, SOLUTION_FLAG, ctx.host)) {
     try {
       return generateWithSolution({ ...base, solutions: theme.solutions, min: shape.words, range: shape.solution });
@@ -164,7 +178,7 @@ function drawWords() {
   for (const p of st.puzzle.words) {
     const found = st.found.has(p.word);
     // the words are Dutch: read with a Dutch voice on an English page
-    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: 'nl' }, p.word.toLowerCase()),
+    list.append(h('li', { class: found ? 'found' : '', 'data-word': p.word }, h('span', { lang: wsLang() }, p.word.toLowerCase()),
       found ? h('span', { class: 'sr-only' }, msg(' (gevonden)')) : null));
   }
 }
@@ -314,7 +328,7 @@ function finish(ms, fresh) {
   st.watch.stop();
   $('timer').textContent = formatTime(ms);
   const { ctx } = st;
-  if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  if (fresh && ctx.pick.kind !== 'extra') markDone(progressGame(), ctx.level, ctx.pick.id, ms);
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
@@ -344,9 +358,9 @@ function askSolution() {
   box.hidden = false;
   $('solutionPattern').replaceChildren(...pattern(st.puzzle.solution));
   $('solutionInput').maxLength = st.puzzle.solution.length + 8;
-  $('solutionInput').setAttribute('aria-label', tx(
-    `Oplossing, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'woorden' : 'woord'}`,
-    `Solution, ${solutionLetters(st.puzzle.solution).length} letters, ${st.puzzle.solution.split(' ').length} ${st.puzzle.solution.includes(' ') ? 'words' : 'word'}`));
+  $('solutionInput').setAttribute('aria-label', msg('Oplossing, {n} letters, {w} {w|woord|woorden}', {
+    n: solutionLetters(st.puzzle.solution, wsLang()).length, w: st.puzzle.solution.split(' ').length,
+  }));
   status(msg('Alle woorden gevonden. De letters die over zijn vormen de oplossing.'));
   persist();
 }
@@ -375,8 +389,8 @@ function bindSolution() {
     e.preventDefault();
     if (box.dataset.done) return;
     const typed = $('solutionInput').value;
-    if (!solutionLetters(typed)) return;
-    if (!solutionMatches(typed, st.puzzle.solution)) {
+    if (!solutionLetters(typed, wsLang())) return;
+    if (!solutionMatches(typed, st.puzzle.solution, wsLang())) {
       status(msg('Dat is het nog niet. Lees de lichte letters van links naar rechts, rij voor rij.'));
       $('solutionInput').select();
       return;
@@ -396,7 +410,7 @@ function status(text) { $('status').textContent = text; }
 function persist() {
   const { ctx } = st;
   if (!ctx || !st.puzzle) return;
-  saveProgress(GAME, ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape, ...(st.puzzle.solution ? { sol: st.sol } : {}) });
+  saveProgress(progressGame(), ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape, ...(st.puzzle.solution ? { sol: st.sol } : {}) });
 }
 
 boot();

@@ -1,0 +1,953 @@
+# Woordzoeker: German word lists by theme. Our own lists (Westerweel Works), written for Cortibo;
+# every word is checked against the German list (data/de/dictionary.txt) by tests/unit/wordsearch.test.mjs.
+# Format: "## <id> | <title>" starts a theme (title in normal German spelling), then one word per line
+# (lower case in the game alphabet of public/js/klassiek/letters.js: a-z plus ä ö ü, ß written ss).
+# Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses spell a word
+# or a short phrase): lower case words in the same alphabet with single spaces, 5-22 letters; the grid takes one
+# with as many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
+
+## keuken | In der Küche
+herd
+ofen
+topf
+pfanne
+messer
+gabel
+löffel
+teller
+tasse
+becher
+kanne
+schüssel
+deckel
+sieb
+reibe
+waage
+mixer
+toaster
+spüle
+schürze
+lappen
+teig
+mehl
+salz
+zucker
+pfeffer
+butter
+milch
+käse
+brot
+suppe
+sosse
+rezept
+gewürz
+kelle
+brett
+flasche
+krug
+= kochen
+= backen
+= mahlzeit
+= genuss
+= es duftet
+= abendbrot
+= guten appetit
+= frisch gekocht
+= heisse suppe
+= lecker kochen
+= warmer kuchen
+= kuchen backen
+= feines rezept
+= tisch gedeckt
+= essen ist fertig
+= frisches brot backen
+= gemütlich zusammen essen
+= kochen macht freude
+= liebe geht durch den magen
+= mit liebe zubereitet
+
+## tuin | Im Garten
+rasen
+beet
+blume
+rose
+tulpe
+hecke
+zaun
+teich
+laube
+bank
+erde
+mulch
+kompost
+spaten
+harke
+rechen
+schaufel
+schere
+schlauch
+kanne
+eimer
+topf
+samen
+zwiebel
+strauch
+busch
+kraut
+unkraut
+wiese
+terrasse
+biene
+hummel
+schnecke
+wurm
+obstbaum
+ernte
+blüte
+ranke
+= gärtnern
+= giessen
+= pflanzen
+= sommertag
+= gartentor
+= grünzeug
+= blumen giessen
+= rasen mähen
+= grüner daumen
+= bunte blumen
+= duftende rosen
+= kräuter ernten
+= frische luft
+= sonne tanken
+= ruhige oase
+= bienen summen leise
+= alles blüht und grünt
+= eigene ernte geniessen
+= kaffee auf der terrasse
+= entspannen im grünen
+
+## weer | Das Wetter
+sonne
+regen
+wind
+sturm
+wolke
+nebel
+schnee
+hagel
+frost
+blitz
+donner
+gewitter
+schauer
+hitze
+kälte
+wärme
+brise
+orkan
+flaute
+glatteis
+dürre
+flut
+klima
+himmel
+luft
+pfütze
+grad
+front
+regenbogen
+barometer
+schwüle
+niesel
+tropfen
+flocke
+strahl
+wetter
+monsun
+= sonnig
+= windig
+= bewölkt
+= tauwetter
+= kaltfront
+= warmfront
+= platzregen
+= blauer himmel
+= klarer himmel
+= milde brise
+= frischer schnee
+= dichter nebel
+= starker wind
+= warme strahlen
+= regen bringt segen
+= nach regen folgt sonne
+= wolken ziehen vorüber
+= heute bleibt es trocken
+= schirm nicht vergessen
+= schönes wetter draussen
+
+## muziek | Musik
+klavier
+gitarre
+geige
+flöte
+trompete
+trommel
+harfe
+cello
+orgel
+saxofon
+klarinette
+posaune
+tuba
+fagott
+oboe
+pauke
+becken
+note
+takt
+klang
+melodie
+rhythmus
+akkord
+chor
+lied
+oper
+konzert
+orchester
+dirigent
+sänger
+stimme
+saite
+taste
+bogen
+tempo
+bass
+solo
+duett
+= singen
+= zugabe
+= applaus
+= harmonie
+= ohrwurm
+= tonleiter
+= reiner klang
+= lauter beifall
+= sanfte klänge
+= schöne melodie
+= takt halten
+= voller klang
+= klavier spielen
+= im chor singen
+= musik hören
+= hoher gesang
+= musik verbindet alle
+= musik liegt in der luft
+= gemeinsam musizieren
+= im richtigen rhythmus
+= ein lied auf den lippen
+
+## sport | Sport
+fussball
+tennis
+handball
+golf
+judo
+turnen
+rudern
+segeln
+laufen
+schwimmen
+radfahren
+hockey
+fechten
+klettern
+ball
+netz
+schläger
+trikot
+stadion
+halle
+bahn
+feld
+team
+verein
+trainer
+spieler
+torwart
+pokal
+medaille
+sieg
+punkt
+runde
+sprint
+sprung
+wurf
+ziel
+start
+= fairplay
+= halbzeit
+= endspurt
+= teamgeist
+= abpfiff
+= gut trainiert
+= fit bleiben
+= sport macht fit
+= schnelle runde
+= fairer kampf
+= neuer rekord
+= weiter sprung
+= starker wurf
+= tor geschossen
+= volle ausdauer
+= gemeinsam siegen
+= dabei sein ist alles
+= bewegung hält gesund
+= immer am ball bleiben
+= auf die plätze fertig los
+= mit voller kraft voraus
+
+## gereedschap | Werkzeug
+hammer
+säge
+zange
+bohrer
+feile
+hobel
+meissel
+beil
+spachtel
+kelle
+pinsel
+rolle
+leiter
+nagel
+schraube
+mutter
+dübel
+bolzen
+klammer
+zwinge
+schlüssel
+messer
+schere
+lineal
+zollstock
+massband
+winkel
+schleifer
+lötkolben
+werkbank
+koffer
+kiste
+kleber
+leim
+draht
+kabel
+akku
+= bohren
+= hämmern
+= werkeln
+= basteln
+= werkstatt
+= handwerk
+= selber machen
+= saubere arbeit
+= holz schleifen
+= genau gemessen
+= gerade sägen
+= kleine reparatur
+= wand streichen
+= gutes handwerk
+= frisch gestrichen
+= gutes werkzeug hilft
+= selbst ist der handwerker
+= alles wieder repariert
+
+## kleding | Kleidung
+hose
+hemd
+kleid
+rock
+jacke
+mantel
+pullover
+bluse
+weste
+anzug
+sakko
+jeans
+schuh
+stiefel
+sandale
+socke
+strumpf
+mütze
+kappe
+schal
+gürtel
+krawatte
+fliege
+handschuh
+pyjama
+badehose
+trikot
+schürze
+kragen
+ärmel
+knopf
+tasche
+saum
+stoff
+wolle
+seide
+leinen
+baumwolle
+= modisch
+= bequem
+= schick
+= passform
+= garderobe
+= anziehen
+= warmer mantel
+= guter schnitt
+= weiche wolle
+= frische wäsche
+= bunte farben
+= feiner stoff
+= schicke mode
+= sitzt perfekt
+= wie angegossen
+= leichter schal
+= kleider machen leute
+= alles frisch gebügelt
+= bequem und zeitlos schön
+= neue schuhe einlaufen
+
+## vogels | Vögel
+amsel
+drossel
+fink
+star
+meise
+spatz
+schwalbe
+lerche
+specht
+kuckuck
+krähe
+rabe
+elster
+taube
+möwe
+ente
+gans
+schwan
+storch
+reiher
+kranich
+adler
+falke
+habicht
+bussard
+eule
+kauz
+pfau
+fasan
+huhn
+hahn
+papagei
+pinguin
+feder
+flügel
+schnabel
+nest
+= gefieder
+= vogelzug
+= singvogel
+= brutzeit
+= nestbau
+= fliegen
+= frei wie ein vogel
+= hoch am himmel
+= buntes gefieder
+= leises zwitschern
+= weiter flug
+= zugvögel ziehen
+= vögel beobachten
+= der frühe vogel singt
+= vögel ziehen nach süden
+= hoch über den wolken
+= der specht klopft
+= schwalben im sommer
+= amsel und drossel
+
+## bomen | Bäume und Pflanzen
+eiche
+buche
+birke
+linde
+ahorn
+tanne
+fichte
+kiefer
+lärche
+weide
+pappel
+erle
+esche
+kastanie
+palme
+eibe
+ulme
+farn
+moos
+efeu
+klee
+schilf
+bambus
+kaktus
+lilie
+nelke
+mohn
+lavendel
+distel
+heide
+stamm
+rinde
+wurzel
+zweig
+blatt
+knospe
+krone
+nadel
+= laubbaum
+= nadelbaum
+= grünland
+= wachsen
+= blühen
+= baumkrone
+= starke wurzeln
+= frisches laub
+= buntes herbstlaub
+= tiefe wurzeln
+= zarte knospen
+= grüne natur
+= alte eichen
+= hohe tannen
+= blühende wiesen
+= schatten spenden
+= blätter rauschen leise
+= natur in voller blüte
+= tiefe wurzeln schlagen
+= frühling weckt knospen
+
+## beroepen | Berufe
+arzt
+lehrer
+bäcker
+koch
+maler
+tischler
+schreiner
+maurer
+schmied
+schneider
+friseur
+gärtner
+bauer
+förster
+fischer
+pilot
+kapitän
+fahrer
+polizist
+richter
+anwalt
+notar
+apotheker
+pfleger
+zahnarzt
+tierarzt
+optiker
+metzger
+kellner
+verkäufer
+kaufmann
+architekt
+ingenieur
+elektriker
+klempner
+dachdecker
+florist
+autor
+= berufung
+= fachkraft
+= lehrzeit
+= meister
+= karriere
+= traumjob
+= gute arbeit
+= fleissige hände
+= voller einsatz
+= echter profi
+= berufswahl
+= ausbildung
+= feierabend
+= hand in hand
+= treuer kunde
+= kluge beratung
+= starke leistung
+= arbeit macht freude
+= übung macht den meister
+= seinen traumberuf leben
+= mit herz und verstand
+= jeder beruf ist wichtig
+
+## reizen | Auf Reisen
+koffer
+rucksack
+ticket
+pass
+visum
+hotel
+zimmer
+zelt
+flugzeug
+bahnhof
+flughafen
+fähre
+schiff
+auto
+bahn
+strasse
+karte
+kompass
+kamera
+foto
+souvenir
+postkarte
+urlaub
+ausflug
+tour
+route
+ziel
+grenze
+zoll
+gepäck
+abflug
+ankunft
+abfahrt
+hafen
+insel
+küste
+ferne
+= fernweh
+= reiselust
+= unterwegs
+= abenteuer
+= weltreise
+= aufbruch
+= gute heimreise
+= koffer packen
+= neue länder
+= weite reisen
+= sonnige tage
+= schöne aussicht
+= freie fahrt
+= ferne ziele
+= rundreise planen
+= reisen bildet den geist
+= die ganze welt entdecken
+= einfach mal abschalten
+
+## zee | Meer und Strand
+meer
+strand
+sand
+welle
+düne
+küste
+bucht
+insel
+klippe
+riff
+ebbe
+flut
+gezeiten
+brandung
+gischt
+salz
+alge
+tang
+muschel
+krabbe
+krebs
+seestern
+qualle
+fisch
+delfin
+robbe
+möwe
+leuchtturm
+strandkorb
+schirm
+handtuch
+liege
+badehose
+bikini
+eimer
+schaufel
+boot
+anker
+= seeluft
+= sandburg
+= horizont
+= nordsee
+= warmer sand
+= frische seeluft
+= muscheln suchen
+= klares wasser
+= hohe wellen
+= salzige luft
+= weite küste
+= barfuss im sand
+= den wellen lauschen
+= sandburgen am strand
+= sonne meer und strand
+= blick auf den horizont
+= ebbe und flut
+= wellen rauschen
+= segeln im wind
+
+## huis | Im Haus
+zimmer
+flur
+küche
+keller
+dach
+balkon
+treppe
+haustür
+fenster
+wand
+decke
+boden
+teppich
+vorhang
+sofa
+sessel
+tisch
+stuhl
+schrank
+regal
+kommode
+bett
+kissen
+lampe
+spiegel
+bild
+wanduhr
+heizung
+kamin
+dusche
+wanne
+hocker
+klingel
+schloss
+schlüssel
+steckdose
+schalter
+garage
+= zuhause
+= daheim
+= wohnlich
+= gemütlich
+= heimelig
+= einzug
+= eigenes heim
+= trautes heim
+= eigene vier wände
+= warmes zuhause
+= wohnzimmer
+= schöner wohnen
+= gute nachbarn
+= kaminfeuer
+= helles zimmer
+= daheim ist es am schönsten
+= herzlich willkommen
+= ein dach über dem kopf
+
+## kantoor | Im Büro
+computer
+laptop
+monitor
+tastatur
+maus
+drucker
+scanner
+telefon
+ordner
+mappe
+akte
+papier
+block
+notiz
+stift
+bleistift
+marker
+lineal
+schere
+locher
+hefter
+klammer
+stempel
+kalender
+termin
+post
+brief
+umschlag
+bericht
+vertrag
+rechnung
+projekt
+sitzung
+kollege
+chef
+pause
+kaffee
+bürostuhl
+= teamwork
+= zeitplan
+= protokoll
+= vorgang
+= abteilung
+= wichtiger termin
+= klare absprache
+= gute kollegen
+= pünktlich fertig
+= neue aufgabe
+= alles erledigt
+= besser planen
+= gemeinsam zum erfolg
+= verdienter feierabend
+= gute idee
+= kurze pause
+= akten ordnen
+= briefe schreiben
+= ruhiger arbeitstag
+= kaffee am morgen
+
+## groente | Obst und Gemüse
+apfel
+birne
+banane
+orange
+zitrone
+traube
+kirsche
+pflaume
+pfirsich
+aprikose
+erdbeere
+himbeere
+brombeere
+melone
+ananas
+mango
+feige
+tomate
+gurke
+paprika
+möhre
+karotte
+kartoffel
+zwiebel
+knoblauch
+salat
+spinat
+kohl
+brokkoli
+lauch
+sellerie
+bohne
+erbse
+kürbis
+zucchini
+spargel
+radieschen
+= vitamine
+= erntefest
+= rohkost
+= obstsalat
+= obstkorb
+= knackig
+= frisch geerntet
+= süsse früchte
+= bunter salat
+= reife äpfel
+= gesunde kost
+= voller geschmack
+= knackiges gemüse
+= direkt vom feld
+= saftige birnen
+= farbenfroh
+= gesund und voller kraft
+= bunte vielfalt der natur
+= täglich frische vitamine
+
+## bos | Im Wald
+wald
+baum
+pfad
+lichtung
+dickicht
+forst
+förster
+hochsitz
+holz
+stumpf
+laub
+moos
+farn
+pilz
+steinpilz
+beere
+blaubeere
+zapfen
+eichel
+buchecker
+harz
+bach
+quelle
+hirsch
+fuchs
+dachs
+hase
+igel
+wolf
+marder
+luchs
+eule
+specht
+ameise
+käfer
+spur
+geweih
+schatten
+= waldrand
+= laubwald
+= nadelwald
+= stille
+= wandern
+= pilze sammeln
+= tiefe stille
+= würzige luft
+= weiches moos
+= klare quelle
+= ruhige lichtung
+= kühler schatten
+= spuren lesen
+= tiere beobachten
+= durch den wald wandern
+= ruhe in der natur finden
+= leises rauschen der bäume

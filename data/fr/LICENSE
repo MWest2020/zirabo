@@ -1,0 +1,9 @@
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+The files in this folder (targets.txt, dictionary.txt) are derived from the Grammalecte "Lexique des
+formes fléchies du français" v7.7 by Olivier R. and the Dicollecte contributors (https://grammalecte.net,
+MPL 2.0) by generator/wordlists.mjs and generator/wordlists-more.mjs, and are covered by the MPL 2.0
+too, as are the site files built from them (public/klassiek/groeiwoord/fr.json,
+public/klassiek/woordraden/fr-*.json). Every change to them is published in this repository.
+See data/LICENSES.md.

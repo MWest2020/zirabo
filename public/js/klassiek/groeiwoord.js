@@ -11,7 +11,7 @@ import { makeRng, hashString } from './rng.js';
 export const GW_LEVELS = { '4-7': [4, 7], '4-8': [4, 8], '5-9': [5, 9] };
 export const GROEIWOORD_LEVELS = Object.keys(GW_LEVELS);
 export const GROEIWOORD_LABELS = { '4-7': '4 tot 7', '4-8': '4 tot 8', '5-9': '5 tot 9' };
-export const GW_LANGS = ['nl', 'en'];
+export const GW_LANGS = ['nl', 'en', 'de', 'fr', 'es'];
 
 /** A word's letters in order: two words with the same key are anagrams. */
 export const keyOf = (w) => [...w].sort().join('');

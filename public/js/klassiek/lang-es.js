@@ -202,7 +202,7 @@ export default {
   'Horizontaal': 'Horizontales',
   'Verticaal': 'Verticales',
   'Kruiswoord heeft JavaScript nodig.': 'Crucigrama necesita JavaScript.',
-  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'Cada día un crucigrama con definiciones propias, en neerlandés o en inglés.',
+  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'Cada día, un crucigrama con definiciones propias.',
   'Alles wat er staat, klopt.': 'Todo lo que has escrito es correcto.',
   'Dit woord klopt al.': 'Esta palabra ya está bien.',
   'Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.': 'Está todo relleno, pero aún hay un error. Prueba Comprobar.',
@@ -217,9 +217,9 @@ export default {
   '(rond)': '(redondo)',
   'zit er niet in': 'no está',
   '(streep)': '(tachado)',
-  'Raad': 'Probar',
+  'Raad': 'OK', // the key is narrow: 'Probar' spilled out on a desktop
   'Woordraden heeft JavaScript nodig.': 'Adivina la palabra necesita JavaScript.',
-  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Cada día una palabra que adivinar en seis intentos, en neerlandés o en inglés.',
+  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Cada día, una palabra que adivinar en seis intentos.',
   'Schenken · Cortibo': 'Trasvasar · Cortibo',
   'Tik een buis en dan een andere: de bovenste laagjes van één kleur gaan erheen, op een lege buis of op dezelfde kleur. Klaar als elke buis één kleur heeft.': 'Toca un tubo y luego otro: las capas de arriba del mismo color pasan al otro, a un tubo vacío o sobre ese mismo color. Termina cuando cada tubo tiene un solo color.',
   'Buizen. Pijltjes kiezen een buis, Enter of spatie pakt of giet, cijfers kiezen buis 1 tot 10.': 'Tubos. Las flechas eligen un tubo, Intro o espacio coge o vierte, las cifras eligen los tubos del 1 al 10.',
@@ -625,7 +625,7 @@ export default {
   'Geraden': 'Adivinada',
   'Niet geraden': 'No adivinada',
   'Het woord': 'La palabra',
-  'Thema': 'Tema (palabras en neerlandés)',
+  'Thema': 'Tema',
   '{size} van {size2} woorden gevonden.': '{size} de {size2} palabras encontradas.',
   'Letterrooster van {rows} rijen en {cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.': 'Cuadrícula de letras de {rows} filas y {cols} columnas. Arrastra de la primera a la última letra de una palabra, o toca las dos. Con el teclado: flechas, Intro en la primera y en la última letra.',
   '{v}, rij {v2}, kolom {v3}': '{v}, fila {v2}, columna {v3}',
@@ -743,6 +743,10 @@ export default {
   'Dagpuzzel Logigram': 'Reto del día: Cuadrícula lógica',
   'Aanwijzingen': 'Pistas',
   'Auto-kruisjes': 'Cruces automáticas',
+  // the games of words in German, French and Spanish (26 Dec 2026; first drafts by agy, reviewed)
+  '{was} past niet op een telefoon: deze puzzel in {level}.': '{was} no cabe en un móvil: este puzle en {level}.',
+  'Oplossing, {n} letters, {w} {w|woord|woorden}': 'Solución, {n} letras, {w} {w|palabra|palabras}',
+  'Poging {n}': 'Intento {n}',
 };
 
 export const HOWTO = {

@@ -202,7 +202,7 @@ export default {
   'Horizontaal': 'Horizontal',
   'Verticaal': 'Vertical',
   'Kruiswoord heeft JavaScript nodig.': 'Les mots croisés nécessitent JavaScript.',
-  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'Des mots croisés avec nos propres définitions, en néerlandais ou en anglais.',
+  'Elke dag een kruiswoordpuzzel met eigen omschrijvingen, in het Nederlands of het Engels.': 'Chaque jour, des mots croisés avec nos propres définitions.',
   'Alles wat er staat, klopt.': 'Tout ce qui est rempli est juste.',
   'Dit woord klopt al.': 'Ce mot est déjà juste.',
   'Alles is ingevuld, maar er zit nog een fout in. Controleer helpt.': 'Tout est rempli, mais il reste une erreur. Essayez Vérifier.',
@@ -217,9 +217,9 @@ export default {
   '(rond)': '(rond)',
   'zit er niet in': 'pas dans le mot',
   '(streep)': '(barré)',
-  'Raad': 'Valider',
+  'Raad': 'OK', // the key is narrow: 'Valider' spilled out on a desktop
   'Woordraden heeft JavaScript nodig.': 'Mot mystère nécessite JavaScript.',
-  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Un mot à deviner en six essais, en néerlandais ou en anglais.',
+  'Elke dag een woord om te raden in zes beurten, in het Nederlands of het Engels.': 'Chaque jour, un mot à deviner en six essais.',
   'Schenken · Cortibo': 'Transvaser · Cortibo',
   'Tik een buis en dan een andere: de bovenste laagjes van één kleur gaan erheen, op een lege buis of op dezelfde kleur. Klaar als elke buis één kleur heeft.': 'Touchez un tube, puis un autre : les couches du dessus d’une même couleur s’y versent, dans un tube vide ou sur la même couleur. C’est fini quand chaque tube n’a qu’une couleur.',
   'Buizen. Pijltjes kiezen een buis, Enter of spatie pakt of giet, cijfers kiezen buis 1 tot 10.': 'Tubes. Les flèches choisissent un tube, Entrée ou Espace prend ou verse, les chiffres choisissent les tubes 1 à 10.',
@@ -625,7 +625,7 @@ export default {
   'Geraden': 'Trouvé',
   'Niet geraden': 'Non trouvé',
   'Het woord': 'Le mot',
-  'Thema': 'Thème (mots en néerlandais)',
+  'Thema': 'Thème',
   '{size} van {size2} woorden gevonden.': '{size} mots trouvés sur {size2}.',
   'Letterrooster van {rows} rijen en {cols} kolommen. Sleep van de eerste naar de laatste letter van een woord, of tik op beide. Met het toetsenbord: pijltjes, Enter op de eerste en op de laatste letter.': 'Grille de lettres, {rows} lignes sur {cols} colonnes. Faites glisser de la première à la dernière lettre d’un mot, ou touchez les deux. Au clavier : flèches, Entrée sur la première puis sur la dernière lettre.',
   '{v}, rij {v2}, kolom {v3}': '{v}, ligne {v2}, colonne {v3}',
@@ -743,6 +743,10 @@ export default {
   'Dagpuzzel Logigram': 'Défi du jour : Logigramme',
   'Aanwijzingen': 'Indices',
   'Auto-kruisjes': 'Croix auto',
+  // the games of words in German, French and Spanish (26 Dec 2026; first drafts by agy, reviewed)
+  '{was} past niet op een telefoon: deze puzzel in {level}.': '{was} ne tient pas sur un téléphone : cette grille en {level}.',
+  'Oplossing, {n} letters, {w} {w|woord|woorden}': 'Solution, {n} lettres, {w} {w|mot|mots}',
+  'Poging {n}': 'Essai {n}',
 };
 
 export const HOWTO = {
