@@ -9,15 +9,15 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Achttien puzzels en spellen, Nederlands en Engels. Geen reclame, geen account.
+Achttien puzzels en spellen in vijf talen. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: achttien rustige puzzels en spellen in één app, in het Nederlands en het Engels.
+Cortibo: achttien rustige puzzels en spellen in één app, in het Nederlands, Engels, Duits, Frans en Spaans (Honeybomb in het Nederlands en het Engels).
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
-thema, woorden in acht richtingen (Nederlandse woorden); op Klein en Middel vormen de letters die
+thema, woorden in acht richtingen (Nederlandse woorden; in het Duits, Frans en Spaans eigen woorden); op Klein en Middel vormen de letters die
 overblijven een oplossingswoord. Kruiswoord: een kruiswoordpuzzel met onze eigen omschrijvingen.
 Woordraden: raad het woord in zes beurten. Groeiwoord: elke trede dezelfde letters plus één nieuwe, tot
 een woord van zeven, acht of negen letters.

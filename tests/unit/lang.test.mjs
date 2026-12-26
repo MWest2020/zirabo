@@ -200,11 +200,12 @@ test('every visible word of every Cortibo page has its English (EN in lang.js)',
   assert.deepEqual(missing, []);
 });
 
-test('the flags: taal-en on, taal-defres on a preview only; every page starts its language after the config', () => {
+test('the flags: taal-en on, taal-defres on since Mark\'s word; every page starts its language after the config', () => {
   const cfg = JSON.parse(read('public/config.json'));
   assert.equal(cfg.platform.flags['taal-en'], 'on');
-  // German, French and Spanish: never live without Mark's word
-  assert.equal(cfg.platform.flags['taal-defres'], 'preview');
+  // German, French and Spanish: live since Mark's word (mails 26 Dec 2026, 09:47 and 10:15 CET)
+  assert.equal(cfg.platform.flags['taal-defres'], 'on');
+  assert.match(cfg.platform.flags._comment, /'on' since 26 Dec 2026 after a strict read-through \(Mark, mails 26 Dec/);
   assert.match(cfg.platform.flags._comment, /taal-defres \(Mark, 25 Dec 2026/);
   const start = /await startLang\(flagOn\(cfg, 'taal-en', host\), \{ more: flagOn\(cfg, 'taal-defres', host\) \}\)/;
   assert.match(read('public/js/klassiek/shell.js'), start);
