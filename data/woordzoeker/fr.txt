@@ -589,6 +589,15 @@ ingenieur
 artiste
 musicien
 acteur
+chef
+guide
+maire
+moine
+clown
+berger
+potier
+barman
+agent
 = artisan
 = vocation
 = carriere

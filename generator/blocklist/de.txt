@@ -10,10 +10,12 @@
 arsch
 arsche
 ärsche
-!*hure
+!hure
+!*hurensohn
 !huren
 !*nutte
-!*schlampe
+!schlampe
+!schlampen
 !*schwuchtel
 !*neger
 !*nigger
@@ -21,7 +23,8 @@ arsche
 !*zigeun
 !*judensau
 !*spast
-*mongo
+mongo
+mongos
 *behindert
 !*missgeburt
 !*hurensohn
@@ -34,7 +37,9 @@ arsche
 *vagina
 *scheiss
 *kacke
-*pisse
+pisse
+pissen
+pisst
 *kotze
 *idiot
 *trottel
@@ -45,11 +50,19 @@ arsche
 *dreckssau
 sau
 säue
-~*schwul
-~*lesb
+~schwul
+~schwule
+~schwulen
+~schwuler
+~lesbe
+~lesben
+~lesbisch
+~lesbische
 *porno
 *sex
-*nazi
+nazi
+nazis
+*nazismus
 *hitler
 *vergewalt
 *selbstmord
@@ -60,7 +73,7 @@ säue
 leiche
 leichen
 *kokain
-*heroin
+~heroin
 droge
 drogen
 # Found by an agy (Gemini) read of every word in the built Woordraden and Groeiwoord files, 26 Dec 2026:
@@ -85,3 +98,14 @@ debilen
 ~töte
 ~tötet
 ~tötete
+# Rivers and other names the wortliste does not tag and the name filter keeps (they always follow an article):
+# never an answer (the Opus review of 26 Dec 2026 found RHEIN among the answers)
+~rhein
+~donau
+~elbe
+~weser
+~mosel
+~isar
+~alpen
+~themse
+~nil

@@ -25,7 +25,8 @@ const KEEP = { de: /[äöü]/, es: /[ñ]/ };
  * outside the alphabet, such as a hyphen or a digit: `isGameWord` tells).
  */
 export function fold(word, lang) {
-  let s = String(word).toLowerCase().replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+  // precomposed first (macOS or a paste may give a + combining diaeresis): ä stays one letter
+  let s = String(word).normalize('NFC').toLowerCase().replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
   const keep = KEEP[lang];
   let out = '';
   for (const ch of s) {
@@ -53,7 +54,19 @@ export const KEYBOARDS = Object.freeze({
 
 /** A typed key as a letter of the language (a physical keyboard's é in French is E), or ''. */
 export function keyLetter(key, lang) {
-  if (typeof key !== 'string' || [...key].length !== 1) return '';
+  if (typeof key !== 'string') return '';
+  key = key.normalize('NFC');
+  if ([...key].length !== 1) return '';
   const f = fold(key, lang);
   return [...f].length === 1 && isGameWord(f, lang) ? f.toUpperCase() : '';
+}
+
+/**
+ * A word with the language's own letters loosened, for what a player types where no keyboard of the page
+ * helps (Woordzoeker's solution): German Ä Ö Ü as AE OE UE or A O U, Spanish Ñ as N. Upper case in, upper case out.
+ */
+export function loose(upper, lang) {
+  if (lang === 'de') return upper.replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE');
+  if (lang === 'es') return upper.replace(/Ñ/g, 'N');
+  return upper;
 }

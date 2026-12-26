@@ -590,6 +590,14 @@ sastre
 zapatero
 peluquero
 cartero
+chef
+guia
+mozo
+monje
+minero
+obrero
+cajero
+barbero
 = oficio
 = empleo
 = sueldo

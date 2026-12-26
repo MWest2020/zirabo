@@ -1,5 +1,5 @@
 // Builds Kruiswoord's word lists for the site from data/kruiswoord/<lang>.txt (our own clues):
-//   node generator/kruiswoord.mjs   -> public/klassiek/kruiswoord/woorden-nl.json, woorden-en.json
+//   node generator/kruiswoord.mjs   -> public/klassiek/kruiswoord/woorden-<lang>.json (nl, en, de, fr, es)
 // Every word must be 4-10 letters of the language's alphabet (public/js/klassiek/letters.js) and in its full
 // list (data/<lang>/dictionary.txt: OpenTaal for Dutch, 12dicts for English, the wortliste for German,
 // Grammalecte for French, RLA-ES for Spanish); a clue never holds its own word. The tests run the same
@@ -29,7 +29,6 @@ export function parseClues(text) {
 
 /** Problems with a list (empty = fine). `known(word)`: is it in the language's word list. */
 export function checkClues(list, known, lang = 'nl') {
-  const letter = `[${alphabet(lang)}]`;
   const problems = [];
   const seen = new Set();
   for (const [w, clue] of list) {

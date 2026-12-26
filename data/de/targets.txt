@@ -132,7 +132,7 @@ allzu
 allzulange
 allzusehr
 allzuviel
-alpen
+alpha
 alphabet
 alptraum
 alpträume
@@ -373,6 +373,7 @@ asche
 asiaten
 aspekt
 aspirin
+assen
 assistent
 asteroiden
 astrologie
@@ -636,6 +637,7 @@ bedeckte
 bedenke
 bedenken
 bedenkt
+bedenkzeit
 bedeuten
 bedeutende
 bedeutet
@@ -933,6 +935,7 @@ besoffen
 besondere
 besonderen
 besonderer
+besonderes
 besonders
 besorgen
 besorgnis
@@ -943,6 +946,7 @@ besser
 bessere
 besseren
 besserer
+besseres
 bessern
 besserung
 bestand
@@ -967,6 +971,7 @@ bestimmen
 bestimmt
 bestimmte
 bestimmten
+bestimmtes
 bestimmung
 bestrafen
 bestraft
@@ -1255,6 +1260,7 @@ britischen
 broschüre
 brot
 brote
+brown
 bruch
 bruder
 bruders
@@ -1296,6 +1302,7 @@ börse
 böse
 bösen
 böser
+böses
 bücher
 bücherei
 büchern
@@ -1455,6 +1462,7 @@ depressiv
 deprimiert
 derart
 derartige
+derartiges
 deren
 derer
 derjenige
@@ -1472,6 +1480,7 @@ detektiv
 deutete
 deutlich
 deutlicher
+deutsch
 deutsche
 deutschen
 deutscher
@@ -1541,7 +1550,6 @@ dokument
 dokumente
 dollar
 donald
-donau
 donner
 donnerstag
 doof
@@ -1616,6 +1624,7 @@ dumm
 dumme
 dummen
 dummer
+dummes
 dummheit
 dummheiten
 dummkopf
@@ -5186,6 +5195,7 @@ nützen
 nützlich
 nützliche
 nützlicher
+nützliches
 nützt
 obdachlos
 oben
@@ -5705,7 +5715,6 @@ reue
 revolution
 rezept
 rezession
-rhein
 rhythmus
 richte
 richten
@@ -6021,6 +6030,7 @@ schlimm
 schlimme
 schlimmen
 schlimmer
+schlimmes
 schlimmste
 schlips
 schlitten
@@ -6216,6 +6226,7 @@ schön
 schöne
 schönen
 schöner
+schöneres
 schönes
 schönheit
 schönste
@@ -6587,6 +6598,7 @@ steckte
 steh
 stehe
 stehen
+stehende
 stehenden
 stehlen
 stehst
@@ -6667,6 +6679,7 @@ strand
 strasse
 strassen
 strategie
+strauss
 streben
 strebt
 strecke
@@ -6697,6 +6710,7 @@ stroh
 strom
 struktur
 strände
+strömen
 strömte
 strömung
 strümpfe
@@ -6799,6 +6813,7 @@ süss
 süsse
 süssen
 süsser
+süsses
 tabak
 tablette
 tabletten
@@ -7842,6 +7857,7 @@ weise
 weisen
 weiser
 weisheit
+weiss
 weisse
 weissen
 weisser
@@ -7917,6 +7933,7 @@ weshalb
 wespe
 wespen
 wessen
+west
 weste
 westen
 westlichen
@@ -7933,6 +7950,7 @@ wichtig
 wichtige
 wichtigen
 wichtiger
+wichtiges
 wichtigste
 wickelte
 wider
@@ -8368,6 +8386,7 @@ zündete
 ähnlich
 ähnliche
 ähnlichen
+ähnliches
 älter
 ältere
 älteren

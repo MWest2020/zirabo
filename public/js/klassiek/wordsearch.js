@@ -8,7 +8,7 @@
 // the fillers went in), and no hidden word contains another one, so a found word is never ambiguous.
 
 import { makeRng } from './rng.js';
-import { alphabet, fold } from './letters.js';
+import { alphabet, fold, loose } from './letters.js';
 
 /** The 8 directions as [dr, dc]: right, left, down, up and the four diagonals. */
 export const DIRECTIONS = [
@@ -245,8 +245,21 @@ export const solutionLetters = (text, lang = 'nl') => {
 };
 
 /** Whether what the player typed is the solution: only the letters count (no case, spaces or accents). */
-const solutionLettersOf = (x, lang) => solutionLetters(x, lang);
-export const solutionMatches = (typed, solution, lang = 'nl') => solutionLetters(typed, lang).length > 0 && solutionLetters(typed, lang) === solutionLetters(solution, lang);
+/** solutionLetters under another name, for the functions below that shadow it with their language. */
+const lettersIn = (x, lang) => solutionLetters(x, lang);
+
+/**
+ * Whether what the player typed is the solution: only the letters count (no case, spaces or accents); in German
+ * GRÜSSE may be typed GRUESSE or GRUSSE too, in Spanish ESPAÑA as ESPANA (letters.js loose).
+ */
+export function solutionMatches(typed, solution, lang = 'nl') {
+  const t = solutionLetters(typed, lang);
+  const s = solutionLetters(solution, lang);
+  if (!t) return false;
+  if (t === s) return true;
+  const plain = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return loose(t, lang) === loose(s, lang) || plain(t) === plain(s);
+}
 
 /** The cells no word of `words` uses, left to right and top to bottom. */
 export function restCells(rows, cols, words) {
@@ -272,7 +285,7 @@ export function restCells(rows, cols, words) {
 export const LONG_SHARE = 0.5;
 
 export function generateWithSolution({ words, solutions = [], size, rows = size, cols = size, min = 8, range, seed, theme = '', dirs = DIRECTIONS, lang = 'nl' }) {
-  const solutionLetters = (x) => solutionLettersOf(x, lang);
+  const solutionLetters = (x) => lettersIn(x, lang); // this language's letters throughout
   const [lo, hi] = range;
   const rng = makeRng(`woordzoeker-oplossing:${rows}x${cols}:${seed}`);
   const longest = Math.max(...dirs.map((d) => lineLength(d, rows, cols)));
@@ -394,7 +407,7 @@ function fillSolution(grid, placed, candidates, lang = 'nl') {
   const rest = [];
   for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[r].length; c++) if (!grid[r][c]) rest.push([r, c]);
   for (const candidate of candidates) {
-    const letters = solutionLettersOf(candidate, lang);
+    const letters = lettersIn(candidate, lang);
     if (letters.length !== rest.length) continue;
     rest.forEach(([r, c], k) => { grid[r][c] = letters[k]; });
     if (placed.every((p) => occurrences(grid, p.word).length === 1)) return candidate;

@@ -798,7 +798,7 @@ export const EN = {
   // the games of words in German, French and Spanish (26 Dec 2026)
   '{was} past niet op een telefoon: deze puzzel in {level}.': '{was} does not fit a phone: this puzzle in {level}.',
   'Oplossing, {n} letters, {w} {w|woord|woorden}': 'Solution, {n} letters, {w} {w|word|words}',
-  'Raadpoging {n}': 'Guess {n}',
+  'Poging {n}': 'Guess {n}',
   'Dit apparaat is 1 van {devices} (max {limit}).': 'This device is 1 of {devices} (max {limit}).',
   'Dit apparaat is 1 van {devices}.': 'This device is 1 of {devices}.',
   'Hint: {play}': 'Hint: {play}',

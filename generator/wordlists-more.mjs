@@ -9,8 +9,8 @@
 //   de: the wortliste of the Trennmuster project (MIT), reformed spelling only; names: German writes every
 //       noun with a capital, so a capitalised word is a name when it rarely follows an article, a
 //       possessive, a number or an inflected word ("der Tisch", "zwei Hunde", "großes Haus"), or when
-//       English writes it with a capital too and German only sometimes puts an article before it; and the
-//       wortliste's own Name/geogr. tags.
+//       English writes it with a capital too and German only sometimes puts an article before it (never a word
+//       the wortliste also writes in lower case); and the wortliste's own Name/geogr. tags.
 //   fr: Grammalecte's lexicon of inflected forms (MPL-2.0), proper nouns (npr) left out;
 //   es: the RLA-ES es_ES hunspell dictionary (used under MPL-2.0), expanded with its affix rules here.
 //   all: Tatoeba's sentences (CC BY 2.0 FR) for commonness, counts only; the LDNOOBW lists (CC BY 4.0)
@@ -70,7 +70,9 @@ ihr ihre ihren ihrem ihrer ihres unser unsere unseren unserem unserer unseres eu
 dieser diese dieses diesen diesem jeder jede jedes jeden jedem jener jene jenes jenen jenem welcher welche welches welchen welchem
 manche manchen mancher alle allen aller viele vielen vieler wenige wenigen einige einigen mehrere mehreren beide beiden
 zwei drei vier fünf sechs sieben acht neun zehn elf zwölf zwanzig hundert tausend
-zum zur im am ins vom beim ans aufs übers fürs zu`.split(/\s+/));
+zum zur im am ins vom beim ans aufs übers fürs zu
+etwas nichts viel wenig alles`.split(/\s+/));
+// (not the bare prepositions: "in Ordnung" would gain a word, but "in Paris" and "nach London" would come back)
 
 /**
  * Word counts from a Tatoeba export, each word folded into the language's alphabet: `counts`; `mid`, how
@@ -121,12 +123,13 @@ function bad(lang) {
 
 /**
  * The wortliste's words in reformed spelling (field 1 of an entry valid for it: two fields, a field 2 of
- * its own, or a field 4 of its own; docs README.wortliste), folded; `tagged`: entries marked as a name,
- * a place or an abbreviation in their comment.
+ * its own, or a field 4 of its own; docs README.wortliste), folded. An entry marked as a name, a place or
+ * an abbreviation in its comment counts only when the same word has an untagged entry too (weiß and the
+ * name Weiss, Strauß and Strauss); `lower`: words with an entry written in lower case (never a name).
  */
 function wortliste() {
   const words = new Set();
-  const tagged = new Set();
+  const lower = new Set();
   for (const raw of readFileSync(fetchPinned(SOURCES_MORE.wortliste), 'utf8').split('\n')) {
     if (!raw || raw.startsWith('#')) continue;
     const [body, comment = ''] = raw.split(' # ');
@@ -136,11 +139,11 @@ function wortliste() {
     if (!reformed) continue;
     const w = fold(f[0], 'de');
     if (!isGameWord(w, 'de')) continue;
-    if (/\b(Name|geogr|Abk)/.test(comment)) tagged.add(w);
-    else words.add(w);
+    if (/\b(Name|geogr|Abk)/.test(comment)) continue;
+    words.add(w);
+    if (f[0][0] === f[0][0].toLowerCase()) lower.add(w);
   }
-  for (const w of tagged) words.delete(w);
-  return { words, tagged };
+  return { words, lower };
 }
 
 /** English Tatoeba: the share of a word's uses inside a sentence that are capitalised. */
@@ -150,21 +153,22 @@ function englishCapitals(opts) {
 }
 
 function german(cfg, opts) {
-  const { words: valid } = wortliste();
+  const { words: valid, lower } = wortliste();
   const t = counts('de', opts);
   const en = englishCapitals(opts);
   const { minCount } = cfg.generator.frequency.de;
   const names = new Set();
   for (const [w, m] of t.mid) {
     const caps = t.capitals.get(w) || 0;
-    if (!m || caps / m <= 0.5) continue; // mostly lower case: never a name
+    if (!m || caps / m <= 0.5 || lower.has(w)) continue; // mostly lower case, or a lower-case word too: never a name
     const share = (t.attr.get(w) || 0) / caps;
     if (share < 0.15 || (en(w) > 0.5 && share < 0.3)) names.add(w);
   }
   const common = [...t.counts].filter(([w, n]) => n >= minCount && valid.has(w) && !names.has(w)).map(([w]) => w);
   console.log(`de: ${names.size} capitalised words taken for names (${[...names].filter((w) => valid.has(w) && (t.counts.get(w) || 0) >= minCount).length} of them common)`);
-  // the dictionary without the names Tatoeba shows (a name the wortliste does not tag, such as Maria)
-  return { common, dictionary: [...valid].filter((w) => !names.has(w)) };
+  // names leave the common words only: a word the filter takes for a name (wrongly, now and then) still
+  // counts when typed; the wortliste's own name tags already keep real names out of the dictionary
+  return { common, dictionary: [...valid] };
 }
 
 // ---------- French ----------

@@ -40,6 +40,8 @@ const SOLUTION_FLAG = 'woordzoeker-oplossing';
  * (data/woordzoeker/<lang>.txt); Dutch and English pages the Dutch ones, as before.
  */
 const wsLang = () => (MORE.includes(lang()) ? lang() : 'nl');
+/** Progress per themes' language: the Dutch key as before; German, French and Spanish their own (woordzoeker-de ...). */
+const progressGame = () => (wsLang() === 'nl' ? GAME : `${GAME}-${wsLang()}`);
 async function boot() {
   const ctx = await startPage({ game: GAME, levels: WS_SIZE_IDS, defaultLevel: 'middel' });
   if (!ctx) return;
@@ -64,14 +66,21 @@ async function boot() {
     $('status').textContent = 'De woordenlijst kon niet laden. Herlaad de pagina.';
     return;
   }
-  const theme = ctx.pick.kind === 'extra'
+  let theme = ctx.pick.kind === 'extra'
     ? makeRng(`woordzoeker-extra-theme:${ctx.pick.seed}`).pick(themes)
     : themeForDate(themes, ctx.pick.date);
   // The grid's shape follows the screen (wordsearch.js wsShape: nine letters across on a phone, so they stay
   // readable); a puzzle already begun keeps the shape it was begun in, also after turning the phone.
-  const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  const saved = loadProgress(progressGame(), ctx.level, ctx.pick.id);
   const shape = shapeFor(ctx.level, saved);
-  st.puzzle = makePuzzle(ctx, theme, shape);
+  // a theme that cannot fill this shape (the tests check every theme, shape and many seeds) never leaves the
+  // page without a puzzle: the next theme takes over
+  for (let k = 0, at = themes.indexOf(theme); ; k++) {
+    try { st.puzzle = makePuzzle(ctx, theme, shape); break; } catch (e) {
+      if (k + 1 >= themes.length) throw e;
+      theme = themes[(at + k + 1) % themes.length];
+    }
+  }
   st.shape = shape.shape;
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
@@ -83,7 +92,7 @@ async function boot() {
   const words = new Set(st.puzzle.words.map((w) => w.word));
   if (saved && Array.isArray(saved.found)) for (const w of saved.found) if (words.has(w)) st.found.add(w);
   if (st.puzzle.solution && st.found.size === words.size && (saved?.sol === 'solved' || saved?.sol === 'shown')) st.sol = saved.sol;
-  const done = ctx.pick.kind === 'extra' ? null : doneEntry(GAME, ctx.level, ctx.pick.id);
+  const done = ctx.pick.kind === 'extra' ? null : doneEntry(progressGame(), ctx.level, ctx.pick.id);
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
 
   drawGrid();
@@ -319,7 +328,7 @@ function finish(ms, fresh) {
   st.watch.stop();
   $('timer').textContent = formatTime(ms);
   const { ctx } = st;
-  if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  if (fresh && ctx.pick.kind !== 'extra') markDone(progressGame(), ctx.level, ctx.pick.id, ms);
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';
@@ -401,7 +410,7 @@ function status(text) { $('status').textContent = text; }
 function persist() {
   const { ctx } = st;
   if (!ctx || !st.puzzle) return;
-  saveProgress(GAME, ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape, ...(st.puzzle.solution ? { sol: st.sol } : {}) });
+  saveProgress(progressGame(), ctx.level, ctx.pick.id, { found: [...st.found], ms: Math.round(st.watch.value()), shape: st.shape, ...(st.puzzle.solution ? { sol: st.sol } : {}) });
 }
 
 boot();

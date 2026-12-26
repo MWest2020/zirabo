@@ -83,7 +83,7 @@ function buildBoard() {
   board.textContent = '';
   board.dataset.n = String(st.n);
   for (let r = 0; r < TRIES; r++) {
-    const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': msg('Raadpoging {n}', { n: r + 1 }) });
+    const row = h('div', { class: 'wr-row', role: 'row', 'aria-label': msg('Poging {n}', { n: r + 1 }) });
     for (let i = 0; i < st.n; i++) row.append(h('span', { class: 'wr-tile', role: 'cell' }));
     board.append(row);
   }

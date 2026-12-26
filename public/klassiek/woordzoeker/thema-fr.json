@@ -641,7 +641,16 @@
     "INGENIEUR",
     "ARTISTE",
     "MUSICIEN",
-    "ACTEUR"
+    "ACTEUR",
+    "CHEF",
+    "GUIDE",
+    "MAIRE",
+    "MOINE",
+    "CLOWN",
+    "BERGER",
+    "POTIER",
+    "BARMAN",
+    "AGENT"
    ],
    "solutions": [
     "ARTISAN",

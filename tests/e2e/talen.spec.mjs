@@ -201,6 +201,11 @@ for (const l of LANGS) {
     await expect(page.locator('#langs')).toBeHidden();
     await expect(page.locator(`#keys [data-key="${OWN_KEYS[l]}"]`)).toBeVisible();
     if (l === 'fr') await expect(page.locator('#keys .kw-row').first()).toHaveText(/^AZERTY/);
+    // a physical keyboard's own letter lands on the board (German ä, Spanish ñ; a French é as E)
+    const typed = { de: ['ä', 'Ä'], fr: ['é', 'E'], es: ['ñ', 'Ñ'] }[l];
+    // (Playwright presses only US-layout keys: the keydown a German, French or Spanish keyboard sends)
+    await page.evaluate((key) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })), typed[0]);
+    await expect(page.locator('#board .wr-row').first().locator('.wr-tile').first()).toHaveText(typed[1]);
     // the answer is a word of this language's list
     const ok = await page.evaluate(async (x) => {
       const d = await (await fetch(`/klassiek/woordraden/${x}-4.json`)).json();

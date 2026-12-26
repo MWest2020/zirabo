@@ -746,7 +746,7 @@ export default {
   // the games of words in German, French and Spanish (26 Dec 2026; first drafts by agy, reviewed)
   '{was} past niet op een telefoon: deze puzzel in {level}.': '{was} ne tient pas sur un téléphone : cette grille en {level}.',
   'Oplossing, {n} letters, {w} {w|woord|woorden}': 'Solution, {n} lettres, {w} {w|mot|mots}',
-  'Raadpoging {n}': 'Essai {n}',
+  'Poging {n}': 'Essai {n}',
 };
 
 export const HOWTO = {

@@ -642,7 +642,15 @@
     "SASTRE",
     "ZAPATERO",
     "PELUQUERO",
-    "CARTERO"
+    "CARTERO",
+    "CHEF",
+    "GUIA",
+    "MOZO",
+    "MONJE",
+    "MINERO",
+    "OBRERO",
+    "CAJERO",
+    "BARBERO"
    ],
    "solutions": [
     "OFICIO",

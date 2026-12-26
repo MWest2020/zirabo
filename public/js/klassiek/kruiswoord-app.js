@@ -55,7 +55,7 @@ async function boot() {
   const saved = all?.[st.lang];
   st.letters = new Array(rows * cols).fill('');
   if (saved && Array.isArray(saved.letters) && saved.letters.length === rows * cols) {
-    saved.letters.forEach((ch, i) => { if (typeof ch === 'string' && [...ch].length === 1 && isGameWord(ch.toLowerCase(), st.lang) && isLetter(i)) st.letters[i] = ch; });
+    saved.letters.forEach((ch, i) => { if (typeof ch === 'string' && [...ch].length === 1 && ch === ch.toUpperCase() && isGameWord(ch.toLowerCase(), st.lang) && isLetter(i)) st.letters[i] = ch; });
     if (Array.isArray(saved.revealed)) for (const i of saved.revealed) if (Number.isInteger(i) && isLetter(i)) st.revealed.add(i);
   }
   st.hints = Number.isInteger(saved?.hints) ? saved.hints : 0;
