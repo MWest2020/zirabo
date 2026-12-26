@@ -181,7 +181,7 @@ function bindKeys() {
     const k = e.key;
     // letters and Backspace from anywhere on the page (nothing else here takes typing)
     const ch = keyLetter(k, st.lang); // a letter of the puzzle's language (ä in German, ñ in Spanish)
-    if (ch) { e.preventDefault(); type(ch); return; }
+    if (ch) { e.preventDefault(); for (const c of ch) type(c); return; } // German ß types S, S
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
     // the arrows and space on a square, or with nothing in focus (a click on a square in Safari does
     // not focus it); the arrows also right after a tap on the page's keys, the clue bar, a clue or a tool

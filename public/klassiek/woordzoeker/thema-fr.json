@@ -68,7 +68,20 @@
     "BONNE RECETTE MAISON",
     "PLAISIR DE BIEN MANGER",
     "REPAS PARTAGE EN FAMILLE"
-   ]
+   ],
+   "show": {
+    "POELE": "poêle",
+    "CUILLERE": "cuillère",
+    "EVIER": "évier",
+    "EPICE": "épice",
+    "CREME": "crème",
+    "A TABLE": "à table",
+    "BON APPETIT": "bon appétit",
+    "PATE BRISEE": "pâte brisée",
+    "GATEAU DORE": "gâteau doré",
+    "PETITS PLATS MIJOTES": "petits plats mijotés",
+    "REPAS PARTAGE EN FAMILLE": "repas partagé en famille"
+   }
   },
   {
    "id": "tuin",
@@ -136,7 +149,16 @@
     "PARFUMS DE MON JARDIN",
     "DETENTE SUR LA TERRASSE",
     "PLANTER DE JOLIES FLEURS"
-   ]
+   ],
+   "show": {
+    "RATEAU": "râteau",
+    "BECHE": "bêche",
+    "SECATEUR": "sécateur",
+    "CLOTURE": "clôture",
+    "ALLEE": "allée",
+    "RECOLTE DU POTAGER": "récolte du potager",
+    "DETENTE SUR LA TERRASSE": "détente sur la terrasse"
+   }
   },
   {
    "id": "weer",
@@ -204,7 +226,25 @@
     "DOUCE LUMIERE SOLAIRE",
     "GROSSES GOUTTES DE PLUIE",
     "TEMPS CALME ET ENSOLEILLE"
-   ]
+   ],
+   "show": {
+    "ECLAIR": "éclair",
+    "GRELE": "grêle",
+    "GELEE": "gelée",
+    "ROSEE": "rosée",
+    "TEMPETE": "tempête",
+    "METEO": "météo",
+    "HUMIDITE": "humidité",
+    "BAROMETRE": "baromètre",
+    "ECLAIRCIE": "éclaircie",
+    "NEIGE FRAICHE": "neige fraîche",
+    "BULLETIN METEO": "bulletin météo",
+    "AVERSE PASSAGERE": "averse passagère",
+    "PREVISIONS DU TEMPS": "prévisions du temps",
+    "SOLEIL APRES LA PLUIE": "soleil après la pluie",
+    "DOUCE LUMIERE SOLAIRE": "douce lumière solaire",
+    "TEMPS CALME ET ENSOLEILLE": "temps calme et ensoleillé"
+   }
   },
   {
    "id": "muziek",
@@ -271,7 +311,23 @@
     "CHANTER A PLEINE VOIX",
     "BELLE SOIREE MUSICALE",
     "ECOUTER UNE BELLE CHANSON"
-   ]
+   ],
+   "show": {
+    "FLUTE": "flûte",
+    "MELODIE": "mélodie",
+    "PORTEE": "portée",
+    "DIESE": "dièse",
+    "BEMOL": "bémol",
+    "CHOEUR": "chœur",
+    "OPERA": "opéra",
+    "SOLFEGE": "solfège",
+    "VOIX CELESTE": "voix céleste",
+    "DOUCE MELODIE": "douce mélodie",
+    "CHANTER EN CHOEUR": "chanter en chœur",
+    "CHANTER A PLEINE VOIX": "chanter à pleine voix",
+    "BELLE SOIREE MUSICALE": "belle soirée musicale",
+    "ECOUTER UNE BELLE CHANSON": "écouter une belle chanson"
+   }
   },
   {
    "id": "sport",
@@ -335,7 +391,17 @@
     "VICTOIRE BIEN MERITEE",
     "COURIR VERS LA VICTOIRE",
     "PLAISIR DE FAIRE DU SPORT"
-   ]
+   ],
+   "show": {
+    "EQUIPE": "équipe",
+    "MEDAILLE": "médaille",
+    "TROPHEE": "trophée",
+    "COURSE A PIED": "course à pied",
+    "JOUER EN EQUIPE": "jouer en équipe",
+    "PREMIERE PLACE": "première place",
+    "MEDAILLE DE BRONZE": "médaille de bronze",
+    "VICTOIRE BIEN MERITEE": "victoire bien méritée"
+   }
   },
   {
    "id": "gereedschap",
@@ -375,7 +441,6 @@
     "MECHE",
     "LAME",
     "COLLE",
-    "RUBAN",
     "ECHELLE",
     "ESCABEAU",
     "ETABLI"
@@ -398,10 +463,25 @@
     "FABRIQUER UN MEUBLE",
     "BRICOLAGE DU DIMANCHE",
     "REPARER AVEC PATIENCE",
-    "PETITS TRAVAUX MAISON",
+    "PETITS TRAVAUX A LA MAISON",
     "OUTILS BIEN ENTRETENUS",
     "MONTER UNE BELLE ETAGERE"
-   ]
+   ],
+   "show": {
+    "ETAU": "étau",
+    "METRE": "mètre",
+    "EQUERRE": "équerre",
+    "ECROU": "écrou",
+    "MECHE": "mèche",
+    "ECHELLE": "échelle",
+    "ETABLI": "établi",
+    "BOITE A OUTILS": "boîte à outils",
+    "TRAVAIL SOIGNE": "travail soigné",
+    "ATELIER BIEN RANGE": "atelier bien rangé",
+    "REPARER AVEC PATIENCE": "réparer avec patience",
+    "PETITS TRAVAUX A LA MAISON": "petits travaux à la maison",
+    "MONTER UNE BELLE ETAGERE": "monter une belle étagère"
+   }
   },
   {
    "id": "kleding",
@@ -468,7 +548,16 @@
     "NOUVELLE COLLECTION",
     "CHOISIR SA TENUE DU JOUR",
     "SE COUVRIR CONTRE LE FROID"
-   ]
+   ],
+   "show": {
+    "ECHARPE": "écharpe",
+    "TISSU LEGER": "tissu léger",
+    "BIEN HABILLE": "bien habillé",
+    "ROBE ELEGANTE": "robe élégante",
+    "TENUE DE SOIREE": "tenue de soirée",
+    "CHEMISE REPASSEE": "chemise repassée",
+    "VETEMENTS DE SAISON": "vêtements de saison"
+   }
   },
   {
    "id": "vogels",
@@ -532,7 +621,15 @@
     "PLUMES DOUCES ET FINES",
     "CHANTER DANS LES ARBRES",
     "ECOUTER CHANTER LE MERLE"
-   ]
+   ],
+   "show": {
+    "MESANGE": "mésange",
+    "HERON": "héron",
+    "GOELAND": "goéland",
+    "PELICAN": "pélican",
+    "PLUMAGE COLORE": "plumage coloré",
+    "ECOUTER CHANTER LE MERLE": "écouter chanter le merle"
+   }
   },
   {
    "id": "bomen",
@@ -598,7 +695,22 @@
     "NATURE VERTE ET CALME",
     "BOURGEONS AU PRINTEMPS",
     "GRANDES FEUILLES VERTES"
-   ]
+   ],
+   "show": {
+    "CHENE": "chêne",
+    "HETRE": "hêtre",
+    "EPICEA": "épicéa",
+    "CEDRE": "cèdre",
+    "ERABLE": "érable",
+    "FRENE": "frêne",
+    "CYPRES": "cyprès",
+    "FOUGERE": "fougère",
+    "BRUYERE": "bruyère",
+    "ORCHIDEE": "orchidée",
+    "ECORCE": "écorce",
+    "CHENE VERT": "chêne vert",
+    "FORET DE SAPINS": "forêt de sapins"
+   }
   },
   {
    "id": "beroepen",
@@ -644,12 +756,9 @@
     "ACTEUR",
     "CHEF",
     "GUIDE",
-    "MAIRE",
-    "MOINE",
     "CLOWN",
     "BERGER",
     "POTIER",
-    "BARMAN",
     "AGENT"
    ],
    "solutions": [
@@ -675,7 +784,24 @@
     "EXERCER UN METIER UTILE",
     "REUSSIR DANS SON DOMAINE",
     "AMOUR DU TRAVAIL BIEN FAIT"
-   ]
+   ],
+   "show": {
+    "MEDECIN": "médecin",
+    "PATISSIER": "pâtissier",
+    "MACON": "maçon",
+    "MECANICIEN": "mécanicien",
+    "INGENIEUR": "ingénieur",
+    "CARRIERE": "carrière",
+    "BEAU METIER": "beau métier",
+    "BON COLLEGUE": "bon collègue",
+    "EQUIPE SOUDEE": "équipe soudée",
+    "METIER MANUEL": "métier manuel",
+    "METIER PASSION": "métier passion",
+    "TRAVAILLER EN EQUIPE": "travailler en équipe",
+    "CHOISIR UN BEAU METIER": "choisir un beau métier",
+    "EXERCER UN METIER UTILE": "exercer un métier utile",
+    "REUSSIR DANS SON DOMAINE": "réussir dans son domaine"
+   }
   },
   {
    "id": "reizen",
@@ -740,7 +866,18 @@
     "PARTIR VERS LE SOLEIL",
     "SOUVENIRS DE VACANCES",
     "VOYAGER AUTOUR DU MONDE"
-   ]
+   ],
+   "show": {
+    "AEROPORT": "aéroport",
+    "DEPART": "départ",
+    "ARRIVEE": "arrivée",
+    "HOTEL": "hôtel",
+    "SEJOUR": "séjour",
+    "CROISIERE": "croisière",
+    "MUSEE": "musée",
+    "EVASION": "évasion",
+    "PREPARER SES BAGAGES": "préparer ses bagages"
+   }
   },
   {
    "id": "zee",
@@ -805,7 +942,26 @@
     "SE BAIGNER DANS LA MER",
     "NAVIGUER SUR LES FLOTS",
     "BELLE JOURNEE A LA PLAGE"
-   ]
+   ],
+   "show": {
+    "MAREE": "marée",
+    "ECUME": "écume",
+    "OCEAN": "océan",
+    "COTE": "côte",
+    "ILOT": "îlot",
+    "RECIF": "récif",
+    "JETEE": "jetée",
+    "BOUEE": "bouée",
+    "HUITRE": "huître",
+    "MAREE HAUTE": "marée haute",
+    "MAREE BASSE": "marée basse",
+    "PLAGE DOREE": "plage dorée",
+    "PECHE A PIED": "pêche à pied",
+    "ETOILE DE MER": "étoile de mer",
+    "PLONGEE LIBRE": "plongée libre",
+    "CHATEAU DE SABLE": "château de sable",
+    "BELLE JOURNEE A LA PLAGE": "belle journée à la plage"
+   }
   },
   {
    "id": "huis",
@@ -856,7 +1012,7 @@
     "BEAU SALON",
     "BIENVENUE",
     "PIECE CLAIRE",
-    "DOUCE MAISON",
+    "MAISON DOUILLETTE",
     "GRAND CONFORT",
     "CALME ET REPOS",
     "MAISON PROPRE",
@@ -868,9 +1024,23 @@
     "SE REPOSER AU CALME",
     "CHAMBRE BIEN RANGEE",
     "LIRE DANS SON FAUTEUIL",
-    "LUMIERE PAR LA FENETRE",
+    "LUMIERE A LA FENETRE",
     "GRAND MENAGE DE PRINTEMPS"
-   ]
+   ],
+   "show": {
+    "ENTREE": "entrée",
+    "FENETRE": "fenêtre",
+    "CANAPE": "canapé",
+    "ETAGERE": "étagère",
+    "CHEMINEE": "cheminée",
+    "PIECE CLAIRE": "pièce claire",
+    "FEU DE CHEMINEE": "feu de cheminée",
+    "FAIRE LE MENAGE": "faire le ménage",
+    "DECORER LES MURS": "décorer les murs",
+    "CHAMBRE BIEN RANGEE": "chambre bien rangée",
+    "LUMIERE A LA FENETRE": "lumière à la fenêtre",
+    "GRAND MENAGE DE PRINTEMPS": "grand ménage de printemps"
+   }
   },
   {
    "id": "kantoor",
@@ -916,7 +1086,7 @@
     "PAUSE"
    ],
    "solutions": [
-    "ARCHIVE",
+    "ARCHIVES",
     "EN LIGNE",
     "COURRIEL",
     "BON BILAN",
@@ -937,7 +1107,21 @@
     "REPONDRE AU TELEPHONE",
     "ECRIRE UN MESSAGE CLAIR",
     "ENVOYER LE RAPPORT FINAL"
-   ]
+   ],
+   "show": {
+    "ECRAN": "écran",
+    "TELEPHONE": "téléphone",
+    "REGLE": "règle",
+    "REUNION": "réunion",
+    "COLLEGUE": "collègue",
+    "PAUSE CAFE": "pause café",
+    "BUREAU RANGE": "bureau rangé",
+    "JOURNEE CHARGEE": "journée chargée",
+    "REUNION MATINALE": "réunion matinale",
+    "PREPARER UN RAPPORT": "préparer un rapport",
+    "REPONDRE AU TELEPHONE": "répondre au téléphone",
+    "ECRIRE UN MESSAGE CLAIR": "écrire un message clair"
+   }
   },
   {
    "id": "groente",
@@ -1004,7 +1188,21 @@
     "POMMES BIEN CROQUANTES",
     "TOMATES MURES AU SOLEIL",
     "FRAISES SUCREES DU JARDIN"
-   ]
+   ],
+   "show": {
+    "PECHE": "pêche",
+    "PASTEQUE": "pastèque",
+    "EPINARD": "épinard",
+    "CELERI": "céleri",
+    "GOUT SUCRE": "goût sucré",
+    "LEGUMES VERTS": "légumes verts",
+    "CAROTTES RAPEES": "carottes râpées",
+    "LEGUMES DU POTAGER": "légumes du potager",
+    "FRUITS FRAIS DU MARCHE": "fruits frais du marché",
+    "PANIER DE BONS LEGUMES": "panier de bons légumes",
+    "TOMATES MURES AU SOLEIL": "tomates mûres au soleil",
+    "FRAISES SUCREES DU JARDIN": "fraises sucrées du jardin"
+   }
   },
   {
    "id": "bos",
@@ -1071,7 +1269,24 @@
     "OBSERVER UN CHEVREUIL",
     "GRANDE FORET PAISIBLE",
     "SILENCE AU COEUR DES BOIS"
-   ]
+   ],
+   "show": {
+    "FORET": "forêt",
+    "CLAIRIERE": "clairière",
+    "FOUGERE": "fougère",
+    "CEPE": "cèpe",
+    "CHATAIGNE": "châtaigne",
+    "MURE": "mûre",
+    "BUCHE": "bûche",
+    "ECUREUIL": "écureuil",
+    "HERISSON": "hérisson",
+    "LIEVRE": "lièvre",
+    "EN FORET": "en forêt",
+    "OMBRE FRAICHE": "ombre fraîche",
+    "PROMENADE EN FORET": "promenade en forêt",
+    "GRANDE FORET PAISIBLE": "grande forêt paisible",
+    "SILENCE AU COEUR DES BOIS": "silence au cœur des bois"
+   }
   }
  ]
 }

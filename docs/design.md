@@ -1266,6 +1266,22 @@ Phase 2 of `taal-defres` (docs/plans/talen-woordenlijsten.md). Mark, mail 26 Dec
   `data/kruiswoord/<lang>.txt`) and `generator/woordzoeker.mjs` (16 themes, `data/woordzoeker/<lang>.txt`;
   filler letters by the language's letter frequency). `GAME_LANGS` in lang.js opens a game per language.
   Honeybomb and Logigram/Raadsel stay Dutch and English for now.
+- **The read-through before going live (26 Dec 2026;** Mark, mails 26 Dec 09:47 and 10:15 CET: "Laat maar goed
+  nalezen en dan live", "Ja mag live"): every German, French and Spanish text a player sees (the three tables,
+  the crossword clues, the word-search themes and their solutions, store/talen/) read by agy as a native-level
+  editor (all of it) and by an Opus reviewer per language (a 40% sample, then everything agy flagged and every
+  fix); real errors fixed, taste-only rewordings left. Gameplay fixes from it:
+  - **ß types SS** (`letters.js keyLetter`: a German keyboard's ß typed nothing): Woordraden types both letters
+    only if both fit in the row, Groeiwoord takes two S from the pool or none, Kruiswoord walks on as with
+    two keys.
+  - **The word-search list in each language's own spelling**: `data/woordzoeker/de.txt`, `fr.txt`, `es.txt`
+    write every word and solution as a reader writes it (German nouns with a capital and ß, French accents and
+    œ, Spanish accents); `generator/woordzoeker.mjs` folds them for the grid (`SPELLED`) and gives the page a
+    `show` map per theme, so the list says Löffel, Straße, élève, calabacín instead of löffel, strasse, eleve,
+    calabacin. Dutch is unchanged. The spellings came from the dictionary sources ranked by Tatoeba, checked by
+    the reviewers in context (serre, brise, côte, foret, tallo, salto).
+  - **Spanish words RLA-ES lacks** (`generator/wordlists-more.mjs ES_EXTRA`: judo, kiwi, tucán, brócoli,
+    calabacín with their plurals; in the RAE's dictionary, Wiktionary and Tatoeba): back in the themes.
 
 ## The first production version (18 Dec 2026)
 

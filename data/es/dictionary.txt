@@ -61999,6 +61999,8 @@ brocho
 brochos
 brocino
 brocinos
+brocoli
+brocolis
 broker
 brokeres
 brolla
@@ -64716,6 +64718,7 @@ calabaceo
 calabacera
 calabacero
 calabacil
+calabacin
 calabacino
 calabais
 calabamos
@@ -192646,6 +192649,7 @@ judiego
 judiegos
 judio
 judios
+judo
 jueces
 juega
 juegala
@@ -193639,6 +193643,8 @@ kirguisos
 kirie
 kiries
 kits
+kiwi
+kiwis
 krausismo
 krausismos
 krausista
@@ -308198,6 +308204,8 @@ tubulosas
 tubuloso
 tubulosos
 tuca
+tucan
+tucanes
 tucas
 tuciorismo
 tuciorista

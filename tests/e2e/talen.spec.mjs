@@ -206,6 +206,13 @@ for (const l of LANGS) {
     // (Playwright presses only US-layout keys: the keydown a German, French or Spanish keyboard sends)
     await page.evaluate((key) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })), typed[0]);
     await expect(page.locator('#board .wr-row').first().locator('.wr-tile').first()).toHaveText(typed[1]);
+    if (l === 'de') {
+      // ß types SS, as the games write it (it typed nothing before, 26 Dec 2026)
+      await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ß', bubbles: true, cancelable: true })));
+      const tiles = page.locator('#board .wr-row').first().locator('.wr-tile');
+      await expect(tiles.nth(1)).toHaveText('S');
+      await expect(tiles.nth(2)).toHaveText('S');
+    }
     // the answer is a word of this language's list
     const ok = await page.evaluate(async (x) => {
       const d = await (await fetch(`/klassiek/woordraden/${x}-4.json`)).json();
@@ -232,6 +239,8 @@ for (const l of LANGS) {
     await page.goto('/klassiek/woordzoeker/?niveau=klein&nr=layout01');
     await ready(page, 'woordzoeker', '/klassiek/woordzoeker/', l);
     await expect(page.locator('#meta span[lang]')).toHaveAttribute('lang', l);
+    // the list in the language's own spelling (26 Dec 2026): German nouns with a capital
+    if (l === 'de') await expect(page.locator('#words li span[lang]').first()).toHaveText(/^[A-ZÄÖÜ]/);
   });
 }
 

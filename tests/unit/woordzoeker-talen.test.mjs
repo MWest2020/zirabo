@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseThemes, checkThemes, siteJson, source, out, LANGS } from '../../generator/woordzoeker.mjs';
 import { generateWithSolution, generateWordSearch, wsShape, WS_SIZE_IDS, restCells, solutionLetters } from '../../public/js/klassiek/wordsearch.js';
-import { alphabet } from '../../public/js/klassiek/letters.js';
+import { alphabet, fold } from '../../public/js/klassiek/letters.js';
 import { loadBlocklist } from '../../generator/lib.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -17,13 +17,22 @@ const SEEDS = 8;
 
 for (const lang of LANGS) {
   test(`${lang}: the built themes match their source; every theme passes the checks`, () => {
-    const themes = parseThemes(readFileSync(source(lang), 'utf8'));
+    const themes = parseThemes(readFileSync(source(lang), 'utf8'), lang);
     assert.deepEqual(JSON.parse(readFileSync(out(lang), 'utf8')), siteJson(themes, lang), 'run node generator/woordzoeker.mjs');
     assert.equal(themes.length, 16);
     const dict = new Set(read(`data/${lang}/dictionary.txt`).split('\n'));
     const block = loadBlocklist(lang);
     const known = (w) => [...w].length < 4 || [...w].length > 10 || dict.has(w);
     assert.deepEqual(checkThemes(themes, known, lang), []);
+    // the list shows each word as written (generator/woordzoeker.mjs SPELLED): the spelling folds back to the
+    // grid's word; German writes every theme word (a noun) with a capital, French and Spanish keep their accents
+    if (lang !== 'nl') {
+      for (const t of themes) {
+        for (const [w, shown] of Object.entries(t.show)) assert.equal(fold(shown, lang).toUpperCase(), w, `${t.id}: ${shown}`);
+        if (lang === 'de') for (const w of t.words) assert.match(t.show[w.toUpperCase()] ?? '', /^[A-ZÄÖÜ]/, `${t.id}: ${w}`);
+      }
+      assert.ok(themes.some((t) => Object.values(t.show).some((x) => /[éèêàçñíóúáü]/.test(x))) || lang === 'de', `${lang}: accents kept`);
+    }
     const blocked = themes.flatMap((t) => [...t.words, ...t.solutions.flatMap((x) => x.split(' '))].filter((w) => block.blocked(w)));
     assert.deepEqual(blocked, []);
   });

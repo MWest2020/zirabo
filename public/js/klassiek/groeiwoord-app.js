@@ -133,9 +133,17 @@ function bindKeys() {
     if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); takeLast(); return; }
     const typed = keyLetter(k, st.lang); // a letter of the word's language (ä in German, ñ in Spanish)
     if (typed) {
-      const ch = typed.toLowerCase();
-      const i = st.pool.findIndex((c, j) => c === ch && !st.laid.includes(j));
-      if (i >= 0) { e.preventDefault(); lay(i); }
+      // German ß types SS: both from the pool, or neither
+      const want = [...typed.toLowerCase()];
+      const picks = [];
+      for (const ch of want) {
+        const i = st.pool.findIndex((c, j) => c === ch && !st.laid.includes(j) && !picks.includes(j));
+        if (i < 0) return;
+        picks.push(i);
+      }
+      if (picks.length > st.laid.filter((x) => x < 0).length) return;
+      e.preventDefault();
+      for (const i of picks) lay(i);
     }
   });
 }

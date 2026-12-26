@@ -1,18 +1,19 @@
 # Woordzoeker: French word lists by theme. Our own lists (Westerweel Works), written for Cortibo;
 # every word is checked against the French list (data/fr/dictionary.txt) by tests/unit/wordsearch.test.mjs.
 # Format: "## <id> | <title>" starts a theme (title in normal French spelling), then one word per line
-# (lower case in the game alphabet of public/js/klassiek/letters.js: a-z, every accent folded, œ written oe).
+# in normal French spelling (with its accents and œ; since 26 Dec 2026): the list shows it as written, the grid
+# takes it in the game alphabet of public/js/klassiek/letters.js (A-Z, every accent folded, œ as OE; generator/woordzoeker.mjs).
 # Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses spell a word
-# or a short phrase): lower case words in the same alphabet with single spaces, no elisions, 5-22 letters; the
+# or a short phrase): words spelled the same way with single spaces, no elisions, 5-22 letters; the
 # grid takes one with as many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
 
 ## keuken | Dans la cuisine
 casserole
-poele
+poêle
 four
 couteau
 fourchette
-cuillere
+cuillère
 assiette
 verre
 tasse
@@ -28,7 +29,7 @@ mixeur
 balance
 tablier
 torchon
-evier
+évier
 robinet
 frigo
 recette
@@ -37,23 +38,23 @@ sucre
 beurre
 huile
 poivre
-epice
+épice
 sauce
 soupe
 bouillon
 levure
-creme
+crème
 plat
 plateau
-= a table
+= à table
 = mijoter
 = bon repas
 = pain frais
 = plat chaud
-= bon appetit
+= bon appétit
 = fait maison
-= pate brisee
-= gateau dore
+= pâte brisée
+= gâteau doré
 = tarte chaude
 = cuisson lente
 = menu gourmand
@@ -63,10 +64,10 @@ plateau
 = table bien mise
 = recette de famille
 = cuisiner avec amour
-= petits plats mijotes
+= petits plats mijotés
 = bonne recette maison
 = plaisir de bien manger
-= repas partage en famille
+= repas partagé en famille
 
 ## tuin | Dans le jardin
 pelouse
@@ -82,21 +83,21 @@ terreau
 compost
 arrosoir
 tuyau
-rateau
+râteau
 pelle
-beche
+bêche
 binette
-secateur
+sécateur
 tondeuse
 brouette
 serre
 cabanon
-cloture
+clôture
 portail
 haie
 arbuste
 buisson
-allee
+allée
 terrasse
 pergola
 banc
@@ -122,12 +123,12 @@ herbe
 = soleil matinal
 = semer des graines
 = tondre la pelouse
-= recolte du potager
+= récolte du potager
 = fleurs de printemps
 = plaisir du jardinage
 = petit coin de verdure
 = parfums de mon jardin
-= detente sur la terrasse
+= détente sur la terrasse
 = planter de jolies fleurs
 
 ## weer | La météo
@@ -136,19 +137,19 @@ pluie
 vent
 nuage
 orage
-eclair
+éclair
 tonnerre
 neige
-grele
+grêle
 verglas
 givre
-gelee
+gelée
 brouillard
 brume
-rosee
+rosée
 averse
 bruine
-tempete
+tempête
 rafale
 brise
 cyclone
@@ -159,44 +160,44 @@ chaleur
 froid
 climat
 saison
-meteo
+météo
 ciel
 azur
 rayon
 flocon
 goutte
 flaque
-humidite
+humidité
 pression
-barometre
+baromètre
 = air doux
 = ciel bleu
 = beau temps
 = vent frais
-= eclaircie
+= éclaircie
 = douce brise
 = grand froid
 = plein soleil
 = ciel couvert
-= neige fraiche
+= neige fraîche
 = nuages blancs
-= bulletin meteo
+= bulletin météo
 = temps variable
-= averse passagere
+= averse passagère
 = chaleur estivale
 = orage en approche
-= previsions du temps
+= prévisions du temps
 = brouillard du matin
-= soleil apres la pluie
-= douce lumiere solaire
+= soleil après la pluie
+= douce lumière solaire
 = grosses gouttes de pluie
-= temps calme et ensoleille
+= temps calme et ensoleillé
 
 ## muziek | La musique
 piano
 guitare
 violon
-flute
+flûte
 trompette
 tambour
 batterie
@@ -207,31 +208,31 @@ clarinette
 banjo
 cymbale
 accord
-melodie
+mélodie
 rythme
 tempo
 note
 gamme
 partition
-portee
-diese
-bemol
+portée
+dièse
+bémol
 refrain
 couplet
 chanson
 chant
 voix
-choeur
+chœur
 chorale
 orchestre
 concert
-opera
+opéra
 sonate
 valse
 tango
 jazz
 harmonie
-= solfege
+= solfège
 = note pure
 = en mesure
 = air connu
@@ -239,19 +240,19 @@ harmonie
 = jouer juste
 = rythme lent
 = joli refrain
-= voix celeste
-= douce melodie
+= voix céleste
+= douce mélodie
 = grand concert
 = musique douce
 = jouer du piano
 = accord parfait
 = notes en cascade
-= chanter en choeur
+= chanter en chœur
 = suivre le bon rythme
 = douces notes de piano
-= chanter a pleine voix
-= belle soiree musicale
-= ecouter une belle chanson
+= chanter à pleine voix
+= belle soirée musicale
+= écouter une belle chanson
 
 ## sport | Le sport
 football
@@ -279,14 +280,14 @@ stade
 terrain
 piste
 piscine
-equipe
+équipe
 joueur
 arbitre
 match
 score
 victoire
-medaille
-trophee
+médaille
+trophée
 podium
 maillot
 sifflet
@@ -298,16 +299,16 @@ chrono
 = belle passe
 = ligne droite
 = record battu
-= course a pied
+= course à pied
 = effort intense
-= jouer en equipe
-= premiere place
+= jouer en équipe
+= première place
 = sport de plein air
 = travail collectif
-= medaille de bronze
+= médaille de bronze
 = monter sur le podium
 = gagner la rencontre
-= victoire bien meritee
+= victoire bien méritée
 = courir vers la victoire
 = plaisir de faire du sport
 
@@ -324,10 +325,10 @@ ciseau
 burin
 hache
 tenaille
-etau
+étau
 niveau
-metre
-equerre
+mètre
+équerre
 compas
 cutter
 agrafeuse
@@ -339,17 +340,16 @@ maillet
 masse
 clou
 boulon
-ecrou
+écrou
 rondelle
 cheville
 foret
-meche
+mèche
 lame
 colle
-ruban
-echelle
+échelle
 escabeau
-etabli
+établi
 = scier
 = clouer
 = visser
@@ -358,18 +358,18 @@ etabli
 = bien mesurer
 = couper droit
 = mains habiles
-= boite a outils
+= boîte à outils
 = bon bricoleur
-= travail soigne
+= travail soigné
 = planter un clou
 = serrer un boulon
-= atelier bien range
+= atelier bien rangé
 = fabriquer un meuble
 = bricolage du dimanche
-= reparer avec patience
-= petits travaux maison
+= réparer avec patience
+= petits travaux à la maison
 = outils bien entretenus
-= monter une belle etagere
+= monter une belle étagère
 
 ## kleding | Les vêtements
 pantalon
@@ -387,7 +387,7 @@ short
 jean
 costume
 cravate
-echarpe
+écharpe
 bonnet
 chapeau
 casquette
@@ -414,18 +414,18 @@ laine
 = bon style
 = soie fine
 = sur mesure
-= tissu leger
+= tissu léger
 = pull en laine
 = coupe droite
-= bien habille
+= bien habillé
 = mode actuelle
 = tenue de ville
-= robe elegante
+= robe élégante
 = manteau chaud
-= tenue de soiree
-= chemise repassee
+= tenue de soirée
+= chemise repassée
 = chaussures neuves
-= vetements de saison
+= vêtements de saison
 = porter des couleurs
 = tenue simple et chic
 = nouvelle collection
@@ -439,7 +439,7 @@ pigeon
 corbeau
 corneille
 hirondelle
-mesange
+mésange
 pinson
 rossignol
 coucou
@@ -451,12 +451,12 @@ hibou
 chouette
 cygne
 canard
-heron
+héron
 cigogne
 flamant
 mouette
-goeland
-pelican
+goéland
+pélican
 pingouin
 manchot
 perroquet
@@ -479,7 +479,7 @@ aile
 = oiseau bleu
 = nid douillet
 = chant matinal
-= plumage colore
+= plumage coloré
 = sur une branche
 = battre des ailes
 = prendre son envol
@@ -488,23 +488,23 @@ aile
 = construire un joli nid
 = plumes douces et fines
 = chanter dans les arbres
-= ecouter chanter le merle
+= écouter chanter le merle
 
 ## bomen | Arbres et plantes
-chene
-hetre
+chêne
+hêtre
 bouleau
 sapin
-epicea
-cedre
-erable
+épicéa
+cèdre
+érable
 platane
 tilleul
 saule
 peuplier
-frene
+frêne
 orme
-cypres
+cyprès
 olivier
 palmier
 pommier
@@ -513,34 +513,34 @@ noyer
 marronnier
 acacia
 bambou
-fougere
+fougère
 lierre
 mousse
 cactus
 lavande
-bruyere
+bruyère
 mimosa
 lilas
 jasmin
-orchidee
+orchidée
 tronc
 branche
 feuille
 racine
-ecorce
+écorce
 bourgeon
 = rameau
 = bosquet
 = bois vert
 = feuillage
-= chene vert
+= chêne vert
 = grand arbre
 = jeune pousse
 = plante verte
 = fleurs en pot
 = saule pleureur
 = arbre fruitier
-= foret de sapins
+= forêt de sapins
 = feuilles mortes
 = ombre des arbres
 = jardin botanique
@@ -551,7 +551,7 @@ bourgeon
 = grandes feuilles vertes
 
 ## beroepen | Les métiers
-medecin
+médecin
 infirmier
 dentiste
 pharmacien
@@ -562,7 +562,7 @@ juge
 notaire
 professeur
 boulanger
-patissier
+pâtissier
 boucher
 cuisinier
 serveur
@@ -571,10 +571,10 @@ jardinier
 fleuriste
 menuisier
 plombier
-macon
+maçon
 peintre
 couvreur
-mecanicien
+mécanicien
 chauffeur
 pilote
 marin
@@ -585,40 +585,37 @@ cordonnier
 libraire
 comptable
 architecte
-ingenieur
+ingénieur
 artiste
 musicien
 acteur
 chef
 guide
-maire
-moine
 clown
 berger
 potier
-barman
 agent
 = artisan
 = vocation
-= carriere
+= carrière
 = bon poste
 = en service
-= beau metier
+= beau métier
 = jour de paie
-= bon collegue
+= bon collègue
 = plein emploi
 = travail utile
-= equipe soudee
-= metier manuel
+= équipe soudée
+= métier manuel
 = travail de nuit
 = service public
-= metier passion
+= métier passion
 = mission accomplie
 = formation continue
-= travailler en equipe
-= choisir un beau metier
-= exercer un metier utile
-= reussir dans son domaine
+= travailler en équipe
+= choisir un beau métier
+= exercer un métier utile
+= réussir dans son domaine
 = amour du travail bien fait
 
 ## reizen | En voyage
@@ -634,33 +631,33 @@ bateau
 ferry
 voiture
 autocar
-aeroport
+aéroport
 gare
 port
 quai
 escale
-depart
-arrivee
+départ
+arrivée
 trajet
 route
 carte
 boussole
 guide
-hotel
+hôtel
 auberge
 camping
 tente
 chambre
-sejour
-croisiere
+séjour
+croisière
 touriste
 visite
-musee
+musée
 monument
 souvenir
 photo
 douane
-= evasion
+= évasion
 = en route
 = en escale
 = bon voyage
@@ -675,7 +672,7 @@ douane
 = nouveau paysage
 = prendre le large
 = grandes vacances
-= preparer ses bagages
+= préparer ses bagages
 = partir vers le soleil
 = souvenirs de vacances
 = voyager autour du monde
@@ -684,24 +681,24 @@ douane
 plage
 sable
 vague
-maree
-ecume
-ocean
-cote
+marée
+écume
+océan
+côte
 dune
 falaise
 crique
 baie
-ilot
-recif
+îlot
+récif
 phare
 digue
-jetee
+jetée
 voile
 voilier
 barque
 ancre
-bouee
+bouée
 parasol
 serviette
 maillot
@@ -716,35 +713,35 @@ algue
 crabe
 crevette
 moule
-huitre
+huître
 dauphin
 poisson
 = rivage
 = baignade
 = mer calme
 = bord de mer
-= maree haute
-= maree basse
-= plage doree
+= marée haute
+= marée basse
+= plage dorée
 = sable chaud
-= peche a pied
+= pêche à pied
 = brise marine
-= etoile de mer
-= plongee libre
-= chateau de sable
+= étoile de mer
+= plongée libre
+= château de sable
 = soleil sur la mer
 = coucher de soleil
 = regarder les vagues
 = se baigner dans la mer
 = naviguer sur les flots
-= belle journee a la plage
+= belle journée à la plage
 
 ## huis | Dans la maison
 salon
 chambre
 cuisine
 couloir
-entree
+entrée
 grenier
 cave
 garage
@@ -755,18 +752,18 @@ plancher
 parquet
 carrelage
 porte
-fenetre
+fenêtre
 volet
 rideau
 tapis
-canape
+canapé
 fauteuil
 table
 chaise
 tabouret
 armoire
 commode
-etagere
+étagère
 buffet
 bureau
 matelas
@@ -777,37 +774,37 @@ drap
 lampe
 miroir
 horloge
-cheminee
+cheminée
 = foyer
 = bonne nuit
 = beau salon
 = bienvenue
-= piece claire
-= douce maison
+= pièce claire
+= maison douillette
 = grand confort
 = calme et repos
 = maison propre
-= feu de cheminee
-= faire le menage
-= decorer les murs
+= feu de cheminée
+= faire le ménage
+= décorer les murs
 = ranger sa chambre
 = ouvrir les volets
 = se reposer au calme
-= chambre bien rangee
+= chambre bien rangée
 = lire dans son fauteuil
-= lumiere par la fenetre
-= grand menage de printemps
+= lumière à la fenêtre
+= grand ménage de printemps
 
 ## kantoor | Au bureau
 bureau
 chaise
-ecran
+écran
 clavier
 souris
 ordinateur
 imprimante
 scanner
-telephone
+téléphone
 casque
 dossier
 classeur
@@ -822,7 +819,7 @@ stylo
 crayon
 feutre
 gomme
-regle
+règle
 agrafeuse
 trombone
 tampon
@@ -833,30 +830,30 @@ message
 rapport
 contrat
 facture
-reunion
+réunion
 projet
-collegue
+collègue
 pause
-= archive
+= archives
 = en ligne
 = courriel
 = bon bilan
-= pause cafe
+= pause café
 = bon travail
-= bureau range
+= bureau rangé
 = prise de notes
 = dossier urgent
 = envoyer un mail
-= journee chargee
-= reunion matinale
+= journée chargée
+= réunion matinale
 = signer un contrat
 = travail de bureau
 = agenda bien rempli
 = classer les papiers
-= preparer un rapport
+= préparer un rapport
 = organiser sa semaine
-= repondre au telephone
-= ecrire un message clair
+= répondre au téléphone
+= écrire un message clair
 = envoyer le rapport final
 
 ## groente | Fruits et légumes
@@ -868,12 +865,12 @@ citron
 fraise
 framboise
 cerise
-peche
+pêche
 abricot
 prune
 raisin
 melon
-pasteque
+pastèque
 ananas
 mangue
 kiwi
@@ -895,52 +892,52 @@ radis
 navet
 haricot
 lentille
-epinard
-celeri
+épinard
+céleri
 potiron
 = verger
 = primeur
 = jus frais
-= gout sucre
+= goût sucré
 = salade verte
 = panier garni
 = fruits rouges
-= legumes verts
+= légumes verts
 = poire juteuse
 = haricots verts
 = fruits de saison
 = salade de fruits
-= carottes rapees
+= carottes râpées
 = plein de vitamines
-= legumes du potager
+= légumes du potager
 = cueillir des cerises
-= fruits frais du marche
-= panier de bons legumes
+= fruits frais du marché
+= panier de bons légumes
 = pommes bien croquantes
-= tomates mures au soleil
-= fraises sucrees du jardin
+= tomates mûres au soleil
+= fraises sucrées du jardin
 
 ## bos | Dans la forêt
-foret
+forêt
 bois
 arbre
 sentier
 chemin
-clairiere
+clairière
 ruisseau
 source
 mousse
-fougere
+fougère
 champignon
-cepe
+cèpe
 girolle
 gland
 noisette
-chataigne
-mure
+châtaigne
+mûre
 baie
 souche
-buche
+bûche
 brindille
 feuille
 humus
@@ -951,16 +948,16 @@ chevreuil
 sanglier
 renard
 blaireau
-ecureuil
-herisson
+écureuil
+hérisson
 lapin
-lievre
+lièvre
 loup
 ours
 hibou
 fourmi
 = balade
-= en foret
+= en forêt
 = grand air
 = air frais
 = bois calme
@@ -969,14 +966,14 @@ fourmi
 = biche timide
 = bruit du vent
 = petit sentier
-= ombre fraiche
+= ombre fraîche
 = calme naturel
 = tapis de mousse
 = feuilles mortes
 = animaux sauvages
-= promenade en foret
+= promenade en forêt
 = marcher dans les bois
 = promenade automnale
 = observer un chevreuil
-= grande foret paisible
-= silence au coeur des bois
+= grande forêt paisible
+= silence au cœur des bois

@@ -52,12 +52,16 @@ export const KEYBOARDS = Object.freeze({
   es: ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'],
 });
 
-/** A typed key as a letter of the language (a physical keyboard's é in French is E), or ''. */
+/**
+ * A typed key as the letters it types in the language (a physical keyboard's é in French is E), or ''.
+ * Mostly one letter; German ß (and capital ẞ) types SS, as the games write it (the letters above).
+ */
 export function keyLetter(key, lang) {
   if (typeof key !== 'string') return '';
   key = key.normalize('NFC');
   if ([...key].length !== 1) return '';
   const f = fold(key, lang);
+  if (/^[ßẞ]$/.test(key)) return isGameWord(f, lang) ? f.toUpperCase() : '';
   return [...f].length === 1 && isGameWord(f, lang) ? f.toUpperCase() : '';
 }
 

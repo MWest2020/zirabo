@@ -6,13 +6,13 @@
 # a clue never contains its own word.
 
 agua | Líquido claro esencial para toda la vida
-aire | Gas invisible que respiramos sin cesar
+aire | Mezcla invisible de gases que respiramos sin cesar
 alto | De gran estatura o muy elevado del suelo
 amor | Sentimiento profundo de afecto y ternura
 arco | Curva de piedra que corona puertas y puentes
 arte | Expresión creativa como pintar o esculpir
 atun | Pez marino muy usado en latas y ensaladas
-aula | Salón donde se reúnen alumnos y docentes
+aula | Sala donde se da clase a los alumnos
 azul | Color del cielo despejado al mediodía
 baul | Cofre grande para guardar ropa o recuerdos
 baño | Cuarto de la casa con ducha y lavabo
@@ -20,7 +20,7 @@ bebe | Persona recién nacida que duerme en cuna
 beso | Muestra de cariño que se da con los labios
 boca | Parte del rostro con la que hablamos
 boda | Fiesta que celebra una unión matrimonial
-bola | Objeto esférico para jugar a los bolos
+bola | Objeto esférico usado en el billar o la petanca
 buho | Ave nocturna de grandes ojos y suave ulular
 cafe | Bebida oscura que despierta por la mañana
 caja | Recipiente de cartón para guardar cosas
@@ -38,18 +38,18 @@ copa | Vaso con pie usado en brindis festivos
 coro | Grupo de personas que cantan en armonía
 cubo | Cuerpo geométrico de seis caras iguales
 cuna | Camita con barrotes para el recién nacido
-dedo | Cada una de las cinco puntas de la mano
+dedo | Cada una de las cinco partes en que termina la mano
 diez | Número que sigue al nueve al contar
 doce | Número de meses que tiene un año
 faro | Torre luminosa que guía a los marineros
-flor | Brote colorido y aromático de una planta
+flor | Parte colorida y aromática de una planta
 frio | Sensación invernal que pide manta y té
 gato | Mascota felina que ronronea en el sofá
 goma | Útil escolar para borrar trazos de lápiz
 gota | Pequeña porción redonda de un líquido
 gris | Tono intermedio entre blanco y negro
 hilo | Hebra fina usada para coser botones
-hoja | Parte verde del árbol o página de papel
+hoja | Parte verde del árbol o lámina de papel
 hora | Medida de tiempo de sesenta minutos
 humo | Nube gris que sube desde una chimenea
 idea | Pensamiento nuevo que surge en la mente
@@ -59,7 +59,7 @@ lana | Fibra suave que se obtiene de la oveja
 lata | Envase metálico para conservas o refrescos
 leer | Recorrer con la vista un buen libro
 leon | Gran felino africano de espesa melena
-leña | Trozos de madera listos para la chimenea
+leña | Madera cortada y seca para la chimenea
 lobo | Cánido salvaje que aúlla bajo la luna
 loro | Ave tropical famosa por imitar palabras
 luna | Astro plateado que ilumina la noche
@@ -70,9 +70,9 @@ mapa | Dibujo plano de países, ríos y caminos
 mayo | Quinto mes del calendario anual
 menu | Lista de platos que ofrece un restaurante
 mesa | Mueble con patas donde comemos juntos
-miel | Néctar dulce que elaboran las abejas
+miel | Sustancia dulce y espesa que elaboran las abejas
 mono | Primate ágil que trepa por las ramas
-nido | Refugio de ramitas donde nacen los pollos
+nido | Refugio de ramitas donde nacen los polluelos
 niño | Persona pequeña en etapa escolar
 nube | Masa de vapor blanco que flota en el cielo
 nudo | Lazo apretado que une dos cabos de cuerda
@@ -83,7 +83,7 @@ oler | Percibir aromas con la nariz
 olla | Recipiente hondo para preparar guisos
 once | Número entero que sigue al diez
 pais | Nación con territorio y cultura propios
-pato | Ave acuática de pico ancho y graznido
+pato | Ave acuática de pico ancho que hace cuac
 pavo | Ave grande habitual en cenas navideñas
 pelo | Conjunto de cabellos que cubre la cabeza
 pera | Fruta jugosa más ancha por abajo
@@ -94,7 +94,7 @@ pure | Crema espesa de patatas o verduras cocidas
 raiz | Parte oculta bajo tierra de una planta
 rama | Brazo leñoso que brota del tronco
 rana | Anfibio verde que salta junto al estanque
-rayo | Destello eléctrico que cruza la tormenta
+rayo | Descarga eléctrica que cruza la tormenta
 reir | Expresar alegría con carcajadas
 risa | Sonido alegre que desata un buen chiste
 roca | Piedra grande y sólida de la naturaleza
@@ -127,11 +127,11 @@ beber | Tragar agua, té o cualquier otro líquido
 boton | Pieza redonda que abrocha una camisa
 brisa | Viento suave y agradable junto al mar
 cabra | Mamífero ágil de monte con barba y cuernos
-cacao | Semilla tropical con la que nace el chocolate
+cacao | Semilla tropical con la que se elabora el chocolate
 calle | Vía urbana flanqueada por casas y tiendas
 campo | Terreno abierto de cultivos y praderas
 carta | Mensaje escrito en papel dentro de un sobre
-cielo | Bóveda azul donde flotan nubes y estrellas
+cielo | Bóveda azul donde flotan las nubes
 circo | Carpa colorida con malabaristas y payasos
 ducha | Chorro de agua cálida para asearse de pie
 dulce | Sabor propio del azúcar, la miel y el pastel
@@ -140,7 +140,7 @@ erizo | Pequeño mamífero cubierto de púas
 falda | Prenda que cae desde la cintura
 feliz | Lleno de alegría y bienestar
 fresa | Fruta roja pequeña con semillas por fuera
-fuego | Llamas brillantes que dan luz y calor
+fuego | Combustión con llamas que da luz y calor
 gallo | Ave de cresta roja que canta al amanecer
 globo | Esfera ligera de látex que flota en fiestas
 gorro | Prenda de punto que abriga la cabeza
@@ -157,11 +157,11 @@ limon | Cítrico amarillo de jugo muy ácido
 llave | Pieza dentada de metal que abre cerraduras
 mango | Fruta tropical naranja o asa de una sartén
 manta | Tejido grueso para taparse en el sofá
-melon | Fruta grande de verano y pulpa muy jugosa
+melon | Fruta grande de verano, de pulpa muy jugosa
 museo | Edificio que exhibe arte e historia
 nadar | Desplazarse por el agua a brazadas
 nariz | Parte del rostro con la que olemos
-nieve | Copos blancos que cubren el invierno
+nieve | Manto blanco que cubre el paisaje en invierno
 noche | Tiempo oscuro entre el ocaso y el alba
 oliva | Pequeño fruto verde o negro del que sale aceite
 oreja | Parte externa del oído a cada lado de la cara
@@ -178,7 +178,7 @@ pulpo | Molusco marino inteligente de ocho brazos
 queso | Alimento curado o fresco hecho con leche
 raton | Pequeño roedor gris aficionado al queso
 reloj | Instrumento que marca las horas del día
-rueda | Pieza circular que hace girar un coche
+rueda | Pieza circular que gira para que avance un coche
 selva | Bosque tropical denso, húmedo y vibrante
 silla | Asiento individual con respaldo y patas
 soñar | Imaginar historias mientras dormimos
@@ -201,7 +201,7 @@ camara | Aparato que captura fotos y vídeos
 camisa | Prenda con cuello y botones para el torso
 canela | Especia dulce y aromática de corteza marrón
 cesped | Alfombra verde de hierba corta en un jardín
-conejo | Mamífero suave de orejas largas y saltos
+conejo | Mamífero de pelo suave y orejas largas que va a saltos
 delfin | Mamífero marino simpático que salta las olas
 escoba | Palo con cerdas para barrer el suelo
 espejo | Cristal pulido que devuelve tu reflejo
