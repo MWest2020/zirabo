@@ -732,7 +732,7 @@ export default {
   'Raadsel': 'Rätselgeschichte',
   'Raadsel · Cortibo': 'Rätselgeschichte · Cortibo',
   'Raadsel heeft JavaScript nodig.': 'Rätselgeschichte braucht JavaScript.',
-  'Een kort verhaal, één vraag: wat ontbreekt, wat klopt er niet, wie liegt er, hoe kan dat?': 'Eine kurze Geschichte, eine Frage: Was fehlt, was stimmt nicht, wer lügt, wie kann das sein?',
+  'Een kort verhaal met een addertje: hoe kan dat, wie was het, wat ben ik? Lees goed en vind de truc.': 'Eine kurze Geschichte mit einem Haken: Wie kann das sein, wer war es, was bin ich? Lies genau und finde den Trick.',
   'Dagpuzzel Raadsel': 'Rätselgeschichte des Tages',
   'Volgend raadsel': 'Nächstes Rätsel',
   'Kies': 'Wählen',
