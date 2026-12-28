@@ -9,16 +9,20 @@
 
 # The previews (behind Cloudflare Access), where the 'preview' flags of platform.flags in config.json
 # are on: the same policy plus exactly the two addresses the website uses at the issuer (devices.js:
-# counting and forgetting devices; the store-claim is the app's only). The public domain allows only the
+# counting and forgetting devices; the store-claim is the app's only). Both *.pages.dev addresses are copies of
+# cortibo.nl: X-Robots-Tag keeps them out of search engines (cortibo.nl itself stays indexable; 28 Dec 2026).
+# The public domain allows only the
 # addresses of the flags that are 'on': code-tellen since 24 Dec 2026 (Mark: "Code live")
 # (tests/unit/devices.test.mjs checks both).
 https://honeybomb.pages.dev/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.westerweel.work/bazibo/activate https://api.westerweel.work/bazibo/devices/forget; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  X-Robots-Tag: noindex
 
 https://:branch.honeybomb.pages.dev/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.westerweel.work/bazibo/activate https://api.westerweel.work/bazibo/devices/forget; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  X-Robots-Tag: noindex
 
 /embed
   ! Content-Security-Policy

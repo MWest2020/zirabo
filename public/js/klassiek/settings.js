@@ -68,8 +68,12 @@ function bindSettings() {
     b.addEventListener('click', () => {
       const choice = b.dataset.choice;
       savePref('theme', choice);
-      applyTheme(choice);
-      show(choice);
+      // light to dark (or back) at once turns the whole screen over in one frame: where the browser can,
+      // the two cross-fade (a quarter of a second, the browser's view transition); with reduced motion, at once
+      const swap = () => { applyTheme(choice); show(choice); };
+      const calm = typeof document.startViewTransition === 'function' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (calm) document.startViewTransition(swap);
+      else swap();
     });
   }
 }

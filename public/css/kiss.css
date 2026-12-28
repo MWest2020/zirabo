@@ -82,6 +82,14 @@ dialog.how {
   box-shadow: inset 0 0 0 1px var(--z-rim, transparent), 0 24px 60px -12px rgba(10, 12, 20, .45);
 }
 dialog.how::backdrop { background: rgba(12, 14, 20, .5); }
+/* the dimmed backdrop fades in instead of darkening the screen in one frame; the card stays whole and rises a
+   little (klassiek.css, the dialog part, says why). Not with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.how[open]::backdrop { animation: how-dim-in .24s ease-out; }
+  dialog.how[open] { animation: how-card-in .24s ease-out; }
+}
+@keyframes how-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes how-card-in { from { transform: translateY(10px); } to { transform: none; } }
 .how-art {
   display: grid;
   place-items: center;
