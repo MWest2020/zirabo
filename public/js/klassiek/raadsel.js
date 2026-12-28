@@ -94,4 +94,4 @@ export function pickRiddle(seed, level, seen = []) {
 }
 
 /** The answer chosen: right or not. */
-export const isRight = (riddle, lang, choice) => riddle[lang].answer === choice;
+export const isRight = (riddle, lang, choice) => (riddle[lang] ?? riddle.en).answer === choice;

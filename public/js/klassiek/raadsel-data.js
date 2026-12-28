@@ -183,7 +183,7 @@ export const RAADSELS = [
       ],
       "question": "Qui suis-je ?",
       "options": [
-        "Une balançoire à bascule",
+        "Une bascule",
         "Une balançoire",
         "Un toboggan",
         "Un ascenseur"
@@ -2533,7 +2533,7 @@ export const RAADSELS = [
     "id": "r026",
     "kind": "what",
     "level": 2,
-    "key": 3,
+    "key": 1,
     "nl": {
       "title": "Open en dicht",
       "story": [
@@ -3691,7 +3691,7 @@ export const RAADSELS = [
       "story": [
         "In een stille zaal zit Bram tussen vreemden op een rij stoelen.",
         "Hij steekt twee tellen lang een kaartje met een nummer in de lucht.",
-        "Hij heeft nog niets in handen.",
+        "Hij heeft nog niets gekocht.",
         "Een man voorin slaat met een hamertje, en nu moet Bram vierhonderd euro betalen."
       ],
       "question": "Hoe kan dat?",
@@ -3709,7 +3709,7 @@ export const RAADSELS = [
       "story": [
         "In a quiet room, Bram sits on a row of chairs among strangers.",
         "He lifts a card with a number on it for two seconds.",
-        "He is not holding anything yet.",
+        "He has not bought anything yet.",
         "A man at the front bangs a little hammer, and now Bram owes four hundred euros."
       ],
       "question": "How can that be?",
@@ -3727,7 +3727,7 @@ export const RAADSELS = [
       "story": [
         "In einem stillen Saal sitzt Bram zwischen Fremden in einer Stuhlreihe.",
         "Zwei Sekunden lang hebt er ein Schildchen mit einer Nummer in die Luft.",
-        "Noch hält er nichts in den Händen.",
+        "Gekauft hat er noch nichts.",
         "Ein Mann vorne schlägt mit einem kleinen Hammer auf, und jetzt schuldet Bram vierhundert Euro."
       ],
       "question": "Wie kann das sein?",
@@ -3745,7 +3745,7 @@ export const RAADSELS = [
       "story": [
         "Dans une salle silencieuse, Bram est assis parmi des inconnus sur une rangée de chaises.",
         "Il lève pendant deux secondes un carton portant un numéro.",
-        "Il n’a encore rien entre les mains.",
+        "Il n’a encore rien acheté.",
         "À l’avant, un homme donne un coup de petit marteau, et voilà que Bram doit quatre cents euros."
       ],
       "question": "Comment est-ce possible ?",
@@ -3763,7 +3763,7 @@ export const RAADSELS = [
       "story": [
         "En una sala silenciosa, Bram está sentado en una fila de sillas entre desconocidos.",
         "Levanta durante dos segundos una tarjeta con un número.",
-        "Todavía no tiene nada en las manos.",
+        "Todavía no ha comprado nada.",
         "Un hombre al frente golpea con un martillito y ahora Bram debe cuatrocientos euros."
       ],
       "question": "¿Cómo es posible?",

@@ -36,19 +36,23 @@ async function boot() {
   bindLevels(ctx, RAADSEL_LABELS);
   renderMore(ctx);
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
-  // a riddle begun stays this riddle after a reload, whatever has been seen since
-  st.r = (saved?.id && byId(saved.id)) || pickRiddle(ctx.pick.seed, ctx.level, loadPref('raadsel:seen', []));
+  // a riddle begun stays this riddle after a reload, whatever has been seen since; a saved riddle of another
+  // level (the ids were renumbered on 28 Dec 2026, when Makkelijk and Normaal were rewritten) starts fresh
+  const kept = saved?.id ? byId(saved.id) : null;
+  const resume = kept && pool(ctx.level).includes(kept) ? saved : null;
+  st.r = (resume && kept) || pickRiddle(ctx.pick.seed, ctx.level, loadPref('raadsel:seen', []));
   if (!st.r) return;
-  st.hints = Math.min(maxHints(), Number.isInteger(saved?.hints) ? saved.hints : 0);
-  st.struck = Number.isInteger(saved?.struck) ? saved.struck : -1;
-  st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
+  st.hints = Math.min(maxHints(), Number.isInteger(resume?.hints) ? resume.hints : 0);
+  // the struck answer is always a wrong one; a kept one that is now the right answer is dropped
+  st.struck = Number.isInteger(resume?.struck) && resume.struck !== T().answer ? resume.struck : -1;
+  st.watch = stopwatch(Number(resume?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
   build();
   $('hintBtn').addEventListener('click', hint);
   $('nextBtn').addEventListener('click', () => $('newPuzzle')?.click());
   $('pickBtn').addEventListener('click', () => { if (st.picked >= 0) answer(st.picked, true); });
   bindKeys();
-  if (Number.isInteger(saved?.choice) && saved.choice >= 0 && saved.choice < 4) {
-    answer(saved.choice, false);
+  if (Number.isInteger(resume?.choice) && resume.choice >= 0 && resume.choice < 4) {
+    answer(resume.choice, false);
   } else {
     st.watch.start();
     status(msg('Lees het raadsel en kies een antwoord.'));

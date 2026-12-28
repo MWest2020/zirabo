@@ -744,7 +744,7 @@ export default {
   'Hint: {text}': 'Tipp: {text}',
   'Hint: {l} valt af.': 'Tipp: {l} fällt weg.',
   'Hint: lees regel {n} nog eens goed.': 'Tipp: Lies Zeile {n} noch einmal genau.',
-  'Tik {l} nog eens, of Kies {l}.': 'Tippe noch einmal auf {l} oder auf {l} wählen.',
+  'Tik {l} nog eens, of Kies {l}.': 'Tippe noch einmal auf {l} oder auf „{l} wählen“.',
   'Goed!': 'Richtig!',
   'Net niet. Het goede antwoord is {l}.': 'Knapp daneben. Die richtige Antwort ist {l}.',
   'Goed: {right} van {all} · gespeeld op dit niveau: {played} van {total}.': 'Richtig: {right} von {all} · auf dieser Stufe gespielt: {played} von {total}.',

@@ -98,7 +98,7 @@ const STATES = [
     await page.locator('#unlockDialog #codeStart').click();
     await expect(page.locator('#unlockDialog #codeInput')).toBeVisible();
   }],
-  // a riddle answered (wrong, after two hints): the verdict, the line quoted, the explanation, the status
+  // a riddle answered (after two hints): the verdict, the line quoted, the explanation, the status
   ['raadsel answered', '/klassiek/raadsel/?niveau=makkelijk&nr=layout01', async (page) => {
     await page.locator('#hintBtn').click();
     await page.locator('#hintBtn').click();
