@@ -17,7 +17,7 @@ html, body {
 /* No tap highlight anywhere (Mark, 28 Dec 2026: "flashes when [b]locks turn"). A phone browser lays a
    see-through blue or grey box over whatever is tapped; on a big tappable surface (the Kiezels tray, where
    every tap turns the group) that box blinked the whole tray at every tap, four and more times a second.
-   Every control here shows its own press (it sinks), so the browser's box adds nothing.
+   Controls show their own press (most sink) or change at once, so the browser's box adds nothing.
    tests/unit/no-flash.test.mjs keeps it so. */
 html { -webkit-tap-highlight-color: transparent; }
 

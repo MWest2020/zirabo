@@ -52,6 +52,8 @@ test('Kiezels on a phone: turning the group by taps does not blink the tray', as
   // the rule itself: no tap highlight on the tray (or anywhere)
   expect(await page.locator('#tray').evaluate((el) => getComputedStyle(el).webkitTapHighlightColor)).toBe('rgba(0, 0, 0, 0)');
   const box = await page.locator('#tray').boundingBox();
+  await page.waitForFunction(() => !!window.__kzTest);
+  const rot0 = await page.evaluate(() => window.__kzTest.state().piece.rot);
   const cdp = await context.newCDPSession(page);
   const frames = [];
   cdp.on('Page.screencastFrame', (f) => {
@@ -67,7 +69,8 @@ test('Kiezels on a phone: turning the group by taps does not blink the tray', as
   }
   await page.waitForTimeout(300);
   await cdp.send('Page.stopScreencast');
-  // the group turned (so the taps were seen and frames were drawn)
+  // the taps reached the tray: the group turned six quarter turns (frames alone prove nothing, it also falls)
+  expect(await page.evaluate(() => window.__kzTest.state().piece.rot)).toBe((rot0 + 6) % 4);
   expect(frames.length).toBeGreaterThanOrEqual(3);
   const grids = await lumaGrids(context, frames, { ...box, vw: vp.width });
   let worst = 0;

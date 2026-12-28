@@ -29,9 +29,10 @@ that is motion at the player's own pace with no change of light, not a flash.
 ## What changed
 
 - **No tap highlight anywhere**: `html { -webkit-tap-highlight-color: transparent; }` in klassiek.css (every
-  Cortibo page) and style.css (Honeybomb, /embed, /about). Every control shows its own press (it sinks).
+  Cortibo page) and style.css (Honeybomb, /embed, /about). Most controls show their own press (they sink); the rest change state or open a page at once.
 - **A dialog fades its dimmed backdrop in** (0.24 s) instead of darkening the whole screen in one frame (the
-  how-to card at a game's first visit, the menu, the unlock card). The card itself does not fade but rises 10 px:
+  how-to card at a game's first visit, the menu, the unlock card); closing still lifts it at once. Like the
+  cross-fade below, a comfort change: one opening is never three flashes a second. The card itself does not fade but rises 10 px:
   a card fading at the same time let the darkening show through it, a dip and a rise of its own.
 - **Light and dark cross-fade** in Instellingen (the browser's view transition, 0.25 s) instead of turning the
   whole screen over in one frame.
