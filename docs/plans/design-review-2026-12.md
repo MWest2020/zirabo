@@ -8,8 +8,9 @@ dark ink, a serif and one colour per puzzle.
 
 - **Looked at:** cortibo.nl (production, deployment `01201e10`, 26 Dec) and `main` at `7929e62` served
   locally, which is what a preview shows (localhost counts as a preview host, so Logigram and Raadsel are
-  open). The newest branch preview on Pages (`feat-taal-woorden`, 26 Dec 02:59) is older than production
-  and sits behind Cloudflare Access, so `main` was the newer and better subject.
+  open). The newest branch preview on Pages at the time (`feat-taal-woorden`, 26 Dec 02:59) was older than
+  production, so `main` was the newer and better subject. The fixes below are on the branch preview
+  `design-review-2026-12.honeybomb.pages.dev`.
 - **Pages:** home, Instellingen, Honeybomb, Backgammon, Kluis, Sudoku, Woordzoeker, Schaak, Kruiswoord,
   Rekenpuzzel, Logigram, Raadsel; at 390×844 and 1280×800; Dutch, and home, Instellingen, Backgammon and
   Kluis in German, French and Spanish; the dark theme on four pages; the how-to card.
