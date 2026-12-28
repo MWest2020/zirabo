@@ -3263,3 +3263,48 @@ dialog.z-menu {
    three to a row, so "Automatisch" and "Nederlands" keep their room on a 360 px phone */
 #langSwitch[data-more] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #langSwitch[data-more] button { min-width: 0; padding: 0 4px; font-size: 14px; white-space: normal; text-align: center; }
+
+/* ---------- design pass, 28 Dec 2026 (docs/plans/design-review-2026-12.md) ---------- */
+
+/* 1. The home. The tagline is a line of text: as a white pill it looked like a button that did nothing. */
+.z-tagline { padding: 0; border-radius: 0; background: none; font-size: var(--z-text-s); font-weight: var(--z-weight-control); }
+@media (min-width: 760px) { .z-tagline { padding: 0; } }
+/* A phone shows two tiles a row, so a section with an odd number of puzzles ended in one tile beside a
+   hole. That last tile now lies across the row: its picture on the left, its name beside it. Counted
+   over the tiles that show (a tile hidden by a flag or a language does not count). */
+@media (max-width: 759px) {
+  .z-home:not([data-flat]) .z-tile:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; }
+  .z-home:not([data-flat]) .z-tile:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) .z-play {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--z-space-4);
+    padding: var(--z-space-3) var(--z-space-4);
+    border-radius: inherit;
+  }
+  .z-home:not([data-flat]) .z-tile:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) .z-art { flex: none; width: 88px; }
+  .z-home:not([data-flat]) .z-tile:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) .z-name { flex: 1 1 auto; min-width: 0; text-align: start; }
+}
+
+/* 2. A game's header on a narrow phone: the name has no room there, so the puzzle's mark stands for it.
+   As a bare 30px drawing beside the 48px buttons it looked left behind; now it stands on a round plate in
+   the puzzle's soft colour. Round, flat and smaller than the buttons, so it tells and does not look
+   pressable (both reviewers read a square plate of the buttons' size as one more button). */
+@media (max-width: 400px) {
+  .kl[data-focus] > .kl-top .kl-mark {
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    fill: var(--z-surface);
+  }
+}
+
+/* 3. Instellingen: every choice at least 44px high (the segments were 38px) and no text under the 15px
+   floor (the six languages stood at 14px, three to a row). Six languages now stand two to a row on a
+   phone and three to a row from 480px. */
+.z-settings .kl-levels { --z-switch-h: calc(var(--z-tap) + 8px); }
+#langSwitch[data-more] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#langSwitch[data-more] button { padding: 0 var(--z-space-2); font-size: var(--z-text-s); }
+@media (min-width: 480px) { #langSwitch[data-more] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

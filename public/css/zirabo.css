@@ -79,6 +79,14 @@
   --z-radius-l: 22px;       /* the play panel, cards */
   --z-radius-xl: 28px;      /* dialogs */
   --z-space-1: 4px; --z-space-2: 8px; --z-space-3: 12px; --z-space-4: 16px; --z-space-5: 24px; --z-space-6: 32px;
+  /* one type scale (docs/plans/design-review-2026-12.md): six sizes, 15px the floor for anything
+     you press or read while playing; 13px only for captions that label a board (axes, coordinates).
+     Three weights in the sans (400 text, 600 controls and lines you act on, 700 digits and letters on
+     a board) and 650 for the serif. New rules use these; the older rules move over game by game. */
+  --z-text-xs: 13px; --z-text-s: 15px; --z-text-m: 17px; --z-text-l: 20px; --z-text-xl: 24px; --z-text-2xl: 35px;
+  --z-weight-text: 400; --z-weight-control: 600; --z-weight-board: 700; --z-weight-display: 650;
+  /* the smallest thing a finger presses */
+  --z-tap: 44px;
   --font: "Cortibo Sans", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Cortibo Serif", Georgia, "Times New Roman", serif;
   color-scheme: light;
