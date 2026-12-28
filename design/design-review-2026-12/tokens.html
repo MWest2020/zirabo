@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortibo design tokens: proposal, Dec 2026</title>
+<!-- Open with the repository served from its root (python3 -m http.server in the repo, then
+     /design/design-review-2026-12/tokens.html): the page uses the real zirabo.css. -->
+<link rel="stylesheet" href="../../public/css/zirabo.css">
+<style>
+  body { margin: 0; padding: 32px; background: var(--z-bg); color: var(--z-ink); font: 400 17px/1.45 var(--font); }
+  h1, h2 { font-family: var(--font-display); font-weight: 650; margin: 0; }
+  h1 { font-size: 35px; line-height: 1.1; }
+  h2 { font-size: 24px; margin: 40px 0 16px; }
+  p.lead { color: var(--z-ink-soft); margin: 8px 0 0; max-width: 64ch; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .card { padding: 16px; border-radius: 22px; background: var(--z-surface); box-shadow: var(--z-raised); }
+  .cap { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--z-ink-soft); }
+  .type div { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--z-line); }
+  .type div:last-child { border: 0; }
+  .type code, .swatch code, .sp code { font: 600 13px/1.2 ui-monospace, monospace; color: var(--z-ink-soft); flex: none; width: 150px; }
+  .sp { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+  .sp i { display: block; height: 16px; border-radius: 4px; background: var(--z-sudoku); }
+  .rad { display: flex; gap: 16px; flex-wrap: wrap; }
+  .rad span { display: grid; place-items: center; width: 96px; height: 72px; background: var(--z-surface); box-shadow: var(--z-raised); font-size: 13px; font-weight: 600; }
+  .swatch { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .swatch i { flex: none; width: 44px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--z-rim); }
+  .swatch b { font-weight: 600; font-size: 15px; }
+  .swatch small { display: block; font-size: 13px; color: var(--z-ink-soft); }
+  .elev { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+  .elev span { display: grid; place-items: center; width: 150px; height: 64px; border-radius: 16px; font-size: 15px; font-weight: 600; text-align: center; }
+  .e0 { background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); }
+  .e1 { background: var(--z-surface); box-shadow: var(--z-raised); }
+  .e2 { background: var(--z-surface); box-shadow: inset 0 0 0 1px var(--z-rim), 0 3px 0 var(--z-edge), 0 18px 32px -24px var(--z-shade); border-radius: 22px !important; }
+  .e3 { background: var(--z-surface); box-shadow: 0 24px 60px -20px var(--z-shade); border-radius: 28px !important; }
+  .row { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 8px; max-width: 360px; }
+  .btn { display: grid; place-items: center; height: 52px; border: 0; border-radius: 16px; background: var(--z-surface); box-shadow: var(--z-raised); color: var(--z-ink); font: 600 17px var(--font); }
+  .btn.primary { background: var(--z-primary); color: var(--z-on-primary); box-shadow: 0 3px 0 var(--z-edge-primary); }
+  .btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .now .btn.off { opacity: .45; }
+  .next .btn.off { background: var(--z-surface-2); box-shadow: inset 0 1px 2px var(--z-rim); color: var(--z-line-strong); }
+  .pair { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  [data-theme="dark"] body { background: var(--z-bg); }
+</style>
+</head>
+<body>
+  <h1>Cortibo design tokens</h1>
+  <p class="lead">The proposal of docs/plans/design-review-2026-12.md, drawn with the real colours of <code>public/css/zirabo.css</code>. The type scale and <code>--z-tap</code> are in the stylesheet since this review; the motion tokens and the disabled look are proposals.</p>
+
+  <h2>Type: six sizes, three weights and the serif</h2>
+  <div class="card type">
+    <div><code>--z-text-2xl 35 / serif 700</code><span style="font: 700 35px/1.1 var(--font-display)">Cortibo</span></div>
+    <div><code>--z-text-xl 24 / serif 650</code><span style="font: 650 24px/1.2 var(--font-display)">Instellingen · Zo werkt het</span></div>
+    <div><code>--z-text-l 20 / serif 650</code><span style="font: 650 20px/1.2 var(--font-display)">Woordzoeker · Logica</span></div>
+    <div><code>--z-text-m 17 / 600</code><span style="font: 600 17px/1.3 var(--font)">Probeer · Nog 45 vakjes.</span></div>
+    <div><code>--z-text-m 17 / 400</code><span style="font: 400 17px/1.45 var(--font)">Leg een rij symbolen en tik Probeer.</span></div>
+    <div><code>--z-text-s 15 / 600</code><span style="font: 600 15px/1.3 var(--font)">Automatisch · Makkelijk · goede plek</span></div>
+    <div><code>--z-text-xs 13 / 600 caps</code><span class="cap">Aanwijzingen · Prijs · a b c</span></div>
+  </div>
+
+  <h2>Spacing (4px grid) and radii</h2>
+  <div class="pair">
+    <div class="card">
+      <div class="sp"><code>--z-space-1 4</code><i style="width:4px"></i></div>
+      <div class="sp"><code>--z-space-2 8</code><i style="width:8px"></i></div>
+      <div class="sp"><code>--z-space-3 12</code><i style="width:12px"></i></div>
+      <div class="sp"><code>--z-space-4 16</code><i style="width:16px"></i></div>
+      <div class="sp"><code>--z-space-5 24</code><i style="width:24px"></i></div>
+      <div class="sp"><code>--z-space-6 32</code><i style="width:32px"></i></div>
+      <div class="sp"><code>--z-space-7 48 (proposed)</code><i style="width:48px"></i></div>
+    </div>
+    <div class="card rad">
+      <span style="border-radius:8px">xs 8<br>cells, keys</span>
+      <span style="border-radius:12px">s 12<br>segments</span>
+      <span style="border-radius:16px">16<br>buttons</span>
+      <span style="border-radius:22px">l 22<br>panels</span>
+      <span style="border-radius:28px">xl 28<br>dialogs, tiles</span>
+    </div>
+  </div>
+
+  <h2>Colour, with the measured contrast (light theme)</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="swatch"><i style="background:var(--z-ink)"></i><div><b>ink #151927</b><small>15.5:1 on paper, 17.2:1 on surface</small></div></div>
+      <div class="swatch"><i style="background:var(--z-ink-soft)"></i><div><b>ink-soft #3d4353</b><small>8.8:1 on paper, 7.4:1 on surface-2</small></div></div>
+      <div class="swatch"><i style="background:var(--z-line-strong)"></i><div><b>line-strong #6b6558</b><small>5.1:1 on paper: the weakest text allowed</small></div></div>
+    </div>
+    <div class="card">
+      <div class="swatch"><i style="background:var(--z-bg)"></i><div><b>paper #f4f1ea</b><small>the page</small></div></div>
+      <div class="swatch"><i style="background:var(--z-surface)"></i><div><b>surface #fffdf8</b><small>1.11:1 on paper: needs its edge</small></div></div>
+      <div class="swatch"><i style="background:var(--z-surface-2)"></i><div><b>surface-2 #e5dfd0</b><small>1.18:1 on paper: tracks, quiet cells</small></div></div>
+    </div>
+    <div class="card">
+      <div class="swatch"><i style="background:var(--z-line)"></i><div><b>line #cbc3b0</b><small>1.55:1 on paper: decoration only</small></div></div>
+      <div class="swatch"><i style="background:var(--z-focus)"></i><div><b>focus #2f5fd0</b><small>5.1:1 on paper</small></div></div>
+      <div class="swatch"><i style="background:var(--z-good)"></i><div><b>good #1d6a44 / bad #b3261e</b><small>6.5:1 / 6.4:1 on surface</small></div></div>
+    </div>
+  </div>
+
+  <h2>Elevation: four levels, nothing in between</h2>
+  <div class="elev">
+    <span class="e0">0 sunk<br>tells</span>
+    <span class="e1">1 raised<br>pressed</span>
+    <span class="e2">2 panel<br>holds a board</span>
+    <span class="e3">3 floating<br>dialog, sheet</span>
+  </div>
+
+  <h2>A control that cannot be pressed (proposal)</h2>
+  <div class="pair">
+    <div class="now">
+      <p class="cap">Now: opacity .45, 2.9:1, still looks raised</p>
+      <div class="row">
+        <span class="btn primary">Gooi</span>
+        <span class="btn off"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>
+        <span class="btn off"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V15h8v-1.5A6 6 0 0 0 12 3Z"/></svg></span>
+        <span class="btn"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></svg></span>
+      </div>
+    </div>
+    <div class="next">
+      <p class="cap">Proposed: sunk like a cell that tells, icon at 4.4:1</p>
+      <div class="row">
+        <span class="btn primary">Gooi</span>
+        <span class="btn off"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>
+        <span class="btn off"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V15h8v-1.5A6 6 0 0 0 12 3Z"/></svg></span>
+        <span class="btn"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></svg></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
