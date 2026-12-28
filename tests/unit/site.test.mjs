@@ -80,3 +80,16 @@ test('_headers: no script allowed, no framing, noindex only on the *.pages.dev m
   assert.match(h, /^https:\/\/:version\.zirabo\.pages\.dev\/\*\n {2}X-Robots-Tag: noindex/m);
   assert.doesNotMatch(h.split('# the project')[0], /X-Robots-Tag/);
 });
+
+test('public/_headers: the *.pages.dev copies of cortibo.nl are not indexed; cortibo.nl itself is', () => {
+  const h = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
+  const block = (head) => {
+    const m = new RegExp(`^${head.replace(/[.*/:]/g, '\\$&')}\\n((?:  .*\\n?)*)`, 'm').exec(h);
+    assert.ok(m, head);
+    return m[1];
+  };
+  for (const head of ['https://honeybomb.pages.dev/*', 'https://:branch.honeybomb.pages.dev/*']) assert.match(block(head), /^  X-Robots-Tag: noindex$/m, head);
+  assert.doesNotMatch(block('/*'), /X-Robots-Tag/, 'cortibo.nl (the /* block) stays indexable');
+  for (const line of h.split('\n').filter((l) => /X-Robots-Tag/.test(l) && !l.startsWith('#'))) assert.equal(line, '  X-Robots-Tag: noindex');
+  assert.equal(h.split('\n').filter((l) => l === '  X-Robots-Tag: noindex').length, 2, 'only the two pages.dev blocks');
+});

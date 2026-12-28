@@ -14,6 +14,9 @@ html, body {
 }
 
 body { min-height: 100vh; min-height: 100dvh; }
+/* no tap highlight: a phone browser's see-through box over the tapped board blinked at every tap
+   (the same rule as klassiek.css; tests/unit/no-flash.test.mjs) */
+html { -webkit-tap-highlight-color: transparent; }
 
 a { color: var(--link); } /* --link is honey in dark (tokens.css) */
 
@@ -175,14 +178,15 @@ button { font: inherit; }
 .fuse .spark { opacity: 0; }
 .fuse .spark circle { fill: var(--spark); }
 .fuse .spark .spark-core { fill: #ffe08a; }
-.fuse.lit .spark { opacity: 1; animation: flicker .18s infinite alternate; }
+/* the burning spark glows slowly (it flickered five times a second) */
+.fuse.lit .spark { opacity: 1; animation: flicker 1.2s ease-in-out infinite alternate; }
 .fuse.danger .fuse-cord { stroke: var(--bad); }
 .fuse.danger .bomb { animation: wobble .25s infinite alternate; }
 
 .bomb path { fill: var(--ink); }
 .bomb rect { fill: var(--ink-soft); }
 
-@keyframes flicker { from { transform-origin: center; opacity: .75; } to { opacity: 1; } }
+@keyframes flicker { from { transform-origin: center; opacity: .8; } to { opacity: 1; } }
 @keyframes wobble { from { transform: translate(22px, 24px) rotate(-6deg); } to { transform: translate(22px, 24px) rotate(6deg); } }
 
 .score {
@@ -306,13 +310,13 @@ button { font: inherit; }
 .tile.active polygon { fill: var(--active); stroke: #a8341a; }
 .tile.active text { fill: var(--active-text); }
 
-.tile.flash-good polygon { animation: flashGood var(--found-flash, .45s) ease-out; }
-.tile.flash-bonus polygon { animation: flashBonus .6s ease-out; }
-.tile.flash-bad polygon { animation: flashBad .4s ease-out; }
+/* a found word's tiles take its colour softly and give it back: a rise and a fall, no jump in one frame
+   (a non-word has no flash at all, docs/design.md) */
+.tile.flash-good polygon { animation: flashGood max(var(--found-flash, .45s), .6s) ease-in-out; }
+.tile.flash-bonus polygon { animation: flashBonus .7s ease-in-out; }
 
-@keyframes flashGood { 0% { fill: var(--good); } 100% { } }
-@keyframes flashBonus { 0% { fill: #f7d046; stroke: #fff; } 100% { } }
-@keyframes flashBad { 0% { fill: var(--bad); } 100% { } }
+@keyframes flashGood { 35% { fill: var(--good); } }
+@keyframes flashBonus { 35% { fill: #f7d046; } }
 
 .trail {
   fill: none;
@@ -587,7 +591,7 @@ button { font: inherit; }
 .demo .demo-finger { animation: demoFinger 5s infinite; }
 @keyframes demoStep {
   0% { fill: var(--comb); }
-  2% { fill: var(--active); }
+  6% { fill: var(--active); }
   38% { fill: var(--active); }
   44% { fill: var(--good); }
   70% { fill: var(--good); }

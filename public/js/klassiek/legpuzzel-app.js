@@ -489,7 +489,7 @@ function placeIt(i) {
   st.keys = false;
   const el = st.els[i];
   el.classList.add('snap');
-  setTimeout(() => el.classList.remove('snap'), 400);
+  setTimeout(() => el.classList.remove('snap'), 550); // after its .5s glow (klassiek.css lp-snap)
   const left = st.pz.pieces.length - st.placed.size;
   say(left ? msg('Op zijn plek. Nog {left}.', { left }) : '');
   status('');

@@ -14,6 +14,12 @@ html, body {
   font-family: var(--font);
   -webkit-text-size-adjust: 100%;
 }
+/* No tap highlight anywhere (Mark, 28 Dec 2026: "flashes when [b]locks turn"). A phone browser lays a
+   see-through blue or grey box over whatever is tapped; on a big tappable surface (the Kiezels tray, where
+   every tap turns the group) that box blinked the whole tray at every tap, four and more times a second.
+   Every control here shows its own press (it sinks), so the browser's box adds nothing.
+   tests/unit/no-flash.test.mjs keeps it so. */
+html { -webkit-tap-highlight-color: transparent; }
 
 body { min-height: 100vh; min-height: 100dvh; line-height: 1.45; }
 a { color: var(--z-link); text-underline-offset: 2px; }
@@ -458,6 +464,15 @@ dialog {
 }
 
 dialog::backdrop { background: rgba(12, 14, 20, .5); }
+/* the dimmed backdrop fades in (a quarter of a second) instead of darkening the whole screen in one frame;
+   the card itself stays whole and only rises a little (a card fading at the same time would let the darkening
+   show through it: a dip and a rise, a flash of its own). With reduced motion both simply appear. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open]::backdrop { animation: z-dim-in .24s ease-out; }
+  dialog[open] { animation: z-card-in .24s ease-out; }
+}
+@keyframes z-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes z-card-in { from { transform: translateY(10px); } to { transform: none; } }
 dialog h2 { margin: 0 0 10px; font-size: 1.45rem; line-height: 1.2; }
 dialog p { margin: 0 0 10px; }
 /* the unlock card: built like the how-to card (a medal, everything centred, the buttons one under the other) */
@@ -2054,8 +2069,9 @@ dialog p { margin: 0 0 10px; }
 .lp-piece.placed { z-index: 1; filter: none; }
 .lp-piece.placed .lp-face { pointer-events: none; cursor: default; }
 .lp-piece.placed .lp-cut { stroke: rgb(255 255 255 / .18); }
-.lp-piece.snap { animation: lp-snap .35s ease; }
-@keyframes lp-snap { 40% { filter: brightness(1.18); } }
+/* a piece that lands in its place glows once, softly (no quick brightness flash) */
+.lp-piece.snap { animation: lp-snap .5s ease-in-out; }
+@keyframes lp-snap { 50% { filter: brightness(1.07); } }
 [data-done="true"] .lp-piece.placed .lp-cut { stroke: transparent; }
 /* finished: the picture itself under the pieces, so no seam shows between them */
 [data-done="true"] .lp-ghost { opacity: 1; filter: none; }
