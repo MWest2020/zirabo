@@ -10,11 +10,11 @@ Cortibo: puzzles & games
 
 ## Short description
 
-Eighteen puzzles and games in five languages. No ads, no account.
+Twenty puzzles and games in five languages. No ads, no account.
 
 ## Full description
 
-Cortibo: eighteen calm puzzles and games in one app, in English, Dutch, German, French and Spanish (Honeybomb in English and Dutch).
+Cortibo: twenty calm puzzles and games in one app, in English, Dutch, German, French and Spanish (Honeybomb and Logic Grid in English and Dutch).
 
 Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
 faster you find them, the more points you score; afterwards you see which words you found and missed. Word Search:
@@ -26,7 +26,8 @@ Logic. Sudoku: one solution, always solvable without guessing, with notes and un
 every row, column and colour, never touching. Steps: each digit once in every row and column; the signs
 point to the smaller digit. Sum Grid: fill in digits until every run adds up to its sum, with no digit
 repeated in a run. Vault: crack a code of symbols; each guess shows whether a symbol is in the right
-place, elsewhere in the code, or not in the code.
+place, elsewhere in the code, or not in the code. Logic Grid: who goes with what? Place crosses and
+ticks until every clue fits. Riddle: real riddles with a twist; pick the right answer, then read why.
 
 Classics. Pour: pour the colours until every tube holds one colour. Double Up: slide the tiles; two
 matching ones become one. Pebbles: fill rows with groups of four falling pebbles. Jigsaw: a calm

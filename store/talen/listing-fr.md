@@ -6,11 +6,11 @@ Cortibo : casse-têtes et jeux
 
 ## Short description
 
-Dix-sept casse-têtes et jeux calmes. Sans publicité, sans compte.
+Dix-huit casse-têtes et jeux calmes. Sans publicité, sans compte.
 
 ## Full description
 
-Cortibo : dix-sept casse-têtes et jeux calmes dans une seule app, en français, anglais, allemand, espagnol et néerlandais.
+Cortibo : dix-huit casse-têtes et jeux calmes dans une seule app, en français, anglais, allemand, espagnol et néerlandais.
 
 Mots. Mots mêlés : un thème, des mots dans huit directions ; dans les tailles Petit et Moyen, les lettres
 restantes forment un mot caché. Mots croisés : avec nos propres définitions. Mot mystère : devinez le mot en six essais. Mot qui grandit : à chaque échelon, les mêmes
@@ -21,7 +21,8 @@ Logique. Sudoku : une seule solution, à résoudre sans jamais deviner, avec no
 une fois par ligne et par colonne ; les signes désignent le plus petit chiffre. Sommes croisées : placez
 des chiffres jusqu’à ce que chaque suite donne sa somme, sans chiffre répété dans une suite. Coffre-fort :
 trouvez un code de symboles ; chaque essai indique si un symbole est à la bonne place, ailleurs dans le
-code ou absent.
+code ou absent. Énigme : de vraies devinettes avec un déclic ; choisissez la bonne réponse, puis lisez
+pourquoi.
 
 Classiques. Transvaser : versez les couleurs jusqu’à ce que chaque tube n’en contienne qu’une. Double :
 faites glisser les tuiles ; deux tuiles identiques n’en font plus qu’une. Galets : remplissez des lignes avec des
@@ -47,6 +48,6 @@ Par Westerweel Works.
 - Name: Cortibo : casse-têtes et jeux
 - Subtitle: Jeux calmes sans publicité
 - Keywords: échecs,sudoku,kakuro,dames,puzzle,logique,backgammon,taquin,code,casse-tête
-- Promotional text: Dix-sept casse-têtes et jeux calmes dans une seule app : échecs, backgammon, dames, sudoku, coffre-fort et bien d’autres. Sans publicité et sans compte.
+- Promotional text: Dix-huit casse-têtes et jeux calmes dans une seule app : échecs, backgammon, dames, sudoku, coffre-fort et bien d’autres. Sans publicité et sans compte.
 - Purchase name: Version complète
 - Purchase description: Tous les niveaux et les archives dans chaque jeu

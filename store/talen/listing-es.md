@@ -6,11 +6,11 @@ Cortibo: puzles y juegos
 
 ## Short description
 
-Diecisiete puzles y juegos tranquilos. Sin anuncios, sin cuenta.
+Dieciocho puzles y juegos tranquilos. Sin anuncios, sin cuenta.
 
 ## Full description
 
-Cortibo: diecisiete puzles y juegos tranquilos en una sola app, en español, inglés, alemán, francés y neerlandés.
+Cortibo: dieciocho puzles y juegos tranquilos en una sola app, en español, inglés, alemán, francés y neerlandés.
 
 Palabras. Sopa de letras: un tema, palabras en ocho direcciones; en los tamaños Pequeño y Mediano, las letras
 que sobran forman una palabra oculta. Crucigrama: con nuestras propias definiciones. Adivina la palabra: descúbrela en seis intentos. Palabra creciente: cada peldaño tiene las letras del anterior más una nueva, hasta una palabra de siete, ocho o nueve letras.
@@ -19,7 +19,8 @@ Lógica. Sudoku: una sola solución, siempre sin tener que adivinar, con notas y
 cada fila, cada columna y cada zona de color, nunca juntas. Escalones: cada cifra una vez por fila y por columna;
 los signos señalan la cifra menor. Sumas cruzadas: escribe cifras hasta que cada tramo sume lo indicado,
 sin repetir cifra en un tramo. Caja fuerte: descifra un código de símbolos; cada intento muestra si un
-símbolo está en su sitio, en otro lugar del código o no está.
+símbolo está en su sitio, en otro lugar del código o no está. Acertijo: adivinanzas de verdad con sorpresa; elige la respuesta
+correcta y luego lee por qué.
 
 Clásicos. Trasvasar: vierte los colores hasta que cada tubo tenga uno solo. Duplica: desliza las fichas;
 dos iguales se convierten en una. Guijarros: completa filas con grupos de cuatro guijarros que caen. Puzle:
@@ -45,6 +46,6 @@ De Westerweel Works.
 - Name: Cortibo: puzles y juegos
 - Subtitle: Puzles tranquilos sin anuncios
 - Keywords: ajedrez,sudoku,kakuro,damas,puzle,lógica,backgammon,código,deslizante,rompecabezas
-- Promotional text: Diecisiete puzles y juegos tranquilos en una sola app: ajedrez, backgammon, damas, sudoku, Caja fuerte y más. Sin anuncios y sin cuenta.
+- Promotional text: Dieciocho puzles y juegos tranquilos en una sola app: ajedrez, backgammon, damas, sudoku, Caja fuerte y más. Sin anuncios y sin cuenta.
 - Purchase name: Versión completa
 - Purchase description: Todos los niveles y el archivo en cada juego

@@ -736,6 +736,18 @@ export default {
   'Dagpuzzel Raadsel': 'Rätselgeschichte des Tages',
   'Volgend raadsel': 'Nächstes Rätsel',
   'Kies': 'Wählen',
+  'Lees het raadsel en kies een antwoord.': 'Lies das Rätsel und wähle eine Antwort.',
+  'het goede antwoord': 'die richtige Antwort',
+  'jouw antwoord': 'deine Antwort',
+  'valt af': 'fällt weg',
+  'Kies {l}': '{l} wählen',
+  'Hint: {text}': 'Tipp: {text}',
+  'Hint: {l} valt af.': 'Tipp: {l} fällt weg.',
+  'Hint: lees regel {n} nog eens goed.': 'Tipp: Lies Zeile {n} noch einmal genau.',
+  'Tik {l} nog eens, of Kies {l}.': 'Tippe noch einmal auf {l} oder auf {l} wählen.',
+  'Goed!': 'Richtig!',
+  'Net niet. Het goede antwoord is {l}.': 'Knapp daneben. Die richtige Antwort ist {l}.',
+  'Goed: {right} van {all} · gespeeld op dit niveau: {played} van {total}.': 'Richtig: {right} von {all} · auf dieser Stufe gespielt: {played} von {total}.',
   'Logigram': 'Logikrätsel',
   'Logigram · Cortibo': 'Logikrätsel · Cortibo',
   'Logigram heeft JavaScript nodig.': 'Logikrätsel braucht JavaScript.',
@@ -750,6 +762,7 @@ export default {
 };
 
 export const HOWTO = {
+  raadsel: ['Lies genau: Jedes Rätsel hat einen Trick.', 'Wähle die Antwort, die alles erklärt.', 'Danach liest du, warum.'],
   honeybomb: ['Wische oder schreib Wörter in der Wabe.', 'Die Uhr läuft: je schneller, desto mehr Punkte.', 'Finde alle oder tippe auf Beenden.'],
   woordzoeker: ['Finde die Wörter aus der Liste.', 'Wische vom ersten zum letzten Buchstaben.', 'Waagerecht, senkrecht, schräg; bei größeren auch rückwärts.'],
   sudoku: ['Fülle jedes Feld mit 1 bis 9.', '1–9 einmal pro Zeile, Spalte und Block.', 'Der Bleistift: Notizen an oder aus.'],

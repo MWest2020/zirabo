@@ -198,3 +198,14 @@ test('logigram: the rules notice a wrong mark (a contradiction), and none with r
   m[[...sol.keys()].find((x) => sol[x] === YES)] = NO;
   assert.equal(closure(p, m).contradiction, true);
 });
+
+test("the flag 'logigram' is 'on' since 28 Dec 2026 (Mark: 'Daarna mogen beide live'): cortibo.nl, the previews and the next store build", async () => {
+  const { readFileSync } = await import('node:fs');
+  const { flagOn } = await import('../../public/js/klassiek/platform.js');
+  const { appConfig } = await import('../../scripts/build-app.mjs');
+  const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url), 'utf8'));
+  assert.equal(cfg.platform.flags.logigram, 'on');
+  for (const host of ['cortibo.nl', 'www.cortibo.nl', 'localhost', 'logigram-preview.honeybomb.pages.dev']) assert.equal(flagOn(cfg, 'logigram', host), true, host);
+  assert.equal(appConfig(cfg).platform.flags.logigram, 'on');
+  assert.match(cfg.platform.flags._comment, /logigram \(Mark, 25 Dec 2026[^]*?'on' since 28 Dec 2026 \(Mark, mail 28 Dec 20:11 CET: 'Daarna mogen beide live'/);
+});

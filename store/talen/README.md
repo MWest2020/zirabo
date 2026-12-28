@@ -3,10 +3,10 @@
 Prepared on 25 Dec 2026 (Mark: "I think we need Cortibo to also work with German, French and Spanish"); read
 through on 26 Dec 2026 by agy and an Opus reviewer per language before the languages went live (docs/design.md).
 They describe the app with the flag `taal-defres` `on` (on the website since 26 Dec 2026, Mark: "Ja mag live"; the apps with
-their next store build): seventeen games in German, French
+their next store build): eighteen games in German, French
 and Spanish (since 26 Dec 2026 with Word Search, Crossword, Word Guess and Growing Words on their own word
-lists). Honeybomb (and Logic Grid and Riddle while they are in preview) waits for its puzzles and texts in
-those languages (`public/js/klassiek/lang.js` GAME_LANGS), so these texts do not name it and count seventeen.
+lists, since 28 Dec 2026 Riddle with its own riddles). Honeybomb and Logic Grid wait for their puzzles and texts in
+those languages (`public/js/klassiek/lang.js` GAME_LANGS), so these texts do not name them and count eighteen.
 
 Nothing reads these files yet: no Play or App Store script uploads them, and they are not in
 `store/release/*.json`. The languages are live on the website (Mark, 26 Dec 2026); these texts move into the

@@ -736,6 +736,18 @@ export default {
   'Dagpuzzel Raadsel': 'Reto del día: Acertijo',
   'Volgend raadsel': 'Siguiente acertijo',
   'Kies': 'Elegir',
+  'Lees het raadsel en kies een antwoord.': 'Lee la adivinanza y elige una respuesta.',
+  'het goede antwoord': 'la respuesta correcta',
+  'jouw antwoord': 'tu respuesta',
+  'valt af': 'descartada',
+  'Kies {l}': 'Elegir {l}',
+  'Hint: {text}': 'Pista: {text}',
+  'Hint: {l} valt af.': 'Pista: {l} queda descartada.',
+  'Hint: lees regel {n} nog eens goed.': 'Pista: vuelve a leer bien la línea {n}.',
+  'Tik {l} nog eens, of Kies {l}.': 'Toca {l} otra vez, o Elegir {l}.',
+  'Goed!': '¡Correcto!',
+  'Net niet. Het goede antwoord is {l}.': 'Casi. La respuesta correcta es la {l}.',
+  'Goed: {right} van {all} · gespeeld op dit niveau: {played} van {total}.': 'Aciertos: {right} de {all} · jugadas en este nivel: {played} de {total}.',
   'Logigram': 'Cuadrícula lógica',
   'Logigram · Cortibo': 'Cuadrícula lógica · Cortibo',
   'Logigram heeft JavaScript nodig.': 'Cuadrícula lógica necesita JavaScript.',
@@ -750,6 +762,7 @@ export default {
 };
 
 export const HOWTO = {
+  raadsel: ['Lee con atención: cada adivinanza esconde un truco.', 'Elige la respuesta que lo explica todo.', 'Después lees por qué.'],
   honeybomb: ['Desliza o escribe palabras en el panal.', 'El reloj corre: cuanto más rápido, más puntos.', 'Encuéntralas todas o toca Terminar.'],
   woordzoeker: ['Busca las palabras de la lista.', 'Desliza de la primera a la última letra.', 'Horizontal, vertical, en diagonal; grande: también al revés.'],
   sudoku: ['Rellena cada casilla con una cifra del 1 al 9.', '1–9 una vez por fila, columna y bloque.', 'El lápiz: activa o quita las notas.'],

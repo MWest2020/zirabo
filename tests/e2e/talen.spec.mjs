@@ -37,9 +37,11 @@ const PAGES = [
   ['groeiwoord', '/klassiek/groeiwoord/?niveau=4-7&nr=layout01'],
   ['kruiswoord', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
   ['woordzoeker', '/klassiek/woordzoeker/?niveau=klein&nr=layout01'],
+  // Raadsel's riddles in every language since 28 Dec 2026
+  ['raadsel', '/klassiek/raadsel/?niveau=makkelijk&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
-const WORD_GAMES = ['honeybomb', 'logigram', 'raadsel'];
+const WORD_GAMES = ['honeybomb', 'logigram'];
 
 const choose = (page, l) => page.addInitScript((x) => {
   if (sessionStorage.getItem('zb-l')) return;
@@ -95,6 +97,14 @@ const STATES = [
     await page.locator('#levels [data-locked="true"]').first().click();
     await page.locator('#unlockDialog #codeStart').click();
     await expect(page.locator('#unlockDialog #codeInput')).toBeVisible();
+  }],
+  // a riddle answered (wrong, after two hints): the verdict, the line quoted, the explanation, the status
+  ['raadsel answered', '/klassiek/raadsel/?niveau=makkelijk&nr=layout01', async (page) => {
+    await page.locator('#hintBtn').click();
+    await page.locator('#hintBtn').click();
+    await page.locator('.rd-opt:not(:disabled)').first().click();
+    await page.locator('#pickBtn').click();
+    await expect(page.locator('#result')).toBeVisible();
   }],
   ['menu', '/klassiek/backgammon/?niveau=makkelijk&nr=layout01', async (page) => { await page.locator('#menuBtn').click(); await expect(page.locator('#gameMenu #levels button').first()).toBeVisible(); }],
   ...[['tweeling', 'endCard'], ['kiezels', 'end'], ['schenken', 'doneCard']].map(([g, id]) => [`end card (${g})`, `/klassiek/${g}/?niveau=${g === 'kiezels' ? 'rustig' : '4'}&nr=layout01`, async (page) => {
@@ -186,7 +196,7 @@ for (const l of LANGS) {
     // Woordraden and Groeiwoord have their own word lists in every language (26 Dec 2026)
     await expect(page.locator('.z-section[data-section="woorden"]')).toBeVisible();
     for (const g of ['woordraden', 'groeiwoord', 'kruiswoord', 'woordzoeker']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
-    for (const g of ['sudoku', 'schaak', 'backgammon', 'kluis']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
+    for (const g of ['sudoku', 'schaak', 'backgammon', 'kluis', 'raadsel']) await expect(page.locator(`.z-tile[data-game="${g}"]`)).toBeVisible();
     // Honeybomb waits for its own puzzles in this language: its tile is hidden (above)
   });
 }

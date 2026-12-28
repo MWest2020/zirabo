@@ -1227,9 +1227,10 @@ Mark, 25 Dec 2026: "I think we need Cortibo to also work with German, French and
   mark only from 10 000 on), `{n|one|other}` by `Intl.PluralRules` (French 0 is singular). The ~375 `tx(nl, en)`
   pairs were turned into `msg` keys with their English moved into `EN`. `tx` stays as the way for a word from a
   game's data (a symbol, a colour, a piece, a picture): the Dutch, the English, and in another language the
-  table's line for the Dutch. Logigram and Raadsel still use `tx` pairs: they are Dutch and English only.
+  table's line for the Dutch. Logigram still uses `tx` pairs: it is Dutch and English only (Raadsel moved to `msg` on 28 Dec 2026).
 - **Which games a language has.** `GAME_LANGS` in lang.js: Honeybomb, Woordzoeker, Kruiswoord, Woordraden,
-  Groeiwoord (their word lists) and Logigram, Raadsel (their clues and stories) are Dutch and English only.
+  Groeiwoord (their word lists) and Logigram, Raadsel (their clues and stories) were Dutch and English only (Raadsel in
+  every language since 28 Dec 2026).
   In German, French and Spanish their tiles are hidden (`home.js`, the section Woorden with them) and their
   pages send the player home (`shell.js startPage`); thirteen games remain. Phase 2 adds a language to a game
   once its word lists are in (licences in data/LICENSES.md practice).
@@ -1265,7 +1266,7 @@ Phase 2 of `taal-defres` (docs/plans/talen-woordenlijsten.md). Mark, mail 26 Dec
   language: `generator/woordraden.mjs`, `generator/groeiwoord.mjs`, `generator/kruiswoord.mjs` (our own clues,
   `data/kruiswoord/<lang>.txt`) and `generator/woordzoeker.mjs` (16 themes, `data/woordzoeker/<lang>.txt`;
   filler letters by the language's letter frequency). `GAME_LANGS` in lang.js opens a game per language.
-  Honeybomb and Logigram/Raadsel stay Dutch and English for now.
+  Honeybomb and Logigram stay Dutch and English for now; Raadsel plays in all five since 28 Dec 2026.
 - **The read-through before going live (26 Dec 2026;** Mark, mails 26 Dec 09:47 and 10:15 CET: "Laat maar goed
   nalezen en dan live", "Ja mag live"): every German, French and Spanish text a player sees (the three tables,
   the crossword clues, the word-search themes and their solutions, store/talen/) read by agy as a native-level
@@ -1953,8 +1954,8 @@ says plainly: "Standaardregels, met de verdubbelingskubus." The board turns with
 Mark, chat of 25 Dec 2026: logic question games for Cortibo, "het voorbeeld met dokter" (five houses, five people,
 their jobs and pets; "De dokter woont direct links van het groene huis", "De bakker heeft geen kat"). The design
 card was [Speurwerk](plans/new-games-2026-12.md#6-speurwerk--en-deduce--logic-riddles--speurwerk); the game is
-called **Logigram** (EN *Logic Grid*). Behind the flag `logigram` (`preview`: previews and localhost; not on
-cortibo.nl, not in the apps); tile in **Logica**; page `/klassiek/logigram/`; colour `--z-logic` (`#0f7868`, the
+called **Logigram** (EN *Logic Grid*). Behind the flag `logigram` (`on` since 28 Dec 2026, Mark's mail of 28 Dec
+20:11 CET: "Daarna mogen beide live"; before that `preview`; the apps only with their next store build); tile in **Logica**; page `/klassiek/logigram/`; colour `--z-logic` (`#0f7868`, the
 card's teal).
 
 - **Rules:** a short scene and numbered clues. Every person has exactly one thing of each kind. Who has what? In
@@ -2060,7 +2061,8 @@ card's teal).
 ## Raadsel (25 Dec 2026)
 
 Mark, chat of 25 Dec 2026, beyond the logic grid: riddles "like a sailor packing everything but water, and a kid who
-says he'll die in 3 days; the user is asked what the sailor missed". Behind the flag `raadsel` (`preview`); tile in
+says he'll die in 3 days; the user is asked what the sailor missed". Behind the flag `raadsel` (`on` since 28 Dec 2026,
+Mark's mail of 28 Dec 20:11 CET: "Daarna mogen beide live"; the apps only with their next store build); tile in
 **Logica**; page `/klassiek/raadsel/`; EN name *Riddle*; colour `--z-riddle` (`#a23e5c`).
 
 - **What:** a story of three to six short sentences, one question, four answers (A to D). Afterwards the verdict
@@ -2108,6 +2110,35 @@ says he'll die in 3 days; the user is asked what the sailor missed". Behind the 
   same answer and sentence count, lengths for a phone, the answer spread, the daily rotation, skipping seen riddles,
   determinism), `tests/e2e/raadsel.spec.mjs` (tile, right and wrong answers, the explanation and key sentence, both
   hints, reload, the next riddle, keys, English, locked levels, flag off), and the layout, focus and English suites.
+
+### Raadsel: riddles at every level, in five languages (28 Dec 2026)
+
+Mark, mail of 28 Dec 2026, 20:11 CET: "I like the riddles now on hard. On easy still just a logical question.
+Comprehensible reading. Maybe take the riddle like the yawn, but with less hint on hard. Naturally they have to be
+different. Logical questions are fine, but more the direction of a riddle than a standard comprehension test,
+please. Daarna mogen beide live."
+
+- **Makkelijk and Normaal rewritten** (48 new riddles, r001–r048; Moeilijk r049–r072 is the set Mark liked, the
+  yawn trimmed to four lines): real riddles in the yawn's and the sailor's direction, nearly all *Wat ben ik?* (a
+  thing in disguise: the tickle you cannot give yourself, the seesaw that only rises when the other side sinks, the
+  middle that becomes two when you cut it) and *Hoe kan dat?* (a strange scene with one hidden assumption: Sara in
+  the middle of the frozen pond, Omar on the treadmill, the conductor with his back to the hall), a few *Lees goed*
+  (a word that means more than it seems: strangers, neighbours, a first impression). Makkelijk: five clue lines in
+  plain words, the last ones generous; Normaal: four, subtler; Moeilijk: three to six, as they were.
+- **Fewer hints on Moeilijk** (`HINTS` in raadsel.js): Makkelijk and Normaal three (the nudge, a wrong answer out,
+  the line lit), Moeilijk two (no line lit; it is still quoted after the answer).
+- **Every riddle its own:** no answer twice in the 72 (the unit test), no trick reused across levels (the yawn,
+  queue, mirror and the rest stay on Moeilijk only). Drafted with agy (60 candidates; the 48 kept were rewritten),
+  then an independent Opus read for one fair answer per riddle, the key line, Dutch and English.
+- **German, French and Spanish:** every riddle in all five languages (`raadsel-data.js` `de`, `fr`, `es`; first drafts
+  by agy, then an Opus reviewer per language checked that each still works, with wordplay and idioms carried over:
+  the hiccups' sound, the ants of a foot that went to sleep), the same answer and line count in every language;
+  `GAME_LANGS.raadsel` is every language. The page's own words moved from `tx` pairs to `msg` keys (lang.js, lang-de,
+  lang-fr, lang-es), the kinds and nudges carry all five; French uses *vous* as the rest of the French pages.
+- **Tests:** the unit test checks the five languages, the kinds per level (what and how at least three quarters of
+  Makkelijk and Normaal), more clue lines on Makkelijk than on Moeilijk, no answer or title twice, the hint counts;
+  the e2e test the two hints on Moeilijk and a riddle played in German, French and Spanish; `talen.spec.mjs` reads
+  Raadsel (open and answered) in all three for left-over Dutch or English and for overflow.
 
 ## Focus: only the game while it is played (22 Dec 2026)
 
