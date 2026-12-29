@@ -2148,11 +2148,17 @@ and put them on a preview (default yes). These are those three, each behind its 
 `draaiblok`, `preview`), with a new home section **Kijken** (question 2, default yes) for Schijn and Draaiblok;
 Patroonraam stands in Logica. The Oefenplan (question 3) comes after this slice.
 
+Mark's answer of 29 Dec 2026 13:06 CET: "Jazeker. En waar het kan, beroepen op open standaarden en bewezen
+methodiek. Progress bijhouden optioneel." So each game rests on a published paradigm and says so on the page in one
+line with its citation (the method, never its items), and keeping progress is the player's choice.
+
 What they share (`public/js/klassiek/kijken.js`):
 
 - **No clock unless asked.** The timer is hidden; the clock button (`#clockBtn`, kept per game on the device) shows
   it. The end lines name no time without it.
-- **A tally on the device only** (`tally(game)`: right of all and the longest run, per level). Nothing is sent.
+- **Progress only when asked, and only on the device.** The switch "Voortgang" (`progressSwitch`, one for the three
+  games) is off by default; on, the tally (right of all and the longest run, per level) and Schijn's last settings
+  are kept in this device's storage; off forgets them at once. Nothing is ever sent.
 - **Words about the puzzle and the player's own play only.** No IQ, no brain age, no "train je brein", no
   comparison with other players (proposal, "Claims"; the unit tests look for such words). Schijn's Schuif states
   how far the player's own setting was from equal; Patroonraam says how many rules a puzzle had.
@@ -2162,6 +2168,16 @@ What they share (`public/js/klassiek/kijken.js`):
 - **Concepts only:** our own generators and drawings; no item sets (ICAR, MaRs and similar are not licensed for
   this), no code from illusion libraries, and no other app's puzzles, art or names. No raster illustrations were
   needed: every figure is drawn in SVG by our own code.
+
+The methods, named on each page after an answer (full citations in each game's note, "Methode en bronnen"):
+
+- Schijn: the classic figures of perception research: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener,
+  1901), the café wall (Gregory & Heard, 1979), simultaneous contrast; strength set as in Restle & Decker (1977) and
+  Roberts, Harris & Yates (2005).
+- Patroonraam: matrix reasoning with row rules (Raven, 1938; the rule kinds of Carpenter, Just & Shell, 1990:
+  constant in a row, a step along it, three values distributed). Our own generator; no Raven, ICAR or MaRs items.
+- Draaiblok: mental rotation (Shepard & Metzler, 1971), our own figures; the Ganis & Kievit (2015) stimuli are not
+  used, so no credit is owed.
 
 Each game's design, sources and the proof of "exactly one right answer":
 

@@ -53,13 +53,17 @@ test('patroonraam: the right answer drops in, the rules in words; a reload keeps
   await expect(right).toHaveClass(/right/);
   await expect(page.locator('#ruleList li').first()).toContainText(/^(Vorm|Aantal|Richting|Kleur):/);
   await expect(page.locator('#fact')).toHaveText('Deze puzzel had één regel.');
-  await expect(page.locator('#status')).toContainText('Goed! Op dit niveau: 1 van 1 goed');
+  // no progress kept unless the player asks: the verdict only, nothing stored
+  await expect(page.locator('#status')).toHaveText('Goed!');
+  expect(await page.evaluate(() => localStorage.getItem('honeybomb:v1:klassiek:pref:tally:patroonraam'))).toBeNull();
+  await expect(page.locator('#method')).toBeVisible();
+  await expect(page.locator('#method')).toContainText('Carpenter, Just en Shell, 1990');
   await expect(page.locator('.pr-opt:disabled')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('#verdict')).toHaveText('Goed!');
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveClass(/right/);
   // a reload counts nothing twice
-  await expect(page.locator('#status')).toContainText('Goed! Op dit niveau: 1 van 1 goed');
+  await expect(page.locator('#status')).toHaveText('Goed!');
 });
 
 test('patroonraam: a wrong answer shows the right one; hints name a property, then strike an option', async ({ page }) => {
@@ -82,7 +86,7 @@ test('patroonraam: a wrong answer shows the right one; hints name a property, th
   await expect(page.locator(`.pr-opt[data-i="${wrong}"]`)).toHaveClass(/wrong/);
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveClass(/right/);
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveAttribute('aria-label', /het goede antwoord/);
-  await expect(page.locator('#status')).toHaveText(new RegExp(`^Net niet\\. Het goede antwoord is ${'ABCD'[p.answerIndex]}\\. Op dit niveau: 0 van 1 goed`));
+  await expect(page.locator('#status')).toHaveText(`Net niet. Het goede antwoord is ${'ABCD'[p.answerIndex]}.`);
   // a wrong answer is never told in the colour of a right one
   const colour = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
   expect(await colour('#status')).toBe(await colour('#verdict'));
@@ -210,4 +214,25 @@ test('patroonraam: a phone on its side: the result beside the grid, the verdict 
   expect(next.y + next.height).toBeLessThanOrEqual(side.y + side.height);
   // the grid stays put beside it
   await expect(page.locator('#grid .pr-missing')).toBeInViewport();
+});
+
+test('patroonraam: progress is kept only when the player turns it on, and forgotten when turned off', async ({ page }) => {
+  const TALLY = 'honeybomb:v1:klassiek:pref:tally:patroonraam';
+  const p = makePuzzle('e2ep0010', 'makkelijk');
+  await open(page, 'e2ep0010');
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator(`.pr-opt[data-i="${p.answerIndex}"]`).click();
+  await page.locator('#pickBtn').click();
+  await expect(page.locator('#status')).toHaveText('Goed! Op dit niveau: 1 van 1 goed · langste reeks 1.');
+  expect(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), TALLY)).makkelijk.right).toBe(1);
+  // a reload counts nothing twice
+  await page.reload();
+  await expect(page.locator('#status')).toHaveText('Goed! Op dit niveau: 1 van 1 goed · langste reeks 1.');
+  // off: the tally is forgotten at once, and the line says only the verdict
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#status')).toHaveText('Goed!');
+  expect(await page.evaluate((k) => localStorage.getItem(k), TALLY)).toBeNull();
 });

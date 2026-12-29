@@ -944,6 +944,12 @@ export default {
   'Twee figuren van blokjes: is de tweede dezelfde, alleen gedraaid, of zijn spiegelbeeld?': 'Dos figuras de bloques: ¿la segunda es la misma, solo girada, o su reflejo?',
   'Twee figuren van blokjes. Is de tweede dezelfde figuur, alleen gedraaid, of is hij gespiegeld?': 'Dos figuras de bloques. ¿La segunda es la misma figura, solo girada, o está reflejada?',
   'draaibare figuur': 'figura que puedes girar',
+  'Voortgang aan (alleen op dit toestel)': 'Progreso activado (solo en este dispositivo)',
+  'Voortgang uit': 'Progreso desactivado',
+  'Klok en voortgang': 'Reloj y progreso',
+  'Klassieke figuren uit het onderzoek naar waarneming: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), de cafémuur (Gregory en Heard, 1979) en gelijktijdig contrast. Eigen tekeningen.': 'Figuras clásicas de la investigación sobre la percepción: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), la pared del café (Gregory y Heard, 1979) y el contraste simultáneo. Dibujos propios.',
+  'Matrixpuzzels met rijregels, zoals in het onderzoek naar redeneren (de regels volgens Carpenter, Just en Shell, 1990). Eigen generator, geen bestaande opgaven.': 'Matrices con reglas por fila, como en la investigación sobre el razonamiento (las reglas según Carpenter, Just y Shell, 1990). Generador propio, sin ejercicios existentes.',
+  'Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971). Eigen figuren.': 'Rotación mental, como en la investigación de Shepard y Metzler (1971). Figuras propias.',
 };
 
 export const HOWTO = {

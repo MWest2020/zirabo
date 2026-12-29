@@ -104,8 +104,8 @@ test('schijn: Schuif by keyboard: the slider moves the part, Klaar says how far 
   await expect(slider).toBeFocused();
   await expect(page.locator('#status')).toContainText(await page.locator('#question').textContent());
   await expect(page.locator('#doneBtn')).toHaveAttribute('aria-disabled', 'true');
-  await page.locator('#moreBtn').click();
-  await page.locator('#moreBtn').click();
+  await page.locator('#sjMore').click();
+  await page.locator('#sjMore').click();
   await expect(slider).toHaveValue(String(Math.min(120, second.start + 4)));
   await page.locator('#doneBtn').click();
   await expect(page.locator('#truth')).toContainText(/Zo sterk werkte de illusie bij jou\.|Dat is de andere kant op dan de illusie werkt\./);
@@ -121,6 +121,46 @@ test('schijn: Volgende at once after an answer: the reveal still on its way neve
   await page.waitForTimeout(400);
   await expect(page.locator('#stage')).not.toHaveAttribute('data-revealed', 'true');
   await expect(page.locator('.sj-answer')).toHaveCount(OPTIONS[items[1].family].length);
+});
+
+// Mark, mail 29 Dec 2026 13:06: "Progress bijhouden optioneel": off by default, this device only
+const kept = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => /klassiek:pref:(tally:schijn|schijn:schuif)/.test(k)));
+
+test('schijn: progress is off by default and keeps nothing; on, it counts; off again, it forgets', async ({ page }) => {
+  const items = makeSeries('e2es0008', 'makkelijk', 'kies');
+  await open(page, 'e2es0008');
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator(`.sj-answer[data-i="${items[0].answer}"]`).click();
+  await expect(page.locator('#verdict')).toHaveText('Goed!');
+  // the method and its sources, once answered; no tally anywhere
+  await expect(page.locator('#method')).toBeVisible();
+  await expect(page.locator('#method')).toContainText('Müller-Lyer (1889)');
+  await expect(page.locator('#tallyLine')).toBeHidden();
+  expect(await kept(page)).toEqual([]);
+  // on: the next answer is counted and shown
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#nextBtn').click();
+  await page.locator(`.sj-answer[data-i="${items[1].answer}"]`).click();
+  await expect(page.locator('#tallyLine')).toHaveText('Op dit niveau: 1 van 1');
+  expect(await kept(page)).toEqual(['honeybomb:v1:klassiek:pref:tally:schijn']);
+  // off: forgotten at once
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#tallyLine')).toBeHidden();
+  expect(await kept(page)).toEqual([]);
+});
+
+test('schijn: Schuif keeps no settings unless progress is on', async ({ page }) => {
+  await open(page, 'e2es0009', { mode: 'schuif' });
+  await page.locator('#sjMore').click();
+  await page.locator('#doneBtn').click();
+  await expect(page.locator('#truth')).not.toContainText('Vorige keer');
+  expect(await kept(page)).toEqual([]);
+  await page.locator('#progressBtn').click();
+  await page.locator('#nextBtn').click();
+  await page.locator('#sjLess').click();
+  await page.locator('#doneBtn').click();
+  expect(await kept(page)).toEqual(['honeybomb:v1:klassiek:pref:schijn:schuif:makkelijk']);
 });
 
 test('schijn: reduced motion shows the end state at once, without a transition', async ({ page }) => {

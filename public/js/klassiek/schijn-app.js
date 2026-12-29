@@ -10,7 +10,7 @@ import {
 import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, stopwatch, puzzleFinished } from './shell.js';
 import { msg, locale } from './lang.js';
-import { clockSwitch, tally, reducedMotion } from './kijken.js';
+import { clockSwitch, tally, reducedMotion, progressSwitch, progressOn } from './kijken.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'schijn';
@@ -163,6 +163,9 @@ async function boot() {
   bindModes();
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
   st.clock = clockSwitch(GAME, $('clockBtn'), $('timer'));
+  // progress is the player's choice (off by default, this device only): the tally and the last settings show
+  // only while it is on; turning it off forgets them (kijken.js)
+  progressSwitch($('progressBtn'), () => { if (st.items.length && answered()) tallyLine(); });
   bindSlider();
   bindKeys();
   $('app').dataset.mode = st.mode;
@@ -292,8 +295,8 @@ function show(animate) {
     const s = $('slider');
     s.value = String(st.stop);
     const [less, more] = it.family === 'eb' ? [msg('Kleiner'), msg('Groter')] : it.family === 'co' ? [msg('Donkerder'), msg('Lichter')] : [msg('Korter'), msg('Langer')];
-    $('lessBtn').setAttribute('aria-label', less);
-    $('moreBtn').setAttribute('aria-label', more);
+    $('sjLess').setAttribute('aria-label', less);
+    $('sjMore').setAttribute('aria-label', more);
     s.setAttribute('aria-label', QUESTION.schuif[it.family]());
   }
   tools();
@@ -307,7 +310,10 @@ function show(animate) {
 /** The row at the foot: the answers (kies), Klaar (schuif), or Volgende once answered. */
 function tools() {
   const row = $('tools');
-  row.textContent = '';
+  // the shell's "Meer" (a phone on its side) lives in this row too: only our own buttons go
+  for (const c of [...row.children]) if (c.id !== 'moreBtn') c.remove();
+  const keep = row.querySelector(':scope > #moreBtn');
+  const add = (b) => row.insertBefore(b, keep);
   const it = item();
   if (answered()) {
     const last = st.i === SERIES - 1;
@@ -315,7 +321,7 @@ function tools() {
     const b = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'nextBtn', 'aria-label': words },
       h('span', { class: 'sj-long', 'aria-hidden': 'true' }, words), h('span', { class: 'sj-short', 'aria-hidden': 'true' }, last ? '✓' : '→'));
     b.addEventListener('click', next);
-    row.append(b);
+    add(b);
     return;
   }
   if (st.mode === 'schuif') {
@@ -325,7 +331,7 @@ function tools() {
     const b = h('button', { type: 'button', class: 'kl-btn kl-primary', id: 'doneBtn', 'aria-label': words, 'aria-disabled': st.moved ? null : 'true', 'aria-describedby': st.moved ? null : 'hint' },
       h('span', { class: 'sj-long', 'aria-hidden': 'true' }, words), h('span', { class: 'sj-short', 'aria-hidden': 'true' }, '✓'));
     b.addEventListener('click', () => settle());
-    row.append(b);
+    add(b);
     return;
   }
   OPTIONS[it.family].forEach((key, i) => {
@@ -334,7 +340,7 @@ function tools() {
     const b = h('button', { type: 'button', class: 'kl-btn sj-answer', 'data-i': i, 'aria-label': words, 'aria-keyshortcuts': String(i + 1) },
       h('span', { class: 'sj-long', 'aria-hidden': 'true' }, words), h('span', { class: 'sj-short', 'aria-hidden': 'true' }, SHORT[key]()));
     b.addEventListener('click', () => choose(i));
-    row.append(b);
+    add(b);
   });
 }
 
@@ -359,11 +365,15 @@ function settle() {
   }
   const it = item();
   st.answers[st.i] = st.stop;
-  const key = HISTORY(st.ctx.level);
-  const hist = loadPref(key, {});
-  const list = Array.isArray(hist?.[it.family]) ? hist[it.family] : [];
-  st.previous = list.length ? list[list.length - 1] : null;
-  savePref(key, { ...(hist && typeof hist === 'object' ? hist : {}), [it.family]: [...list, settingOf(it, st.stop)].slice(-5) });
+  st.previous = null;
+  if (progressOn()) {
+    // the last settings of this figure at this level, kept only while the player keeps progress
+    const key = HISTORY(st.ctx.level);
+    const hist = loadPref(key, {});
+    const list = Array.isArray(hist?.[it.family]) ? hist[it.family] : [];
+    st.previous = list.length ? list[list.length - 1] : null;
+    savePref(key, { ...(hist && typeof hist === 'object' ? hist : {}), [it.family]: [...list, settingOf(it, st.stop)].slice(-5) });
+  }
   persist();
   $('slide').hidden = true;
   draw(true, true);
@@ -388,13 +398,22 @@ function result(fresh = false) {
     const s = settingOf(it, a);
     let line = setting(it, s);
     // the setting before this one, of the same figure at this level (only just after settling: a reload has no "before")
-    if (fresh && st.previous !== null && st.previous !== undefined) {
+    if (fresh && progressOn() && st.previous !== null && st.previous !== undefined) {
       line += ` ${it.family === 'co' ? msg('Vorige keer: {p} punten.', { p: pct(st.previous) }) : msg('Vorige keer: {p}%.', { p: pct(st.previous) })}`;
     }
     $('truth').textContent = line;
   }
   $('name').textContent = NAME[it.family]();
+  tallyLine();
   status(`${$('verdict').textContent} ${$('truth').textContent}`);
+}
+
+/** The count at this level on this device, under the truth: only in Kies and only while progress is kept. */
+function tallyLine() {
+  const el = $('tallyLine');
+  const t = st.tally.of(st.ctx.level);
+  el.hidden = !(st.mode === 'kies' && progressOn() && t.all > 0);
+  el.textContent = el.hidden ? '' : `${msg('Op dit niveau')}: ${msg('{right} van {all}', { right: t.right, all: t.all })}`;
 }
 
 function next() {
@@ -424,7 +443,8 @@ function finish() {
     const right = st.items.filter((it, i) => isRight(it, st.answers[i])).length;
     const t = st.tally.of(st.ctx.level);
     title = msg('Reeks klaar');
-    lines = [[msg('Goed'), msg('{right} van {all}', { right, all: SERIES })], [msg('Op dit niveau'), msg('{right} van {all}', { right: t.right, all: t.all })]];
+    lines = [[msg('Goed'), msg('{right} van {all}', { right, all: SERIES })]];
+    if (progressOn() && t.all) lines.push([msg('Op dit niveau'), msg('{right} van {all}', { right: t.right, all: t.all })]);
   } else {
     title = msg('Jouw instellingen');
     // per figure the average setting in the illusion's direction: + with the illusion, − against it
@@ -467,8 +487,8 @@ function bindSlider() {
   s.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && st.moved) { e.preventDefault(); settle(); }
   });
-  $('lessBtn').addEventListener('click', () => { set(st.stop - 2); persist(); });
-  $('moreBtn').addEventListener('click', () => { set(st.stop + 2); persist(); });
+  $('sjLess').addEventListener('click', () => { set(st.stop - 2); persist(); });
+  $('sjMore').addEventListener('click', () => { set(st.stop + 2); persist(); });
 }
 
 function bindKeys() {

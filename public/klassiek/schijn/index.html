@@ -32,8 +32,9 @@
         <button type="button" data-mode="kies" aria-pressed="true">Kies</button>
         <button type="button" data-mode="schuif" aria-pressed="false">Schuif</button>
       </div>
-      <div class="kw-lang sj-clock" role="group" aria-label="Klok">
+      <div class="kw-lang sj-clock" role="group" aria-label="Klok en voortgang">
         <button type="button" id="clockBtn" data-icon="clock" aria-pressed="false">Klok</button>
+        <button type="button" class="kl-btn" id="progressBtn" data-icon="progress" aria-pressed="false">Voortgang</button>
       </div>
     </div>
     <p class="kl-meta" id="meta"></p>
@@ -44,15 +45,17 @@
           <svg class="sj-stage" id="stage" viewBox="0 0 320 220" role="img" aria-label=""></svg>
           <div class="sj-foot">
           <div class="sj-slide" id="slide" hidden>
-            <button type="button" class="kl-btn sj-nudge" id="lessBtn" aria-label="Kleiner">−</button>
+            <button type="button" class="kl-btn sj-nudge" id="sjLess" aria-label="Kleiner">−</button>
             <input type="range" id="slider" min="0" max="120" step="1" value="60" aria-label="Pas aan tot ze gelijk lijken">
-            <button type="button" class="kl-btn sj-nudge" id="moreBtn" aria-label="Groter">+</button>
+            <button type="button" class="kl-btn sj-nudge" id="sjMore" aria-label="Groter">+</button>
           </div>
           <p class="sj-hint" id="hint" hidden>Schuif eerst tot ze voor jou gelijk lijken, dan Klaar.</p>
           <div class="sj-result" id="result" hidden>
             <p class="sj-verdict" id="verdict"></p>
             <p class="sj-truth" id="truth"></p>
             <p class="sj-name" id="name"></p>
+            <p class="sj-tally" id="tallyLine" hidden></p>
+            <p class="kl-method" id="method">Klassieke figuren uit het onderzoek naar waarneming: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), de cafémuur (Gregory en Heard, 1979) en gelijktijdig contrast. Eigen tekeningen.</p>
           </div>
           </div>
         </div>

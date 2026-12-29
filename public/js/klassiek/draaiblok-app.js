@@ -5,13 +5,13 @@
 // (drag, or the arrow keys on the figure) and put it back. The series ends with a card: how many were right
 // and at which turns. Progress stays on this device.
 import {
-  DRAAIBLOK_LEVELS, DRAAIBLOK_LABELS, SERIES, makeSeries, isRight, project, radius, slerp, mul, axisAngle, VIEW, endPose,
+  DRAAIBLOK_LEVELS, DRAAIBLOK_LABELS, SERIES, makeSeries, isRight, project, radius, slerp, mul, axisAngle, VIEW, endPose, tone,
 } from './draaiblok.js';
 import { loadProgress, saveProgress, markDone, formatTime } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { msg, num, locale } from './lang.js';
 import { showEnd } from './endcard.js';
-import { clockSwitch, reducedMotion, tally } from './kijken.js';
+import { clockSwitch, progressSwitch, progressOn, reducedMotion, tally } from './kijken.js';
 
 const GAME = 'draaiblok';
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -47,6 +47,8 @@ async function boot() {
   st.at = Math.max(0, Math.min(Number.isInteger(saved?.at) ? saved.at : st.answers.length, SERIES - 1, st.answers.length));
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
   st.clock = clockSwitch(GAME, $('clockBtn'), $('timer'));
+  // keeping progress is the player's choice (off by default, this device only): the tally line shows only then
+  progressSwitch($('progressBtn'), () => { if ($('app').dataset.done === 'true') tallyLine(); });
   $('sameBtn').addEventListener('click', () => answer('same'));
   $('mirrorBtn').addEventListener('click', () => answer('mirror'));
   $('nextBtn').addEventListener('click', next);
@@ -95,6 +97,8 @@ function show(fresh) {
   const fig = $('figRight');
   fig.tabIndex = done ? 0 : -1;
   // a figure that turns with the arrow keys says so (browse mode would read a plain picture)
+  // role application once it turns: a screen reader's browse mode then hands the arrow keys to the figure
+  fig.setAttribute('role', done ? 'application' : 'img');
   if (done) fig.setAttribute('aria-roledescription', msg('draaibare figuur')); else fig.removeAttribute('aria-roledescription');
   if (done) {
     verdict(fresh);
@@ -117,7 +121,8 @@ function draw() {
 
 /** The faces of `cubes` turned by `rot` into the <svg> `svg`, lit from the upper left. */
 function paint(svg, cubes, rot) {
-  const faces = project(cubes, rot);
+  // the item's own light: chosen so a cube's visible sides stay clearly apart in tone (draaiblok.js toneSpread)
+  const faces = project(cubes, rot, VIEW, item().light);
   svg.textContent = '';
   const g = document.createElementNS(SVGNS, 'g');
   g.setAttribute('class', 'db-cubes');
@@ -126,7 +131,7 @@ function paint(svg, cubes, rot) {
     p.setAttribute('d', `M${f.pts.map((q) => `${q[0].toFixed(3)} ${q[1].toFixed(3)}`).join('L')}Z`);
     // light 0 … 1, mixed smoothly between the game's dark and light tone: a face that turns changes its tone
     // gradually, so turning the figure never makes a face blink (the edges draw every face: colour is no cue)
-    const lit = Math.round(Math.min(1, Math.max(0, (f.light - 0.1) / 0.8)) * 50) * 2;
+    const lit = tone(f.light);
     p.style.fill = `color-mix(in srgb, var(--db-hi) ${lit}%, var(--db-lo))`;
     g.append(p);
   }
@@ -221,14 +226,15 @@ function finish() {
     : right.length === 0
       ? msg('Gemist bij {wrong}.', { wrong: list(wrong) })
       : msg('Goed bij {right}; gemist bij {wrong}.', { right: list(right), wrong: list(wrong) });
-  const t = st.tally.of(ctx.level);
   const lines = [[msg('Goed'), msg('{n} van {all}', { n: right.length, all: SERIES })]];
   if (st.clock.on()) lines.push([msg('Tijd'), formatTime(ms)]);
   const card = showEnd({ title: msg('Reeks klaar'), lines, kind: 'won', note });
   // there is no board here: the card steps aside to look at the last figures again; Uitslag brings it back
   const peek = card?.querySelector('#endPeek');
   if (peek) peek.textContent = msg('Figuren bekijken');
-  status(msg('Op dit niveau (dit toestel): {right} van {all} goed.', { right: t.right, all: t.all }));
+  // the method, named with its source (the classic task; our own figures)
+  card?.append(h('p', { class: 'kl-method', id: 'method' }, msg('Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971). Eigen figuren.')));
+  tallyLine();
   bindLevels(ctx, DRAAIBLOK_LABELS);
   renderMore(ctx);
 }
@@ -314,6 +320,13 @@ function bindKeys() {
       next();
     }
   });
+}
+
+/** Under the end card: the tally of this level, only while the player keeps progress; else nothing. */
+function tallyLine() {
+  if (!progressOn()) { status(''); return; }
+  const t = st.tally.of(st.ctx.level);
+  status(msg('Op dit niveau (dit toestel): {right} van {all} goed.', { right: t.right, all: t.all }));
 }
 
 function status(text) {

@@ -21,7 +21,8 @@ motion the reveal jumps to its end. The series counts as played at the sixth ans
 before Uitslag counts nothing twice and never leads back into it. A series is six figures (progress dots 1–6 with ✓ and ✗, not colour
 alone); the end card says how many were right and at which turns ("Goed bij 45°, 80° en 120°; gemist bij
 150°"), nothing else. "Nieuwe puzzel" makes a new series. No clock unless the player turns it on (`kijken.js`);
-the tally per level stays on the device.
+a tally per level only when the player turns Voortgang on (off by default; this device only), shown under the end
+card.
 
 | Level | Figure | Turn |
 |---|---|---|
@@ -57,7 +58,19 @@ Kievit 2015 shapes either), so there is nothing to credit. Every figure is:
 The right figure is the example (same) or its mirror image (x → −x), shown turned by a proper rotation. So it is
 the same figure or the mirror image, never both: one right answer, checked in the unit test from the cube sets
 themselves (not from the stored key), for 1,800 items, and by brute force over the 24 rotations for 1,800 figures.
-About 60 different figures on Makkelijk, 140 on Normaal and 250 on Moeilijk, each in two hands and 24 positions.
+There are 62 different figures on Makkelijk, 136 on Normaal and 226 on Moeilijk (31, 68 and 113 shapes, each in
+both hands; counted by enumerating every chain the rules allow), each in any position.
+
+## The turn, drawn before the figure
+
+Each item draws its answer and its turn axis first, each on its own, then an angle (and its direction); a figure
+and the way the example lies are searched afterwards, for that answer, until both figures read clearly. Only the
+angle is drawn again, and only for a reason that depends on the turn alone (a mirror image would start near a plain
+top-bottom flip, `flipDistance`) or, rarely, when no figure reads clearly at that angle. So the answer cannot be
+read from the angle or the axis (unit test: per axis and per 20° the share of mirror images stays near half), on
+Makkelijk the turns cover 40–140° (about a fifth below 60° and a fifth above 120°), and on Normaal each main axis
+takes about a third of the turns. On Makkelijk the example stands upright, turned to any heading; on Normaal and
+Moeilijk it may lie any way at all (a rotation drawn evenly from all of them).
 
 ## Drawing
 
@@ -84,3 +97,23 @@ most 2 a second, a fast drag at most 3 (WCAG 2.3.1 allows 3).
 ## Not claimed
 
 Nothing about the brain, intelligence or age. The words are about the puzzle and the player's own play only.
+
+## Methode en bronnen
+
+On the page, under the end of a series: "Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971).
+Eigen figuren." The method is referenced; no published figure or item is copied (the figures come from our own
+generator, see above).
+
+- Shepard, R. N., & Metzler, J. (1971). Mental rotation of three-dimensional objects. *Science*, 171(3972),
+  701–703. https://doi.org/10.1126/science.171.3972.701 (the task: two drawings of cube figures, the same figure
+  turned or its mirror image).
+- Vandenberg, S. G., & Kuse, A. R. (1978). Mental rotations, a group test of three-dimensional spatial
+  visualization. *Perceptual and Motor Skills*, 47(2), 599–604. https://doi.org/10.2466/pms.1978.47.2.599 (the
+  figures in the same manner, as a pencil-and-paper task).
+- Ganis, G., & Kievit, R. (2015). A new set of three-dimensional shapes for investigating mental rotation
+  processes: validation data and stimulus set. *Journal of Open Psychology Data*, 3(1), e3.
+  https://doi.org/10.5334/jopd.ai (an open stimulus set, CC BY 4.0; read for the method only, not used).
+
+Nothing on the page claims more than the puzzle: no test, no measurement of the player, no IQ, nothing about the
+brain. Progress is kept only when the player turns it on (Voortgang, off by default, this device only; turning it
+off forgets it at once).

@@ -5,13 +5,14 @@
    surroundings and one slow move of the two parts, then the measuring lines; nothing repeats, nothing blinks,
    and under reduced motion the end state comes at once. */
 .kl[data-game="schijn"] .kl-panel { align-items: stretch; width: min(100%, 720px); height: 100%; max-height: 100%; }
-.sj-card { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+/* a short screen: the card scrolls inside itself, never over the buttons under it */
+.sj-card { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sj-head { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
 .sj-step { flex: none; min-width: 2.6em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .sj-stage { display: block; flex: 0 1 auto; width: 100%; max-height: 100%; aspect-ratio: 320 / 220; min-height: 120px; margin-top: auto; border-radius: var(--z-radius); background: var(--sj-paper); }
 /* the slider and the words after the answer: their room is kept from the start, so the figure never jumps */
 /* the figure and the foot stand together in the middle of the card */
-.sj-foot { display: grid; align-content: start; gap: 8px; min-height: 8.6em; margin-bottom: auto; }
+.sj-foot { display: grid; align-content: start; gap: 8px; min-height: 10.5em; margin-bottom: auto; }
 .sj-card { --sj-paper: color-mix(in srgb, var(--z-surface-2) 45%, var(--z-surface)); }
 .sj-paper { fill: var(--sj-paper); }
 .sj-stage line { fill: none; }
@@ -54,6 +55,10 @@ circle.sj-mid { fill: var(--z-line-strong); stroke: none; }
 .sj-verdict[data-right="true"] { color: var(--z-good); }
 .sj-truth { margin: 0; font-size: 16px; line-height: 1.4; }
 .sj-name { margin: 0; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
+.sj-tally { margin: 0; font-size: 15px; font-weight: 650; }
+.sj-tally[hidden] { display: none; }
+/* the method and where it comes from: once the figure is answered, in the result card */
+.sj-result .kl-method { margin: 2px 0 0; color: var(--z-ink-soft); font-size: 15px; font-style: italic; line-height: 1.4; }
 
 /* the answers at the foot: one row, each as wide as the others */
 .kl[data-game="schijn"] > .sj-answers .kl-btn { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: normal; line-height: 1.15; }
@@ -83,4 +88,4 @@ circle.sj-mid { fill: var(--z-line-strong); stroke: none; }
   .sj-foot { min-height: 0; }
 }
 /* a tall phone: the words take more lines */
-@media (max-width: 480px) and (min-height: 760px) { .sj-foot { min-height: 10.4em; } }
+@media (max-width: 480px) and (min-height: 760px) { .sj-foot { min-height: 14em; } }

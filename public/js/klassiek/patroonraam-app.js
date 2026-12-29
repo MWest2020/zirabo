@@ -3,13 +3,13 @@
 // thumb costs nothing; keys 1-6 or A-F pick. Two gentle hints: which property changes, then one wrong option
 // struck out. Afterwards the answer drops into the grid, the rules each in one sentence and the puzzle's own
 // difficulty as a fact (how many rules at once). No clock unless the player turns it on (kijken.js); the
-// tally stays on this device. The next puzzle comes in place, without a reload; a reload keeps the puzzle.
+// tally stays on this device, and only when the player turns Voortgang on. The next puzzle comes in place, without a reload; a reload keeps the puzzle.
 import { PATROON_LEVELS, PATROON_LABELS, makePuzzle, explain, hintAttr, struckOption, layout, shapePath } from './patroonraam.js';
 import { loadProgress, saveProgress, formatTime, rememberExtra } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl } from './shell.js';
 import { randomSeed } from './rng.js';
 import { msg } from './lang.js';
-import { clockSwitch, tally, reducedMotion } from './kijken.js';
+import { clockSwitch, progressSwitch, progressOn, tally, reducedMotion } from './kijken.js';
 
 const GAME = 'patroonraam';
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -138,6 +138,8 @@ async function boot() {
   renderMore(ctx);
   st.watch = stopwatch(0, (ms) => { $('timer').textContent = formatTime(ms); });
   clockSwitch(GAME, $('clockBtn'), $('timer'));
+  // keeping progress is the player's choice (off by default, this device only); turned off, the tally goes
+  progressSwitch($('progressBtn'), () => { if (st.done) status(doneStatus()); });
   $('hintBtn').addEventListener('click', hint);
   $('pickBtn').addEventListener('click', () => { if (st.picked >= 0) answer(st.picked, true); });
   $('nextBtn').addEventListener('click', next);
@@ -263,8 +265,7 @@ function answer(i, fresh) {
   const ms = st.watch.stop();
   $('timer').textContent = formatTime(ms);
   const right = i === p.answerIndex;
-  let t = count.of(ctx.level);
-  if (fresh) t = count.add(ctx.level, right);
+  if (fresh) count.add(ctx.level, right); // stores nothing unless the player keeps progress
   // a finished puzzle, also one reopened by a reload: the tile starts a fresh one next time
   puzzleFinished(ctx);
   // the grid keeps the size it had while played (the tools and the bar go, which would let it grow)
@@ -290,8 +291,7 @@ function answer(i, fresh) {
   $('fact').textContent = p.ruled === 1 ? msg('Deze puzzel had één regel.') : msg('Deze puzzel had {n} regels tegelijk.', { n: p.ruled });
   $('result').hidden = false;
   render();
-  // the verdict first, so a screen reader hears it at once; then the tally of this device
-  status(`${verdict} ${msg('Op dit niveau: {right} van {all} goed · langste reeks {best}.', { right: t.right, all: t.all, best: t.best })}`);
+  status(doneStatus());
   persist();
   bindLevels(ctx, PATROON_LABELS);
   renderMore(ctx);
@@ -351,6 +351,18 @@ function bindKeys() {
     const i = /^[1-6]$/.test(k) ? Number(k) - 1 : LETTERS.indexOf(k);
     if (i >= 0 && i < n) { e.preventDefault(); pick(i, 'key'); }
   });
+}
+
+/**
+ * The line after an answer: the verdict first, so a screen reader hears it at once; the tally of this device only
+ * when the player keeps progress.
+ */
+function doneStatus() {
+  const { p, ctx } = st;
+  const verdict = st.choice === p.answerIndex ? msg('Goed!') : msg('Net niet. Het goede antwoord is {l}.', { l: LETTERS[p.answerIndex] });
+  if (!progressOn()) return verdict;
+  const t = count.of(ctx.level);
+  return `${verdict} ${msg('Op dit niveau: {right} van {all} goed · langste reeks {best}.', { right: t.right, all: t.all, best: t.best })}`;
 }
 
 function status(text) { $('status').textContent = text; }

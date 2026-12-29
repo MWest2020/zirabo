@@ -38,11 +38,12 @@ jobs:
     name: Playwright smoke (${{ matrix.project }})
     runs-on: ubuntu-latest
     # One job per browser, side by side (29 Dec 2026: one job for all five took 1 h 40 min of its 110, and three new
-    # games would have pushed it over). Each job runs its browser in thirds, each with a fresh dev server: late in one
+    # games would have pushed it over). Each job runs its browser in fifths, each with a fresh dev server: late in one
     # long run the dev server (wrangler pages dev, workerd) runs out of memory ("Reached heap limit", then
     # "Connection refused" for every test after it); on 25 Dec 2026 that happened about 470 tests into one
     # browser's run, and on 28 Dec 2026 at test 463 of a WebKit half (Raadsel's riddles in five languages made the
-    # data bigger), so since then thirds.
+    # data bigger), so since then thirds; on 29 Dec 2026, with Schijn, Patroonraam and Draaiblok in the layout suite,
+    # Firefox and WebKit lost the server in the second third, so since then fifths.
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -63,12 +64,12 @@ jobs:
             *webkit) b=webkit ;;
           esac
           npx playwright install --with-deps "$b"
-      - name: Smoke tests (in thirds)
+      - name: Smoke tests (in fifths)
         run: |
           fail=0
-          for shard in 1 2 3; do
-            echo "::group::${{ matrix.project }} $shard/3"
-            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/${{ matrix.project }}-$shard" npx playwright test --project="${{ matrix.project }}" --shard="$shard/3" --output="test-results/${{ matrix.project }}-$shard" || fail=1
+          for shard in 1 2 3 4 5; do
+            echo "::group::${{ matrix.project }} $shard/5"
+            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/${{ matrix.project }}-$shard" npx playwright test --project="${{ matrix.project }}" --shard="$shard/5" --output="test-results/${{ matrix.project }}-$shard" || fail=1
             echo "::endgroup::"
           done
           exit $fail

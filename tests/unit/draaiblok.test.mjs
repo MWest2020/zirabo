@@ -11,7 +11,7 @@ import { makeRng } from '../../public/js/klassiek/rng.js';
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const close = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 const isRotation = (m) => close(D.det(m), 1, 1e-9) && D.mul(m, D.transpose(m)).every((r, i) => r.every((v, j) => close(v, i === j ? 1 : 0, 1e-9)));
-const N = Number(process.env.DRAAIBLOK_N) || 100; // series per level (6 items each)
+const N = Number(process.env.DRAAIBLOK_N) || 80; // series per level (6 items each)
 // one set of series per level, made once and shared by the tests below (making them is the slow part)
 const made = new Map();
 const seriesOf = (level) => {
@@ -141,6 +141,10 @@ test('draaiblok: no shortcuts: a mirror image is never a plain flip of the pictu
         assert.ok(D.angleBetween(it.start, it.end) >= D.MIN_TURN - 1e-6);
         if (it.answer === 'mirror') {
           assert.ok(D.angleBetween(it.start, flipY(it)) >= D.MIN_TURN - 1e-6, `${level} ${s}: close to a top-bottom flip`);
+          // nor near a front-back flip (the very same outline, seen from behind)
+          const flipZ = D.mul(D.SCREEN_FLIP_Z, D.mul(it.base, D.MIRROR));
+          assert.ok(isRotation(flipZ));
+          assert.ok(D.angleBetween(it.start, flipZ) >= D.MIN_TURN - 1e-6, `${level} ${s}: close to a front-back flip`);
           // a top-bottom flip is a proper pose of the mirror image: a real check, not an empty one
           assert.ok(isRotation(flipY(it)));
         }
@@ -177,6 +181,33 @@ test('draaiblok: the answer is not given away by the turn: per axis and per 20°
     assert.ok(Math.abs(b.m / b.n - 0.5) <= off, `${k}: ${b.m} of ${b.n} mirrored`);
   }
   assert.ok(mirror / all > 0.42 && mirror / all < 0.58, `${mirror} of ${all}`);
+});
+
+test('draaiblok: the turns cover the level: Makkelijk 40–140° with small and big turns, Normaal each main axis a fair share', () => {
+  const mk = seriesOf('makkelijk').flat().map((it) => it.angle);
+  const share = (f) => mk.filter(f).length / mk.length;
+  assert.ok(share((a) => a < 60) >= 0.1, `Makkelijk below 60°: ${share((a) => a < 60)}`);
+  assert.ok(share((a) => a > 120) >= 0.1, `Makkelijk above 120°: ${share((a) => a > 120)}`);
+  const nm = seriesOf('normaal').flat();
+  for (const [name, axis] of [['upright', [0, 1, 0]], ['across', D.VIEW[0]], ['line of sight', D.VIEW[2]]]) {
+    const n = nm.filter((it) => JSON.stringify(it.axis) === JSON.stringify(axis)).length / nm.length;
+    assert.ok(n >= 0.25 && n <= 0.42, `Normaal ${name}: ${n}`);
+  }
+  // the one check on a turn alone (a mirror image never starts near a top-bottom flip) holds for every item
+  for (const level of D.DRAAIBLOK_LEVELS) for (const it of seriesOf(level).flat()) assert.ok(D.flipDistance(it.turn) >= D.MIN_TURN);
+});
+
+test('draaiblok: a cube\'s visible sides stay clearly apart in tone in every pose shown (no Necker flip)', () => {
+  for (const level of D.DRAAIBLOK_LEVELS) {
+    for (const it of seriesOf(level).flat()) {
+      for (const p of [it.base, it.start, it.end]) assert.ok(D.toneSpread(p, it.light) >= D.MIN_SPREAD, `${level}: ${D.toneSpread(p, it.light)}`);
+      // the page draws with that light: the faces' tones are the ones measured
+      const tones = new Set(D.project(it.cubes, it.base, D.VIEW, it.light).map((f) => D.tone(f.light)));
+      assert.ok(tones.size >= 2);
+    }
+  }
+  // the light shines from above and in front
+  for (const l of D.LIGHTS) { assert.ok(l[1] > 0.4 && l[2] > 0); assert.ok(Math.abs(Math.hypot(...l) - 1) < 1e-9); }
 });
 
 test('draaiblok: the reveal takes the shortest turn: it turns by the stated angle and never further', () => {

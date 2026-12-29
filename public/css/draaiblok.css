@@ -58,9 +58,9 @@
    page; every edge drawn */
 .db-svg { --db-hi: var(--z-surface); --db-lo: color-mix(in srgb, var(--accent) 55%, var(--z-surface)); --db-edge: var(--accent-ink); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .db-svg { --db-hi: color-mix(in srgb, var(--accent) 68%, var(--z-surface)); --db-lo: color-mix(in srgb, var(--accent) 40%, var(--z-surface)); --db-edge: var(--z-ink); }
+  :root:not([data-theme="light"]) .db-svg { --db-hi: color-mix(in srgb, var(--accent) 68%, var(--z-surface)); --db-lo: color-mix(in srgb, var(--accent) 28%, var(--z-surface)); --db-edge: var(--z-ink); }
 }
-:root[data-theme="dark"] .db-svg { --db-hi: color-mix(in srgb, var(--accent) 68%, var(--z-surface)); --db-lo: color-mix(in srgb, var(--accent) 40%, var(--z-surface)); --db-edge: var(--z-ink); }
+:root[data-theme="dark"] .db-svg { --db-hi: color-mix(in srgb, var(--accent) 68%, var(--z-surface)); --db-lo: color-mix(in srgb, var(--accent) 28%, var(--z-surface)); --db-edge: var(--z-ink); }
 .db-cubes path { fill: var(--db-lo); stroke: var(--db-edge); stroke-width: 1.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 .db-tools .kl-btn { flex: 1 1 0; min-height: var(--z-btn-h); font-size: 17px; }
@@ -75,3 +75,4 @@
   .db-dot { width: 22px; height: 22px; font-size: 12px; }
 }
 @media (orientation: portrait) { .kl[data-game="draaiblok"] > .kl-status { min-height: 2.9em; } }
+.z-end .kl-method { margin: 4px 0 0; color: var(--z-ink-soft); font-size: 14px; line-height: 1.4; text-align: center; }

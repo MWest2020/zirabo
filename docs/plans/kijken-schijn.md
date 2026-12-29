@@ -66,3 +66,34 @@ the slider starts 10–25% away from it, so the thumb's position never gives the
 Every answer and the slider by keyboard (1–3, the arrow keys, Enter); the figure has a spoken description that
 never gives the answer away; targets at least 44 px; the reveal is one transition per element, none under
 reduced motion; the café wall's and contrast figure's large light changes happen once, over 0.7 s.
+
+## Methode en bronnen
+
+On the page, once a figure is answered (`#method`, class `kl-method`): "Klassieke figuren uit het onderzoek naar
+waarneming: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), de cafémuur (Gregory en Heard, 1979)
+en gelijktijdig contrast. Eigen tekeningen." The page names the method; it copies no figure, item or set from
+anywhere, and it claims nothing beyond the figure (no test, no measurement of a person).
+
+- Müller-Lyer, F. C. (1889). Optische Urteilstäuschungen. *Archiv für Physiologie, Supplement-Band*, 263–270.
+- Restle, F., & Decker, J. (1977). Size of the Mueller-Lyer illusion as a function of its dimensions: Theory and
+  data. *Perception & Psychophysics*, 21(6), 489–503. (Fin length and angle.)
+- Ponzo, M. (1911). Intorno ad alcune illusioni nel campo delle sensazioni tattili, sull'illusione di Aristotele
+  e fenomeni analoghi. *Archiv für die gesamte Psychologie*, 16, 307–345.
+- Titchener, E. B. (1901). *Experimental Psychology: A Manual of Laboratory Practice*, Vol. 1. New York:
+  Macmillan. (The circles known as the Ebbinghaus or Titchener illusion.)
+- Roberts, B., Harris, M. G., & Yates, T. A. (2005). The roles of inducer size and distance in the Ebbinghaus
+  illusion (Titchener circles). *Perception*, 34(7), 847–856.
+- Gregory, R. L., & Heard, P. (1979). Border locking and the Café Wall illusion. *Perception*, 8(4), 365–380.
+- Chevreul, M. E. (1839). *De la loi du contraste simultané des couleurs*. Paris: Pitois-Levrault.
+- Heinemann, E. G. (1955). Simultaneous brightness induction as a function of inducing- and test-field
+  luminances. *Journal of Experimental Psychology*, 50(2), 89–96.
+
+Open standards used: the greys are set in CIE 1976 L* (CIE 15:2004, *Colorimetry*) and drawn as sRGB
+(IEC 61966-2-1:1999); flashing is kept under WCAG 2.2 success criterion 2.3.1 (three flashes per second).
+
+## Progress (Mark, mail 29 Dec 13:06: "Progress bijhouden optioneel")
+
+Off by default. With the switch "Voortgang" (kijken.js `progressSwitch`) on, this device keeps the count per level
+(shown under the truth and on the end card) and the last five Schuif settings per figure and level ("Vorige
+keer"). Off: the page only states facts about the current figure and series, and turning it off forgets what was
+kept.

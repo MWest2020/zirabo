@@ -19,8 +19,9 @@ export const SERIES = 6;
 
 /**
  * Per level: arms (straight runs after the first cube), cubes in all, and the turn. The arms run 1 to 4 steps,
- * the two ends at least 2 (a short middle arm is a kink); that gives some 50 different figures (each in two
- * hands) on Makkelijk, 140 on Normaal and 250 on Moeilijk, before the 24 ways each can lie.
+ * the two ends at least 2 (a short middle arm is a kink). Chiral and without a turn of their own, that gives 62
+ * different figures on Makkelijk, 136 on Normaal and 226 on Moeilijk (31, 68 and 113 shapes, each in both hands),
+ * before the ways each can lie.
  *   makkelijk: four arms, 8 or 9 cubes, a turn about the upright axis of 40–140°
  *   normaal:   four arms, 9 or 10 cubes, a turn about one main axis (upright, across or towards you) of 60–180°
  *   moeilijk:  five arms, 10 cubes, a turn about any axis in space of 60–180°
@@ -114,6 +115,15 @@ export function slerp(a, b, t) {
   return fromQuat(p.map((x, i) => x * k0 + q[i] * k1));
 }
 
+/** A rotation drawn evenly from all rotations (a unit quaternion from four normal numbers, Box–Muller). */
+export function randomQuat(rng) {
+  const u = () => (rng.next() + 1) / (2 ** 32 + 1);
+  const g = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+  const q = [g(), g(), g(), g()];
+  const n = Math.hypot(...q) || 1;
+  return q.map((x) => x / n);
+}
+
 /** The angle in degrees between two rotations. */
 export function angleBetween(a, b) {
   const r = mul(transpose(a), b);
@@ -133,6 +143,8 @@ export const VIEW = mul(axisAngle([1, 0, 0], 24), axisAngle([0, 1, 0], -32));
 export const SCREEN_MIRROR = mul(transpose(VIEW), mul(MIRROR, VIEW));
 /** Top and bottom swapped in the picture, VIEWᵀ · diag(1, −1, 1) · VIEW: a mirror pose no item may come close to. */
 export const SCREEN_FLIP_Y = mul(transpose(VIEW), mul([[1, 0, 0], [0, -1, 0], [0, 0, 1]], VIEW));
+/** Front and back swapped (z negated), VIEWᵀ · diag(1, 1, −1) · VIEW: the same outline as the example, seen from behind. */
+export const SCREEN_FLIP_Z = mul(transpose(VIEW), mul([[1, 0, 0], [0, 1, 0], [0, 0, -1]], VIEW));
 
 // ---------- figures ----------
 
@@ -255,8 +267,45 @@ const FACES = [
   { n: [0, 0, 1], c: [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]] },
   { n: [0, 0, -1], c: [[-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5], [0.5, -0.5, -0.5]] },
 ];
-/** The light, from the upper left and towards the viewer (view coordinates). */
-const LIGHT = (() => { const l = [-0.45, 0.8, 0.55]; const n = Math.hypot(...l); return l.map((x) => x / n); })();
+/** The default light, from the upper left and towards the viewer (view coordinates). */
+export const LIGHT = (() => { const l = [-0.45, 0.8, 0.55]; const n = Math.hypot(...l); return l.map((x) => x / n); })();
+/** The lights an item may pick from: from above and in front, any side (view coordinates, unit length). */
+export const LIGHTS = (() => {
+  const out = [];
+  for (let el = 25; el <= 70; el += 15) {
+    for (let az = -75; az <= 75; az += 15) {
+      const e = (el * Math.PI) / 180;
+      const a = (az * Math.PI) / 180;
+      // elevation above the picture's horizon, azimuth left (−) to right (+) of the line of sight
+      out.push([Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)]);
+    }
+  }
+  return out;
+})();
+
+/** A face's tone, 0 (dark) to 100 (lit): how much it faces `light`, as the page mixes it (draaiblok-app.js). */
+export const tone = (litness) => Math.round(Math.min(1, Math.max(0, (litness - 0.1) / 0.8)) * 50) * 2;
+
+/**
+ * How far apart the tones of the face directions the viewer sees are, at the worst pair (0–100): a cube shows
+ * up to three directions, and two of them in nearly one tone let the depth flip (a Necker cube). Directions seen
+ * almost edge-on (a sliver) do not count.
+ */
+export function toneSpread(rot, light = LIGHT, view = VIEW) {
+  const m = mul(view, rot);
+  const tones = [];
+  for (const f of FACES) {
+    const nv = apply(m, f.n);
+    if (nv[2] <= 0.15) continue;
+    tones.push(tone(Math.max(0, nv[0] * light[0] + nv[1] * light[1] + nv[2] * light[2])));
+  }
+  tones.sort((a, b) => a - b);
+  let spread = 100;
+  for (let i = 1; i < tones.length; i++) spread = Math.min(spread, tones[i] - tones[i - 1]);
+  return spread;
+}
+/** The least spread of tones an item's figures show, at their starts and at the reveal's end. */
+export const MIN_SPREAD = 25;
 
 /**
  * The faces to draw of `cubes` (object coordinates, any order) turned by `rot` (world) and seen by `view`:
@@ -264,7 +313,7 @@ const LIGHT = (() => { const l = [-0.45, 0.8, 0.55]; const n = Math.hypot(...l);
  * first. Only faces turned towards the viewer whose neighbour cell is empty. Equal cubes on one grid, seen
  * orthographically: drawing them far to near by their centres' depth is a correct painter's order.
  */
-export function project(cubes, rot, view = VIEW) {
+export function project(cubes, rot, view = VIEW, light = LIGHT) {
   const m = mul(view, rot);
   const pts = centred(cubes);
   const has = new Set(cubes.map(key));
@@ -276,8 +325,8 @@ export function project(cubes, rot, view = VIEW) {
       if (nv[2] <= 1e-6) continue;
       if (has.has(key(cubes[i].map((v, k) => v + f.n[k])))) continue;
       const corners = f.c.map((c) => apply(m, [pts[i][0] + c[0], pts[i][1] + c[1], pts[i][2] + c[2]]));
-      const light = Math.max(0, nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]);
-      out.push({ pts: corners.map((p) => [p[0], -p[1]]), light, cube: i, z });
+      const lit = Math.max(0, nv[0] * light[0] + nv[1] * light[1] + nv[2] * light[2]);
+      out.push({ pts: corners.map((p) => [p[0], -p[1]]), light: lit, cube: i, z });
     }
   }
   return out;
@@ -346,39 +395,71 @@ export function makeItem(seed, level, index = 0, want = null, used = new Set()) 
   const lv = SHAPE[level] ? level : 'makkelijk';
   const sh = SHAPE[lv];
   const rng = makeRng(`draaiblok:${lv}:${seed}:${index}`);
-  for (let tries = 0; tries < 400; tries++) {
-    const { cubes } = makeFigure(rng, lv);
-    // never the same figure (or its mirror image) twice in one series
-    if (used.has(canon(cubes)) || used.has(canon(mirrored(cubes)))) continue;
-    const answer = want ?? rng.pick(ANSWERS);
-    const right = answer === 'same' ? cubes.map((c) => c.slice()) : mirrored(cubes);
-    const base = rng.pick(ROTATIONS);
+  // the answer and the turn are drawn first, each on its own, and never drawn again because of the figure: so
+  // neither can tell anything about the other (no answer is likelier at some angle or axis)
+  const answer = want ?? rng.pick(ANSWERS);
+  let axis;
+  if (sh.turn === 'upright') axis = [0, 1, 0];
+  else if (sh.turn === 'main') axis = rng.pick([[0, 1, 0], VIEW[0], VIEW[2]]); // upright, across the picture, along the line of sight
+  else {
+    // a direction spread evenly over the sphere
+    const u = (rng.next() / 2 ** 32) * 2 - 1;
+    const t = (rng.next() / 2 ** 32) * 2 * Math.PI;
+    const s = Math.sqrt(1 - u * u);
+    axis = [s * Math.cos(t), u, s * Math.sin(t)];
+  }
+  // the axis is kept (so the three main axes stay one third each on Normaal); only the angle is drawn again, in
+  // the rare case that no figure reads clearly at it
+  for (let turns = 0; turns < 50; turns++) {
     const angle = sh.angle[0] + rng.int(sh.angle[1] - sh.angle[0] + 1);
-    let axis;
-    if (sh.turn === 'upright') axis = [0, 1, 0];
-    else if (sh.turn === 'main') axis = rng.pick([[0, 1, 0], VIEW[0], VIEW[2]]); // upright, across the picture, along the line of sight
-    else {
-      // a direction spread evenly over the sphere
-      const u = (rng.next() / 2 ** 32) * 2 - 1;
-      const t = (rng.next() / 2 ** 32) * 2 * Math.PI;
-      const s = Math.sqrt(1 - u * u);
-      axis = [s * Math.cos(t), u, s * Math.sin(t)];
-    }
     const sign = rng.int(2) ? 1 : -1;
     const turn = axisAngle(axis, sign * angle);
-    // the pose is judged for both answers before the answer counts, so no check can favour one answer: both
-    // figures must read clearly from where they would start, and the mirror image must not start close to a plain
-    // top-bottom flip of the example (a turn of nearly 180° along the line of sight would be one)
-    const ends = { same: endPose({ answer: 'same', base }), mirror: endPose({ answer: 'mirror', base }) };
-    const starts = { same: mul(turn, ends.same), mirror: mul(turn, ends.mirror) };
-    if (!readable(cubes, base) || !readable(cubes, starts.same) || !readable(mirrored(cubes), starts.mirror)) continue;
-    if (angleBetween(starts.mirror, mul(SCREEN_FLIP_Y, mul(base, MIRROR))) < MIN_TURN) continue;
-    const end = ends[answer];
-    const start = starts[answer];
-    return { level: lv, index, cubes, right, answer, base, start, turn, axis, angle, end };
+    // a turn that would start a mirror image close to a plain flip of the example's picture (top-bottom, or
+    // front-back: the same outline) is never used, whatever the answer: that check depends on the turn alone
+    // (flipDistance)
+    if (flipDistance(turn) < MIN_TURN) continue;
+    // then a figure and its lying (base) that read clearly, for this answer, from where they start
+    for (let tries = 0; tries < 600; tries++) {
+      const { cubes } = makeFigure(rng, lv);
+      // never the same figure (or its mirror image) twice in one series
+      if (used.has(canon(cubes)) || used.has(canon(mirrored(cubes)))) continue;
+      const right = answer === 'same' ? cubes.map((c) => c.slice()) : mirrored(cubes);
+      // how the example lies: one of the cube's 24 positions, then turned about the upright axis by any angle (with
+      // the camera fixed, a figure square to it reads well only near a quarter turn; a free heading lets every
+      // turn of the level find a pose in which both figures read clearly)
+      const base = sh.turn === 'upright'
+        ? mul(axisAngle([0, 1, 0], rng.int(360)), rng.pick(ROTATIONS))
+        // Normaal and Moeilijk: the example lies any way at all (a rotation drawn evenly from all of them)
+        : fromQuat(randomQuat(rng));
+      const end = endPose({ answer, base });
+      const start = mul(turn, end);
+      if (!readable(cubes, base) || !readable(right, start)) continue;
+      // the light: the one that keeps a cube's visible sides furthest apart in tone, in every pose shown (the
+      // example, both possible starts and ends: the tones depend on the pose alone, so this favours no answer)
+      const poses = [base, mul(turn, endPose({ answer: 'same', base })), mul(turn, endPose({ answer: 'mirror', base })), endPose({ answer: 'mirror', base })];
+      let light = null;
+      let best = -1;
+      for (const l of LIGHTS) {
+        const sp = Math.min(...poses.map((p) => toneSpread(p, l)));
+        if (sp > best) { best = sp; light = l; }
+      }
+      if (best < MIN_SPREAD) continue;
+      return { level: lv, index, cubes, right, answer, base, start, turn, axis, angle, end, light, redrawn: turns };
+    }
   }
   throw new Error('draaiblok: no item');
 }
+
+/**
+ * How far a mirror image turned by `turn` starts from the nearest plain flip of the example's picture (degrees):
+ * top and bottom swapped, or front and back swapped (which keeps the very outline). The start is
+ * turn · SCREEN_MIRROR · base · MIRROR and a flip F · base · MIRROR; base · MIRROR drops out of the angle between
+ * them, so it depends on the turn alone (and the same check holds for either answer).
+ */
+export const flipDistance = (turn) => Math.min(
+  angleBetween(mul(turn, SCREEN_MIRROR), SCREEN_FLIP_Y),
+  angleBetween(mul(turn, SCREEN_MIRROR), SCREEN_FLIP_Z),
+);
 
 /** The least turn between the start of the right figure and any pose that would give the answer away (degrees). */
 export const MIN_TURN = 40;

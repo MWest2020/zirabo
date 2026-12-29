@@ -81,6 +81,7 @@ test('draaiblok: after the answer the figure turns by drag and by the arrow keys
   // reduced motion: the end at once; a visible line says the figure can be turned; nothing to put back yet
   await expect(page.locator('#status')).toContainText('Sleep de tweede figuur');
   await expect(page.locator('#figRight')).toHaveAttribute('aria-roledescription', 'draaibare figuur');
+  await expect(page.locator('#figRight')).toHaveAttribute('role', 'application');
   await expect(page.locator('#resetBtn')).toBeDisabled();
   const end = await drawing(page);
   // the verdict may move the figure: measure it again
@@ -103,12 +104,16 @@ test('draaiblok: after the answer the figure turns by drag and by the arrow keys
   await page.keyboard.press('n');
   await expect(page.locator('#status')).toContainText('Figuur 2 van 6');
   await expect(page.locator('#status')).not.toContainText('Sleep');
+  await expect(page.locator('#figRight')).toHaveAttribute('role', 'img');
 });
 
 test('draaiblok: six answers end the series with a card; the keys answer; a new series follows', async ({ page }) => {
   const series = makeSeries('e2edb003', 'makkelijk');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'e2edb003');
+  // keep progress (off by default) to see the tally line
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'true');
   for (const [i, it] of series.entries()) {
     await page.keyboard.press(i === 0 ? (it.answer === 'same' ? 'z' : 'g') : it.answer === 'same' ? '1' : '2');
     await expect(page.locator('#question')).toContainText('Goed!');
@@ -117,6 +122,8 @@ test('draaiblok: six answers end the series with a card; the keys answer; a new 
   await expect(page.locator('#endCard')).toBeVisible();
   await expect(page.locator('#endCard')).toContainText('6 van 6');
   await expect(page.locator('#endCard')).toContainText('Alles goed');
+  // the method, with its source
+  await expect(page.locator('#endCard #method')).toContainText('Shepard en Metzler (1971)');
   await expect(page.locator('#endCard')).not.toContainText('Tijd');
   await expect(page.locator('#status')).toContainText('Op dit niveau (dit toestel): 6 van 6 goed.');
   // the card steps aside to look at the figures; Uitslag brings it back without counting the series twice
@@ -149,6 +156,35 @@ test('draaiblok: a reload after the sixth answer, before Uitslag: the series cou
   await expect(page).toHaveURL(/\/klassiek\/draaiblok\/\?niveau=makkelijk&nr=[a-z0-9]+/);
   expect(page.url()).not.toContain('nr=e2edb007');
   await expect(page.locator('#dots li').first()).toHaveText('1');
+});
+
+test('draaiblok: progress is kept only when the player turns it on, and forgotten when turned off', async ({ page }) => {
+  const series = makeSeries('e2edb008', 'makkelijk');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'e2edb008');
+  const kept = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /tally:|kijken:voortgang/.test(k)).map((k) => `${k}=${localStorage.getItem(k)}`));
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator(btn(series[0].answer)).click();
+  await expect(page.locator('#question')).toContainText('Goed!');
+  expect(await kept()).toEqual([]);
+  // on: the answer after it is counted on this device
+  await page.locator('#progressBtn').click();
+  await page.locator('#nextBtn').click();
+  await page.locator(btn(series[1].answer)).click();
+  await expect(page.locator('#question')).toContainText('Goed!');
+  const on = await kept();
+  expect(on.some((k) => k.startsWith('honeybomb:v1:klassiek:pref:tally:draaiblok=') && k.includes('"right":1'))).toBe(true);
+  // the series to its end: the tally line shows; off: gone from the page and from the device
+  for (const it of series.slice(2)) {
+    await page.locator('#nextBtn').click();
+    await page.locator(btn(it.answer)).click();
+  }
+  await page.locator('#nextBtn').click();
+  await expect(page.locator('#status')).toContainText('Op dit niveau (dit toestel): 5 van 5 goed.');
+  await page.locator('#endPeek').click();
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#status')).not.toContainText('Op dit niveau');
+  expect((await kept()).filter((k) => k.includes('tally:'))).toEqual([]);
 });
 
 test('draaiblok: English', async ({ page }) => {

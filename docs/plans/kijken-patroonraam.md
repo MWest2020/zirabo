@@ -93,3 +93,36 @@ Every square and option has a label in words ("rij 2, vak 3: 2 driehoeken, blauw
 one "leeg, het vraagteken"), keys for everything, a visible focus ring, options at least 44 px, an outline on
 every figure, a struck option faded and crossed (not colour alone), no flashing; the one motion (the answer
 dropping in, 0.45 s, once) waits for `prefers-reduced-motion: no-preference`.
+
+## Methode en bronnen
+
+Mark, mail 29 Dec 2026 13:06 CET: "waar het kan, beroepen op open standaarden en bewezen methodiek". Patroonraam
+uses the method, never the items: no puzzle of any of these sources is copied, and nothing on the page claims to
+test or measure anything. Once a puzzle is answered, one line under the rules names the method (`#method`):
+"Matrixpuzzels met rijregels, zoals in het onderzoek naar redeneren (de regels volgens Carpenter,
+Just en Shell, 1990). Eigen generator, geen bestaande opgaven."
+
+- **The matrix format.** Raven, J. C. (1938). *Progressive Matrices: A Perceptual Test of Intelligence.* London:
+  H. K. Lewis. The 3 × 3 grid with the last square missing and a choice of options. (The items are Pearson's and
+  are not used; neither are ICAR or MaRs-IB, whose licences exclude us.)
+- **The rules.** Carpenter, P. A., Just, M. A., & Shell, P. (1990). What one intelligence test measures: A
+  theoretical account of the processing in the Raven Progressive Matrices Test. *Psychological Review, 97*(3),
+  404–431. Their rule types are the ones used here: constant in a row, a quantitative step along the row
+  (progression) and a distribution of three values.
+- **Generating matrices from rules.** Matzen, L. E., Benz, Z. O., Dixon, K. R., Posey, J., Kroger, J. K., &
+  Speed, A. E. (2010). Recreating Raven's: Software for systematically generating large numbers of Raven-like
+  matrix problems with normed properties. *Behavior Research Methods, 42*(2), 525–541. The idea of building each
+  puzzle from attributes and rules instead of drawing it by hand (our generator is our own code).
+- **Balanced options.** Hu, S., Ma, Y., Liu, X., Wei, Y., & Bai, S. (2021). Stratified Rule-Aware Network for
+  Abstract Visual Reasoning. *Proceedings of the AAAI Conference on Artificial Intelligence, 35*(2), 1567–1574.
+  They showed that options made by changing one attribute of the answer give the answer away, and built the
+  options as a tree over the attributes (I-RAVEN); our 2 × 2, 3 × 2 and cube designs follow that idea.
+- **Colours.** Okabe, M., & Ito, K. (2008). *Color Universal Design (CUD): How to make figures and presentations
+  that are friendly to colorblind people.* The yellow and vermilion of their palette.
+
+## Progress (opt-in)
+
+Mark, same mail: "Progress bijhouden optioneel." The tally per level (right of all, longest run) is kept only when
+the player turns **Voortgang** on (beside the clock; off by default, this device only, `kijken.js
+progressSwitch`). Off, the line after an answer is only the verdict and nothing is stored; turning it off forgets
+the tally at once.

@@ -1,6 +1,7 @@
 // Shared by Schijn, Patroonraam and Draaiblok (flags schijn, patroonraam, draaiblok; Mark, mail 29 Dec 2026):
 // calm puzzles without a clock unless the player wants one, motion only where reduced motion allows it, and a
-// tally kept on this device only. Nothing here is sent anywhere; the words speak of the puzzle and the player's
+// tally kept on this device only, and only when the player turns it on (Mark, mail 29 Dec 2026 13:06 CET:
+// "Progress bijhouden optioneel"). Nothing here is sent anywhere; the words speak of the puzzle and the player's
 // own play, never of a score for the brain (no IQ, no brain age, no comparison with others).
 import { loadPref, savePref } from './platform.js';
 import { msg } from './lang.js';
@@ -34,9 +35,48 @@ export function clockSwitch(game, btn, timer, onChange = () => {}) {
   return { on: () => on };
 }
 
+// ---------- keeping progress: optional, off by default, one switch for the three games ----------
+
+const PROGRESS = 'kijken:voortgang';
+/** The keys this device keeps progress under (the tallies and Schijn's settings); cleared when it is turned off. */
+const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk'];
+
+/** True when the player chose to keep progress on this device (off by default). */
+export const progressOn = () => loadPref(PROGRESS, false) === true;
+
+/** Forgets every kept tally and setting of the three games on this device. */
+export function clearProgress() {
+  for (const k of PROGRESS_KEYS) savePref(k, undefined); // undefined removes the key
+}
+
+/**
+ * The switch "Voortgang bijhouden" (a button with aria-pressed): off by default; on keeps the tally and Schijn's
+ * last settings on this device only; turning it off forgets them at once. `onChange(on)` is called at once and on
+ * every change.
+ */
+export function progressSwitch(btn, onChange = () => {}) {
+  const apply = () => {
+    const on = progressOn();
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(on));
+      if (btn.dataset.tip !== undefined) btn.dataset.tip = on ? msg('Voortgang aan (alleen op dit toestel)') : msg('Voortgang uit');
+    }
+    onChange(on);
+  };
+  btn?.addEventListener('click', () => {
+    const on = !progressOn();
+    savePref(PROGRESS, on);
+    if (!on) clearProgress();
+    apply();
+  });
+  apply();
+  return { on: progressOn };
+}
+
 /**
  * The tally of one game on this device, per level: { right, all, best } (best: the longest run of right
- * answers). `add(level, right)` counts one answer and returns the new tally.
+ * answers). `add(level, right)` counts one answer and returns the new tally. Only while the player keeps progress
+ * (progressOn): otherwise nothing is stored, `add` returns null and `of` returns zeros.
  */
 export function tally(game) {
   const key = `tally:${game}`;
@@ -51,6 +91,7 @@ export function tally(game) {
   return {
     of,
     add(level, right) {
+      if (!progressOn()) return null;
       const t = of(level);
       t.all += 1;
       if (right) { t.right += 1; t.run += 1; } else t.run = 0;

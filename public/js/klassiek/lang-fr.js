@@ -764,9 +764,9 @@ export default {
   'Klok': 'Chrono',
   'Klok aan': 'Chrono activé',
   'Klok uit': 'Chrono désactivé',
-  'Schijn': 'Illusion',
-  'Schijn · Cortibo': 'Illusion · Cortibo',
-  'Schijn heeft JavaScript nodig.': 'Illusion a besoin de JavaScript.',
+  'Schijn': 'Trompe-l\'œil',
+  'Schijn · Cortibo': 'Trompe-l\'œil · Cortibo',
+  'Schijn heeft JavaScript nodig.': 'Trompe-l\'œil a besoin de JavaScript.',
   'Klassieke gezichtsbedrog-figuren: welke lijn is langer, welke cirkel groter? Kijk, kies, en zie hoe het echt zit.': 'Illusions d\'optique classiques : quelle ligne est plus longue, quel cercle plus grand ? Regardez, choisissez, et voyez la réalité.',
   'Soort ronde': 'Type de manche',
   'Schuif': 'Glisser',
@@ -944,6 +944,12 @@ export default {
   'Twee figuren van blokjes: is de tweede dezelfde, alleen gedraaid, of zijn spiegelbeeld?': 'Deux figures en blocs : la seconde est-elle la même, juste tournée, ou son image miroir ?',
   'Twee figuren van blokjes. Is de tweede dezelfde figuur, alleen gedraaid, of is hij gespiegeld?': 'Deux figures en blocs. La seconde est-elle la même figure, juste tournée, ou est-elle en miroir ?',
   'draaibare figuur': 'figure orientable',
+  'Voortgang aan (alleen op dit toestel)': 'Progression activée (sur cet appareil seulement)',
+  'Voortgang uit': 'Progression désactivée',
+  'Klok en voortgang': 'Chrono et progression',
+  'Klassieke figuren uit het onderzoek naar waarneming: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), de cafémuur (Gregory en Heard, 1979) en gelijktijdig contrast. Eigen tekeningen.': 'Figures classiques de la recherche sur la perception : Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), le mur de café (Gregory et Heard, 1979) et le contraste simultané. Dessins originaux.',
+  'Matrixpuzzels met rijregels, zoals in het onderzoek naar redeneren (de regels volgens Carpenter, Just en Shell, 1990). Eigen generator, geen bestaande opgaven.': 'Matrices à règles par ligne, comme dans la recherche sur le raisonnement (les règles selon Carpenter, Just et Shell, 1990). Générateur maison, aucun exercice existant.',
+  'Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971). Eigen figuren.': 'Rotation mentale, comme dans les travaux de Shepard et Metzler (1971). Figures originales.',
 };
 
 export const HOWTO = {

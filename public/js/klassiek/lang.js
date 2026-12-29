@@ -848,6 +848,9 @@ export const EN = {
   'Klok': 'Clock',
   'Klok aan': 'Clock on',
   'Klok uit': 'Clock off',
+  'Voortgang': 'Progress',
+  'Voortgang aan (alleen op dit toestel)': 'Progress on (this device only)',
+  'Voortgang uit': 'Progress off',
   // ---- schijn (schijn-app.js, klassiek/schijn/) ----
   'Schijn': 'Illusion',
   'Schijn · Cortibo': 'Illusion · Cortibo',
@@ -930,6 +933,8 @@ export const EN = {
   'Hoe ver jij van gelijk zat, gemiddeld per figuur: + met de illusie mee, − ertegenin. Alleen op dit toestel bewaard.': 'How far you were from equal, on average per figure: + with the illusion, − against it. Kept on this device only.',
   'Schuif eerst tot ze voor jou gelijk lijken, dan Klaar.': 'First slide until they look equal to you, then Done.',
   'Nu zijn de stenen vervaagd en liggen rechte lijnen op de voegen.': 'Now the bricks are faded and straight lines lie on the mortar.',
+  'Klok en voortgang': 'Clock and progress',
+  'Klassieke figuren uit het onderzoek naar waarneming: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), de cafémuur (Gregory en Heard, 1979) en gelijktijdig contrast. Eigen tekeningen.': 'Classic figures from research on perception: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), the café wall (Gregory and Heard, 1979) and simultaneous contrast. Our own drawings.',
   // ---- end schijn ----
   // ---- patroonraam (patroonraam-app.js, klassiek/patroonraam/) ----
   'Patroonraam': 'Patterns',
@@ -993,6 +998,8 @@ export const EN = {
   'Hint: kijk naar het aantal.': 'Hint: look at the number.',
   'Hint: kijk naar de richting.': 'Hint: look at the direction.',
   'Hint: kijk naar de kleur.': 'Hint: look at the colour.',
+  'Klok en voortgang': 'Clock and progress',
+  'Matrixpuzzels met rijregels, zoals in het onderzoek naar redeneren (de regels volgens Carpenter, Just en Shell, 1990). Eigen generator, geen bestaande opgaven.': 'Matrix puzzles with row rules, as in research on reasoning (the rules after Carpenter, Just and Shell, 1990). Our own generator, no existing items.',
   'Op dit niveau: {right} van {all} goed · langste reeks {best}.': 'At this level: {right} of {all} right · longest run {best}.',
   // ---- end patroonraam ----
   // ---- draaiblok (draaiblok-app.js, klassiek/draaiblok/) ----
@@ -1002,7 +1009,7 @@ export const EN = {
   'Twee figuren van blokjes: is de tweede dezelfde, alleen gedraaid, of zijn spiegelbeeld?': 'Two figures made of blocks: is the second the same, just turned, or its mirror image?',
   'Twee figuren van blokjes. Is de tweede dezelfde figuur, alleen gedraaid, of is hij gespiegeld?': 'Two figures made of blocks. Is the second the same figure, just turned, or is it mirrored?',
   'draaibare figuur': 'figure you can turn',
-  'Voortgang': 'Progress',
+  'Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971). Eigen figuren.': 'Mental rotation, as in the research of Shepard and Metzler (1971). Our own figures.',
   'Het voorbeeld': 'The example',
   'Voorbeeld': 'Example',
   'De gedraaide figuur': 'The turned figure',
