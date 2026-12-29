@@ -64,6 +64,10 @@
   /* Kluis's symbols: each a colour and a shape (the shape alone tells them apart) */
   --z-ks0: #c75a1b; --z-ks1: #1f63a0; --z-ks2: #9a6a00; --z-ks3: #2e7d5b; --z-ks4: #7b4fa3; --z-ks5: #b0397a; --z-ks6: #424857; --z-ks7: #11808c;
   --z-sum: #5d4ac7;         --z-sum-soft: #e8e4fb;    --z-sum-ink: #3f2f9a;    --z-sum-on: #ffffff;
+  /* Tegelberg: the game's colour, and its tiles (a face, its side, a shut face; the suits' blue, green and red, the winds' ink) */
+  --z-tile: #1c40a6;        --z-tile-soft: #e0e6f7;   --z-tile-ink: #15307d;   --z-tile-on: #ffffff;
+  --z-tb-face: #fffdf7; --z-tb-shut: #e6dfcf; --z-tb-side: #cbbfa3;
+  --z-tb-blue: #1f5fa8; --z-tb-green: #276f39; --z-tb-red: #c23a22; --z-tb-ink: #26262e;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
   --z-tw1: #f1dfc6; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;
@@ -146,6 +150,9 @@
     --z-gammon: #d9a0e2; --z-gammon-soft: #33203a; --z-gammon-ink: #ecc8f1; --z-gammon-on: #13161d;
     --z-ks0: #f29a62; --z-ks1: #7fb6e8; --z-ks2: #e3b04f; --z-ks3: #6cc79a; --z-ks4: #c4a0ec; --z-ks5: #ef8fbd; --z-ks6: #d3d7e0; --z-ks7: #5fc6d2;
     --z-sum: #a99cf5; --z-sum-soft: #29244d; --z-sum-ink: #cdc5ff; --z-sum-on: #13161d;
+    --z-tile: #93a8f0; --z-tile-soft: #1f2742; --z-tile-ink: #c3cfff; --z-tile-on: #13161d;
+    --z-tb-face: #384050; --z-tb-shut: #1f232b; --z-tb-side: #0b0d12;
+    --z-tb-blue: #8fbaf2; --z-tb-green: #84d095; --z-tb-red: #f39079; --z-tb-ink: #efeadf;
     --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
     --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
     --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
@@ -208,6 +215,9 @@
   --z-gammon: #d9a0e2; --z-gammon-soft: #33203a; --z-gammon-ink: #ecc8f1; --z-gammon-on: #13161d;
   --z-ks0: #f29a62; --z-ks1: #7fb6e8; --z-ks2: #e3b04f; --z-ks3: #6cc79a; --z-ks4: #c4a0ec; --z-ks5: #ef8fbd; --z-ks6: #d3d7e0; --z-ks7: #5fc6d2;
   --z-sum: #a99cf5; --z-sum-soft: #29244d; --z-sum-ink: #cdc5ff; --z-sum-on: #13161d;
+  --z-tile: #93a8f0; --z-tile-soft: #1f2742; --z-tile-ink: #c3cfff; --z-tile-on: #13161d;
+  --z-tb-face: #384050; --z-tb-shut: #1f232b; --z-tb-side: #0b0d12;
+  --z-tb-blue: #8fbaf2; --z-tb-green: #84d095; --z-tb-red: #f39079; --z-tb-ink: #efeadf;
   --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
   --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
   --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
@@ -248,4 +258,5 @@
 [data-game="logigram"] { --accent: var(--z-logic); --accent-soft: var(--z-logic-soft); --accent-ink: var(--z-logic-ink); --accent-on: var(--z-logic-on); }
 [data-game="schaak"] { --accent: var(--z-chess); --accent-soft: var(--z-chess-soft); --accent-ink: var(--z-chess-ink); --accent-on: var(--z-chess-on); }
 [data-game="backgammon"] { --accent: var(--z-gammon); --accent-soft: var(--z-gammon-soft); --accent-ink: var(--z-gammon-ink); --accent-on: var(--z-gammon-on); }
+[data-game="tegelberg"] { --accent: var(--z-tile); --accent-soft: var(--z-tile-soft); --accent-ink: var(--z-tile-ink); --accent-on: var(--z-tile-on); }
 [data-game="rekenpuzzel"] { --accent: var(--z-sum); --accent-soft: var(--z-sum-soft); --accent-ink: var(--z-sum-ink); --accent-on: var(--z-sum-on); }

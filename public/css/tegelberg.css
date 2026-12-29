@@ -1,0 +1,87 @@
+/* ---------- tegelberg (flag 'tegelberg'): a pile of tiles in layers ----------
+   One measure, --u (a tile's width), follows the board, which is as big as the stage allows at the layout's own
+   shape (--aspect, set by tegelberg-app.js from the layout: its width and height in tiles plus one side per layer).
+   Every tile lies absolutely at its place (--l, --t in tile widths; a layer up moves a side's width up and to the
+   left) and is painted in order (--k: lower layers first, then top to bottom, left to right), its side a hard
+   shadow to the bottom right. A free tile is the plain face; a tile that is held (something on it, or shut in on
+   both sides) has a darker face and its drawing a little paler, so the free ones stand out without a colour
+   meaning anything. The picked tile rises a little with an outline in the game's colour; a hint draws a dashed
+   ring. A pair that goes fades out quickly (not under reduced motion). Nothing blinks. */
+.kl[data-game="tegelberg"] { --pp: 8px; }
+.kl-panel > .tb-board {
+  width: min(var(--bw), calc(var(--bh) * var(--aspect)), 760px);
+  aspect-ratio: var(--aspect);
+  flex: none;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tb-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tb-tile {
+  --u: calc(100cqw / var(--across));
+  --side: calc(var(--u) * .1);
+  --tb-cut: var(--z-tb-face); /* the knots and veins: the face's own colour (inherited into the drawing) */
+  position: absolute;
+  left: calc(var(--l) * var(--u));
+  top: calc(var(--t) * var(--u));
+  width: calc(var(--u) * .97);
+  height: calc(var(--u) * 1.27);
+  z-index: var(--k);
+  padding: calc(var(--u) * .06) calc(var(--u) * .05);
+  border: 0;
+  border-radius: calc(var(--u) * .13);
+  background: var(--z-tb-face);
+  box-shadow: inset 0 0 0 1px var(--z-rim), var(--side) var(--side) 0 var(--z-tb-side), calc(var(--side) + 1px) calc(var(--side) + 1px) 0 var(--z-rim);
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  font: inherit;
+}
+/* a tile on others casts a soft shade on what lies under it, longer the higher it lies, so the layers read at a glance */
+.tb-tile:not([data-z="0"]) { box-shadow: inset 0 0 0 1px var(--z-rim), var(--side) var(--side) 0 var(--z-tb-side), calc(var(--side) + 1px) calc(var(--side) + 1px) 0 var(--z-rim), calc(var(--side) * (1 + var(--z) * .8)) calc(var(--side) * (1.2 + var(--z) * .9)) calc(var(--u) * (.18 + var(--z) * .1)) calc(var(--u) * -.04) var(--z-shade); }
+.tb-face { display: block; width: 100%; height: 100%; overflow: visible; }
+.tb-tile.tb-blocked { --tb-cut: var(--z-tb-shut); background: var(--z-tb-shut); cursor: default; }
+.tb-tile.tb-blocked .tb-face { opacity: .8; } /* tests/unit/zirabo-style.test.mjs checks the drawings at this strength */
+.tb-tile.tb-sel {
+  --tb-cut: var(--accent-soft);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 calc(var(--u) * .07) var(--accent), var(--side) var(--side) 0 var(--z-tb-side);
+  transform: translate(calc(var(--u) * -.04), calc(var(--u) * -.06));
+}
+.tb-tile.tb-hint:not(.tb-sel) { outline: calc(var(--u) * .06) dashed var(--accent); outline-offset: calc(var(--u) * -.05); }
+.tb-board .tb-tile:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 1px; z-index: 1000; }
+.tb-tile:disabled { cursor: default; }
+/* a tile with another on it shows only a rim: not a target, not focusable by a tap */
+.tb-tile[aria-hidden="true"] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tb-tile { transition: transform .12s ease-out, background-color .2s ease-out; }
+  .tb-tile .tb-face { transition: opacity .2s ease-out; }
+  .tb-tile.tb-going { opacity: 0; transform: scale(.92); transition: opacity .22s ease-out, transform .22s ease-out; pointer-events: none; }
+}
+
+/* the drawings (tegelberg-faces.js): the suits' colours, the knots and veins in the face's own colour */
+.tb-blue { fill: var(--z-tb-blue); }
+.tb-ring { fill: none; stroke: var(--z-tb-blue); stroke-width: 6; }
+.tb-blue-line { fill: none; stroke: var(--z-tb-blue); stroke-width: 7; }
+.tb-thin { stroke-width: 4; }
+.tb-green { fill: var(--z-tb-green); }
+.tb-red { fill: var(--z-tb-red); }
+.tb-red-stroke { fill: none; stroke: var(--z-tb-red); stroke-width: 6; stroke-linecap: round; }
+.tb-num { font-family: var(--font-display, Georgia, serif); font-weight: 700; font-size: 78px; }
+.tb-ink { fill: var(--z-tb-ink); }
+.tb-ink-line { fill: none; stroke: var(--z-tb-ink); stroke-width: 5; stroke-linejoin: round; }
+.tb-knot { fill: var(--tb-cut); stroke: none; opacity: .85; }
+.tb-vein { fill: none; stroke: var(--tb-cut); stroke-width: 4; stroke-linecap: round; }
+
+/* finished: the end card lies over the empty board; the tools have gone */
+.kl[data-game="tegelberg"][data-done] .kl-panel:has(#endCard) { min-height: min(100cqh, 460px); justify-content: center; }
+
+/* the count of tiles left: the number, the word small under it (fits the narrow tool row of a small phone) */
+.kl[data-game="tegelberg"] #left { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; line-height: 1.05; }
+.kl[data-game="tegelberg"] #left strong { font-size: 1.15em; }
+.kl[data-game="tegelberg"] #left span { font-size: .72em; font-weight: 500; }

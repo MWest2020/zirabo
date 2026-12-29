@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Cortibo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/></svg>.
+  <!-- Cortibo's puzzle marks (48x48), used as <svg><use href="/img/marks.svg#sudoku"/>  <symbol id="tegelberg" viewBox="0 0 48 48">
+    <rect x="6" y="17" width="20" height="26" rx="4" fill="currentColor" opacity=".3"/>
+    <rect x="22" y="17" width="20" height="26" rx="4" fill="currentColor" opacity=".3"/>
+    <rect x="14" y="6" width="20" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="24" cy="19" r="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="24" cy="19" r="1.8" fill="currentColor"/>
+  </symbol>
+</svg>.
        Two tones from the page: the strong lines take `color` (currentColor), the filled parts
        inherit `fill`. Drawn for Cortibo. -->
   <symbol id="honeybomb" viewBox="0 0 48 48">
@@ -174,5 +181,12 @@
     <rect x="36" y="15" width="9" height="12" rx="2.5" fill="currentColor" opacity=".3"/>
     <circle cx="7.5" cy="36" r="1.8" fill="currentColor"/><circle cx="16.5" cy="36" r="1.8" fill="currentColor"/><circle cx="20.5" cy="36" r="1.8" fill="currentColor"/><circle cx="25.5" cy="36" r="1.8" fill="currentColor"/><circle cx="29.5" cy="36" r="1.8" fill="currentColor"/><circle cx="33.5" cy="36" r="1.8" fill="currentColor"/>
     <path d="M39 21h3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="tegelberg" viewBox="0 0 48 48">
+    <rect x="6" y="17" width="20" height="26" rx="4" fill="currentColor" opacity=".3"/>
+    <rect x="22" y="17" width="20" height="26" rx="4" fill="currentColor" opacity=".3"/>
+    <rect x="14" y="6" width="20" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="24" cy="19" r="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="24" cy="19" r="1.8" fill="currentColor"/>
   </symbol>
 </svg>

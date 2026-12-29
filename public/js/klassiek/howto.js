@@ -90,6 +90,12 @@ export const HOWTO = {
     en: ['A series of numbers or figures.', 'Which one comes next?', 'Then you read the rule.'],
   },
   // ---- end reeksen ----
+  // ---- tegelberg ----
+  tegelberg: {
+    nl: ['Tik twee gelijke stenen: ze gaan weg.', 'Vrij: niets erop, en links of rechts open.', 'Vast? Hint, ongedaan maken of schudden.'],
+    en: ['Tap two matching tiles: they go.', 'Free: nothing on top, one side open.', 'Stuck? Hint, undo or shuffle.'],
+  },
+  // ---- end tegelberg ----
   raadsel: {
     nl: ['Lees goed: elk raadsel heeft een truc.', 'Kies het antwoord dat alles verklaart.', 'Daarna lees je waarom.'],
     en: ['Read closely: every riddle hides a trick.', 'Pick the answer that explains it all.', 'Then read why.'],

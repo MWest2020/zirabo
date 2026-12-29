@@ -55,6 +55,7 @@ const PAGES = [
   ['draaiblok', '/klassiek/draaiblok/?niveau=makkelijk&nr=layout01'],
   ['lichtspoor', '/klassiek/lichtspoor/?niveau=makkelijk&nr=layout01'],
   ['reeksen', '/klassiek/reeksen/?niveau=makkelijk&nr=layout01'],
+  ['tegelberg', '/klassiek/tegelberg/?niveau=makkelijk&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
   // the focus menu open (flag 'focus'): Kruiswoord's has the most in it (levels, language, bar)
   ['menu', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
@@ -374,7 +375,7 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term, .tb-tile').first()).toBeVisible();
         // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
         if (page.startsWith('legpuzzel') || page.startsWith('schuifpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
@@ -476,7 +477,7 @@ test.describe('fits without scrolling', () => {
         if (name.endsWith('-10') || name.endsWith('-64') || name.endsWith('-5')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term, .tb-tile').first()).toBeVisible();
         if (name.startsWith('legpuzzel') || name.startsWith('schuifpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
@@ -576,6 +577,9 @@ test.describe('fits without scrolling', () => {
 // header and the bar under the game sits behind "Meer" at the foot of the rail; both open a card inside the
 // window. Upright and on a laptop neither shows: the switch and the bar stand in their own rows as before.
 test.describe('a phone on its side', () => {
+  // no offline worker here: every page it visits would start precaching the site, and the navigations cut those
+  // downloads off; under WebKit the dev server (workerd) fell over on the broken pipes near the end of the suite
+  test.use({ serviceWorkers: 'block' });
   // the chip and "Meer" are the page without the focus layout (flag 'focus' off); with it on, the menu
   // takes their place (tests/e2e/focus.spec.mjs opens it at 844x390 for every game)
   test.beforeEach(({ page }) => page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), focus: false }; }));
