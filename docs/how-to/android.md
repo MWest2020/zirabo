@@ -154,7 +154,15 @@ certificate. Never commit a keystore (`*.jks`, `keystore.properties` are ignored
 
 ## Every release: the checklist
 
-Every store build, Android and iOS, in this order. Step 4 is required (Mark, 23 Dec 2026: "Store
+Every store release goes to **all three platforms together**: the website (cortibo.nl), Google Play and the
+App Store, from **one production commit** and under **one version name** (Mark, 29 Dec 2026: "we ontwikkelen, net
+als Bazibo, voor alle drie de platforms"; Bazibo `docs/release.md`). Mark's approval of a release ("live",
+"stores") covers both store submissions; the agent sends both, Play through `play-release.py`, iOS through the
+App Store Connect API (`scripts/app-store.py ... submit`). Between 21 and 29 Dec 2026 iOS stayed at 1.0 while
+Play went to 1.3.0, because only the Android build was ever started after 1.0 and the iOS submit was left as
+Mark's click; 1.4.0 (29 Dec 2026) is the first release sent to both.
+
+In this order. Step 4 is required (Mark, 23 Dec 2026: "Store
 vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds.)").
 
 1. **Release notes**: `store/release/<x.y.z>.json`, nl-NL and en-US, at most 500 characters each; the
@@ -162,8 +170,14 @@ vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds
    **Code flags**: a code flag (`code-tellen`, `code-ophalen`, `apparaten-vergeten`) reaches a store build only
    as `"on"` (`"web"` and `"preview"` are `"off"` there); before one goes `"on"`, Play Data safety and App
    Privacy are changed (store/forms.md step 11). `code-tellen` is `"web"` since 24 Dec 2026.
-2. **Build**: the workflow `android` (signed AAB, the next version code: `play-internal.py --next-code`),
-   for iOS `ios.yml` (docs/how-to/ios.md). Note the commit the build came from.
+2. **Build, both apps, from the production commit** (the one cortibo.nl serves; main at that commit):
+   ```sh
+   gh workflow run android.yml -R MWest2020/zirabo --ref main -f version_code=<next code> -f version_name=<x.y.z>
+   gh workflow run ios.yml -R MWest2020/zirabo --ref main -f version=<x.y.z> -f upload=true
+   ```
+   (the next version code: `play-internal.py --next-code`; docs/how-to/ios.md). Note the commit each run came from.
+   GitHub's hosted macOS runners are sometimes full: a run cancelled with "The job was not acquired by Runner of
+   type hosted" ran no step; `gh run rerun <id>` until one takes it (Dec 2026: two to four attempts).
 3. **Internal testing**: `scripts/play-internal.py --aab … --version-code … --commit`.
 4. **Store listing check** (every build, also when nothing seems to change):
    - Compare `store/listing-nl.md` and `store/listing-en.md` (title, short and full description) with what
@@ -181,9 +195,12 @@ vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds
    - iOS: `store/app-store.md` (keywords, promotional text, review notes) for the next iOS version.
    - Anything out of date is fixed **in the same release**: one PR with the texts and screenshots,
      merged before step 5.
-5. **Production**, only on Mark's word: `scripts/play-release.py --version-code <n> --name <x.y.z> --notes
-   store/release/<x.y.z>.json --listing --commit` (the release and the listing in one edit, one review;
-   dry run first, without `--commit`). Exit 4 = earlier changes still in review: run it again later.
+5. **Production**, on Mark's approval of the release, both stores:
+   - Play: `scripts/play-release.py --version-code <n> --name <x.y.z> --notes store/release/<x.y.z>.json --listing
+     --commit` (the release and the listing in one edit, one review; dry run first, without `--commit`). Exit 4 =
+     earlier changes still in review: run it again later.
+   - App Store: `scripts/app-store.py --version <x.y.z> texts shots`, then `build <n.m>` once the build is VALID,
+     `check`, and `submit` (docs/how-to/ios.md). A version already in review is not replaced without asking Mark.
 6. **After**: the store page shows the new version and listing (Play Console › Publishing overview, or a
    read-only edit); the roadmap (`docs/reference/roadmap.yml`) records it with the evidence.
 
