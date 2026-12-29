@@ -248,7 +248,8 @@ function render() {
   // places 1, 3, 5 … marked instead (the steps between neighbours would mix the two)
   const sp = $('steps');
   const weave = p.kind === 'getal' && p.rule.type === 'weave';
-  const show = p.kind === 'getal' && !weave && st.hints >= 1;
+  // (the steps only with the second hint: on an easy row the steps are the answer)
+  const show = p.kind === 'getal' && !weave && st.hints >= 2;
   sp.hidden = !show;
   sp.textContent = show ? msg('Stappen: {list}', { list: stepList(p) }) : '';
   $('row').querySelectorAll('.rs-term').forEach((li, i) => li.classList.toggle('rs-odd', weave && st.hints >= 1 && i % 2 === 0));
@@ -265,15 +266,19 @@ function hintText() {
   const { p } = st;
   if (p.kind === 'getal') {
     if (p.rule.type === 'weave') return msg('Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).');
-    return msg('Hint: kijk naar de stappen ertussen: {list}.', { list: steps(p).map((d) => opText({ o: '+', v: d })).join(', ') });
+    return msg('Hint: kijk naar de stappen ertussen.');
   }
   if (['dir', 'dots'].every((a) => p.rules[a].type !== 'const')) return msg('Hint: kijk naar de pijl én naar de stippen, elk apart.');
   return hintAttr(p) === 'dir' ? msg('Hint: kijk naar de pijl.') : msg('Hint: kijk naar de stippen.');
 }
 
+/** The hints so far in words: the first, then (second hint) the steps themselves, said too, and the struck option. */
 function hintStatus() {
   const first = hintText();
-  return st.hints >= 2 ? `${first} ${msg('Hint: {l} valt af.', { l: LETTERS[struckOption(st.p)] })}` : first;
+  if (st.hints < 2) return first;
+  const { p } = st;
+  const stepsSaid = p.kind === 'getal' && p.rule.type !== 'weave' ? ` ${msg('Stappen: {list}', { list: steps(p).map((d) => opText({ o: '+', v: d })).join(', ') })}.` : '';
+  return `${first}${stepsSaid} ${msg('Hint: {l} valt af.', { l: LETTERS[struckOption(p)] })}`;
 }
 
 function hint() {

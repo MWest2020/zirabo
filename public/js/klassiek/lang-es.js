@@ -1053,7 +1053,7 @@ export default {
   'De pijl volgde twee regels door elkaar, de stippen nog een derde.': 'La flecha seguía dos reglas entrelazadas y los puntos, una tercera.',
   'De pijl draaide twee stappen om en om, de stippen hadden een eigen regel.': 'La flecha giraba alternando dos pasos y los puntos tenían su propia regla.',
   'Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).': 'Pista: fíjate en cada segundo número (posiciones 1, 3, 5 … y 2, 4, 6 …).',
-  'Hint: kijk naar de stappen ertussen: {list}.': 'Pista: fíjate en los pasos entre ellos: {list}.',
+  'Hint: kijk naar de stappen ertussen.': 'Pista: fíjate en los pasos entre ellos.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Pista: fíjate en la flecha y en los puntos, cada uno por separado.',
 };
 

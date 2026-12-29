@@ -1151,7 +1151,7 @@ export const EN = {
   'De pijl volgde twee regels door elkaar, de stippen nog een derde.': 'The arrow followed two rules woven together, the dots a third.',
   'De pijl draaide twee stappen om en om, de stippen hadden een eigen regel.': 'The arrow turned two steps in turn, the dots had a rule of their own.',
   'Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).': 'Hint: look at every second number (places 1, 3, 5 … and places 2, 4, 6 …).',
-  'Hint: kijk naar de stappen ertussen: {list}.': 'Hint: look at the steps in between: {list}.',
+  'Hint: kijk naar de stappen ertussen.': 'Hint: look at the steps in between.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Hint: look at the arrow and at the dots, each on its own.',
   // ---- end reeksen ----
 };

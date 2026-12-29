@@ -1053,7 +1053,7 @@ export default {
   'De pijl volgde twee regels door elkaar, de stippen nog een derde.': 'La flèche suivait deux règles entremêlées, les points une troisième.',
   'De pijl draaide twee stappen om en om, de stippen hadden een eigen regel.': 'La flèche tournait de deux pas en alternance, les points avaient leur propre règle.',
   'Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).': 'Indice : regarde un nombre sur deux (places 1, 3, 5 … et places 2, 4, 6 …).',
-  'Hint: kijk naar de stappen ertussen: {list}.': 'Indice : regarde les écarts entre eux : {list}.',
+  'Hint: kijk naar de stappen ertussen.': 'Indice : regarde les écarts entre eux.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Indice : regarde la flèche et les points, chacun à part.',
 };
 

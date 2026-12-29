@@ -12,11 +12,12 @@ licensed for this, and we would not want a fixed set anyway).
   terms, Normaal 6, Moeilijk 7. About six series in ten are numbers, four in ten figures.
 - Under the row the options, each with a letter: 4 on Makkelijk and Normaal, 6 on Moeilijk. A tap picks one,
   **Kies** (or a second tap, or Enter) gives it; keys 1–6 and A–F pick.
-- Two hints: for numbers the steps between the terms appear under the row ("Stappen: +3 −1 +3 −1 +3") and are said
-  in the status line; for two interleaved series the places 1, 3, 5 … are marked instead (a thicker frame and a bar,
-  not colour alone: "kijk naar elk tweede getal"), as the steps between neighbours would mix the two series; for
-  figures the attribute that changes is named ("kijk naar de pijl", or both when both change); then one wrong option
-  struck out.
+- Two hints, the same on every level. Numbers: first "kijk naar de stappen ertussen" (no numbers: on an easy row the
+  steps would be the answer); the second shows the steps under the row ("Stappen: +3 −1 +3 −1 +3"), says them in the
+  status line and strikes out one wrong option. Two interleaved series: first the places 1, 3, 5 … are marked (a
+  thicker neutral frame and a bar, not colour alone: "kijk naar elk tweede getal"), as the steps between neighbours
+  would mix the two series; then a wrong option struck out. Figures: first the attribute that changes is named
+  ("kijk naar de pijl", or both when both change), then a wrong option struck out.
 - Afterwards: the verdict first in the status line (read out at once), the answer drops softly into the question
   mark (no motion under reduced motion), the rule in a sentence or two ("Om en om +3 en −1."), for numbers the sum
   that gives the answer ("48 × 2 = 96", for interleaved series "Twee plekken terug stond 13: 13 + 4 = 17"), and the
@@ -31,7 +32,7 @@ Numbers (whole numbers from 0 to 999 in the series and the answer):
 
 | Level | Rules |
 |---|---|
-| Makkelijk | a step: +1 … +9, or −1 … −6 (never below 0) |
+| Makkelijk | a step: +3 … +9, or −3 … −6 (never below 8; see "Fair options" for why not ±1 and ±2) |
 | Normaal | a factor (×2, ×3, divided by 2 from an exact power of two), two steps in turn (+a then −b, or two different plus steps), a big step (±11 … ±29) |
 | Moeilijk | two series interleaved (places 1, 3, 5 … and 2, 4, 6 …, each a step or ×2, never the same rule twice), mixed steps in turn (×2 then +k, ×2 then −k, +k then ×2, ×3 then −k), a growing step (+d, +d+e, +d+2e, …) |
 
@@ -40,8 +41,8 @@ under it). Each attribute stays the same or follows a rule of its own:
 
 | Level | Rules |
 |---|---|
-| Makkelijk | one attribute steps (the arrow turns 1, 2 or 3 eighths either way, or one dot more or less), the other stays |
-| Normaal | both step; or the arrow turns two different turns in turn; or the dots go two steps in turn (+2 −1 and so on) |
+| Makkelijk | the arrow turns 1, 2 or 3 eighths either way; the dots stay |
+| Normaal | both step (the arrow a quarter or three eighths, the dots one); or the arrow turns two different turns in turn; or the dots go two steps of two or three in turn (+3 −2 and so on) |
 | Moeilijk | the arrow in two interleaved series (each a turn, or one standing still) with the dots stepping or still; or the arrow turning in turn while the dots step |
 
 A turn of half a circle is never used (it would be a cycle of two), and two turns in turn never cancel out.
@@ -78,26 +79,36 @@ of nine series guards against silent changes.
 
 ## Fair options
 
-No option may be found without the rule. A blind player sees the options, and perhaps the last term; so the wrong
-options are drawn at random from a set the shown terms fix, and the answer is just one member of it.
+No option may be found without the rule. A blind player sees the options, and perhaps the row; the ways such a
+player could pick ("tells") are scored in the generator, and the wrong options are drawn so that under each tell the
+answer comes first only by chance.
 
-- **Numbers:** the options stand in order, from small to large. They lie on a grid through the answer whose spacing
-  comes from the series (the amount a typical slip misses by: the last step carried on; else 1, 2, 3, 5 or 10), never
-  wider than the last step itself, and even where every number of the series is even (or odd). The answer's rank is
-  drawn first, evenly, among the ranks the grid allows (a grid on which every rank is possible is tried first); the
-  wrong numbers are then drawn at random from up to k + 2 grid points on each side. A number of the row is never a
-  wrong option, unless the answer itself repeats a term of the row: then exactly one wrong option is a term of the
-  row as well. A series of only two numbers taking turns (1, 2, 1, 2 …) is thrown away.
+- **The slip is always offered.** The classic mistake, the last step taken once more (for ×2 the last difference
+  added again, for two steps in turn the wrong one of the two), is always one of the wrong options when it is wrong
+  and lies between 0 and 999 outside the row; for figures the arrow's last turn once more and the dots' last change
+  once more, and for the dots also the step overshot.
+- **Numbers:** the options stand in order. The answer's rank is drawn evenly among the ranks the forced options leave.
+  The other wrong numbers come from a window round the last term and the answer; on the last term's side of the
+  answer they lie between the two first (then just behind the last term), so a wrong number is nearer the last term
+  than the answer exactly as often as the rank says, and the answer's place by nearness is as even as its rank.
+  Where the row's numbers share a divisor, an option is a multiple of it exactly when the answer is; where they share
+  a parity, every option has the answer's (the slip may break either; those tells then point at a wrong option). A
+  series is thrown away when no such number lies strictly between the last term and the answer (a step of ±1, a step
+  of ±2 on a row of one parity, a step equal to the row's divisor: the answer would always be the nearest). Among 64
+  draws the one is kept where the close-neighbour and ±1-neighbour tells come nearest the drawn rank.
 - **Figures:** an attribute that stays the same is the same in every option. One that changes takes, besides the
-  answer's value, values drawn at random from those it can take, never the last figure's (the answer never has it
-  either: a series whose answer repeats the last figure's arrow or dots is thrown away); the dots within three of
-  the last count. With one changing attribute its values make all the options; with two, a balanced design (2 × 2,
-  or 3 × 2 for six), so the most common value never gives the answer away. The order is shuffled.
+  answer's value, values it can take, never the last figure's (the answer never has it either). With one changing
+  attribute, its wrong values are drawn by their distance from the last figure's, so many nearer than the answer's,
+  so many as near, the rest farther, that the answer's place by nearness hits a target drawn evenly; within each
+  group the values not yet in the row come first. With two, a balanced design (2 × 2, or 3 × 2 for six), chosen
+  among 96 draws to balance the nearness and "not yet in the row" tells. The order is shuffled.
 
-`tests/unit/reeksen.test.mjs` plays blind strategies over the 9,000 series and holds each to chance + 10 points:
-for numbers the middle one, the smallest, the largest, the one with the closest neighbour, the one with most ±1
-neighbours, the row's parity, a number in the row, a number not in the row; for figures "what changes differs from
-the last figure, what stays stays", and the most common values.
+`tests/unit/reeksen.test.mjs` plays the tells over the 9,000 series and holds each to chance + 10 points: for numbers
+the middle one, the smallest, the largest, the closest neighbour, most ±1 neighbours, the row's parity, the row's
+divisor, a number in the row, a number not in the row, the one nearest the last term, the nearest the way the row
+goes; for figures "what changes differs from the last figure, what stays stays", the most common values, the one
+nearest the last figure, a value not yet in the row, a value already in the row. It also checks that the slip is
+offered whenever it is wrong, and the divisor and parity rule.
 
 ## Accessibility
 
@@ -143,6 +154,7 @@ Independent Opus and agy reviews, scale 1–10 (fun, clarity, correctness, acces
 | Round | Opus | agy |
 |---|---|---|
 | 1 | 7 (6, 8, 8, 8) | 8 (8, 8, 7, 8) |
+| 2 | 8 (7, 8, 9, 8) | 9 (8, 9, 8, 9) |
 
 Round 1 found, and this round fixed:
 
@@ -170,6 +182,29 @@ Round 1 found, and this round fixed:
 - **Small (agy):** the fact for three rules at once ("De pijl volgde twee regels door elkaar, de stippen nog een
   derde."); the method line at 15 px.
 
-Not held to chance, and why: "the option nearest the last term" (numbers 51 / 37 / 25 %, before 34 / 31 / 21 %; figures 43 / 43 / 28 %)
-is not blind: it assumes the series moves in small steps, which is half the rule. Where the step is one (a dot more,
-an eighth turn, +1) the answer is necessarily the nearest value but one other.
+Round 2 found (Opus: the slip, nearness, unseen values, the hint, the marking colour; agy: nearness, the row's
+divisor), and this round fixed:
+
+- **The slip was hardly offered** (×2 series 0 %, Normaal alternating 15 %, growing step 17 %): now always, when it is
+  wrong and valid (measured: every ×2, halving and growing series; alternating and interleaved ones except where
+  the slip is a term of the row or out of range).
+- **Nearness** ("the option nearest the last term" 43 / 34 / 23 % excluding steps of 1, 52.5 % on Normaal alternating
+  rows; agy traced it to the parity doubling widening the grid, to skipping row numbers that jumped past the row's
+  start, and to rank 0 putting every wrong number beyond the answer): the structure above, and series with no room
+  between the last term and the answer are thrown away. **The row's divisor** (agy: 36 % Makkelijk, 77 % when the
+  divisor is above 2, 38 % Normaal): the divisor rule above. **Values not yet in the row** (figures 48 / 50 / 35 %,
+  65 % on Makkelijk dots): new values first among the wrong ones, and no Makkelijk dot rows (one dot more each time
+  leaves the answer the nearest and the only new count, whatever the other options are).
+- **Hint 1 gave the answer away** on Makkelijk ("+7, +7, +7"): the steps come with the second hint now.
+- **The interleaved marking** used the game's red next to the red ring of a wrong answer: now a neutral frame.
+
+The tells after round 2 (3,000 series per level, chance 25 / 25 / 17 %), numbers: nearest the last term 25 / 13 / 4,
+nearest the way the row goes 25 / 12 / 3, the row's divisor 26 / 28 / 17, closest neighbour 27 / 19 / 17, middle
+25 / 32 / 19, ±1 neighbours 20 / 23 / 14; figures: nearest the last figure 29 / 27 / 21, not yet in the row 25 / 28 /
+26, already in the row 25 / 21 / 10, changes or stays 25 / 25 / 17.
+
+Left over, measured and reported, not held: on Normaal and Moeilijk the answer is less often the nearest (13 %, 4 %)
+because the always-offered slip lies between the last term and the answer for factors and growing steps; the
+second-nearest number then wins 32 / 20 % (under chance + 10). On Normaal figures (2 × 2 with the dots stepping by
+one) the second distance level wins 41 %: a wrong count is never nearer than a step of one, so the option with the
+answer's arrow and a wrong count is never nearer than the answer, and the answer is seldom the farthest of the four.

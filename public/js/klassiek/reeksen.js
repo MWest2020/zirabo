@@ -294,13 +294,18 @@ function figureRules(rng, level, len) {
     return { type: 'alt', start: rng.int(DIRS), ops: [{ o: '+', v: a }, { o: '+', v: b }] };
   };
   const dotsAlt = () => {
-    const [a, b] = rng.pick([[2, -1], [-2, 1], [3, -1], [-3, 1], [1, -2], [-1, 2]]);
+    // steps of two or three (a step of one would leave no wrong count nearer the last one than the answer)
+    const [a, b] = rng.pick([[3, -2], [-3, 2], [2, -3], [-2, 3]]);
     return { type: 'alt', start: between(rng, 1, 9), ops: [{ o: '+', v: a }, { o: '+', v: b }] };
   };
   const r = rng.int(100);
-  if (level === 'makkelijk') return r < 60 ? { dir: dirStep(), dots: dotsConst() } : { dir: dirConst(), dots: dotsStep() };
+  // Makkelijk: the arrow turns, the dots stay (a row of dots one more each time would leave the answer the nearest
+  // and the only new count: guessed, not seen)
+  if (level === 'makkelijk') return { dir: dirStep(), dots: dotsConst() };
   if (level === 'normaal') {
-    if (r < 50) return { dir: dirStep(), dots: dotsStep() };
+    // with the dots stepping by one, the arrow turns a quarter or three eighths: else no wrong figure could be nearer
+    // the last one than the answer
+    if (r < 50) return { dir: { type: 'step', start: rng.int(DIRS), d: sign(rng) * between(rng, 2, 3) }, dots: dotsStep() };
     if (r < 80) return { dir: dirAlt(), dots: dotsConst() };
     return { dir: dirConst(), dots: dotsAlt() };
   }
@@ -315,107 +320,208 @@ function figureRules(rng, level, len) {
 }
 
 // ---------- options ----------
-// Fair options: no option may be found without the rule. A blind player sees only the options (and perhaps the
-// last term); so the wrong options are drawn at random from a set the shown terms fix, not the answer, and the
-// answer is then just one member of that set: whatever a blind look at the options picks (the middle one, the one
-// with a close neighbour, the even one, the one that differs from the last figure) hits the answer by chance only.
-// tests/unit/reeksen.test.mjs measures five such strategies over thousands of series.
+// Fair options: no option may be found without the rule. A blind player sees the options, and perhaps the row; the
+// ways such a player could pick ("tells": the smallest, the one nearest the last term, the one with a close
+// neighbour, the one that shares the row's divisor, the figure whose arrow is new ...) are scored here, and among
+// many random draws of wrong options the one is kept where the answer's place under every tell is nearest one target
+// place, drawn evenly. So under each tell the answer comes first only by chance. The classic slip (the last step once
+// more) is always one of the wrong options when it is wrong. tests/unit/reeksen.test.mjs plays the tells over
+// thousands of series.
 
-/** The amount by which a typical slip misses: the step carried on as if the series simply went on by its last step. */
-function slip(shown, answer) {
-  const last = shown.at(-1);
-  return Math.abs(answer - (last + (last - shown.at(-2))));
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+
+/**
+ * The answer's place among the options under one tell: how many wrong options the tell would rather pick (a tie
+ * counts half). `score` gives each option a number, higher is picked first.
+ */
+function place(options, answer, score, same) {
+  const sa = score(answer);
+  let r = 0;
+  for (const o of options) {
+    if (same(o, answer)) continue;
+    const so = score(o);
+    if (so > sa) r += 1;
+    else if (so === sa) r += 0.5;
+  }
+  return r;
 }
 
 /**
- * The number options: the answer and k − 1 wrong numbers, sorted. They lie on a grid through the answer with a
- * spacing taken from the series (a typical slip, else a small one), the same parity as the series where all its
- * numbers share one; the wrong ones are drawn at random from a window of that grid that lies at a random place
- * around the answer. A number of the row is never a wrong option, unless the answer itself is in the row: then one
- * wrong option comes from the row as well (or the answer alone would look like it).
+ * Picks k − 1 wrong options: `forced` first, the rest drawn from `pool` (`draw` makes one candidate set), so that
+ * the answer's places under the `tells` lie as near as can be to one target place (drawn evenly, unless given).
+ */
+function balance(rng, k, answer, draw, tells, same, tries = 48, target = rng.int(k)) {
+  let best = null;
+  let bestCost = Infinity;
+  for (let i = 0; i < tries; i++) {
+    const opts = draw();
+    if (!opts) continue;
+    let cost = 0;
+    for (const t of tells) cost += Math.abs(place(opts, answer, t(opts), same) - target);
+    if (cost < bestCost) { best = opts; bestCost = cost; }
+    if (cost === 0) break;
+  }
+  return best;
+}
+
+/** The number tells balanced here (the smallest is held by the answer's rank itself; divisor and parity by fitsRow). */
+function numberTells(shown) {
+  const last = shown.at(-1);
+  const up = Math.sign(last - shown.at(-2));
+  return [
+    () => (x) => -Math.abs(x - last), // the one nearest the last term
+    () => (x) => (Math.sign(x - last) === up ? -Math.abs(x - last) : -1e9), // the nearest the way the row goes
+    (opts) => (x) => -Math.min(...opts.filter((y) => y !== x).map((y) => Math.abs(y - x))), // a close neighbour
+    (opts) => (x) => opts.filter((y) => Math.abs(y - x) === 1).length, // most ±1 neighbours
+  ];
+}
+
+/**
+ * Which numbers may be options, so the row's own divisor and parity tell nothing: where all the row's numbers share a
+ * divisor g ≥ 2, an option is a multiple of g exactly when the answer is; where they share a parity, every option has
+ * the answer's parity. (Else "the one the row's divisor divides" or "the even one" would find the answer.)
+ */
+export function fitsRow(shown, answer) {
+  const g = shown.reduce((x, y) => gcd(x, y), 0);
+  const par = shown.every((x) => x % 2 === shown[0] % 2);
+  return (x) => (g < 2 || (x % g === 0) === (answer % g === 0)) && (!par || x % 2 === answer % 2);
+}
+
+/**
+ * The number options: the answer and k − 1 wrong numbers, sorted. The slip (the last step once more) is one of them
+ * when it is wrong; where the answer repeats a term of the row, one wrong option is a term of the row too (else a
+ * number of the row is never an option). The rest keep to fitsRow. The answer's rank is drawn evenly; the rest are
+ * drawn near the answer and the last term (between the two, beyond the answer, a little behind the last term),
+ * balanced over the tells.
  */
 function numberOptions(rng, shown, answer, k) {
-  const inRow = shown.includes(answer);
-  const parity = shown.every((x) => x % 2 === answer % 2) && shown.every((x) => x % 2 === shown[0] % 2);
-  const e = slip(shown, answer);
-  // the grid's spacing: never wider than the last step itself, so the wrong numbers lie as near the last term as
-  // the answer does (else "the one nearest the last number" would find it)
-  const reach = Math.max(1, Math.abs(answer - shown.at(-1)));
-  const tries = [];
-  if (e >= 2 && e <= reach) tries.push(e);
-  tries.push(...rng.shuffle([1, 2, 3, 5, 10]).filter((u) => u <= reach));
-  tries.push(1);
-  const row = rng.shuffle([...new Set(shown)].filter((x) => x !== answer));
-  // first a grid on which the answer could take any rank (so its rank says nothing); else any grid that works
-  for (const strict of [true, false]) for (let u of tries) {
-    if (parity && u % 2) u *= 2;
-    // the grid on each side of the answer, k + 2 steps far (never a number of the row, never past 0 or MAX_NUMBER)
-    const side = (dir) => {
-      const out = [];
-      for (let j = 1; j <= k + 2; j++) {
-        const x = answer + dir * j * u;
-        if (x >= 0 && x <= MAX_NUMBER && !shown.includes(x)) out.push(x);
-      }
-      return out;
-    };
-    const below = side(-1);
-    const above = side(1);
-    // the answer repeats a term of the row: one wrong option is a term of the row too
-    const extra = inRow ? row[0] : null;
-    if (inRow && extra === undefined) return null;
-    if (extra !== null && extra !== undefined) (extra < answer ? below : above).unshift(extra);
-    // the answer's rank first, evenly among the ranks this grid allows; then the wrong ones at random on each side
-    if (strict && (below.length < k - 1 || above.length < k - 1)) continue;
-    const ranks = rng.shuffle([...Array(k).keys()]).filter((r) => below.length >= r && above.length >= k - 1 - r);
-    for (const r of ranks) {
-      const pickFrom = (xs, n) => {
-        if (extra === null || extra === undefined || !xs.includes(extra)) return rng.shuffle(xs).slice(0, n);
-        return n ? [extra, ...rng.shuffle(xs.filter((x) => x !== extra)).slice(0, n - 1)] : null;
-      };
-      const lo = pickFrom(below, r);
-      const hi = pickFrom(above, k - 1 - r);
-      if (!lo || !hi) continue;
-      return [...lo, answer, ...hi].sort((x, y) => x - y);
-    }
+  const last = shown.at(-1);
+  const on = fitsRow(shown, answer);
+  const ok = (x) => Number.isInteger(x) && x >= 0 && x <= MAX_NUMBER && x !== answer && !shown.includes(x) && on(x);
+  const forced = [];
+  // the slip even off the divisor or the parity (then those tells point at it, a wrong option)
+  const sl = last + (last - shown.at(-2));
+  if (Number.isInteger(sl) && sl >= 0 && sl <= MAX_NUMBER && sl !== answer && !shown.includes(sl)) forced.push(sl);
+  if (shown.includes(answer)) {
+    const row = [...new Set(shown)].filter((x) => x !== answer && on(x));
+    if (!row.length) return null;
+    forced.push(rng.pick(row));
   }
-  return null;
+  const D = Math.abs(answer - last);
+  const w = Math.max(2 * (k + 2), D);
+  const pool = [];
+  for (let x = Math.max(0, Math.min(answer, last) - w); x <= Math.min(MAX_NUMBER, Math.max(answer, last) + w); x++) if (ok(x) && !forced.includes(x)) pool.push(x);
+  const fb = forced.filter((x) => x < answer).length;
+  const fa = forced.length - fb;
+  const below = pool.filter((x) => x < answer);
+  const above = pool.filter((x) => x > answer);
+  const ranks = rng.shuffle([...Array(k).keys()]).filter((r) => r >= fb && k - 1 - r >= fa && below.length >= r - fb && above.length >= k - 1 - r - fa);
+  if (!ranks.length) return null;
+  const r = ranks[0];
+  // on the last term's side of the answer the wrong numbers are nearer the last term than the answer where they can
+  // be (between the two, or just behind the last term): then the answer's place by nearness follows its rank, and
+  // both are even
+  const near = (x) => Math.abs(x - last) < D;
+  const take = (xs, m) => {
+    const toward = Math.sign(last - answer);
+    const lo = Math.min(last, answer);
+    const hi = Math.max(last, answer);
+    // between the last term and the answer first (on the way the row goes), then just behind the last term
+    const between = xs.filter((x) => x > lo && x < hi);
+    const pref = xs.filter((x) => !between.includes(x) && Math.sign(x - answer) === toward && near(x));
+    const rest = xs.filter((x) => !between.includes(x) && !pref.includes(x));
+    return [...rng.shuffle(between), ...rng.shuffle(pref), ...rng.shuffle(rest)].slice(0, m);
+  };
+  const draw = () => [answer, ...forced, ...take(below, r - fb), ...take(above, k - 1 - r - fa)];
+  const opts = balance(rng, k, answer, draw, numberTells(shown).slice(2), (a, b) => a === b, 64, r);
+  return opts ? opts.sort((x, y) => x - y) : null;
 }
 
-/** The values an attribute can take besides the last one shown (the dots within three of the last count). */
-function candidates(attr, last) {
-  if (attr === 'dir') return [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => x !== last);
-  const out = [];
-  for (let x = Math.max(1, last - 3); x <= Math.min(9, last + 3); x++) if (x !== last) out.push(x);
-  return out;
+/** The figure tells: ways to pick a figure without the rule. */
+function figureTells(shown) {
+  const last = shown.at(-1);
+  const dd = (x, y) => Math.min(mod8(x - y), mod8(y - x));
+  const seen = (a, v) => shown.some((f) => f[a] === v);
+  return [
+    () => (f) => -(dd(f.dir, last.dir) + Math.abs(f.dots - last.dots)), // the nearest the last figure
+    () => (f) => (seen('dir', f.dir) ? 0 : 1) + (seen('dots', f.dots) ? 0 : 1), // a value not yet in the row
+  ];
 }
 
 /**
- * The figure options in a shuffled order. An attribute that stays the same is the same in every option; one that
- * changes takes, besides the answer's value, values drawn at random from those it can take (never the last
- * figure's, as the answer never has it either). With one changing attribute its values make all the options; with
- * two, a balanced design (2 x 2, or 3 x 2 for six), so the most common value never gives the answer away either.
+ * The figure options in a shuffled order. An attribute that stays the same is the same in every option. One that
+ * changes takes, besides the answer's value, values it can take (never the last figure's, as the answer never has it
+ * either); the last change once more is one of them when it is wrong (for the dots also the step overshot). With one
+ * changing attribute its values make all the options; with two, a balanced design (2 x 2, or 3 x 2 for six), so the
+ * most common value never gives the answer away. Balanced over the tells.
  */
 function figureOptions(rng, rules, shown, answer, k) {
   const last = shown.at(-1);
+  const prev = shown.at(-2);
   const changing = ['dir', 'dots'].filter((a) => rules[a].type !== 'const');
-  const wrongs = (a, n) => {
-    const pool = candidates(a, last[a]).filter((x) => x !== answer[a]);
-    return pool.length >= n ? rng.shuffle(pool).slice(0, n) : null;
-  };
-  let out;
-  if (changing.length === 1) {
-    const a = changing[0];
-    const w = wrongs(a, k - 1);
-    if (!w) return null;
-    out = [answer[a], ...w].map((x) => ({ ...answer, [a]: x }));
-  } else {
-    const wd = wrongs('dir', k === 6 ? 2 : 1);
-    const wn = wrongs('dots', 1);
-    if (!wd || !wn) return null;
-    out = [];
-    for (const dir of [answer.dir, ...wd]) for (const dots of [answer.dots, ...wn]) out.push({ dir, dots });
+  const valid = (a, x) => (a === 'dir' ? true : x >= 1 && x <= 9);
+  const norm = (a, x) => (a === 'dir' ? mod8(x) : x);
+  const pools = {};
+  const forced = {};
+  for (const a of changing) {
+    const all = a === 'dir' ? [0, 1, 2, 3, 4, 5, 6, 7] : DOTS;
+    pools[a] = all.filter((x) => x !== last[a] && x !== answer[a]);
+    // the last change once more, and (dots) the step overshot
+    const f = [norm(a, 2 * last[a] - prev[a])];
+    if (a === 'dots') f.push(2 * answer.dots - last.dots);
+    forced[a] = [...new Set(f.filter((x) => valid(a, x) && x !== answer[a] && x !== last[a]))];
   }
-  return rng.shuffle(out);
+  const n = (a) => (changing.length === 1 ? k - 1 : a === 'dir' ? (k === 6 ? 2 : 1) : 1);
+  const pick = (a) => {
+    const m = n(a);
+    const fs = rng.shuffle(forced[a]).slice(0, Math.min(m, rng.int(2) ? forced[a].length : 1));
+    const rest = rng.shuffle(pools[a].filter((x) => !fs.includes(x))).slice(0, m - fs.length);
+    return fs.length + rest.length === m ? [...fs, ...rest] : null;
+  };
+  if (changing.length === 1) {
+    // one attribute: its wrong values by their distance from the last figure's: some nearer than the answer's, some
+    // as near, the rest farther, so many that the answer's place by nearness hits a target drawn evenly
+    const a = changing[0];
+    const dist = (x) => (a === 'dir' ? Math.min(mod8(x - last[a]), mod8(last[a] - x)) : Math.abs(x - last[a]));
+    const D = dist(answer[a]);
+    const fs = forced[a].slice(0, k - 1);
+    const rest = pools[a].filter((x) => !fs.includes(x));
+    const N = rest.filter((x) => dist(x) < D);
+    const T = rest.filter((x) => dist(x) === D);
+    const F = rest.filter((x) => dist(x) > D);
+    const fN = fs.filter((x) => dist(x) < D).length;
+    const fT = fs.filter((x) => dist(x) === D).length;
+    const m = k - 1 - fs.length;
+    const target = rng.int(k);
+    let best = null;
+    for (let na = 0; na <= Math.min(m, N.length); na++) {
+      for (let nb = 0; nb <= Math.min(m - na, T.length); nb++) {
+        const nc = m - na - nb;
+        if (nc > F.length) continue;
+        const cost = Math.abs(na + fN + 0.5 * (nb + fT) - target) + rng.int(100) / 1000;
+        if (!best || cost < best.cost) best = { na, nb, nc, cost };
+      }
+    }
+    if (!best) return null;
+    // within each group the values not yet in the row first: the answer is mostly new too, so "the one not yet in
+    // the row" finds it no more than by chance (and where it is not new, the new ones lead that tell astray)
+    const fresh = (xs, m) => {
+      const isNew = (x) => !shown.some((f) => f[a] === x);
+      return [...rng.shuffle(xs.filter(isNew)), ...rng.shuffle(xs.filter((x) => !isNew(x)))].slice(0, m);
+    };
+    const opts1 = [answer, ...[...fs, ...fresh(N, best.na), ...fresh(T, best.nb), ...fresh(F, best.nc)].map((x) => ({ ...answer, [a]: x }))];
+    return rng.shuffle(opts1);
+  }
+  const draw = () => {
+    const wd = pick('dir');
+    const wn = pick('dots');
+    if (!wd || !wn) return null;
+    const out = [];
+    for (const dir of [answer.dir, ...wd]) for (const dots of [answer.dots, ...wn]) out.push({ dir, dots });
+    return out;
+  };
+  const opts = balance(rng, k, answer, draw, figureTells(shown), (x, y) => x.dir === y.dir && x.dots === y.dots, 96);
+  return opts ? rng.shuffle(opts) : null;
 }
 
 /**
@@ -460,6 +566,13 @@ export function makePuzzle(seed, level = 'makkelijk') {
       // a series of two numbers that take turns is a trivial cycle, not the rule it was made from
       if (new Set(shown).size <= 2) continue;
       if (!unique(shown, answer)) continue;
+      // room for a wrong number nearer the last term than the answer, among the numbers options may be (else the
+      // answer would always be the nearest: steps of 1, or of the row's own divisor)
+      const fits = fitsRow(shown, answer);
+      const [a0, b0] = [Math.min(answer, shown[n - 1]), Math.max(answer, shown[n - 1])];
+      let room = false;
+      for (let x = a0 + 1; x < b0 && !room; x++) room = fits(x) && !shown.includes(x);
+      if (!room) continue;
       const options = numberOptions(rng, shown, answer, k);
       if (!options || new Set(options).size !== k) continue;
       return { seed, level: lv, kind: 'getal', shown, answer, options, answerIndex: options.indexOf(answer), rule };

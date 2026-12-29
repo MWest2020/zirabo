@@ -855,23 +855,32 @@ export function stopwatch(startMs, onTick) {
   // and while the focus menu is open (openMenu)
   const howOpen = () => document.getElementById('howDialog')?.open === true || document.getElementById('gameMenu')?.open === true;
   let wanted = false;
-  document.addEventListener('visibilitychange', () => {
+  const onVisible = () => {
     if (stopped) return;
     // back in view: on again only if the game had started it (a game waiting for its Start stays at rest)
     if (document.hidden) pause(); else if (wanted && !howOpen()) run();
-  });
-  document.addEventListener('zb:how', (e) => {
+  };
+  const onHow = (e) => {
     if (stopped) return;
     if (e.detail === 'open') pause();
     else if (wanted && !document.hidden && !howOpen()) run();
-  });
+  };
+  document.addEventListener('visibilitychange', onVisible);
+  document.addEventListener('zb:how', onHow);
   let stopped = false;
   return {
     start: () => {
       wanted = true;
       if (!document.hidden && !howOpen()) run();
     },
-    stop: () => { stopped = true; pause(); return base; },
+    // stopped for good: its listeners go too (a game that makes a clock per puzzle does not pile them up)
+    stop: () => {
+      stopped = true;
+      pause();
+      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('zb:how', onHow);
+      return base;
+    },
     pause,
     /** Pauses until the game starts it again (a tab switch or a closed card does not run it meanwhile). */
     rest: () => { wanted = false; pause(); },

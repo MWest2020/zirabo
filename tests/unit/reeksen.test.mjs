@@ -255,7 +255,7 @@ test('reeksen: the checker itself knows the classic traps', () => {
 
 test('reeksen: the levels: kinds of rule, numbers and figures, terms and options', () => {
   const want = {
-    makkelijk: ['getal:step', 'figuur:dir', 'figuur:dots'],
+    makkelijk: ['getal:step', 'figuur:dir'],
     normaal: ['getal:factor×', 'getal:factor:', 'getal:alt', 'getal:step', 'figuur:step+step', 'figuur:alt'],
     moeilijk: ['getal:weave', 'getal:alt', 'getal:grow', 'figuur:weave', 'figuur:alt'],
   };
@@ -311,8 +311,9 @@ test('reeksen: fair options: the answer at every place and every rank, no attrib
         }
       }
     }
-    // numbers are sorted, so the place is the rank: both near uniform
-    for (const [i, n] of at.entries()) assert.ok(n > (SEEDS / k) * 0.7 && n < (SEEDS / k) * 1.3, `${level}: answer at ${i} ${n} times`);
+    // numbers are sorted, so the place is the rank: both near uniform (within 40 %: the slip, always offered, lies
+    // below the answer of a rising row, so rank 0 is rarer on Normaal; the tells below hold the rest)
+    for (const [i, n] of at.entries()) assert.ok(n > (SEEDS / k) * 0.6 && n < (SEEDS / k) * 1.4, `${level}: answer at ${i} ${n} times`);
     assert.ok(numbers > SEEDS * 0.5);
   }
 });
@@ -344,6 +345,25 @@ const NUMBER_TELLS = {
     const same = p.options.filter((o) => o % 2 === par);
     return same.length ? same : p.options;
   },
+  'nearest the last term': (p) => {
+    const l = p.shown.at(-1);
+    const d = (o) => Math.abs(o - l);
+    const best = Math.min(...p.options.map(d));
+    return p.options.filter((o) => d(o) === best);
+  },
+  'nearest the way the row goes': (p) => {
+    const l = p.shown.at(-1);
+    const up = Math.sign(l - p.shown.at(-2));
+    const ahead = p.options.filter((o) => Math.sign(o - l) === up);
+    if (!ahead.length) return p.options;
+    const best = Math.min(...ahead.map((o) => Math.abs(o - l)));
+    return ahead.filter((o) => Math.abs(o - l) === best);
+  },
+  "the row's divisor": (p) => {
+    const g = p.shown.reduce((a, b) => gcdOf(a, b), 0);
+    const r = g >= 2 ? p.options.filter((o) => o % g === 0) : [];
+    return r.length ? r : p.options;
+  },
   'in the row': (p) => {
     const r = p.options.filter((o) => p.shown.includes(o));
     return r.length ? r : p.options;
@@ -360,12 +380,30 @@ const FIGURE_TELLS = {
     const r = p.options.filter(fits);
     return r.length ? r : p.options;
   },
+  'nearest the last figure': (p) => {
+    const last = p.shown.at(-1);
+    const dist = (o) => Math.min(Math.abs(o.dir - last.dir), 8 - Math.abs(o.dir - last.dir)) + Math.abs(o.dots - last.dots);
+    const best = Math.min(...p.options.map(dist));
+    return p.options.filter((o) => dist(o) === best);
+  },
+  'a value already in the row': (p) => {
+    const seen = (o) => ['dir', 'dots'].filter((a) => p.shown.some((f) => f[a] === o[a])).length;
+    const best = Math.max(...p.options.map(seen));
+    return p.options.filter((o) => seen(o) === best);
+  },
+  'a value not yet in the row': (p) => {
+    const unseen = (o) => ['dir', 'dots'].filter((a) => !p.shown.some((f) => f[a] === o[a])).length;
+    const best = Math.max(...p.options.map(unseen));
+    return p.options.filter((o) => unseen(o) === best);
+  },
   'most common values': (p) => {
     const score = (o) => ['dir', 'dots'].reduce((t, a) => t + p.options.filter((q) => q[a] === o[a]).length, 0);
     const best = Math.max(...p.options.map(score));
     return p.options.filter((o) => score(o) === best);
   },
 };
+const gcdOf = (a, b) => (b ? gcdOf(b, a % b) : Math.abs(a));
+
 /** The share of series a tell wins, playing each series once at random among its picks. */
 function winRate(puzzles, tell) {
   let won = 0;
@@ -376,7 +414,7 @@ function winRate(puzzles, tell) {
   return won / puzzles.length;
 }
 
-test('reeksen: no blind strategy beats chance by more than 10 points (review round 1)', () => {
+test('reeksen: no blind strategy beats chance by more than 10 points (review rounds 1 and 2)', () => {
   for (const level of REEKS_LEVELS) {
     const k = OPTIONS_PER_LEVEL[level];
     for (const [kind, tells] of [['getal', NUMBER_TELLS], ['figuur', FIGURE_TELLS]]) {
@@ -384,6 +422,35 @@ test('reeksen: no blind strategy beats chance by more than 10 points (review rou
       for (const [name, tell] of Object.entries(tells)) {
         const r = winRate(ps, tell);
         assert.ok(r <= 1 / k + 0.1, `${level} ${kind}: "${name}" wins ${(100 * r).toFixed(1)} % (chance ${(100 / k).toFixed(1)} %)`);
+      }
+    }
+  }
+});
+
+test('reeksen: the slip (the last step once more) is always a wrong option when it is wrong; the options keep the row\'s lattice', () => {
+  for (const level of REEKS_LEVELS) {
+    for (const p of PUZZLES[level]) {
+      const last = p.shown.at(-1);
+      if (p.kind === 'getal') {
+        const slip = 2 * last - p.shown.at(-2);
+        if (slip !== p.answer && slip >= 0 && slip <= MAX_NUMBER && !p.shown.includes(slip)) assert.ok(p.options.includes(slip), `${level} ${p.seed}: slip ${slip} not offered`);
+        // where the row shares a divisor, an option is a multiple of it exactly when the answer is; where it shares a
+        // parity, every option has the answer's
+        const g = p.shown.reduce((a, b) => gcdOf(a, b), 0);
+        // (the slip may break it: those tells then point at a wrong option)
+        const others = p.options.filter((o) => o !== slip);
+        if (g >= 2) for (const o of others) assert.equal(o % g === 0, p.answer % g === 0, `${level} ${p.seed}: ${o} and the divisor ${g}`);
+        if (p.shown.every((x) => x % 2 === p.shown[0] % 2)) for (const o of others) assert.equal(o % 2, p.answer % 2, `${level} ${p.seed}: ${o} off the parity`);
+        // room for a wrong number nearer the last term than the answer
+        assert.ok(Math.abs(p.answer - last) >= 2, `${level} ${p.seed}: the answer next to the last term`);
+      } else {
+        const prev = p.shown.at(-2);
+        for (const a of ['dir', 'dots']) {
+          if (p.rules[a].type === 'const') continue;
+          const slip = a === 'dir' ? (((2 * last.dir - prev.dir) % 8) + 8) % 8 : 2 * last.dots - prev.dots;
+          if (slip === p.answer[a] || slip === last[a] || (a === 'dots' && (slip < 1 || slip > 9))) continue;
+          assert.ok(p.options.some((o) => o[a] === slip), `${level} ${p.seed}: ${a} slip ${slip} not offered`);
+        }
       }
     }
   }
@@ -452,15 +519,15 @@ const code = (p) => (p.kind === 'getal'
   ? `${p.shown.join(',')} | ${p.options.join(',')} | ${p.answerIndex}`
   : `${p.shown.map((f) => `${f.dir}.${f.dots}`).join(',')} | ${p.options.map((f) => `${f.dir}.${f.dots}`).join(',')} | ${p.answerIndex}`);
 const SNAPSHOT = {
-   'makkelijk:snap1': '4.1,6.1,0.1,2.1,4.1 | 2.1,1.1,7.1,6.1 | 3',
-   'makkelijk:snap2': '21,19,17,15,13 | 1,3,9,11 | 3',
-   'makkelijk:snap3': '1.8,1.7,1.6,1.5,1.4 | 1.7,1.1,1.5,1.3 | 3',
-   'normaal:snap1': '62,81,100,119,138,157 | 168,172,176,180 | 2',
-   'normaal:snap2': '704,352,176,88,44,22 | 5,9,10,11 | 3',
-   'normaal:snap3': '41,64,87,110,133,156 | 129,139,159,179 | 3',
-   'moeilijk:snap1': '4,8,16,20,40,44,88 | 76,84,92,96,102,108 | 2',
-   'moeilijk:snap2': '15,3,24,6,33,12,42 | 15,24,28,30,32,36 | 1',
-   'moeilijk:snap3': '30,31,34,39,46,55,66 | 63,79,83,87,89,91 | 1',
+   'makkelijk:snap1': '4.1,6.1,0.1,2.1,4.1 | 6.1,5.1,3.1,2.1 | 0',
+   'makkelijk:snap2': '37,33,29,25,21 | 17,19,23,31 | 0',
+   'makkelijk:snap3': '1.2,3.2,5.2,7.2,1.2 | 0.2,7.2,2.2,3.2 | 3',
+   'normaal:snap1': '62,81,100,119,138,157 | 170,171,172,176 | 3',
+   'normaal:snap2': '704,352,176,88,44,22 | 0,11,15,19 | 1',
+   'normaal:snap3': '41,64,87,110,133,156 | 164,165,170,179 | 3',
+   'moeilijk:snap1': '34,7,36,14,38,28,40 | 47,48,49,52,56,70 | 4',
+   'moeilijk:snap2': '15,3,24,6,33,12,42 | 9,18,21,24,42,72 | 3',
+   'moeilijk:snap3': '30,31,34,39,46,55,66 | 77,78,79,86,87,93 | 2',
 };
 
 test('reeksen: fixed seeds, fixed series (a regression snapshot)', () => {

@@ -215,6 +215,8 @@ test('lichtspoor: Moeilijk with the full version: sixteen tiles, from four', asy
     await r.fulfill({ response: res, json: j });
   });
   await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:unlock', JSON.stringify({ kind: 'preview' })));
+  // the page as it is played (flag focus 'on': the switches wait in the menu), so the board has its real room
+  await page.addInitScript(() => { window.__zbTestFlags = { focus: true }; });
   await open(page, 'e2els007', 'moeilijk');
   await expect(page.locator('#info')).toHaveText('4 vakjes · vooruit');
   // every tile at least 40 px wide on this screen

@@ -108,14 +108,19 @@ test('reeksen: a figure series; a wrong answer shows the right one; hints name a
   expect(await colour('#status')).toBe(await colour('#verdict'));
 });
 
-test('reeksen: the first hint of a number series shows the steps between the terms', async ({ page }) => {
+test('reeksen: the first hint of a number series names the steps; the second shows them, said too, and strikes an option', async ({ page }) => {
   const p = await open(page, NUM);
   await expect(page.locator('#steps')).toBeHidden();
   await page.locator('#hintBtn').click();
-  await expect(page.locator('#status')).toHaveText(/^Hint: kijk naar de stappen ertussen: [+−]\d+(, [+−]\d+){3}\.$/);
+  // the first hint gives no numbers (on an easy row the steps would be the answer)
+  await expect(page.locator('#status')).toHaveText('Hint: kijk naar de stappen ertussen.');
+  await expect(page.locator('#steps')).toBeHidden();
+  await page.locator('#hintBtn').click();
   const d = p.shown[1] - p.shown[0];
   await expect(page.locator('#steps')).toBeVisible();
   await expect(page.locator('#steps')).toContainText(`Stappen: ${d > 0 ? '+' : '−'}${Math.abs(d)}`);
+  await expect(page.locator('#status')).toHaveText(/^Hint: kijk naar de stappen ertussen\. Stappen: [+−]\d+(, [+−]\d+){3}\. Hint: [A-D] valt af\.$/);
+  await expect(page.locator('.rs-opt.struck')).toHaveCount(1);
   // a reload keeps the hints
   await page.reload();
   await expect(page.locator('#steps')).toBeVisible();
