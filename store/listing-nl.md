@@ -9,11 +9,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Twintig puzzels en spellen in vijf talen. Geen reclame, geen account.
+Drieëntwintig puzzels en spellen in vijf talen. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: twintig rustige puzzels en spellen in één app, in het Nederlands, Engels, Duits, Frans en Spaans (Honeybomb en Logigram in het Nederlands en het Engels).
+Cortibo: drieëntwintig rustige puzzels en spellen in één app, in het Nederlands, Engels, Duits, Frans en Spaans (Honeybomb en Logigram in het Nederlands en het Engels).
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
@@ -28,7 +28,15 @@ rij en kolom; de trapjes wijzen naar het kleinste cijfer. Rekenpuzzel: vul cijfe
 optelt tot haar som, zonder een cijfer dubbel in een reeks. Kluis: kraak een code van symbolen; bij elk
 symbool zie je of het op de goede plek staat, elders in de code zit of er niet in zit. Logigram: wie
 hoort bij wat? Zet kruisjes en vinkjes tot elke aanwijzing klopt. Raadsel: echte raadsels met een
-verrassing, kies het goede antwoord en lees daarna waarom.
+verrassing, kies het goede antwoord en lees daarna waarom. Patroonraam: een raam van negen vakken waarin
+elke rij dezelfde regels volgt (vorm, aantal, draaiing, kleur); kies het vak dat op het vraagteken hoort
+en lees daarna de regels.
+
+Kijken. Schijn: klassieke figuren uit het onderzoek naar waarneming, zoals die van Müller-Lyer, Ponzo en
+Ebbinghaus, in eigen tekeningen; kies welke groter lijkt, of schuif tot ze voor jou gelijk zijn, en zie
+daarna hoe het echt zit. Draaiblok: twee figuren van blokjes; is de tweede dezelfde, alleen gedraaid, of
+gespiegeld? Naar het onderzoek naar mentale rotatie van Shepard en Metzler (1971). In Schijn, Draaiblok en
+Patroonraam staan de klok en je voortgang uit tot je ze aanzet.
 
 Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
 twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels. Legpuzzel:
@@ -56,12 +64,12 @@ Gemaakt door Westerweel Works.
 - App icon: `store/play-icon-512.png`
 - Feature graphic: `store/feature-graphic-1024x500.png` (`node scripts/app-icons.mjs --feature`)
 - Screenshots, Dutch (`node scripts/store-screenshots.mjs` with `npm run dev` running; the app with the
-  full version, every how-to card seen, light, focus on; 24 Dec 2026 for the next build: Schaak and
-  Rekenpuzzel made with `--flags=schaak,rekenpuzzel` just before those flags went 'on'; Kluis (slot 5,
-  before: Kruiswoord) and the tablet home made with kluis 'on', 24 Dec 2026 evening; Backgammon went 'on' on 25 Dec 2026 without a slot of its own): phone
-  1080×1920 (the page as on a Galaxy S23, 360×780, on Play's 9:16) `store/screenshots/nl/phone/1-puzzels.png`,
-  `2-honeybomb`, `3-schaak`, `4-trapjes`, `5-kluis`, `6-rekenpuzzel`, `7-groeiwoord`, `8-legpuzzel`;
-  tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight, for 7-inch and 10-inch tablets)
+  full version, every how-to card seen, light, focus on; since 29 Dec 2026 for 1.4.0: Schijn (the answer's
+  reveal with its method), Draaiblok and Patroonraam in slots 3 to 5, Schaak and Kluis moved down, Trapjes,
+  Rekenpuzzel and Groeiwoord out): phone 1080×1920 (the page as on a Galaxy S23, 360×780, on Play's 9:16)
+  `store/screenshots/nl/phone/1-puzzels.png`, `2-honeybomb`, `3-schijn`, `4-draaiblok`, `5-patroonraam`,
+  `6-schaak`, `7-kluis`, `8-legpuzzel`; tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight,
+  for 7-inch and 10-inch tablets)
 
 ## Store settings
 

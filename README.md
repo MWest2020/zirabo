@@ -239,7 +239,7 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   `raadsel.js`, page `raadsel-app.js`: [docs/design.md](docs/design.md#raadsel-25-dec-2026).
 
 - **Kijken** (EN *Seeing*; Mark, mail 29 Dec 2026: visual-perception puzzles of our own; flags `schijn`,
-  `patroonraam`, `draaiblok` = `"preview"` since 29 Dec 2026: previews and localhost only). Calm and untimed unless
+  `patroonraam`, `draaiblok` = `"on"` since 29 Dec 2026 evening, Mark's mail 18:29 CET: "Please live asap and stores"; the apps from 1.4.0). Calm and untimed unless
   the player turns the clock on (`kijken.js`), a tally kept on the device only, no IQ, no brain age, no comparison
   with other players. Makkelijk free and endless, Normaal and Moeilijk in the full version.
   [docs/design.md](docs/design.md#kijken-schijn-patroonraam-and-draaiblok-29-dec-2026).

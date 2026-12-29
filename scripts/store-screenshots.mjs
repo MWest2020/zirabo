@@ -30,6 +30,7 @@ import { makePuzzle } from '../public/js/klassiek/groeiwoord.js';
 import { generateTrapjes } from '../public/js/klassiek/trapjes.js';
 import { generateRekenpuzzel, SQUARE } from '../public/js/klassiek/rekenpuzzel.js';
 import { makeCode } from '../public/js/klassiek/kluis.js';
+import { makeSeries } from '../public/js/klassiek/schijn.js';
 
 const IOS = process.argv.includes('--ios');
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || (IOS ? 'store/app-store' : 'store/screenshots');
@@ -37,7 +38,8 @@ const base = process.env.HB_URL || 'http://localhost:8788';
 const cfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url)));
 const when = new Date('2027-01-14T10:00:00+01:00');
 const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'kiezels', 'tweeling', 'schenken',
-  'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis', 'rekenpuzzel', 'schaak', 'backgammon'];
+  'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis', 'rekenpuzzel', 'schaak', 'backgammon',
+  'schijn', 'patroonraam', 'draaiblok'];
 const FORCED = (process.argv.find((a) => a.startsWith('--flags=')) ?? '--flags=').slice(8).split(',').filter(Boolean);
 const shows = (flag) => !flag || cfg.platform.flags[flag] === 'on' || FORCED.includes(flag);
 
@@ -55,13 +57,15 @@ export const IOS_DEVICES = {
 // The shots, in the order the stores show them (Play: at most eight): per slot the games in order of choice,
 // the first one the build shows (its flag, or no flag) is taken. Names are the file names (without .png);
 // scripts/play-listing.py and scripts/app-store.py read the same list from the folder.
+// Since 29 Dec 2026 (1.4.0) the three games of Kijken and Patroonraam take slots 3 to 5 (before: Schaak,
+// Trapjes/Backgammon, Kluis), Schaak and Kluis move down, Rekenpuzzel and Groeiwoord leave the set.
 const SLOTS = [
   [['puzzels']], [['honeybomb']],
-  [['schaak', 'schaak'], ['dammen']],
-  [['backgammon', 'backgammon'], ['trapjes']],
-  [['kluis', 'kluis'], ['kruiswoord']],
-  [['rekenpuzzel', 'rekenpuzzel'], ['schenken']],
-  [['groeiwoord']], [['legpuzzel']],
+  [['schijn', 'schijn'], ['dammen']],
+  [['draaiblok', 'draaiblok'], ['backgammon', 'backgammon'], ['trapjes']],
+  [['patroonraam', 'patroonraam'], ['kruiswoord']],
+  [['schaak', 'schaak'], ['rekenpuzzel', 'rekenpuzzel'], ['schenken']],
+  [['kluis', 'kluis'], ['groeiwoord']], [['legpuzzel']],
 ];
 export const SHOTS = SLOTS.map((slot, i) => `${i + 1}-${slot.find(([, flag]) => shows(flag))[0]}`);
 const WORDS = (lang) => JSON.parse(readFileSync(new URL(`../public/klassiek/groeiwoord/${lang}.json`, import.meta.url)));
@@ -231,6 +235,19 @@ for (const lang of ['nl', 'en']) {
         await p.locator('#hits .bg-hit.src').first().waitFor({ timeout: 15_000 });
         await p.locator('#hits .bg-hit.src').first().click();
       }),
+      // the first figure of a series, the Müller-Lyer (seed store004), answered right: the truth shown, with
+      // the figure's name and year
+      schijn: (name) => page('/klassiek/schijn/?niveau=makkelijk&nr=store004', name, async () => {
+        const [first] = makeSeries('store004', 'makkelijk', 'kies');
+        await p.locator(`.sj-answer[data-i="${first.answer}"]`).click();
+        await p.locator('#stage[data-revealed="true"]').waitFor();
+        await p.clock.runFor(2000);
+        await p.waitForTimeout(1500); // the reveal's CSS transitions run on real time
+      }),
+      // two block figures: the same, turned, or mirrored?
+      draaiblok: (name) => page('/klassiek/draaiblok/?niveau=normaal&nr=store001', name, () => p.locator('#stage > *').first().waitFor()),
+      // the window of nine with its question mark and the squares to choose from
+      patroonraam: (name) => page('/klassiek/patroonraam/?niveau=normaal&nr=store001', name, () => p.locator('#grid > *').first().waitFor()),
       kluis: (name) => page('/klassiek/kluis/?niveau=4&nr=store001', name, () => p.locator('.ks-row.played').first().waitFor()),
       rekenpuzzel: (name) => page('/klassiek/rekenpuzzel/?niveau=6&nr=store001', name, async () => {
         // the first runs filled, each square with its right digit
