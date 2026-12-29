@@ -24,6 +24,9 @@
         { "name": "honeybomb:v1:klassiek:how:rekenpuzzel", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:logigram", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:raadsel", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:schijn", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:patroonraam", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:draaiblok", "value": "1" },
         { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }

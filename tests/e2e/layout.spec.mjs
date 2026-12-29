@@ -50,6 +50,9 @@ const PAGES = [
   ['rekenpuzzel', '/klassiek/rekenpuzzel/?niveau=6&nr=layout01'],
   ['logigram', '/klassiek/logigram/?niveau=3x4&nr=layout01'],
   ['raadsel', '/klassiek/raadsel/?niveau=makkelijk&nr=layout01'],
+  ['schijn', '/klassiek/schijn/?niveau=makkelijk&nr=layout01'],
+  ['patroonraam', '/klassiek/patroonraam/?niveau=makkelijk&nr=layout01'],
+  ['draaiblok', '/klassiek/draaiblok/?niveau=makkelijk&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
   // the focus menu open (flag 'focus'): Kruiswoord's has the most in it (levels, language, bar)
   ['menu', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],

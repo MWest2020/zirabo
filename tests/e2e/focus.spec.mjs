@@ -41,6 +41,9 @@ const GAMES = [
   ['rekenpuzzel', '/klassiek/rekenpuzzel/?niveau=6&nr=focus01'],
   ['logigram', '/klassiek/logigram/?niveau=3x4&nr=focus01'],
   ['raadsel', '/klassiek/raadsel/?niveau=makkelijk&nr=focus01'],
+  ['schijn', '/klassiek/schijn/?niveau=makkelijk&nr=focus01'],
+  ['patroonraam', '/klassiek/patroonraam/?niveau=makkelijk&nr=focus01'],
+  ['draaiblok', '/klassiek/draaiblok/?niveau=makkelijk&nr=focus01'],
 ];
 
 /** The full version, the preview way: the config's unlock in stub mode and the device marked open. */

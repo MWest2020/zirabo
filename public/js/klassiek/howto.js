@@ -60,6 +60,24 @@ export const HOWTO = {
     nl: ['Leg een rij symbolen en tik Probeer.', 'Stip: goede plek. Ring: zit er elders in.', 'Vaag: niet in de code. Houd vast: wegstrepen.'],
     en: ['Fill a row with symbols and tap Try.', 'Dot: right place. Ring: elsewhere.', 'Faded: not in the code. Hold to cross out.'],
   },
+  // ---- schijn ----
+  schijn: {
+    nl: ['Kijk goed: welke is groter?', 'Daarna zie je hoe het echt zit.', 'Schuif: zet ze gelijk zoals jij ze ziet.'],
+    en: ['Look closely: which one is bigger?', 'Then you see how it really is.', 'Slide: make them equal as you see them.'],
+  },
+  // ---- end schijn ----
+  // ---- patroonraam ----
+  patroonraam: {
+    nl: ['Elke rij volgt dezelfde regels.', 'Welk vak hoort op de plek van het vraagteken?', 'Daarna lees je de regels.'],
+    en: ['Every row follows the same rules.', 'Which square belongs where the ? is?', 'Then you read the rules.'],
+  },
+  // ---- end patroonraam ----
+  // ---- draaiblok ----
+  draaiblok: {
+    nl: ['Twee figuren van blokjes.', 'Is de rechter dezelfde, alleen gedraaid?', 'Of is hij gespiegeld?'],
+    en: ['Two figures made of blocks.', 'Is the right one the same, just turned?', 'Or is it a mirror image?'],
+  },
+  // ---- end draaiblok ----
   raadsel: {
     nl: ['Lees goed: elk raadsel heeft een truc.', 'Kies het antwoord dat alles verklaart.', 'Daarna lees je waarom.'],
     en: ['Read closely: every riddle hides a trick.', 'Pick the answer that explains it all.', 'Then read why.'],
@@ -250,6 +268,7 @@ const ICONS = {
   flag: '<path d="M6 21V4"/><path d="M6 5h11.5l-2.5 4 2.5 4H6"/>',
   dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',
   numbers: '<path d="M4.5 9l2-2v10"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.6-1.2 2.6-2.5 3.8L9.5 17h5"/><path d="M16.5 7.5H21l-2.5 3.5a3 3 0 1 1-2.4 5.2"/>',
+  clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.8 1.8M9.5 2.8h5"/>',
   ghost: '<path d="M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M3.5 16.5l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/>',
 };
 

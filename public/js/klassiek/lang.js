@@ -843,6 +843,20 @@ export const EN = {
   'rij {row}, kolom {col}, kleur {colour}: {what}': 'row {row}, column {col}, colour {colour}: {what}',
   'Naar {dir} schuift niets.': 'Nothing slides {dir}.',
   'rij {row}, kolom {col}: {v}': 'row {row}, column {col}: {v}',
+  // ---------- Kijken (flags schijn, patroonraam, draaiblok; Mark, mail 29 Dec 2026) ----------
+  'Kijken': 'Seeing',
+  'Klok': 'Clock',
+  'Klok aan': 'Clock on',
+  'Klok uit': 'Clock off',
+  // ---- schijn (schijn-app.js, klassiek/schijn/) ----
+  'Schijn': 'Illusion',
+  // ---- end schijn ----
+  // ---- patroonraam (patroonraam-app.js, klassiek/patroonraam/) ----
+  'Patroonraam': 'Patterns',
+  // ---- end patroonraam ----
+  // ---- draaiblok (draaiblok-app.js, klassiek/draaiblok/) ----
+  'Draaiblok': 'Turnblock',
+  // ---- end draaiblok ----
 };
 
 // ---------- the other languages' tables (lang-de.js, lang-fr.js, lang-es.js) ----------

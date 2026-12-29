@@ -14,7 +14,7 @@ test('/embed/ is the game page without the footer (kept in sync with index.html)
 });
 
 test('no page loads anything from another origin', () => {
-  for (const p of ['index.html', 'honeybomb/index.html', 'embed/index.html', 'about/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/logigram/index.html', 'klassiek/raadsel/index.html', 'klassiek/sudoku/index.html', 'klassiek/kluis/index.html', 'klassiek/schaak/index.html', 'klassiek/backgammon/index.html', 'klassiek/rekenpuzzel/index.html', 'klassiek/dammen/index.html', 'klassiek/trapjes/index.html', 'klassiek/groeiwoord/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
+  for (const p of ['index.html', 'honeybomb/index.html', 'embed/index.html', 'about/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/logigram/index.html', 'klassiek/raadsel/index.html', 'klassiek/schijn/index.html', 'klassiek/patroonraam/index.html', 'klassiek/draaiblok/index.html', 'klassiek/sudoku/index.html', 'klassiek/kluis/index.html', 'klassiek/schaak/index.html', 'klassiek/backgammon/index.html', 'klassiek/rekenpuzzel/index.html', 'klassiek/dammen/index.html', 'klassiek/trapjes/index.html', 'klassiek/groeiwoord/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
     const html = read(p);
     const srcs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
     for (const s of srcs) {
@@ -73,4 +73,19 @@ test('the home: every tile sits straight in its section\'s grid, never inside an
     stack.push(cls);
   }
   assert.equal(stack.length, 0, `${stack.length} div(s) left open: ${stack.join(', ')}`);
+});
+
+// 29 Dec 2026: the Kluis symbol was never closed (since #110 put Raadsel's after it), so marks.svg was no
+// well-formed XML; an <svg><use href="/img/marks.svg#…"> needs the whole file to parse
+test('marks.svg is well-formed: every tag closed in order, one symbol per game page', () => {
+  const svg = read('img/marks.svg').replace(/<\?xml[^>]*\?>/, '').replace(/<!--[\s\S]*?-->/g, '');
+  const stack = [];
+  for (const m of svg.matchAll(/<(\/?)([a-zA-Z]+)\b[^>]*?(\/?)>/g)) {
+    if (m[3]) continue; // <x ... />
+    if (m[1]) assert.equal(stack.pop(), m[2], `</${m[2]}> closes something else`);
+    else stack.push(m[2]);
+  }
+  assert.deepEqual(stack, []);
+  const ids = [...svg.matchAll(/<symbol id="([a-z]+)"/g)].map((m) => m[1]);
+  for (const g of ['kluis', 'raadsel', 'logigram', 'schijn', 'patroonraam', 'draaiblok']) assert.ok(ids.includes(g), g);
 });

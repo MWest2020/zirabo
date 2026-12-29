@@ -4,7 +4,7 @@
 // Never touched: the share pages and images (/r/, /og/, made per result) and Cloudflare's own
 // paths (/cdn-cgi/, e.g. the Access login). Only plain 200 answers from this site are cached, never
 // a redirect (an expired Access session) or an HTML page in place of a script or data file.
-const CACHE = 'honeybomb-v29';
+const CACHE = 'honeybomb-v30';
 const PRECACHE = [
   '/puzzels/',
   '/puzzels/instellingen/',
@@ -21,6 +21,9 @@ const PRECACHE = [
   '/klassiek/rekenpuzzel/',
   '/klassiek/logigram/',
   '/klassiek/raadsel/',
+  '/klassiek/schijn/',
+  '/klassiek/patroonraam/',
+  '/klassiek/draaiblok/',
   '/klassiek/kruiswoord/',
   '/klassiek/kruiswoord/woorden-nl.json',
   '/klassiek/kruiswoord/woorden-en.json',
@@ -44,6 +47,9 @@ const PRECACHE = [
   '/css/zirabo.css',
   '/css/klassiek.css',
   '/css/kiss.css',
+  '/css/schijn.css',
+  '/css/patroonraam.css',
+  '/css/draaiblok.css',
   '/fonts/zirabo-sans.woff2',
   '/fonts/zirabo-serif.woff2',
   '/js/theme.js',
@@ -96,6 +102,13 @@ const PRECACHE = [
   '/js/klassiek/raadsel.js',
   '/js/klassiek/raadsel-data.js',
   '/js/klassiek/raadsel-app.js',
+  '/js/klassiek/kijken.js',
+  '/js/klassiek/schijn.js',
+  '/js/klassiek/schijn-app.js',
+  '/js/klassiek/patroonraam.js',
+  '/js/klassiek/patroonraam-app.js',
+  '/js/klassiek/draaiblok.js',
+  '/js/klassiek/draaiblok-app.js',
   '/js/klassiek/crossword.js',
   '/js/klassiek/kruiswoord-app.js',
   '/js/klassiek/guess.js',
