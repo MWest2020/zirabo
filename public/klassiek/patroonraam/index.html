@@ -35,18 +35,19 @@
     <p class="kl-meta" id="meta"></p>
     <main>
       <div class="kl-panel" id="panel">
+        <svg class="pr-defs" aria-hidden="true" focusable="false"><defs><pattern id="prStripes" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect class="pr-stripe-bg" width="7" height="7"/><rect class="pr-stripe" width="2.4" height="7"/></pattern></defs></svg>
         <div class="pr-stage">
           <div class="pr-grid" id="grid" role="group" aria-label="Het raam: drie rijen van drie vakken"></div>
-          <div class="pr-side">
+          <div class="pr-side" id="side">
             <p class="pr-ask" id="question">Welk vak hoort op het vraagteken?</p>
             <div class="pr-options" id="options" role="group" aria-labelledby="question"></div>
+            <div class="pr-result" id="result" hidden>
+              <p class="pr-verdict" id="verdict"></p>
+              <ul class="pr-rules" id="ruleList"></ul>
+              <p class="pr-fact" id="fact"></p>
+              <button type="button" class="kl-btn kl-primary" id="nextBtn">Volgende puzzel</button>
+            </div>
           </div>
-        </div>
-        <div class="pr-result" id="result" hidden>
-          <p class="pr-verdict" id="verdict"></p>
-          <ul class="pr-rules" id="ruleList"></ul>
-          <p class="pr-fact" id="fact"></p>
-          <button type="button" class="kl-btn kl-primary" id="nextBtn">Volgende puzzel</button>
         </div>
       </div>
     </main>

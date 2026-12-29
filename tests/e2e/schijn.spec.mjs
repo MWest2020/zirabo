@@ -76,25 +76,51 @@ test('schijn: Schuif by keyboard: the slider moves the part, Klaar says how far 
   await expect(page.locator('.sj-answer')).toHaveCount(0);
   const slider = page.locator('#slider');
   await expect(slider).toHaveValue(String(it.start));
-  // to the equal point by the arrow keys: then the setting is exactly equal
+  // Klaar waits for the player: the start is the page's, not a setting
+  await expect(page.locator('#doneBtn')).toHaveAttribute('aria-disabled', 'true');
+  // a tap says why, and nothing is given (force: Playwright itself waits for aria-disabled to go)
+  await page.locator('#doneBtn').click({ force: true });
+  await expect(page.locator('#hint')).toBeVisible();
+  await expect(page.locator('#result')).toBeHidden();
   await slider.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#result')).toBeHidden();
+  // to the equal point by the arrow keys: then the setting is exactly equal
   const steps = it.zero - it.start;
   for (let k = 0; k < Math.abs(steps); k++) await page.keyboard.press(steps > 0 ? 'ArrowRight' : 'ArrowLeft');
   await expect(slider).toHaveValue(String(it.zero));
-  await page.locator('#doneBtn').click();
-  await expect(page.locator('#truth')).toContainText('precies');
+  await expect(page.locator('#doneBtn')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#hint')).toBeHidden();
+  // Enter on the slider is Klaar
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#truth')).toContainText('precies gelijk');
   await expect(page.locator('#stage')).toHaveAttribute('data-revealed', 'true');
   await expect(page.locator('#slide')).toBeHidden();
   // the next one: 4 stops up with the + button (2 each) is 4% too big
   await page.locator('#nextBtn').click();
   const second = makeSeries('e2es0003', 'makkelijk', 'schuif')[1];
   await expect(slider).toHaveValue(String(second.start));
+  // the keyboard lands on the slider; a screen reader hears the new question
+  await expect(slider).toBeFocused();
+  await expect(page.locator('#status')).toContainText(await page.locator('#question').textContent());
+  await expect(page.locator('#doneBtn')).toHaveAttribute('aria-disabled', 'true');
   await page.locator('#moreBtn').click();
   await page.locator('#moreBtn').click();
   await expect(slider).toHaveValue(String(Math.min(120, second.start + 4)));
   await page.locator('#doneBtn').click();
-  await expect(page.locator('#truth')).toContainText('zo sterk werkte de illusie bij jou');
+  await expect(page.locator('#truth')).toContainText(/Zo sterk werkte de illusie bij jou\.|Dat is de andere kant op dan de illusie werkt\./);
   await expect(page.locator('#verdict')).toHaveText('Zo zag jij het.');
+});
+
+test('schijn: Volgende at once after an answer: the reveal still on its way never lands on the next figure', async ({ page }) => {
+  const items = makeSeries('e2es0007', 'makkelijk', 'kies');
+  await open(page, 'e2es0007');
+  await page.keyboard.press(String(items[0].answer + 1));
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#step')).toHaveText('2/6');
+  await page.waitForTimeout(400);
+  await expect(page.locator('#stage')).not.toHaveAttribute('data-revealed', 'true');
+  await expect(page.locator('.sj-answer')).toHaveCount(OPTIONS[items[1].family].length);
 });
 
 test('schijn: reduced motion shows the end state at once, without a transition', async ({ page }) => {

@@ -42,15 +42,18 @@
         <div class="sj-card" id="card">
           <p class="sj-head"><span class="sj-step" id="step"></span> <span class="sj-q" id="question"></span></p>
           <svg class="sj-stage" id="stage" viewBox="0 0 320 220" role="img" aria-label=""></svg>
+          <div class="sj-foot">
           <div class="sj-slide" id="slide" hidden>
             <button type="button" class="kl-btn sj-nudge" id="lessBtn" aria-label="Kleiner">−</button>
             <input type="range" id="slider" min="0" max="120" step="1" value="60" aria-label="Pas aan tot ze gelijk lijken">
             <button type="button" class="kl-btn sj-nudge" id="moreBtn" aria-label="Groter">+</button>
           </div>
+          <p class="sj-hint" id="hint" hidden>Schuif eerst tot ze voor jou gelijk lijken, dan Klaar.</p>
           <div class="sj-result" id="result" hidden>
             <p class="sj-verdict" id="verdict"></p>
             <p class="sj-truth" id="truth"></p>
             <p class="sj-name" id="name"></p>
+          </div>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-// Draaiblok page (flag 'draaiblok'): a series of six figures. Left the example, right a figure turned in space:
+// Draaiblok page (flag 'draaiblok'): a series of six figures. First the example, then a figure turned in space:
 // the same one, or its mirror image? No clock unless the player turns it on (kijken.js). After an answer the
 // right figure turns calmly back (1.2 s; at once under reduced motion): onto the example when it is the same,
 // beside it as its mirror image across a dashed line when it is not. Then the player may turn it by hand
@@ -24,6 +24,7 @@ const st = {
   answers: [], // 'same' | 'mirror', one per answered item
   rot: null, // the right figure's orientation now
   turned: false, // the player turned it by hand since the reveal
+  complete: false, // the sixth answer given: counted once (complete())
   anim: 0,
   watch: null,
   clock: null,
@@ -43,27 +44,31 @@ async function boot() {
   st.items = makeSeries(ctx.pick.seed, ctx.level);
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   st.answers = Array.isArray(saved?.answers) ? saved.answers.filter((a) => a === 'same' || a === 'mirror').slice(0, SERIES) : [];
-  st.at = Math.min(Number.isInteger(saved?.at) ? saved.at : st.answers.length, SERIES - 1, st.answers.length);
+  st.at = Math.max(0, Math.min(Number.isInteger(saved?.at) ? saved.at : st.answers.length, SERIES - 1, st.answers.length));
   st.watch = stopwatch(Number(saved?.ms) || 0, (ms) => { $('timer').textContent = formatTime(ms); });
   st.clock = clockSwitch(GAME, $('clockBtn'), $('timer'));
   $('sameBtn').addEventListener('click', () => answer('same'));
   $('mirrorBtn').addEventListener('click', () => answer('mirror'));
   $('nextBtn').addEventListener('click', next);
-  $('resetBtn').addEventListener('click', () => { stopAnim(); st.turned = false; st.rot = end(); draw(); });
-  // a phone turned on its side: the figures change from one above the other to side by side, and the mirror with them
-  window.addEventListener('resize', () => { if (answered() && !st.turned && !st.anim) { st.rot = end(); draw(); } });
+  $('resetBtn').addEventListener('click', () => { stopAnim(); setTurned(false); st.rot = end(); draw(); });
   bindKeys();
   bindDrag();
   show(false);
-  if (st.answers.length >= SERIES) { st.watch.stop(); finish(false); } else st.watch.start();
+  st.complete = saved?.done === true;
+  if (st.answers.length >= SERIES) finish(); else st.watch.start();
   window.addEventListener('pagehide', persist);
   $('app').dataset.ready = 'true';
 }
 
 /** Whether the figures stand one above the other (a tall phone): the mirror line is then level. */
-const stacked = () => $('figRight').getBoundingClientRect().top >= $('figLeft').getBoundingClientRect().bottom - 1;
-/** The right figure's orientation after the reveal, for the layout on screen. */
-const end = () => endPose(item(), stacked());
+/** The right figure's orientation after the reveal: on the example, or as its mirror image (left and right swapped). */
+const end = () => endPose(item());
+
+/** Whether the player turned the figure by hand: only then can Terugzetten put it back. */
+function setTurned(on) {
+  st.turned = on;
+  $('resetBtn').disabled = !on;
+}
 
 /** Draws the item `st.at`: before its answer, or after it (the reveal at its end, or played when `fresh`). */
 function show(fresh) {
@@ -76,7 +81,7 @@ function show(fresh) {
   for (const id of ['figLeft', 'figRight']) $(id).setAttribute('viewBox', `${-r} ${-r} ${2 * r} ${2 * r}`);
   paint($('figLeft'), it.cubes, it.base);
   $('figLeft').setAttribute('aria-label', msg('Het voorbeeld: een figuur van {n} blokjes.', { n: it.cubes.length }));
-  st.turned = false;
+  setTurned(false);
   st.rot = done && !fresh ? end() : it.start;
   draw();
   dots();
@@ -89,13 +94,15 @@ function show(fresh) {
   $('rightCap').textContent = done ? (it.answer === 'same' ? msg('Dezelfde') : msg('Spiegelbeeld')) : msg('Gedraaid');
   const fig = $('figRight');
   fig.tabIndex = done ? 0 : -1;
+  // a figure that turns with the arrow keys says so (browse mode would read a plain picture)
+  if (done) fig.setAttribute('aria-roledescription', msg('draaibare figuur')); else fig.removeAttribute('aria-roledescription');
   if (done) {
     verdict(fresh);
     if (fresh) turnTo(end());
   } else {
     $('question').textContent = msg('Dezelfde figuur, alleen gedraaid? Of gespiegeld?');
     delete $('question').dataset.right;
-    status(msg('Figuur {i} van {n}: dezelfde, of gespiegeld?', { i: st.at + 1, n: SERIES }));
+    status(msg('Figuur {i} van {n}', { i: st.at + 1, n: SERIES }));
   }
 }
 
@@ -146,6 +153,7 @@ function answer(choice) {
   const right = isRight(it, choice);
   st.answers.push(choice);
   st.tally.add(st.ctx.level, right);
+  if (st.answers.length >= SERIES) complete();
   persist();
   show(true);
   $('nextBtn').focus({ preventScroll: true });
@@ -163,12 +171,13 @@ function verdict() {
   q.textContent = '';
   q.append(h('strong', { class: 'db-verdict' }, right ? msg('Goed!') : msg('Net niet.')), ' ', what);
   q.dataset.right = String(right);
-  status('');
+  // the second figure can now be turned by hand: said under the panel (it is in the tab order from now on)
+  status(msg('Sleep de tweede figuur, of gebruik de pijltjes, om hem zelf te draaien.'));
 }
 
 function next() {
   if (!answered()) return;
-  if (st.at >= SERIES - 1) { finish(true); return; }
+  if (st.at >= SERIES - 1) { finish(); return; }
   st.at += 1;
   persist();
   show(false);
@@ -176,12 +185,29 @@ function next() {
 }
 
 /** The end of the series: how many were right, at which turns; the card offers a new series. */
-function finish(fresh) {
-  stopAnim();
+/**
+ * The series is done, at the sixth answer (not at Uitslag): the clock stops, the series counts as played and the
+ * home's tile starts a new one; once only, kept in the saved progress, so a reload before Uitslag counts nothing
+ * twice and never sends the player back into a finished series.
+ */
+function complete() {
+  if (st.complete) return;
+  st.complete = true;
   const { ctx } = st;
   const ms = st.watch.stop();
-  if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  if (ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
   puzzleFinished(ctx);
+}
+
+/** The end card (again, after "Figuren bekijken" or a reload: it counts nothing). */
+function finish() {
+  stopAnim();
+  complete();
+  const { ctx } = st;
+  // a reload of a finished series opens its page again (shell.js remembers it): forget it again, so the tile
+  // starts a new one
+  puzzleFinished(ctx);
+  const ms = st.watch.value();
   $('app').dataset.done = 'true';
   persist();
   const right = st.items.filter((it, i) => isRight(it, st.answers[i]));
@@ -198,8 +224,11 @@ function finish(fresh) {
   const t = st.tally.of(ctx.level);
   const lines = [[msg('Goed'), msg('{n} van {all}', { n: right.length, all: SERIES })]];
   if (st.clock.on()) lines.push([msg('Tijd'), formatTime(ms)]);
-  showEnd({ title: msg('Reeks klaar'), lines, kind: 'won', note });
-  status(msg('Op dit niveau op dit toestel: {right} van {all} goed.', { right: t.right, all: t.all }));
+  const card = showEnd({ title: msg('Reeks klaar'), lines, kind: 'won', note });
+  // there is no board here: the card steps aside to look at the last figures again; Uitslag brings it back
+  const peek = card?.querySelector('#endPeek');
+  if (peek) peek.textContent = msg('Figuren bekijken');
+  status(msg('Op dit niveau (dit toestel): {right} van {all} goed.', { right: t.right, all: t.all }));
   bindLevels(ctx, DRAAIBLOK_LABELS);
   renderMore(ctx);
 }
@@ -231,7 +260,7 @@ function turnTo(to) {
 function turnBy(dx, dy) {
   if (!answered()) return;
   stopAnim();
-  st.turned = true;
+  setTurned(true);
   const up = VIEW[1]; // the picture's upright axis, in the world
   const across = VIEW[0];
   st.rot = mul(axisAngle(across, dy), mul(axisAngle(up, dx), st.rot));
@@ -251,8 +280,8 @@ function bindDrag() {
     if (!last) return;
     const box = fig.getBoundingClientRect();
     const k = 200 / Math.max(120, box.width); // a drag across the figure turns it a little over half round
-    // at most 3° a step, so even a fast swipe turns the figure calmly (light and dark never sweep a spot quickly)
-    const cap = (d) => Math.max(-3, Math.min(3, d));
+    // at most 2° a step, so even a fast swipe turns the figure calmly (light and dark never sweep a spot quickly)
+    const cap = (d) => Math.max(-2, Math.min(2, d));
     turnBy(cap((e.clientX - last[0]) * k), cap((e.clientY - last[1]) * k));
     last = [e.clientX, e.clientY];
   });
@@ -280,7 +309,7 @@ function bindKeys() {
       // 1 / Z (zelfde) / S (same); 2 / G (gespiegeld) / M (mirror)
       if (['1', 'z', 's'].includes(k)) { e.preventDefault(); answer('same'); }
       else if (['2', 'g', 'm'].includes(k)) { e.preventDefault(); answer('mirror'); }
-    } else if (k === 'n' && !e.target?.closest?.('button, svg')) {
+    } else if (k === 'n' && !e.target?.closest?.('svg')) {
       e.preventDefault();
       next();
     }
@@ -294,7 +323,7 @@ function status(text) {
 function persist() {
   const { ctx } = st;
   if (!ctx) return;
-  saveProgress(GAME, ctx.level, ctx.pick.id, { answers: st.answers, at: st.at, ms: Math.round(st.watch.value()) });
+  saveProgress(GAME, ctx.level, ctx.pick.id, { answers: st.answers, at: st.at, ms: Math.round(st.watch.value()), done: st.complete === true });
 }
 
 boot();

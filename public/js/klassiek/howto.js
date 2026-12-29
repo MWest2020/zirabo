@@ -74,8 +74,8 @@ export const HOWTO = {
   // ---- end patroonraam ----
   // ---- draaiblok ----
   draaiblok: {
-    nl: ['Twee figuren van blokjes.', 'Is de rechter dezelfde, alleen gedraaid?', 'Of is hij gespiegeld?'],
-    en: ['Two figures made of blocks.', 'Is the right one the same, just turned?', 'Or is it a mirror image?'],
+    nl: ['Twee figuren van blokjes.', 'Is de tweede dezelfde, alleen gedraaid?', 'Of is hij gespiegeld?'],
+    en: ['Two figures made of blocks.', 'Is the second the same, just turned?', 'Or is it a mirror image?'],
   },
   // ---- end draaiblok ----
   raadsel: {

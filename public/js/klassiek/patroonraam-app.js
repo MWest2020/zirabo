@@ -60,15 +60,24 @@ function colourWord(c) {
   return msg('blauw');
 }
 
+/** Where n figures point: "wijst omhoog" for one, "wijzen omhoog" for more. */
+function pointing(r, n) {
+  if (r === 0) return msg('{n|wijst|wijzen} omhoog', { n });
+  if (r === 1) return msg('{n|wijst|wijzen} naar rechts', { n });
+  if (r === 2) return msg('{n|wijst|wijzen} omlaag', { n });
+  return msg('{n|wijst|wijzen} naar links', { n });
+}
+
+/** A direction on its own, as in "één vak wijst omhoog, één naar rechts". */
 function dirWord(r) {
-  return [msg('wijst omhoog'), msg('wijst naar rechts'), msg('wijst omlaag'), msg('wijst naar links')][r];
+  return [msg('omhoog'), msg('naar rechts'), msg('omlaag'), msg('naar links')][r];
 }
 
 /** A square in words: "2 driehoeken, blauw" (and where they point, when the direction matters). */
 function describe(sq) {
   const what = figures(sq.shape, sq.count);
   const colour = colourWord(sq.colour);
-  return st.p.pointed ? msg('{what}, {colour}, {dir}', { what, colour, dir: dirWord(sq.rot) }) : msg('{what}, {colour}', { what, colour });
+  return st.p.pointed ? msg('{what}, {colour}, {dir}', { what, colour, dir: pointing(sq.rot, sq.count) }) : msg('{what}, {colour}', { what, colour });
 }
 
 const list = (xs) => msg('{a}, {b} en {c}', { a: xs[0], b: xs[1], c: xs[2] });
@@ -86,9 +95,12 @@ function sentence(r) {
     if (r.kind === 'dist') return msg('Aantal: elke rij heeft {list}, elk één keer.', { list: values });
     return r.step > 0 ? msg('Aantal: in elke rij komt er telkens één bij.') : msg('Aantal: in elke rij gaat er telkens één af.');
   }
-  if (r.kind === 'row') return msg('Richting: in elke rij één richting, per rij een andere.');
-  if (r.kind === 'dist') return msg('Richting: in elke rij {list}, elk één keer.', { list: values });
-  return r.step > 0 ? msg('Richting: elk vak draait een kwartslag verder, met de klok mee.') : msg('Richting: elk vak draait een kwartslag verder, tegen de klok in.');
+  if (r.kind === 'row') return msg('Richting: in elke rij wijst alles dezelfde kant op, per rij een andere.');
+  if (r.kind === 'dist') {
+    const [a, b, c] = order.map(dirWord);
+    return msg('Richting: in elke rij wijst één vak {a}, één {b} en één {c}.', { a, b, c });
+  }
+  return r.step > 0 ? msg('Richting: in elke rij draait elk vak een kwartslag verder, met de klok mee.') : msg('Richting: in elke rij draait elk vak een kwartslag verder, tegen de klok in.');
 }
 
 function hintText(attr) {
@@ -132,6 +144,8 @@ async function boot() {
   bindKeys();
   load(loadProgress(GAME, ctx.level, ctx.pick.id));
   window.addEventListener('pagehide', persist);
+  // a turned phone or a resized window measures the grid afresh
+  window.addEventListener('resize', () => document.querySelector('.pr-stage')?.style.removeProperty('--cell'));
 }
 
 /** Shows the page's puzzle (ctx.pick), resumed from `saved` when there is one. */
@@ -143,6 +157,8 @@ function load(saved) {
   st.done = false;
   st.hints = Math.min(2, Number.isInteger(saved?.hints) ? saved.hints : 0);
   $('app').removeAttribute('data-done');
+  document.querySelector('.pr-stage').style.removeProperty('--cell');
+  $('app').removeAttribute('data-right');
   $('app').dataset.options = String(st.p.options.length);
   $('result').hidden = true;
   build();
@@ -173,7 +189,8 @@ function build() {
     const b = h('button', { type: 'button', class: 'pr-opt', 'data-i': i },
       h('span', { class: 'pr-letter', 'aria-hidden': 'true' }, LETTERS[i]));
     b.append(drawSquare(o));
-    b.addEventListener('click', () => pick(i));
+    // the way it was picked decides the line under it (a tap, a click, a key)
+    b.addEventListener('click', (e) => pick(i, howPicked(e)));
     opts.append(b);
   });
   render();
@@ -213,17 +230,29 @@ function hint() {
   st.hints += 1;
   if (st.hints === 2 && st.picked === struckOption(st.p)) st.picked = -1;
   render();
-  status(st.hints === 1 ? hintText(hintAttr(st.p)) : msg('Hint: {l} valt af.', { l: LETTERS[struckOption(st.p)] }));
+  status(hintStatus());
   persist();
 }
 
+/** A tap, a click or a key (a browser without pointerType: a coarse pointer counts as a finger). */
+function howPicked(e) {
+  if (e.pointerType === 'mouse') return 'mouse';
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') return 'touch';
+  if (e.detail === 0) return 'key';
+  return matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'mouse';
+}
+
 /** A tap picks an option; a second tap on the same one gives it (as "Kies" does). */
-function pick(i) {
+function pick(i, how = 'touch') {
   if (st.done || (st.hints >= 2 && i === struckOption(st.p))) return;
   if (st.picked === i) { answer(i, true); return; }
   st.picked = i;
   render();
-  status(msg('Tik {l} nog eens, of Kies {l}.', { l: LETTERS[i] }));
+  const l = LETTERS[i];
+  if (how === 'key') $('options').querySelector(`[data-i="${i}"]`)?.focus({ preventScroll: true });
+  status(how === 'key' ? msg('Druk op Enter om {l} te kiezen.', { l })
+    : how === 'mouse' ? msg('Klik {l} nog eens, of druk op Enter.', { l })
+      : msg('Tik {l} nog eens, of Kies {l}.', { l }));
 }
 
 function answer(i, fresh) {
@@ -235,10 +264,12 @@ function answer(i, fresh) {
   $('timer').textContent = formatTime(ms);
   const right = i === p.answerIndex;
   let t = count.of(ctx.level);
-  if (fresh) {
-    t = count.add(ctx.level, right);
-    puzzleFinished(ctx);
-  }
+  if (fresh) t = count.add(ctx.level, right);
+  // a finished puzzle, also one reopened by a reload: the tile starts a fresh one next time
+  puzzleFinished(ctx);
+  // the grid keeps the size it had while played (the tools and the bar go, which would let it grow)
+  const side = $('grid').querySelector('.pr-cell')?.getBoundingClientRect().width;
+  if (side) document.querySelector('.pr-stage').style.setProperty('--cell', `${side}px`);
   $('app').dataset.done = 'true';
   // the answer drops into its square
   const cell = $('grid').querySelector('.pr-missing');
@@ -248,23 +279,24 @@ function answer(i, fresh) {
   cell.append(fig);
   cell.classList.add('pr-filled');
   cell.setAttribute('aria-label', msg('rij {r}, vak {c}: {what}', { r: 3, c: 3, what: describe(p.answer) }));
-  $('verdict').textContent = right ? msg('Goed!') : msg('Net niet. Het goede antwoord is {l}.', { l: LETTERS[p.answerIndex] });
+  const verdict = right ? msg('Goed!') : msg('Net niet. Het goede antwoord is {l}.', { l: LETTERS[p.answerIndex] });
+  $('verdict').textContent = verdict;
+  $('app').dataset.right = String(right);
   $('verdict').dataset.right = String(right);
   const rules = $('ruleList');
   rules.textContent = '';
   for (const r of explain(p)) rules.append(h('li', {}, sentence(r)));
   if (p.rules.some((r) => r.kind === 'const' && !(r.attr === 'rot' && !p.pointed))) rules.append(h('li', {}, msg('Al het andere blijft overal gelijk.')));
-  // the grid makes room for the rules (patroonraam.css --res): one line each
-  $('app').style.setProperty('--pr-lines', String(rules.childElementCount));
-  $('fact').textContent = msg('Deze puzzel had {n} {n|regel|regels} tegelijk.', { n: p.ruled });
+  $('fact').textContent = p.ruled === 1 ? msg('Deze puzzel had één regel.') : msg('Deze puzzel had {n} regels tegelijk.', { n: p.ruled });
   $('result').hidden = false;
   render();
-  status(msg('Goed: {right} van {all} op dit niveau · langste reeks: {best}.', { right: t.right, all: t.all, best: t.best }));
+  // the verdict first, so a screen reader hears it at once; then the tally of this device
+  status(`${verdict} ${msg('Op dit niveau: {right} van {all} goed · langste reeks {best}.', { right: t.right, all: t.all, best: t.best })}`);
   persist();
   bindLevels(ctx, PATROON_LABELS);
   renderMore(ctx);
   if (fresh) {
-    $('result').scrollIntoView?.({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    showVerdict();
     $('nextBtn').focus({ preventScroll: true });
   }
 }
@@ -281,7 +313,32 @@ function next() {
   bindLevels(ctx, PATROON_LABELS);
   renderMore(ctx);
   $('panel').scrollTop = 0;
+  $('side').scrollTop = 0;
   $('options').querySelector('button')?.focus({ preventScroll: true });
+}
+
+/**
+ * Scrolls the box that holds the result (never the page). In the panel (a phone held upright): the verdict's
+ * heading at the bottom edge, with as much of the grid above it as there is room for. In the options column (a
+ * wide stage, the grid beside it): the verdict down to "Volgende puzzel" in view; where even that is taller than
+ * the column, the verdict at the top.
+ */
+function showVerdict() {
+  const side = $('side');
+  const inSide = side.scrollHeight > side.clientHeight + 1;
+  const box = inSide ? side : $('panel');
+  const at = (el, edge) => el.getBoundingClientRect()[edge] - box.getBoundingClientRect().top + box.scrollTop;
+  const verdict = at($('verdict'), 'top');
+  let want;
+  if (inSide) {
+    const end = at($('nextBtn'), 'bottom') + 14; // the button's pressed edge and a little air
+    want = Math.min(Math.max(at($('result'), 'top') - 4, end - box.clientHeight), verdict - 8);
+  } else {
+    want = at($('verdict'), 'bottom') + 16 - box.clientHeight;
+    // a verdict that cannot share the view with anything: from the verdict down to Volgende
+    if (want > verdict - 8) want = at($('nextBtn'), 'bottom') + 14 - box.clientHeight;
+  }
+  box.scrollTo?.({ top: Math.max(0, want), behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
 function bindKeys() {
@@ -289,10 +346,10 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
     const k = e.key.toUpperCase();
-    if (k === 'ENTER' && st.picked >= 0 && !e.target?.closest?.('button')) { e.preventDefault(); answer(st.picked, true); return; }
+    if (k === 'ENTER' && st.picked >= 0 && !e.target?.closest?.('button, a')) { e.preventDefault(); answer(st.picked, true); return; }
     const n = st.p.options.length;
     const i = /^[1-6]$/.test(k) ? Number(k) - 1 : LETTERS.indexOf(k);
-    if (i >= 0 && i < n) { e.preventDefault(); pick(i); }
+    if (i >= 0 && i < n) { e.preventDefault(); pick(i, 'key'); }
   });
 }
 

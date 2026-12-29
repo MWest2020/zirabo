@@ -70,7 +70,7 @@ test('draaiblok: after the answer the figure turns by drag and by the arrow keys
   await open(page, 'e2edb002');
   // before the answer the figure does not turn
   const before = await drawing(page);
-  const box = await page.locator('#figRight').boundingBox();
+  let box = await page.locator('#figRight').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 10, { steps: 4 });
@@ -78,19 +78,31 @@ test('draaiblok: after the answer the figure turns by drag and by the arrow keys
   expect(await drawing(page)).toBe(before);
   await page.keyboard.press(series[0].answer === 'same' ? '1' : '2');
   await expect(page.locator('#question')).toContainText('Goed!');
-  // reduced motion: the end at once
+  // reduced motion: the end at once; a visible line says the figure can be turned; nothing to put back yet
+  await expect(page.locator('#status')).toContainText('Sleep de tweede figuur');
+  await expect(page.locator('#figRight')).toHaveAttribute('aria-roledescription', 'draaibare figuur');
+  await expect(page.locator('#resetBtn')).toBeDisabled();
   const end = await drawing(page);
+  // the verdict may move the figure: measure it again
+  box = await page.locator('#figRight').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 10, { steps: 4 });
   await page.mouse.up();
   const dragged = await drawing(page);
   expect(dragged).not.toBe(end);
+  await expect(page.locator('#resetBtn')).toBeEnabled();
   await page.locator('#figRight').focus();
   await page.keyboard.press('ArrowRight');
   expect(await drawing(page)).not.toBe(dragged);
   await page.locator('#resetBtn').click();
   expect(await drawing(page)).toBe(end);
+  await expect(page.locator('#resetBtn')).toBeDisabled();
+  // N goes on, also with the focus on a button
+  await page.locator('#nextBtn').focus();
+  await page.keyboard.press('n');
+  await expect(page.locator('#status')).toContainText('Figuur 2 van 6');
+  await expect(page.locator('#status')).not.toContainText('Sleep');
 });
 
 test('draaiblok: six answers end the series with a card; the keys answer; a new series follows', async ({ page }) => {
@@ -106,11 +118,36 @@ test('draaiblok: six answers end the series with a card; the keys answer; a new 
   await expect(page.locator('#endCard')).toContainText('6 van 6');
   await expect(page.locator('#endCard')).toContainText('Alles goed');
   await expect(page.locator('#endCard')).not.toContainText('Tijd');
-  await expect(page.locator('#status')).toContainText('Op dit niveau op dit toestel: 6 van 6 goed.');
+  await expect(page.locator('#status')).toContainText('Op dit niveau (dit toestel): 6 van 6 goed.');
+  // the card steps aside to look at the figures; Uitslag brings it back without counting the series twice
+  await expect(page.locator('#endPeek')).toHaveText('Figuren bekijken');
+  await page.locator('#endPeek').click();
+  await expect(page.locator('#endCard')).toHaveCount(0);
+  await page.locator('#nextBtn').click();
+  await expect(page.locator('#endCard')).toBeVisible();
+  await expect(page.locator('#status')).toContainText('6 van 6 goed.');
   await page.reload();
   await expect(page.locator('#endCard')).toBeVisible();
   await page.locator('#endNew').click();
   await expect(page).not.toHaveURL(/nr=e2edb003/);
+  await expect(page.locator('#dots li').first()).toHaveText('1');
+});
+
+test('draaiblok: a reload after the sixth answer, before Uitslag: the series counts as done, the tile starts a new one', async ({ page }) => {
+  const series = makeSeries('e2edb007', 'makkelijk');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'e2edb007');
+  for (const [i, it] of series.entries()) {
+    await page.locator(btn(it.answer)).click();
+    await expect(page.locator('#question')).toContainText('Goed!');
+    if (i < series.length - 1) await page.locator('#nextBtn').click();
+  }
+  await page.reload();
+  await expect(page.locator('#endCard')).toBeVisible();
+  await page.goto('/puzzels/');
+  await page.locator('#tileDraaiblok').click();
+  await expect(page).toHaveURL(/\/klassiek\/draaiblok\/\?niveau=makkelijk&nr=[a-z0-9]+/);
+  expect(page.url()).not.toContain('nr=e2edb007');
   await expect(page.locator('#dots li').first()).toHaveText('1');
 });
 

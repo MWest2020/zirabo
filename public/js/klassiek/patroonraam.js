@@ -35,7 +35,7 @@ const domain = (attr, pointed) => (attr === 'shape' ? (pointed ? POINTED : PLAIN
 const KINDS = { shape: ['row', 'dist'], count: ['row', 'prog', 'dist'], rot: ['row', 'prog', 'dist'], colour: ['row', 'dist'] };
 
 /** The value of `attr` in row r, column c under `rule`. */
-function fill(rule, r, c) {
+export function fill(rule, r, c) {
   if (rule.kind === 'const') return rule.value;
   if (rule.kind === 'row') return rule.rows[r];
   if (rule.kind === 'prog') {
@@ -57,6 +57,32 @@ function makeRule(rng, attr, kind, pointed) {
   }
   return { attr, kind, step: rng.pick([1, -1]), mod: 4, rows: [0, 1, 2].map(() => rng.int(4)) };
 }
+
+/**
+ * Every rule the generator can draw for `attr` (with pointed shapes or not), for the tests: the space of one
+ * property is finite, so its every grid can be checked.
+ */
+export function ruleSpace(attr, pointed) {
+  const dom = domain(attr, pointed);
+  const out = [];
+  const perms3 = [];
+  for (const a of dom) for (const b of dom) for (const c of dom) if (a !== b && b !== c && a !== c) perms3.push([a, b, c]);
+  for (const rows of perms3) out.push({ attr, kind: 'row', rows });
+  for (const set of perms3) for (const shift of [1, 2]) for (let offset = 0; offset < 3; offset++) out.push({ attr, kind: 'dist', set, shift, offset });
+  if (attr === 'count') {
+    for (const step of [1, -1]) {
+      const bases = step > 0 ? [1, 2] : [3, 4];
+      for (const a of bases) for (const b of bases) for (const c of bases) out.push({ attr, kind: 'prog', step, rows: [a, b, c] });
+    }
+  }
+  if (attr === 'rot') {
+    for (const step of [1, -1]) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) out.push({ attr, kind: 'prog', step, mod: 4, rows: [a, b, c] });
+  }
+  return out;
+}
+
+/** The 3 x 3 values of one rule, for the tests. */
+export const ruleGrid = (rule) => [0, 1, 2].map((r) => [0, 1, 2].map((c) => ({ [rule.attr]: fill(rule, r, c) })));
 
 // ---------- the readings of a grid (the generator's own check; the tests have an independent one) ----------
 
@@ -84,16 +110,31 @@ export function readings(grid, attr) {
     const set = new Set(full[0]);
     if (set.size === 3 && full.every((l) => new Set(l).size === 3 && l.every((x) => set.has(x)))
       && last[0] !== last[1] && last.every((x) => set.has(x))) out.add([...set].find((x) => !last.includes(x)));
-    // a count: the third is the sum or the difference of the first two
+    // a count: the third from the first two (a sum, a difference either way or without sign, a product), or
+    // every line adding up to the same total
     if (attr === 'count') {
-      if (full.every((l) => l[2] === l[0] + l[1])) out.add(last[0] + last[1]);
-      if (full.every((l) => l[2] === l[0] - l[1])) out.add(last[0] - last[1]);
+      const ops = [(a, b) => a + b, (a, b) => a - b, (a, b) => b - a, (a, b) => Math.abs(a - b), (a, b) => a * b];
+      for (const op of ops) if (full.every((l) => l[2] === op(l[0], l[1]))) out.add(op(last[0], last[1]));
+      const total = full[0][0] + full[0][1] + full[0][2];
+      if (full.every((l) => l[0] + l[1] + l[2] === total)) out.add(total - last[0] - last[1]);
+      // the line totals in a step of their own (say 6, 7, 8)
+      // (two totals always make a step, so this reading only counts where the step is not nothing: a steady
+      // total is the reading above)
+      const t1 = full[1][0] + full[1][1] + full[1][2];
+      if (t1 !== total) out.add(2 * t1 - total - last[0] - last[1]);
+    }
+    // a direction: the third turned by the first two together (a sum or a difference of quarter turns)
+    if (cyc) {
+      const ops = [(a, b) => a + b, (a, b) => a - b, (a, b) => b - a];
+      for (const op of ops) if (full.every((l) => l[2] === sub(op(l[0], l[1]), 0))) out.add(sub(op(last[0], last[1]), 0));
     }
   }
   // the same everywhere
   const seen = [];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (r < 2 || c < 2) seen.push(v(r, c));
   if (seen.every((x) => x === seen[0])) out.add(seen[0]);
+  // a reading that names a value no square can have (a count of 0 or 5) is no answer a player could pick
+  if (attr === 'count') for (const x of [...out]) if (!COUNTS.includes(x)) out.delete(x);
   return out;
 }
 
@@ -102,7 +143,39 @@ export function unambiguous(grid, answer) {
   return ATTRS.every((a) => {
     const r = readings(grid, a);
     return r.size === 1 && r.has(answer[a]);
-  });
+  }) && !coupled(grid, answer);
+}
+
+/**
+ * True when one property gives another away over the eight visible squares (every square with value x of A
+ * has value y of B) and that link names another value for B at the gap than the rules do: a player who reads
+ * "the stars are always yellow" would then pick the wrong square.
+ */
+export function coupled(grid, answer) {
+  const seen = grid.flat().slice(0, 8);
+  for (const a of ATTRS) for (const b of ATTRS) {
+    if (a === b) continue;
+    const link = new Map();
+    let fn = true;
+    for (const sq of seen) {
+      if (link.has(sq[a]) && link.get(sq[a]) !== sq[b]) { fn = false; break; }
+      link.set(sq[a], sq[b]);
+    }
+    if (fn && link.has(answer[a]) && link.get(answer[a]) !== answer[b]) return true;
+  }
+  return false;
+}
+
+/**
+ * The rules of a puzzle with two or three are really separate: at most one 'row' (two would be one pattern,
+ * AAA BBB CC?), at most one 'prog' (two would step together), and no two 'dist' with the same shift (they
+ * would move as one permuted tile).
+ */
+export function separate(rules) {
+  const ruled = rules.filter((r) => r.kind !== 'const');
+  const n = (k) => ruled.filter((r) => r.kind === k).length;
+  const shifts = ruled.filter((r) => r.kind === 'dist').map((r) => r.shift);
+  return n('row') <= 1 && n('prog') <= 1 && new Set(shifts).size === shifts.length;
 }
 
 // ---------- options ----------
@@ -173,6 +246,7 @@ export function makePuzzle(seed, level = 'makkelijk') {
     const rules = ATTRS.map((attr) => makeRule(rng, attr, chosen.includes(attr) ? rng.pick(KINDS[attr]) : 'const', pointed));
     // Makkelijk: a direction that turns is shown with a single figure, so the turn is plain to see
     if (level === 'makkelijk' && pointed) rules[1] = { attr: 'count', kind: 'const', value: 1 };
+    if (!separate(rules)) continue;
     const grid = [0, 1, 2].map((r) => [0, 1, 2].map((c) => Object.fromEntries(rules.map((rule) => [rule.attr, fill(rule, r, c)]))));
     const answer = grid[2][2];
     if (!ATTRS.every((a) => domain(a, pointed).includes(answer[a]))) continue;
@@ -192,7 +266,13 @@ export function makePuzzle(seed, level = 'makkelijk') {
 export const matches = same;
 
 /** The attribute the first hint names: one that is under a rule. */
-export const hintAttr = (p) => p.rules.find((r) => r.kind !== 'const').attr;
+/** The property the first hint names: one of the ruled ones, picked by the seed (not always the first in order). */
+export function hintAttr(p) {
+  const ruled = p.rules.filter((r) => r.kind !== 'const');
+  let h = 7;
+  for (const ch of String(p.seed)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  return ruled[h % ruled.length].attr;
+}
 
 /** The wrong option the second hint strikes out: always the same one for a puzzle, never the answer. */
 export function struckOption(p) {

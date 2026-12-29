@@ -10,10 +10,15 @@ Cortibo; the proposal's first slice (Schijn, Patroonraam, Draaiblok). Code: `pub
 Two figures of blocks side by side (one above the other on an upright phone): left the example, right a
 figure turned in space. Is it the same figure, only turned, or its mirror image? Two big answers, **Zelfde** and
 **Gespiegeld** (keys 1/Z/S and 2/G/M). Then the verdict in the panel ("Goed! Het was dezelfde figuur, 65°
-gedraaid.") and a calm reveal: the right figure turns in 1.2 s onto the example (same), or to its mirror image
-across a dashed line (mirror), so the difference can be seen. Afterwards the player may turn the figure by hand
-(drag; the arrow keys turn it 15° when it has the focus) and put it back with **Terugzetten**. Under reduced
-motion the reveal jumps to its end. A series is six figures (progress dots 1–6 with ✓ and ✗, not colour
+gedraaid.") and a calm reveal: the right figure turns back in 1.2 s, by exactly the stated angle about the stated
+axis, onto the example (same) or to the example's mirror image with left and right swapped and a dashed upright
+line between them (mirror; with the figures one above the other no line, since a level line would suggest a
+top-bottom mirror). A visible line then says the figure can be turned by hand: drag it (at most 2° a step, so
+even a fast swipe turns it calmly), or Tab to the figure and turn it 15° per arrow key (held: three steps a
+second at most). **Terugzetten** is enabled once it has been turned. The end card's "Figuren bekijken" steps
+aside to show the last figures; **Uitslag** brings the card back without counting the series twice. Under reduced
+motion the reveal jumps to its end. The series counts as played at the sixth answer (the clock stops, the home's tile starts a new one), so a reload
+before Uitslag counts nothing twice and never leads back into it. A series is six figures (progress dots 1–6 with ✓ and ✗, not colour
 alone); the end card says how many were right and at which turns ("Goed bij 45°, 80° en 120°; gemist bij
 150°"), nothing else. "Nieuwe puzzel" makes a new series. No clock unless the player turns it on (`kijken.js`);
 the tally per level stays on the device.
@@ -24,7 +29,13 @@ the tally per level stays on the device.
 | Normaal | 4 arms, 9–10 cubes | about one main axis (upright, across the picture, along the line of sight), 60–180° |
 | Moeilijk | 5 arms, 10 cubes | about any axis in space, 60–180° |
 
-At least two of each answer per series, so neither is a safe bet. No three-candidate variant at Moeilijk: two
+Every turn starts from where the reveal ends (start = turn · end pose), so on Makkelijk a mirror image is also
+turned about the upright axis only, and the degrees in the verdict are the turn the player sees. No shortcuts: the
+start is at least 40° from the end pose, and a mirror image starts at least 40° from a plain top-bottom flip of the
+example. Every check on a pose is made for both answers before the answer counts (both figures readable from
+there, and the flip check), so no check thins out one answer: per axis and per 20° of turn the share of mirror
+images stays near half (unit test; before, line-of-sight turns of 140° and more were almost always "same"). At least two of each answer per series, so neither is a safe bet, and no figure (nor its mirror image)
+twice in one series. No three-candidate variant at Moeilijk: two
 figures stay readable on a 360 px phone, three would not.
 
 ## The figures: ours, and always exactly one right answer
@@ -36,6 +47,9 @@ Kievit 2015 shapes either), so there is nothing to credit. Every figure is:
 - a self-avoiding chain (each cube one step from the one before; only neighbours along the chain touch, so no
   loops or clumps), arms of 1–4 steps, the two ends at least 2;
 - truly 3D: arms along all three axes;
+- **without a turn of its own**: only the identity of the 24 rotations maps it onto itself (about 4% of chiral
+  chains have a 2-fold symmetry; they are not used), so no pose has a look-alike nearer by, every distance between
+  poses is the real one, and the reveal's shortest turn is the stated angle;
 - **chiral**: its canonical form (the least of its 24 cube rotations, moved to the origin) differs from its mirror
   image's. A rotation that maps one set of lattice cubes with arms along all three axes onto another must map the
   axes onto the axes, so the 24 are all the rotations there are: no turn at all makes a figure its mirror image.
@@ -49,19 +63,23 @@ About 60 different figures on Makkelijk, 140 on Normaal and 250 on Moeilijk, eac
 
 An orthographic three-quarter view (turned 32°, tilted 24°: not exactly isometric, so no edges coincide), the
 faces turned towards the viewer whose neighbour cell is empty, far cubes first (for equal cubes on one grid seen
-orthographically the depth of their centres is a correct painter's order). Three tones of the game's colour from
-a light at the upper left, every edge drawn (the shape never rests on colour alone): light theme surface / 38% /
-72% of the accent with the accent ink as edges; dark theme the accent ink / 80% / 50% with the background as
-edges. A view is used only if it reads clearly: no arm's picture shorter than half its length (pointing at the
+orthographically the depth of their centres is a correct painter's order). Each face's tone is a smooth mix, by how
+much it faces a light at the upper left, between a light and a dark tone of the game's colour (smooth, so a turning
+face never jumps from one tone to another): light theme from the surface to 55% of the accent, edges in the accent
+ink; dark theme from 68% to 32% of the accent, edges in the ink. Every edge is at least 3:1 against every face tone
+and against the stage behind the figure, in both themes (unit test), and every edge is drawn, so the shape never
+rests on colour alone. A view is used only if it reads clearly: no arm's picture shorter than half its length (pointing at the
 viewer) and every cube showing at least 0.2 square units (a raster of the faces). The figure turns about its own
 middle in a box big enough for every orientation, so nothing jumps during the reveal or a drag.
 
 ## Accessibility
 
-Each figure has a label ("Het voorbeeld: een figuur van 8 blokjes."); the verdict is read out (aria-live in the
-panel); keys answer; the figure takes the focus after the answer and turns with the arrow keys; focus rings;
-buttons 52 px and more; AA contrast; reduced motion obeyed; nothing flashes (the reveal is one slow turn, no
-blink, no change of brightness over the page).
+A screen reader cannot judge the shape: each figure is labelled only with what it is and its number of blocks
+("Het voorbeeld: een figuur van 8 blokjes."), so the puzzle itself needs sight. What it can do: the verdict is read
+out (aria-live in the panel), the keys answer (1/Z/S, 2/G/M), focus moves to Volgende after an answer, the right
+figure can be reached with Tab and turned with the arrow keys, N goes on; focus rings; buttons 52 px and more;
+edges 3:1; reduced motion obeyed. Flashes measured on a 390 px phone (cortibo-prod-flash tools): the reveal at
+most 2 a second, a fast drag at most 3 (WCAG 2.3.1 allows 3).
 
 ## Not claimed
 

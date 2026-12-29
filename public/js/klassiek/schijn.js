@@ -35,6 +35,21 @@ export const DIFF = {
   normaal: { min: 0.06, max: 0.1 },
   moeilijk: { min: 0.03, max: 0.05 },
 };
+/**
+ * The café wall's 'nee' items: the middle mortar line really tilts by this many degrees (the others less, the
+ * top and bottom edges stay level, so the wall's outline gives nothing away).
+ */
+export const CW_ANGLE = {
+  makkelijk: { min: 2.5, max: 4 },
+  normaal: { min: 1.4, max: 2.2 },
+  moeilijk: { min: 0.8, max: 1.2 },
+};
+/** The contrast figure's shared grey after the reveal (L*): darker than any patch of a 'kies' item. */
+export const SHARED_L = 30;
+/** Ebbinghaus on Moeilijk: at least 4% (3% of a small circle's width is about one pixel on a phone). */
+const EB_MOEILIJK = { min: 0.04, max: 0.06 };
+/** The band of true differences of a family at a level. */
+export const band = (level, family) => (family === 'eb' && level === 'moeilijk' ? EB_MOEILIJK : DIFF[level]);
 /** How often the context pushes against the truth (the part that looks bigger is the smaller one). */
 export const AGAINST = { makkelijk: 0.4, normaal: 0.5, moeilijk: 0.75 };
 /** In 'schuif' the level sets how strong the context is: 1 the classic figure, less a subtler one. */
@@ -84,7 +99,7 @@ export function makeSeries(seed, level, mode) {
 export function makeItem(seed, level, mode, family) {
   const rng = makeRng(`schijn-item:${seed}:${level}:${family}`);
   const k = mode === 'schuif' ? STRENGTH[level] : 1;
-  const d = DIFF[level];
+  const d = band(level, family);
   // the truth: a third of the items (half of the café walls) exactly equal
   const equal = mode === 'kies' && rnd(rng) < (family === 'cw' ? 0.5 : 1 / 3);
   const size = mode === 'kies' && !equal ? r1(between(rng, d.min, d.max) * 1000) / 1000 : 0;
@@ -98,27 +113,29 @@ export function makeItem(seed, level, mode, family) {
     const looksLonger = family === 'po' ? 0 : flip ? 1 : 0; // 0 top, 1 bottom
     let longer = -1; // which is really longer (-1: equal)
     if (size) longer = against ? 1 - looksLonger : looksLonger;
-    const base = family === 'ml' ? between(rng, 136, 150) : between(rng, 86, 98);
+    // Ponzo's bars stay clear of the rails (at least 5 units from a rail's edge, at the largest difference)
+    const base = r1(family === 'ml' ? between(rng, 136, 150) : between(rng, 80, 90));
     const len = [base, base];
-    if (longer >= 0) len[longer] = base * (1 + size);
+    if (longer >= 0) len[longer] = Math.ceil(base * (1 + size) * 100) / 100;
     item.p = {
       len: len.map(r1),
       outTop: family === 'ml' ? looksLonger === 0 : undefined,
       shift: r1(between(rng, -14, 14)), // the bottom one's horizontal offset: no endpoints straight under each other
     };
     // signed: how much longer the longer one is than the shorter, + the top, − the bottom
-    item.diff = longer < 0 ? 0 : longer === 0 ? size : -size;
+    // from the drawn (rounded) lengths, so the stated per cent is the figure's own
+    item.diff = longer < 0 ? 0 : longer === 0 ? len[0] / len[1] - 1 : -(len[1] / len[0] - 1);
     item.answer = longer < 0 ? 2 : longer;
   } else if (family === 'eb') {
     // the small-ring side makes its centre look bigger
     const smallRing = flip ? 1 : 0; // 0 left, 1 right
     let bigger = -1;
     if (size) bigger = against ? 1 - smallRing : smallRing;
-    const base = between(rng, 15, 17);
+    const base = r1(between(rng, 15, 17));
     const r = [base, base];
-    if (bigger >= 0) r[bigger] = base * (1 + size);
+    if (bigger >= 0) r[bigger] = Math.ceil(base * (1 + size) * 100) / 100;
     item.p = { r: r.map(r1), smallRing };
-    item.diff = bigger < 0 ? 0 : bigger === 0 ? size : -size;
+    item.diff = bigger < 0 ? 0 : bigger === 0 ? r[0] / r[1] - 1 : -(r[1] / r[0] - 1);
     item.answer = bigger < 0 ? 2 : bigger;
   } else if (family === 'co') {
     // the patch on the dark surround looks lighter
@@ -133,16 +150,18 @@ export function makeItem(seed, level, mode, family) {
     item.diff = lighter < 0 ? 0 : (L[0] - L[1]) / 100;
     item.answer = lighter < 0 ? 2 : lighter;
   } else {
-    // café wall: 'nee' items fan their mortar lines open (the rows grow towards one side)
+    // café wall: 'nee' items tilt the inner mortar lines (the middle one by `tilt` degrees, + up to the right)
     const rows = level === 'makkelijk' ? 6 : 7;
-    const fan = size ? (flip ? 1 : -1) * (size * 2.2) : 0; // relative growth of the row height across the wall
-    item.p = { rows, fan: r1(fan * 1000) / 1000, phase: rng.int(3) };
-    item.diff = item.p.fan;
-    item.answer = fan === 0 ? 0 : 1;
+    const a = CW_ANGLE[level];
+    const tilt = equal ? 0 : (flip ? 1 : -1) * Math.round(between(rng, a.min, a.max) * 10) / 10;
+    item.p = { rows, tilt, phase: rng.int(4) };
+    item.diff = tilt; // degrees
+    item.answer = tilt === 0 ? 0 : 1;
   }
   if (mode === 'schuif') {
     item.zero = 40 + rng.int(41); // where on the track the true equality lies: anywhere in its middle third
-    const away = (20 + rng.int(31)) * (rnd(rng) < 0.5 ? -1 : 1);
+    // an even number of stops away (10–20%), so the −/+ buttons (2 stops) can reach exactly equal; never clamped
+    const away = 2 * (10 + rng.int(11)) * (rnd(rng) < 0.5 ? -1 : 1);
     item.start = Math.max(0, Math.min(SLIDE_STOPS, item.zero + away));
   }
   return item;
@@ -181,7 +200,7 @@ const DRAW = {
     const fx = Math.cos(ang) * finLen;
     const fy = Math.sin(ang) * finLen;
     const ys = [78, 150];
-    const xs = [W / 2 - len[0] / 2, W / 2 - len[1] / 2 + item.p.shift];
+    const xs = [r1(W / 2 - len[0] / 2), r1(W / 2 - len[1] / 2 + item.p.shift)];
     const ctx = [];
     const targets = [];
     for (const i of [0, 1]) {
@@ -192,7 +211,7 @@ const DRAW = {
       // out: the fins open away from the shaft (><-like ends: >---<); in: arrowheads (<--->)
       const dx = out ? -fx : fx;
       ctx.push(line(x1, y, x1 + dx, y - fy), line(x1, y, x1 + dx, y + fy), line(x2, y, x2 - dx, y - fy), line(x2, y, x2 - dx, y + fy));
-      targets.push({ prims: [line(x1, y, x2, y)], move: [0, 0] });
+      targets.push({ prims: [line(x1, y, r1(x1 + len[i]), y)], move: [0, 0] });
     }
     // reveal: the bottom shaft comes up under the top one, its left end under the top's left end
     targets[1].move = [r1(xs[0] - xs[1]), r1(ys[0] + 26 - ys[1])];
@@ -206,8 +225,8 @@ const DRAW = {
     const lean = 92 * k + 20 * (1 - k);
     const ctx = [line(W / 2 - 128, 212, W / 2 - 128 + lean, 10), line(W / 2 + 128, 212, W / 2 + 128 - lean, 10)];
     const ys = [64, 168];
-    const xs = [W / 2 - len[0] / 2, W / 2 - len[1] / 2 + item.p.shift * 0.6];
-    const targets = [0, 1].map((i) => ({ prims: [line(xs[i], ys[i], xs[i] + len[i], ys[i])], move: [0, 0] }));
+    const xs = [r1(W / 2 - len[0] / 2), r1(W / 2 - len[1] / 2 + item.p.shift * 0.6)];
+    const targets = [0, 1].map((i) => ({ prims: [line(xs[i], ys[i], r1(xs[i] + r1(len[i])), ys[i])], move: [0, 0] }));
     targets[1].move = [r1(xs[0] - xs[1]), r1(ys[0] + 26 - ys[1])];
     const rulers = [line(xs[0], ys[0] - 14, xs[0], ys[0] + 40, 'ruler'), line(xs[0] + len[0], ys[0] - 14, xs[0] + len[0], ys[0] + 40, 'ruler')];
     return { ctx, targets, rulers, measure: { a: len[0], b: len[1], revealA: [xs[0], xs[0] + len[0]], revealB: [xs[1] + targets[1].move[0], xs[1] + targets[1].move[0] + len[1]] } };
@@ -224,7 +243,8 @@ const DRAW = {
       const R = small ? 16 * (0.38 + 0.3 * (1 - k)) : 16 * (1.6 - 0.45 * (1 - k));
       const gap = small ? 4 + 4 * (1 - k) : 6 + 6 * (1 - k);
       const n = small ? 8 : 5;
-      const ring = r[i] + gap + R;
+      // never closer than the inducers allow: neighbours apart by at least 1.5 units, however small the target
+      const ring = Math.max(r[i] + gap + R, (R + 0.75) / Math.sin(Math.PI / n));
       for (let j = 0; j < n; j++) {
         const a = (j / n) * 2 * Math.PI + (small ? 0 : -Math.PI / 2);
         ctx.push(circ(centres[i] + ring * Math.cos(a), cy + ring * Math.sin(a), R, 'mid'));
@@ -246,7 +266,7 @@ const DRAW = {
     const L = [item.p.L[0], Math.max(2, Math.min(98, item.p.L[1] + adj * 100))];
     const dark = 50 - 42 * k;
     const light = 50 + 44 * k;
-    const shared = 50;
+    const shared = SHARED_L;
     const halves = [0, 1].map((i) => (i === item.p.darkSide ? dark : light));
     // the surrounds fade; the shared grey under them stays
     const stage = [{ k: 'rect', x: 0, y: 0, w: W, h: H, fill: hex(greyOf(shared)) }];
@@ -258,18 +278,23 @@ const DRAW = {
     // reveal: the two patches meet in the middle, on the one shared grey
     targets[0].move = [r1(W / 2 - s - xs[0]), 0];
     targets[1].move = [r1(W / 2 - xs[1]), 0];
-    return { stage, ctx, targets, rulers: [], measure: { a: L[0], b: L[1], greys: L.map(greyOf), revealA: [W / 2 - s, W / 2], revealB: [W / 2, W / 2 + s] } };
+    // a light frame round the two joined patches: neither can melt into the shared grey
+    const frame = { k: 'rect', x: W / 2 - s - 3, y: r1(y - 3), w: 2 * s + 6, h: s + 6, c: 'frame' };
+    return { stage, ctx, targets, rulers: [frame], measure: { a: L[0], b: L[1], greys: L.map(greyOf), revealA: [W / 2 - s, W / 2], revealB: [W / 2, W / 2 + s] } };
   },
   cw(item) {
-    const { rows, fan, phase } = item.p;
+    const { rows, tilt, phase } = item.p;
     const x0 = 16;
     const x1 = W - 16;
     const top = 22;
     const rowH = (H - 2 * top) / rows;
     const cx = W / 2;
     const mortar = 2.4;
-    // mortar line j (0..rows): its height as a straight line; with a fan, the rows grow from one side to the other
-    const yAt = (j, x) => H / 2 + (j - rows / 2) * rowH * (1 + fan * ((x - cx) / (x1 - x0)));
+    // mortar line j (0..rows) as a straight line; on a 'nee' wall the inner lines tilt, the outer two stay level
+    // line j tilts by tilt · sin(πj/rows), scaled so the steepest inner line has exactly `tilt`; 0 and rows stay level
+    const peak = Math.max(...Array.from({ length: rows + 1 }, (_, j) => Math.sin((Math.PI * j) / rows)));
+    const slope = (j) => Math.tan((tilt * Math.PI) / 180) * (Math.sin((Math.PI * j) / rows) / peak);
+    const yAt = (j, x) => H / 2 + (j - rows / 2) * rowH - slope(j) * (x - cx);
     const tw = 36;
     // each row shifted against the next: a third of a tile, back and forth (the wedges of the classic wall)
     const SHIFT = [0, 1 / 3, 2 / 3, 1 / 3];
@@ -292,14 +317,17 @@ const DRAW = {
     const yBot = Math.max(yAt(rows, x0), yAt(rows, x1)) + mortar / 2;
     const stage = [{ k: 'poly', fill: '#8a8a8a', pts: [[x0, yAt(0, x0) - mortar / 2], [x1, yAt(0, x1) - mortar / 2], [x1, yAt(rows, x1) + mortar / 2], [x0, yAt(rows, x0) + mortar / 2]].map(([x, y]) => [r1(x), r1(y)]) }];
     const slopes = [];
-    for (let j = 0; j <= rows; j++) slopes.push((yAt(j, x1) - yAt(j, x0)) / (x1 - x0));
+    for (const l of lines) slopes.push((l.y2 - l.y1) / (l.x2 - l.x1));
     return { stage, ctx, targets: [], rulers: lines, measure: { slopes, yTop, yBot, rows } };
   },
 };
 
-/** The largest angle (degrees) between two mortar lines of a café wall: 0 when they all run parallel. */
+/**
+ * The largest angle (degrees) between two mortar lines of a café wall, measured on the drawn lines (the
+ * rulers lie on them): 0 when they all run parallel.
+ */
 export function fanAngle(sc) {
-  const a = sc.measure.slopes.map((s) => (Math.atan(s) * 180) / Math.PI);
+  const a = sc.rulers.map((l) => (Math.atan((l.y2 - l.y1) / (l.x2 - l.x1)) * 180) / Math.PI);
   return Math.max(...a) - Math.min(...a);
 }
 

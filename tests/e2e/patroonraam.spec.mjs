@@ -52,14 +52,14 @@ test('patroonraam: the right answer drops in, the rules in words; a reload keeps
   await expect(page.locator('#grid .pr-missing svg')).toHaveCount(1);
   await expect(right).toHaveClass(/right/);
   await expect(page.locator('#ruleList li').first()).toContainText(/^(Vorm|Aantal|Richting|Kleur):/);
-  await expect(page.locator('#fact')).toHaveText('Deze puzzel had 1 regel tegelijk.');
-  await expect(page.locator('#status')).toContainText('Goed: 1 van 1 op dit niveau');
+  await expect(page.locator('#fact')).toHaveText('Deze puzzel had één regel.');
+  await expect(page.locator('#status')).toContainText('Goed! Op dit niveau: 1 van 1 goed');
   await expect(page.locator('.pr-opt:disabled')).toHaveCount(4);
   await page.reload();
   await expect(page.locator('#verdict')).toHaveText('Goed!');
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveClass(/right/);
   // a reload counts nothing twice
-  await expect(page.locator('#status')).toContainText('Goed: 1 van 1 op dit niveau');
+  await expect(page.locator('#status')).toContainText('Goed! Op dit niveau: 1 van 1 goed');
 });
 
 test('patroonraam: a wrong answer shows the right one; hints name a property, then strike an option', async ({ page }) => {
@@ -82,7 +82,10 @@ test('patroonraam: a wrong answer shows the right one; hints name a property, th
   await expect(page.locator(`.pr-opt[data-i="${wrong}"]`)).toHaveClass(/wrong/);
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveClass(/right/);
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveAttribute('aria-label', /het goede antwoord/);
-  await expect(page.locator('#status')).toContainText('Goed: 0 van 1 op dit niveau');
+  await expect(page.locator('#status')).toHaveText(new RegExp(`^Net niet\\. Het goede antwoord is ${'ABCD'[p.answerIndex]}\\. Op dit niveau: 0 van 1 goed`));
+  // a wrong answer is never told in the colour of a right one
+  const colour = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
+  expect(await colour('#status')).toBe(await colour('#verdict'));
 });
 
 test('patroonraam: the next puzzle comes in place, at the same level, with its own address', async ({ page }) => {
@@ -109,13 +112,18 @@ test('patroonraam: keys pick (1-4, A-D) and Enter gives; the clock turns on and 
   const p = makePuzzle('e2ep0004', 'makkelijk');
   await open(page, 'e2ep0004');
   await page.locator('body').click({ position: { x: 2, y: 2 } });
+  // a key picks with the focus anywhere (here on Hint): the option takes the focus, so Enter gives it
+  await page.locator('#hintBtn').focus();
   await page.keyboard.press('B');
   await expect(page.locator('.pr-opt[data-i="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pr-opt[data-i="1"]')).toBeFocused();
+  await expect(page.locator('#status')).toHaveText('Druk op Enter om B te kiezen.');
   await page.keyboard.press(String(p.answerIndex + 1));
   await expect(page.locator(`.pr-opt[data-i="${p.answerIndex}"]`)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#pickBtn')).toHaveText(`Kies ${'ABCD'[p.answerIndex]}`);
   await page.keyboard.press('Enter');
   await expect(page.locator('#verdict')).toHaveText('Goed!');
+  await expect(page.locator('#status')).not.toContainText('Hint');
   await expect(page.locator('#timer')).toBeHidden();
   await page.locator('#clockBtn').click();
   await expect(page.locator('#clockBtn')).toHaveAttribute('aria-pressed', 'true');
@@ -135,7 +143,9 @@ test('patroonraam: Normaal and Moeilijk belong to the full version; with it, six
   await page.locator(`.pr-opt[data-i="${p.answerIndex}"]`).click();
   await page.locator('#pickBtn').click();
   await expect(page.locator('#fact')).toHaveText('Deze puzzel had 3 regels tegelijk.');
-  await expect(page.locator('#ruleList li')).toHaveCount(p.rules.filter((r) => r.kind !== 'const').length + 1);
+  // one line per rule, and one for what stays the same (a direction that never turns is not named)
+  const still = p.rules.some((r) => r.kind === 'const' && !(r.attr === 'rot' && !p.pointed));
+  await expect(page.locator('#ruleList li')).toHaveCount(p.rules.filter((r) => r.kind !== 'const').length + (still ? 1 : 0));
 });
 
 test('patroonraam: in English', async ({ page }) => {
@@ -150,6 +160,54 @@ test('patroonraam: in English', async ({ page }) => {
   await page.locator('#pickBtn').click();
   await expect(page.locator('#verdict')).toHaveText('Right!');
   await expect(page.locator('#ruleList li').first()).toContainText(/^(Shape|Number|Direction|Colour):/);
-  await expect(page.locator('#fact')).toHaveText('This puzzle had 1 rule at once.');
+  await expect(page.locator('#fact')).toHaveText('This puzzle had one rule.');
   await expect(page.locator('#nextBtn')).toHaveText('Next puzzle');
+});
+
+test('patroonraam: on a phone the answered grid keeps its size; the verdict in view; one way on; Enter on a link is no answer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fullVersion(page);
+  const p = makePuzzle('e2ep0008', 'moeilijk');
+  await open(page, 'e2ep0008', 'moeilijk');
+  const before = (await page.locator('#grid .pr-cell').first().boundingBox()).width;
+  // Enter on the back link follows the link, it does not give the picked option
+  await page.locator(`.pr-opt[data-i="${p.answerIndex}"]`).click();
+  await page.locator('.kl-back').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/puzzels\/$/);
+  await open(page, 'e2ep0008', 'moeilijk');
+  await expect(page.locator('#verdict')).toBeHidden();
+  await page.locator(`.pr-opt[data-i="${p.answerIndex}"]`).click();
+  await page.locator('#pickBtn').click();
+  await expect(page.locator('#verdict')).toBeInViewport({ ratio: 1 });
+  // the verdict at the panel's bottom edge, with as much of the grid as fits above it: two rows or more
+  await page.waitForTimeout(600);
+  const panel = await page.locator('#panel').boundingBox();
+  const rows = await page.locator('#grid .pr-cell').evaluateAll((els, top) => els.filter((e) => e.getBoundingClientRect().top >= top - 1).length, panel.y);
+  expect(rows).toBeGreaterThanOrEqual(6);
+  const after = (await page.locator('#grid .pr-cell').first().boundingBox()).width;
+  expect(after).toBeGreaterThanOrEqual(64);
+  expect(Math.abs(after - before)).toBeLessThan(2);
+  // the result card's button is the one way on; the question is no longer shown
+  await expect(page.locator('#nextBtn')).toBeVisible();
+  await expect(page.locator('#more')).toBeHidden();
+  await expect(page.locator('#question')).toHaveCSS('position', 'absolute');
+});
+
+test('patroonraam: a phone on its side: the result beside the grid, the verdict and Volgende puzzel in view', async ({ page }) => {
+  await page.setViewportSize({ width: 780, height: 360 });
+  await fullVersion(page);
+  const p = makePuzzle('e2ep0009', 'moeilijk');
+  await open(page, 'e2ep0009', 'moeilijk');
+  await page.locator(`.pr-opt[data-i="${(p.answerIndex + 1) % 6}"]`).click();
+  await page.locator('#pickBtn').click();
+  await expect(page.locator('#verdict')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#nextBtn')).toBeInViewport({ ratio: 1 });
+  // and inside its column, not cut at the panel's edge
+  await page.waitForTimeout(600);
+  const side = await page.locator('#side').boundingBox();
+  const next = await page.locator('#nextBtn').boundingBox();
+  expect(next.y + next.height).toBeLessThanOrEqual(side.y + side.height);
+  // the grid stays put beside it
+  await expect(page.locator('#grid .pr-missing')).toBeInViewport();
 });

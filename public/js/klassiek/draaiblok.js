@@ -1,6 +1,6 @@
-// Draaiblok (flag 'draaiblok'; Mark, mail 29 Dec 2026): two figures of blocks, the right one turned. Is it the
+// Draaiblok (flag 'draaiblok'; Mark, mail 29 Dec 2026): two figures of blocks, the second one turned. Is it the
 // same figure, or its mirror image? Our own generator of figures in the classic manner of the mental-rotation
-// task (Shepard & Metzler 1971: a chain of cubes in straight arms with right-angle bends, drawn in perspective):
+// task (Shepard & Metzler 1971: a chain of cubes in straight arms with right-angle bends; drawn here orthographically):
 // no figure set of anyone else is used, every figure is made here from the seed.
 //
 // Why there is always exactly one right answer: every figure is chiral. No proper rotation maps it onto its
@@ -131,8 +131,8 @@ export function angleBetween(a, b) {
 export const VIEW = mul(axisAngle([1, 0, 0], 24), axisAngle([0, 1, 0], -32));
 /** A mirror in the picture itself (left becomes right), in world coordinates: VIEWᵀ · diag(−1, 1, 1) · VIEW. */
 export const SCREEN_MIRROR = mul(transpose(VIEW), mul(MIRROR, VIEW));
-/** The same with top and bottom swapped (the figures one above the other): VIEWᵀ · diag(1, −1, 1) · VIEW. */
-export const SCREEN_MIRROR_Y = mul(transpose(VIEW), mul([[1, 0, 0], [0, -1, 0], [0, 0, 1]], VIEW));
+/** Top and bottom swapped in the picture, VIEWᵀ · diag(1, −1, 1) · VIEW: a mirror pose no item may come close to. */
+export const SCREEN_FLIP_Y = mul(transpose(VIEW), mul([[1, 0, 0], [0, -1, 0], [0, 0, 1]], VIEW));
 
 // ---------- figures ----------
 
@@ -167,6 +167,17 @@ export function canon(cubes) {
 export const mirrored = (cubes) => cubes.map((c) => apply(MIRROR, c));
 /** True when no rotation turns the figure into its own mirror image. */
 export const isChiral = (cubes) => canon(cubes) !== canon(mirrored(cubes));
+
+/**
+ * The proper rotations (of the 24) that map the figure onto itself: only the identity for an asymmetric figure.
+ * A figure with a turn of its own (a 2-fold symmetry) looks the same in two poses, so a turn that seems big could
+ * be small; such figures are not used.
+ */
+export function symmetries(cubes) {
+  const norm = (pts) => { const m = [0, 1, 2].map((j) => Math.min(...pts.map((p) => p[j]))); return pts.map((p) => key(p.map((v, j) => v - m[j]))).sort().join(';'); };
+  const self = norm(cubes);
+  return ROTATIONS.filter((r) => norm(cubes.map((c) => apply(r, c))) === self);
+}
 
 /** True when every cube is new and only neighbours along the chain touch face to face (no loop, no clump). */
 export function selfAvoiding(cubes) {
@@ -214,7 +225,7 @@ export function makeFigure(rng, level) {
       dirs.push(rng.pick(AXES.filter((d) => d[0] * prev[0] + d[1] * prev[1] + d[2] * prev[2] === 0)));
     }
     const cubes = chain(dirs, lens);
-    if (!selfAvoiding(cubes) || axesUsed(cubes).size !== 3 || !isChiral(cubes)) continue;
+    if (!selfAvoiding(cubes) || axesUsed(cubes).size !== 3 || !isChiral(cubes) || symmetries(cubes).length !== 1) continue;
     return { cubes, dirs, lens };
   }
   throw new Error('draaiblok: no figure');
@@ -331,12 +342,14 @@ export { ANSWERS };
  * rotation: start = turn · base), axis, angle (degrees), end (the right figure's orientation after the reveal:
  * the left one's for "same", its mirror in the picture for "mirror") }.
  */
-export function makeItem(seed, level, index = 0, want = null) {
+export function makeItem(seed, level, index = 0, want = null, used = new Set()) {
   const lv = SHAPE[level] ? level : 'makkelijk';
   const sh = SHAPE[lv];
   const rng = makeRng(`draaiblok:${lv}:${seed}:${index}`);
   for (let tries = 0; tries < 400; tries++) {
     const { cubes } = makeFigure(rng, lv);
+    // never the same figure (or its mirror image) twice in one series
+    if (used.has(canon(cubes)) || used.has(canon(mirrored(cubes)))) continue;
     const answer = want ?? rng.pick(ANSWERS);
     const right = answer === 'same' ? cubes.map((c) => c.slice()) : mirrored(cubes);
     const base = rng.pick(ROTATIONS);
@@ -353,20 +366,29 @@ export function makeItem(seed, level, index = 0, want = null) {
     }
     const sign = rng.int(2) ? 1 : -1;
     const turn = axisAngle(axis, sign * angle);
-    const start = mul(turn, base);
-    if (!readable(cubes, base) || !readable(right, start)) continue;
-    // "mirror": the right figure ends as the left one's mirror image in the picture (a dashed line between them)
-    return { level: lv, index, cubes, right, answer, base, start, turn, axis, angle, end: endPose({ answer, base }) };
+    // the pose is judged for both answers before the answer counts, so no check can favour one answer: both
+    // figures must read clearly from where they would start, and the mirror image must not start close to a plain
+    // top-bottom flip of the example (a turn of nearly 180° along the line of sight would be one)
+    const ends = { same: endPose({ answer: 'same', base }), mirror: endPose({ answer: 'mirror', base }) };
+    const starts = { same: mul(turn, ends.same), mirror: mul(turn, ends.mirror) };
+    if (!readable(cubes, base) || !readable(cubes, starts.same) || !readable(mirrored(cubes), starts.mirror)) continue;
+    if (angleBetween(starts.mirror, mul(SCREEN_FLIP_Y, mul(base, MIRROR))) < MIN_TURN) continue;
+    const end = ends[answer];
+    const start = starts[answer];
+    return { level: lv, index, cubes, right, answer, base, start, turn, axis, angle, end };
   }
   throw new Error('draaiblok: no item');
 }
 
+/** The least turn between the start of the right figure and any pose that would give the answer away (degrees). */
+export const MIN_TURN = 40;
+
 /**
  * The right figure's orientation after the reveal: the example's own for "same"; for "mirror" the example's
- * mirror image in the picture, across an upright line (figures side by side) or, `stacked`, across a level one.
+ * mirror image in the picture, across an upright line (left and right swapped).
  */
-export function endPose({ answer, base }, stacked = false) {
-  return answer === 'same' ? base : mul(stacked ? SCREEN_MIRROR_Y : SCREEN_MIRROR, mul(base, MIRROR));
+export function endPose({ answer, base }) {
+  return answer === 'same' ? base : mul(SCREEN_MIRROR, mul(base, MIRROR));
 }
 
 /**
@@ -377,7 +399,13 @@ export function makeSeries(seed, level) {
   const rng = makeRng(`draaiblok-series:${level}:${seed}`);
   const same = 2 + rng.int(SERIES - 3); // 2 … SERIES-2
   const answers = rng.shuffle(Array.from({ length: SERIES }, (_, i) => (i < same ? 'same' : 'mirror')));
-  return answers.map((a, i) => makeItem(seed, level, i, a));
+  const used = new Set();
+  return answers.map((a, i) => {
+    const it = makeItem(seed, level, i, a, used);
+    used.add(canon(it.cubes));
+    used.add(canon(mirrored(it.cubes)));
+    return it;
+  });
 }
 
 /** Whether `choice` ('same' | 'mirror') is right for `item`, from the figures themselves (not the stored key). */
