@@ -2140,6 +2140,68 @@ please. Daarna mogen beide live."
   the e2e test the two hints on Moeilijk and a riddle played in German, French and Spanish; `talen.spec.mjs` reads
   Raadsel (open and answered) in all three for left-over Dutch or English and for overflow.
 
+## Kijken: Schijn, Patroonraam and Draaiblok (29 Dec 2026)
+
+Mark's mail of 29 Dec 2026: he likes puzzles of visual perception for Cortibo, and an optional "what area to
+train". The proposal of the same day (research, law, open sources, defaults) asked first: design the first three
+and put them on a preview (default yes). These are those three, each behind its own flag (`schijn`, `patroonraam`,
+`draaiblok`, `preview`), with a new home section **Kijken** (question 2, default yes) for Schijn and Draaiblok;
+Patroonraam stands in Logica. The Oefenplan (question 3) comes after this slice.
+
+Mark's answer of 29 Dec 2026 13:06 CET: "Jazeker. En waar het kan, beroepen op open standaarden en bewezen
+methodiek. Progress bijhouden optioneel." So each game rests on a published paradigm and says so on the page in one
+line with its citation (the method, never its items), and keeping progress is the player's choice.
+
+What they share (`public/js/klassiek/kijken.js`):
+
+- **No clock unless asked.** The timer is hidden; the clock button (`#clockBtn`, kept per game on the device) shows
+  it. The end lines name no time without it.
+- **Progress only when asked, and only on the device.** The switch "Voortgang" (`progressSwitch`, one for the three
+  games) is off by default; on, the tally (right of all and the longest run, per level) and Schijn's last settings
+  are kept in this device's storage; off forgets them at once. Nothing is ever sent.
+- **Words about the puzzle and the player's own play only.** No IQ, no brain age, no "train je brein", no
+  comparison with other players (proposal, "Claims"; the unit tests look for such words). Schijn's Schuif states
+  how far the player's own setting was from equal; Patroonraam says how many rules a puzzle had.
+- **Calm motion.** Reveals are single slow transitions; under reduced motion the end state at once. Flash scans
+  (the cortibo-prod-flash tools, 390 px, light and dark) stay at 3 flashes a second or fewer.
+- **Free and full as everywhere:** Makkelijk free and endless, Normaal and Moeilijk with the full version.
+- **Concepts only:** our own generators and drawings; no item sets (ICAR, MaRs and similar are not licensed for
+  this), no code from illusion libraries, and no other app's puzzles, art or names. No raster illustrations were
+  needed: every figure is drawn in SVG by our own code.
+
+The methods, named on each page after an answer (full citations in each game's note, "Methode en bronnen"):
+
+- Schijn: the classic figures of perception research: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener,
+  1901), the café wall (Gregory & Heard, 1979), simultaneous contrast; strength set as in Restle & Decker (1977) and
+  Roberts, Harris & Yates (2005).
+- Patroonraam: matrix reasoning with row rules (Raven, 1938; the rule kinds of Carpenter, Just & Shell, 1990:
+  constant in a row, a step along it, three values distributed). Our own generator; no Raven, ICAR or MaRs items.
+- Draaiblok: mental rotation (Shepard & Metzler, 1971), our own figures; the Ganis & Kievit (2015) stimuli are not
+  used, so no credit is owed.
+
+Each game's design, sources and the proof of "exactly one right answer":
+
+- **Schijn** ([docs/plans/kijken-schijn.md](plans/kijken-schijn.md)): Müller-Lyer, Ponzo, Ebbinghaus, the café
+  wall and simultaneous contrast, the geometry rebuilt from the papers. The true difference is exactly zero or at
+  least the level's threshold, and the unit tests measure the drawn figure itself over thousands of seeds.
+- **Patroonraam** ([docs/plans/kijken-patroonraam.md](plans/kijken-patroonraam.md)): row rules on shape, count,
+  direction and colour; a separate reader of every listed rule reading must find one value per property and
+  exactly one matching option.
+- **Draaiblok** ([docs/plans/kijken-draaiblok.md](plans/kijken-draaiblok.md)): chiral chains of cubes (no turn
+  maps a figure onto its mirror image, checked over the 24 cube turns), so "same" and "mirror" never coincide.
+
+Reviews (independent Opus and agy reviewers, scale 1–10, each round on the code and the running pages; the
+reviewers fuzzed the generators themselves):
+
+| Game | Round 1 (Opus / agy) | Last round (Opus / agy) | Biggest fixes between |
+|---|---|---|---|
+| Schijn | 6.5 / 8 | 8 / 8 (round 2) | Schuif's untouched slider counted as a result; Müller-Lyer wording; contrast in L* points; café wall outline gave the answer away |
+| Patroonraam | 7.5 / 7 | 8.5 / 8 (round 3) | readings the checker missed (\|a−b\|, direction sums, coupled properties); trivial multi-rule grids; verdict for screen readers |
+| Draaiblok | 6.5 / 7 | 8.5 / 8 (round 4) | the stated angle of mirror items; answer bias by angle and axis; symmetric figures; faces of one shade |
+
+The opt-in progress switch and the method lines came after Schijn's and Patroonraam's last review round (their
+unit and e2e tests cover them).
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

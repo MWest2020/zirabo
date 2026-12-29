@@ -50,13 +50,14 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#tileHoneybomb')).toContainText('Honeybomb');
   // sections (flag home-secties is 'preview': on here): Woorden, then Logica; no tile for a game not built
-  await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica', 'Klassiekers', 'Bordspellen']);
+  await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica', 'Kijken', 'Klassiekers', 'Bordspellen']);
   await expect(page.locator('[data-section="bordspellen"] .z-tile:visible')).toHaveCount(3); // dammen, schaak and backgammon (flags 'on')
   await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(5); // + kruiswoord, woordraden, groeiwoord (flags 'on')
-  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(7); // sudoku, sterren, trapjes, kluis, rekenpuzzel (flags 'on'), logigram, raadsel (flags 'on')
+  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(8); // sudoku, sterren, trapjes, kluis, rekenpuzzel, logigram, raadsel (flags 'on'), patroonraam ('preview': on here)
+  await expect(page.locator('[data-section="kijken"] .z-tile:visible')).toHaveCount(2); // schijn, draaiblok ('preview': on here)
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
-  // the endless games in Klassiekers have no puzzle of the day, so no badge
-  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('[data-section]:not([data-section="klassiekers"], [data-section="bordspellen"]) .z-tile:visible').count());
+  // the endless games (Klassiekers, Bordspellen, Kijken, Patroonraam) have no puzzle of the day, so no badge
+  await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('[data-section]:not([data-section="klassiekers"], [data-section="bordspellen"], [data-section="kijken"]) .z-tile:visible:not([data-game="patroonraam"])').count());
   const text = await page.locator('body').innerText();
   for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /Volledige versie/]) expect(text).not.toMatch(w);
   // two tiles a row on a phone, never sideways scroll

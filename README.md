@@ -238,6 +238,27 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   gentle hints (the sentence to read again, one wrong answer out). Riddles `public/js/klassiek/raadsel-data.js`, pick
   `raadsel.js`, page `raadsel-app.js`: [docs/design.md](docs/design.md#raadsel-25-dec-2026).
 
+- **Kijken** (EN *Seeing*; Mark, mail 29 Dec 2026: visual-perception puzzles of our own; flags `schijn`,
+  `patroonraam`, `draaiblok` = `"preview"` since 29 Dec 2026: previews and localhost only). Calm and untimed unless
+  the player turns the clock on (`kijken.js`), a tally kept on the device only, no IQ, no brain age, no comparison
+  with other players. Makkelijk free and endless, Normaal and Moeilijk in the full version.
+  [docs/design.md](docs/design.md#kijken-schijn-patroonraam-and-draaiblok-29-dec-2026).
+  - **Schijn** (EN *Illusion*, section **Kijken**, `/klassiek/schijn/`): classic static illusions (Müller-Lyer,
+    Ponzo, Ebbinghaus, the café wall, simultaneous contrast) from our own generators, the maths rebuilt from the
+    papers. *Kies*: which is longer, bigger, lighter, are they parallel; then the surroundings fade and the parts
+    meet. *Schuif*: set one part until it looks equal and see how far off that was, a fact about your own eyes.
+    Generator `public/js/klassiek/schijn.js`, page `schijn-app.js`, note
+    [docs/plans/kijken-schijn.md](docs/plans/kijken-schijn.md).
+  - **Patroonraam** (EN *Patterns*, section **Logica**, `/klassiek/patroonraam/`): a 3 × 3 grid of shapes whose
+    shape, count, direction and colour follow row rules; which square fills the gap? 1, 2 or 3 rules per level,
+    4 or 6 options in a balanced design, the rules in a sentence each afterwards. Exactly one answer, checked by an
+    independent reader of every plausible rule. Generator `public/js/klassiek/patroonraam.js`, page
+    `patroonraam-app.js`, note [docs/plans/kijken-patroonraam.md](docs/plans/kijken-patroonraam.md).
+  - **Draaiblok** (EN *Turnblock*, section **Kijken**, `/klassiek/draaiblok/`): two figures of cubes; is the right
+    one the same figure turned, or its mirror image? Our own chiral figures (never equal to their mirror under any
+    turn), a calm turn back afterwards, then drag the figure yourself. Generator `public/js/klassiek/draaiblok.js`,
+    page `draaiblok-app.js`, note [docs/plans/kijken-draaiblok.md](docs/plans/kijken-draaiblok.md).
+
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
   promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,

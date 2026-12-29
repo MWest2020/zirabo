@@ -39,6 +39,9 @@ const PAGES = [
   ['woordzoeker', '/klassiek/woordzoeker/?niveau=klein&nr=layout01'],
   // Raadsel's riddles in every language since 28 Dec 2026
   ['raadsel', '/klassiek/raadsel/?niveau=makkelijk&nr=layout01'],
+  ['schijn', '/klassiek/schijn/?niveau=makkelijk&nr=layout01'],
+  ['patroonraam', '/klassiek/patroonraam/?niveau=makkelijk&nr=layout01'],
+  ['draaiblok', '/klassiek/draaiblok/?niveau=makkelijk&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 const WORD_GAMES = ['honeybomb', 'logigram'];

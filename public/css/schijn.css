@@ -1,0 +1,91 @@
+/* ---------- Schijn (flag 'schijn'; schijn.js, schijn-app.js) ----------
+   The figure stands on its own calm paper in the play panel, as large as the panel allows (it scales: one
+   drawing of 320 x 220). Lines and circles in the page's ink, the quieter circles in the strong line colour;
+   the café wall and the contrast patches in their own fixed greys. The reveal is one slow fade of the
+   surroundings and one slow move of the two parts, then the measuring lines; nothing repeats, nothing blinks,
+   and under reduced motion the end state comes at once. */
+.kl[data-game="schijn"] .kl-panel { align-items: stretch; width: min(100%, 720px); height: 100%; max-height: 100%; }
+/* a short screen: the card scrolls inside itself, never over the buttons under it */
+.sj-card { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sj-head { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.sj-step { flex: none; min-width: 2.6em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.sj-stage { display: block; flex: 0 1 auto; width: 100%; max-height: 100%; aspect-ratio: 320 / 220; min-height: 120px; margin-top: auto; border-radius: var(--z-radius); background: var(--sj-paper); }
+/* the slider and the words after the answer: their room is kept from the start, so the figure never jumps */
+/* the figure and the foot stand together in the middle of the card */
+.sj-foot { display: grid; align-content: start; gap: 8px; min-height: 10.5em; margin-bottom: auto; }
+.sj-card { --sj-paper: color-mix(in srgb, var(--z-surface-2) 45%, var(--z-surface)); }
+.sj-paper { fill: var(--sj-paper); }
+.sj-stage line { fill: none; }
+.sj-ink { stroke: var(--z-ink); stroke-width: 3.2; stroke-linecap: butt; }
+.sj-ctx .sj-ink { stroke-linecap: round; }
+circle.sj-ink { fill: var(--z-ink); stroke: none; }
+circle.sj-mid { fill: var(--z-line-strong); stroke: none; }
+.sj-ruler { stroke: var(--accent-ink); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.sj-frame { fill: none; stroke: #e6e6e6; stroke-width: 2; }
+.sj-stage[data-family="cw"] .sj-ruler { stroke: #111111; stroke-width: 2.2; stroke-dasharray: none; }
+
+/* the reveal: the end state */
+.sj-rulers { opacity: 0; }
+.sj-stage[data-revealed] .sj-ctx { opacity: 0; }
+.sj-stage[data-revealed][data-family="cw"] .sj-ctx { opacity: .22; }
+.sj-stage[data-revealed] .sj-rulers { opacity: 1; }
+/* and the way there, once: the surroundings fade (0.7 s), the parts move together (0.8 s), the rulers come */
+@media (prefers-reduced-motion: no-preference) {
+  .sj-stage[data-animate] .sj-ctx { transition: opacity 700ms ease; }
+  .sj-stage[data-animate] .sj-tgt { transition: transform 800ms ease-in-out 500ms; }
+  .sj-stage[data-animate] .sj-rulers { transition: opacity 500ms ease 1200ms; }
+}
+
+/* Schuif: the slider between a smaller and a larger step */
+.sj-slide { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.sj-slide[hidden] { display: none; }
+.sj-nudge { min-width: var(--z-tap); width: var(--z-tap); height: var(--z-tap); padding: 0; font-size: 1.4rem; font-weight: 700; }
+#slider { width: 100%; height: var(--z-tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+#slider:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; border-radius: var(--z-radius-s); }
+
+/* Klaar before the slider moved: quiet, and a tap says why (the start is the page's, not the player's) */
+#doneBtn[aria-disabled="true"] { opacity: .55; }
+.sj-hint { margin: 0; color: var(--z-ink-soft); font-size: 15px; line-height: 1.35; text-align: center; }
+.sj-hint[hidden] { display: none; }
+
+/* after the answer: the verdict, the truth, the figure's name */
+.sj-result { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--z-radius); background: var(--z-surface-2); }
+.sj-result[hidden] { display: none; }
+.sj-verdict { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+.sj-verdict[data-right="true"] { color: var(--z-good); }
+.sj-truth { margin: 0; font-size: 16px; line-height: 1.4; }
+.sj-name { margin: 0; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
+.sj-tally { margin: 0; font-size: 15px; font-weight: 650; }
+.sj-tally[hidden] { display: none; }
+/* the method and where it comes from: once the figure is answered, in the result card */
+.sj-result .kl-method { margin: 2px 0 0; color: var(--z-ink-soft); font-size: 15px; font-style: italic; line-height: 1.4; }
+
+/* the answers at the foot: one row, each as wide as the others */
+.kl[data-game="schijn"] > .sj-answers .kl-btn { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: normal; line-height: 1.15; }
+.sj-short { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .kl[data-game="schijn"] > .sj-answers .sj-long { display: none; }
+  .kl[data-game="schijn"] > .sj-answers .sj-short { display: inline; font-size: 1.35rem; }
+  .kl[data-game="schijn"] > .sj-answers .kl-btn { padding: 0 2px; }
+  .sj-head { font-size: 15px; }
+  /* after the answer: the figure and the words side by side, so the figure keeps its size */
+  .sj-foot { min-height: 0; }
+  .sj-card:has(.sj-result:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 12px; }
+  .sj-card:has(.sj-result:not([hidden])) > .sj-head { grid-column: 1 / -1; }
+  .sj-card:has(.sj-result:not([hidden])) > .sj-stage { align-self: center; max-height: 100%; }
+  .sj-card:has(.sj-result:not([hidden])) > .sj-foot { align-self: center; max-height: 100%; overflow-y: auto; }
+}
+/* the verdict and the truth stand in the card; the status line under the panel says them to a screen reader */
+.kl[data-game="schijn"] > .kl-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kl[data-game="schijn"] .sj-clock button { min-width: 44px; padding: 0 8px; }
+.kl[data-game="schijn"] .sj-clock .kl-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+@media (max-height: 700px) and (max-width: 959px) {
+  .sj-head { font-size: 16px; }
+  .sj-result { padding: 8px 10px; }
+  .sj-truth { font-size: 15px; }
+  .sj-stage { min-height: 110px; }
+  .sj-foot { min-height: 0; }
+}
+/* a tall phone: the words take more lines */
+@media (max-width: 480px) and (min-height: 760px) { .sj-foot { min-height: 14em; } }

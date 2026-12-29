@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Draaiblok · Cortibo</title>
+  <meta name="description" content="Twee figuren van blokjes: is de tweede dezelfde, alleen gedraaid, of zijn spiegelbeeld?">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <link rel="stylesheet" href="/css/draaiblok.css">
+  <script type="module" src="/js/klassiek/draaiblok-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="draaiblok">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#draaiblok"/></svg>
+      <h1>Draaiblok</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd" hidden>0:00</span>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Niveau" id="levels"></div>
+      <div class="kw-lang" role="group" aria-label="Klok en voortgang">
+        <button type="button" class="kl-btn" id="clockBtn" aria-pressed="false" data-icon="clock">Klok</button>
+        <button type="button" class="kl-btn" id="progressBtn" data-icon="progress" aria-pressed="false">Voortgang</button>
+      </div>
+    </div>
+    <p class="kl-meta" id="meta"></p>
+    <p class="st-rules" id="rules">Twee figuren van blokjes. Is de tweede dezelfde figuur, alleen gedraaid, of is hij gespiegeld?</p>
+    <main>
+      <div class="kl-panel">
+        <ol class="db-dots" id="dots" aria-label="Figuren in deze reeks"></ol>
+        <div class="db-stage" id="stage">
+          <figure class="db-fig">
+            <svg class="db-svg" id="figLeft" role="img" aria-label="Het voorbeeld"></svg>
+            <figcaption>Voorbeeld</figcaption>
+          </figure>
+          <div class="db-mirror" aria-hidden="true"></div>
+          <figure class="db-fig">
+            <svg class="db-svg" id="figRight" role="img" aria-label="De gedraaide figuur"></svg>
+            <figcaption id="rightCap">Gedraaid</figcaption>
+          </figure>
+        </div>
+        <p class="db-q" id="question" aria-live="polite">Dezelfde figuur, alleen gedraaid? Of gespiegeld?</p>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <div class="sd-tools db-tools" id="tools">
+      <button type="button" class="kl-btn db-answer" id="sameBtn">Zelfde</button>
+      <button type="button" class="kl-btn db-answer" id="mirrorBtn">Gespiegeld</button>
+      <button type="button" class="kl-btn" id="resetBtn" hidden>Terugzetten</button>
+      <button type="button" class="kl-btn kl-primary" id="nextBtn" hidden>Volgende</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Draaiblok heeft JavaScript nodig.</p></noscript>
+</body>
+</html>
