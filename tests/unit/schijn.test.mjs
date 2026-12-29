@@ -19,11 +19,11 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 const N = 1500;
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 
-test('schijn: levels, modes, the flag on previews only, the page and its styles', () => {
+test('schijn: levels, modes, the flag (on since 29 Dec 2026), the page and its styles', () => {
   assert.deepEqual(SCHIJN_LEVELS, ['makkelijk', 'normaal', 'moeilijk']);
   assert.deepEqual(MODES, ['kies', 'schuif']);
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.schijn, 'preview');
+  assert.equal(cfg.platform.flags.schijn, 'on'); // Mark, mail 29 Dec 2026 18:29 CET: 'Please live asap and stores'
   const html = read('public/klassiek/schijn/index.html');
   assert.match(html, /<link rel="stylesheet" href="\/css\/kiss\.css">\n {2}<link rel="stylesheet" href="\/css\/schijn\.css">/);
   assert.match(html, /<span class="kl-timer" id="timer" role="timer" aria-label="Tijd" hidden>/);
