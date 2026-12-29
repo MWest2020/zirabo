@@ -6,11 +6,11 @@ Cortibo: Rätsel & Spiele
 
 ## Short description
 
-Siebzehn ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
+Achtzehn ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
 
 ## Full description
 
-Cortibo: siebzehn ruhige Rätsel und Spiele in einer App, auf Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
+Cortibo: achtzehn ruhige Rätsel und Spiele in einer App, auf Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
 Wörter. Wortsuche: ein Thema, Wörter in acht Richtungen; in den Größen Klein und Mittel ergeben die übrigen
 Buchstaben ein Lösungswort. Kreuzworträtsel: mit unseren eigenen Fragen. Wörterraten: Errate das Wort in sechs Versuchen. Wortleiter: Jede Stufe hat die Buchstaben der Stufe darüber plus einen neuen, bis zu einem Wort mit sieben, acht oder neun Buchstaben.
@@ -20,6 +20,7 @@ Zeile, jeder Spalte und jeder Farbe, nie nebeneinander. Stufen: jede Ziffer einm
 Spalte; die Zeichen zeigen auf die kleinere Ziffer. Summenrätsel: Ziffern eintragen, bis jede Reihe ihre
 Summe ergibt, ohne doppelte Ziffer in einer Reihe. Tresor: Knacke einen Code aus Symbolen; jeder Versuch
 zeigt, ob ein Symbol an der richtigen Stelle steht, woanders im Code vorkommt oder gar nicht.
+Rätselgeschichte: echte Rätsel mit einem Aha-Moment; wähle die richtige Antwort und lies danach, warum.
 
 Klassiker. Umfüllen: Gieße die Farben um, bis jedes Röhrchen nur eine Farbe hat. Verdoppeln: Schiebe die
 Plättchen; zwei gleiche werden eins. Kiesel: Fülle Reihen mit fallenden Vierergruppen. Puzzle: ein ruhiges
@@ -44,6 +45,6 @@ Von Westerweel Works.
 - Name: Cortibo: Rätsel & Spiele
 - Subtitle: Ruhige Rätsel ohne Werbung
 - Keywords: schach,sudoku,kakuro,dame,puzzle,logik,backgammon,codeknacker,schiebepuzzle,denkspiel
-- Promotional text: Siebzehn ruhige Rätsel und Spiele in einer App: Schach, Backgammon, Dame, Sudoku, Tresor und mehr. Ohne Werbung und ohne Konto.
+- Promotional text: Achtzehn ruhige Rätsel und Spiele in einer App: Schach, Backgammon, Dame, Sudoku, Tresor und mehr. Ohne Werbung und ohne Konto.
 - Purchase name: Vollversion
 - Purchase description: Jedes Level und das Archiv in jedem Spiel

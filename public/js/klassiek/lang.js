@@ -199,6 +199,18 @@ export const EN = {
   'Dagpuzzel Raadsel': 'Daily Riddle',
   'Volgend raadsel': 'Next riddle',
   'Kies': 'Choose',
+  'Lees het raadsel en kies een antwoord.': 'Read the riddle and pick an answer.',
+  'het goede antwoord': 'the right answer',
+  'jouw antwoord': 'your answer',
+  'valt af': 'ruled out',
+  'Kies {l}': 'Choose {l}',
+  'Hint: {text}': 'Hint: {text}',
+  'Hint: {l} valt af.': 'Hint: {l} is ruled out.',
+  'Hint: lees regel {n} nog eens goed.': 'Hint: read line {n} again carefully.',
+  'Tik {l} nog eens, of Kies {l}.': 'Tap {l} again, or Choose {l}.',
+  'Goed!': 'Right!',
+  'Net niet. Het goede antwoord is {l}.': 'Not quite. The right answer is {l}.',
+  'Goed: {right} van {all} · gespeeld op dit niveau: {played} van {total}.': 'Right: {right} of {all} · played at this level: {played} of {total}.',
   'Logigram': 'Logic Grid',
   'Logigram · Cortibo': 'Logic Grid · Cortibo',
   'Logigram heeft JavaScript nodig.': 'Logic Grid needs JavaScript.',
@@ -1004,9 +1016,10 @@ export const GAME_LANGS = Object.freeze({
   kruiswoord: ALL,
   woordraden: ALL,
   groeiwoord: ALL,
-  // the logic grid's clues and the riddles' stories are written in Dutch and English
+  // the logic grid's clues are written in Dutch and English
   logigram: ['nl', 'en'],
-  raadsel: ['nl', 'en'],
+  // the riddles in every language since 28 Dec 2026 (raadsel-data.js; first drafts by agy, reviewed)
+  raadsel: ALL,
 });
 
 /** Whether `game` plays in `l` (the page's language). */

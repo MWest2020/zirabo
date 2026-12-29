@@ -736,6 +736,18 @@ export default {
   'Dagpuzzel Raadsel': 'Défi du jour : Énigme',
   'Volgend raadsel': 'Énigme suivante',
   'Kies': 'Choisir',
+  'Lees het raadsel en kies een antwoord.': 'Lisez la devinette et choisissez une réponse.',
+  'het goede antwoord': 'la bonne réponse',
+  'jouw antwoord': 'votre réponse',
+  'valt af': 'écartée',
+  'Kies {l}': 'Choisir {l}',
+  'Hint: {text}': 'Indice : {text}',
+  'Hint: {l} valt af.': 'Indice : {l} est écartée.',
+  'Hint: lees regel {n} nog eens goed.': 'Indice : relisez bien la ligne {n}.',
+  'Tik {l} nog eens, of Kies {l}.': 'Touchez encore {l}, ou Choisir {l}.',
+  'Goed!': 'Bravo !',
+  'Net niet. Het goede antwoord is {l}.': 'Pas tout à fait. La bonne réponse est {l}.',
+  'Goed: {right} van {all} · gespeeld op dit niveau: {played} van {total}.': 'Bonnes réponses : {right} sur {all} · jouées à ce niveau : {played} sur {total}.',
   'Logigram': 'Logigramme',
   'Logigram · Cortibo': 'Logigramme · Cortibo',
   'Logigram heeft JavaScript nodig.': 'Le jeu Logigramme nécessite JavaScript.',
@@ -750,6 +762,7 @@ export default {
 };
 
 export const HOWTO = {
+  raadsel: ['Lisez bien : chaque devinette cache une astuce.', 'Choisissez la réponse qui explique tout.', 'Ensuite, lisez pourquoi.'],
   honeybomb: ['Balayez ou tapez des mots dans la ruche.', 'Le chrono tourne : plus vous allez vite, plus vous marquez de points.', 'Trouvez-les tous, ou touchez Terminer.'],
   woordzoeker: ['Trouvez les mots de la liste.', 'Glissez de la première à la dernière lettre.', 'Horizontal, vertical, diagonal ; en grand : à l’envers aussi.'],
   sudoku: ['Remplissez chaque case avec 1 à 9.', '1–9 une fois par ligne, colonne et bloc.', 'Le crayon : active ou coupe les notes.'],
