@@ -64,13 +64,16 @@ jobs:
             *webkit) b=webkit ;;
           esac
           npx playwright install --with-deps "$b"
-      - name: Smoke tests (the layout suite on its own server, the rest in fifths)
+      - name: Smoke tests (the layout suite in halves on their own servers, the rest in fifths)
         run: |
           fail=0
           p="${{ matrix.project }}"
-          echo "::group::$p layout"
-          PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$p-layout" npx playwright test --project="$p" tests/e2e/layout.spec.mjs --output="test-results/$p-layout" || fail=1
-          echo "::endgroup::"
+          # the layout suite in halves, each on a fresh dev server (WebKit lost the server near the end of one long run)
+          for half in 1 2; do
+            echo "::group::$p layout $half/2"
+            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$p-layout-$half" npx playwright test --project="$p" --shard="$half/2" tests/e2e/layout.spec.mjs --output="test-results/$p-layout-$half" || fail=1
+            echo "::endgroup::"
+          done
           rest=$(ls tests/e2e/*.spec.mjs | grep -v '/layout\.spec\.mjs$')
           for shard in 1 2 3 4 5; do
             echo "::group::$p $shard/5"
