@@ -65,6 +65,9 @@ jobs:
           esac
           npx playwright install --with-deps "$b"
       - name: Smoke tests (in fifths)
+        # more heap for the dev server's Node process (wrangler pages dev): it still ran out late in a fifth on WebKit
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           fail=0
           for shard in 1 2 3 4 5; do

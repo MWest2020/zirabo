@@ -1026,6 +1026,7 @@ export const EN = {
   'Figuur {i} van {n}': 'Figure {i} of {n}',
   'Sleep de tweede figuur, of gebruik de pijltjes, om hem zelf te draaien.': 'Drag the second figure, or use the arrow keys, to turn it yourself.',
   'Figuren bekijken': 'Look at the figures',
+  'Figuren in deze reeks': 'Figures in this series',
   '{what}. Sleep de figuur, of gebruik de pijltjes, om hem zelf te draaien.': '{what}. Drag the figure, or use the arrow keys, to turn it yourself.',
   'Dezelfde figuur': 'The same figure',
   'Het spiegelbeeld': 'The mirror image',

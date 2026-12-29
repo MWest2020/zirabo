@@ -164,19 +164,42 @@ export function chain(dirs, lens) {
   return out;
 }
 
-/** The figure's canonical form: the least of its 24 turned copies, each moved to the origin and sorted. */
+/**
+ * The cube set moved to the origin and written as one string: each cube a number (x · 1024 + y · 32 + z, the
+ * coordinates of a figure are 0 … 31 after the move), sorted. Two sets are the same up to a shift iff their
+ * strings are equal.
+ */
+function normal(pts) {
+  let mx = Infinity;
+  let my = Infinity;
+  let mz = Infinity;
+  for (const p of pts) { if (p[0] < mx) mx = p[0]; if (p[1] < my) my = p[1]; if (p[2] < mz) mz = p[2]; }
+  return pts.map((p) => (p[0] - mx) * 1024 + (p[1] - my) * 32 + (p[2] - mz)).sort((a, b) => a - b).join(',');
+}
+
+// a figure is asked for its form again and again while a series is made: kept per cube list
+const canonCache = new WeakMap();
+
+/** The figure's canonical form: the least of its 24 turned copies, each moved to the origin. */
 export function canon(cubes) {
+  const kept = canonCache.get(cubes);
+  if (kept) return kept;
   let best = null;
   for (const r of ROTATIONS) {
-    const pts = cubes.map((c) => apply(r, c));
-    const min = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i])));
-    const s = pts.map((p) => key(p.map((v, i) => v - min[i]))).sort().join(';');
+    const s = normal(cubes.map((c) => apply(r, c)));
     if (best === null || s < best) best = s;
   }
+  canonCache.set(cubes, best);
   return best;
 }
 
-export const mirrored = (cubes) => cubes.map((c) => apply(MIRROR, c));
+const mirrorCache = new WeakMap();
+/** The mirror image (x becomes −x); the same list for the same figure, so its form is worked out once. */
+export const mirrored = (cubes) => {
+  let m = mirrorCache.get(cubes);
+  if (!m) { m = cubes.map((c) => apply(MIRROR, c)); mirrorCache.set(cubes, m); }
+  return m;
+};
 /** True when no rotation turns the figure into its own mirror image. */
 export const isChiral = (cubes) => canon(cubes) !== canon(mirrored(cubes));
 
@@ -186,9 +209,8 @@ export const isChiral = (cubes) => canon(cubes) !== canon(mirrored(cubes));
  * be small; such figures are not used.
  */
 export function symmetries(cubes) {
-  const norm = (pts) => { const m = [0, 1, 2].map((j) => Math.min(...pts.map((p) => p[j]))); return pts.map((p) => key(p.map((v, j) => v - m[j]))).sort().join(';'); };
-  const self = norm(cubes);
-  return ROTATIONS.filter((r) => norm(cubes.map((c) => apply(r, c))) === self);
+  const self = normal(cubes);
+  return ROTATIONS.filter((r) => normal(cubes.map((c) => apply(r, c))) === self);
 }
 
 /** True when every cube is new and only neighbours along the chain touch face to face (no loop, no clump). */

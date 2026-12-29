@@ -16,6 +16,8 @@ import { clockSwitch, progressSwitch, progressOn, reducedMotion, tally } from '.
 const GAME = 'draaiblok';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const TURN_MS = 1200;
+/** The fastest a drag turns the figure (degrees a second). */
+const MAX_TURN_PER_S = 120;
 
 const st = {
   ctx: null,
@@ -86,6 +88,7 @@ function show(fresh) {
   setTurned(false);
   st.rot = done && !fresh ? end() : it.start;
   draw();
+  labelRight();
   dots();
   $('sameBtn').hidden = done;
   $('mirrorBtn').hidden = done;
@@ -114,6 +117,11 @@ function show(fresh) {
 function draw() {
   const it = item();
   paint($('figRight'), it.right, st.rot);
+}
+
+/** The right figure's words for a screen reader: once per item and once when it is answered, never per frame. */
+function labelRight() {
+  const it = item();
   $('figRight').setAttribute('aria-label', answered()
     ? msg('{what}. Sleep de figuur, of gebruik de pijltjes, om hem zelf te draaien.', { what: it.answer === 'same' ? msg('Dezelfde figuur') : msg('Het spiegelbeeld') })
     : msg('Een figuur van {n} blokjes, gedraaid. Is het dezelfde als het voorbeeld, of het spiegelbeeld?', { n: it.right.length }));
@@ -231,7 +239,11 @@ function finish() {
   const card = showEnd({ title: msg('Reeks klaar'), lines, kind: 'won', note });
   // there is no board here: the card steps aside to look at the last figures again; Uitslag brings it back
   const peek = card?.querySelector('#endPeek');
-  if (peek) peek.textContent = msg('Figuren bekijken');
+  if (peek) {
+    peek.textContent = msg('Figuren bekijken');
+    // the card steps aside: the last figure can be turned again, and the line under the panel says so
+    peek.addEventListener('click', () => status(msg('Sleep de tweede figuur, of gebruik de pijltjes, om hem zelf te draaien.')));
+  }
   // the method, named with its source (the classic task; our own figures)
   card?.append(h('p', { class: 'kl-method', id: 'method' }, msg('Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971). Eigen figuren.')));
   tallyLine();
@@ -276,9 +288,11 @@ function turnBy(dx, dy) {
 function bindDrag() {
   const fig = $('figRight');
   let last = null;
+  let lastT = 0;
   fig.addEventListener('pointerdown', (e) => {
     if (!answered()) return;
     last = [e.clientX, e.clientY];
+    lastT = performance.now();
     fig.setPointerCapture?.(e.pointerId);
     e.preventDefault();
   });
@@ -286,8 +300,12 @@ function bindDrag() {
     if (!last) return;
     const box = fig.getBoundingClientRect();
     const k = 200 / Math.max(120, box.width); // a drag across the figure turns it a little over half round
-    // at most 2° a step, so even a fast swipe turns the figure calmly (light and dark never sweep a spot quickly)
-    const cap = (d) => Math.max(-2, Math.min(2, d));
+    // at most 120° a second, however often the screen reports a move (60 or 120 times a second): even a fast
+    // swipe turns the figure calmly, so light and dark never sweep a spot quickly
+    const now = performance.now();
+    const most = (MAX_TURN_PER_S * Math.min(100, Math.max(0, now - lastT))) / 1000;
+    lastT = now;
+    const cap = (d) => Math.max(-most, Math.min(most, d));
     turnBy(cap((e.clientX - last[0]) * k), cap((e.clientY - last[1]) * k));
     last = [e.clientX, e.clientY];
   });
@@ -309,7 +327,8 @@ function bindDrag() {
 function bindKeys() {
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
-    if (e.ctrlKey || e.metaKey || e.altKey || $('app').dataset.done === 'true') return;
+    // the end card open: its own buttons; stepped aside ("Figuren bekijken"): N or Uitslag brings it back
+    if (e.ctrlKey || e.metaKey || e.altKey || $('endCard')) return;
     const k = e.key.toLowerCase();
     if (!answered()) {
       // 1 / Z (zelfde) / S (same); 2 / G (gespiegeld) / M (mirror)

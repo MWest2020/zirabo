@@ -11,7 +11,7 @@ import { makeRng } from '../../public/js/klassiek/rng.js';
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const close = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 const isRotation = (m) => close(D.det(m), 1, 1e-9) && D.mul(m, D.transpose(m)).every((r, i) => r.every((v, j) => close(v, i === j ? 1 : 0, 1e-9)));
-const N = Number(process.env.DRAAIBLOK_N) || 80; // series per level (6 items each)
+const N = Number(process.env.DRAAIBLOK_N) || 100; // series per level (6 items each)
 // one set of series per level, made once and shared by the tests below (making them is the slow part)
 const made = new Map();
 const seriesOf = (level) => {
@@ -160,10 +160,10 @@ test('draaiblok: the answer is not given away by the turn: per axis and per 20°
   const bins = new Map();
   let mirror = 0;
   let all = 0;
-  for (const level of ['normaal', 'moeilijk']) {
+  for (const level of D.DRAAIBLOK_LEVELS) {
     for (const series of seriesOf(level)) {
       for (const it of series) {
-        const ax = level === 'moeilijk' ? 'any' : [[0, 1, 0], D.VIEW[0], D.VIEW[2]].findIndex((a) => JSON.stringify(a) === JSON.stringify(it.axis));
+        const ax = level === 'moeilijk' ? 'any' : level === 'makkelijk' ? 'upright' : [[0, 1, 0], D.VIEW[0], D.VIEW[2]].findIndex((a) => JSON.stringify(a) === JSON.stringify(it.axis));
         const k = `${level} ${ax} ${Math.floor(it.angle / 20) * 20}`;
         const b = bins.get(k) ?? { m: 0, n: 0 };
         b.n += 1;

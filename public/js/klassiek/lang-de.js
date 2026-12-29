@@ -950,6 +950,7 @@ export default {
   'Klassieke figuren uit het onderzoek naar waarneming: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), de cafémuur (Gregory en Heard, 1979) en gelijktijdig contrast. Eigen tekeningen.': 'Klassische Figuren aus der Wahrnehmungsforschung: Müller-Lyer (1889), Ponzo (1911), Ebbinghaus (Titchener, 1901), die Cafémauer (Gregory und Heard, 1979) und der Simultankontrast. Eigene Zeichnungen.',
   'Matrixpuzzels met rijregels, zoals in het onderzoek naar redeneren (de regels volgens Carpenter, Just en Shell, 1990). Eigen generator, geen bestaande opgaven.': 'Matrixrätsel mit Reihenregeln, wie in der Forschung zum logischen Denken (die Regeln nach Carpenter, Just und Shell, 1990). Eigener Generator, keine vorhandenen Aufgaben.',
   'Mentale rotatie, zoals in het onderzoek van Shepard en Metzler (1971). Eigen figuren.': 'Mentale Rotation, wie in der Forschung von Shepard und Metzler (1971). Eigene Figuren.',
+  'Figuren in deze reeks': 'Figuren dieser Serie',
 };
 
 export const HOWTO = {

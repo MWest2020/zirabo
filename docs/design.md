@@ -2190,7 +2190,17 @@ Each game's design, sources and the proof of "exactly one right answer":
 - **Draaiblok** ([docs/plans/kijken-draaiblok.md](plans/kijken-draaiblok.md)): chiral chains of cubes (no turn
   maps a figure onto its mirror image, checked over the 24 cube turns), so "same" and "mirror" never coincide.
 
-Reviews (independent Opus and agy, scale 1–10): see the section's last lines, updated per round.
+Reviews (independent Opus and agy reviewers, scale 1–10, each round on the code and the running pages; the
+reviewers fuzzed the generators themselves):
+
+| Game | Round 1 (Opus / agy) | Last round (Opus / agy) | Biggest fixes between |
+|---|---|---|---|
+| Schijn | 6.5 / 8 | 8 / 8 (round 2) | Schuif's untouched slider counted as a result; Müller-Lyer wording; contrast in L* points; café wall outline gave the answer away |
+| Patroonraam | 7.5 / 7 | 8.5 / 8 (round 3) | readings the checker missed (\|a−b\|, direction sums, coupled properties); trivial multi-rule grids; verdict for screen readers |
+| Draaiblok | 6.5 / 7 | 8.5 / 8 (round 4) | the stated angle of mirror items; answer bias by angle and axis; symmetric figures; faces of one shade |
+
+The opt-in progress switch and the method lines came after Schijn's and Patroonraam's last review round (their
+unit and e2e tests cover them).
 
 ## Focus: only the game while it is played (22 Dec 2026)
 

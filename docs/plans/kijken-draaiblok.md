@@ -13,10 +13,11 @@ figure turned in space. Is it the same figure, only turned, or its mirror image?
 gedraaid.") and a calm reveal: the right figure turns back in 1.2 s, by exactly the stated angle about the stated
 axis, onto the example (same) or to the example's mirror image with left and right swapped and a dashed upright
 line between them (mirror; with the figures one above the other no line, since a level line would suggest a
-top-bottom mirror). A visible line then says the figure can be turned by hand: drag it (at most 2° a step, so
-even a fast swipe turns it calmly), or Tab to the figure and turn it 15° per arrow key (held: three steps a
+top-bottom mirror). A visible line then says the figure can be turned by hand: drag it (at most 120° a second,
+however often the screen reports a move, so even a fast swipe turns it calmly), or Tab to the figure and turn it 15° per arrow key (held: three steps a
 second at most). **Terugzetten** is enabled once it has been turned. The end card's "Figuren bekijken" steps
-aside to show the last figures; **Uitslag** brings the card back without counting the series twice. Under reduced
+aside to show the last figures (the turning line comes back under the panel); **Uitslag** or N brings the card
+back without counting the series twice. Under reduced
 motion the reveal jumps to its end. The series counts as played at the sixth answer (the clock stops, the home's tile starts a new one), so a reload
 before Uitslag counts nothing twice and never leads back into it. A series is six figures (progress dots 1–6 with ✓ and ✗, not colour
 alone); the end card says how many were right and at which turns ("Goed bij 45°, 80° en 120°; gemist bij
@@ -32,10 +33,12 @@ card.
 
 Every turn starts from where the reveal ends (start = turn · end pose), so on Makkelijk a mirror image is also
 turned about the upright axis only, and the degrees in the verdict are the turn the player sees. No shortcuts: the
-start is at least 40° from the end pose, and a mirror image starts at least 40° from a plain top-bottom flip of the
-example. Every check on a pose is made for both answers before the answer counts (both figures readable from
-there, and the flip check), so no check thins out one answer: per axis and per 20° of turn the share of mirror
-images stays near half (unit test; before, line-of-sight turns of 140° and more were almost always "same"). At least two of each answer per series, so neither is a safe bet, and no figure (nor its mirror image)
+start is at least 40° from the end pose, and a mirror image starts at least 40° from a plain flip of the example's
+picture, top-bottom or front-back (the same outline). The answer and the turn are drawn first and independently
+(see below); the flip check depends on the turn alone and the tone check on the poses alone, so they hold for both
+answers; readability is checked for the chosen answer's figure only, while searching its figure and lying, which
+never redraws the answer or the axis. Per axis and per 20° of turn the share of mirror images stays near half, on
+every level (unit test; before round 2, Normaal's line-of-sight turns of 140° and more were almost always "same"). At least two of each answer per series, so neither is a safe bet, and no figure (nor its mirror image)
 twice in one series. No three-candidate variant at Moeilijk: two
 figures stay readable on a 360 px phone, three would not.
 
@@ -77,9 +80,12 @@ Moeilijk it may lie any way at all (a rotation drawn evenly from all of them).
 An orthographic three-quarter view (turned 32°, tilted 24°: not exactly isometric, so no edges coincide), the
 faces turned towards the viewer whose neighbour cell is empty, far cubes first (for equal cubes on one grid seen
 orthographically the depth of their centres is a correct painter's order). Each face's tone is a smooth mix, by how
-much it faces a light at the upper left, between a light and a dark tone of the game's colour (smooth, so a turning
-face never jumps from one tone to another): light theme from the surface to 55% of the accent, edges in the accent
-ink; dark theme from 68% to 32% of the accent, edges in the ink. Every edge is at least 3:1 against every face tone
+much it faces the item's light, between a light and a dark tone of the game's colour (smooth, so a turning face
+never jumps from one tone to another): light theme from the surface to 55% of the accent, edges in the accent ink;
+dark theme from 68% to 28% of the accent, edges in the ink. The light is chosen per item from 44 directions above
+and in front, as the one that keeps a cube's visible sides furthest apart in tone in every pose shown (the example,
+both possible starts, the mirror end); an item is used only when they stay at least 25 of 100 points apart, so the
+depth never flips like a Necker cube (unit test). Every edge is at least 3:1 against every face tone
 and against the stage behind the figure, in both themes (unit test), and every edge is drawn, so the shape never
 rests on colour alone. A view is used only if it reads clearly: no arm's picture shorter than half its length (pointing at the
 viewer) and every cube showing at least 0.2 square units (a raster of the faces). The figure turns about its own

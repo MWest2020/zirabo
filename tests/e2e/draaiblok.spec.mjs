@@ -130,7 +130,12 @@ test('draaiblok: six answers end the series with a card; the keys answer; a new 
   await expect(page.locator('#endPeek')).toHaveText('Figuren bekijken');
   await page.locator('#endPeek').click();
   await expect(page.locator('#endCard')).toHaveCount(0);
+  await expect(page.locator('#status')).toContainText('Sleep de tweede figuur');
   await page.locator('#nextBtn').click();
+  await expect(page.locator('#endCard')).toBeVisible();
+  // and N brings it back as well
+  await page.locator('#endPeek').click();
+  await page.locator('body').press('n');
   await expect(page.locator('#endCard')).toBeVisible();
   await expect(page.locator('#status')).toContainText('6 van 6 goed.');
   await page.reload();
