@@ -26,7 +26,7 @@ pourquoi. Motifs : une grille de neuf cases où chaque ligne suit les mêmes r�
 couleur) ; choisissez la case qui va à la place du point d’interrogation, puis lisez les règles.
 
 Regarder. Trompe-l'œil : des figures classiques de la recherche sur la perception, comme celles de
-Müller-Lyer, Ponzo et Ebbinghaus, dans nos propres dessins ; dites laquelle paraît la plus grande, ou faites
+Müller-Lyer, Ponzo et Ebbinghaus, dans nos propres dessins ; choisissez laquelle paraît la plus grande, ou faites
 glisser jusqu’à ce qu’elles vous semblent égales, puis voyez ce qu’il en est vraiment. Tournebloc : deux
 figures faites de blocs ; la seconde est-elle la même, simplement tournée, ou en miroir ? D’après les
 recherches sur la rotation mentale de Shepard et Metzler (1971). Dans Trompe-l'œil, Tournebloc et Motifs,

@@ -25,7 +25,7 @@ Musterfeld: ein Fenster aus neun Feldern, in dem jede Reihe denselben Regeln fol
 Farbe); wähle das Feld, das auf das Fragezeichen gehört, und lies danach die Regeln.
 
 Sehen. Trugbild: klassische Figuren aus der Wahrnehmungsforschung, etwa von Müller-Lyer, Ponzo und
-Ebbinghaus, in eigenen Zeichnungen; sag, welche größer wirkt, oder schiebe, bis sie für dich gleich
+Ebbinghaus, in eigenen Zeichnungen; wähle, welche größer wirkt, oder schiebe, bis sie für dich gleich
 aussehen, und sieh danach, wie es wirklich ist. Drehblock: zwei Figuren aus Blöcken; ist die zweite
 dieselbe, nur gedreht, oder gespiegelt? Nach der Forschung zur mentalen Rotation von Shepard und Metzler
 (1971). In Trugbild, Drehblock und Musterfeld sind Uhr und Fortschritt aus, bis du sie einschaltest.

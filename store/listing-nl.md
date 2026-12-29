@@ -33,7 +33,7 @@ elke rij dezelfde regels volgt (vorm, aantal, draaiing, kleur); kies het vak dat
 en lees daarna de regels.
 
 Kijken. Schijn: klassieke figuren uit het onderzoek naar waarneming, zoals die van Müller-Lyer, Ponzo en
-Ebbinghaus, in eigen tekeningen; zeg welke groter lijkt, of schuif tot ze voor jou gelijk zijn, en zie
+Ebbinghaus, in eigen tekeningen; kies welke groter lijkt, of schuif tot ze voor jou gelijk zijn, en zie
 daarna hoe het echt zit. Draaiblok: twee figuren van blokjes; is de tweede dezelfde, alleen gedraaid, of
 gespiegeld? Naar het onderzoek naar mentale rotatie van Shepard en Metzler (1971). In Schijn, Draaiblok en
 Patroonraam staan de klok en je voortgang uit tot je ze aanzet.

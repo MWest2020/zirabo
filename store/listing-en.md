@@ -32,10 +32,10 @@ Patterns: a window of nine squares where every row follows the same rules (shape
 pick the square that belongs at the question mark, then read the rules.
 
 Seeing. Illusion: classic figures from research on perception, such as those of Müller-Lyer, Ponzo and
-Ebbinghaus, in our own drawings; say which one looks bigger, or slide until they look equal to you, then
-see how it really is. Turnblock: two figures made of blocks; is the second the same, just turned, or a
+Ebbinghaus, in our own drawings; pick which one looks bigger, or slide until they look equal to you, then
+see how they really compare. Turnblock: two figures made of blocks; is the second the same, just turned, or a
 mirror image? Based on research on mental rotation by Shepard and Metzler (1971). In Illusion, Turnblock
-and Patterns, the clock and your progress stay off until you turn them on.
+and Patterns, the clock and progress tracking stay off until you turn them on.
 
 Classics. Pour: pour the colours until every tube holds one colour. Double Up: slide the tiles; two
 matching ones become one. Pebbles: fill rows with groups of four falling pebbles. Jigsaw: a calm

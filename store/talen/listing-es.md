@@ -24,7 +24,7 @@ correcta y luego lee por qué. Patrones: una cuadrícula de nueve casillas en la
 reglas (forma, número, giro, color); elige la casilla que va en el signo de interrogación y luego lee las reglas.
 
 Mirar. Ilusión: figuras clásicas de la investigación sobre la percepción, como las de Müller-Lyer, Ponzo y
-Ebbinghaus, en dibujos propios; di cuál parece más grande, o desliza hasta que te parezcan iguales, y luego
+Ebbinghaus, en dibujos propios; elige cuál parece más grande, o desliza hasta que te parezcan iguales, y luego
 mira cómo es en realidad. Girabloque: dos figuras hechas de bloques; ¿es la segunda la misma, solo girada,
 o está reflejada? Basado en la investigación sobre la rotación mental de Shepard y Metzler (1971). En
 Ilusión, Girabloque y Patrones, el reloj y el progreso están apagados hasta que los actives.
