@@ -575,6 +575,9 @@ test.describe('fits without scrolling', () => {
 // header and the bar under the game sits behind "Meer" at the foot of the rail; both open a card inside the
 // window. Upright and on a laptop neither shows: the switch and the bar stand in their own rows as before.
 test.describe('a phone on its side', () => {
+  // no offline worker here: every page it visits would start precaching the site, and the navigations cut those
+  // downloads off; under WebKit the dev server (workerd) fell over on the broken pipes near the end of the suite
+  test.use({ serviceWorkers: 'block' });
   // the chip and "Meer" are the page without the focus layout (flag 'focus' off); with it on, the menu
   // takes their place (tests/e2e/focus.spec.mjs opens it at 844x390 for every game)
   test.beforeEach(({ page }) => page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), focus: false }; }));
