@@ -27,6 +27,8 @@
         { "name": "honeybomb:v1:klassiek:how:schijn", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:patroonraam", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:draaiblok", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:lichtspoor", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:reeksen", "value": "1" },
         { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }

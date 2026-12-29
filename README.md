@@ -259,6 +259,21 @@ device, so it works offline. Every level and the archive (30 days) belong to the
     turn), a calm turn back afterwards, then drag the figure yourself. Generator `public/js/klassiek/draaiblok.js`,
     page `draaiblok-app.js`, note [docs/plans/kijken-draaiblok.md](docs/plans/kijken-draaiblok.md).
 
+- **Onthouden and Reeksen** (the second slice; Mark, mail 29 Dec 2026: "Laten we die Testora-achtige apps
+  aanpakken"; flags `lichtspoor`, `reeksen` = `"preview"` since 29 Dec 2026), on the same terms as Kijken (untimed
+  unless asked, progress opt-in and on the device only, the method named after an answer, no claims about a brain).
+  [docs/design.md](docs/design.md#onthouden-and-reeksen-lichtspoor-and-reeksen-29-dec-2026).
+  - **Lichtspoor** (EN *Light Trail*, a new section **Onthouden**, `/klassiek/lichtspoor/`): tiles light up calmly
+    one by one (one a second, a soft fade, a dot as well as colour); tap them back in the same order or backwards.
+    Right: one tile more; a miss: one more try; two in a row end the round. 9, 12 or 16 tiles on our own irregular
+    boards (the Corsi block-tapping paradigm). Generator `public/js/klassiek/lichtspoor.js`, page
+    `lichtspoor-app.js`, note [docs/plans/kijken-lichtspoor.md](docs/plans/kijken-lichtspoor.md).
+  - **Reeksen** (EN *Sequences*, section **Logica**, `/klassiek/reeksen/`): number and figure series (an arrow and
+    dots) from a rule generator (a step, a factor, two steps in turn, two series interleaved, a growing step);
+    what comes next? The rule and the sum afterwards. Exactly one answer, checked by an independent reader of every
+    listed reading over thousands of seeds. Generator `public/js/klassiek/reeksen.js`, page `reeksen-app.js`, note
+    [docs/plans/kijken-reeksen.md](docs/plans/kijken-reeksen.md).
+
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
   promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,

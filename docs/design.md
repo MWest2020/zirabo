@@ -2202,6 +2202,41 @@ reviewers fuzzed the generators themselves):
 The opt-in progress switch and the method lines came after Schijn's and Patroonraam's last review round (their
 unit and e2e tests cover them).
 
+## Onthouden and Reeksen: Lichtspoor and Reeksen (29 Dec 2026)
+
+Mark's mail of 29 Dec 2026: "waar het kan, beroepen op open standaarden en bewezen methodiek. Progress bijhouden
+optioneel. Laten we die Testora-achtige apps aanpakken." The second slice of the proposal, default yes, preview only:
+**Lichtspoor** (`lichtspoor`, `preview`) and **Reeksen** (`reeksen`, `preview`), on the same terms as Kijken above
+(`kijken.js`: no clock unless asked, the shared opt-in Voortgang switch, words about the puzzle only, Makkelijk free
+and endless, our own generators, the method named after an answer).
+
+- **Lichtspoor** ([docs/plans/kijken-lichtspoor.md](plans/kijken-lichtspoor.md)): tiles on our own irregular boards
+  light up one a second; the player taps them back in the same order or backwards (a switch beside the levels, as
+  Schijn's Kies/Schuif). Right: one tile more; a miss: one more try at that length; two misses in a row end the round.
+  Boards of 9, 12 and 16 tiles from lengths 2, 3 and 4. The method: the Corsi block-tapping task (Corsi, 1972;
+  Kessels et al., 2000), backwards after Kessels et al. (2008). The light is a fade of 0.18 s, one tile at a time, a
+  dot as well as colour: one change a second on under 2 % of the screen.
+- **A new home section Onthouden** for it (the brief's question 3). The proposal's areas are Kijken, Ruimte,
+  Patronen and Onthouden, and the Oefenplan will let the player choose areas; in Kijken, Lichtspoor would make that
+  section mean two things and would have to move again. "Wat is er anders" (puzzle 9) is the second game planned for
+  Onthouden. With the flag off the section is empty and hidden (`layoutHome`), so cortibo.nl does not change.
+- **Reeksen** ([docs/plans/kijken-reeksen.md](plans/kijken-reeksen.md)), in Logica beside Patroonraam: number series
+  (a step; a factor, two steps in turn; two series interleaved, mixed steps in turn, a growing step) and figure
+  series (an arrow in eight directions and 1–9 dots). Exactly one answer under every listed reading: the generator's
+  own reader, and an independent checker in the unit test over thousands of seeds per level; the rule and the sum
+  afterwards. The method: series completion after Simon & Kotovsky (1963) and Holzman, Pellegrino & Glaser (1983).
+- **Shared:** `shell.js stopwatch` runs again after a tab switch only once the game started it, and waits while the
+  focus menu is open (`rest()` holds it until the game starts it again); `kijken.js` keeps `tally:reeksen` and
+  `span:lichtspoor` under the one Voortgang switch.
+
+Reviews (independent Opus and agy reviewers, scale 1–10, on the code and the running pages; the reviewers fuzzed
+the generators with checkers of their own):
+
+| Game | Round 1 (Opus / agy) | Last round (Opus / agy) | Biggest fixes between |
+|---|---|---|---|
+| Lichtspoor | 7 / 7 | 8 / 8 (round 2) | keys then Enter took a tap back; the kept best hid behind the card; a double tap skipped the verdict; the clock on a tab switch before Start; trails per order; a second chance never the trail just shown |
+| Reeksen | 7 / 8 | 8 / 9 (Opus round 3, agy round 2) | options a blind strategy beat (figures 100 % on Makkelijk; nearness, parity, divisor, the arrow's class, distance rank: all now within chance + 10, held by the unit test); primes, digit sums and period-3 readings; two-value cycles; the classic slip always offered; the hint for interleaved series; Makkelijk's variety (173 → 2,067 distinct number series) |
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

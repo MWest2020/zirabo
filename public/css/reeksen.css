@@ -1,0 +1,147 @@
+/* ---------- reeksen (flag 'reeksen'): a row of numbers or figures, a question mark, the options under it ----------
+   One measure, --cell (a box of the row), follows the stage: the row is --per boxes across (all of them, or two rows
+   on a narrow stage for figures and long number rows). The options stand under the row. A figure is an arrow in the
+   game's colour with an ink outline and dots in ink, so nothing rests on colour alone. Afterwards the answer drops
+   softly into the question mark (not under reduced motion) and the rule stands under the options; the row keeps its
+   size and the panel scrolls inside itself. */
+.kl[data-game="reeksen"] .kl-panel { width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.kl[data-game="reeksen"] > main { justify-content: flex-start; }
+@media (min-height: 560px) { .kl[data-game="reeksen"] > main { justify-content: center; } }
+
+.rs-stage {
+  --g: 6px;
+  --len: 8;
+  --per: var(--len);
+  --rows: 1;
+  --cell: max(40px, min(
+    calc((var(--bw) - (var(--per) - 1) * var(--g)) / var(--per)),
+    calc((var(--bh) - 200px - (var(--rows) - 1) * var(--g)) / var(--rows)),
+    76px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.kl[data-len="6"] .rs-stage { --len: 6; }
+.kl[data-len="7"] .rs-stage { --len: 7; }
+/* figures want room: two rows on a narrow stage; long number rows too on the narrowest phones */
+@container (max-width: 470px) {
+  .kl[data-kind="figuur"] .rs-stage { --per: 4; --rows: 2; }
+  .kl[data-kind="figuur"][data-len="6"] .rs-stage { --per: 3; }
+}
+/* a number row wraps 4 + 4 (or 4 + 3) where its boxes would be narrower than 44 px */
+@container (max-width: 424px) {
+  .kl[data-kind="getal"][data-len="8"] .rs-stage { --per: 4; --rows: 2; }
+}
+@container (max-width: 368px) {
+  .kl[data-kind="getal"][data-len="7"] .rs-stage { --per: 4; --rows: 2; }
+}
+
+.rs-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); max-width: calc(var(--per) * var(--cell) + (var(--per) - 1) * var(--g)); margin: 0; padding: 0; list-style: none; }
+.rs-term {
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--z-bg) 55%, var(--z-surface));
+  box-shadow: inset 0 0 0 1px var(--z-line);
+  color: var(--z-ink);
+}
+.kl[data-kind="getal"] .rs-term { height: calc(var(--cell) * .9); }
+.rs-num { font-family: var(--font-display); font-size: clamp(15px, calc(var(--cell) * .36), 26px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.rs-term { position: relative; }
+/* the hint of two interleaved series: places 1, 3, 5 … marked with a thicker neutral frame and a bar under them
+   (not colour alone, and not the game's red, which is near the ring of a wrong answer) */
+.rs-term.rs-odd { box-shadow: inset 0 0 0 3px var(--z-ink-soft); }
+.rs-term.rs-odd::after { content: ""; position: absolute; right: 22%; bottom: 5px; left: 22%; height: 3px; border-radius: 2px; background: var(--z-ink); }
+.rs-missing { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.rs-missing.rs-filled { box-shadow: inset 0 0 0 3px var(--accent); }
+.rs-q { color: var(--accent-ink); font-family: var(--font-display); font-size: calc(var(--cell) * .5); font-weight: 700; line-height: 1; }
+.rs-fig { display: block; width: 88%; height: 88%; overflow: visible; }
+.rs-arrow { fill: var(--accent); stroke: var(--z-ink); stroke-width: 3; stroke-linejoin: round; }
+.rs-dot { fill: var(--z-ink); }
+
+.rs-steps { margin: -4px 0 0; color: var(--accent-ink); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; white-space: pre-wrap; }
+
+.rs-side { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; align-self: stretch; }
+.rs-ask { margin: 0; color: var(--z-ink); font-size: 16px; font-weight: 700; line-height: 24px; text-align: center; }
+.rs-options { display: grid; grid-template-columns: repeat(4, auto); gap: var(--g); justify-content: center; padding: 6px 0 2px 6px; }
+.kl[data-options="6"] .rs-options { grid-template-columns: repeat(3, auto); }
+@container (min-width: 560px) { .kl[data-options="6"] .rs-options { grid-template-columns: repeat(6, auto); } }
+.rs-opt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(56px, calc(var(--cell) * .95));
+  height: max(52px, calc(var(--cell) * .95));
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+  color: var(--z-ink);
+  cursor: pointer;
+}
+.kl[data-kind="getal"] .rs-opt { height: 52px; width: max(64px, calc(var(--cell) * 1.05)); }
+.rs-opt .rs-num { font-size: 22px; }
+.rs-letter {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.rs-opt:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.rs-opt:disabled { cursor: default; }
+.rs-opt.picked { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent), 0 2px 0 var(--z-edge); }
+.rs-opt.picked .rs-letter { background: var(--accent); color: var(--accent-on); }
+/* struck out by a hint: faded, and a line through it (not colour alone) */
+.rs-opt.struck { opacity: .45; }
+.rs-opt.struck::after { content: ""; position: absolute; inset: 12% 12%; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--z-ink-soft) calc(50% - 1.5px), var(--z-ink-soft) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.rs-opt.right { box-shadow: inset 0 0 0 4px var(--z-good), 0 2px 0 var(--z-edge); }
+.rs-opt.right .rs-letter { background: var(--z-good); box-shadow: none; color: var(--z-surface); }
+.rs-opt.wrong { box-shadow: inset 0 0 0 3px var(--z-bad), 0 2px 0 var(--z-edge); }
+.rs-opt.wrong .rs-letter { background: color-mix(in srgb, var(--z-bad) 18%, var(--z-surface)); box-shadow: inset 0 0 0 1px var(--z-bad); color: var(--z-bad); }
+
+/* afterwards only the right answer and a wrong choice stay among the options, the question is said (for a screen
+   reader) but no longer shown, and the result card's "Volgende reeks" is the one way on */
+.kl[data-game="reeksen"][data-done] .rs-opt.faded { display: none; }
+.kl[data-game="reeksen"][data-done] .rs-ask { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kl[data-game="reeksen"][data-done] > .kl-more { display: none; }
+/* a wrong answer is never told in the colour of a right one */
+.kl[data-game="reeksen"][data-right="false"] > .kl-status { color: var(--z-ink); }
+
+.rs-result { display: grid; gap: 8px; width: 100%; max-width: 560px; margin-top: 8px; padding: 12px; border-radius: var(--z-radius); background: var(--z-surface-2); }
+.rs-verdict { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
+.rs-verdict[data-right="true"] { color: var(--z-good); }
+.rs-rules { display: grid; gap: 4px; margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.4; }
+.rs-sum { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rs-fact { margin: 0; color: var(--z-ink-soft); font-size: 15px; }
+.rs-result .kl-btn { justify-self: start; }
+/* the method and its sources, in one quiet line under the rule */
+.rs-result .kl-method { margin: 0; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-drop { animation: rs-drop .45s ease-out both; }
+}
+@keyframes rs-drop { from { opacity: 0; transform: translateY(-12%); } to { opacity: 1; transform: none; } }
+
+/* the tools: Hint as a square, Kies takes the rest; gone once the series is answered */
+.kl[data-game="reeksen"][data-done] > .sd-tools { display: none; }
+@media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="reeksen"] > .sd-tools #hintBtn { flex: 0 0 auto; min-width: 84px; }
+  .kl[data-game="reeksen"] > .sd-tools .rs-pick { flex: 1 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .kl[data-game="reeksen"] > .sd-tools .rs-pick { padding: 0 2px; font-size: 15px; line-height: 1.1; white-space: normal; } }
+.kl[data-game="reeksen"] .kl-switches .kw-lang button { min-width: 44px; }
