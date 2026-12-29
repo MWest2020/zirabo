@@ -1,0 +1,132 @@
+/* ---------- patroonraam (flag 'patroonraam'): a 3 x 3 grid of figures and the options under it ----------
+   One measure, --cell (a square of the grid), follows the stage: the grid is three of them, an option is
+   0.78 of one. Upright the options stand under the grid (four in a row, or six as three and three, six in a
+   row where the stage is wide); on a wide stage they stand beside it in two columns. The figures are drawn
+   in three fills that differ in lightness as much as in colour (Okabe-Ito yellow and vermilion, a dark blue),
+   each with an ink outline, so a colour-blind player sees light, middle and dark. Afterwards the answer
+   drops softly into its square (not under reduced motion) and the rules stand under the options; the panel
+   scrolls inside itself where they need the room. */
+.kl[data-game="patroonraam"] .kl-panel { width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.kl[data-game="patroonraam"] > main { justify-content: flex-start; }
+@media (min-height: 560px) { .kl[data-game="patroonraam"] > main { justify-content: center; } }
+
+.pr-stage {
+  --g: 6px;
+  --qh: 24px;
+  --per: 4;
+  --rows: 1;
+  --res: 0px; /* the room the rules take once answered */
+  --cell: max(44px, min(
+    calc((var(--bw) - 2 * var(--g)) / 3),
+    calc((var(--bw) - 8px - (var(--per) - 1) * var(--g)) / (var(--per) * .78)),
+    calc((var(--bh) - var(--res) - 2 * var(--g) - 16px - 8px - var(--qh) - (var(--rows) - 1) * var(--g)) / (3 + .78 * var(--rows))),
+    118px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.kl[data-options="6"] .pr-stage { --per: 3; --rows: 2; }
+/* answered: the grid makes room, so the whole puzzle and its rules stand in view together */
+.kl[data-game="patroonraam"][data-done] .pr-stage { --rows: 1; --per: 2; --res: calc(160px + var(--pr-lines, 2) * 48px); }
+/* afterwards only the right answer and a wrong choice stay among the options */
+.kl[data-game="patroonraam"][data-done] .pr-opt.faded { display: none; }
+@container (min-width: 600px) { .kl[data-game="patroonraam"][data-done] .pr-stage { --res: calc(136px + var(--pr-lines, 2) * 30px); } }
+@container (min-width: 560px) { .kl[data-options="6"] .pr-stage { --per: 6; --rows: 1; } }
+/* a wide stage: the options beside the grid, two columns */
+@container (min-aspect-ratio: 6/5) {
+  .pr-stage, .kl[data-options] .pr-stage {
+    --per: 2;
+    --cell: max(44px, min(calc((var(--bh) - var(--res) - 2 * var(--g)) / 3), calc((var(--bw) - 3 * var(--g) - 20px) / 4.56), 118px));
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+  .pr-side { align-self: center; }
+}
+
+.pr-grid { display: grid; grid-template-columns: repeat(3, var(--cell)); gap: var(--g); }
+.pr-cell {
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--z-bg) 55%, var(--z-surface));
+  box-shadow: inset 0 0 0 1px var(--z-line);
+}
+.pr-missing { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.pr-missing.pr-filled { box-shadow: inset 0 0 0 3px var(--accent); }
+.pr-q { color: var(--accent-ink); font-family: var(--font-display); font-size: calc(var(--cell) * .5); font-weight: 700; line-height: 1; }
+.pr-fig { display: block; width: 100%; height: 100%; overflow: visible; }
+.pr-shape { stroke: var(--z-ink); stroke-width: 3.2; stroke-linejoin: round; }
+.pr-geel { fill: #f0e442; }
+.pr-oranje { fill: #d55e00; }
+.pr-blauw { fill: #1f4e9c; }
+
+.pr-side { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pr-ask { margin: 0; min-height: var(--qh); color: var(--z-ink); font-size: 16px; font-weight: 700; line-height: var(--qh); text-align: center; }
+.pr-options { display: grid; grid-template-columns: repeat(var(--per), auto); gap: var(--g); justify-content: center; padding: 6px 0 2px 6px; }
+.pr-opt {
+  position: relative;
+  display: block;
+  width: calc(var(--cell) * .78);
+  height: calc(var(--cell) * .78);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--z-surface);
+  box-shadow: inset 0 0 0 1px var(--z-rim), 0 2px 0 var(--z-edge);
+  color: var(--z-ink);
+  cursor: pointer;
+}
+.pr-letter {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.pr-opt:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.pr-opt:disabled { cursor: default; }
+.pr-opt.picked { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent), 0 2px 0 var(--z-edge); }
+.pr-opt.picked .pr-letter { background: var(--accent); color: var(--accent-on); }
+/* struck out by a hint: faded, and a line through it (not colour alone) */
+.pr-opt.struck { opacity: .45; }
+.pr-opt.struck::after { content: ""; position: absolute; inset: 12% 12%; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--z-ink-soft) calc(50% - 1.5px), var(--z-ink-soft) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.pr-opt.right { box-shadow: inset 0 0 0 4px var(--z-good), 0 2px 0 var(--z-edge); }
+.pr-opt.right .pr-letter { background: var(--z-good); box-shadow: none; color: var(--z-surface); }
+.pr-opt.wrong { box-shadow: inset 0 0 0 3px var(--z-bad), 0 2px 0 var(--z-edge); }
+.pr-opt.wrong .pr-letter { background: color-mix(in srgb, var(--z-bad) 18%, var(--z-surface)); box-shadow: inset 0 0 0 1px var(--z-bad); color: var(--z-bad); }
+
+.pr-result { display: grid; gap: 8px; width: 100%; margin-top: 8px; padding: 12px; border-radius: var(--z-radius); background: var(--z-surface-2); }
+.pr-verdict { margin: 0; font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
+.pr-verdict[data-right="true"] { color: var(--z-good); }
+.pr-rules { display: grid; gap: 4px; margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.4; }
+.pr-fact { margin: 0; color: var(--z-ink-soft); font-size: 15px; }
+.pr-result .kl-btn { justify-self: start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pr-drop { animation: pr-drop .45s ease-out both; }
+}
+@keyframes pr-drop { from { opacity: 0; transform: translateY(-12%); } to { opacity: 1; transform: none; } }
+
+/* the tools: Hint as a square, Kies takes the rest; gone once the puzzle is answered */
+.kl[data-game="patroonraam"][data-done] > .sd-tools { display: none; }
+@media (orientation: portrait), (min-height: 501px) {
+  .kl[data-game="patroonraam"] > .sd-tools #hintBtn { flex: 0 0 auto; min-width: 84px; }
+  .kl[data-game="patroonraam"] > .sd-tools .pr-pick { flex: 1 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .kl[data-game="patroonraam"] > .sd-tools .pr-pick { padding: 0 2px; font-size: 12px; line-height: 1.1; white-space: normal; } }
+.kl[data-game="patroonraam"] .kl-switches .kw-lang button { min-width: 44px; }

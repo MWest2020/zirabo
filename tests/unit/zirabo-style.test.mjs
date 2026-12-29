@@ -208,7 +208,8 @@ test('the home: one big tile per puzzle with its own picture, no state lines, th
     const part = html.slice(at);
     return (part.slice(0, part.indexOf('</section>')).match(/<div class="z-tile(?: [^"]*)?"[^>]*>/g) ?? []).length;
   };
-  const endless = tilesIn('klassiekers') + tilesIn('bordspellen');
+  // and Kijken and Patroonraam (flags schijn, draaiblok, patroonraam: endless as well)
+  const endless = tilesIn('klassiekers') + tilesIn('bordspellen') + tilesIn('kijken') + (html.match(/<div class="z-tile" data-game="patroonraam"/g) ?? []).length;
   assert.equal(html.match(/class="z-daily"/g)?.length, tiles.length - endless);
   assert.doesNotMatch(klassiekers.slice(0, klassiekers.indexOf('</section>')), /z-daily/);
   for (const w of [/Nog niet gespeeld/, /Bezig/, /Klaar in/, /id="full"/, /themeSwitch/]) assert.doesNotMatch(html, w);

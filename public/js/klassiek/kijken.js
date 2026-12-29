@@ -19,10 +19,9 @@ export function clockSwitch(game, btn, timer, onChange = () => {}) {
   const apply = () => {
     if (timer) timer.hidden = !on;
     if (btn) {
+      // the name stays "Klok" for a screen reader (aria-pressed says on or off); the popover says it in words
       btn.setAttribute('aria-pressed', String(on));
-      const label = on ? msg('Klok aan') : msg('Klok uit');
-      btn.setAttribute('aria-label', label);
-      if (btn.dataset.tip !== undefined) btn.dataset.tip = label;
+      if (btn.dataset.tip !== undefined) btn.dataset.tip = on ? msg('Klok aan') : msg('Klok uit');
     }
     onChange(on);
   };

@@ -1,0 +1,65 @@
+/* ---------- Draaiblok (flag draaiblok; draaiblok-app.js): two figures of blocks side by side, the example
+   and the turned one; under them the question, and two wide answers in the tool row. The faces take three
+   steps of the game's colour, lit from the upper left; every edge is drawn, so the shape never rests on
+   colour alone. Afterwards the right figure turns back (none under reduced motion: draaiblok-app.js) and a
+   dashed line stands between a mirror image and its example. ---------- */
+.kl[data-game="draaiblok"] .kl-panel { width: min(100%, 760px); gap: 6px; }
+.db-dots { display: flex; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.db-dot {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--z-surface-2); color: var(--z-ink-soft); font-size: 13px; font-weight: 750;
+}
+.db-dot.now { box-shadow: inset 0 0 0 2px var(--accent); color: var(--z-ink); }
+.db-dot.right { background: var(--z-good); color: var(--z-surface); }
+.db-dot.wrong { background: var(--z-surface); color: var(--z-bad); box-shadow: inset 0 0 0 2px var(--z-bad); }
+.db-stage { display: grid; grid-template-columns: auto 14px auto; align-items: start; justify-content: center; }
+.db-fig { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
+.db-fig figcaption { color: var(--z-ink-soft); font-size: 15px; font-weight: 650; }
+.db-svg {
+  display: block;
+  width: min(calc((var(--bw) - 14px) / 2), calc(var(--bh) - 100px), 340px);
+  min-width: 120px;
+  aspect-ratio: 1;
+  border-radius: var(--z-radius);
+  background: var(--z-bg);
+  touch-action: none;
+  overflow: visible;
+}
+.kl[data-answered] .db-fig:last-child .db-svg { cursor: grab; }
+.db-svg:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 2px; }
+.db-mirror { align-self: stretch; width: 0; margin: 8px auto 28px; border-left: 2px dashed var(--accent); visibility: hidden; }
+.db-stage[data-mirror] .db-mirror { visibility: visible; }
+/* a tall stage (a phone upright): one above the other, each twice as big; the mirror line then lies level */
+@container (min-aspect-ratio: 1 / 1.25) {
+  .db-stage { grid-template-columns: auto 14px auto; }
+}
+@container (max-aspect-ratio: 1 / 1.25) {
+  .db-stage { grid-template-columns: auto; grid-template-rows: auto 14px auto; }
+  .db-svg { width: min(var(--bw), calc((var(--bh) - 150px) / 2), 340px); }
+  .db-mirror { width: auto; height: 0; margin: auto 8px; border-left: 0; border-top: 2px dashed var(--accent); }
+}
+.db-q { margin: 0; min-height: 2.6em; font-size: 16px; font-weight: 650; line-height: 1.3; text-align: center; text-wrap: balance; }
+.db-q[data-right] { font-weight: 500; }
+.db-verdict { font-family: var(--font-display); font-size: 1.15em; font-weight: 600; }
+.db-q[data-right="true"] .db-verdict { color: var(--z-good); }
+
+/* the faces: a smooth mix from --db-lo (turned away from the light) to --db-hi (facing it), set per face by the
+   page; every edge drawn */
+.db-svg { --db-hi: var(--z-surface); --db-lo: color-mix(in srgb, var(--accent) 62%, var(--z-surface)); --db-edge: color-mix(in srgb, var(--accent-ink) 80%, var(--z-surface)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .db-svg { --db-hi: var(--accent-ink); --db-lo: color-mix(in srgb, var(--accent) 45%, var(--z-surface)); --db-edge: var(--z-bg); }
+}
+:root[data-theme="dark"] .db-svg { --db-hi: var(--accent-ink); --db-lo: color-mix(in srgb, var(--accent) 45%, var(--z-surface)); --db-edge: var(--z-bg); }
+.db-cubes path { fill: var(--db-lo); stroke: var(--db-edge); stroke-width: 1.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+.db-tools .kl-btn { flex: 1 1 0; min-height: var(--z-btn-h); font-size: 17px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  /* the answers keep their words in the rail: a wider rail, two lines at most */
+  .kl[data-game="draaiblok"] { --ls-rail: 104px; }
+  .kl[data-game="draaiblok"] > .sd-tools > .kl-btn { height: 56px; padding: 0 4px; font-size: 15px; line-height: 1.1; white-space: normal; }
+  .db-svg { width: min(calc((var(--bw) - 14px) / 2), calc(var(--bh) - 100px), 300px); }
+  .db-fig figcaption { font-size: 13px; }
+  .db-q { min-height: 0; font-size: 14px; }
+  .kl[data-game="draaiblok"]:not([data-answered]) .db-q { display: none; }
+  .db-dot { width: 22px; height: 22px; font-size: 12px; }
+}
