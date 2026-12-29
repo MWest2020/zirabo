@@ -998,6 +998,7 @@ export default {
   'Muur': 'Mauer',
   'Piramide': 'Pyramide',
   'Kasteel': 'Burg',
+  ', laag {z}': ', Ebene {z}',
   // ---- end tegelberg ----
 };
 

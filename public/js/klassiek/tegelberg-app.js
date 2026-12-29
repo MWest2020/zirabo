@@ -71,9 +71,10 @@ async function boot() {
   renderMore(ctx);
   clockSwitch(GAME, $('clockBtn'), $('timer'));
   progressSwitch($('progressBtn'), () => { if (st.done) status(doneStatus()); });
-  st.d = deal(ctx.pick.seed, ctx.level);
-  $('meta').textContent = msg('{name} · {n} stenen', { name: tx(st.d.layout.nl, st.d.layout.en), n: st.d.places.length });
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
+  // a kept game names the deal that was kept, so only that one is built again (no new trials)
+  st.d = deal(ctx.pick.seed, ctx.level, null, Number.isInteger(saved?.k) ? saved.k : null);
+  $('meta').textContent = msg('{name} · {n} stenen', { name: tx(st.d.layout.nl, st.d.layout.en), n: st.d.places.length });
   st.on = st.d.places.map(() => true);
   st.faces = st.d.faces.slice();
   let ms = 0;
@@ -161,7 +162,8 @@ function build() {
     b.style.setProperty('--k', String(k + 1));
     b.style.setProperty('--z', String(p.z));
     b.addEventListener('focus', () => {
-      if (st.focusI === i) return;
+      // only a free tile takes the Tab stop (a held one tapped keeps it where it was)
+      if (st.focusI === i || !isFree(i, st.on, st.d.geo)) return;
       if (st.els[st.focusI]) st.els[st.focusI].tabIndex = -1;
       st.focusI = i;
       if (!st.done) b.tabIndex = 0;
@@ -203,11 +205,12 @@ function render() {
     if (on && !covered) {
       const p = d.places[i];
       const where = { face: faceName(st.faces[i]), r: p.y / 2 + 1, c: p.x / 2 + 1 };
-      b.setAttribute('aria-label', free.has(i) ? msg('{face}, vrij, rij {r}, kolom {c}', where) : msg('{face}, ligt vast, rij {r}, kolom {c}', where));
+      const layer = p.z ? msg(', laag {z}', { z: p.z + 1 }) : '';
+      b.setAttribute('aria-label', (free.has(i) ? msg('{face}, vrij, rij {r}, kolom {c}', where) : msg('{face}, ligt vast, rij {r}, kolom {c}', where)) + layer);
     }
   });
   const left = st.on.filter(Boolean).length;
-  $('left').replaceChildren(h('strong', {}, String(left)), h('span', {}, msg('{n|steen|stenen}', { n: left })));
+  $('left').replaceChildren(h('strong', {}, String(left)), ' ', h('span', {}, msg('{n|steen|stenen}', { n: left })));
   $('left').setAttribute('aria-label', msg('{n} {n|steen|stenen}', { n: left }));
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('hintBtn').disabled = st.done;
@@ -247,11 +250,11 @@ function take(a, b, byKey) {
     setTimeout(() => { el.classList.remove('tb-going'); el.hidden = !st.on[i]; }, 240);
   }
   status('');
-  say(msg('Weg: twee keer {face}.', { face: faceName(st.faces[a]) }));
   render();
   persist();
   if (!st.on.some(Boolean)) { finish(st.watch.stop(), true); return; }
-  stuckCheck();
+  // the status speaks when the pile is stuck; otherwise a screen reader hears what went
+  if (!stuckCheck()) say(msg('Weg: twee keer {face}.', { face: faceName(st.faces[a]) }));
   if (byKey) focusNear(st.d.places[a]);
 }
 
@@ -305,7 +308,11 @@ function shuffle() {
 function askHint() {
   if (st.done) return;
   // the pair already shown: shown again, not counted again
-  if (st.hintPair) { st.els[st.hintPair[0]]?.focus({ preventScroll: true }); return; }
+  if (st.hintPair) {
+    status(msg('Hint: twee keer {face}.', { face: faceName(st.faces[st.hintPair[0]]) }));
+    st.els[st.hintPair[0]]?.focus({ preventScroll: true });
+    return;
+  }
   const id = ++st.asking;
   const job = { id, layout: st.d.layout.id, on: st.on.slice(), faces: st.faces.slice(), budget: BUDGET };
   $('hintBtn').disabled = true;
@@ -314,12 +321,14 @@ function askHint() {
     $('hintBtn').disabled = false;
     showHint(res);
   };
-  const here = () => findHint(job.on, job.faces, st.d.geo, 2000);
+  st.job = job;
+  // the search on the page itself, for the latest question (a worker that failed, or none)
+  const here = () => findHint(st.job.on, st.job.faces, st.d.geo, 2000);
   try {
     if (!st.worker) {
       st.worker = new Worker(new URL('./tegelberg-worker.js', import.meta.url), { type: 'module' });
       st.worker.onmessage = (e) => { const r = e.data ?? {}; done(r.ok ? r.hint : here(), r.id); };
-      st.worker.onerror = () => { st.worker = null; done(here(), st.asking); };
+      st.worker.onerror = () => { st.worker = null; done(here(), st.job.id); };
     }
     st.worker.postMessage(job);
   } catch {
@@ -334,7 +343,7 @@ function showHint(res) {
   if (!st.on[a] || !st.on[b] || st.faces[a] !== st.faces[b] || !isFree(a, st.on, st.d.geo) || !isFree(b, st.on, st.d.geo)) { render(); return; }
   st.hints += 1;
   st.hintPair = res.pair;
-  st.sel = -1;
+  if (!res.pair.includes(st.sel)) st.sel = -1;
   render();
   persist();
   const face = faceName(st.faces[a]);
@@ -426,6 +435,9 @@ function finish(ms, fresh) {
     const lines = [[msg('Paren'), st.d.places.length / 2], [msg('Hints'), st.hints], [msg('Geschud'), st.shuffles]];
     if (!$('timer').hidden) lines.push([msg('Tijd'), formatTime(ms)]);
     showEnd({ title: msg('Opgelost'), lines, note: tx(st.d.layout.nl, st.d.layout.en) });
+    // an empty table has nothing to look at
+    const peek = $('endPeek');
+    if (peek) peek.hidden = true;
   }
 }
 
@@ -434,6 +446,7 @@ function persist() {
   if (!ctx || !st.d || !st.watch) return;
   saveProgress(GAME, ctx.level, ctx.pick.id, {
     layout: st.d.layout.id,
+    k: st.d.k,
     on: st.on.map((v) => (v ? '1' : '0')).join(''),
     faces: st.faces,
     undo: st.undo.slice(-MAX_UNDO),

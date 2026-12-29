@@ -53,9 +53,11 @@
   box-shadow: inset 0 0 0 calc(var(--u) * .07) var(--accent), var(--side) var(--side) 0 var(--z-tb-side);
   transform: translate(calc(var(--u) * -.04), calc(var(--u) * -.06));
 }
-.tb-tile.tb-hint:not(.tb-sel) { outline: calc(var(--u) * .06) dashed var(--accent); outline-offset: calc(var(--u) * -.1); }
+.tb-tile.tb-hint:not(.tb-sel) { outline: calc(var(--u) * .06) dashed var(--accent); outline-offset: calc(var(--u) * -.05); }
 .tb-board .tb-tile:focus-visible { outline: 3px solid var(--z-focus); outline-offset: 1px; z-index: 1000; }
 .tb-tile:disabled { cursor: default; }
+/* a tile with another on it shows only a rim: not a target, not focusable by a tap */
+.tb-tile[aria-hidden="true"] { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .tb-tile { transition: transform .12s ease-out, background-color .2s ease-out; }
   .tb-tile .tb-face { transition: opacity .2s ease-out; }

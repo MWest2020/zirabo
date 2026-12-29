@@ -258,10 +258,11 @@ export function randomWins(faces, geo, seed, probes = PROBES) {
 }
 
 /**
- * A deal: the layout (by seed, unless `layoutId` names one of the level), its places and geometry, a face per place
- * and the order it was built in (a solution). The same seed gives the same deal in every browser.
+ * A deal: the layout (by seed, unless `layoutId` names one of the level), its places and geometry, a face per place,
+ * the order it was built in (a solution) and `k`, which of the tried deals was kept. The same seed gives the same
+ * deal in every browser. `keep` (a kept game's k) builds only that one, without trying the others again.
  */
-export function deal(seed, level, layoutId = null) {
+export function deal(seed, level, layoutId = null, keep = null) {
   const rng = makeRng(`tegelberg:${level}:${seed}`);
   const list = LAYOUTS[level] ?? LAYOUTS.makkelijk;
   const layout = list.find((l) => l.id === layoutId) ?? rng.pick(list);
@@ -270,14 +271,21 @@ export function deal(seed, level, layoutId = null) {
   const copies = COPIES[level] ?? 4;
   const tries = TRIES[level] ?? 1;
   let best = null;
+  let bestK = 0;
   let bestWins = Infinity;
-  for (let k = 0; k < tries; k++) {
+  const kept = Number.isInteger(keep) && keep >= 0 && keep < tries;
+  if (kept) {
+    best = oneDeal(layout, pl, geo, keep ? makeRng(`tegelberg:${level}:${seed}:${keep}`) : rng, copies);
+    bestK = keep;
+  }
+  for (let k = 0; !kept && k < tries; k++) {
     const d = oneDeal(layout, pl, geo, k ? makeRng(`tegelberg:${level}:${seed}:${k}`) : rng, copies);
     if (tries === 1) { best = d; break; }
     const w = randomWins(d.faces, geo, `tegelberg:proef:${seed}:${k}`);
-    if (w < bestWins) { best = d; bestWins = w; }
+    if (w < bestWins) { best = d; bestK = k; bestWins = w; }
+    if (bestWins === 0) break; // none harder
   }
-  return { seed, level, layout, places: pl, geo, faces: best.faces, order: best.order };
+  return { seed, level, layout, places: pl, geo, faces: best.faces, order: best.order, k: bestK };
 }
 
 /**

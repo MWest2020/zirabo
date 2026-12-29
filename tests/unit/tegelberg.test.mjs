@@ -156,6 +156,13 @@ test('the same seed deals the same pile; another seed another', () => {
   assert.deepEqual(a.faces, b.faces);
   assert.equal(a.layout.id, b.layout.id);
   assert.notDeepEqual(deal('ander', 'normaal').faces, a.faces);
+  // a kept game rebuilds only the deal that was kept: the same one
+  for (let s = 0; s < 40; s++) {
+    const d = deal(`kept${s}`, 'moeilijk');
+    const again = deal(`kept${s}`, 'moeilijk', null, d.k);
+    assert.deepEqual(again.faces, d.faces);
+    assert.equal(again.k, d.k);
+  }
   assert.equal(deal('x', 'moeilijk', 'kasteel').layout.id, 'kasteel');
 });
 

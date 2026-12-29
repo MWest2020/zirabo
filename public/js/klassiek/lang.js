@@ -1083,6 +1083,7 @@ export const EN = {
   '{face}, vrij, rij {r}, kolom {c}': '{face}, free, row {r}, column {c}',
   '{face}, ligt vast, rij {r}, kolom {c}': '{face}, held, row {r}, column {c}',
   'Hint: twee keer {face} (niet verder doorgerekend).': 'Hint: two of {face} (not worked out further).',
+  ', laag {z}': ', layer {z}',
   // ---- end tegelberg ----
 };
 
