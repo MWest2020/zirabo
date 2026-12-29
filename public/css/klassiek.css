@@ -3334,3 +3334,8 @@ dialog.z-menu {
 .z-art .a-db-l { fill: var(--accent-mark); }
 .z-art .a-db-r { fill: var(--accent); }
 .z-art .a-db-arrow { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+/* Tegelberg's tile (flag tegelberg; its page's own styles are in tegelberg.css): three tiles, one on the two */
+.z-art .a-tb-side { fill: var(--accent); }
+.z-art .a-tb-face { fill: var(--z-surface); stroke: var(--accent-ink); stroke-width: 1.4; }
+.z-art .a-tb-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.z-art .a-tb-mark { fill: var(--accent); }

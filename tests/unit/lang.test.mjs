@@ -171,7 +171,7 @@ test('the games of words wait for their word lists in German, French and Spanish
     for (const l of MORE) assert.ok(!gameInLang(g, l), `${g} in ${l}`);
   }
   // Raadsel's riddles in every language since 28 Dec 2026 (raadsel-data.js)
-  for (const g of ['schijn', 'patroonraam', 'draaiblok', 'raadsel', 'woordraden', 'groeiwoord', 'kruiswoord', 'woordzoeker', 'sudoku', 'schaak', 'backgammon', 'dammen', 'kluis', 'rekenpuzzel', 'sterren', 'trapjes', 'schenken', 'kiezels', 'tweeling', 'legpuzzel', 'schuifpuzzel']) {
+  for (const g of ['schijn', 'patroonraam', 'draaiblok', 'tegelberg', 'raadsel', 'woordraden', 'groeiwoord', 'kruiswoord', 'woordzoeker', 'sudoku', 'schaak', 'backgammon', 'dammen', 'kluis', 'rekenpuzzel', 'sterren', 'trapjes', 'schenken', 'kiezels', 'tweeling', 'legpuzzel', 'schuifpuzzel']) {
     for (const l of ALL) assert.ok(gameInLang(g, l), `${g} in ${l}`);
   }
   assert.ok(Object.keys(GAME_LANGS).length >= 7);

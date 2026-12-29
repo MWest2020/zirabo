@@ -32,6 +32,7 @@ const PAGES = [
   ['schijn', '/klassiek/schijn/?niveau=makkelijk&nr=layout01'],
   ['patroonraam', '/klassiek/patroonraam/?niveau=makkelijk&nr=layout01'],
   ['draaiblok', '/klassiek/draaiblok/?niveau=makkelijk&nr=layout01'],
+  ['tegelberg', '/klassiek/tegelberg/?niveau=makkelijk&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 

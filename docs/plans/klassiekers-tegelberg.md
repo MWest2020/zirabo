@@ -1,0 +1,88 @@
+# Tegelberg: the tile-matching patience (29 Dec 2026)
+
+Mark asked three times (17 Dec in the queue, 21 Dec, and in chat on 29 Dec 2026: "volgens mij had ik het al een
+keer gevraagd, maar mahjong voor cortibo?"). The design round of 22 Dec dropped the classic game as "too close to an
+existing game" and drew Glazuur instead ([new-games-2026-12.md](new-games-2026-12.md), card 5). Mark clearly wants
+the classic game itself. Its rules (a layered pile, pairs of equal tiles, a tile is free when nothing lies on it and
+one long side is open) are an old public-domain patience, like solitaire or sudoku. What must be ours is everything
+else: the name, the layouts, the tile drawings, the wording. No product is named or imitated anywhere.
+
+Flag `tegelberg` = `'preview'` (previews and localhost only) until Mark's word. Section **Klassiekers** (the classic
+patience games live there: Schenken, Verdubbel, Legpuzzel, Schuifpuzzel); not Logica (no deduction) nor Kijken (not
+a perception test).
+
+## Rules
+
+- Tap a free tile, then a free tile with the same face: both go. Clear the pile.
+- **Free**: no tile lies on it, not even partly, and its left or its right side is open (no tile of the same layer
+  touches that side). Held tiles have a darker face and a paler drawing; the free ones stand out without a colour
+  meaning anything, and a screen reader hears "vrij" or "ligt vast".
+- A held tile tapped says why ("er ligt iets op, of hij zit links en rechts klem"). Two unequal tiles: the second
+  becomes the pick, with one calm line.
+
+## Levels
+
+| | Tiles | Layers | Faces | Layouts |
+|---|---|---|---|---|
+| Makkelijk (free, endless) | 42–44 | 3 | each face **once** (one pair) | Heuvel, Brug, Bloem |
+| Normaal (full version) | 70–86 | 3–4 | four of a face | Golf, Toren, Poort |
+| Moeilijk (full version) | 104–126 | 4–5 | four of a face | Ster, Piramide, Kasteel |
+
+**Makkelijk can never get stuck.** With one pair per face, any order of legal moves wins: taking tiles away only
+frees others, so the first pair of the deal's own solution that is still on the table is always free (both tiles
+were free when the solution took them, with more tiles around). Tested over 1,500 random games. That is the free,
+endless level: calm, never a dead end. Normaal and Moeilijk deal four of a face as the traditional set does, so
+which two of four you take matters, and a pile can run dry.
+
+## Every deal solvable
+
+A deal is built **backwards**: from the full layout, take two free places at a time (a little weighted towards
+tiles that hold others in, so the last tiles are seldom two on top of each other) until none are left; give each
+pair one face. That order is a solution. `tests/unit/tegelberg.test.mjs` replays it for 3,000 Makkelijk, 1,500
+Normaal and 1,000 Moeilijk deals with a free rule of its own (written from the places alone, not the module's).
+
+## Hint, Ongedaan, Schud
+
+- **Hint**: a depth-first search from the current table (the last two of a face both free, or all four free, are
+  taken without branching; the last two of a face with one under the other is a dead end), in a worker
+  (`tegelberg-worker.js`) with a budget of 12,000 positions, so a big pile never stalls the screen. The hint is the
+  first move of a way to clear the pile; when the search proves there is none, the hint still shows a pair and says
+  so ("zo wordt de berg niet leeg: schud, of maak zetten ongedaan"). Counted in the end card.
+- **Ongedaan**: unlimited (400 kept), shuffles too.
+- **Schud**: the tiles left are dealt again over the same places, built backwards the same way, so the result can
+  be cleared. Sometimes the places themselves cannot be cleared in pairs any more (play left two tiles on top of each
+  other: about one in 25 stuck Moeilijk games); then Schud first takes back the last pairs, as few as needed, and
+  says how many. Tested over 600 stuck games. When no free pair is left, the status says so and Schud becomes the
+  primary button. Counted in the end card.
+
+## Tiles (our own drawings)
+
+34 faces, drawn in SVG for a 100 x 130 box (`tegelberg-faces.js`), inspired by the traditional set but plain enough
+to read at 40 px:
+
+- **Stippen** 1–9: rings with a dot, blue, in dice-like arrangements.
+- **Stokjes** 1–9: upright sticks with a knot, green (the 5, 7 and 9 carry one red stick).
+- **Cijfers** 1–9: a large numeral in red with a brush stroke (instead of characters most players cannot read).
+- **Winden**: four bold arrows pointing north, east, south, west (no letters, so no language).
+- **Zon, Blad, Raam**: a red sun, a green leaf, a blue double frame.
+
+Every face differs by shape and count, never by colour alone (the colours only repeat the suit), so a colour-blind
+player loses nothing. The pigments have 3:1 or more on a free and a held face, light and dark
+(`tests/unit/zirabo-style.test.mjs`). No flowers or seasons (any-flower-matches-any-flower is one more rule to
+explain); a question for Mark.
+
+## Screen
+
+- Layouts at most eight tiles across and eight down, every layer on whole tiles (a tile on top covers the one under
+  it fully, so no drawing is ever half hidden). On a 390 px phone the tiles are about 40 px wide; the board takes
+  the stage at the layout's own shape. Each layer up moves a side's width up and to the left, with a soft shade.
+- The picked tile rises a little with an outline in the game's colour; a hint draws a dashed ring; a pair fades out
+  in 0.22 s (not under reduced motion). Nothing blinks.
+- Keys: Tab reaches only the free tiles, the arrows walk to the nearest free tile that way, Enter picks, Escape
+  drops the pick, Ctrl+Z undoes.
+- No clock unless the player turns it on; a tally (solved, and solved without hint or shuffle) only with
+  Voortgang, on this device only (`kijken.js`).
+
+## Review
+
+Independent reviews (Opus and agy) on fun, clarity, correctness and accessibility: see the PR.

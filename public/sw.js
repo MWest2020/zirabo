@@ -4,7 +4,7 @@
 // Never touched: the share pages and images (/r/, /og/, made per result) and Cloudflare's own
 // paths (/cdn-cgi/, e.g. the Access login). Only plain 200 answers from this site are cached, never
 // a redirect (an expired Access session) or an HTML page in place of a script or data file.
-const CACHE = 'honeybomb-v30';
+const CACHE = 'honeybomb-v31';
 const PRECACHE = [
   '/puzzels/',
   '/puzzels/instellingen/',
@@ -39,6 +39,7 @@ const PRECACHE = [
   '/klassiek/tweeling/',
   '/klassiek/legpuzzel/',
   '/klassiek/schuifpuzzel/',
+  '/klassiek/tegelberg/',
   '/klassiek/dammen/',
   '/config.json',
   '/manifest.webmanifest',
@@ -49,6 +50,7 @@ const PRECACHE = [
   '/css/kiss.css',
   '/css/schijn.css',
   '/css/patroonraam.css',
+  '/css/tegelberg.css',
   '/css/draaiblok.css',
   '/fonts/zirabo-sans.woff2',
   '/fonts/zirabo-serif.woff2',
@@ -123,6 +125,10 @@ const PRECACHE = [
   '/js/klassiek/legpuzzel-app.js',
   '/js/klassiek/schuifpuzzel.js',
   '/js/klassiek/schuifpuzzel-app.js',
+  '/js/klassiek/tegelberg.js',
+  '/js/klassiek/tegelberg-app.js',
+  '/js/klassiek/tegelberg-faces.js',
+  '/js/klassiek/tegelberg-worker.js',
   '/js/klassiek/dammen.js',
   '/js/klassiek/dammen-ai.js',
   '/js/klassiek/dammen-worker.js',

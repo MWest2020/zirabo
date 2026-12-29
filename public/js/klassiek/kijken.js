@@ -39,7 +39,7 @@ export function clockSwitch(game, btn, timer, onChange = () => {}) {
 
 const PROGRESS = 'kijken:voortgang';
 /** The keys this device keeps progress under (the tallies and Schijn's settings); cleared when it is turned off. */
-const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk'];
+const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk'];
 
 /** True when the player chose to keep progress on this device (off by default). */
 export const progressOn = () => loadPref(PROGRESS, false) === true;

@@ -87,5 +87,5 @@ test('marks.svg is well-formed: every tag closed in order, one symbol per game p
   }
   assert.deepEqual(stack, []);
   const ids = [...svg.matchAll(/<symbol id="([a-z]+)"/g)].map((m) => m[1]);
-  for (const g of ['kluis', 'raadsel', 'logigram', 'schijn', 'patroonraam', 'draaiblok']) assert.ok(ids.includes(g), g);
+  for (const g of ['kluis', 'raadsel', 'logigram', 'schijn', 'patroonraam', 'draaiblok', 'tegelberg']) assert.ok(ids.includes(g), g);
 });

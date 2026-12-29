@@ -2202,6 +2202,14 @@ reviewers fuzzed the generators themselves):
 The opt-in progress switch and the method lines came after Schijn's and Patroonraam's last review round (their
 unit and e2e tests cover them).
 
+## Tegelberg (29 Dec 2026)
+
+The traditional tile-matching patience in Klassiekers (flag `tegelberg`, `'preview'`), with our own name, layouts
+and tile drawings; the whole design is in [plans/klassiekers-tegelberg.md](plans/klassiekers-tegelberg.md). For the
+look: the game's colour is cobalt (`--z-tile`), the tiles have their own small palette (`--z-tb-face`, `-shut`,
+`-side`, and the suits' `-blue`, `-green`, `-red`, `-ink`) in light and dark, each pigment 3:1 or more on a free and
+a held face. The board measures the stage at the layout's own shape (`--aspect`), each tile one unit `--u` wide.
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

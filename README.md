@@ -259,6 +259,16 @@ device, so it works offline. Every level and the archive (30 days) belong to the
     turn), a calm turn back afterwards, then drag the figure yourself. Generator `public/js/klassiek/draaiblok.js`,
     page `draaiblok-app.js`, note [docs/plans/kijken-draaiblok.md](docs/plans/kijken-draaiblok.md).
 
+- **Tegelberg** (EN *Tile Peak*, section **Klassiekers**, flag `tegelberg` = `"preview"` since 29 Dec 2026: previews
+  and localhost only, `/klassiek/tegelberg/`; Mark, chat 17, 21 and 29 Dec 2026: "mahjong voor cortibo?"): the
+  traditional tile-matching patience with our own layouts, tiles and name. Take two equal free tiles (nothing on
+  them, the left or right side open) until the pile is gone. Every deal solvable by construction (built backwards
+  from pairs taken away); Makkelijk deals each face once, so it can never get stuck; Normaal and Moeilijk four of a
+  face, as in the traditional set. Hint (searched in a worker), unlimited undo, and Schud, which deals the tiles left
+  again solvably (taking pairs back first when two are left on top of each other). Untimed unless asked; a tally
+  only with Voortgang. Rules `public/js/klassiek/tegelberg.js`, tiles `tegelberg-faces.js`, page `tegelberg-app.js`,
+  note [docs/plans/klassiekers-tegelberg.md](docs/plans/klassiekers-tegelberg.md).
+
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
   promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,
