@@ -44,6 +44,8 @@ const GAMES = [
   ['schijn', '/klassiek/schijn/?niveau=makkelijk&nr=focus01'],
   ['patroonraam', '/klassiek/patroonraam/?niveau=makkelijk&nr=focus01'],
   ['draaiblok', '/klassiek/draaiblok/?niveau=makkelijk&nr=focus01'],
+  ['lichtspoor', '/klassiek/lichtspoor/?niveau=makkelijk&nr=focus01'],
+  ['reeksen', '/klassiek/reeksen/?niveau=makkelijk&nr=focus01'],
 ];
 
 /** The full version, the preview way: the config's unlock in stub mode and the device marked open. */
