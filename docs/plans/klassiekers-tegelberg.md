@@ -99,4 +99,9 @@ Independent reviews (Opus and agy) on fun, clarity, correctness and accessibilit
 after it: hints raced with moves (an answer about an older table, or two answers counted), Schud was off with two
 stacked tiles left, the offset hid parts of tiles next to tall stacks (cliffs), held tiles' drawings under 3:1,
 every free tile a Tab stop, covered tiles read out, double announcements, layout names untranslated, Moeilijk no
-harder than Normaal, saves checked per tile left and by layout.
+harder than Normaal, saves checked per tile left and by layout. Round 2: **Opus 8** (fun 7.5, clarity 8.5,
+correctness 8.5, accessibility 8) and **agy 8.5** (fun 8.5, clarity 8.5, correctness 8.5, accessibility 8), no HIGH or
+MEDIUM left; their LOW points fixed after it (a kept game rebuilds only its kept deal, the hint fallback on the latest
+table, a pick kept when a hint comes, the layer in a tile's name, no Tab stop on held or covered tiles, the end card's
+peek gone on an empty table). Open, for later: Golf plays easier than Toren within Normaal (random play 75% against
+51%).
