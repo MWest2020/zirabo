@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lichtspoor · Cortibo</title>
+  <meta name="description" content="Vakjes lichten rustig één voor één op. Tik ze na in dezelfde volgorde, of achterstevoren.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <link rel="stylesheet" href="/css/lichtspoor.css">
+  <script type="module" src="/js/klassiek/lichtspoor-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="lichtspoor">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#lichtspoor"/></svg>
+      <h1>Lichtspoor</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd" hidden>0:00</span>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Niveau" id="levels"></div>
+      <div class="kw-lang" role="group" aria-label="Volgorde" id="modes">
+        <button type="button" data-mode="vooruit" aria-pressed="true">Vooruit</button>
+        <button type="button" data-mode="achteruit" aria-pressed="false">Achterstevoren</button>
+      </div>
+      <div class="kw-lang" role="group" aria-label="Klok en voortgang">
+        <button type="button" id="clockBtn" data-icon="clock" aria-pressed="false">Klok</button>
+        <button type="button" id="progressBtn" data-icon="progress" aria-pressed="false">Voortgang</button>
+      </div>
+    </div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="kl-panel" id="panel">
+        <p class="lsp-info" id="info"></p>
+        <div class="lsp-board" id="board" role="group" aria-label="Het bord"></div>
+        <p class="kl-method" id="method" hidden>Blokjes nawijzen, naar de Corsi-taak (Corsi, 1972; Kessels e.a., 2000); achterstevoren naar Kessels e.a. (2008). Eigen borden.</p>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <p class="lsp-say" id="say" aria-live="assertive"></p>
+    <div class="sd-tools lsp-tools" id="tools">
+      <button type="button" class="kl-btn" id="undoBtn" data-icon="undo" hidden>Wis</button>
+      <button type="button" class="kl-btn kl-primary" id="goBtn">Start</button>
+      <button type="button" class="kl-btn kl-primary" id="doneBtn" hidden disabled>Klaar</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Lichtspoor heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

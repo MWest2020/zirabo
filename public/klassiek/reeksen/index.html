@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reeksen · Cortibo</title>
+  <meta name="description" content="Een reeks getallen of figuren volgt één regel. Wat komt er hierna?">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <link rel="stylesheet" href="/css/reeksen.css">
+  <script type="module" src="/js/klassiek/reeksen-app.js"></script>
+</head>
+<body>
+  <div class="kl" id="app" data-game="reeksen">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/" aria-label="Terug naar de puzzels">←</a>
+      <svg class="kl-mark" aria-hidden="true"><use href="/img/marks.svg#reeksen"/></svg>
+      <h1>Reeksen</h1>
+      <span class="kl-timer" id="timer" role="timer" aria-label="Tijd" hidden>0:00</span>
+    </header>
+    <div class="kl-switches">
+      <div class="kl-levels" role="group" aria-label="Niveau" id="levels"></div>
+      <div class="kw-lang" role="group" aria-label="Klok en voortgang" id="clock">
+        <button type="button" id="clockBtn" data-icon="clock" aria-pressed="false">Klok</button>
+        <button type="button" id="progressBtn" data-icon="progress" aria-pressed="false">Voortgang</button>
+      </div>
+    </div>
+    <p class="kl-meta" id="meta"></p>
+    <main>
+      <div class="kl-panel" id="panel">
+        <div class="rs-stage">
+          <ol class="rs-row" id="row" aria-label="De reeks"></ol>
+          <p class="rs-steps" id="steps" hidden></p>
+          <div class="rs-side" id="side">
+            <p class="rs-ask" id="question">Wat komt er op het vraagteken?</p>
+            <div class="rs-options" id="options" role="group" aria-labelledby="question"></div>
+            <div class="rs-result" id="result" hidden>
+              <p class="rs-verdict" id="verdict"></p>
+              <ul class="rs-rules" id="ruleList"></ul>
+              <p class="rs-sum" id="sum" hidden></p>
+              <p class="rs-fact" id="fact"></p>
+              <button type="button" class="kl-btn kl-primary" id="nextBtn">Volgende reeks</button>
+              <p class="kl-method" id="method">Reeksen aanvullen, zoals in het onderzoek naar regels in reeksen (Simon en Kotovsky, 1963; Holzman, Pellegrino en Glaser, 1983). Eigen generator, geen bestaande opgaven.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <p class="kl-status" id="status" aria-live="polite"></p>
+    <div class="sd-tools" id="tools">
+      <button type="button" class="kl-btn" id="hintBtn" data-icon="hint">Hint</button>
+      <button type="button" class="kl-btn kl-primary rs-pick" id="pickBtn" disabled>Kies</button>
+    </div>
+    <section class="kl-more" id="more" aria-label="Meer puzzels"></section>
+    <dialog id="unlockDialog" aria-label="Volledige versie"></dialog>
+  </div>
+  <noscript><p>Reeksen heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

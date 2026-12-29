@@ -57,6 +57,8 @@
   --z-seem: #5a5862;        --z-seem-soft: #e6e4ea;   --z-seem-ink: #3c3a44;   --z-seem-on: #ffffff;
   --z-matrix: #876400;      --z-matrix-soft: #f6ebc9; --z-matrix-ink: #5e4500; --z-matrix-on: #ffffff;
   --z-spin: #9a4b16;        --z-spin-soft: #f7e4d4;   --z-spin-ink: #6b3209;   --z-spin-on: #ffffff;
+  --z-trail: #3e4fa6;       --z-trail-soft: #e2e5f6;  --z-trail-ink: #2b3878;  --z-trail-on: #ffffff;
+  --z-series: #a53a26;      --z-series-soft: #f8e2dc; --z-series-ink: #7a2717; --z-series-on: #ffffff;
   --z-chess: #8f2536;       --z-chess-soft: #f6dfe2;  --z-chess-ink: #6c1727;  --z-chess-on: #ffffff;
   --z-gammon: #783383;      --z-gammon-soft: #f1e1f3; --z-gammon-ink: #56225f; --z-gammon-on: #ffffff;
   /* Kluis's symbols: each a colour and a shape (the shape alone tells them apart) */
@@ -138,6 +140,8 @@
     --z-seem: #bdb9c9; --z-seem-soft: #2a2930; --z-seem-ink: #dcd9e5; --z-seem-on: #13161d;
     --z-matrix: #e2bd52; --z-matrix-soft: #352c14; --z-matrix-ink: #f0d68e; --z-matrix-on: #13161d;
     --z-spin: #f0a46e; --z-spin-soft: #38251a; --z-spin-ink: #f6c9a6; --z-spin-on: #13161d;
+    --z-trail: #a3b0f2; --z-trail-soft: #1f2338; --z-trail-ink: #ccd3f8; --z-trail-on: #13161d;
+    --z-series: #f2a08d; --z-series-soft: #3a201a; --z-series-ink: #f8c9bd; --z-series-on: #13161d;
     --z-chess: #ef97a5; --z-chess-soft: #3a1d24; --z-chess-ink: #f7c3cb; --z-chess-on: #13161d;
     --z-gammon: #d9a0e2; --z-gammon-soft: #33203a; --z-gammon-ink: #ecc8f1; --z-gammon-on: #13161d;
     --z-ks0: #f29a62; --z-ks1: #7fb6e8; --z-ks2: #e3b04f; --z-ks3: #6cc79a; --z-ks4: #c4a0ec; --z-ks5: #ef8fbd; --z-ks6: #d3d7e0; --z-ks7: #5fc6d2;
@@ -198,6 +202,8 @@
   --z-seem: #bdb9c9; --z-seem-soft: #2a2930; --z-seem-ink: #dcd9e5; --z-seem-on: #13161d;
   --z-matrix: #e2bd52; --z-matrix-soft: #352c14; --z-matrix-ink: #f0d68e; --z-matrix-on: #13161d;
   --z-spin: #f0a46e; --z-spin-soft: #38251a; --z-spin-ink: #f6c9a6; --z-spin-on: #13161d;
+  --z-trail: #a3b0f2; --z-trail-soft: #1f2338; --z-trail-ink: #ccd3f8; --z-trail-on: #13161d;
+  --z-series: #f2a08d; --z-series-soft: #3a201a; --z-series-ink: #f8c9bd; --z-series-on: #13161d;
   --z-chess: #ef97a5; --z-chess-soft: #3a1d24; --z-chess-ink: #f7c3cb; --z-chess-on: #13161d;
   --z-gammon: #d9a0e2; --z-gammon-soft: #33203a; --z-gammon-ink: #ecc8f1; --z-gammon-on: #13161d;
   --z-ks0: #f29a62; --z-ks1: #7fb6e8; --z-ks2: #e3b04f; --z-ks3: #6cc79a; --z-ks4: #c4a0ec; --z-ks5: #ef8fbd; --z-ks6: #d3d7e0; --z-ks7: #5fc6d2;
@@ -237,6 +243,8 @@
 [data-game="schijn"] { --accent: var(--z-seem); --accent-soft: var(--z-seem-soft); --accent-ink: var(--z-seem-ink); --accent-on: var(--z-seem-on); }
 [data-game="patroonraam"] { --accent: var(--z-matrix); --accent-soft: var(--z-matrix-soft); --accent-ink: var(--z-matrix-ink); --accent-on: var(--z-matrix-on); }
 [data-game="draaiblok"] { --accent: var(--z-spin); --accent-soft: var(--z-spin-soft); --accent-ink: var(--z-spin-ink); --accent-on: var(--z-spin-on); }
+[data-game="lichtspoor"] { --accent: var(--z-trail); --accent-soft: var(--z-trail-soft); --accent-ink: var(--z-trail-ink); --accent-on: var(--z-trail-on); }
+[data-game="reeksen"] { --accent: var(--z-series); --accent-soft: var(--z-series-soft); --accent-ink: var(--z-series-ink); --accent-on: var(--z-series-on); }
 [data-game="logigram"] { --accent: var(--z-logic); --accent-soft: var(--z-logic-soft); --accent-ink: var(--z-logic-ink); --accent-on: var(--z-logic-on); }
 [data-game="schaak"] { --accent: var(--z-chess); --accent-soft: var(--z-chess-soft); --accent-ink: var(--z-chess-ink); --accent-on: var(--z-chess-on); }
 [data-game="backgammon"] { --accent: var(--z-gammon); --accent-soft: var(--z-gammon-soft); --accent-ink: var(--z-gammon-ink); --accent-on: var(--z-gammon-on); }

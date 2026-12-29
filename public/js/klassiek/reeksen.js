@@ -1,0 +1,469 @@
+// Reeksen (flag 'reeksen'; Mark, mail 29 Dec 2026, the second slice): a series of numbers or figures, what comes
+// next? Our own rule generator (no item of any test): every series is made from one rule, and the page explains
+// that rule afterwards.
+//   numbers  'step'    the same step every time (+3, −2)
+//            'factor'  the same factor every time (×2, ×3, or divided by 2)
+//            'alt'     two steps in turn (+3 then −1; ×2 then +1)
+//            'grow'    the step grows by the same amount every time (+1, +2, +3, …)
+//            'weave'   two series interleaved: places 1, 3, 5 … one rule, places 2, 4, 6 … another
+//   figures  an arrow (eight directions, an eighth turn apart) and 1–9 dots; each attribute either stays the
+//            same or follows 'step', 'alt' or 'weave' (the arrow's turns counted modulo eight)
+// Levels: Makkelijk a step (numbers) or one attribute stepping (figures), 5 terms shown, 4 options; Normaal a
+// factor, two steps in turn or a bigger step, both attributes stepping or one alternating, 6 terms, 4 options;
+// Moeilijk two interleaved series, mixed steps in turn, a growing step, 7 terms, 6 options.
+//
+// Exactly one right answer: readings() tries every listed reading of the shown terms (the same value; a step; a
+// factor; two steps or factors in turn, also mixed; two interleaved series, each the same value, a step or a
+// factor; any polynomial (a step that grows, and so on) shown by its differences; each term the sum of the two
+// before; a cycle of two or three; differences that grow by a factor; for the arrow the same, modulo eight). A
+// reading only counts when the terms confirm it (at least one term more than it needs to be fixed). Every
+// reading that fits must name the same next term, or the series is thrown away. tests/unit/reeksen.test.mjs
+// checks the same with a checker of its own. Pure functions, no DOM.
+import { makeRng } from './rng.js';
+
+export const REEKS_LEVELS = ['makkelijk', 'normaal', 'moeilijk'];
+export const REEKS_LABELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk: 'Moeilijk' };
+/** Terms shown before the question mark, per level. */
+export const SHOWN = { makkelijk: 5, normaal: 6, moeilijk: 7 };
+/** Options per level. */
+export const OPTIONS_PER_LEVEL = { makkelijk: 4, normaal: 4, moeilijk: 6 };
+/** The largest number a series shows or asks for. */
+export const MAX_NUMBER = 999;
+/** Dots on a figure: 1 to 9. */
+export const DOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** Directions of the arrow: 0 up, 1 up right, … 7 up left (an eighth turn with the clock each). */
+export const DIRS = 8;
+
+const mod8 = (x) => ((x % DIRS) + DIRS) % DIRS;
+
+// ---------- making terms from a rule ----------
+
+/** Applies one operation { o: '+' | '×' | ':', v } to x (':' divides; null when the result is no whole number). */
+export function apply(op, x) {
+  if (op.o === '+') return x + op.v;
+  if (op.o === '×') return x * op.v;
+  return x % op.v === 0 ? x / op.v : null;
+}
+
+/** The first `len` terms of `rule` (numbers, or one attribute of the figures; `mod` 8 for the arrow). */
+export function terms(rule, len, mod = 0) {
+  const out = [];
+  const norm = (x) => (mod ? mod8(x) : x);
+  if (rule.type === 'weave') {
+    const a = terms(rule.a, Math.ceil(len / 2), mod);
+    const b = terms(rule.b, Math.floor(len / 2), mod);
+    for (let i = 0; i < len; i++) out.push(i % 2 ? b[(i - 1) / 2] : a[i / 2]);
+    return out;
+  }
+  let x = rule.type === 'const' ? rule.value : rule.start;
+  for (let i = 0; i < len; i++) {
+    out.push(norm(x));
+    if (rule.type === 'const' || i === len - 1) continue;
+    if (rule.type === 'step') x += rule.d;
+    else if (rule.type === 'factor') x = apply(rule.op, x);
+    else if (rule.type === 'alt') x = apply(rule.ops[i % 2], x);
+    else if (rule.type === 'grow') x += rule.d + rule.dd * i;
+    if (x === null) return null;
+  }
+  return out;
+}
+
+// ---------- the readings (the generator's own check) ----------
+
+const eqAll = (xs) => xs.every((x) => x === xs[0]);
+const diffsOf = (v, mod) => v.slice(1).map((x, i) => (mod ? mod8(x - v[i]) : x - v[i]));
+
+/** The ratio p/q of b to a when it is the same for every neighbour pair of `v` (no zeros), else null. */
+function ratioOf(v) {
+  if (v.length < 2 || v.some((x) => x === 0)) return null;
+  const [p, q] = [v[1], v[0]];
+  return v.slice(1).every((x, i) => x * q === v[i] * p) ? { p, q } : null;
+}
+
+/** The predictions of the one-rule readings of a short run `v` (const, step, factor) for its next term. */
+function simple(v, mod) {
+  const out = [];
+  if (v.length >= 2 && eqAll(v)) out.push(v[0]);
+  if (v.length >= 3) {
+    const d = diffsOf(v, mod);
+    if (eqAll(d)) out.push(mod ? mod8(v.at(-1) + d[0]) : v.at(-1) + d[0]);
+    if (!mod) {
+      const r = ratioOf(v);
+      if (r) out.push((v.at(-1) * r.p) / r.q);
+    }
+  }
+  return out;
+}
+
+/**
+ * The next term of the polynomial through `v` (its k-th differences all the same, for the lowest k that fits and still
+ * leaves a check), or null.
+ */
+function polyNext(v) {
+  let row = v.slice();
+  const table = [row];
+  for (let k = 1; k < v.length; k++) {
+    row = row.slice(1).map((x, i) => x - row[i]);
+    table.push(row);
+    if (row.length >= 2 && eqAll(row)) {
+      let next = row[0];
+      for (let j = k - 1; j >= 0; j--) next = table[j].at(-1) + next;
+      return next;
+    }
+  }
+  return null;
+}
+
+/** The ops that fit every step in `pairs` ([from, to] ...): an add of one amount, a factor of one ratio. */
+function opsFor(pairs, mod) {
+  const out = [];
+  const d = pairs.map(([a, b]) => (mod ? mod8(b - a) : b - a));
+  if (eqAll(d)) out.push((x) => (mod ? mod8(x + d[0]) : x + d[0]));
+  if (!mod && pairs.every(([a]) => a !== 0)) {
+    const [a0, b0] = pairs[0];
+    if (pairs.every(([a, b]) => b * a0 === a * b0)) out.push((x) => (x * b0) / a0);
+  }
+  return out;
+}
+
+/**
+ * Every next term the listed readings of `v` predict (a Set). `dom`: { mod: 8 } for the arrow, { lo, hi } for a
+ * count (a prediction outside is dropped, no figure can show it), {} for numbers (a prediction that is no whole
+ * number is dropped).
+ */
+export function readings(v, dom = {}) {
+  const mod = dom.mod ?? 0;
+  const n = v.length;
+  const out = new Set();
+  const add = (x) => {
+    if (x === null || !Number.isFinite(x) || !Number.isInteger(x)) return;
+    const y = mod ? mod8(x) : x;
+    if (dom.lo !== undefined && (y < dom.lo || y > dom.hi)) return;
+    out.add(y);
+  };
+  // the same value, a step, a factor
+  for (const x of simple(v, mod)) add(x);
+  // two steps (or factors, or one of each) in turn: each class of steps one op, confirmed twice
+  if (n >= 5) {
+    const steps = v.slice(1).map((x, i) => [v[i], x]);
+    const cls = [0, 1].map((c) => steps.filter((_, i) => i % 2 === c));
+    const ops = cls.map((c) => opsFor(c, mod));
+    if (ops[0].length && ops[1].length) for (const f of ops[(n - 1) % 2]) add(f(v.at(-1)));
+  }
+  // two series interleaved (places 1, 3, 5 … and 2, 4, 6 …), each a value, a step or a factor of its own
+  if (n >= 6) {
+    const subs = [0, 1].map((c) => v.filter((_, i) => i % 2 === c));
+    // (a sub-series of four or more may also be a polynomial: 7, 11, 23, 43 grows by 4, 12, 20)
+    const preds = subs.map((s) => [...simple(s, mod), ...(!mod && s.length >= 4 && polyNext(s) !== null ? [polyNext(s)] : [])]);
+    if (preds[0].length && preds[1].length) for (const x of preds[n % 2]) add(x);
+  }
+  if (!mod) {
+    // a polynomial: the k-th differences the same (a step that grows by the same amount, and so on)
+    add(polyNext(v));
+    // each the sum of the two before
+    if (n >= 4 && v.slice(2).every((x, i) => x === v[i] + v[i + 1])) add(v.at(-1) + v.at(-2));
+    // differences that grow by a factor (+1, +2, +4, …)
+    const d = diffsOf(v);
+    if (d.length >= 3) {
+      const r = ratioOf(d);
+      if (r) add(v.at(-1) + (d.at(-1) * r.p) / r.q);
+    }
+  } else if (n >= 4) {
+    // the turn itself grows by the same amount every time
+    const dd = diffsOf(diffsOf(v, mod), mod);
+    if (eqAll(dd)) add(v.at(-1) + diffsOf(v, mod).at(-1) + dd[0]);
+  }
+  // a cycle of two or three, shown in full twice
+  for (const p of [2, 3]) if (n >= 2 * p && v.every((x, i) => i < p || x === v[i - p])) add(v[n - p]);
+  return out;
+}
+
+/** True when the readings of the shown terms name exactly `answer`. */
+const unique = (shown, answer, dom) => {
+  const r = readings(shown, dom);
+  return r.size === 1 && r.has(answer);
+};
+
+// ---------- the rules per level ----------
+
+const between = (rng, lo, hi) => lo + rng.int(hi - lo + 1);
+const sign = (rng) => (rng.int(2) ? 1 : -1);
+
+/** A number rule for the level, with its kind. */
+function numberRule(rng, level, len) {
+  const r = rng.int(100);
+  if (level === 'makkelijk') {
+    if (r < 70) return { type: 'step', start: between(rng, 0, 20), d: between(rng, 1, 9) };
+    const d = -between(rng, 1, 6);
+    return { type: 'step', start: -d * (len - 1) + between(rng, 0, 20), d };
+  }
+  if (level === 'normaal') {
+    if (r < 25) return { type: 'factor', start: between(rng, 1, 15), op: { o: '×', v: 2 } };
+    if (r < 32) return { type: 'factor', start: between(rng, 1, 2), op: { o: '×', v: 3 } };
+    if (r < 45) return { type: 'factor', start: rng.pick([1, 3, 5, 7, 9, 11, 13, 15]) * 2 ** len, op: { o: ':', v: 2 } };
+    if (r < 80) {
+      const a = between(rng, 2, 9);
+      const b = rng.int(2) ? -between(rng, 1, a - 1) : between(rng, 1, 9);
+      if (b === a) return null;
+      const ops = rng.int(2) ? [{ o: '+', v: a }, { o: '+', v: b }] : [{ o: '+', v: b }, { o: '+', v: a }];
+      return { type: 'alt', start: between(rng, 1, 30), ops };
+    }
+    const d = sign(rng) * between(rng, 11, 29);
+    return { type: 'step', start: d > 0 ? between(rng, 10, 99) : -d * (len - 1) + between(rng, 0, 99), d };
+  }
+  // moeilijk
+  if (r < 35) {
+    const sub = () => (rng.int(4) === 0
+      ? { type: 'factor', start: between(rng, 1, 9), op: { o: '×', v: 2 } }
+      : { type: 'step', start: between(rng, 1, 40), d: sign(rng) * between(rng, 1, 9) });
+    const a = sub();
+    const b = sub();
+    // two different rules (the same step twice is one rule in two phases)
+    if (a.type === b.type && (a.type === 'factor' || a.d === b.d)) return null;
+    return { type: 'weave', a, b };
+  }
+  if (r < 65) {
+    const k = between(rng, 1, 5);
+    const pairs = [
+      [{ o: '×', v: 2 }, { o: '+', v: k }], [{ o: '×', v: 2 }, { o: '+', v: -k }],
+      [{ o: '+', v: k }, { o: '×', v: 2 }], [{ o: '×', v: 3 }, { o: '+', v: -k }],
+    ];
+    return { type: 'alt', start: between(rng, 1, 6), ops: rng.pick(pairs) };
+  }
+  return { type: 'grow', start: between(rng, 1, 30), d: between(rng, 1, 4), dd: rng.pick([1, 1, 2]) };
+}
+
+/** An arrow rule: one turn of 1–3 eighths either way. */
+const turn = (rng) => sign(rng) * between(rng, 1, 3);
+
+/** The two figure rules (arrow, dots) for the level, or null to draw again. */
+function figureRules(rng, level, len) {
+  const dotsStep = () => {
+    const d = rng.pick([1, -1]);
+    return { type: 'step', start: d > 0 ? between(rng, 1, 9 - len) : between(rng, len + 1, 9), d };
+  };
+  const dotsConst = () => ({ type: 'const', value: between(rng, 1, 6) });
+  const dirConst = () => ({ type: 'const', value: rng.int(DIRS) });
+  const dirStep = () => ({ type: 'step', start: rng.int(DIRS), d: turn(rng) });
+  const dirAlt = () => {
+    const a = turn(rng);
+    const b = turn(rng);
+    if (a === b || mod8(a + b) === 0) return null;
+    return { type: 'alt', start: rng.int(DIRS), ops: [{ o: '+', v: a }, { o: '+', v: b }] };
+  };
+  const dotsAlt = () => {
+    const [a, b] = rng.pick([[2, -1], [-2, 1], [3, -1], [-3, 1], [1, -2], [-1, 2]]);
+    return { type: 'alt', start: between(rng, 1, 9), ops: [{ o: '+', v: a }, { o: '+', v: b }] };
+  };
+  const r = rng.int(100);
+  if (level === 'makkelijk') return r < 60 ? { dir: dirStep(), dots: dotsConst() } : { dir: dirConst(), dots: dotsStep() };
+  if (level === 'normaal') {
+    if (r < 50) return { dir: dirStep(), dots: dotsStep() };
+    if (r < 80) return { dir: dirAlt(), dots: dotsConst() };
+    return { dir: dirConst(), dots: dotsAlt() };
+  }
+  if (r < 55) {
+    const a = rng.int(3) ? { type: 'step', start: rng.int(DIRS), d: turn(rng) } : dirConst();
+    const b = { type: 'step', start: rng.int(DIRS), d: turn(rng) };
+    const [x, y] = rng.int(2) ? [a, b] : [b, a];
+    if ((x.d ?? 0) === (y.d ?? 0)) return null;
+    return { dir: { type: 'weave', a: x, b: y }, dots: rng.int(2) ? dotsStep() : dotsConst() };
+  }
+  return { dir: dirAlt(), dots: dotsStep() };
+}
+
+// ---------- options ----------
+
+/** Wrong numbers a player might reach (the step repeated, the other step, the other series ...), most tempting first. */
+function temptingNumbers(rule, shown, answer) {
+  const n = shown.length;
+  const last = shown[n - 1];
+  const ld = last - shown[n - 2];
+  const out = [last + ld];
+  if (rule.type === 'step') out.push(answer + 1, answer - 1, answer + rule.d, answer + 10, answer - 10);
+  if (rule.type === 'factor') out.push(last + ld, answer + (rule.op.o === ':' ? 1 : last), answer + 2, answer - 2, answer - 1);
+  if (rule.type === 'alt') {
+    const other = rule.ops[n % 2]; // the op after the one that is due
+    out.push(apply(other, last), apply(rule.ops[(n - 1) % 2], shown[n - 2]), answer + 1, answer - 1);
+  }
+  if (rule.type === 'grow') out.push(last + ld + 2 * rule.dd, answer + 1, answer - 1, answer + rule.dd);
+  if (rule.type === 'weave') {
+    const t = terms(rule, n + 2);
+    out.push(t[n + 1], last + (last - shown[n - 3]), shown[n - 2] + (shown[n - 2] - shown[n - 4]), answer + 1, answer - 1);
+  }
+  return out;
+}
+
+/**
+ * The number options: the answer and k − 1 wrong numbers, sorted. Their places are balanced: the answer's rank among
+ * the options is drawn first (so "the middle one" is no strategy), and the most tempting wrong numbers fill it.
+ */
+function numberOptions(rng, rule, shown, answer, k) {
+  // a number already in the series is no tempting option (it is plainly not the next one)
+  const fine = (x) => Number.isInteger(x) && x >= 0 && x <= MAX_NUMBER + 200 && x !== answer && !shown.includes(x);
+  const tempt = [...new Set(temptingNumbers(rule, shown, answer).filter(fine))];
+  const generic = [];
+  for (let j = 1; j <= 30; j++) generic.push(answer + j, answer - j);
+  const pool = [...tempt, ...generic.filter((x) => fine(x) && !tempt.includes(x))];
+  const below = pool.filter((x) => x < answer);
+  const above = pool.filter((x) => x > answer);
+  for (const b of rng.shuffle([...Array(k).keys()])) {
+    if (below.length < b || above.length < k - 1 - b) continue;
+    // the tempting ones first; then the nearest of the rest (a spread of plain numbers)
+    const opts = [...below.slice(0, b), ...above.slice(0, k - 1 - b), answer].sort((x, y) => x - y);
+    return opts;
+  }
+  return null;
+}
+
+/** Wrong values of one figure attribute a player might reach, most tempting first. */
+function temptingAttr(attr, rule, values, answer) {
+  const last = values.at(-1);
+  const prev = values.at(-2);
+  if (attr === 'dir') {
+    const out = [mod8(last + (last - prev)), last, mod8(answer + 4), mod8(2 * last - answer), mod8(answer + 1), mod8(answer - 1), mod8(answer + 2), mod8(answer - 2)];
+    return [...new Set(out)].filter((x) => x !== answer);
+  }
+  const out = [last + (last - prev), last, answer + 1, answer - 1, answer + 2, answer - 2];
+  return [...new Set(out)].filter((x) => x !== answer && x >= 1 && x <= 9);
+}
+
+/** The figure options: a balanced design over arrow and dots (2 × 2, or 3 × 2), in a shuffled order. */
+function figureOptions(rng, rules, shown, answer, k) {
+  const dirs = shown.map((f) => f.dir);
+  const dots = shown.map((f) => f.dots);
+  const wd = temptingAttr('dir', rules.dir, dirs, answer.dir);
+  const wn = temptingAttr('dots', rules.dots, dots, answer.dots);
+  if (wd.length < 2 || wn.length < 1) return null;
+  const dirVals = k === 6 ? [answer.dir, wd[0], wd[1]] : [answer.dir, wd[0]];
+  const dotVals = [answer.dots, wn[0]];
+  const out = [];
+  for (const dir of dirVals) for (const d of dotVals) out.push({ dir, dots: d });
+  return rng.shuffle(out);
+}
+
+/**
+ * True when one attribute gives the other away over the shown figures (every arrow pointing x has y dots) and that
+ * link names other dots (or another arrow) at the question mark than the rules do.
+ */
+export function coupled(shown, answer) {
+  for (const [a, b] of [['dir', 'dots'], ['dots', 'dir']]) {
+    const link = new Map();
+    let fn = true;
+    for (const f of shown) {
+      if (link.has(f[a]) && link.get(f[a]) !== f[b]) { fn = false; break; }
+      link.set(f[a], f[b]);
+    }
+    if (fn && link.has(answer[a]) && link.get(answer[a]) !== answer[b]) return true;
+  }
+  return false;
+}
+
+// ---------- the puzzle ----------
+
+const sameFig = (a, b) => a.dir === b.dir && a.dots === b.dots;
+
+/**
+ * The puzzle of `seed` at `level`: { kind: 'getal' | 'figuur', shown, answer, options, answerIndex, rule (numbers)
+ * or rules { dir, dots } (figures) }.
+ */
+export function makePuzzle(seed, level = 'makkelijk') {
+  const lv = REEKS_LEVELS.includes(level) ? level : 'makkelijk';
+  const n = SHOWN[lv];
+  const k = OPTIONS_PER_LEVEL[lv];
+  const rng = makeRng(`reeksen:${lv}:${seed}`);
+  const figure = rng.int(10) < 4;
+  for (let attempt = 0; attempt < 800; attempt++) {
+    if (!figure) {
+      const rule = numberRule(rng, lv, n);
+      if (!rule) continue;
+      const t = terms(rule, n + 1);
+      if (!t || t.some((x) => !Number.isInteger(x) || x < 0 || x > MAX_NUMBER)) continue;
+      const shown = t.slice(0, n);
+      const answer = t[n];
+      if (!unique(shown, answer)) continue;
+      const options = numberOptions(rng, rule, shown, answer, k);
+      if (!options) continue;
+      if (options.some((o) => readings(shown).has(o) && o !== answer)) continue;
+      return { seed, level: lv, kind: 'getal', shown, answer, options, answerIndex: options.indexOf(answer), rule };
+    }
+    const rules = figureRules(rng, lv, n);
+    if (!rules || !rules.dir || !rules.dots) continue;
+    const dir = terms(rules.dir, n + 1, DIRS);
+    const dots = terms(rules.dots, n + 1);
+    if (!dots || dots.some((x) => x < 1 || x > 9)) continue;
+    // a rule must be seen: a ruled attribute changes among the shown figures
+    if (rules.dir.type !== 'const' && new Set(dir.slice(0, n)).size < 2) continue;
+    if (rules.dots.type !== 'const' && new Set(dots.slice(0, n)).size < 2) continue;
+    const figs = dir.map((d, i) => ({ dir: d, dots: dots[i] }));
+    const shown = figs.slice(0, n);
+    const answer = figs[n];
+    if (!unique(dir.slice(0, n), answer.dir, { mod: DIRS })) continue;
+    if (!unique(dots.slice(0, n), answer.dots, { lo: 1, hi: 9 })) continue;
+    if (coupled(shown, answer)) continue;
+    const options = figureOptions(rng, rules, shown, answer, k);
+    if (!options || options.length !== k) continue;
+    return { seed, level: lv, kind: 'figuur', shown, answer, options, answerIndex: options.findIndex((o) => sameFig(o, answer)), rules };
+  }
+  throw new Error(`reeksen: no series for ${seed} at ${lv}`);
+}
+
+/** Whether option `o` is the puzzle's answer. */
+export const isAnswer = (p, o) => (p.kind === 'getal' ? o === p.answer : sameFig(o, p.answer));
+
+/** The number of rules the series had (figures: the attributes that change; two interleaved count as two). */
+export function ruleCount(p) {
+  if (p.kind === 'getal') return p.rule.type === 'weave' || p.rule.type === 'alt' ? 2 : 1;
+  const one = (r) => (r.type === 'const' ? 0 : r.type === 'weave' || r.type === 'alt' ? 2 : 1);
+  return one(p.rules.dir) + one(p.rules.dots);
+}
+
+/** The figure attribute the first hint names: a ruled one, picked by the seed. */
+export function hintAttr(p) {
+  if (p.kind === 'getal') return null;
+  const ruled = ['dir', 'dots'].filter((a) => p.rules[a].type !== 'const');
+  let h = 7;
+  for (const ch of String(p.seed)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  return ruled[h % ruled.length];
+}
+
+/** The steps between the shown numbers (the first hint of a number series). */
+export const steps = (p) => (p.kind === 'getal' ? diffsOf(p.shown) : null);
+
+/** The wrong option the second hint strikes out: always the same one for a puzzle, never the answer. */
+export function struckOption(p) {
+  const wrong = p.options.map((_, i) => i).filter((i) => i !== p.answerIndex);
+  let h = 0;
+  for (const ch of String(p.seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return wrong[h % wrong.length];
+}
+
+/**
+ * How the answer comes from the terms before it (numbers only): { from, op } with op { o, v }, so the page can
+ * say "48 × 2 = 96". For two interleaved series `from` is the term two places back.
+ */
+export function computation(p) {
+  if (p.kind !== 'getal') return null;
+  const { rule, shown, answer } = p;
+  const n = shown.length;
+  if (rule.type === 'weave') {
+    const sub = n % 2 ? rule.b : rule.a;
+    const from = shown[n - 2];
+    return { from, op: sub.type === 'factor' ? sub.op : { o: '+', v: answer - from }, answer, back: 2 };
+  }
+  const from = shown[n - 1];
+  if (rule.type === 'factor') return { from, op: rule.op, answer, back: 1 };
+  if (rule.type === 'alt') return { from, op: rule.ops[(n - 1) % 2], answer, back: 1 };
+  return { from, op: { o: '+', v: answer - from }, answer, back: 1 };
+}
+
+/** An arrow's direction as an angle in degrees (0 up, with the clock). */
+export const angle = (dir) => dir * 45;
+
+/** The places of n dots in a figure of 100 x 100 (under the arrow, in one or two rows of up to five). */
+export function dotLayout(n) {
+  const top = Math.min(n, 5);
+  const bottom = n - top;
+  const row = (m, y) => Array.from({ length: m }, (_, i) => [50 + (i - (m - 1) / 2) * 15, y]);
+  return bottom ? [...row(top, 76), ...row(bottom, 91)] : row(top, 83);
+}
