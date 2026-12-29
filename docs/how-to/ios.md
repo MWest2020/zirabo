@@ -7,8 +7,11 @@ Android app ([android.md](android.md)), Apple's In-App Purchase through `cordova
 
 There is no Mac. The workflow [`ios`](../../.github/workflows/ios.yml) builds on GitHub's macOS runners:
 on a pull request that touches the app it builds for the simulator (no signing, no secrets); started by
-hand from main it signs, uploads to App Store Connect and the build shows in TestFlight. Nothing goes to
-App Review from here: **Submit for Review is Mark's click**.
+hand from main it signs, uploads to App Store Connect and the build shows in TestFlight. Every release goes
+to the App Store together with Google Play and the website ([android.md](android.md#every-release-the-checklist));
+Mark's approval of the release covers the submission, which the agent sends through the API:
+`scripts/app-store.py --version <x.y.z> submit` (below). 1.0 was submitted by Mark (21 Dec 2026); from 1.4.0 (29 Dec
+2026, his mail "Please live asap and stores" and chat "net als Bazibo, voor alle drie de platforms") the agent does.
 
 ## What is set up (18 Dec 2026)
 
@@ -148,6 +151,17 @@ A="uv run --with pyjwt[crypto]==2.10.1 --with requests==2.34.2 python -I scripts
 $A check                     # the app, version 1.0, the purchase, the builds
 $A app texts iap shots       # price, availability, category, age rating; texts and review notes; full_unlock; screenshots
 $A build 3.1                 # attach build 3.1 (once VALID) to version 1.0
+$A --version 1.4.0 submit    # App Review (the release approved by Mark)
+```
+
+A later version, step by step (1.4.0, 29 Dec 2026):
+
+```sh
+gh workflow run ios.yml -R MWest2020/zirabo --ref main -f version=1.4.0 -f upload=true
+$A --version 1.4.0 texts shots     # makes the version; texts, What's New (store/release/1.4.0.json), screenshots
+$A --version 1.4.0 build <n.m>     # once the build is VALID (10 to 30 minutes after the upload)
+$A --version 1.4.0 check           # the version, its build, open review submissions
+$A --version 1.4.0 submit          # refuses while another submission waits or is in review
 ```
 
 `--version X.Y` (first) works on another version than 1.0, and makes it when App Store Connect has none
@@ -163,9 +177,10 @@ Screenshots: `node scripts/store-screenshots.mjs --ios` (with `npm run dev`) wri
 review).
 
 What only App Store Connect's website can do, so Mark: **App Privacy** (App Store Connect › Cortibo ›
-App Privacy › Get Started › "No, we do not collect data from this app" › Save › Publish), and **Submit
-for Review**. A first in-app purchase goes to review together with the version: on the version page,
-under "In-App Purchases and Subscriptions", select `full_unlock`.
+App Privacy › Get Started › "No, we do not collect data from this app" › Save › Publish). **Submit for Review**
+goes through the API (`submit`) for every release he approved. A first in-app purchase goes to review together
+with the version: on the version page, under "In-App Purchases and Subscriptions", select `full_unlock`
+(approved since 23 Dec 2026, so later versions need nothing here).
 
 ## Renewing
 
