@@ -1,5 +1,5 @@
 """Cortibo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
-Submits for review only with the step `submit`, and only on Mark's word for that release (docs/how-to/ios.md).
+Submits for review only with the step `submit`: every release Mark approved goes to both stores (docs/how-to/android.md).
 
   uv run --with 'pyjwt[crypto]==2.10.1' --with requests==2.34.2 python -I scripts/app-store.py [--version X.Y] <step>...
 
@@ -18,7 +18,7 @@ Steps (each one can run again; it changes only what differs):
   iap        the Non-Consumable full_unlock: names, € 0,99, every territory, review note and screenshot
   shots      the screenshots of store/app-store/<lang>/{iphone,ipad}/*.png (scripts/store-screenshots.mjs --ios)
   build N    attach build N (once VALID) to the version
-  submit     send the version to App Review (only on Mark's word for this release; refuses when another version
+  submit     send the version to App Review (a release Mark approved; refuses when another version
              of the app is already waiting or in review, and when the version has no build or no What's New)
 
 The key: ~/.config/apple/asc.env (APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_KEY_FILE), as Bazibo's. Exit 3
