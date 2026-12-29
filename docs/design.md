@@ -2145,7 +2145,7 @@ please. Daarna mogen beide live."
 Mark's mail of 29 Dec 2026: he likes puzzles of visual perception for Cortibo, and an optional "what area to
 train". The proposal of the same day (research, law, open sources, defaults) asked first: design the first three
 and put them on a preview (default yes). These are those three, each behind its own flag (`schijn`, `patroonraam`,
-`draaiblok`, `preview`), with a new home section **Kijken** (question 2, default yes) for Schijn and Draaiblok;
+`draaiblok`; `preview`, `on` since 29 Dec 2026 on Mark's mail of 18:29 CET: "Please live asap and stores"), with a new home section **Kijken** (question 2, default yes) for Schijn and Draaiblok;
 Patroonraam stands in Logica. The Oefenplan (question 3) comes after this slice.
 
 Mark's answer of 29 Dec 2026 13:06 CET: "Jazeker. En waar het kan, beroepen op open standaarden en bewezen
