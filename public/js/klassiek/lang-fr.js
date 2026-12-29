@@ -959,7 +959,6 @@ export default {
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'Le tas de tuiles. Vous ne pouvez choisir que des tuiles libres ; les flèches mènent à la tuile libre suivante.',
   'Schud': 'Mélanger',
   'Tik twee gelijke vrije stenen.': 'Touchez deux tuiles libres identiques.',
-  '{name} · {n} stenen': '{name} · {n} tuiles',
   '{n} {n|steen|stenen}': '{n} {n|tuile|tuiles}',
   '{n|steen|stenen}': '{n|tuile|tuiles}',
   '{n} {n|stip|stippen}': '{n} {n|point|points}',

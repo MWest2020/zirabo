@@ -40,14 +40,15 @@ test('tegelberg: the tile sits in Klassiekers and plays an easy pile', async ({ 
   await expect(page).toHaveURL(/\/klassiek\/tegelberg\/\?niveau=makkelijk&nr=[a-z0-9]+/);
   await expect(page.locator('.tb-tile').first()).toBeVisible();
   await expect(page.locator('#timer')).toBeHidden();
-  await expect(page.locator('#meta')).toHaveText(/^(Heuvel|Brug|Bloem) · \d+ stenen$/);
+  await expect(page.locator('#board')).toHaveAttribute('data-layout', /^(heuvel|brug|bloem)$/);
+  await expect(page.locator('#meta')).toHaveText('');
   // one free tile in the Tab order (the arrows walk on), each visible tile says what it is and where; a tile with
   // another on it is out of a screen reader's way
   expect(await page.locator('.tb-tile.tb-free').count()).toBeGreaterThan(3);
   await expect(page.locator('.tb-tile[tabindex="0"]')).toHaveCount(1);
   await expect(page.locator('.tb-tile[tabindex="0"]')).toHaveClass(/tb-free/);
-  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, vrij, rij \d+, kolom \d+$/);
-  await expect(page.locator('.tb-tile.tb-blocked:not([aria-hidden])').first()).toHaveAttribute('aria-label', /, ligt vast, rij \d+, kolom \d+$/);
+  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, vrij, rij \d+, kolom \d+(, laag \d+)?$/);
+  await expect(page.locator('.tb-tile.tb-blocked:not([aria-hidden])').first()).toHaveAttribute('aria-label', /, ligt vast, rij \d+, kolom \d+(, laag \d+)?$/);
   expect(await page.locator('.tb-tile[aria-hidden="true"]').count()).toBeGreaterThan(0);
 });
 
@@ -193,6 +194,6 @@ test('tegelberg: in English', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify('en')));
   await open(page, 'e2etb007');
   await expect(page.locator('h1')).toHaveText('Tile Peak');
-  await expect(page.locator('#meta')).toHaveText(/^(Hill|Bridge|Flower) · \d+ tiles$/);
-  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, free, row \d+, column \d+$/);
+  await expect(page.locator('#left')).toHaveAttribute('aria-label', /^\d+ tiles$/);
+  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, free, row \d+, column \d+(, layer \d+)?$/);
 });

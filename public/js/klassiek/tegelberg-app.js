@@ -74,7 +74,8 @@ async function boot() {
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   // a kept game names the deal that was kept, so only that one is built again (no new trials)
   st.d = deal(ctx.pick.seed, ctx.level, null, Number.isInteger(saved?.k) ? saved.k : null);
-  $('meta').textContent = msg('{name} · {n} stenen', { name: tx(st.d.layout.nl, st.d.layout.en), n: st.d.places.length });
+  // no line above the board in play (KISS): the layout's name is on the end card; the board carries its id
+  $('board').dataset.layout = st.d.layout.id;
   st.on = st.d.places.map(() => true);
   st.faces = st.d.faces.slice();
   let ms = 0;

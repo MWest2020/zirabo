@@ -959,7 +959,6 @@ export default {
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'Der Berg aus Steinen. Nur freie Steine kannst du wählen; die Pfeiltasten gehen zum nächsten freien Stein.',
   'Schud': 'Mischen',
   'Tik twee gelijke vrije stenen.': 'Tippe auf zwei gleiche freie Steine.',
-  '{name} · {n} stenen': '{name} · {n} Steine',
   '{n} {n|steen|stenen}': '{n} {n|Stein|Steine}',
   '{n|steen|stenen}': '{n|Stein|Steine}',
   '{n} {n|stip|stippen}': '{n} {n|Punkt|Punkte}',

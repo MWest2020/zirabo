@@ -1053,7 +1053,6 @@ export const EN = {
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'The pile of tiles. Only free tiles can be picked; the arrow keys go to the next free tile.',
   'Schud': 'Shuffle',
   'Tik twee gelijke vrije stenen.': 'Tap two matching free tiles.',
-  '{name} · {n} stenen': '{name} · {n} tiles',
   '{n} {n|steen|stenen}': '{n} {n|tile|tiles}',
   '{n|steen|stenen}': '{n|tile|tiles}',
   '{n} {n|stip|stippen}': '{n} {n|dot|dots}',

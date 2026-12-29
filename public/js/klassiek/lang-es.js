@@ -959,7 +959,6 @@ export default {
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'El montón de fichas. Solo puedes elegir fichas libres; las flechas van a la siguiente ficha libre.',
   'Schud': 'Mezclar',
   'Tik twee gelijke vrije stenen.': 'Toca dos fichas libres iguales.',
-  '{name} · {n} stenen': '{name} · {n} fichas',
   '{n} {n|steen|stenen}': '{n} {n|ficha|fichas}',
   '{n|steen|stenen}': '{n|ficha|fichas}',
   '{n} {n|stip|stippen}': '{n} {n|punto|puntos}',
