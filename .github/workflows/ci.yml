@@ -38,12 +38,12 @@ jobs:
     name: Playwright smoke (${{ matrix.project }})
     runs-on: ubuntu-latest
     # One job per browser, side by side (29 Dec 2026: one job for all five took 1 h 40 min of its 110, and three new
-    # games would have pushed it over). Each job runs its browser in fifths, each with a fresh dev server: late in one
-    # long run the dev server (wrangler pages dev, workerd) runs out of memory ("Reached heap limit", then
-    # "Connection refused" for every test after it); on 25 Dec 2026 that happened about 470 tests into one
-    # browser's run, and on 28 Dec 2026 at test 463 of a WebKit half (Raadsel's riddles in five languages made the
-    # data bigger), so since then thirds; on 29 Dec 2026, with Schijn, Patroonraam and Draaiblok in the layout suite,
-    # Firefox and WebKit lost the server in the second third, so since then fifths.
+    # games would have pushed it over). Late in one long run the dev server (wrangler pages dev, workerd) stops
+    # answering ("Reached heap limit", then "Connection refused" for every test after it): on 25 Dec 2026 about 470
+    # tests into one browser's run, on 28 Dec 2026 at test 463 of a WebKit half, so the suite ran in parts, each with
+    # a fresh server. A part is a set of whole files, and layout.spec.mjs alone is the biggest (every page at every
+    # size); on 29 Dec 2026, with Schijn, Patroonraam and Draaiblok in it, WebKit lost the server at the end of the
+    # part that held it. So layout.spec.mjs runs on its own server, and the other files in fifths.
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -64,15 +64,17 @@ jobs:
             *webkit) b=webkit ;;
           esac
           npx playwright install --with-deps "$b"
-      - name: Smoke tests (in fifths)
-        # more heap for the dev server's Node process (wrangler pages dev): it still ran out late in a fifth on WebKit
-        env:
-          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Smoke tests (the layout suite on its own server, the rest in fifths)
         run: |
           fail=0
+          p="${{ matrix.project }}"
+          echo "::group::$p layout"
+          PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$p-layout" npx playwright test --project="$p" tests/e2e/layout.spec.mjs --output="test-results/$p-layout" || fail=1
+          echo "::endgroup::"
+          rest=$(ls tests/e2e/*.spec.mjs | grep -v '/layout\.spec\.mjs$')
           for shard in 1 2 3 4 5; do
-            echo "::group::${{ matrix.project }} $shard/5"
-            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/${{ matrix.project }}-$shard" npx playwright test --project="${{ matrix.project }}" --shard="$shard/5" --output="test-results/${{ matrix.project }}-$shard" || fail=1
+            echo "::group::$p $shard/5"
+            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$p-$shard" npx playwright test --project="$p" --shard="$shard/5" --output="test-results/$p-$shard" $rest || fail=1
             echo "::endgroup::"
           done
           exit $fail
