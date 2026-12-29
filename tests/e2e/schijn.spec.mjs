@@ -1,4 +1,4 @@
-// Schijn (flag 'schijn', 'preview': on here; Mark, mail 29 Dec 2026): the tile in Kijken; a series of six
+// Schijn (flag 'schijn', 'on' since 29 Dec 2026; Mark, mail 29 Dec 2026): the tile in Kijken; a series of six
 // illusions answered right and wrong, the reveal (context gone, the two parts side by side, one sentence of
 // truth and the figure's name); the slider mode by keyboard and its fact about the player's own eyes; a reload
 // keeps the series; the end card; English; the clock off by default; reduced motion shows the end state at once;
