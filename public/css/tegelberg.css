@@ -79,7 +79,7 @@
 .tb-sel .tb-vein { stroke: var(--accent-soft); }
 
 /* finished: the end card lies over the empty board; the tools have gone */
-.kl[data-game="tegelberg"][data-done] .tb-board { min-height: 200px; }
+.kl[data-game="tegelberg"][data-done] .kl-panel:has(#endCard) { min-height: min(100cqh, 460px); justify-content: center; }
 
 /* the count of tiles left: the number, the word small under it (fits the narrow tool row of a small phone) */
 .kl[data-game="tegelberg"] #left { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; line-height: 1.05; min-width: 64px; }
