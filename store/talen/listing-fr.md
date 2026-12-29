@@ -6,11 +6,11 @@ Cortibo : casse-têtes et jeux
 
 ## Short description
 
-Dix-huit casse-têtes et jeux calmes. Sans publicité, sans compte.
+Vingt et un casse-têtes et jeux calmes. Sans publicité, sans compte.
 
 ## Full description
 
-Cortibo : dix-huit casse-têtes et jeux calmes dans une seule app, en français, anglais, allemand, espagnol et néerlandais.
+Cortibo : vingt et un casse-têtes et jeux calmes dans une seule app, en français, anglais, allemand, espagnol et néerlandais.
 
 Mots. Mots mêlés : un thème, des mots dans huit directions ; dans les tailles Petit et Moyen, les lettres
 restantes forment un mot caché. Mots croisés : avec nos propres définitions. Mot mystère : devinez le mot en six essais. Mot qui grandit : à chaque échelon, les mêmes
@@ -22,7 +22,15 @@ une fois par ligne et par colonne ; les signes désignent le plus petit chiffre
 des chiffres jusqu’à ce que chaque suite donne sa somme, sans chiffre répété dans une suite. Coffre-fort :
 trouvez un code de symboles ; chaque essai indique si un symbole est à la bonne place, ailleurs dans le
 code ou absent. Énigme : de vraies devinettes avec un déclic ; choisissez la bonne réponse, puis lisez
-pourquoi.
+pourquoi. Motifs : une grille de neuf cases où chaque ligne suit les mêmes règles (forme, nombre, rotation,
+couleur) ; choisissez la case qui va à la place du point d’interrogation, puis lisez les règles.
+
+Regarder. Trompe-l'œil : des figures classiques de la recherche sur la perception, comme celles de
+Müller-Lyer, Ponzo et Ebbinghaus, dans nos propres dessins ; dites laquelle paraît la plus grande, ou faites
+glisser jusqu’à ce qu’elles vous semblent égales, puis voyez ce qu’il en est vraiment. Tournebloc : deux
+figures faites de blocs ; la seconde est-elle la même, simplement tournée, ou en miroir ? D’après les
+recherches sur la rotation mentale de Shepard et Metzler (1971). Dans Trompe-l'œil, Tournebloc et Motifs,
+l’horloge et la progression restent désactivées tant que vous ne les activez pas.
 
 Classiques. Transvaser : versez les couleurs jusqu’à ce que chaque tube n’en contienne qu’une. Double :
 faites glisser les tuiles ; deux tuiles identiques n’en font plus qu’une. Galets : remplissez des lignes avec des
@@ -47,7 +55,7 @@ Par Westerweel Works.
 
 - Name: Cortibo : casse-têtes et jeux
 - Subtitle: Jeux calmes sans publicité
-- Keywords: échecs,sudoku,kakuro,dames,puzzle,logique,backgammon,taquin,code,casse-tête
-- Promotional text: Dix-huit casse-têtes et jeux calmes dans une seule app : échecs, backgammon, dames, sudoku, coffre-fort et bien d’autres. Sans publicité et sans compte.
+- Keywords: échecs,sudoku,kakuro,dames,puzzle,logique,backgammon,taquin,code,casse-tête,illusion
+- Promotional text: Vingt et un casse-têtes et jeux calmes dans une seule app, désormais avec Trompe-l'œil, Tournebloc et Motifs. Sans publicité et sans compte.
 - Purchase name: Version complète
 - Purchase description: Tous les niveaux et les archives dans chaque jeu

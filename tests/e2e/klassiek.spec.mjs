@@ -53,8 +53,8 @@ test('home: one tile per puzzle, no state lines; the gear leads to Instellingen 
   await expect(page.locator('.z-section:visible .z-section-title')).toHaveText(['Woorden', 'Logica', 'Kijken', 'Klassiekers', 'Bordspellen']);
   await expect(page.locator('[data-section="bordspellen"] .z-tile:visible')).toHaveCount(3); // dammen, schaak and backgammon (flags 'on')
   await expect(page.locator('[data-section="woorden"] .z-tile:visible')).toHaveCount(5); // + kruiswoord, woordraden, groeiwoord (flags 'on')
-  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(8); // sudoku, sterren, trapjes, kluis, rekenpuzzel, logigram, raadsel (flags 'on'), patroonraam ('preview': on here)
-  await expect(page.locator('[data-section="kijken"] .z-tile:visible')).toHaveCount(2); // schijn, draaiblok ('preview': on here)
+  await expect(page.locator('[data-section="logica"] .z-tile:visible')).toHaveCount(8); // sudoku, sterren, trapjes, kluis, rekenpuzzel, logigram, raadsel (flags 'on'), patroonraam (flags 'on')
+  await expect(page.locator('[data-section="kijken"] .z-tile:visible')).toHaveCount(2); // schijn, draaiblok (flags 'on' since 29 Dec 2026)
   await expect(page.locator('.z-tile.soon, .z-soon')).toHaveCount(0);
   // the endless games (Klassiekers, Bordspellen, Kijken, Patroonraam) have no puzzle of the day, so no badge
   await expect(page.locator('.z-daily:visible')).toHaveCount(await page.locator('[data-section]:not([data-section="klassiekers"], [data-section="bordspellen"], [data-section="kijken"]) .z-tile:visible:not([data-game="patroonraam"])').count());

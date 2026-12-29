@@ -6,11 +6,11 @@ Cortibo: Rätsel & Spiele
 
 ## Short description
 
-Achtzehn ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
+Einundzwanzig ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
 
 ## Full description
 
-Cortibo: achtzehn ruhige Rätsel und Spiele in einer App, auf Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
+Cortibo: einundzwanzig ruhige Rätsel und Spiele in einer App, auf Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
 Wörter. Wortsuche: ein Thema, Wörter in acht Richtungen; in den Größen Klein und Mittel ergeben die übrigen
 Buchstaben ein Lösungswort. Kreuzworträtsel: mit unseren eigenen Fragen. Wörterraten: Errate das Wort in sechs Versuchen. Wortleiter: Jede Stufe hat die Buchstaben der Stufe darüber plus einen neuen, bis zu einem Wort mit sieben, acht oder neun Buchstaben.
@@ -21,6 +21,14 @@ Spalte; die Zeichen zeigen auf die kleinere Ziffer. Summenrätsel: Ziffern eintr
 Summe ergibt, ohne doppelte Ziffer in einer Reihe. Tresor: Knacke einen Code aus Symbolen; jeder Versuch
 zeigt, ob ein Symbol an der richtigen Stelle steht, woanders im Code vorkommt oder gar nicht.
 Rätselgeschichte: echte Rätsel mit einem Aha-Moment; wähle die richtige Antwort und lies danach, warum.
+Musterfeld: ein Fenster aus neun Feldern, in dem jede Reihe denselben Regeln folgt (Form, Anzahl, Drehung,
+Farbe); wähle das Feld, das auf das Fragezeichen gehört, und lies danach die Regeln.
+
+Sehen. Trugbild: klassische Figuren aus der Wahrnehmungsforschung, etwa von Müller-Lyer, Ponzo und
+Ebbinghaus, in eigenen Zeichnungen; sag, welche größer wirkt, oder schiebe, bis sie für dich gleich
+aussehen, und sieh danach, wie es wirklich ist. Drehblock: zwei Figuren aus Blöcken; ist die zweite
+dieselbe, nur gedreht, oder gespiegelt? Nach der Forschung zur mentalen Rotation von Shepard und Metzler
+(1971). In Trugbild, Drehblock und Musterfeld sind Uhr und Fortschritt aus, bis du sie einschaltest.
 
 Klassiker. Umfüllen: Gieße die Farben um, bis jedes Röhrchen nur eine Farbe hat. Verdoppeln: Schiebe die
 Plättchen; zwei gleiche werden eins. Kiesel: Fülle Reihen mit fallenden Vierergruppen. Puzzle: ein ruhiges
@@ -44,7 +52,7 @@ Von Westerweel Works.
 
 - Name: Cortibo: Rätsel & Spiele
 - Subtitle: Ruhige Rätsel ohne Werbung
-- Keywords: schach,sudoku,kakuro,dame,puzzle,logik,backgammon,codeknacker,schiebepuzzle,denkspiel
-- Promotional text: Achtzehn ruhige Rätsel und Spiele in einer App: Schach, Backgammon, Dame, Sudoku, Tresor und mehr. Ohne Werbung und ohne Konto.
+- Keywords: schach,sudoku,kakuro,dame,puzzle,logik,backgammon,codeknacker,schiebepuzzle,denkspiel,täuschung
+- Promotional text: Einundzwanzig ruhige Rätsel und Spiele in einer App, neu mit Trugbild, Drehblock und Musterfeld. Ohne Werbung und ohne Konto.
 - Purchase name: Vollversion
 - Purchase description: Jedes Level und das Archiv in jedem Spiel

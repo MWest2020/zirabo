@@ -10,11 +10,11 @@ Cortibo: puzzles & games
 
 ## Short description
 
-Twenty puzzles and games in five languages. No ads, no account.
+Twenty-three puzzles and games in five languages. No ads, no account.
 
 ## Full description
 
-Cortibo: twenty calm puzzles and games in one app, in English, Dutch, German, French and Spanish (Honeybomb and Logic Grid in English and Dutch).
+Cortibo: twenty-three calm puzzles and games in one app, in English, Dutch, German, French and Spanish (Honeybomb and Logic Grid in English and Dutch).
 
 Words. Honeybomb: swipe words on the honeycomb; a new one every day, the same for everyone, and the
 faster you find them, the more points you score; afterwards you see which words you found and missed. Word Search:
@@ -28,6 +28,14 @@ point to the smaller digit. Sum Grid: fill in digits until every run adds up to 
 repeated in a run. Vault: crack a code of symbols; each guess shows whether a symbol is in the right
 place, elsewhere in the code, or not in the code. Logic Grid: who goes with what? Place crosses and
 ticks until every clue fits. Riddle: real riddles with a twist; pick the right answer, then read why.
+Patterns: a window of nine squares where every row follows the same rules (shape, count, turn, colour);
+pick the square that belongs at the question mark, then read the rules.
+
+Seeing. Illusion: classic figures from research on perception, such as those of Müller-Lyer, Ponzo and
+Ebbinghaus, in our own drawings; say which one looks bigger, or slide until they look equal to you, then
+see how it really is. Turnblock: two figures made of blocks; is the second the same, just turned, or a
+mirror image? Based on research on mental rotation by Shepard and Metzler (1971). In Illusion, Turnblock
+and Patterns, the clock and your progress stay off until you turn them on.
 
 Classics. Pour: pour the colours until every tube holds one colour. Double Up: slide the tiles; two
 matching ones become one. Pebbles: fill rows with groups of four falling pebbles. Jigsaw: a calm

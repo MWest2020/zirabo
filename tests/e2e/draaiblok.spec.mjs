@@ -1,4 +1,4 @@
-// Draaiblok (flag 'draaiblok', 'preview': on here): the tile in Kijken; an item answered right and wrong; the
+// Draaiblok (flag 'draaiblok', 'on' since 29 Dec 2026): the tile in Kijken; an item answered right and wrong; the
 // reveal's end (the same figure on the example, a mirror image beside it with the dashed line); turning the
 // figure by drag and by the arrow keys afterwards and putting it back; a reload keeps the place; the end card
 // after six; the clock off by default; reduced motion; English; the locked levels and the flag off. The test
