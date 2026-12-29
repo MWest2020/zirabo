@@ -3334,6 +3334,14 @@ dialog.z-menu {
 .z-art .a-db-l { fill: var(--accent-mark); }
 .z-art .a-db-r { fill: var(--accent); }
 .z-art .a-db-arrow { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+
+/* ---------- the tiles of Lichtspoor and Reeksen (flags lichtspoor, reeksen; the pages' own styles are in
+   lichtspoor.css and reeksen.css) ---------- */
+.z-art .a-ls-trail { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 4; opacity: .7; }
+.z-art .a-ls-num text { font-size: 12px; }
+.z-art .a-rk-box { fill: var(--z-surface-2); stroke: var(--z-line-strong); stroke-width: 1.2; }
+.z-art .a-rk-num text { font-size: 13px; }
+.z-art .a-rk-gap { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 3 3; }
 /* Tegelberg's tile (flag tegelberg; its page's own styles are in tegelberg.css): three tiles, one on the two */
 .z-art .a-tb-side { fill: var(--accent); }
 .z-art .a-tb-face { fill: var(--z-surface); stroke: var(--accent-ink); stroke-width: 1.4; }

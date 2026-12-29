@@ -1,4 +1,5 @@
-// Shared by Schijn, Patroonraam and Draaiblok (flags schijn, patroonraam, draaiblok; Mark, mail 29 Dec 2026):
+// Shared by Schijn, Patroonraam, Draaiblok, Lichtspoor and Reeksen (flags schijn, patroonraam, draaiblok,
+// lichtspoor, reeksen; Mark, mails 29 Dec 2026):
 // calm puzzles without a clock unless the player wants one, motion only where reduced motion allows it, and a
 // tally kept on this device only, and only when the player turns it on (Mark, mail 29 Dec 2026 13:06 CET:
 // "Progress bijhouden optioneel"). Nothing here is sent anywhere; the words speak of the puzzle and the player's
@@ -35,16 +36,16 @@ export function clockSwitch(game, btn, timer, onChange = () => {}) {
   return { on: () => on };
 }
 
-// ---------- keeping progress: optional, off by default, one switch for the three games ----------
+// ---------- keeping progress: optional, off by default, one switch for all five games ----------
 
 const PROGRESS = 'kijken:voortgang';
-/** The keys this device keeps progress under (the tallies and Schijn's settings); cleared when it is turned off. */
-const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk'];
+/** The keys this device keeps progress under (the tallies, Lichtspoor's longest sequences and Schijn's settings); cleared when it is turned off. */
+const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'tally:reeksen', 'span:lichtspoor', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk'];
 
 /** True when the player chose to keep progress on this device (off by default). */
 export const progressOn = () => loadPref(PROGRESS, false) === true;
 
-/** Forgets every kept tally and setting of the three games on this device. */
+/** Forgets every kept tally and setting of the five games on this device. */
 export function clearProgress() {
   for (const k of PROGRESS_KEYS) savePref(k, undefined); // undefined removes the key
 }

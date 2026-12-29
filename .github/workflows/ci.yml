@@ -43,7 +43,11 @@ jobs:
     # tests into one browser's run, on 28 Dec 2026 at test 463 of a WebKit half, so the suite ran in parts, each with
     # a fresh server. A part is a set of whole files, and layout.spec.mjs alone is the biggest (every page at every
     # size); on 29 Dec 2026, with Schijn, Patroonraam and Draaiblok in it, WebKit lost the server at the end of the
-    # part that held it. So layout.spec.mjs runs on its own server, and the other files in fifths.
+    # part that held it. So layout.spec.mjs ran on its own server, and the other files in fifths. On 29 Dec 2026, with
+    # Lichtspoor and Reeksen as well, Firefox and WebKit lost that server too, near the end of the layout suite
+    # (test 279 of it: "Connection refused" for every test after), so the layout suite runs in two halves now (its
+    # tests have no shared state: --fully-parallel lets --shard split the one file, still one worker), each on a
+    # fresh server.
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -64,14 +68,13 @@ jobs:
             *webkit) b=webkit ;;
           esac
           npx playwright install --with-deps "$b"
-      - name: Smoke tests (the layout suite in halves on their own servers, the rest in fifths)
+      - name: Smoke tests (the layout suite in two halves, each on its own server, the rest in fifths)
         run: |
           fail=0
           p="${{ matrix.project }}"
-          # the layout suite in halves, each on a fresh dev server (WebKit lost the server near the end of one long run)
           for half in 1 2; do
             echo "::group::$p layout $half/2"
-            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$p-layout-$half" npx playwright test --project="$p" --shard="$half/2" tests/e2e/layout.spec.mjs --output="test-results/$p-layout-$half" || fail=1
+            PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$p-layout$half" npx playwright test --project="$p" tests/e2e/layout.spec.mjs --fully-parallel --shard="$half/2" --output="test-results/$p-layout$half" || fail=1
             echo "::endgroup::"
           done
           rest=$(ls tests/e2e/*.spec.mjs | grep -v '/layout\.spec\.mjs$')

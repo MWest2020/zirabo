@@ -78,6 +78,18 @@ export const HOWTO = {
     en: ['Two figures made of blocks.', 'Is the second the same, just turned?', 'Or is it a mirror image?'],
   },
   // ---- end draaiblok ----
+  // ---- lichtspoor ----
+  lichtspoor: {
+    nl: ['Vakjes lichten één voor één op.', 'Tik ze na: zelfde volgorde of achterstevoren.', 'Goed: één erbij. Twee keer mis op rij: klaar.'],
+    en: ['Tiles light up one by one.', 'Tap them back: same order or backwards.', 'Right: one more. Two misses in a row: done.'],
+  },
+  // ---- end lichtspoor ----
+  // ---- reeksen ----
+  reeksen: {
+    nl: ['Een reeks getallen of figuren.', 'Welke komt hierna?', 'Daarna lees je de regel.'],
+    en: ['A series of numbers or figures.', 'Which one comes next?', 'Then you read the rule.'],
+  },
+  // ---- end reeksen ----
   // ---- tegelberg ----
   tegelberg: {
     nl: ['Tik twee gelijke stenen: ze gaan weg.', 'Vrij: niets erop, en links of rechts open.', 'Vast? Hint, ongedaan maken of schudden.'],
