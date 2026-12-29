@@ -114,7 +114,12 @@ function factText(p) {
     return msg('Deze reeks had één regel.');
   }
   const ruled = ['dir', 'dots'].filter((a) => p.rules[a].type !== 'const');
-  if (ruled.length === 2) return msg('Pijl en stippen hadden elk hun eigen regel.');
+  if (ruled.length === 2) {
+    // three rules at once: the arrow's two (interleaved or in turn) and the dots' own
+    if (p.rules.dir.type === 'weave') return msg('De pijl volgde twee regels door elkaar, de stippen nog een derde.');
+    if (p.rules.dir.type === 'alt') return msg('De pijl draaide twee stappen om en om, de stippen hadden een eigen regel.');
+    return msg('Pijl en stippen hadden elk hun eigen regel.');
+  }
   const t = p.rules[ruled[0]].type;
   if (t === 'weave') return msg('Deze reeks had twee regels door elkaar.');
   if (t === 'alt') return msg('Deze reeks had twee stappen om en om.');
@@ -195,14 +200,17 @@ function build() {
   const { p } = st;
   const row = $('row');
   row.textContent = '';
+  // a list item per term: the drawing hidden from screen readers, the words in it for them (a list stays a list)
   p.shown.forEach((v, i) => {
-    const li = h('li', { class: 'rs-term', role: 'img' });
-    li.append(face(v));
-    li.setAttribute('aria-label', msg('plek {i}: {what}', { i: i + 1, what: describe(v) }));
+    const li = h('li', { class: 'rs-term' }, h('span', { class: 'sr-only' }, msg('plek {i}: {what}', { i: i + 1, what: describe(v) })));
+    const f = face(v);
+    f.setAttribute('aria-hidden', 'true');
+    li.append(f);
     row.append(li);
   });
-  const q = h('li', { class: 'rs-term rs-missing', role: 'img', id: 'missing' }, h('span', { class: 'rs-q', 'aria-hidden': 'true' }, '?'));
-  q.setAttribute('aria-label', msg('plek {i}: het vraagteken', { i: p.shown.length + 1 }));
+  const q = h('li', { class: 'rs-term rs-missing', id: 'missing' },
+    h('span', { class: 'sr-only' }, msg('plek {i}: het vraagteken', { i: p.shown.length + 1 })),
+    h('span', { class: 'rs-q', 'aria-hidden': 'true' }, '?'));
   row.append(q);
   const opts = $('options');
   opts.textContent = '';
@@ -236,19 +244,30 @@ function render() {
     else if (i === struck) label += ` (${msg('valt af')})`;
     b.setAttribute('aria-label', label);
   }
-  // the first hint of a number series: the steps between the terms, under the row
+  // the first hint of a number series: the steps between the terms under the row; for two interleaved series the
+  // places 1, 3, 5 … marked instead (the steps between neighbours would mix the two)
   const sp = $('steps');
-  const show = p.kind === 'getal' && st.hints >= 1;
+  const weave = p.kind === 'getal' && p.rule.type === 'weave';
+  const show = p.kind === 'getal' && !weave && st.hints >= 1;
   sp.hidden = !show;
-  sp.textContent = show ? msg('Stappen: {list}', { list: steps(p).map((d) => opText({ o: '+', v: d })).join('  ') }) : '';
+  sp.textContent = show ? msg('Stappen: {list}', { list: stepList(p) }) : '';
+  $('row').querySelectorAll('.rs-term').forEach((li, i) => li.classList.toggle('rs-odd', weave && st.hints >= 1 && i % 2 === 0));
   $('hintBtn').disabled = st.done || st.hints >= 2;
   $('pickBtn').disabled = st.picked < 0 || st.done;
   $('pickBtn').textContent = st.picked >= 0 ? msg('Kies {l}', { l: LETTERS[st.picked] }) : msg('Kies');
 }
 
+/** The steps between the shown numbers, as they are written: "+3  −1  +3". */
+const stepList = (p) => steps(p).map((d) => opText({ o: '+', v: d })).join('  ');
+
+/** The first hint in words (said in the status line, so a screen reader hears the steps too). */
 function hintText() {
   const { p } = st;
-  if (p.kind === 'getal') return msg('Hint: kijk naar de stappen ertussen.');
+  if (p.kind === 'getal') {
+    if (p.rule.type === 'weave') return msg('Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).');
+    return msg('Hint: kijk naar de stappen ertussen: {list}.', { list: steps(p).map((d) => opText({ o: '+', v: d })).join(', ') });
+  }
+  if (['dir', 'dots'].every((a) => p.rules[a].type !== 'const')) return msg('Hint: kijk naar de pijl én naar de stippen, elk apart.');
   return hintAttr(p) === 'dir' ? msg('Hint: kijk naar de pijl.') : msg('Hint: kijk naar de stippen.');
 }
 
@@ -311,10 +330,10 @@ function answer(i, fresh) {
   const q = $('missing');
   q.textContent = '';
   const f = face(p.answer);
+  f.setAttribute('aria-hidden', 'true');
   if (fresh && !reducedMotion()) f.classList.add('rs-drop');
-  q.append(f);
+  q.append(h('span', { class: 'sr-only' }, msg('plek {i}: {what}', { i: p.shown.length + 1, what: describe(p.answer) })), f);
   q.classList.add('rs-filled');
-  q.setAttribute('aria-label', msg('plek {i}: {what}', { i: p.shown.length + 1, what: describe(p.answer) }));
   $('verdict').textContent = verdictText();
   $('app').dataset.right = String(right);
   $('verdict').dataset.right = String(right);
@@ -395,6 +414,8 @@ function doneStatus() {
   const verdict = verdictText();
   if (!progressOn()) return verdict;
   const t = count.of(st.ctx.level);
+  // turned on after this answer: nothing counted yet, so no "0 van 0"
+  if (!t.all) return verdict;
   return `${verdict} ${msg('Op dit niveau: {right} van {all} goed · het vaakst op rij goed: {best}.', { right: t.right, all: t.all, best: t.best })}`;
 }
 

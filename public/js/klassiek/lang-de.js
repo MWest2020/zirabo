@@ -1047,10 +1047,14 @@ export default {
   '{l}: het getal {what}': '{l}: die Zahl {what}',
   'plek {i}: het vraagteken': 'Stelle {i}: das Fragezeichen',
   'Stappen: {list}': 'Schritte: {list}',
-  'Hint: kijk naar de stappen ertussen.': 'Tipp: Schau auf die Schritte dazwischen.',
   'Hint: kijk naar de pijl.': 'Tipp: Schau auf den Pfeil.',
   'Hint: kijk naar de stippen.': 'Tipp: Schau auf die Punkte.',
   'Op dit niveau: {right} van {all} goed · het vaakst op rij goed: {best}.': 'Auf diesem Level: {right} von {all} richtig · am meisten in Folge richtig: {best}.',
+  'De pijl volgde twee regels door elkaar, de stippen nog een derde.': 'Der Pfeil folgte zwei verwobenen Regeln, die Punkte einer dritten.',
+  'De pijl draaide twee stappen om en om, de stippen hadden een eigen regel.': 'Der Pfeil drehte sich abwechselnd um zwei Schritte, die Punkte hatten eine eigene Regel.',
+  'Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).': 'Tipp: Schau auf jede zweite Zahl (Stelle 1, 3, 5 … und Stelle 2, 4, 6 …).',
+  'Hint: kijk naar de stappen ertussen: {list}.': 'Tipp: Schau auf die Schritte dazwischen: {list}.',
+  'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Tipp: Schau auf den Pfeil und auf die Punkte, jeweils für sich.',
 };
 
 export const HOWTO = {

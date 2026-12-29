@@ -30,8 +30,12 @@
   .kl[data-kind="figuur"] .rs-stage { --per: 4; --rows: 2; }
   .kl[data-kind="figuur"][data-len="6"] .rs-stage { --per: 3; }
 }
-@container (max-width: 360px) {
+/* a number row wraps 4 + 4 (or 4 + 3) where its boxes would be narrower than 44 px */
+@container (max-width: 424px) {
   .kl[data-kind="getal"][data-len="8"] .rs-stage { --per: 4; --rows: 2; }
+}
+@container (max-width: 368px) {
+  .kl[data-kind="getal"][data-len="7"] .rs-stage { --per: 4; --rows: 2; }
 }
 
 .rs-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); max-width: calc(var(--per) * var(--cell) + (var(--per) - 1) * var(--g)); margin: 0; padding: 0; list-style: none; }
@@ -47,6 +51,11 @@
 }
 .kl[data-kind="getal"] .rs-term { height: calc(var(--cell) * .9); }
 .rs-num { font-family: var(--font-display); font-size: clamp(15px, calc(var(--cell) * .36), 26px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.rs-term { position: relative; }
+/* the hint of two interleaved series: places 1, 3, 5 … marked with a thicker frame and a bar under them (not
+   colour alone) */
+.rs-term.rs-odd { box-shadow: inset 0 0 0 3px var(--accent); }
+.rs-term.rs-odd::after { content: ""; position: absolute; right: 22%; bottom: 5px; left: 22%; height: 3px; border-radius: 2px; background: var(--z-ink); }
 .rs-missing { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .rs-missing.rs-filled { box-shadow: inset 0 0 0 3px var(--accent); }
 .rs-q { color: var(--accent-ink); font-family: var(--font-display); font-size: calc(var(--cell) * .5); font-weight: 700; line-height: 1; }
@@ -121,7 +130,7 @@
 .rs-fact { margin: 0; color: var(--z-ink-soft); font-size: 15px; }
 .rs-result .kl-btn { justify-self: start; }
 /* the method and its sources, in one quiet line under the rule */
-.rs-result .kl-method { margin: 0; color: var(--z-ink-soft); font-size: 14px; line-height: 1.4; }
+.rs-result .kl-method { margin: 0; color: var(--z-ink-soft); font-size: 15px; line-height: 1.4; }
 
 @media (prefers-reduced-motion: no-preference) {
   .rs-drop { animation: rs-drop .45s ease-out both; }

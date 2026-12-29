@@ -15,7 +15,9 @@
 // Exactly one right answer: readings() tries every listed reading of the shown terms (the same value; a step; a
 // factor; two steps or factors in turn, also mixed; two interleaved series, each the same value, a step or a
 // factor; any polynomial (a step that grows, and so on) shown by its differences; each term the sum of the two
-// before; a cycle of two or three; differences that grow by a factor; for the arrow the same, modulo eight). A
+// before; a cycle of two or three; differences that grow by a factor; three series interleaved; each term the one
+// three places back plus the same amount; consecutive primes (also shifted); plus or minus the digit sum, plus the
+// digit product; for the arrow the same that make sense, modulo eight). A
 // reading only counts when the terms confirm it (at least one term more than it needs to be fixed). Every
 // reading that fits must name the same next term, or the series is thrown away. tests/unit/reeksen.test.mjs
 // checks the same with a checker of its own. Pure functions, no DOM.
@@ -114,6 +116,29 @@ function polyNext(v) {
   return null;
 }
 
+const PRIMES = (() => {
+  const out = [];
+  for (let x = 2; out.length < 400; x++) if (out.every((p) => p * p > x || x % p)) out.push(x);
+  return out;
+})();
+/** The next term when the gaps of `v` are the gaps between consecutive primes (from any prime on). */
+function primeNext(v) {
+  const out = [];
+  const d = diffsOf(v);
+  if (d.length < 2) return out;
+  for (let j = 0; j + d.length + 1 < PRIMES.length; j++) {
+    if (d.every((x, i) => x === PRIMES[j + i + 1] - PRIMES[j + i])) out.push(v.at(-1) + PRIMES[j + d.length + 1] - PRIMES[j + d.length]);
+  }
+  return out;
+}
+const digits = (x) => String(Math.abs(x)).split('').map(Number);
+/** The digit steps a series could follow: plus the digit sum, minus it, plus the digit product. */
+const DIGIT_STEPS = [
+  (x) => x + digits(x).reduce((a, b) => a + b, 0),
+  (x) => x - digits(x).reduce((a, b) => a + b, 0),
+  (x) => x + digits(x).reduce((a, b) => a * b, 1),
+];
+
 /** The ops that fit every step in `pairs` ([from, to] ...): an add of one amount, a factor of one ratio. */
 function opsFor(pairs, mod) {
   const out = [];
@@ -157,7 +182,23 @@ export function readings(v, dom = {}) {
     const preds = subs.map((s) => [...simple(s, mod), ...(!mod && s.length >= 4 && polyNext(s) !== null ? [polyNext(s)] : [])]);
     if (preds[0].length && preds[1].length) for (const x of preds[n % 2]) add(x);
   }
+  // three series interleaved (places 1, 4, 7 …; 2, 5, 8 …; 3, 6, 9 …), each one value or a step
+  if (n >= 6) {
+    const subs = [0, 1, 2].map((c) => v.filter((_, i) => i % 3 === c));
+    const preds = subs.map((s) => simple(s, mod));
+    if (preds.every((p) => p.length)) for (const x of preds[n % 3]) add(x);
+  }
+  // each term the one three or four places back plus the same amount (a pattern of three or four steps that repeats)
+  for (const k of [3, 4]) {
+    if (n < k + 2) continue;
+    const back = v.slice(k).map((x, i) => (mod ? mod8(x - v[i]) : x - v[i]));
+    if (eqAll(back)) add(v[n - k] + back[0]);
+  }
   if (!mod) {
+    // consecutive primes, also shifted (each a prime plus the same amount): the gaps of the primes
+    for (const x of primeNext(v)) add(x);
+    // each term from the one before and its digits: plus or minus its digit sum, plus its digit product
+    for (const f of DIGIT_STEPS) if (n >= 3 && v.slice(1).every((x, i) => x === f(v[i]))) add(f(v.at(-1)));
     // a polynomial: the k-th differences the same (a step that grows by the same amount, and so on)
     add(polyNext(v));
     // each the sum of the two before
@@ -194,8 +235,9 @@ function numberRule(rng, level, len) {
   const r = rng.int(100);
   if (level === 'makkelijk') {
     if (r < 70) return { type: 'step', start: between(rng, 0, 20), d: between(rng, 1, 9) };
+    // (going down, the answer stays at 8 or more, so there is room for wrong numbers under it)
     const d = -between(rng, 1, 6);
-    return { type: 'step', start: -d * (len - 1) + between(rng, 0, 20), d };
+    return { type: 'step', start: -d * len + between(rng, 8, 28), d };
   }
   if (level === 'normaal') {
     if (r < 25) return { type: 'factor', start: between(rng, 1, 15), op: { o: '×', v: 2 } };
@@ -273,72 +315,106 @@ function figureRules(rng, level, len) {
 }
 
 // ---------- options ----------
+// Fair options: no option may be found without the rule. A blind player sees only the options (and perhaps the
+// last term); so the wrong options are drawn at random from a set the shown terms fix, not the answer, and the
+// answer is then just one member of that set: whatever a blind look at the options picks (the middle one, the one
+// with a close neighbour, the even one, the one that differs from the last figure) hits the answer by chance only.
+// tests/unit/reeksen.test.mjs measures five such strategies over thousands of series.
 
-/** Wrong numbers a player might reach (the step repeated, the other step, the other series ...), most tempting first. */
-function temptingNumbers(rule, shown, answer) {
-  const n = shown.length;
-  const last = shown[n - 1];
-  const ld = last - shown[n - 2];
-  const out = [last + ld];
-  if (rule.type === 'step') out.push(answer + 1, answer - 1, answer + rule.d, answer + 10, answer - 10);
-  if (rule.type === 'factor') out.push(last + ld, answer + (rule.op.o === ':' ? 1 : last), answer + 2, answer - 2, answer - 1);
-  if (rule.type === 'alt') {
-    const other = rule.ops[n % 2]; // the op after the one that is due
-    out.push(apply(other, last), apply(rule.ops[(n - 1) % 2], shown[n - 2]), answer + 1, answer - 1);
-  }
-  if (rule.type === 'grow') out.push(last + ld + 2 * rule.dd, answer + 1, answer - 1, answer + rule.dd);
-  if (rule.type === 'weave') {
-    const t = terms(rule, n + 2);
-    out.push(t[n + 1], last + (last - shown[n - 3]), shown[n - 2] + (shown[n - 2] - shown[n - 4]), answer + 1, answer - 1);
-  }
-  return out;
+/** The amount by which a typical slip misses: the step carried on as if the series simply went on by its last step. */
+function slip(shown, answer) {
+  const last = shown.at(-1);
+  return Math.abs(answer - (last + (last - shown.at(-2))));
 }
 
 /**
- * The number options: the answer and k − 1 wrong numbers, sorted. Their places are balanced: the answer's rank among
- * the options is drawn first (so "the middle one" is no strategy), and the most tempting wrong numbers fill it.
+ * The number options: the answer and k − 1 wrong numbers, sorted. They lie on a grid through the answer with a
+ * spacing taken from the series (a typical slip, else a small one), the same parity as the series where all its
+ * numbers share one; the wrong ones are drawn at random from a window of that grid that lies at a random place
+ * around the answer. A number of the row is never a wrong option, unless the answer itself is in the row: then one
+ * wrong option comes from the row as well (or the answer alone would look like it).
  */
-function numberOptions(rng, rule, shown, answer, k) {
-  // a number already in the series is no tempting option (it is plainly not the next one)
-  const fine = (x) => Number.isInteger(x) && x >= 0 && x <= MAX_NUMBER + 200 && x !== answer && !shown.includes(x);
-  const tempt = [...new Set(temptingNumbers(rule, shown, answer).filter(fine))];
-  const generic = [];
-  for (let j = 1; j <= 30; j++) generic.push(answer + j, answer - j);
-  const pool = [...tempt, ...generic.filter((x) => fine(x) && !tempt.includes(x))];
-  const below = pool.filter((x) => x < answer);
-  const above = pool.filter((x) => x > answer);
-  for (const b of rng.shuffle([...Array(k).keys()])) {
-    if (below.length < b || above.length < k - 1 - b) continue;
-    // the tempting ones first; then the nearest of the rest (a spread of plain numbers)
-    const opts = [...below.slice(0, b), ...above.slice(0, k - 1 - b), answer].sort((x, y) => x - y);
-    return opts;
+function numberOptions(rng, shown, answer, k) {
+  const inRow = shown.includes(answer);
+  const parity = shown.every((x) => x % 2 === answer % 2) && shown.every((x) => x % 2 === shown[0] % 2);
+  const e = slip(shown, answer);
+  // the grid's spacing: never wider than the last step itself, so the wrong numbers lie as near the last term as
+  // the answer does (else "the one nearest the last number" would find it)
+  const reach = Math.max(1, Math.abs(answer - shown.at(-1)));
+  const tries = [];
+  if (e >= 2 && e <= reach) tries.push(e);
+  tries.push(...rng.shuffle([1, 2, 3, 5, 10]).filter((u) => u <= reach));
+  tries.push(1);
+  const row = rng.shuffle([...new Set(shown)].filter((x) => x !== answer));
+  // first a grid on which the answer could take any rank (so its rank says nothing); else any grid that works
+  for (const strict of [true, false]) for (let u of tries) {
+    if (parity && u % 2) u *= 2;
+    // the grid on each side of the answer, k + 2 steps far (never a number of the row, never past 0 or MAX_NUMBER)
+    const side = (dir) => {
+      const out = [];
+      for (let j = 1; j <= k + 2; j++) {
+        const x = answer + dir * j * u;
+        if (x >= 0 && x <= MAX_NUMBER && !shown.includes(x)) out.push(x);
+      }
+      return out;
+    };
+    const below = side(-1);
+    const above = side(1);
+    // the answer repeats a term of the row: one wrong option is a term of the row too
+    const extra = inRow ? row[0] : null;
+    if (inRow && extra === undefined) return null;
+    if (extra !== null && extra !== undefined) (extra < answer ? below : above).unshift(extra);
+    // the answer's rank first, evenly among the ranks this grid allows; then the wrong ones at random on each side
+    if (strict && (below.length < k - 1 || above.length < k - 1)) continue;
+    const ranks = rng.shuffle([...Array(k).keys()]).filter((r) => below.length >= r && above.length >= k - 1 - r);
+    for (const r of ranks) {
+      const pickFrom = (xs, n) => {
+        if (extra === null || extra === undefined || !xs.includes(extra)) return rng.shuffle(xs).slice(0, n);
+        return n ? [extra, ...rng.shuffle(xs.filter((x) => x !== extra)).slice(0, n - 1)] : null;
+      };
+      const lo = pickFrom(below, r);
+      const hi = pickFrom(above, k - 1 - r);
+      if (!lo || !hi) continue;
+      return [...lo, answer, ...hi].sort((x, y) => x - y);
+    }
   }
   return null;
 }
 
-/** Wrong values of one figure attribute a player might reach, most tempting first. */
-function temptingAttr(attr, rule, values, answer) {
-  const last = values.at(-1);
-  const prev = values.at(-2);
-  if (attr === 'dir') {
-    const out = [mod8(last + (last - prev)), last, mod8(answer + 4), mod8(2 * last - answer), mod8(answer + 1), mod8(answer - 1), mod8(answer + 2), mod8(answer - 2)];
-    return [...new Set(out)].filter((x) => x !== answer);
-  }
-  const out = [last + (last - prev), last, answer + 1, answer - 1, answer + 2, answer - 2];
-  return [...new Set(out)].filter((x) => x !== answer && x >= 1 && x <= 9);
+/** The values an attribute can take besides the last one shown (the dots within three of the last count). */
+function candidates(attr, last) {
+  if (attr === 'dir') return [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => x !== last);
+  const out = [];
+  for (let x = Math.max(1, last - 3); x <= Math.min(9, last + 3); x++) if (x !== last) out.push(x);
+  return out;
 }
 
-/** The figure options: a balanced design over arrow and dots (2 × 2, or 3 × 2), in a shuffled order. */
+/**
+ * The figure options in a shuffled order. An attribute that stays the same is the same in every option; one that
+ * changes takes, besides the answer's value, values drawn at random from those it can take (never the last
+ * figure's, as the answer never has it either). With one changing attribute its values make all the options; with
+ * two, a balanced design (2 x 2, or 3 x 2 for six), so the most common value never gives the answer away either.
+ */
 function figureOptions(rng, rules, shown, answer, k) {
-  const dirs = shown.map((f) => f.dir);
-  const dots = shown.map((f) => f.dots);
-  const wd = temptingAttr('dir', rules.dir, dirs, answer.dir);
-  const wn = temptingAttr('dots', rules.dots, dots, answer.dots);
-  if (wd.length < 2 || wn.length < 1) return null;
-  const dirVals = k === 6 ? [answer.dir, wd[0], wd[1]] : [answer.dir, wd[0]];
-  const dotVals = [answer.dots, wn[0]];
-  const out = [];
-  for (const dir of dirVals) for (const d of dotVals) out.push({ dir, dots: d });
+  const last = shown.at(-1);
+  const changing = ['dir', 'dots'].filter((a) => rules[a].type !== 'const');
+  const wrongs = (a, n) => {
+    const pool = candidates(a, last[a]).filter((x) => x !== answer[a]);
+    return pool.length >= n ? rng.shuffle(pool).slice(0, n) : null;
+  };
+  let out;
+  if (changing.length === 1) {
+    const a = changing[0];
+    const w = wrongs(a, k - 1);
+    if (!w) return null;
+    out = [answer[a], ...w].map((x) => ({ ...answer, [a]: x }));
+  } else {
+    const wd = wrongs('dir', k === 6 ? 2 : 1);
+    const wn = wrongs('dots', 1);
+    if (!wd || !wn) return null;
+    out = [];
+    for (const dir of [answer.dir, ...wd]) for (const dots of [answer.dots, ...wn]) out.push({ dir, dots });
+  }
   return rng.shuffle(out);
 }
 
@@ -381,10 +457,11 @@ export function makePuzzle(seed, level = 'makkelijk') {
       if (!t || t.some((x) => !Number.isInteger(x) || x < 0 || x > MAX_NUMBER)) continue;
       const shown = t.slice(0, n);
       const answer = t[n];
+      // a series of two numbers that take turns is a trivial cycle, not the rule it was made from
+      if (new Set(shown).size <= 2) continue;
       if (!unique(shown, answer)) continue;
-      const options = numberOptions(rng, rule, shown, answer, k);
-      if (!options) continue;
-      if (options.some((o) => readings(shown).has(o) && o !== answer)) continue;
+      const options = numberOptions(rng, shown, answer, k);
+      if (!options || new Set(options).size !== k) continue;
       return { seed, level: lv, kind: 'getal', shown, answer, options, answerIndex: options.indexOf(answer), rule };
     }
     const rules = figureRules(rng, lv, n);
@@ -401,6 +478,8 @@ export function makePuzzle(seed, level = 'makkelijk') {
     if (!unique(dir.slice(0, n), answer.dir, { mod: DIRS })) continue;
     if (!unique(dots.slice(0, n), answer.dots, { lo: 1, hi: 9 })) continue;
     if (coupled(shown, answer)) continue;
+    // a changing attribute is never the same as in the last figure (so "it must differ from the last one" is no tell)
+    if (['dir', 'dots'].some((a) => rules[a].type !== 'const' && answer[a] === shown[n - 1][a])) continue;
     const options = figureOptions(rng, rules, shown, answer, k);
     if (!options || options.length !== k) continue;
     return { seed, level: lv, kind: 'figuur', shown, answer, options, answerIndex: options.findIndex((o) => sameFig(o, answer)), rules };
@@ -410,13 +489,6 @@ export function makePuzzle(seed, level = 'makkelijk') {
 
 /** Whether option `o` is the puzzle's answer. */
 export const isAnswer = (p, o) => (p.kind === 'getal' ? o === p.answer : sameFig(o, p.answer));
-
-/** The number of rules the series had (figures: the attributes that change; two interleaved count as two). */
-export function ruleCount(p) {
-  if (p.kind === 'getal') return p.rule.type === 'weave' || p.rule.type === 'alt' ? 2 : 1;
-  const one = (r) => (r.type === 'const' ? 0 : r.type === 'weave' || r.type === 'alt' ? 2 : 1);
-  return one(p.rules.dir) + one(p.rules.dots);
-}
 
 /** The figure attribute the first hint names: a ruled one, picked by the seed. */
 export function hintAttr(p) {

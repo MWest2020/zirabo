@@ -46,14 +46,16 @@ test('reeksen: the tile sits in Logica and plays an easy series; no clock by def
   await page.locator('#tileReeksen').click();
   await expect(page).toHaveURL(/\/klassiek\/reeksen\/\?niveau=makkelijk&nr=[a-z0-9]+/);
   await expect(page.locator('#row .rs-term')).toHaveCount(6);
-  await expect(page.locator('#missing')).toHaveAttribute('aria-label', 'plek 6: het vraagteken');
+  await expect(page.locator('#missing .sr-only')).toHaveText('plek 6: het vraagteken');
+  // a list stays a list: its items carry their words as text, not as images
+  await expect(page.locator('#row > li[role]')).toHaveCount(0);
   await expect(page.locator('.rs-opt')).toHaveCount(4);
   await expect(page.locator('#timer')).toBeHidden();
 });
 
 test('reeksen: a number series: the right answer drops in, the rule, the sum; a reload keeps it', async ({ page }) => {
   const p = await open(page, NUM);
-  await expect(page.locator('#row .rs-term').first()).toHaveAttribute('aria-label', `plek 1: ${p.shown[0]}`);
+  await expect(page.locator('#row .rs-term .sr-only').first()).toHaveText(`plek 1: ${p.shown[0]}`);
   const right = page.locator(`.rs-opt[data-i="${p.answerIndex}"]`);
   await expect(right).toContainText(String(p.answer));
   await right.click();
@@ -62,7 +64,8 @@ test('reeksen: a number series: the right answer drops in, the rule, the sum; a 
   await page.locator('#pickBtn').click();
   await expect(page.locator('#verdict')).toHaveText('Goed!');
   await expect(page.locator('#app')).toHaveAttribute('data-done', 'true');
-  await expect(page.locator('#missing')).toHaveText(String(p.answer));
+  await expect(page.locator('#missing .rs-num')).toHaveText(String(p.answer));
+  await expect(page.locator('#missing .sr-only')).toHaveText(`plek 6: ${p.answer}`);
   await expect(page.locator('#ruleList li').first()).toHaveText(/^Telkens [+−]\d+\.$/);
   await expect(page.locator('#sum')).toHaveText(new RegExp(`^${p.shown.at(-1)} [+−] \\d+ = ${p.answer}$`));
   await expect(page.locator('#fact')).toHaveText('Deze reeks had één regel.');
@@ -80,7 +83,7 @@ test('reeksen: a number series: the right answer drops in, the rule, the sum; a 
 test('reeksen: a figure series; a wrong answer shows the right one; hints name an attribute, then strike an option', async ({ page }) => {
   const p = await open(page, FIG);
   await expect(page.locator('#row .rs-term svg')).toHaveCount(p.shown.length);
-  await expect(page.locator('#row .rs-term').first()).toHaveAttribute('aria-label', /^plek 1: pijl (omhoog|omlaag|naar \w+), \d (stip|stippen)$/);
+  await expect(page.locator('#row .rs-term .sr-only').first()).toHaveText(/^plek 1: pijl (omhoog|omlaag|naar \w+), \d (stip|stippen)$/);
   await page.locator('#hintBtn').click();
   await expect(page.locator('#status')).toHaveText(/^Hint: kijk naar de (pijl|stippen)\.$/);
   await expect(page.locator('#steps')).toBeHidden();
@@ -109,7 +112,7 @@ test('reeksen: the first hint of a number series shows the steps between the ter
   const p = await open(page, NUM);
   await expect(page.locator('#steps')).toBeHidden();
   await page.locator('#hintBtn').click();
-  await expect(page.locator('#status')).toHaveText('Hint: kijk naar de stappen ertussen.');
+  await expect(page.locator('#status')).toHaveText(/^Hint: kijk naar de stappen ertussen: [+−]\d+(, [+−]\d+){3}\.$/);
   const d = p.shown[1] - p.shown[0];
   await expect(page.locator('#steps')).toBeVisible();
   await expect(page.locator('#steps')).toContainText(`Stappen: ${d > 0 ? '+' : '−'}${Math.abs(d)}`);
@@ -129,10 +132,10 @@ test('reeksen: the next series comes in place, at the same level, with its own a
   await expect(page.locator('#result')).toBeHidden();
   await expect(page.locator('#missing .rs-q')).toHaveText('?');
   await expect(page.locator('.rs-opt:enabled')).toHaveCount(4);
-  const label = await page.locator('#row .rs-term').first().getAttribute('aria-label');
+  const label = await page.locator('#row .rs-term .sr-only').first().textContent();
   const seed = new URL(page.url()).searchParams.get('nr');
   await page.reload();
-  await expect(page.locator('#row .rs-term').first()).toHaveAttribute('aria-label', label);
+  await expect(page.locator('#row .rs-term .sr-only').first()).toHaveText(label);
   expect(new URL(page.url()).searchParams.get('nr')).toBe(seed);
 });
 
@@ -169,6 +172,14 @@ test('reeksen: progress is kept only when the player turns it on, and forgotten 
   expect(await page.evaluate(() => localStorage.getItem('honeybomb:v1:klassiek:pref:tally:reeksen'))).toBeNull();
 });
 
+test('reeksen: Voortgang turned on after an answer adds no "0 van 0"', async ({ page }) => {
+  const p = await open(page, NUM);
+  await page.locator(`.rs-opt[data-i="${p.answerIndex}"]`).click();
+  await page.locator('#pickBtn').click();
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#status')).toHaveText('Goed!');
+});
+
 test('reeksen: Normaal and Moeilijk belong to the full version; with it, six options and two interleaved series', async ({ page }) => {
   await page.goto('/klassiek/reeksen/?niveau=moeilijk&nr=e2erk001');
   await expect(page.locator('.kl-locked')).toBeVisible();
@@ -178,6 +189,11 @@ test('reeksen: Normaal and Moeilijk belong to the full version; with it, six opt
   const seed = seedFor('moeilijk', (q) => q.kind === 'getal' && q.rule.type === 'weave');
   const p = await open(page, seed, 'moeilijk');
   await expect(page.locator('#row .rs-term')).toHaveCount(8);
+  // the hint of two interleaved series marks places 1, 3, 5 … (the steps between neighbours would mix them)
+  await page.locator('#hintBtn').click();
+  await expect(page.locator('#status')).toHaveText('Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).');
+  await expect(page.locator('#steps')).toBeHidden();
+  await expect(page.locator('#row .rs-term.rs-odd')).toHaveCount(4);
   await page.locator(`.rs-opt[data-i="${p.answerIndex}"]`).click();
   await page.locator('#pickBtn').click();
   await expect(page.locator('#ruleList li').first()).toHaveText(/^Twee reeksen door elkaar: op plek 1, 3, 5 … telkens .+; op plek 2, 4, 6 … telkens .+\.$/);
@@ -196,7 +212,7 @@ test('reeksen: in English', async ({ page }) => {
   const p = await open(page, FIG);
   await expect(page.locator('h1')).toHaveText('Sequences');
   await expect(page.locator('#question')).toHaveText('What goes where the question mark is?');
-  await expect(page.locator('#missing')).toHaveAttribute('aria-label', 'place 6: the question mark');
+  await expect(page.locator('#missing .sr-only')).toHaveText('place 6: the question mark');
   await expect(page.locator('.rs-opt').first()).toHaveAttribute('aria-label', /^A: arrow (up|down|to the \w+|\w+ and to the \w+), \d dots?$/);
   await page.locator(`.rs-opt[data-i="${p.answerIndex}"]`).click();
   await page.locator('#pickBtn').click();

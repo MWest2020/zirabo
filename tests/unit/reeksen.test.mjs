@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  REEKS_LEVELS, SHOWN, OPTIONS_PER_LEVEL, MAX_NUMBER, makePuzzle, isAnswer, ruleCount, hintAttr, struckOption, steps, computation, apply, dotLayout,
+  REEKS_LEVELS, SHOWN, OPTIONS_PER_LEVEL, MAX_NUMBER, makePuzzle, isAnswer, hintAttr, struckOption, steps, computation, apply, dotLayout,
 } from '../../public/js/klassiek/reeksen.js';
 import { EN } from '../../public/js/klassiek/lang.js';
 import { HOWTO } from '../../public/js/klassiek/howto.js';
@@ -100,8 +100,35 @@ function numberPredictions(v) {
   }
   // cycles
   for (const per of [2, 3, 4]) if (n >= 2 * per && v.every((x, i) => i < per || x === v[i - per])) p.push(v[n - per]);
+  // three interleaved series, each a polynomial, a factor or one value
+  if (n >= 6) {
+    const subs = [0, 1, 2].map((c) => v.filter((_, i) => i % 3 === c));
+    const pred = subs.map((s) => (s.length >= 3 ? [...polys(s), ...geo(s)] : s.length === 2 && s[0] === s[1] ? [s[0]] : []));
+    if (pred.every((x) => x.length)) p.push(...pred[n % 3]);
+  }
+  // the same difference two, three or four places back
+  for (const k of [2, 3, 4]) {
+    const back = v.slice(k).map((x, i) => x - v[i]);
+    if (back.length >= 2 && same(back)) p.push(v[n - k] + back[0]);
+  }
+  // primes: consecutive (also shifted by a constant), or every other prime
+  for (const step of [1, 2]) {
+    for (let j = 0; j + step * n < PRIMES.length; j++) {
+      const c = v[0] - PRIMES[j];
+      if (v.every((x, i) => x - c === PRIMES[j + step * i])) p.push(PRIMES[j + step * n] + c);
+    }
+  }
+  // the digits: plus or minus the digit sum, plus the digit product, plus the last digit, times the digit sum
+  const sum = (x) => String(Math.abs(x)).split('').reduce((a, b) => a + Number(b), 0);
+  const prod = (x) => String(Math.abs(x)).split('').reduce((a, b) => a * Number(b), 1);
+  for (const f of [(x) => x + sum(x), (x) => x - sum(x), (x) => x + prod(x), (x) => x + (Math.abs(x) % 10), (x) => x * sum(x)]) {
+    if (n >= 3 && v.slice(1).every((x, i) => x === f(v[i]))) p.push(f(v.at(-1)));
+  }
   return p;
 }
+
+const PRIMES = [];
+for (let x = 2; PRIMES.length < 500; x++) if (PRIMES.every((q) => q * q > x || x % q)) PRIMES.push(x);
 
 /** The predictions of the arrow readings, modulo eight. */
 function arrowPredictions(v) {
@@ -131,6 +158,23 @@ function arrowPredictions(v) {
     if (pred[0].length && pred[1].length) p.push(...pred[n % 2]);
   }
   for (const per of [2, 3, 4]) if (n >= 2 * per && v.every((x, i) => i < per || x === v[i - per])) p.push(v[n - per]);
+  // three interleaved series, each one direction or a step
+  if (n >= 6) {
+    const subs = [0, 1, 2].map((c) => v.filter((_, i) => i % 3 === c));
+    const pred = subs.map((s) => {
+      const sd = s.slice(1).map((x, i) => m8(x - s[i]));
+      const out = [];
+      if (s.length >= 2 && same(s)) out.push(s[0]);
+      if (sd.length >= 2 && same(sd)) out.push(s.at(-1) + sd[0]);
+      return out;
+    });
+    if (pred.every((x) => x.length)) p.push(...pred[n % 3]);
+  }
+  // the same turn from two, three or four places back
+  for (const k of [2, 3, 4]) {
+    const back = v.slice(k).map((x, i) => m8(x - v[i]));
+    if (back.length >= 2 && same(back)) p.push(v[n - k] + back[0]);
+  }
   return new Set(p.map(m8));
 }
 
@@ -163,7 +207,12 @@ test('reeksen: exactly one right answer at every level, by every reading of an i
         for (const o of p.options) if (o !== p.answer) assert.ok(!pr.has(o), `${tag}: ${o} predicted`);
         // readable: whole numbers from 0 to MAX_NUMBER in the series and the answer
         for (const x of [...p.shown, p.answer]) assert.ok(Number.isInteger(x) && x >= 0 && x <= MAX_NUMBER, `${tag}: ${x}`);
-        for (const o of p.options) assert.ok(Number.isInteger(o) && o >= 0 && (o === p.answer || !p.shown.includes(o)), `${tag}: option ${o}`);
+        for (const o of p.options) assert.ok(Number.isInteger(o) && o >= 0 && o <= MAX_NUMBER, `${tag}: option ${o}`);
+        // a wrong option from the row only when the answer is in the row too (then exactly one)
+        const fromRow = p.options.filter((o) => o !== p.answer && p.shown.includes(o)).length;
+        assert.equal(fromRow, p.shown.includes(p.answer) ? 1 : 0, `${tag}: ${fromRow} wrong options from the row`);
+        // never a trivial cycle of two numbers
+        assert.ok(new Set(p.shown).size >= 3, `${tag}: two numbers taking turns`);
         assert.deepEqual(p.options, [...p.options].sort((a, b) => a - b), `${tag}: options in order`);
       } else {
         const dir = arrowPredictions(p.shown.map((f) => f.dir));
@@ -192,6 +241,12 @@ test('reeksen: the checker itself knows the classic traps', () => {
   assert.deepEqual([...predict([3, 7, 3, 7, 3])], [7]);
   // two interleaved steps: 1, 10, 3, 9, 5, 8 → 7
   assert.deepEqual([...predict([1, 10, 3, 9, 5, 8])], [7]);
+  // the primes, also shifted; the digit sum (reviews, round 1)
+  for (const x of [25, 29]) assert.ok(predict([7, 11, 13, 17, 19, 23]).has(x));
+  assert.ok(predict([8, 12, 14, 18, 20]).has(24));
+  assert.ok(predict([15, 21, 24, 30, 33, 39]).has(51));
+  // a pattern of three on the arrow (review round 1: moeilijk envnmz9v, 5 1 3 2 1 3 7)
+  assert.ok(arrowPredictions([5, 1, 3, 2, 1, 3, 7]).has(1));
   // the arrow turning a quarter and back is a cycle of two
   assert.deepEqual([...arrowPredictions([0, 2, 0, 2, 0])], [2]);
   // dots: a count of 0 is no answer
@@ -228,7 +283,6 @@ test('reeksen: the levels: kinds of rule, numbers and figures, terms and options
           if (dir.type === 'weave') seen.add('figuur:weave');
         }
       }
-      assert.ok(ruleCount(p) >= 1);
     }
     for (const k of want[level]) assert.ok(seen.has(k), `${level}: ${k} never drawn (${[...seen]})`);
     // about 40 % figures
@@ -247,6 +301,8 @@ test('reeksen: fair options: the answer at every place and every rank, no attrib
       else {
         // balanced: per attribute the answer's value is never the most common among the options
         for (const a of ['dir', 'dots']) {
+          // (an attribute that never changes is the same in every option)
+          if (new Set(p.options.map((o) => o[a])).size < 2) continue;
           const c = new Map();
           for (const o of p.options) c.set(o[a], (c.get(o[a]) ?? 0) + 1);
           const mine = c.get(p.answer[a]);
@@ -258,6 +314,78 @@ test('reeksen: fair options: the answer at every place and every rank, no attrib
     // numbers are sorted, so the place is the rank: both near uniform
     for (const [i, n] of at.entries()) assert.ok(n > (SEEDS / k) * 0.7 && n < (SEEDS / k) * 1.3, `${level}: answer at ${i} ${n} times`);
     assert.ok(numbers > SEEDS * 0.5);
+  }
+});
+
+/**
+ * Blind strategies (review round 1): ways to pick an option without finding the rule. Each returns the options it
+ * would pick among (it picks one of them at random); its chance to win is then 1/|picks| when the answer is among them.
+ */
+const NUMBER_TELLS = {
+  middle: (p) => {
+    const k = p.options.length;
+    return k % 2 ? [p.options[(k - 1) / 2]] : [p.options[k / 2 - 1], p.options[k / 2]];
+  },
+  smallest: (p) => [Math.min(...p.options)],
+  largest: (p) => [Math.max(...p.options)],
+  'closest neighbour': (p) => {
+    const gap = (o) => Math.min(...p.options.filter((q) => q !== o).map((q) => Math.abs(q - o)));
+    const best = Math.min(...p.options.map(gap));
+    return p.options.filter((o) => gap(o) === best);
+  },
+  'most ±1 neighbours': (p) => {
+    const nb = (o) => p.options.filter((q) => Math.abs(q - o) === 1).length;
+    const best = Math.max(...p.options.map(nb));
+    return p.options.filter((o) => nb(o) === best);
+  },
+  'parity of the row': (p) => {
+    const par = p.shown[0] % 2;
+    if (!p.shown.every((x) => x % 2 === par)) return p.options;
+    const same = p.options.filter((o) => o % 2 === par);
+    return same.length ? same : p.options;
+  },
+  'in the row': (p) => {
+    const r = p.options.filter((o) => p.shown.includes(o));
+    return r.length ? r : p.options;
+  },
+  'not in the row': (p) => {
+    const r = p.options.filter((o) => !p.shown.includes(o));
+    return r.length ? r : p.options;
+  },
+};
+const FIGURE_TELLS = {
+  'changes from the last, or stays': (p) => {
+    const last = p.shown.at(-1);
+    const fits = (o) => ['dir', 'dots'].every((a) => (new Set(p.shown.map((f) => f[a])).size > 1 ? o[a] !== last[a] : o[a] === last[a]));
+    const r = p.options.filter(fits);
+    return r.length ? r : p.options;
+  },
+  'most common values': (p) => {
+    const score = (o) => ['dir', 'dots'].reduce((t, a) => t + p.options.filter((q) => q[a] === o[a]).length, 0);
+    const best = Math.max(...p.options.map(score));
+    return p.options.filter((o) => score(o) === best);
+  },
+};
+/** The share of series a tell wins, playing each series once at random among its picks. */
+function winRate(puzzles, tell) {
+  let won = 0;
+  for (const p of puzzles) {
+    const picks = tell(p);
+    if (picks.some((o) => isAnswer(p, o))) won += 1 / picks.length;
+  }
+  return won / puzzles.length;
+}
+
+test('reeksen: no blind strategy beats chance by more than 10 points (review round 1)', () => {
+  for (const level of REEKS_LEVELS) {
+    const k = OPTIONS_PER_LEVEL[level];
+    for (const [kind, tells] of [['getal', NUMBER_TELLS], ['figuur', FIGURE_TELLS]]) {
+      const ps = PUZZLES[level].filter((p) => p.kind === kind);
+      for (const [name, tell] of Object.entries(tells)) {
+        const r = winRate(ps, tell);
+        assert.ok(r <= 1 / k + 0.1, `${level} ${kind}: "${name}" wins ${(100 * r).toFixed(1)} % (chance ${(100 / k).toFixed(1)} %)`);
+      }
+    }
   }
 });
 
@@ -324,15 +452,15 @@ const code = (p) => (p.kind === 'getal'
   ? `${p.shown.join(',')} | ${p.options.join(',')} | ${p.answerIndex}`
   : `${p.shown.map((f) => `${f.dir}.${f.dots}`).join(',')} | ${p.options.map((f) => `${f.dir}.${f.dots}`).join(',')} | ${p.answerIndex}`);
 const SNAPSHOT = {
-   'makkelijk:snap1': '4.1,6.1,0.1,2.1,4.1 | 4.1,6.1,6.2,4.2 | 1',
-   'makkelijk:snap2': '11,9,7,5,3 | 0,1,2,4 | 1',
-   'makkelijk:snap3': '1.8,1.7,1.6,1.5,1.4 | 1.3,5.4,5.3,1.4 | 0',
-   'normaal:snap1': '62,81,100,119,138,157 | 166,174,175,176 | 3',
-   'normaal:snap2': '704,352,176,88,44,22 | 0,11,12,13 | 1',
-   'normaal:snap3': '41,64,87,110,133,156 | 169,177,178,179 | 3',
-   'moeilijk:snap1': '4,8,16,20,40,44,88 | 48,87,89,90,91,92 | 5',
-   'moeilijk:snap2': '15,3,24,6,33,12,42 | 18,24,25,26,51,72 | 1',
-   'moeilijk:snap3': '30,31,34,39,46,55,66 | 77,78,79,80,81,82 | 2',
+   'makkelijk:snap1': '4.1,6.1,0.1,2.1,4.1 | 2.1,1.1,7.1,6.1 | 3',
+   'makkelijk:snap2': '21,19,17,15,13 | 1,3,9,11 | 3',
+   'makkelijk:snap3': '1.8,1.7,1.6,1.5,1.4 | 1.7,1.1,1.5,1.3 | 3',
+   'normaal:snap1': '62,81,100,119,138,157 | 168,172,176,180 | 2',
+   'normaal:snap2': '704,352,176,88,44,22 | 5,9,10,11 | 3',
+   'normaal:snap3': '41,64,87,110,133,156 | 129,139,159,179 | 3',
+   'moeilijk:snap1': '4,8,16,20,40,44,88 | 76,84,92,96,102,108 | 2',
+   'moeilijk:snap2': '15,3,24,6,33,12,42 | 15,24,28,30,32,36 | 1',
+   'moeilijk:snap3': '30,31,34,39,46,55,66 | 63,79,83,87,89,91 | 1',
 };
 
 test('reeksen: fixed seeds, fixed series (a regression snapshot)', () => {

@@ -1047,10 +1047,14 @@ export default {
   '{l}: het getal {what}': '{l}: el número {what}',
   'plek {i}: het vraagteken': 'posición {i}: el signo de interrogación',
   'Stappen: {list}': 'Pasos: {list}',
-  'Hint: kijk naar de stappen ertussen.': 'Pista: fíjate en los pasos entre ellos.',
   'Hint: kijk naar de pijl.': 'Pista: fíjate en la flecha.',
   'Hint: kijk naar de stippen.': 'Pista: fíjate en los puntos.',
   'Op dit niveau: {right} van {all} goed · het vaakst op rij goed: {best}.': 'En este nivel: {right} de {all} correctas · más correctas seguidas: {best}.',
+  'De pijl volgde twee regels door elkaar, de stippen nog een derde.': 'La flecha seguía dos reglas entrelazadas y los puntos, una tercera.',
+  'De pijl draaide twee stappen om en om, de stippen hadden een eigen regel.': 'La flecha giraba alternando dos pasos y los puntos tenían su propia regla.',
+  'Hint: kijk naar elk tweede getal (plek 1, 3, 5 … en plek 2, 4, 6 …).': 'Pista: fíjate en cada segundo número (posiciones 1, 3, 5 … y 2, 4, 6 …).',
+  'Hint: kijk naar de stappen ertussen: {list}.': 'Pista: fíjate en los pasos entre ellos: {list}.',
+  'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Pista: fíjate en la flecha y en los puntos, cada uno por separado.',
 };
 
 export const HOWTO = {
