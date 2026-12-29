@@ -386,6 +386,22 @@ const FIGURE_TELLS = {
     const best = Math.min(...p.options.map(dist));
     return p.options.filter((o) => dist(o) === best);
   },
+  "the arrow in the row's class": (p) => {
+    // the row's arrows only on the axes, or only on the diagonals (their turns share a divisor of 8)
+    const m8 = (x) => ((x % 8) + 8) % 8;
+    const d0 = p.shown[0].dir;
+    const g = p.shown.reduce((x, f) => gcdOf(x, m8(f.dir - d0)), 8);
+    const r = p.options.filter((o) => m8(o.dir - d0) % g === 0);
+    return r.length ? r : p.options;
+  },
+  // the option at the k-th distance from the last figure (round 3: "the third distance" won 51 % on Makkelijk)
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((r) => [`at distance rank ${r + 1}`, (p) => {
+    const last = p.shown.at(-1);
+    const dist = (o) => Math.min(Math.abs(o.dir - last.dir), 8 - Math.abs(o.dir - last.dir)) + Math.abs(o.dots - last.dots);
+    const levels = [...new Set(p.options.map(dist))].sort((x, y) => x - y);
+    if (r >= levels.length) return p.options;
+    return p.options.filter((o) => dist(o) === levels[r]);
+  }])),
   'a value already in the row': (p) => {
     const seen = (o) => ['dir', 'dots'].filter((a) => p.shown.some((f) => f[a] === o[a])).length;
     const best = Math.max(...p.options.map(seen));
@@ -456,6 +472,15 @@ test('reeksen: the slip (the last step once more) is always a wrong option when 
   }
 });
 
+test('reeksen: many different series on every level (review round 3: the free level repeated within ~17 plays)', () => {
+  for (const level of REEKS_LEVELS) {
+    const rows = new Set(PUZZLES[level].map((p) => JSON.stringify(p.shown)));
+    assert.ok(rows.size >= 1000, `${level}: ${rows.size} different series in ${SEEDS}`);
+  }
+  const fig = new Set(PUZZLES.makkelijk.filter((p) => p.kind === 'figuur').map((p) => JSON.stringify(p.shown)));
+  assert.ok(fig.size >= 200, `makkelijk: ${fig.size} different figure series`);
+});
+
 test('reeksen: the same seed the same series; another seed another', () => {
   for (const level of REEKS_LEVELS) {
     assert.deepEqual(makePuzzle('abc123', level), makePuzzle('abc123', level));
@@ -519,9 +544,9 @@ const code = (p) => (p.kind === 'getal'
   ? `${p.shown.join(',')} | ${p.options.join(',')} | ${p.answerIndex}`
   : `${p.shown.map((f) => `${f.dir}.${f.dots}`).join(',')} | ${p.options.map((f) => `${f.dir}.${f.dots}`).join(',')} | ${p.answerIndex}`);
 const SNAPSHOT = {
-   'makkelijk:snap1': '4.1,6.1,0.1,2.1,4.1 | 6.1,5.1,3.1,2.1 | 0',
-   'makkelijk:snap2': '37,33,29,25,21 | 17,19,23,31 | 0',
-   'makkelijk:snap3': '1.2,3.2,5.2,7.2,1.2 | 0.2,7.2,2.2,3.2 | 3',
+   'makkelijk:snap1': '4.4,5.4,6.4,7.4,0.4 | 7.4,1.4,3.4,2.4 | 1',
+   'makkelijk:snap2': '154,139,124,109,94 | 67,68,69,79 | 3',
+   'makkelijk:snap3': '1.2,2.2,3.2,4.2,5.2 | 4.2,7.2,0.2,6.2 | 3',
    'normaal:snap1': '62,81,100,119,138,157 | 170,171,172,176 | 3',
    'normaal:snap2': '704,352,176,88,44,22 | 0,11,15,19 | 1',
    'normaal:snap3': '41,64,87,110,133,156 | 164,165,170,179 | 3',

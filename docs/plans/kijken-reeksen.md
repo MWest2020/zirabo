@@ -32,7 +32,7 @@ Numbers (whole numbers from 0 to 999 in the series and the answer):
 
 | Level | Rules |
 |---|---|
-| Makkelijk | a step: +3 … +9, or −3 … −6 (never below 8; see "Fair options" for why not ±1 and ±2) |
+| Makkelijk | a step of 3 to 12, 15, 20 or 25, up or down, from anywhere up to 99 (going down never below 8; see "Fair options" for why not ±1 and ±2) |
 | Normaal | a factor (×2, ×3, divided by 2 from an exact power of two), two steps in turn (+a then −b, or two different plus steps), a big step (±11 … ±29) |
 | Moeilijk | two series interleaved (places 1, 3, 5 … and 2, 4, 6 …, each a step or ×2, never the same rule twice), mixed steps in turn (×2 then +k, ×2 then −k, +k then ×2, ×3 then −k), a growing step (+d, +d+e, +d+2e, …) |
 
@@ -41,8 +41,8 @@ under it). Each attribute stays the same or follows a rule of its own:
 
 | Level | Rules |
 |---|---|
-| Makkelijk | the arrow turns 1, 2 or 3 eighths either way; the dots stay |
-| Normaal | both step (the arrow a quarter or three eighths, the dots one); or the arrow turns two different turns in turn; or the dots go two steps of two or three in turn (+3 −2 and so on) |
+| Makkelijk | the arrow turns an eighth or three eighths either way; the dots stay (any count from 1 to 9) |
+| Normaal | both step (the arrow a quarter or, more often, three eighths, the dots one); or the arrow turns two different turns in turn; or the dots go two steps of two or three in turn (+3 −2 and so on) |
 | Moeilijk | the arrow in two interleaved series (each a turn, or one standing still) with the dots stepping or still; or the arrow turning in turn while the dots step |
 
 A turn of half a circle is never used (it would be a cycle of two), and two turns in turn never cancel out.
@@ -97,17 +97,23 @@ answer comes first only by chance.
   of ±2 on a row of one parity, a step equal to the row's divisor: the answer would always be the nearest). Among 64
   draws the one is kept where the close-neighbour and ±1-neighbour tells come nearest the drawn rank.
 - **Figures:** an attribute that stays the same is the same in every option. One that changes takes, besides the
-  answer's value, values it can take, never the last figure's (the answer never has it either). With one changing
-  attribute, its wrong values are drawn by their distance from the last figure's, so many nearer than the answer's,
-  so many as near, the rest farther, that the answer's place by nearness hits a target drawn evenly; within each
-  group the values not yet in the row come first. With two, a balanced design (2 × 2, or 3 × 2 for six), chosen
-  among 96 draws to balance the nearness and "not yet in the row" tells. The order is shuffled.
+  answer's value, values it can take, never the last figure's (the answer never has it either). Where the row's
+  arrows keep to the axes only, or the diagonals only (their turns share a divisor of 8), a wrong arrow is in that
+  class exactly when the answer is, like the divisor rule for numbers; Makkelijk therefore has no quarter turns (four
+  arrows could not all keep to the class without the last one). With one changing attribute every set of wrong values
+  is tried (at most 20) and the one kept spreads the chances of the tells evenly: the answer at each distance rank from
+  the last figure (nearest, second, third ..., a tie shared), a value not yet in the row, a value already in it. With
+  two, a balanced design (2 × 2, or 3 × 2 for six), chosen among 96 draws to balance the nearness and "not yet in the
+  row" tells. The order is shuffled.
 
 `tests/unit/reeksen.test.mjs` plays the tells over the 9,000 series and holds each to chance + 10 points: for numbers
 the middle one, the smallest, the largest, the closest neighbour, most ±1 neighbours, the row's parity, the row's
 divisor, a number in the row, a number not in the row, the one nearest the last term, the nearest the way the row
 goes; for figures "what changes differs from the last figure, what stays stays", the most common values, the one
-nearest the last figure, a value not yet in the row, a value already in the row. It also checks that the slip is
+nearest the last figure, the option at each distance rank, a value not yet in the row, a value already in the row,
+the arrow in the row's class. It
+also checks that each level makes at least 1,000 different series in 3,000 (Makkelijk at least 200 different figure
+series), and that the slip is
 offered whenever it is wrong, and the divisor and parity rule.
 
 ## Accessibility
@@ -155,6 +161,7 @@ Independent Opus and agy reviews, scale 1–10 (fun, clarity, correctness, acces
 |---|---|---|
 | 1 | 7 (6, 8, 8, 8) | 8 (8, 8, 7, 8) |
 | 2 | 8 (7, 8, 9, 8) | 9 (8, 9, 8, 9) |
+| 3 | 8 (7, 8, 9, 8) | |
 
 Round 1 found, and this round fixed:
 
@@ -208,3 +215,30 @@ because the always-offered slip lies between the last term and the answer for fa
 second-nearest number then wins 32 / 20 % (under chance + 10). On Normaal figures (2 × 2 with the dots stepping by
 one) the second distance level wins 41 %: a wrong count is never nearer than a step of one, so the option with the
 answer's arrow and a wrong count is never nearer than the answer, and the answer is seldom the farthest of the four.
+
+Round 3 (Opus) found, and this round fixed:
+
+- **The arrow's class** (medium): on rows whose turns share a divisor (quarter turns: arrows only on the axes, or only
+  on the diagonals) the answer stayed in that class and the wrong arrows did not; "the arrow in the row's class" won
+  42 % on Makkelijk (about 75 % on quarter-turn rows) and about 40 % on Normaal rows where both step. Now the class
+  rule above; Makkelijk turns an eighth or three eighths; Normaal rows where both step turn three eighths two times
+  in three (a quarter keeps the arrows in a class of four, which leaves too few wrong arrows to keep any of them
+  nearer the last one than the answer). The tell is in the unit test.
+- **Variety on the free level** (medium): Makkelijk had 173 different number series in 12,000 draws and 48 figure
+  series, a repeat within about 17 plays. Now steps of 3–12, 15, 20 and 25 from starts up to 99, and the figures'
+  constant dots any count from 1 to 9 (a row of dots changing by one stays out: see round 2). Measured below; the unit
+  test asks for at least 1,000 different series in 3,000 on every level.
+
+Measured after round 3 (3,000 series per level unless noted): "the arrow in the row's class" 25 / 25 / 16.7 % (chance);
+different series 1,431 / 1,393 / 1,853 of 3,000 (Makkelijk figures 285 of about 1,200, numbers 2,067 of 12,000 in
+the reviewer's own count, was 173). Then (the parent's own check): on Makkelijk figures the answer's arrow was the third distance level from the last
+arrow 51 % of the time, a tell of its own. Now, with one changing attribute, every set of wrong values is tried (at
+most 20) and the one kept spreads the chances of the tells evenly (the sum of their squares least): the answer at each
+distance rank (nearest, second, third ..., a tie shared), a value not yet in the row, a value already in it. "At
+distance rank k" for every k is in the unit test for figures on every level. Measured (chance 25 / 25 / 16.7 %):
+distance rank 1, 2, 3, 4: Makkelijk 24, 0, 26, 0; Normaal 32, 29, 1, 0; Moeilijk 23, 21, 14, 4 (5 and 6: 0); a value
+not yet in the row 33 / 31 / 27; the arrow's class 25 / 25 / 16.7.
+
+Not changed (low, optional): "leave out the slip figure, then the most values not yet in the row" wins about a third
+on Moeilijk figures where the arrow turns in turn and the dots step (chance 16.7 %); the always-offered slip and the
+"not yet in the row" balance pull against each other there.

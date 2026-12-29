@@ -2235,7 +2235,7 @@ the generators with checkers of their own):
 | Game | Round 1 (Opus / agy) | Last round (Opus / agy) | Biggest fixes between |
 |---|---|---|---|
 | Lichtspoor | 7 / 7 | 8 / 8 (round 2) | keys then Enter took a tap back; the kept best hid behind the card; a double tap skipped the verdict; the clock on a tab switch before Start; trails per order; a second chance never the trail just shown |
-| Reeksen | 7 / 8 | RS_LAST | RS_FIXES |
+| Reeksen | 7 / 8 | 8 / 9 (Opus round 3, agy round 2) | options a blind strategy beat (figures 100 % on Makkelijk; nearness, parity, divisor, the arrow's class, distance rank: all now within chance + 10, held by the unit test); primes, digit sums and period-3 readings; two-value cycles; the classic slip always offered; the hint for interleaved series; Makkelijk's variety (173 → 2,067 distinct number series) |
 
 ## Focus: only the game while it is played (22 Dec 2026)
 

@@ -234,10 +234,13 @@ const sign = (rng) => (rng.int(2) ? 1 : -1);
 function numberRule(rng, level, len) {
   const r = rng.int(100);
   if (level === 'makkelijk') {
-    if (r < 70) return { type: 'step', start: between(rng, 0, 20), d: between(rng, 1, 9) };
+    // steps of 3 to 12 and the round ones (15, 20, 25), from anywhere up to 99: many different rows on the free level
+    // (steps of 1 and 2 leave no wrong number nearer the last term than the answer, so they are not drawn at all)
+    const size = () => (rng.int(4) ? between(rng, 3, 12) : rng.pick([15, 20, 25]));
+    if (r < 70) return { type: 'step', start: between(rng, 0, 99), d: size() };
     // (going down, the answer stays at 8 or more, so there is room for wrong numbers under it)
-    const d = -between(rng, 1, 6);
-    return { type: 'step', start: -d * len + between(rng, 8, 28), d };
+    const d = -size();
+    return { type: 'step', start: -d * len + between(rng, 8, 99), d };
   }
   if (level === 'normaal') {
     if (r < 25) return { type: 'factor', start: between(rng, 1, 15), op: { o: '×', v: 2 } };
@@ -284,7 +287,7 @@ function figureRules(rng, level, len) {
     const d = rng.pick([1, -1]);
     return { type: 'step', start: d > 0 ? between(rng, 1, 9 - len) : between(rng, len + 1, 9), d };
   };
-  const dotsConst = () => ({ type: 'const', value: between(rng, 1, 6) });
+  const dotsConst = () => ({ type: 'const', value: between(rng, 1, 9) });
   const dirConst = () => ({ type: 'const', value: rng.int(DIRS) });
   const dirStep = () => ({ type: 'step', start: rng.int(DIRS), d: turn(rng) });
   const dirAlt = () => {
@@ -301,11 +304,13 @@ function figureRules(rng, level, len) {
   const r = rng.int(100);
   // Makkelijk: the arrow turns, the dots stay (a row of dots one more each time would leave the answer the nearest
   // and the only new count: guessed, not seen)
-  if (level === 'makkelijk') return { dir: dirStep(), dots: dotsConst() };
+  // (an eighth or three eighths: a quarter turn keeps the arrow on the axes or the diagonals, and four options then
+  // cannot all stay there without the last arrow)
+  if (level === 'makkelijk') return { dir: { type: 'step', start: rng.int(DIRS), d: sign(rng) * rng.pick([1, 3]) }, dots: dotsConst() };
   if (level === 'normaal') {
-    // with the dots stepping by one, the arrow turns a quarter or three eighths: else no wrong figure could be nearer
-    // the last one than the answer
-    if (r < 50) return { dir: { type: 'step', start: rng.int(DIRS), d: sign(rng) * between(rng, 2, 3) }, dots: dotsStep() };
+    // with the dots stepping by one, the arrow turns a quarter or (more often) three eighths: else no wrong figure
+    // could be nearer the last one than the answer (a quarter keeps the arrows on one class, which leaves few)
+    if (r < 50) return { dir: { type: 'step', start: rng.int(DIRS), d: sign(rng) * rng.pick([2, 3, 3]) }, dots: dotsStep() };
     if (r < 80) return { dir: dirAlt(), dots: dotsConst() };
     return { dir: dirConst(), dots: dotsAlt() };
   }
@@ -463,13 +468,17 @@ function figureOptions(rng, rules, shown, answer, k) {
   const norm = (a, x) => (a === 'dir' ? mod8(x) : x);
   const pools = {};
   const forced = {};
+  // the row's arrows on the axes only, or the diagonals only (their turns share a divisor of 8): a wrong arrow is in
+  // that class exactly when the answer is (else "the arrow that keeps to the row's class" would find it)
+  const g = shown.reduce((x, f) => gcd(x, mod8(f.dir - shown[0].dir)), 8);
+  const inClass = (x) => mod8(x - shown[0].dir) % g === 0;
   for (const a of changing) {
-    const all = a === 'dir' ? [0, 1, 2, 3, 4, 5, 6, 7] : DOTS;
+    const all = a === 'dir' ? [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => inClass(x) === inClass(answer.dir)) : DOTS;
     pools[a] = all.filter((x) => x !== last[a] && x !== answer[a]);
     // the last change once more, and (dots) the step overshot
     const f = [norm(a, 2 * last[a] - prev[a])];
     if (a === 'dots') f.push(2 * answer.dots - last.dots);
-    forced[a] = [...new Set(f.filter((x) => valid(a, x) && x !== answer[a] && x !== last[a]))];
+    forced[a] = [...new Set(f.filter((x) => valid(a, x) && x !== answer[a] && x !== last[a] && (a !== 'dir' || inClass(x) === inClass(answer.dir))))];
   }
   const n = (a) => (changing.length === 1 ? k - 1 : a === 'dir' ? (k === 6 ? 2 : 1) : 1);
   const pick = (a) => {
@@ -479,38 +488,47 @@ function figureOptions(rng, rules, shown, answer, k) {
     return fs.length + rest.length === m ? [...fs, ...rest] : null;
   };
   if (changing.length === 1) {
-    // one attribute: its wrong values by their distance from the last figure's: some nearer than the answer's, some
-    // as near, the rest farther, so many that the answer's place by nearness hits a target drawn evenly
+    // one attribute: every set of wrong values is tried (at most 20), and the one kept whose answer sits at a distance
+    // rank from the last figure's value (nearest, second, third ... a tie shared) nearest a target drawn evenly, and
+    // then whose new values (not yet in the row) come nearest a second target: so "the nearest", "the one at the third
+    // distance" and "the one not yet in the row" each find the answer by chance only
     const a = changing[0];
     const dist = (x) => (a === 'dir' ? Math.min(mod8(x - last[a]), mod8(last[a] - x)) : Math.abs(x - last[a]));
-    const D = dist(answer[a]);
+    const isNew = (x) => !shown.some((f) => f[a] === x);
     const fs = forced[a].slice(0, k - 1);
     const rest = pools[a].filter((x) => !fs.includes(x));
-    const N = rest.filter((x) => dist(x) < D);
-    const T = rest.filter((x) => dist(x) === D);
-    const F = rest.filter((x) => dist(x) > D);
-    const fN = fs.filter((x) => dist(x) < D).length;
-    const fT = fs.filter((x) => dist(x) === D).length;
     const m = k - 1 - fs.length;
-    const target = rng.int(k);
-    let best = null;
-    for (let na = 0; na <= Math.min(m, N.length); na++) {
-      for (let nb = 0; nb <= Math.min(m - na, T.length); nb++) {
-        const nc = m - na - nb;
-        if (nc > F.length) continue;
-        const cost = Math.abs(na + fN + 0.5 * (nb + fT) - target) + rng.int(100) / 1000;
-        if (!best || cost < best.cost) best = { na, nb, nc, cost };
-      }
-    }
-    if (!best) return null;
-    // within each group the values not yet in the row first: the answer is mostly new too, so "the one not yet in
-    // the row" finds it no more than by chance (and where it is not new, the new ones lead that tell astray)
-    const fresh = (xs, m) => {
-      const isNew = (x) => !shown.some((f) => f[a] === x);
-      return [...rng.shuffle(xs.filter(isNew)), ...rng.shuffle(xs.filter((x) => !isNew(x)))].slice(0, m);
+    if (rest.length < m) return null;
+    const sets = [];
+    const choose = (from, i, acc) => {
+      if (acc.length === m) { sets.push([...fs, ...acc]); return; }
+      for (let j = i; j < from.length; j++) choose(from, j + 1, [...acc, from[j]]);
     };
-    const opts1 = [answer, ...[...fs, ...fresh(N, best.na), ...fresh(T, best.nb), ...fresh(F, best.nc)].map((x) => ({ ...answer, [a]: x }))];
-    return rng.shuffle(opts1);
+    choose(rest, 0, []);
+    // each tell's chance to find the answer with these wrong values: the distance ranks (nearest, second ...), the
+    // values not yet in the row, the values already in it; the set kept spreads them evenly (the sum of their squares
+    // is least; a draw decides between equals)
+    const da = dist(answer[a]);
+    const wins = (ws) => {
+      const opts = [answer[a], ...ws];
+      const out = [];
+      const levels = [...new Set(opts.map(dist))].sort((x, y) => x - y);
+      for (const l of levels) {
+        const at = opts.filter((x) => dist(x) === l);
+        out.push(l === da ? 1 / at.length : 0);
+      }
+      for (const pickNew of [true, false]) {
+        const picks = opts.filter((x) => isNew(x) === pickNew);
+        out.push(picks.length && picks.includes(answer[a]) ? 1 / picks.length : picks.length ? 0 : 1 / opts.length);
+      }
+      return out;
+    };
+    let best = null;
+    for (const ws of rng.shuffle(sets)) {
+      const cost = wins(ws).reduce((t, w) => t + w * w, 0) + rng.int(1000) / 1e6;
+      if (!best || cost < best.cost) best = { ws, cost };
+    }
+    return rng.shuffle([answer, ...best.ws.map((x) => ({ ...answer, [a]: x }))]);
   }
   const draw = () => {
     const wd = pick('dir');
