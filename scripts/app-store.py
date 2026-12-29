@@ -1,5 +1,5 @@
 """Cortibo's App Store page through the App Store Connect API (docs/how-to/ios.md, store/app-store.md).
-Never submits anything for review: that is Mark's click.
+Submits for review only with the step `submit`, and only on Mark's word for that release (docs/how-to/ios.md).
 
   uv run --with 'pyjwt[crypto]==2.10.1' --with requests==2.34.2 python -I scripts/app-store.py [--version X.Y] <step>...
 
@@ -13,10 +13,13 @@ Steps (each one can run again; it changes only what differs):
   check      the app record, the version, the in-app purchase and the builds, as they are now
   app        price (free), availability (every territory), category, content rights, age rating
   texts      name, subtitle, privacy URL (app info); description, keywords, promotional text, URLs,
-             copyright (the version), nl-NL and en-US; the review contact and notes
+             copyright (the version), nl-NL and en-US; What's New from store/release/<version>.json (every
+             version after the first); the review contact and notes
   iap        the Non-Consumable full_unlock: names, € 0,99, every territory, review note and screenshot
   shots      the screenshots of store/app-store/<lang>/{iphone,ipad}/*.png (scripts/store-screenshots.mjs --ios)
   build N    attach build N (once VALID) to the version
+  submit     send the version to App Review (only on Mark's word for this release; refuses when another version
+             of the app is already waiting or in review, and when the version has no build or no What's New)
 
 The key: ~/.config/apple/asc.env (APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_KEY_FILE), as Bazibo's. Exit 3
 while App Store Connect has no app with the bundle ID (Mark creates it once, docs/how-to/ios.md).
@@ -105,6 +108,21 @@ def texts(locale):
     return {**f, "description": full}
 
 
+def whats_new():
+    """What's New for VERSION (nl-NL, en-US) from store/release/<VERSION>.json, the Play release notes; the first version
+    (1.0) has none. A later version without the file stops here: Apple refuses a submission without it."""
+    if VERSION == "1.0":
+        return None
+    f = STORE / "release" / f"{VERSION}.json"
+    if not f.exists():
+        sys.exit(f"store/release/{VERSION}.json: no release notes for What's New")
+    notes = json.loads(f.read_text())
+    for loc in LOCALES:
+        if not notes.get(loc) or len(notes[loc]) > 4000:
+            sys.exit(f"store/release/{VERSION}.json: {loc} missing or too long")
+    return notes
+
+
 def review_notes():
     body = SEC["Review notes"]
     return "\n\n".join(" ".join(p.split("\n")) for p in body.split("\n\n"))
@@ -151,6 +169,8 @@ def step_check(aid, v):
         print("iap", x["id"], x["attributes"]["productId"], x["attributes"]["state"])
     for x in get("/v1/builds", **{"filter[app]": aid, "sort": "-uploadedDate", "limit": 5})["data"]:
         print("build", x["attributes"]["version"], x["attributes"]["processingState"], x["attributes"]["uploadedDate"])
+    for x in get("/v1/reviewSubmissions", **{"filter[app]": aid, "filter[platform]": "IOS", "limit": 5})["data"]:
+        print("review submission", x["id"], x["attributes"]["state"], x["attributes"].get("submittedDate"))
 
 
 def step_app(aid, v):
@@ -225,6 +245,9 @@ def step_texts(aid, v):
             post("/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": loc, **ia}, "relationships": {"appInfo": rel("appInfos", info["id"])}}})
         va = {"description": t["description"], "keywords": t["Keywords"], "promotionalText": t["Promotional text"],
               "marketingUrl": SITE, "supportUrl": SITE}
+        notes = whats_new()
+        if notes:
+            va["whatsNew"] = notes[loc]
         if loc in vhave:
             patch(f"/v1/appStoreVersionLocalizations/{vhave[loc]['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": vhave[loc]["id"], "attributes": va}})
         else:
@@ -350,6 +373,39 @@ def step_build(aid, v, number):
     print("attached build", number, "to", VERSION)
 
 
+def step_submit(aid, v):
+    """App Review: one review submission holding this version. Apple allows one open submission per platform, so a
+    submission already waiting or in review stops here (replacing one is Mark's call)."""
+    state = v["attributes"]["appStoreState"]
+    if state not in EDITABLE:
+        sys.exit(f"version {VERSION} is {state}: nothing to submit")
+    b = get(f"/v1/appStoreVersions/{v['id']}/build").get("data")
+    if not b:
+        sys.exit(f"version {VERSION} has no build: attach one first (step build N)")
+    if VERSION != "1.0":
+        locs = get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]
+        empty = [L["attributes"]["locale"] for L in locs if not (L["attributes"].get("whatsNew") or "").strip()]
+        if empty:
+            sys.exit(f"no What's New in {empty}: run the step texts first")
+    subs = get("/v1/reviewSubmissions", **{"filter[app]": aid, "filter[platform]": "IOS", "limit": 20})["data"]
+    busy = [x for x in subs if x["attributes"]["state"] in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES")]
+    if busy:
+        sys.exit(f"a submission is already {busy[0]['attributes']['state']} ({busy[0]['id']}): not replaced (Mark's call)")
+    # a submission left open (READY_FOR_REVIEW) by an earlier attempt is reused
+    rs = next((x for x in subs if x["attributes"]["state"] == "READY_FOR_REVIEW"), None)
+    if rs is None:
+        rs = post("/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                                                     "relationships": {"app": rel("apps", aid)}}})["data"]
+    items = get(f"/v1/reviewSubmissions/{rs['id']}/items", include="appStoreVersion", limit=50)["data"]
+    holds = any(((i.get("relationships") or {}).get("appStoreVersion") or {}).get("data", {}).get("id") == v["id"] for i in items)
+    if not holds:
+        post("/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": rel("reviewSubmissions", rs["id"]), "appStoreVersion": rel("appStoreVersions", v["id"])}}})
+    out = patch(f"/v1/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})["data"]
+    print("review submission", rs["id"], out["attributes"]["state"], "version", VERSION, "build", b["attributes"]["version"])
+    print("version now", get(f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"])
+
+
 def main(argv):
     global VERSION
     if argv[:1] == ["--version"]:
@@ -361,7 +417,7 @@ def main(argv):
     app = the_app()
     aid = app["id"]
     v = the_version(aid)
-    steps = {"check": step_check, "app": step_app, "texts": step_texts, "iap": step_iap, "shots": step_shots}
+    steps = {"check": step_check, "app": step_app, "texts": step_texts, "iap": step_iap, "shots": step_shots, "submit": step_submit}
     state = v["attributes"]["appStoreState"]
     if state not in EDITABLE and any(s in ("app", "texts", "shots", "build") for s in argv):
         sys.exit(f"version {VERSION} is {state}: Apple allows no change to it, and the repo's texts and screenshots are for the next version\n"
