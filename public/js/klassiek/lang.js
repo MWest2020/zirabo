@@ -1050,7 +1050,7 @@ export const EN = {
   'Tegelberg · Cortibo': 'Tile Peak · Cortibo',
   'Tegelberg heeft JavaScript nodig.': 'Tile Peak needs JavaScript.',
   'Een berg stenen in lagen: haal steeds twee gelijke vrije stenen weg tot de berg leeg is.': 'A pile of tiles in layers: keep taking away two matching free tiles until the pile is gone.',
-  'De berg stenen. Alleen vrije stenen kun je kiezen.': 'The pile of tiles. Only free tiles can be picked.',
+  'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'The pile of tiles. Only free tiles can be picked; the arrow keys go to the next free tile.',
   'Schud': 'Shuffle',
   'Tik twee gelijke vrije stenen.': 'Tap two matching free tiles.',
   '{name} · {n} stenen': '{name} · {n} tiles',
@@ -1066,8 +1066,6 @@ export const EN = {
   'zon': 'sun',
   'blad': 'leaf',
   'raam': 'frame',
-  '{face}, vrij': '{face}, free',
-  '{face}, ligt vast': '{face}, held',
   'Die steen ligt nog vast: er ligt iets op, of hij zit links en rechts klem.': 'That tile is still held: something lies on it, or it is shut in on both sides.',
   'Die twee zijn niet gelijk. Nu gekozen: {face}.': 'Those two do not match. Now picked: {face}.',
   'Gekozen: {face}.': 'Picked: {face}.',
@@ -1082,6 +1080,9 @@ export const EN = {
   'Op dit niveau: {all} opgelost, {right} zonder hint of schudden.': 'At this level: {all} solved, {right} without a hint or a shuffle.',
   'Paren': 'Pairs',
   'Geschud': 'Shuffled',
+  '{face}, vrij, rij {r}, kolom {c}': '{face}, free, row {r}, column {c}',
+  '{face}, ligt vast, rij {r}, kolom {c}': '{face}, held, row {r}, column {c}',
+  'Hint: twee keer {face} (niet verder doorgerekend).': 'Hint: two of {face} (not worked out further).',
   // ---- end tegelberg ----
 };
 

@@ -34,8 +34,10 @@ export const FACES = [
 // Each layer: rows of 'x' (a tile) and '.' (none), one character per whole tile, moved right by dx and down by dy
 // half tiles (a row that starts with '>' half a tile further right). Our layouts keep every layer on whole tiles, so
 // a tile on top covers the one under it fully and no drawing is ever half hidden; every tile rests fully on tiles
-// below (tests/unit/tegelberg.test.mjs). At most eight tiles across and eight down: a 390 px phone shows them about
-// 40 px wide without zooming.
+// below; and no stack is two layers higher than a visible tile above or to the left of it (each layer up is drawn a
+// little up and to the left, so a cliff of two layers would cover part of that tile's drawing). All checked in
+// tests/unit/tegelberg.test.mjs. At most eight tiles across and eight down: a 390 px phone shows them about 40 px
+// wide without zooming.
 
 const L = (id, nl, en, layers) => ({ id, nl, en, layers });
 
@@ -48,7 +50,7 @@ export const LAYOUTS = {
     ]),
     L('brug', 'Brug', 'Bridge', [
       { rows: ['xxxxxxx', 'xx...xx', 'xx...xx', 'xxxxxxx'] },
-      { rows: ['.xxxxx.', 'x.....x', 'x.....x', '.xxxxx.'] },
+      { rows: ['.xxxxx.', 'xx...xx', 'xx...xx', '.xxxxx.'] },
       { rows: ['..xxx..', '.......', '.......', '..xxx..'] },
     ]),
     L('bloem', 'Bloem', 'Flower', [
@@ -59,31 +61,25 @@ export const LAYOUTS = {
   ],
   normaal: [
     L('golf', 'Golf', 'Wave', [
-      { rows: ['xxxx....', 'xxxxxx..', 'xxxxxxxx', 'xxxxxxxx', '..xxxxxx', '....xxxx'] },
-      { rows: ['.xx.....', '.xxxx...', '.xxxxxx.', '..xxxxx.', '....xxx.', '.....xx.'] },
-      { rows: ['........', '..xx....', '..xxxx..', '...xxx..', '.....x..'] },
-      { rows: ['........', '........', '...xx...', '...xx...'] },
+      { rows: ['xxxxx...', 'xxxxxx..', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxxx', '..xxxxxx', '...xxxxx'] },
+      { rows: ['........', '.xxx....', '.xxxx...', '..xxxx..', '...xxxx.', '....xxx.'] },
     ]),
     L('toren', 'Toren', 'Tower', [
-      { rows: ['xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx'] },
-      { dx: 2, dy: 2, rows: ['xxxxx', 'xxxxx', 'xxxxx', 'xxxxx'] },
-      { dx: 4, dy: 4, rows: ['xxx', 'xxx'] },
-      { dx: 6, dy: 4, rows: ['x', 'x'] },
+      { rows: ['xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx'] },
+      { dx: 2, dy: 2, rows: ['xxxxx', 'xxxxx', 'xxxxx', 'xxxxx', 'xxxxx'] },
+      { dx: 4, dy: 4, rows: ['xxx', 'xxx', 'xxx'] },
+      { dx: 6, dy: 6, rows: ['x'] },
     ]),
     L('poort', 'Poort', 'Gate', [
-      { rows: ['xxxxxxxx', 'xxxxxxxx', 'xx....xx', 'xx....xx', 'xx....xx', 'xxxxxxxx', 'xxxxxxxx'] },
-      { rows: ['xxxxxxxx', 'x......x', 'x......x', 'x......x', 'x......x', 'x......x', 'xxxxxxxx'] },
-      { rows: ['.xxxxxx.', '........', '........', '........', '........', '........', '.xxxxxx.'] },
-      { rows: ['...xx...', '........', '........', '........', '........', '........', '...xx...'] },
+      { rows: ['xxxxxxxx', 'xxxxxxxx', 'xxx..xxx', 'xxx..xxx', 'xxx..xxx', 'xxxxxxxx', 'xxxxxxxx'] },
+      { rows: ['........', '.xxxxxx.', '.xx..xx.', '.xx..xx.', '.xx..xx.', '.xxxxxx.'] },
     ]),
   ],
   moeilijk: [
-    L('ster', 'Ster', 'Star', [
-      { rows: ['...xx...', '..xxxx..', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', '..xxxx..', '...xx...'] },
-      { rows: ['........', '...xx...', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.', '...xx...'] },
-      { rows: ['........', '...xx...', '..xxxx..', '..xxxx..', '..xxxx..', '..xxxx..', '...xx...'] },
-      { rows: ['........', '........', '...xx...', '...xx...', '...xx...', '...xx...'] },
-      { rows: ['........', '........', '........', '...xx...', '...xx...'] },
+    L('muur', 'Muur', 'Wall', [
+      { rows: ['xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'] },
+      { rows: ['........', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'] },
+      { rows: ['........', '........', '........', '.xxxxxx.', '.xxxxxx.'] },
     ]),
     L('piramide', 'Piramide', 'Pyramid', [
       { rows: ['.xxxxxx.', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', '.xxxxxx.'] },
@@ -93,9 +89,9 @@ export const LAYOUTS = {
     ]),
     L('kasteel', 'Kasteel', 'Castle', [
       { rows: ['xx.xx.xx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'] },
-      { dy: 2, rows: ['xx....xx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xx....xx'] },
-      { dy: 2, rows: ['x......x', '..xxxx..', '..xxxx..', '..xxxx..', '..xxxx..', 'x......x'] },
-      { dx: 6, dy: 6, rows: ['xx', 'xx'] },
+      { rows: ['', '', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.'] },
+      { rows: ['', '', '', '..xxxx..', '..xxxx..', '..xxxx..'] },
+      { rows: ['', '', '', '', '...xx...'] },
     ]),
   ],
 };
@@ -228,6 +224,39 @@ function pairFaces(rng, pairs, copies) {
   return rng.shuffle(out);
 }
 
+/** Deals tried per seed, the hardest kept (fewest wins by random play): Normaal of two, Moeilijk of six (tegelberg.test.mjs
+ * measures the levels apart). Makkelijk keeps the first. */
+export const TRIES = { makkelijk: 1, normaal: 2, moeilijk: 6 };
+const PROBES = 10;
+
+/** One deal of `layout` from `rng`: { faces, order }. */
+function oneDeal(layout, pl, geo, rng, copies) {
+  const on = pl.map(() => true);
+  const order = clearingOrder(on, geo, rng, 400);
+  if (!order) throw new Error(`tegelberg: layout ${layout.id} cannot be cleared`);
+  const fs = pairFaces(rng, order.length, copies);
+  const faces = new Array(pl.length);
+  order.forEach(([a, b], k) => { faces[a] = fs[k]; faces[b] = fs[k]; });
+  return { faces, order };
+}
+
+/** How many of `probes` random games (any free pair, at random) clear this deal: a measure of how forgiving it is. */
+export function randomWins(faces, geo, seed, probes = PROBES) {
+  let wins = 0;
+  for (let i = 0; i < probes; i++) {
+    const rng = makeRng(`${seed}:${i}`);
+    const on = faces.map(() => true);
+    for (;;) {
+      const ps = freePairs(on, faces, geo);
+      if (!ps.length) break;
+      const [a, b] = rng.pick(ps);
+      on[a] = false; on[b] = false;
+    }
+    if (!on.some(Boolean)) wins += 1;
+  }
+  return wins;
+}
+
 /**
  * A deal: the layout (by seed, unless `layoutId` names one of the level), its places and geometry, a face per place
  * and the order it was built in (a solution). The same seed gives the same deal in every browser.
@@ -238,13 +267,17 @@ export function deal(seed, level, layoutId = null) {
   const layout = list.find((l) => l.id === layoutId) ?? rng.pick(list);
   const pl = places(layout);
   const geo = geometry(pl);
-  const on = pl.map(() => true);
-  const order = clearingOrder(on, geo, rng, 400);
-  if (!order) throw new Error(`tegelberg: layout ${layout.id} cannot be cleared`);
-  const fs = pairFaces(rng, order.length, COPIES[level] ?? 4);
-  const faces = new Array(pl.length);
-  order.forEach(([a, b], k) => { faces[a] = fs[k]; faces[b] = fs[k]; });
-  return { seed, level, layout, places: pl, geo, faces, order };
+  const copies = COPIES[level] ?? 4;
+  const tries = TRIES[level] ?? 1;
+  let best = null;
+  let bestWins = Infinity;
+  for (let k = 0; k < tries; k++) {
+    const d = oneDeal(layout, pl, geo, k ? makeRng(`tegelberg:${level}:${seed}:${k}`) : rng, copies);
+    if (tries === 1) { best = d; break; }
+    const w = randomWins(d.faces, geo, `tegelberg:proef:${seed}:${k}`);
+    if (w < bestWins) { best = d; bestWins = w; }
+  }
+  return { seed, level, layout, places: pl, geo, faces: best.faces, order: best.order };
 }
 
 /**

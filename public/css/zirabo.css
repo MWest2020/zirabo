@@ -65,7 +65,7 @@
   /* Tegelberg: the game's colour, and its tiles (a face, its side, a shut face; the suits' blue, green and red, the winds' ink) */
   --z-tile: #1c40a6;        --z-tile-soft: #e0e6f7;   --z-tile-ink: #15307d;   --z-tile-on: #ffffff;
   --z-tb-face: #fffdf7; --z-tb-shut: #e6dfcf; --z-tb-side: #cbbfa3;
-  --z-tb-blue: #1f5fa8; --z-tb-green: #2c7a3f; --z-tb-red: #c23a22; --z-tb-ink: #26262e;
+  --z-tb-blue: #1f5fa8; --z-tb-green: #276f39; --z-tb-red: #c23a22; --z-tb-ink: #26262e;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
   --z-tw1: #f1dfc6; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;

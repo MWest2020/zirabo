@@ -24,9 +24,15 @@ a perception test).
 
 | | Tiles | Layers | Faces | Layouts |
 |---|---|---|---|---|
-| Makkelijk (free, endless) | 42–44 | 3 | each face **once** (one pair) | Heuvel, Brug, Bloem |
-| Normaal (full version) | 70–86 | 3–4 | four of a face | Golf, Toren, Poort |
-| Moeilijk (full version) | 104–126 | 4–5 | four of a face | Ster, Piramide, Kasteel |
+| Makkelijk (free, endless) | 44–46 | 3 | each face **once** (one pair) | Heuvel, Brug, Bloem |
+| Normaal (full version) | 62–84 | 2–4 | four of a face; the harder of two deals | Golf, Toren, Poort |
+| Moeilijk (full version) | 106–124 | 3–4 | four of a face; the hardest of six deals | Muur, Piramide, Kasteel |
+
+**The levels play apart.** Layouts alone barely change how forgiving a pile is (random legal play clears 45–77% of
+them, whatever the shape). So a Normaal seed tries two deals and a Moeilijk seed six, and keeps the one that ten
+random games clear least often (`randomWins`, the same in every browser). Measured over 80 deals per layout: random
+play clears Normaal 55–73% (Golf 73, Poort 62, Toren 55) and Moeilijk 25–35% (Muur 25, Piramide 33, Kasteel 35). A
+Moeilijk deal takes about 25 ms on a laptop. The test checks the two levels stay at least 15 points apart.
 
 **Makkelijk can never get stuck.** With one pair per face, any order of legal moves wins: taking tiles away only
 frees others, so the first pair of the deal's own solution that is still on the table is always free (both tiles
@@ -51,7 +57,7 @@ Normaal and 1,000 Moeilijk deals with a free rule of its own (written from the p
 - **Ongedaan**: unlimited (400 kept), shuffles too.
 - **Schud**: the tiles left are dealt again over the same places, built backwards the same way, so the result can
   be cleared. Sometimes the places themselves cannot be cleared in pairs any more (play left two tiles on top of each
-  other: about one in 25 stuck Moeilijk games); then Schud first takes back the last pairs, as few as needed, and
+  other: about one in seven stuck games, measured over 3,000 random games); then Schud first takes back the last pairs, as few as needed, and
   says how many. Tested over 600 stuck games. When no free pair is left, the status says so and Schud becomes the
   primary button. Counted in the end card.
 
@@ -74,15 +80,23 @@ explain); a question for Mark.
 ## Screen
 
 - Layouts at most eight tiles across and eight down, every layer on whole tiles (a tile on top covers the one under
-  it fully, so no drawing is ever half hidden). On a 390 px phone the tiles are about 40 px wide; the board takes
+  it fully, so no drawing is ever half hidden), and no cliffs: a visible tile never has a stack two layers higher just
+  right of it, under it or diagonally right under it (each layer up is drawn a tenth of a tile up and to the left, so
+  such a stack would cover part of its drawing). A higher tile casts a longer, softer shade, so height reads. On a 390 px phone the tiles are about 40 px wide; the board takes
   the stage at the layout's own shape. Each layer up moves a side's width up and to the left, with a soft shade.
 - The picked tile rises a little with an outline in the game's colour; a hint draws a dashed ring; a pair fades out
   in 0.22 s (not under reduced motion). Nothing blinks.
-- Keys: Tab reaches only the free tiles, the arrows walk to the nearest free tile that way, Enter picks, Escape
-  drops the pick, Ctrl+Z undoes.
+- Keys: one free tile is in the Tab order (the last one focused), the arrows walk to the nearest free tile that way,
+  Enter picks, Escape drops the pick, Ctrl+Z undoes. A screen reader hears each visible tile with its state, row and
+  column ("5 stippen, vrij, rij 2, kolom 3"); tiles with another on them are hidden from it. A hint that the search
+  could not confirm in its budget says so; a hint asked about an older table (a move came first) is dropped.
 - No clock unless the player turns it on; a tally (solved, and solved without hint or shuffle) only with
   Voortgang, on this device only (`kijken.js`).
 
 ## Review
 
-Independent reviews (Opus and agy) on fun, clarity, correctness and accessibility: see the PR.
+Independent reviews (Opus and agy) on fun, clarity, correctness and accessibility. Round 1: Opus 7.5, agy 7.5. Fixed
+after it: hints raced with moves (an answer about an older table, or two answers counted), Schud was off with two
+stacked tiles left, the offset hid parts of tiles next to tall stacks (cliffs), held tiles' drawings under 3:1,
+every free tile a Tab stop, covered tiles read out, double announcements, layout names untranslated, Moeilijk no
+harder than Normaal, saves checked per tile left and by layout.

@@ -41,12 +41,14 @@ test('tegelberg: the tile sits in Klassiekers and plays an easy pile', async ({ 
   await expect(page.locator('.tb-tile').first()).toBeVisible();
   await expect(page.locator('#timer')).toBeHidden();
   await expect(page.locator('#meta')).toHaveText(/^(Heuvel|Brug|Bloem) · \d+ stenen$/);
-  // the free tiles can be reached by Tab, the held ones not, and each says which it is
-  const free = await page.locator('.tb-tile.tb-free').count();
-  expect(free).toBeGreaterThan(3);
-  await expect(page.locator('.tb-tile[tabindex="0"]')).toHaveCount(free);
-  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, vrij$/);
-  await expect(page.locator('.tb-tile.tb-blocked').first()).toHaveAttribute('aria-label', /, ligt vast$/);
+  // one free tile in the Tab order (the arrows walk on), each visible tile says what it is and where; a tile with
+  // another on it is out of a screen reader's way
+  expect(await page.locator('.tb-tile.tb-free').count()).toBeGreaterThan(3);
+  await expect(page.locator('.tb-tile[tabindex="0"]')).toHaveCount(1);
+  await expect(page.locator('.tb-tile[tabindex="0"]')).toHaveClass(/tb-free/);
+  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, vrij, rij \d+, kolom \d+$/);
+  await expect(page.locator('.tb-tile.tb-blocked:not([aria-hidden])').first()).toHaveAttribute('aria-label', /, ligt vast, rij \d+, kolom \d+$/);
+  expect(await page.locator('.tb-tile[aria-hidden="true"]').count()).toBeGreaterThan(0);
 });
 
 test('tegelberg: a whole pile played by taps to the end card; nothing kept without Voortgang', async ({ page }) => {
@@ -113,9 +115,14 @@ test('tegelberg: the hint marks a free equal pair', async ({ page }) => {
   expect(d.faces[p]).toBe(d.faces[q]);
   await expect(page.locator(`.tb-tile[data-i="${p}"]`)).toHaveClass(/tb-free/);
   await expect(page.locator('#status')).toHaveText(/^Hint: twee keer /);
+  // asked again, the same pair, not counted twice
+  await page.locator('#hintBtn').click();
+  await expect(page.locator('.tb-tile.tb-hint')).toHaveCount(2);
   await press(page, p);
   await press(page, q);
   await expect(page.locator('.tb-tile.tb-hint')).toHaveCount(0);
+  const saved = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.includes(':tegelberg:'))?.[1]);
+  expect(JSON.parse(saved).hints).toBe(1);
 });
 
 test('tegelberg: Normaal belongs to the full version; with it, a pile that runs dry is shuffled solvable again', async ({ page }) => {
@@ -187,5 +194,5 @@ test('tegelberg: in English', async ({ page }) => {
   await open(page, 'e2etb007');
   await expect(page.locator('h1')).toHaveText('Tile Peak');
   await expect(page.locator('#meta')).toHaveText(/^(Hill|Bridge|Flower) · \d+ tiles$/);
-  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, free$/);
+  await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, free, row \d+, column \d+$/);
 });

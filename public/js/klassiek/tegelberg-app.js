@@ -20,7 +20,7 @@ const GAME = 'tegelberg';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const MAX_UNDO = 400;
 /** The side of a tile, as a share of its width; each layer up moves this much up and left. */
-const SIDE = 0.15;
+const SIDE = 0.1;
 /** A tile's height, as a multiple of its width. */
 const TALL = 1.3;
 const BUDGET = 12000;
@@ -40,7 +40,8 @@ const st = {
   done: false,
   els: [],
   worker: null,
-  asking: 0, // the id of the hint asked for (an answer to an older one is dropped)
+  asking: 0, // the id of the hint asked for; any move raises it, so an answer about an older table is dropped
+  focusI: -1, // the one tile in the Tab order (roving): the last one focused, else the first free one
 };
 
 // ---------- words (every key literal, for the message tables) ----------
@@ -95,18 +96,29 @@ async function boot() {
 /** A kept game, checked before it is used: the same deal's places and faces, only shuffled among the tiles left. */
 function restore(saved) {
   const n = st.d.places.length;
+  if (saved.layout !== st.d.layout.id) return false;
   const on = typeof saved.on === 'string' && saved.on.length === n && /^[01]+$/.test(saved.on) ? [...saved.on].map((c) => c === '1') : null;
-  if (!on || !validOn(on, n) || !validFaces(saved.faces, n)) return false;
-  if ([...saved.faces].sort().join() !== [...st.d.faces].sort().join()) return false;
+  if (!on || !validOn(on, n) || !sameFaces(saved.faces)) return false;
+  // the tiles still on the table hold every face an even number of times
+  const left = new Map();
+  on.forEach((v, i) => { if (v) left.set(saved.faces[i], (left.get(saved.faces[i]) ?? 0) + 1); });
+  if ([...left.values()].some((c) => c % 2)) return false;
   // never shuffled: every face where the deal put it
   if (!(saved.shuffles > 0) && saved.faces.some((f, i) => f !== st.d.faces[i])) return false;
   st.on = on;
   st.faces = saved.faces.slice();
-  st.undo = Array.isArray(saved.undo) ? saved.undo.filter((u) => (Array.isArray(u?.p) && u.p.length === 2 && u.p.every((i) => Number.isInteger(i) && i >= 0 && i < n && !on[i]))
-    || validFaces(u?.f, n)).slice(-MAX_UNDO) : [];
+  st.undo = Array.isArray(saved.undo) ? saved.undo.filter((u) => (Array.isArray(u?.p) && u.p.length === 2 && u.p[0] !== u.p[1]
+    && u.p.every((i) => Number.isInteger(i) && i >= 0 && i < n && !on[i]))
+    || sameFaces(u?.f)).slice(-MAX_UNDO) : [];
   st.hints = Number.isInteger(saved.hints) && saved.hints >= 0 ? saved.hints : 0;
   st.shuffles = Number.isInteger(saved.shuffles) && saved.shuffles >= 0 ? saved.shuffles : 0;
   return true;
+}
+
+/** True when `faces` are this deal's faces, in any order (a shuffle only moves them). */
+function sameFaces(faces) {
+  const n = st.d.places.length;
+  return validFaces(faces, n) && [...faces].sort().join() === [...st.d.faces].sort().join();
 }
 
 function svg(tag, attrs = {}) {
@@ -147,6 +159,13 @@ function build() {
     b.style.setProperty('--l', String(p.x / 2 + SIDE * (depth - 1 - p.z)));
     b.style.setProperty('--t', String((p.y / 2) * TALL + SIDE * (depth - 1 - p.z)));
     b.style.setProperty('--k', String(k + 1));
+    b.style.setProperty('--z', String(p.z));
+    b.addEventListener('focus', () => {
+      if (st.focusI === i) return;
+      if (st.els[st.focusI]) st.els[st.focusI].tabIndex = -1;
+      st.focusI = i;
+      if (!st.done) b.tabIndex = 0;
+    });
     const face = svg('svg', { class: 'tb-face', viewBox: '0 0 100 130', 'aria-hidden': 'true', focusable: 'false' });
     face.append(svg('use', { href: `#tbf-${st.faces[i]}` }));
     b.append(face);
@@ -163,26 +182,36 @@ function build() {
 function render() {
   const { d } = st;
   const free = new Set(freeTiles(st.on, d.geo));
+  // the roving Tab stop: the tile last focused while it is free, else the first free tile
+  if (!free.has(st.focusI)) st.focusI = free.size ? [...free][0] : -1;
   st.els.forEach((b, i) => {
     const use = b.querySelector('use');
     if (use.getAttribute('href') !== `#tbf-${st.faces[i]}`) use.setAttribute('href', `#tbf-${st.faces[i]}`);
     const on = st.on[i];
+    if (on) b.classList.remove('tb-going');
     b.hidden = !on && !b.classList.contains('tb-going');
     b.classList.toggle('tb-free', on && free.has(i));
     b.classList.toggle('tb-blocked', on && !free.has(i));
     b.classList.toggle('tb-sel', i === st.sel);
     b.classList.toggle('tb-hint', !!st.hintPair && st.hintPair.includes(i));
     b.setAttribute('aria-pressed', String(i === st.sel));
-    b.tabIndex = on && free.has(i) && !st.done ? 0 : -1;
+    b.tabIndex = !st.done && i === st.focusI ? 0 : -1;
     b.disabled = st.done;
-    if (on) b.setAttribute('aria-label', free.has(i) ? msg('{face}, vrij', { face: faceName(st.faces[i]) }) : msg('{face}, ligt vast', { face: faceName(st.faces[i]) }));
+    // a tile with another on it is out of sight: a screen reader skips it too
+    const covered = on && d.geo.above[i].some((j) => st.on[j]);
+    if (covered) b.setAttribute('aria-hidden', 'true'); else b.removeAttribute('aria-hidden');
+    if (on && !covered) {
+      const p = d.places[i];
+      const where = { face: faceName(st.faces[i]), r: p.y / 2 + 1, c: p.x / 2 + 1 };
+      b.setAttribute('aria-label', free.has(i) ? msg('{face}, vrij, rij {r}, kolom {c}', where) : msg('{face}, ligt vast, rij {r}, kolom {c}', where));
+    }
   });
   const left = st.on.filter(Boolean).length;
   $('left').replaceChildren(h('strong', {}, String(left)), h('span', {}, msg('{n|steen|stenen}', { n: left })));
   $('left').setAttribute('aria-label', msg('{n} {n|steen|stenen}', { n: left }));
   $('undoBtn').disabled = st.done || !st.undo.length;
   $('hintBtn').disabled = st.done;
-  $('shuffleBtn').disabled = st.done || left < 4;
+  $('shuffleBtn').disabled = st.done || left < 2;
 }
 
 // ---------- playing ----------
@@ -197,13 +226,14 @@ function tap(i, byKey = false) {
   if (st.sel >= 0 && st.faces[st.sel] === st.faces[i]) { take(st.sel, i, byKey); return; }
   const before = st.sel;
   st.sel = i;
-  status(before >= 0 ? msg('Die twee zijn niet gelijk. Nu gekozen: {face}.', { face: faceName(st.faces[i]) }) : '');
-  say(msg('Gekozen: {face}.', { face: faceName(st.faces[i]) }));
+  if (before >= 0) status(msg('Die twee zijn niet gelijk. Nu gekozen: {face}.', { face: faceName(st.faces[i]) }));
+  else { status(''); say(msg('Gekozen: {face}.', { face: faceName(st.faces[i]) })); }
   render();
 }
 
 /** Takes the pair a, b away. */
 function take(a, b, byKey) {
+  st.asking += 1;
   st.undo.push({ p: [a, b] });
   if (st.undo.length > MAX_UNDO) st.undo.shift();
   st.on[a] = false;
@@ -235,6 +265,7 @@ function stuckCheck() {
 
 function undo() {
   if (st.done || !st.undo.length) return;
+  st.asking += 1;
   const u = st.undo.pop();
   if (u.p) for (const i of u.p) st.on[i] = true;
   else st.faces = u.f.slice();
@@ -254,6 +285,7 @@ function undo() {
 function shuffle() {
   if (st.done) return;
   const rng = makeRng(`${st.ctx.pick.seed}:schud:${st.shuffles}:${st.undo.length}`);
+  st.asking += 1;
   const res = shuffleState(st.on, st.faces, st.undo, st.d.geo, rng);
   if (!res) { status(msg('Schudden lukt hier niet. Maak een zet ongedaan.')); return; }
   st.on = res.on;
@@ -266,41 +298,50 @@ function shuffle() {
   persist();
   const line = res.back ? msg('{n} {n|paar|paren} teruggelegd en geschud: zo kan de berg weer leeg.', { n: res.back }) : msg('Geschud: zo kan de berg weer leeg.');
   if (!stuckCheck()) status(line);
-  say(line);
+  else say(line);
 }
 
 /** A hint: two tiles that may go now, searched off the page (the page itself as a fallback). */
 function askHint() {
   if (st.done) return;
+  // the pair already shown: shown again, not counted again
+  if (st.hintPair) { st.els[st.hintPair[0]]?.focus({ preventScroll: true }); return; }
   const id = ++st.asking;
-  const job = { layout: st.d.layout.id, on: st.on.slice(), faces: st.faces.slice(), budget: BUDGET };
+  const job = { id, layout: st.d.layout.id, on: st.on.slice(), faces: st.faces.slice(), budget: BUDGET };
   $('hintBtn').disabled = true;
-  const done = (res) => {
-    if (id !== st.asking || st.done) return;
+  const done = (res, forId) => {
+    if (forId !== st.asking || st.done) return;
     $('hintBtn').disabled = false;
     showHint(res);
   };
+  const here = () => findHint(job.on, job.faces, st.d.geo, 2000);
   try {
-    st.worker ??= new Worker(new URL('./tegelberg-worker.js', import.meta.url), { type: 'module' });
-    st.worker.onmessage = (e) => done(e.data?.ok ? e.data.hint : findHint(job.on, job.faces, st.d.geo, 2000));
-    st.worker.onerror = () => { st.worker = null; done(findHint(job.on, job.faces, st.d.geo, 2000)); };
+    if (!st.worker) {
+      st.worker = new Worker(new URL('./tegelberg-worker.js', import.meta.url), { type: 'module' });
+      st.worker.onmessage = (e) => { const r = e.data ?? {}; done(r.ok ? r.hint : here(), r.id); };
+      st.worker.onerror = () => { st.worker = null; done(here(), st.asking); };
+    }
     st.worker.postMessage(job);
   } catch {
-    done(findHint(job.on, job.faces, st.d.geo, 2000));
+    done(here(), id);
   }
 }
 
 function showHint(res) {
-  if (!res?.pair) { stuckCheck(); return; }
+  if (!res?.pair) { if (!stuckCheck()) status(''); render(); return; }
+  const [a, b] = res.pair;
+  // the table may have changed since the question: the pair must still be there, free and equal
+  if (!st.on[a] || !st.on[b] || st.faces[a] !== st.faces[b] || !isFree(a, st.on, st.d.geo) || !isFree(b, st.on, st.d.geo)) { render(); return; }
   st.hints += 1;
   st.hintPair = res.pair;
   st.sel = -1;
   render();
   persist();
-  const face = faceName(st.faces[res.pair[0]]);
-  status(res.stuck ? msg('Dit paar mag weg, maar zo wordt de berg niet leeg. Schud, of maak zetten ongedaan.')
-    : msg('Hint: twee keer {face}.', { face }));
-  st.els[res.pair[0]]?.focus({ preventScroll: true });
+  const face = faceName(st.faces[a]);
+  if (res.stuck) status(msg('Dit paar mag weg, maar zo wordt de berg niet leeg. Schud, of maak zetten ongedaan.'));
+  else if (res.sure) status(msg('Hint: twee keer {face}.', { face }));
+  else status(msg('Hint: twee keer {face} (niet verder doorgerekend).', { face }));
+  st.els[a]?.focus({ preventScroll: true });
 }
 
 function bindTools() {
@@ -326,7 +367,7 @@ function bindKeys() {
     if (document.querySelector('dialog[open]') || e.target?.closest?.('select, dialog, input, textarea')) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || st.done) return;
-    if (e.key === 'Escape' && st.sel >= 0) { st.sel = -1; render(); return; }
+    if (e.key === 'Escape' && st.sel >= 0) { st.sel = -1; status(''); render(); return; }
     if (!e.key.startsWith('Arrow')) return;
     const at = e.target?.closest?.('.tb-tile');
     if (!at && e.target?.closest?.('button, a, [role="group"]:not(#board)')) return;
@@ -350,7 +391,12 @@ function bindKeys() {
   });
 }
 
-function say(text) { $('say').textContent = text; }
+/** Words for a screen reader only; the same words twice are said twice (emptied first). */
+function say(text) {
+  const el = $('say');
+  el.textContent = '';
+  requestAnimationFrame(() => { el.textContent = text; });
+}
 function status(text) { $('status').textContent = text; }
 
 function doneStatus() {
@@ -387,6 +433,7 @@ function persist() {
   const { ctx } = st;
   if (!ctx || !st.d || !st.watch) return;
   saveProgress(GAME, ctx.level, ctx.pick.id, {
+    layout: st.d.layout.id,
     on: st.on.map((v) => (v ? '1' : '0')).join(''),
     faces: st.faces,
     undo: st.undo.slice(-MAX_UNDO),

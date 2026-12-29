@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   TB_LEVELS, LAYOUTS, FACES, COPIES, places, geometry, isFree, freeTiles, freePairs, deal, reshuffle, shuffleState, solve, hint,
-  validOn, validFaces, layoutById,
+  validOn, validFaces, layoutById, TRIES, randomWins,
 } from '../../public/js/klassiek/tegelberg.js';
 import { faceSvg } from '../../public/js/klassiek/tegelberg-faces.js';
 import { makeRng } from '../../public/js/klassiek/rng.js';
@@ -83,6 +83,21 @@ test('layouts: three per level, whole tiles only, every tile resting fully on ti
       }
     }
   }
+  // no cliffs: a visible tile never has a stack two layers higher just right of it, under it or diagonally right
+  // under it (each layer up is drawn up and to the left, so such a stack would cover part of its drawing)
+  for (const lv of TB_LEVELS) {
+    for (const l of LAYOUTS[lv]) {
+      const top = new Map();
+      for (const p of places(l)) top.set(`${p.x},${p.y}`, Math.max(top.get(`${p.x},${p.y}`) ?? 0, p.z + 1));
+      for (const [k, hgt] of top) {
+        const [x, y] = k.split(',').map(Number);
+        for (const [dx, dy] of [[2, 0], [0, 2], [2, 2]]) {
+          const n = top.get(`${x + dx},${y + dy}`) ?? 0;
+          assert.ok(n - hgt < 2, `${l.id}: a cliff at ${x / 2},${y / 2}`);
+        }
+      }
+    }
+  }
   // the levels grow
   const size = (lv) => LAYOUTS[lv].map((l) => places(l).length);
   assert.ok(Math.max(...size('makkelijk')) < Math.min(...size('normaal')));
@@ -142,6 +157,22 @@ test('the same seed deals the same pile; another seed another', () => {
   assert.equal(a.layout.id, b.layout.id);
   assert.notDeepEqual(deal('ander', 'normaal').faces, a.faces);
   assert.equal(deal('x', 'moeilijk', 'kasteel').layout.id, 'kasteel');
+});
+
+test('the levels play apart: Moeilijk keeps the hardest of six deals, Normaal of two; random play wins less often', () => {
+  assert.deepEqual(TRIES, { makkelijk: 1, normaal: 2, moeilijk: 6 });
+  const rate = (lv) => {
+    let w = 0;
+    for (let s = 0; s < 60; s++) {
+      const d = deal(`lv${s}`, lv);
+      w += randomWins(d.faces, d.geo, `meet${s}`, 10);
+    }
+    return w / 600;
+  };
+  const normaal = rate('normaal');
+  const moeilijk = rate('moeilijk');
+  assert.ok(moeilijk < normaal - 0.15, `random play wins Normaal ${normaal.toFixed(2)}, Moeilijk ${moeilijk.toFixed(2)}`);
+  assert.ok(moeilijk < 0.45 && normaal > 0.4, `Normaal ${normaal.toFixed(2)}, Moeilijk ${moeilijk.toFixed(2)}`);
 });
 
 test('makkelijk can never get stuck: 1500 random games, any legal move, always to an empty pile', () => {
@@ -245,9 +276,9 @@ test('the faces: 34, each its own drawing, no text but the numerals, no ids or s
   });
 });
 
-test('a Moeilijk deal is made quickly (on the page, before the first paint)', () => {
+test('a Moeilijk deal (six tried, each probed by ten random games) is made quickly, on the page before the first paint', () => {
   const t = performance.now();
   for (let s = 0; s < 20; s++) deal(`snel${s}`, 'moeilijk');
   const per = (performance.now() - t) / 20;
-  assert.ok(per < 60, `${per.toFixed(1)} ms a deal`);
+  assert.ok(per < 150, `${per.toFixed(1)} ms a deal`);
 });

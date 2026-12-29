@@ -94,12 +94,16 @@ for (const [name, set] of [['light', light], ['dark', dark]]) {
 
 for (const [name, set] of [['light', light], ['dark', dark]]) {
   test(`zirabo.css ${name}: Tegelberg's drawings stand out on a free and a held tile (3:1), the suits differ in lightness or hue`, () => {
+    // a held tile draws its picture at tegelberg.css's strength (opacity) over its darker face
+    const held = Number(/\.tb-tile\.tb-blocked \.tb-face \{ opacity: ([\d.]+); \}/.exec(readFileSync(new URL('../../public/css/tegelberg.css', import.meta.url), 'utf8'))?.[1]);
+    assert.ok(held > 0 && held <= 1, 'the held strength in tegelberg.css');
+    const mix = (fg, bg, a) => `#${[1, 3, 5].map((k) => Math.round(parseInt(fg.slice(k, k + 2), 16) * a + parseInt(bg.slice(k, k + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('')}`;
     for (const ink of ['z-tb-blue', 'z-tb-green', 'z-tb-red', 'z-tb-ink']) {
-      for (const face of ['z-tb-face', 'z-tb-shut']) {
-        assert.ok(set[ink] && set[face], `${name}: --${ink} or --${face} missing`);
-        const c = contrast(set[ink], set[face]);
-        assert.ok(c >= 3, `${name}: --${ink} on --${face} is ${c.toFixed(2)}:1`);
-      }
+      assert.ok(set[ink] && set['z-tb-face'] && set['z-tb-shut'], `${name}: --${ink} or a face missing`);
+      const free = contrast(set[ink], set['z-tb-face']);
+      assert.ok(free >= 3, `${name}: --${ink} on a free tile is ${free.toFixed(2)}:1`);
+      const c = contrast(mix(set[ink], set['z-tb-shut'], held), set['z-tb-shut']);
+      assert.ok(c >= 3, `${name}: --${ink} on a held tile is ${c.toFixed(2)}:1`);
     }
     // a free tile and a held one differ in lightness, so the held ones read as shaded without colour
     assert.ok(contrast(set['z-tb-face'], set['z-tb-shut']) >= 1.15, `${name}: free and held faces too alike`);
