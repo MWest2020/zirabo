@@ -35,6 +35,7 @@ const PAGES = [
   ['lichtspoor', '/klassiek/lichtspoor/?niveau=makkelijk&nr=layout01'],
   ['reeksen', '/klassiek/reeksen/?niveau=makkelijk&nr=layout01'],
   ['tegelberg', '/klassiek/tegelberg/?niveau=makkelijk&nr=layout01'],
+  ['inlegwerk', '/klassiek/inlegwerk/?niveau=makkelijk&nr=layout01'],
   ['locked', '/klassiek/sudoku/?niveau=moeilijk&nr=layout01'],
 ];
 

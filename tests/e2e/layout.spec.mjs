@@ -56,6 +56,7 @@ const PAGES = [
   ['lichtspoor', '/klassiek/lichtspoor/?niveau=makkelijk&nr=layout01'],
   ['reeksen', '/klassiek/reeksen/?niveau=makkelijk&nr=layout01'],
   ['tegelberg', '/klassiek/tegelberg/?niveau=makkelijk&nr=layout01'],
+  ['inlegwerk', '/klassiek/inlegwerk/?niveau=makkelijk&nr=layout01'],
   ['unlock', '/klassiek/sudoku/?niveau=makkelijk&nr=layout01'],
   // the focus menu open (flag 'focus'): Kruiswoord's has the most in it (levels, language, bar)
   ['menu', '/klassiek/kruiswoord/?niveau=klein&nr=layout01'],
@@ -375,7 +376,7 @@ for (const size of SIZES) {
         if (page === 'home') await expect(p.locator('#app[data-ready="true"]')).toBeVisible();
         else if (page === 'instellingen') await expect(p.locator('#full .kl-btn').first()).toBeVisible();
         else if (page.startsWith('honeybomb')) await expect(p.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term, .tb-tile').first()).toBeVisible();
+        else await expect(p.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term, .tb-tile, .iw-piece').first()).toBeVisible();
         // the picture fully in before the page is left (a transfer cut off midway troubled the dev server)
         if (page.startsWith('legpuzzel') || page.startsWith('schuifpuzzel')) await expect(p.locator('#app[data-picture-ready="true"]')).toBeAttached();
         if (page === 'unlock') {
@@ -477,7 +478,7 @@ test.describe('fits without scrolling', () => {
         if (name.endsWith('-10') || name.endsWith('-64') || name.endsWith('-5')) continue; // needs the full version: covered by its own rows test
         await page.goto(path);
         if (name.startsWith('honeybomb')) await expect(page.locator('#app:not([data-phase="loading"]) .tile').first()).toBeVisible();
-        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term, .tb-tile').first()).toBeVisible();
+        else await expect(page.locator('.ws-cell, .sd-cell, .st-cell, .kw-cell, .wr-board .wr-tile, .tw-cell, .kz-cell, .sc-tube, .lp-piece:visible, .sp-tile, .dm-man, .tr-c, .gw-t, .ks-slot, .rk-c, .lg-c, .rd-opt, .sk-pc, .bg-ck, .sj-answer, .pr-cell, .db-svg path, .lsp-tile, .rs-term, .tb-tile, .iw-piece').first()).toBeVisible();
         if (name.startsWith('legpuzzel') || name.startsWith('schuifpuzzel')) await expect(page.locator('#app[data-picture-ready="true"]')).toBeAttached();
         await page.evaluate(() => document.fonts.ready);
         const over = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);

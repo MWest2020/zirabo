@@ -30,6 +30,7 @@
         { "name": "honeybomb:v1:klassiek:how:lichtspoor", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:reeksen", "value": "1" },
         { "name": "honeybomb:v1:klassiek:how:tegelberg", "value": "1" },
+        { "name": "honeybomb:v1:klassiek:how:inlegwerk", "value": "1" },
         { "name": "honeybomb:v1:klassiek:pref:taal", "value": "\"nl\"" }
       ]
     }

@@ -96,6 +96,12 @@ export const HOWTO = {
     en: ['Tap two matching tiles: they go.', 'Free: nothing on top, one side open.', 'Stuck? Hint, undo or shuffle.'],
   },
   // ---- end tegelberg ----
+  // ---- inlegwerk ----
+  inlegwerk: {
+    nl: ['Sleep elk stuk erin tot het bord vol is.', 'Tik een stuk twee keer: het draait.', 'Vast? Een hint wijst één plek aan.'],
+    en: ['Drag every piece in until the board is full.', 'Tap a piece twice: it turns.', 'Stuck? A hint shows one place.'],
+  },
+  // ---- end inlegwerk ----
   raadsel: {
     nl: ['Lees goed: elk raadsel heeft een truc.', 'Kies het antwoord dat alles verklaart.', 'Daarna lees je waarom.'],
     en: ['Read closely: every riddle hides a trick.', 'Pick the answer that explains it all.', 'Then read why.'],

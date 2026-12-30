@@ -33,6 +33,7 @@ function gameName(id) {
     case 'raadsel': return msg('Raadsel');
     case 'logigram': return msg('Logigram');
     case 'lichtspoor': return msg('Lichtspoor');
+    case 'inlegwerk': return msg('Inlegwerk');
     default: return msg('Mahjong');
   }
 }

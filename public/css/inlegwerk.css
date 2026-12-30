@@ -1,0 +1,55 @@
+/* ---------- inlegwerk (flag 'inlegwerk'): pieces of hexagons laid into a board ----------
+   The table fills the panel; inlegwerk-app.js measures it and lays out the board and the tray (inlegwerk.js
+   tableLayout). One measure, --u: a cell's width on the board. The board is one drawing (its frame, the empty cells,
+   the pieces that lie fast, the shade of a place); every piece to lay is an element of its own (--w by --h cells),
+   smaller in the tray, at full size on the board and in the hand. A piece has its own colour (--c, --z-iw-<n>), a
+   darker edge, and a cut facet in every cell; one that lies fast has a pin in every cell instead. The shade: a tint where a piece
+   lands, dashed for a hint, hollow where it does not fit. Colour never carries a meaning alone. */
+.kl[data-game="inlegwerk"] { --pp: 8px; }
+.kl-panel > .iw-table {
+  position: relative;
+  width: var(--bw);
+  height: var(--bh);
+  flex: none;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.iw-board { position: absolute; display: block; overflow: visible; }
+.iw-frame { fill: var(--accent-soft); stroke: var(--accent-soft); stroke-width: .4; stroke-linejoin: round; }
+.iw-cell { fill: var(--z-surface-2); stroke: var(--z-line-strong); stroke-width: .025; }
+.iw-face { fill: var(--c); stroke: color-mix(in srgb, var(--c) 58%, #000); stroke-width: .07; stroke-linejoin: round; }
+.iw-facet { fill: #fff; opacity: .15; }
+.iw-pin { fill: #fff; opacity: .85; }
+.iw-shade { fill: color-mix(in srgb, var(--c) 42%, transparent); stroke: var(--c); stroke-width: .09; stroke-linejoin: round; pointer-events: none; }
+.iw-shade[data-kind="hint"] { stroke-dasharray: .22 .16; }
+.iw-shade[data-kind="full"] { fill: none; stroke: var(--z-ink); stroke-dasharray: .06 .12; stroke-linecap: round; }
+.iw-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  pointer-events: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.iw-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.iw-piece .iw-face { pointer-events: visiblePainted; cursor: grab; }
+.iw-piece.iw-drag { filter: drop-shadow(0 8px 8px rgb(0 0 0 / .3)); }
+.iw-piece.iw-drag .iw-face { cursor: grabbing; }
+.iw-piece.iw-sel:not(.iw-drag) .iw-face { stroke: var(--z-ink); stroke-width: .13; }
+.iw-piece.iw-sel:not(.iw-drag) svg { transform: scale(1.1); }
+.iw-piece.iw-wrong .iw-face { stroke: var(--z-ink); stroke-width: .13; stroke-dasharray: .24 .18; }
+.iw-piece:focus-visible { outline: 2px solid var(--z-focus); outline-offset: 5px; border-radius: 8px; }
+[data-done="true"] .iw-piece .iw-face { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .iw-piece:not(.iw-drag, .iw-jump) { transition: transform .16s ease-out; }
+}
+/* the count of loose pieces: the number, the word small under it (fits the narrow tool row of a small phone) */
+.kl[data-game="inlegwerk"] #left { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; line-height: 1.05; }
+.kl[data-game="inlegwerk"] #left strong { font-size: 1.15em; }
+.kl[data-game="inlegwerk"] #left span { font-size: .72em; font-weight: 500; }
