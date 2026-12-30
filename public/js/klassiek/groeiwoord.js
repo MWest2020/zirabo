@@ -76,6 +76,14 @@ export function accepts(list, rung, guess) {
   return g === rung.word || (list.accept?.[rung.key] ?? []).includes(g);
 }
 
+/** The list without its obscure words: only what an ordinary player recognises counts (the rung words
+    are never obscure). */
+export function recognisedOnly(list) {
+  const obscure = new Set(list.obscure ?? []);
+  const accept = Object.fromEntries(Object.entries(list.accept ?? {}).map(([k, l]) => [k, l.filter((w) => !obscure.has(w))]));
+  return { ...list, accept };
+}
+
 /**
  * Hint: one letter in its place. With `laid` (the slots of the current rung, a letter or ''), the first
  * slot that is empty or holds another letter than the planned word gets its letter. Returns { slot,

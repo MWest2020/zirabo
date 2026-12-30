@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  GW_LEVELS, GROEIWOORD_LEVELS, keyOf, addedLetter, isStep, makePuzzle, accepts, hintFor,
+  GW_LEVELS, GROEIWOORD_LEVELS, keyOf, addedLetter, isStep, makePuzzle, accepts, recognisedOnly, hintFor,
 } from '../../public/js/klassiek/groeiwoord.js';
 import { buildLadders, LANGS, out, OUT } from '../../generator/groeiwoord.mjs';
 import { loadBlocklist } from '../../generator/lib.mjs';
@@ -99,6 +99,25 @@ test('groeiwoord: any real word with the rung\'s letters counts; other letters o
   // the same letters in alphabetical order are (almost never) a word
   if (!others.includes(k)) assert.ok(!accepts(list, rung, k));
   assert.ok(!accepts(list, rung, `${others[0]}s`));
+});
+
+test('groeiwoord: without the obscure words "postten" does not count, everyday words do', () => {
+  const list = recognisedOnly(built.nl);
+  const counts = (w) => accepts(list, { word: '', key: keyOf(w) }, w);
+  // the whole file still has it (flag off: the live game is unchanged)
+  assert.ok(built.nl.accept[keyOf('postten')].includes('postten'));
+  for (const w of ['postten', 'sopten', 'spoten', 'stopen', 'potsen', 'protsen', 'sproten', 'rosten', 'nopte']) assert.ok(!counts(w), w);
+  const seen = words('data/nl/groeiwoord-seen.txt');
+  const targets = words('data/nl/targets.txt');
+  for (const w of ['spotten', 'stopten', 'posten', 'sporen', 'stoppen', 'snoep', 'poten']) {
+    assert.ok(seen.has(w) || targets.has(w), w);
+    if (built.nl.accept[keyOf(w)]?.includes(w)) assert.ok(counts(w), w);
+  }
+  // a rung word is never obscure
+  for (const lang of LANGS) {
+    const rungWords = words(`data/${lang}/targets.txt`);
+    for (const w of built[lang].obscure) assert.ok(!rungWords.has(w), `${lang}: ${w}`);
+  }
 });
 
 test('groeiwoord: a hint puts the first wrong or empty place right', () => {
