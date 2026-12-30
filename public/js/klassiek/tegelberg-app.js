@@ -76,12 +76,18 @@ async function boot() {
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   // a kept game names the deal that was kept, so only that one is built again (no new trials)
   st.d = deal(ctx.pick.seed, ctx.level, null, Number.isInteger(saved?.k) ? saved.k : null);
-  // no line above the board in play (KISS): the layout's name is on the end card; the board carries its id
-  $('board').dataset.layout = st.d.layout.id;
   st.on = st.d.places.map(() => true);
   st.faces = st.d.faces.slice();
   let ms = 0;
   if (saved && restore(saved)) ms = Number.isFinite(saved.ms) && saved.ms >= 0 ? saved.ms : 0;
+  else if (Number.isInteger(saved?.k)) {
+    // a save that does not fit (an older layout, say): a fresh game, the hardest of the tries as always
+    st.d = deal(ctx.pick.seed, ctx.level);
+    st.on = st.d.places.map(() => true);
+    st.faces = st.d.faces.slice();
+  }
+  // no line above the board in play (KISS): the layout's name is on the end card; the board carries its id
+  $('board').dataset.layout = st.d.layout.id;
   st.watch = stopwatch(ms, (t) => { $('timer').textContent = formatTime(t); });
   build();
   bindTools();
