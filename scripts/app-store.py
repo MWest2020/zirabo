@@ -248,6 +248,8 @@ def step_texts(aid, v):
             patch(f"/v1/appInfoLocalizations/{have[loc]['id']}", {"data": {"type": "appInfoLocalizations", "id": have[loc]["id"], "attributes": ia}})
         else:
             post("/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": loc, **ia}, "relationships": {"appInfo": rel("appInfos", info["id"])}}})
+            # App Store Connect makes the version's localization along with a new app-info one: read them again
+            vhave = {L["attributes"]["locale"]: L for L in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
         va = {"description": t["description"], "keywords": t["Keywords"], "promotionalText": t["Promotional text"],
               "marketingUrl": GAMES, "supportUrl": SITE}
         notes = whats_new()
