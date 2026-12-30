@@ -1,8 +1,8 @@
-// Tegelberg (flag 'tegelberg', 'preview'; Mark, chat 17, 21 and 29 Dec 2026: "mahjong voor cortibo?"): the
+// Mahjong, first called Tegelberg (id and flag 'tegelberg'; Mark, chat 17, 21 and 29 Dec 2026: "mahjong voor cortibo?"): the
 // traditional tile-matching patience. A pile of tiles in layers; take away two equal tiles at a time, but only
 // tiles that are free: nothing lies on them (not even partly) and their left or right side is open (no tile of
 // the same layer touches it there). Clear the pile. The rules are the old public-domain patience; the layouts,
-// the tile drawings (tegelberg-faces.js) and the name are our own.
+// the tile drawings (tegelberg-faces.js) are our own; the name is the game's own (Mark, mail 29 Dec 2026).
 //
 // Positions are in half tiles: a tile at (x, y, z) covers x..x+2 by y..y+2 of layer z. Every deal is solvable by
 // construction: it is built backwards, by taking pairs of free places away from the full layout (that order is a
@@ -492,18 +492,18 @@ function playouts(on, faces, geo, budget, rng) {
 
 /**
  * Looks for a way to clear the pile from `on`. Returns { result: 'solved', moves } (moves: [[i, j], ...]),
- * { result: 'stuck' } (proved: no way from here), or { result: 'unknown' } (the budget ran out). First a
- * depth-first search over a third of the budget (on a small table it goes through every way, so it can prove one
- * is stuck); then playouts with the rest (a big pile). Safe moves first in both: the last two of a face, both free,
+ * { result: 'stuck' } (proved: no way from here), or { result: 'unknown' } (the budget ran out). First playouts
+ * over a third of the budget (on a solvable big pile they find a way quickly); then a depth-first search with the
+ * rest (on a small table it goes through every way, so it can prove one is stuck; 'stuck' comes only from it). Safe moves first in both: the last two of a face, both free,
  * or all four of a face free (taking them never hurts, as taking tiles away only frees others).
  */
 export function solve(on, faces, geo, budget = 20000) {
   if (!on.some(Boolean)) return { result: 'solved', moves: [] };
-  const first = searchAll(on, faces, geo, Math.ceil(budget / 3));
-  if (first.result !== 'unknown') return first;
+  const third = Math.ceil(budget / 3);
   const rng = makeRng(`tegelberg:los:${keyOf(on)}:${faces.join('')}`);
-  const moves = playouts(on, faces, geo, budget - Math.ceil(budget / 3), rng);
-  return moves ? { result: 'solved', moves } : { result: 'unknown' };
+  const moves = playouts(on, faces, geo, third, rng);
+  if (moves) return { result: 'solved', moves };
+  return searchAll(on, faces, geo, budget - third);
 }
 
 /**

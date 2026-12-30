@@ -108,14 +108,14 @@ function maan() {
 }
 
 function ster() {
-  // a five-pointed star, its points at radius 38 and its inner corners at 16, around (50, 66), and a ring round it
+  // a five-pointed star, its points at radius 33 and its inner corners at 14, around (50, 66), and a ring round it
   const pts = [];
   for (let k = 0; k < 10; k++) {
     const a = (k * Math.PI) / 5;
-    const r = k % 2 ? 16 : 38;
+    const r = k % 2 ? 14 : 33;
     pts.push(`${(50 + Math.sin(a) * r).toFixed(1)} ${(66 - Math.cos(a) * r).toFixed(1)}`);
   }
-  return `<path class="tb-ink" d="M${pts.join(' L')} Z"/><circle class="tb-ink-line" cx="50" cy="66" r="45"/>`;
+  return `<path class="tb-ink" d="M${pts.join(' L')} Z"/><circle class="tb-ink-line" cx="50" cy="66" r="40"/>`;
 }
 
 /** The SVG fragment for a face id. */

@@ -2,7 +2,7 @@
 
 **Update, Mark's mail of 29 Dec 2026 (23:30–23:53 CET):** "Noem mahjong gewoon Mahjong aub ... Maar mahjong voor
 Cortibo moet meer tiles zijn? Mag beide live." So the game is shown as **Mahjong** in all five languages (tile,
-title, how-to, store texts); the id, the flag, the page path `/klassiek/tegelberg/` and the saved keys stay
+title, how-to; the store texts in the go-live PR); the id, the flag, the page path `/klassiek/tegelberg/` and the saved keys stay
 `tegelberg` (as Verdubbel kept `tweeling`). And the piles grew: Makkelijk 72 tiles, Normaal 104 to 120, Moeilijk the
 full pile of **144**, every one of 36 faces four times, as in the classic patience. The sections below describe the
 game as it is now.
@@ -63,12 +63,15 @@ checks that every Normaal and Moeilijk deal holds each face exactly four times (
 ## Hint, Ongedaan, Schud
 
 - **Hint**: a search from the current table in a worker (`tegelberg-worker.js`) with a budget of 12,000 positions,
-  so a big pile never stalls the screen. First a depth-first search over a third of the budget (the last two of a
-  face both free, or all four free, are taken without branching; the last two of a face with one under the other is
-  a dead end): on a small table it goes through every way and can prove one is stuck. Then playouts with the rest:
-  games played to the end with sense and a little chance (safe moves first, otherwise a pair that frees many tiles,
-  more often than one that frees few). On a pile of 144 the depth-first search alone found a way from the start for
-  only half of the Piramide deals; with the playouts it finds one for all (20 of 20 per layout, about 80 ms). The hint is the
+  so a big pile never stalls the screen. First playouts over a third of the budget: games played to the end with
+  sense and a little chance (safe moves first, otherwise a pair that frees many tiles, more often than one that
+  frees few); on a solvable big pile one of them soon clears it. Then a depth-first search with the rest (the last
+  two of a face both free, or all four free, are taken without branching; the last two of a face with one under the
+  other is a dead end): on a small table it goes through every way and can prove one is stuck ('stuck' comes only
+  from it). On a pile of 144 the depth-first search alone found a way from the start for only half of the Piramide
+  deals; now every one (20 of 20 per layout, 5 to 16 ms on a laptop). Review (Opus, PR #132): correctness 9, overall
+  8.5, no HIGH or MEDIUM; its LOW points fixed (playouts first so the search keeps two thirds for its proof, the
+  star's ring off the tile's edge, a save that no longer fits starts the hardest deal, stale comments). The hint is the
   first move of a way to clear the pile; when the search proves there is none, the hint still shows a pair and says
   so ("zo wordt de berg niet leeg: schud, of maak zetten ongedaan"). Counted in the end card.
 - **Ongedaan**: unlimited (400 kept), shuffles too.
