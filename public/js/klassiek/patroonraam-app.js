@@ -10,6 +10,7 @@ import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzle
 import { randomSeed } from './rng.js';
 import { msg } from './lang.js';
 import { clockSwitch, progressSwitch, progressOn, tally, reducedMotion } from './kijken.js';
+import { record } from './groei.js';
 
 const GAME = 'patroonraam';
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -23,6 +24,7 @@ const st = {
   picked: -1, // the option tapped but not yet given
   hints: 0, // 0, 1 (the property named), 2 (a wrong option struck out)
   watch: null,
+  clock: null,
   done: false,
 };
 
@@ -137,7 +139,7 @@ async function boot() {
   bindLevels(ctx, PATROON_LABELS);
   renderMore(ctx);
   st.watch = stopwatch(0, (ms) => { $('timer').textContent = formatTime(ms); });
-  clockSwitch(GAME, $('clockBtn'), $('timer'));
+  st.clock = clockSwitch(GAME, $('clockBtn'), $('timer'));
   // keeping progress is the player's choice (off by default, this device only); turned off, the tally goes
   progressSwitch($('progressBtn'), () => { if (st.done) status(doneStatus()); });
   $('hintBtn').addEventListener('click', hint);
@@ -265,7 +267,10 @@ function answer(i, fresh) {
   const ms = st.watch.stop();
   $('timer').textContent = formatTime(ms);
   const right = i === p.answerIndex;
-  if (fresh) count.add(ctx.level, right); // stores nothing unless the player keeps progress
+  if (fresh) {
+    count.add(ctx.level, right); // stores nothing unless the player keeps progress
+    record(GAME, ctx.level, { n: 1, r: right ? 1 : 0, timed: st.clock?.on() ? 1 : 0, ms }); // Groei: the same, per day
+  }
   // a finished puzzle, also one reopened by a reload: the tile starts a fresh one next time
   puzzleFinished(ctx);
   // the grid keeps the size it had while played (the tools and the bar go, which would let it grow)

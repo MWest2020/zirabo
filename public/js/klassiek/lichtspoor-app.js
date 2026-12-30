@@ -11,6 +11,7 @@ import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzle
 import { msg } from './lang.js';
 import { showEnd } from './endcard.js';
 import { clockSwitch, progressSwitch, progressOn } from './kijken.js';
+import { record } from './groei.js';
 
 const GAME = 'lichtspoor';
 const SPAN = 'span:lichtspoor'; // the longest trail per level and order, only while the player keeps progress
@@ -322,6 +323,9 @@ function complete() {
   if (ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
   puzzleFinished(ctx);
   keepBest();
+  // Groei: the round's tries and its longest trail, per order (no time: the trail itself sets the pace)
+  const trials = st.state.trials ?? [];
+  record(GAME, backwards() ? `${ctx.level}:achteruit` : ctx.level, { n: trials.length, r: trials.filter((t) => t.right).length, best: st.state.best });
 }
 
 /** Keeps this round's longest trail on this device, only while the player keeps progress (kijken.js). */

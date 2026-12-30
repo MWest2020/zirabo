@@ -8,6 +8,7 @@ import { RAADSEL_LEVELS, RAADSEL_LABELS, KIND, NUDGE, HINTS, pickRiddle, byId, i
 import { loadProgress, saveProgress, markDone, formatTime, loadPref, savePref } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished } from './shell.js';
 import { msg, lang, pick as inLang } from './lang.js';
+import { record } from './groei.js';
 
 const GAME = 'raadsel';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -158,6 +159,8 @@ function answer(i, fresh) {
     if (!seen.includes(st.r.id)) savePref('raadsel:seen', [...seen, st.r.id].slice(-300));
     const score = loadPref('raadsel:score', { right: 0, all: 0 });
     savePref('raadsel:score', { right: (score.right || 0) + (right ? 1 : 0), all: (score.all || 0) + 1 });
+    // Groei (only with Voortgang on): the clock of Raadsel is always on, so the time counts too
+    record(GAME, ctx.level, { n: 1, r: right ? 1 : 0, timed: 1, ms });
   }
   puzzleFinished(ctx);
   $('app').dataset.done = 'true';

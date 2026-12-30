@@ -39,15 +39,23 @@ export function clockSwitch(game, btn, timer, onChange = () => {}) {
 // ---------- keeping progress: optional, off by default, one switch for all five games ----------
 
 const PROGRESS = 'kijken:voortgang';
-/** The keys this device keeps progress under (the tallies, Lichtspoor's longest sequences and Schijn's settings); cleared when it is turned off. */
-const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'tally:reeksen', 'span:lichtspoor', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk'];
+/** Groei's per-day history (groei.js, flag 'groei'), kept under the same switch. */
+export const GROEI_KEY = 'groei:dagen';
+/** The keys this device keeps progress under (the tallies, Lichtspoor's longest sequences, Schijn's settings and Groei's days); cleared when it is turned off. */
+const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'tally:reeksen', 'span:lichtspoor', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk', GROEI_KEY];
 
 /** True when the player chose to keep progress on this device (off by default). */
 export const progressOn = () => loadPref(PROGRESS, false) === true;
 
-/** Forgets every kept tally and setting of the five games on this device. */
+/** Forgets every kept tally, setting and Groei day of the games on this device (Voortgang itself stays as it is). */
 export function clearProgress() {
   for (const k of PROGRESS_KEYS) savePref(k, undefined); // undefined removes the key
+}
+
+/** Keeps progress on this device, or stops and forgets it at once (the game's switch and Instellingen › Voortgang). */
+export function setProgress(on) {
+  savePref(PROGRESS, on === true);
+  if (on !== true) clearProgress();
 }
 
 /**
@@ -65,9 +73,7 @@ export function progressSwitch(btn, onChange = () => {}) {
     onChange(on);
   };
   btn?.addEventListener('click', () => {
-    const on = !progressOn();
-    savePref(PROGRESS, on);
-    if (!on) clearProgress();
+    setProgress(!progressOn());
     apply();
   });
   apply();

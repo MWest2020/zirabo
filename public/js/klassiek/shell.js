@@ -14,6 +14,7 @@ import { randomSeed } from './rng.js';
 import { takeUnlockParam } from './unlock-code.js';
 import { showHowTo, howSeen, helpButton, iconize, iconButton, initTips } from './howto.js';
 import { msg, startLang, tx, word, lang, gameInLang } from './lang.js';
+import { useGroei, GROEI_FLAG } from './groei.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -81,6 +82,8 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
     return null;
   }
   registerOffline(); // only where Klassiek is open: never installs a worker on a closed public site
+  // Groei (flag 'groei'): the games write their per-day rows only where it is on, and only with Voortgang
+  useGroei(flagOn(cfg, GROEI_FLAG, host));
   const kiss = kissOn(cfg, host);
   kissPage = kiss;
   if (kiss) markKiss();

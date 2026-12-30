@@ -286,6 +286,17 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   only with Voortgang. Rules `public/js/klassiek/tegelberg.js`, tiles `tegelberg-faces.js`, page `tegelberg-app.js`,
   note [docs/plans/klassiekers-tegelberg.md](docs/plans/klassiekers-tegelberg.md).
 
+- **Groei** (EN *Growth*; issue #130, flag `groei` = `"preview"` since 30 Dec 2026: previews and localhost only,
+  `/puzzels/groei/`; Mark, mail 29 Dec 2026: "what I REALLY like is the reference"): an opt-in view of the player's own
+  course per game over their play days, per area as on the home (Kijken: Schijn, Draaiblok; Logica: Patroonraam,
+  Reeksen, Raadsel, Logigram; Onthouden: Lichtspoor; Klassiekers: Mahjong): how many right (Mahjong and Logigram: done
+  without help; Lichtspoor: the longest trail), how fast only where the clock was on, at which level; each game with
+  the method line its own page shows. Reached from Instellingen › Voortgang (a new card under the flag: Uit/Aan, the
+  same switch as in the games) and only while Voortgang is on. Compact per-day rows on the device only
+  (`public/js/klassiek/groei.js`, key `pref:groei:dagen`), forgotten with Voortgang off or "Wis mijn voortgang"; no brain
+  age, no IQ-like number, no norm, no other players. Page `groei-app.js`, styles `groei.css`:
+  [docs/design.md](docs/design.md#groei-the-players-own-course-30-dec-2026).
+
 - **Schaak** (EN *Chess*, section **Bordspellen**, flag `schaak` = `"preview"` since 24 Dec 2026: previews and
   localhost only, `/klassiek/schaak/`): chess against the computer with the full rules (castling, en passant,
   promotion with a choice, mate, stalemate and the automatic draws), playing white or black. Makkelijk free,

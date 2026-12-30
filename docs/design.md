@@ -2245,6 +2245,49 @@ look: the game's colour is cobalt (`--z-tile`), the tiles have their own small p
 `-side`, and the suits' `-blue`, `-green`, `-red`, `-ink`) in light and dark, each pigment 3:1 or more on a free and
 a held face. The board measures the stage at the layout's own shape (`--aspect`), each tile one unit `--u` wide.
 
+## Groei: the player's own course (30 Dec 2026)
+
+Issue #130, after Mark's mail of 29 Dec 2026 18:29 CET: "Next is linking it to brain growth/age, but what I REALLY like
+is the reference." A brain age or an IQ-like number is not valid for these puzzles (not normed on a population; a few
+rounds on a phone mostly measure practice; brain-training claims were sanctioned in FTC v. Lumos Labs, 2016), so Groei
+shows only the player's own course over time. Flag `groei`, `'preview'`; cortibo.nl and the store apps unchanged.
+
+- **Where.** Instellingen gets a card **Voortgang** (Uit/Aan, the same switch the games have, `kijken.js setProgress`;
+  Uit forgets at once, as in the games). Only while it is on, the card shows **Bekijk je groei**, to `/puzzels/groei/`.
+  The page with Voortgang off says so and links back; with the flag off it sends the player home.
+- **What is kept.** `groei.js`: one row per game, level and the device's own calendar day: `[answers, right, timed
+  answers, their ms, longest trail]`, at most 400 days per game and level (a year's play is a few kB), one round counting
+  half an hour at most. Written only when the flag is on (`useGroei`, set by `shell.js startPage`) and Voortgang is on;
+  its key is one of Voortgang's keys, so Voortgang off, "Wis mijn voortgang" and `clearProgress` forget it with the
+  tallies. Nothing older is converted: the existing tallies have no dates, so Groei starts on the day it is switched on.
+- **Which games, which measure.** The games with a right or wrong per round: Schijn (Kies), Draaiblok, Patroonraam,
+  Reeksen, Raadsel: the share right per day. Mahjong and Logigram, always solved in the end: the share solved without
+  help (Mahjong: no hint and no Schud, as its tally; Logigram: no hint). Lichtspoor: the longest trail per day, forwards
+  and backwards as separate levels, and no time (the trail itself sets the pace). Sudoku, the word games and the board
+  games keep no course: they have no right or wrong per round.
+- **How fast.** Only rounds played with the clock on (the player's own switch; Raadsel and Logigram always show their
+  clock). Schijn and Draaiblok time the whole series of six, so their time per answer is the series' time over its
+  answers; Mahjong and Logigram read "per puzzel".
+- **The view.** Per area in the home's order, per game a card in the game's own colour: the level switch (only levels
+  played; the last played first), one or two sentences in words (the first and the last day, the text equivalent), a
+  bar chart of the share right per play day (thin bars, rounded tops, the baseline and two quiet grid lines; a day with
+  none right a mark on the baseline), a second chart for the time per answer (a 2 px line broken on days without the
+  clock: two measures, two charts, never one chart with two scales), the same days as a table under "Als tabel", and the
+  method line the game itself shows, with its source (Müller-Lyer ...; Shepard and Metzler, 1971; Carpenter, Just and
+  Shell, 1990; Simon and Kotovsky, 1963; Corsi, 1972). The last 30 play days. The charts are hidden from screen readers;
+  the words and the table say the same. A tap or hover shows a day in a small label.
+- **Words.** No score, no total, no norm, no other players, no "better than"; the page says so once ("Geen score, geen
+  norm en geen vergelijking met anderen: alleen jij, door de tijd. Beter worden in een puzzel zegt iets over die
+  puzzel."). The unit test looks for such words in every line of the page in Dutch and English.
+- **Wis mijn voortgang.** A button that asks once more ("Alles wissen? Dit kan niet terug.") and then forgets every
+  tally, the longest trails, Schijn's settings and Groei's days; Voortgang stays on.
+- Nothing is sent, no new request, no new host; the CSP is unchanged. Five languages (`lang.js`, `lang-de|fr|es.js`).
+
+Tests: `tests/unit/groei.test.mjs` (the rows, cleaning, pruning, the cap, the course, levels, the flag and the switch,
+the method lines against the games' own, the words, no request) and `tests/e2e/groei.spec.mjs` (Instellingen, the page
+off and on, a Reeksen answer with the clock on end to end, kept days at two levels, Lichtspoor and Mahjong, the wipe, the
+flag off as on cortibo.nl, English, German, French and Spanish at 360 px).
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

@@ -11,6 +11,7 @@ import { loadProgress, saveProgress, formatTime, loadPref, savePref } from './pl
 import { $, h, startPage, bindLevels, renderMore, stopwatch, puzzleFinished } from './shell.js';
 import { msg, locale } from './lang.js';
 import { clockSwitch, tally, reducedMotion, progressSwitch, progressOn } from './kijken.js';
+import { record } from './groei.js';
 import { showEnd } from './endcard.js';
 
 const GAME = 'schijn';
@@ -347,7 +348,13 @@ function tools() {
 function choose(i) {
   if (answered() || st.mode !== 'kies') return;
   st.answers[st.i] = i;
-  st.tally.add(st.ctx.level, isRight(item(), i));
+  const right = isRight(item(), i);
+  st.tally.add(st.ctx.level, right);
+  record(GAME, st.ctx.level, { n: 1, r: right ? 1 : 0 }); // Groei: per day
+  // the series' last answer: with the clock on, its time for the whole series (each answer is given once)
+  if (st.clock?.on() && st.answers.filter((a) => a !== null && a !== undefined).length >= SERIES) {
+    record(GAME, st.ctx.level, { timed: SERIES, ms: st.watch.value() });
+  }
   persist();
   draw(true, true);
   tools();

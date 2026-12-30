@@ -13,6 +13,7 @@ import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, 
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, SHORT_LANDSCAPE } from './shell.js';
 import { tx, lang } from './lang.js';
 import { showEnd } from './endcard.js';
+import { record } from './groei.js';
 
 const GAME = 'logigram';
 const MAX_UNDO = 400;
@@ -825,6 +826,8 @@ function finish(ms, fresh) {
   $('timer').textContent = formatTime(ms);
   const { ctx } = st;
   if (fresh && ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  // Groei (only with Voortgang on): solved without a hint counts as alone; Logigram's clock is always on
+  if (fresh) record(GAME, ctx.level, { n: 1, r: st.hints ? 0 : 1, timed: 1, ms });
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';

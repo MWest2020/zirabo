@@ -11,6 +11,8 @@ import {
 } from './shell.js';
 import { countLine } from './devices.js';
 import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, NAMES, gameInLang } from './lang.js';
+import { progressOn, setProgress } from './kijken.js';
+import { GROEI_FLAG } from './groei.js';
 
 async function boot() {
   bindSettings();
@@ -32,6 +34,7 @@ async function boot() {
     return;
   }
   registerOffline();
+  if (flagOn(cfg, GROEI_FLAG, host)) bindProgress();
   if (kissOn(cfg, host)) {
     markKiss();
     // the line under the switch becomes the popover of "Automatisch"
@@ -45,6 +48,32 @@ async function boot() {
   const again = () => renderFull(cfg, host);
   watchUnlockLink({ cfg, host }, again);
   if (linked) showLinkResult({ cfg, host }, linked, again);
+}
+
+// ---------- Instellingen › Voortgang (flag 'groei'): the games' one switch, and the way to Groei ----------
+
+/**
+ * The card Voortgang: Uit or Aan, the same switch as in the games (kijken.js; off forgets at once), and the link to
+ * Groei, shown only while Voortgang is on.
+ */
+function bindProgress() {
+  const card = $('progressCard');
+  if (!card) return;
+  card.hidden = false;
+  const buttons = [...card.querySelectorAll('#progressSwitch button')];
+  const show = () => {
+    const on = progressOn();
+    for (const b of buttons) b.setAttribute('aria-pressed', String((b.dataset.choice === 'aan') === on));
+    $('groeiLink').hidden = !on;
+  };
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const on = b.dataset.choice === 'aan';
+      if (on !== progressOn()) setProgress(on);
+      show();
+    });
+  }
+  show();
 }
 
 // ---------- Instellingen: light, dark or the system's (js/theme.js applies it on every page) ----------

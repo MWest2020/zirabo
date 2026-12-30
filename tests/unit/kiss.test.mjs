@@ -11,7 +11,7 @@ import { appConfig } from '../../scripts/build-app.mjs';
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const cfg = JSON.parse(read('public/config.json'));
 const GAMES = ['honeybomb', 'woordzoeker', 'sudoku', 'sterren', 'kruiswoord', 'woordraden', 'schenken', 'kiezels', 'tweeling', 'legpuzzel', 'schuifpuzzel', 'dammen', 'trapjes', 'groeiwoord', 'kluis', 'rekenpuzzel', 'schaak', 'backgammon', 'logigram', 'raadsel', 'schijn', 'patroonraam', 'draaiblok', 'lichtspoor', 'reeksen', 'tegelberg'];
-const PAGES = ['honeybomb/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html',
+const PAGES = ['honeybomb/index.html', 'puzzels/index.html', 'puzzels/instellingen/index.html', 'puzzels/groei/index.html',
   ...GAMES.filter((g) => g !== 'honeybomb').map((g) => `klassiek/${g}/index.html`)];
 
 test("the flag 'kiss' is 'on': previews, localhost, the public domain and the app", () => {

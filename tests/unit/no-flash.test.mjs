@@ -58,7 +58,7 @@ test('no tap highlight: every page sets it transparent on <html> (Cortibo in kla
     }
   }
   // and every page loads one of the two
-  const pages = ['public/puzzels/index.html', 'public/honeybomb/index.html', 'public/embed/index.html', 'public/about/index.html', 'public/privacy/index.html',
+  const pages = ['public/puzzels/index.html', 'public/puzzels/groei/index.html', 'public/honeybomb/index.html', 'public/embed/index.html', 'public/about/index.html', 'public/privacy/index.html',
     ...readdirSync(new URL('public/klassiek/', root)).map((g) => `public/klassiek/${g}/index.html`)];
   for (const p of pages) assert.match(read(p), /\/css\/(klassiek|style)\.css/, `${p}: loads klassiek.css or style.css`);
 });
