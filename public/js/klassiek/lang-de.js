@@ -1056,9 +1056,9 @@ export default {
   'Hint: kijk naar de stappen ertussen.': 'Tipp: Schau auf die Schritte dazwischen.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Tipp: Schau auf den Pfeil und auf die Punkte, jeweils für sich.',
   // ---- tegelberg ----
-  'Tegelberg': 'Steingipfel',
-  'Tegelberg · Cortibo': 'Steingipfel · Cortibo',
-  'Tegelberg heeft JavaScript nodig.': 'Steingipfel braucht JavaScript.',
+  'Mahjong': 'Mahjong',
+  'Mahjong · Cortibo': 'Mahjong · Cortibo',
+  'Mahjong heeft JavaScript nodig.': 'Mahjong braucht JavaScript.',
   'Een berg stenen in lagen: haal steeds twee gelijke vrije stenen weg tot de berg leeg is.': 'Ein Berg aus Steinen in Schichten: Nimm immer zwei gleiche freie Steine weg, bis der Berg leer ist.',
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'Der Berg aus Steinen. Nur freie Steine kannst du wählen; die Pfeiltasten gehen zum nächsten freien Stein.',
   'Schud': 'Mischen',
@@ -1075,6 +1075,7 @@ export default {
   'zon': 'Sonne',
   'blad': 'Blatt',
   'raam': 'Rahmen',
+  'maan': 'Mond',
   'Die steen ligt nog vast: er ligt iets op, of hij zit links en rechts klem.': 'Dieser Stein liegt noch fest: Es liegt etwas darauf, oder er ist links und rechts eingeklemmt.',
   'Die twee zijn niet gelijk. Nu gekozen: {face}.': 'Die beiden sind nicht gleich. Jetzt gewählt: {face}.',
   'Gekozen: {face}.': 'Gewählt: {face}.',
@@ -1100,7 +1101,7 @@ export default {
   'Poort': 'Tor',
   'Muur': 'Mauer',
   'Piramide': 'Pyramide',
-  'Kasteel': 'Burg',
+  'Krater': 'Krater',
   ', laag {z}': ', Ebene {z}',
   // ---- end tegelberg ----
 };

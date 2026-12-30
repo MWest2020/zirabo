@@ -2236,10 +2236,11 @@ the generators with checkers of their own):
 |---|---|---|---|
 | Lichtspoor | 7 / 7 | 8 / 8 (round 2) | keys then Enter took a tap back; the kept best hid behind the card; a double tap skipped the verdict; the clock on a tab switch before Start; trails per order; a second chance never the trail just shown |
 | Reeksen | 7 / 8 | 8 / 9 (Opus round 3, agy round 2) | options a blind strategy beat (figures 100 % on Makkelijk; nearness, parity, divisor, the arrow's class, distance rank: all now within chance + 10, held by the unit test); primes, digit sums and period-3 readings; two-value cycles; the classic slip always offered; the hint for interleaved series; Makkelijk's variety (173 → 2,067 distinct number series) |
-## Tegelberg (29 Dec 2026)
+## Mahjong, first called Tegelberg (29 Dec 2026)
 
-The traditional tile-matching patience in Klassiekers (flag `tegelberg`, `'preview'`), with our own name, layouts
-and tile drawings; the whole design is in [plans/klassiekers-tegelberg.md](plans/klassiekers-tegelberg.md). For the
+The traditional tile-matching patience in Klassiekers (flag `tegelberg`, `'preview'`), shown as **Mahjong** in
+every language since Mark's mail of 29 Dec 2026 (the id, page path and saved keys stay `tegelberg`), with our own
+layouts and tile drawings, up to the full pile of 144; the whole design is in [plans/klassiekers-tegelberg.md](plans/klassiekers-tegelberg.md). For the
 look: the game's colour is cobalt (`--z-tile`), the tiles have their own small palette (`--z-tb-face`, `-shut`,
 `-side`, and the suits' `-blue`, `-green`, `-red`, `-ink`) in light and dark, each pigment 3:1 or more on a free and
 a held face. The board measures the stage at the layout's own shape (`--aspect`), each tile one unit `--u` wide.

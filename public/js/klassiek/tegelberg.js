@@ -1,8 +1,8 @@
-// Tegelberg (flag 'tegelberg', 'preview'; Mark, chat 17, 21 and 29 Dec 2026: "mahjong voor cortibo?"): the
+// Mahjong, first called Tegelberg (id and flag 'tegelberg'; Mark, chat 17, 21 and 29 Dec 2026: "mahjong voor cortibo?"): the
 // traditional tile-matching patience. A pile of tiles in layers; take away two equal tiles at a time, but only
 // tiles that are free: nothing lies on them (not even partly) and their left or right side is open (no tile of
 // the same layer touches it there). Clear the pile. The rules are the old public-domain patience; the layouts,
-// the tile drawings (tegelberg-faces.js) and the name are our own.
+// the tile drawings (tegelberg-faces.js) are our own; the name is the game's own (Mark, mail 29 Dec 2026).
 //
 // Positions are in half tiles: a tile at (x, y, z) covers x..x+2 by y..y+2 of layer z. Every deal is solvable by
 // construction: it is built backwards, by taking pairs of free places away from the full layout (that order is a
@@ -20,79 +20,53 @@ export const TB_LABELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk:
 export const COPIES = { makkelijk: 2, normaal: 4, moeilijk: 4 };
 
 /**
- * The faces: three suits of nine (stippen, stokjes, cijfers), four winds (as compass needles) and three
- * "dragons" of our own (a sun, a leaf, a frame). 34 faces; the drawings are in tegelberg-faces.js.
+ * The faces: three suits of nine (stippen, stokjes, cijfers), four winds (as compass needles) and five single faces
+ * of our own (a sun, a leaf, a frame, a moon, a star). 36 faces, four of each in a full pile of 144 (Mark, mail 29 Dec
+ * 2026: "mahjong voor Cortibo moet meer tiles zijn"); the drawings are in tegelberg-faces.js.
  */
 export const SUITS = ['s', 'b', 'c'];
 export const FACES = [
   ...SUITS.flatMap((s) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${s}${n}`)),
   'wn', 'wo', 'wz', 'ww',
-  'dz', 'db', 'dr',
+  'dz', 'db', 'dr', 'dm', 'ds',
 ];
 
 // ---------- layouts ----------
-// Each layer: rows of 'x' (a tile) and '.' (none), one character per whole tile, moved right by dx and down by dy
-// half tiles (a row that starts with '>' half a tile further right). Our layouts keep every layer on whole tiles, so
-// a tile on top covers the one under it fully and no drawing is ever half hidden; every tile rests fully on tiles
-// below; and no stack is two layers higher than a visible tile above or to the left of it (each layer up is drawn a
-// little up and to the left, so a cliff of two layers would cover part of that tile's drawing). All checked in
-// tests/unit/tegelberg.test.mjs. At most eight tiles across and eight down: a 390 px phone shows them about 40 px
-// wide without zooming.
+// Each layout is a height map: one row of digits per row of tiles, one digit per whole tile (how many tiles lie
+// stacked there; '.' none). So every layer is on whole tiles, a tile on top covers the one under it fully and no
+// drawing is ever half hidden, and every tile rests fully on tiles below. A height never rises by two or more to the
+// right, down or diagonally right-down of a tile (each layer up is drawn a little up and to the left, so such a cliff
+// would cover part of that tile's drawing). All checked in tests/unit/tegelberg.test.mjs. At most eight tiles across
+// and eight down: a 390 px phone shows them about 40 px wide without zooming, the full pile of 144 included (Mark,
+// mail 29 Dec 2026: more tiles). The layers are made from the map (`layers`: rows of 'x' and '.').
 
-const L = (id, nl, en, layers) => ({ id, nl, en, layers });
+/** The layers of a height map: layer z holds a tile wherever the height is more than z. */
+export function layersOf(heights) {
+  const at = (ch) => (ch === '.' ? 0 : Number(ch));
+  const depth = Math.max(...heights.flatMap((r) => [...r].map(at)));
+  return Array.from({ length: depth }, (_, z) => ({ rows: heights.map((r) => [...r].map((ch) => (at(ch) > z ? 'x' : '.')).join('')) }));
+}
+
+const M = (id, nl, en, heights) => ({ id, nl, en, heights, layers: layersOf(heights) });
 
 export const LAYOUTS = {
+  // 72 tiles: each of the 36 faces once (one pair), so the free level can never get stuck
   makkelijk: [
-    L('heuvel', 'Heuvel', 'Hill', [
-      { rows: ['xxxxxx', 'xxxxxx', 'xxxxxx', 'xxxxxx', 'xxxxxx'] },
-      { dx: 2, dy: 2, rows: ['xxxx', 'xxxx', 'xxxx'] },
-      { dx: 4, dy: 4, rows: ['xx'] },
-    ]),
-    L('brug', 'Brug', 'Bridge', [
-      { rows: ['xxxxxxx', 'xx...xx', 'xx...xx', 'xxxxxxx'] },
-      { rows: ['.xxxxx.', 'xx...xx', 'xx...xx', '.xxxxx.'] },
-      { rows: ['..xxx..', '.......', '.......', '..xxx..'] },
-    ]),
-    L('bloem', 'Bloem', 'Flower', [
-      { rows: ['..xx..', '.xxxx.', 'xxxxxx', 'xxxxxx', '.xxxx.', '..xx..'] },
-      { dx: 2, dy: 2, rows: ['xxxx', 'xxxx', 'xxxx', 'xxxx'] },
-      { dx: 4, dy: 4, rows: ['xx', 'xx'] },
-    ]),
+    M('heuvel', 'Heuvel', 'Hill', ['.111111.', '12222221', '12233221', '12233221', '12222221', '.111111.']),
+    M('brug', 'Brug', 'Bridge', ['22222222', '221..122', '221..122', '221..122', '221..122', '22222222']),
+    M('bloem', 'Bloem', 'Flower', ['..1111..', '.122221.', '11233211', '12233221', '11233211', '.122221.', '..1111..']),
   ],
+  // 104 to 120 tiles, four of a face
   normaal: [
-    L('golf', 'Golf', 'Wave', [
-      { rows: ['xxxxx...', 'xxxxxx..', 'xxxxxxx.', 'xxxxxxxx', '.xxxxxxx', '..xxxxxx', '...xxxxx'] },
-      { rows: ['........', '.xxx....', '.xxxx...', '..xxxx..', '...xxxx.', '....xxx.'] },
-    ]),
-    L('toren', 'Toren', 'Tower', [
-      { rows: ['xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx'] },
-      { dx: 2, dy: 2, rows: ['xxxxx', 'xxxxx', 'xxxxx', 'xxxxx', 'xxxxx'] },
-      { dx: 4, dy: 4, rows: ['xxx', 'xxx', 'xxx'] },
-      { dx: 6, dy: 6, rows: ['x'] },
-    ]),
-    L('poort', 'Poort', 'Gate', [
-      { rows: ['xxxxxxxx', 'xxxxxxxx', 'xxx..xxx', 'xxx..xxx', 'xxx..xxx', 'xxxxxxxx', 'xxxxxxxx'] },
-      { rows: ['........', '.xxxxxx.', '.xx..xx.', '.xx..xx.', '.xx..xx.', '.xxxxxx.'] },
-    ]),
+    M('golf', 'Golf', 'Wave', ['12211221', '12321232', '12321232', '12321232', '12321232', '12321232', '12321232', '11111111']),
+    M('toren', 'Toren', 'Tower', ['11111111', '12222221', '12333321', '12344321', '12344321', '12333321', '12222221', '11111111']),
+    M('poort', 'Poort', 'Gate', ['11111111', '12222221', '12333321', '123..321', '123..321', '12333321', '12222221', '11111111']),
   ],
+  // the full pile: 144 tiles, every one of the 36 faces four times
   moeilijk: [
-    L('muur', 'Muur', 'Wall', [
-      { rows: ['xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'] },
-      { rows: ['........', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'] },
-      { rows: ['........', '........', '........', '.xxxxxx.', '.xxxxxx.'] },
-    ]),
-    L('piramide', 'Piramide', 'Pyramid', [
-      { rows: ['.xxxxxx.', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', '.xxxxxx.'] },
-      { dx: 2, dy: 2, rows: ['xxxxxx', 'xxxxxx', 'xxxxxx', 'xxxxxx', 'xxxxxx', 'xxxxxx'] },
-      { dx: 4, dy: 4, rows: ['xxxx', 'xxxx', 'xxxx', 'xxxx'] },
-      { dx: 6, dy: 6, rows: ['xx', 'xx'] },
-    ]),
-    L('kasteel', 'Kasteel', 'Castle', [
-      { rows: ['xx.xx.xx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx'] },
-      { rows: ['', '', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.', '.xxxxxx.'] },
-      { rows: ['', '', '', '..xxxx..', '..xxxx..', '..xxxx..'] },
-      { rows: ['', '', '', '', '...xx...'] },
-    ]),
+    M('muur', 'Muur', 'Wall', ['22222222', '22222222', '22333322', '22333322', '22333322', '22333322', '22222222', '22222222']),
+    M('piramide', 'Piramide', 'Pyramid', ['11111111', '22222222', '23333332', '23444432', '23444432', '23333332', '22222222', '11111111']),
+    M('krater', 'Krater', 'Crater', ['22222222', '23333332', '23222232', '23211232', '23211232', '23222232', '23333332', '22222222']),
   ],
 };
 
@@ -240,19 +214,91 @@ function oneDeal(layout, pl, geo, rng, copies) {
   return { faces, order };
 }
 
+/**
+ * A table that keeps, per place, how many tiles lie on it and touch it on the left and the right, so taking a tile
+ * away updates only its neighbours (the random games and the search's playouts run thousands of moves).
+ */
+function counters(on, geo) {
+  const up = new Int16Array(geo.n);
+  const lt = new Int16Array(geo.n);
+  const rt = new Int16Array(geo.n);
+  for (let i = 0; i < geo.n; i++) {
+    for (const j of geo.above[i]) if (on[j]) up[i] += 1;
+    for (const j of geo.left[i]) if (on[j]) lt[i] += 1;
+    for (const j of geo.right[i]) if (on[j]) rt[i] += 1;
+  }
+  return { up, lt, rt };
+}
+
+/** Takes the tile at j off the table `on`, keeping the counters right. */
+function lift(j, on, c, geo) {
+  on[j] = false;
+  for (const i of geo.under[j]) c.up[i] -= 1;
+  for (const i of geo.right[j]) c.lt[i] -= 1; // j was the left neighbour of the tiles on its right
+  for (const i of geo.left[j]) c.rt[i] -= 1;
+}
+
+const freeAt = (i, on, c) => on[i] && c.up[i] === 0 && (c.lt[i] === 0 || c.rt[i] === 0);
+
 /** How many of `probes` random games (any free pair, at random) clear this deal: a measure of how forgiving it is. */
 export function randomWins(faces, geo, seed, probes = PROBES) {
+  const ids = new Map();
+  const fid = faces.map((f) => { if (!ids.has(f)) ids.set(f, ids.size); return ids.get(f); });
+  const kinds = ids.size;
+  const n = geo.n;
+  // the free tiles by face (kinds rows of n places, `len` in each), kept up to date as tiles go: only the neighbours
+  // of a tile taken away can change
+  const bk = new Int16Array(kinds * n);
+  const len = new Int16Array(kinds);
+  const pos = new Int16Array(n);
+  const isIn = new Uint8Array(n);
+  const add = (k) => { const f = fid[k]; pos[k] = len[f]; bk[f * n + len[f]] = k; len[f] += 1; isIn[k] = 1; };
+  const drop = (k) => {
+    const f = fid[k]; const last = bk[f * n + len[f] - 1];
+    bk[f * n + pos[k]] = last; pos[last] = pos[k]; len[f] -= 1; isIn[k] = 0;
+  };
   let wins = 0;
   for (let i = 0; i < probes; i++) {
     const rng = makeRng(`${seed}:${i}`);
     const on = faces.map(() => true);
-    for (;;) {
-      const ps = freePairs(on, faces, geo);
-      if (!ps.length) break;
-      const [a, b] = rng.pick(ps);
-      on[a] = false; on[b] = false;
+    const c = counters(on, geo);
+    len.fill(0);
+    isIn.fill(0);
+    for (let k = 0; k < n; k++) if (freeAt(k, on, c)) add(k);
+    let pairs = 0;
+    for (let f = 0; f < kinds; f++) pairs += (len[f] * (len[f] - 1)) / 2;
+    let left = n;
+    const take = (j) => {
+      drop(j);
+      lift(j, on, c, geo);
+      for (const list of [geo.under[j], geo.right[j], geo.left[j]]) {
+        for (const k of list) {
+          const now = freeAt(k, on, c);
+          if (now && !isIn[k]) add(k);
+          else if (!now && isIn[k]) drop(k);
+        }
+      }
+    };
+    while (pairs > 0) {
+      // a pair at random among all free pairs, each pair as likely
+      let r = rng.int(pairs);
+      let a = -1; let b = -1;
+      for (let f = 0; f < kinds && a < 0; f++) {
+        const m = len[f];
+        const t = (m * (m - 1)) / 2;
+        if (r >= t) { r -= t; continue; }
+        for (let x = 0; x < m; x++) {
+          if (r < m - 1 - x) { a = bk[f * n + x]; b = bk[f * n + x + 1 + r]; break; }
+          r -= m - 1 - x;
+        }
+      }
+      take(a);
+      take(b);
+      left -= 2;
+      pairs = 0;
+      for (let f = 0; f < kinds; f++) pairs += (len[f] * (len[f] - 1)) / 2;
     }
-    if (!on.some(Boolean)) wins += 1;
+    if (left === 0) wins += 1;
   }
   return wins;
 }
@@ -331,12 +377,10 @@ export function shuffleState(on, faces, undo, geo, rng) {
 const keyOf = (on) => on.map((v) => (v ? '1' : '0')).join('');
 
 /**
- * Looks for a way to clear the pile from `on`. Returns { result: 'solved', moves } (moves: [[i, j], ...]),
- * { result: 'stuck' } (proved: no way from here), or { result: 'unknown' } (the budget of positions ran out).
- * Safe moves first: the last two of a face, both free, or all four of a face free (taking them never hurts,
- * as taking tiles away only frees others).
+ * The depth-first search: every way from `on`, safe moves without branching, a dead end when the last two of a face
+ * lie one on the other. { result: 'solved', moves } | { result: 'stuck' } (proved) | { result: 'unknown' } (budget).
  */
-export function solve(on, faces, geo, budget = 20000) {
+function searchAll(on, faces, geo, budget) {
   const seen = new Set();
   let nodes = 0;
   const cur = on.slice();
@@ -395,6 +439,71 @@ export function solve(on, faces, geo, budget = 20000) {
     if (e.message === 'budget') return { result: 'unknown' };
     throw e;
   }
+}
+
+/**
+ * Playouts: games played to the end with sense and a little chance (safe moves first; otherwise a pair that frees
+ * many tiles, more often than one that frees few), each a real way when it clears the pile. On a big pile a few of
+ * them find a way long before a depth-first search climbs out of its first wrong branch. Returns the moves of the
+ * first playout that clears the pile, or null within `budget` moves. The same table gives the same playouts.
+ */
+function playouts(on, faces, geo, budget, rng) {
+  const deep = (i, cur) => { let d = 0; for (const j of geo.below[i]) if (cur[j]) d++; return d; };
+  const need = on.filter(Boolean).length / 2;
+  let spent = 0;
+  while (spent < budget) {
+    const cur = on.slice();
+    const c = counters(cur, geo);
+    const moves = [];
+    const total = new Map();
+    for (let i = 0; i < geo.n; i++) if (cur[i]) total.set(faces[i], (total.get(faces[i]) ?? 0) + 1);
+    for (;;) {
+      if (++spent > budget) return null;
+      const byFace = new Map();
+      for (let i = 0; i < geo.n; i++) {
+        if (!freeAt(i, cur, c)) continue;
+        if (!byFace.has(faces[i])) byFace.set(faces[i], []);
+        byFace.get(faces[i]).push(i);
+      }
+      let pick = null;
+      for (const [f, is] of byFace) if (is.length >= 2 && is.length === total.get(f)) { pick = [is[0], is[1]]; break; }
+      if (!pick) {
+        const pairs = []; const ws = [];
+        for (const is of byFace.values()) {
+          for (let a = 0; a < is.length; a++) {
+            for (let b = a + 1; b < is.length; b++) { pairs.push([is[a], is[b]]); ws.push(1 + 2 * (deep(is[a], cur) + deep(is[b], cur)) + (c.lt[is[a]] + c.rt[is[a]] + c.lt[is[b]] + c.rt[is[b]])); }
+          }
+        }
+        if (!pairs.length) break; // stuck: the next playout
+        let r = rng.int(ws.reduce((x, y) => x + y, 0));
+        pick = pairs[pairs.length - 1];
+        for (let k = 0; k < pairs.length; k++) { r -= ws[k]; if (r < 0) { pick = pairs[k]; break; } }
+      }
+      const f = faces[pick[0]];
+      lift(pick[0], cur, c, geo);
+      lift(pick[1], cur, c, geo);
+      total.set(f, total.get(f) - 2);
+      moves.push(pick);
+      if (moves.length === need) return moves;
+    }
+  }
+  return null;
+}
+
+/**
+ * Looks for a way to clear the pile from `on`. Returns { result: 'solved', moves } (moves: [[i, j], ...]),
+ * { result: 'stuck' } (proved: no way from here), or { result: 'unknown' } (the budget ran out). First playouts
+ * over a third of the budget (on a solvable big pile they find a way quickly); then a depth-first search with the
+ * rest (on a small table it goes through every way, so it can prove one is stuck; 'stuck' comes only from it). Safe moves first in both: the last two of a face, both free,
+ * or all four of a face free (taking them never hurts, as taking tiles away only frees others).
+ */
+export function solve(on, faces, geo, budget = 20000) {
+  if (!on.some(Boolean)) return { result: 'solved', moves: [] };
+  const third = Math.ceil(budget / 3);
+  const rng = makeRng(`tegelberg:los:${keyOf(on)}:${faces.join('')}`);
+  const moves = playouts(on, faces, geo, third, rng);
+  if (moves) return { result: 'solved', moves };
+  return searchAll(on, faces, geo, budget - third);
 }
 
 /**

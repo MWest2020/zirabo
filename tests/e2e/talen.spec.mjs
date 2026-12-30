@@ -68,7 +68,7 @@ async function ready(page, name, path, l) {
 
 // texts every language may share with Dutch or English: names, symbols, numbers, and words that really are
 // the same (de "Normal", fr "Puzzle", es "Normal" ...)
-const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo|Backgammon|Backgammon · Cortibo|Westerweel Works|Privacy|OK|Menu|Normal|Computer|Puzzle|Puzzle · Cortibo|Start|Tempo|Pause|Bar|Nederlands|English|Deutsch|Français|Español|NL|EN|Google Play|App Store|[\W\d_]*|[A-Z]|[a-h]|\d+[×x]\d+|\d+ ?(letters)?|Stripe|iDEAL|pips|Hint|Hints|Archief \(volledige versie\)|BZB1\.…)$/;
+const SAME = /^(Cortibo|Cortibo · \S+|Honeybomb|Bazibo|Sudoku|Sudoku · Cortibo|Backgammon|Backgammon · Cortibo|Mahjong|Mahjong · Cortibo|Westerweel Works|Privacy|OK|Menu|Normal|Computer|Puzzle|Puzzle · Cortibo|Start|Tempo|Pause|Bar|Nederlands|English|Deutsch|Français|Español|NL|EN|Google Play|App Store|[\W\d_]*|[A-Z]|[a-h]|\d+[×x]\d+|\d+ ?(letters)?|Stripe|iDEAL|pips|Hint|Hints|Archief \(volledige versie\)|BZB1\.…)$/;
 const SAME_LANG = {
   de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Info|Normal|Automatisch|Level|Start|Pause|Ⅱ Pause|Match)$/,
   fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie|\(rond\))$/,

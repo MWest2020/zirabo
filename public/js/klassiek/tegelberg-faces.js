@@ -1,10 +1,11 @@
-// Tegelberg's tile faces, our own drawings (no tile image or font of any other set): three suits of nine and seven
-// single faces, inspired by the traditional set but drawn plainly so they read at 40 px on a phone.
+// Mahjong's tile faces (the page Tegelberg), our own drawings (no tile image or font of any other set): three suits
+// of nine and nine single faces, inspired by the traditional set but drawn plainly so they read at 40 px on a phone.
 //   s1-s9  stippen: rings with a dot, blue, in the usual dice-like arrangements
 //   b1-b9  stokjes: upright sticks with a knot, green (the five, seven and nine carry one red stick in the middle)
 //   c1-c9  cijfers: a large numeral in red with a short brush stroke under it
 //   wn wo wz ww  winden: a bold arrow pointing north, east, south or west, dark ink
 //   dz db dr  zon (a red sun), blad (a green leaf), raam (a blue double frame)
+//   dm ds  maan (a blue crescent with a small spark beside it), ster (a dark five-pointed star with a ring)
 // Every face differs by its shape and count, not only by colour (colour-blind safe: the colours only repeat the
 // suit). The drawing is an SVG fragment for a 100 x 130 box; tegelberg-app.js puts each face once in a <symbol>
 // and every tile <use>s it. Classes: tb-blue, tb-green, tb-red, tb-ink (colours in tegelberg.css, AA-checked).
@@ -99,6 +100,24 @@ function raam() {
     + '<path class="tb-blue" d="M18 18 h16 v8 h-8 v8 h-8 Z M82 18 h-16 v8 h8 v8 h8 Z M18 112 h16 v-8 h-8 v-8 h-8 Z M82 112 h-16 v-8 h8 v-8 h8 Z"/>';
 }
 
+function maan() {
+  // a crescent: the outer arc round the left (radius 40), the inner one back (radius 46), and a small four-pointed
+  // spark in its hollow
+  return '<path class="tb-blue" d="M64 27 A 40 40 0 1 0 64 103 A 46 46 0 0 1 64 27 Z"/>'
+    + '<path class="tb-blue" d="M70 52 L74 62 L84 65 L74 68 L70 78 L66 68 L56 65 L66 62 Z"/>';
+}
+
+function ster() {
+  // a five-pointed star, its points at radius 33 and its inner corners at 14, around (50, 66), and a ring round it
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const a = (k * Math.PI) / 5;
+    const r = k % 2 ? 14 : 33;
+    pts.push(`${(50 + Math.sin(a) * r).toFixed(1)} ${(66 - Math.cos(a) * r).toFixed(1)}`);
+  }
+  return `<path class="tb-ink" d="M${pts.join(' L')} Z"/><circle class="tb-ink-line" cx="50" cy="66" r="40"/>`;
+}
+
 /** The SVG fragment for a face id. */
 export function faceSvg(id) {
   const n = Number(id.slice(1));
@@ -107,7 +126,7 @@ export function faceSvg(id) {
     case 'b': return stokjes(n);
     case 'c': return cijfers(n);
     case 'w': return needle({ wn: 0, wo: 90, wz: 180, ww: 270 }[id]);
-    default: return id === 'dz' ? zon() : id === 'db' ? blad() : raam();
+    default: return { dz: zon, db: blad, dr: raam, dm: maan, ds: ster }[id]();
   }
 }
 
