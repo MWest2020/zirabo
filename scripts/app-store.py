@@ -13,7 +13,7 @@ Steps (each one can run again; it changes only what differs):
   check      the app record, the version, the in-app purchase and the builds, as they are now
   app        price (free), availability (every territory), category, content rights, age rating
   texts      name, subtitle, privacy URL (app info); description, keywords, promotional text, URLs,
-             copyright (the version), nl-NL and en-US; What's New from store/release/<version>.json (every
+             copyright (the version), every language of LOCALES; What's New from store/release/<version>.json (every
              version after the first); the review contact and notes
   iap        the Non-Consumable full_unlock: names, € 0,99, every territory, review note and screenshot
   shots      the screenshots of store/app-store/<lang>/{iphone,ipad}/*.png (scripts/store-screenshots.mjs --ios)
@@ -43,7 +43,9 @@ VERSION = "1.0"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 PRODUCT = "full_unlock"
 SITE = "https://cortibo.nl/"
-LOCALES = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
+GAMES = SITE + "puzzels/"  # every game on one page: the Marketing URL (Mark, 30 Dec 2026)
+LOCALES = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md", "de-DE": "talen/listing-de.md", "fr-FR": "talen/listing-fr.md", "es-ES": "talen/listing-es.md"}
+SHOT_LANG = {"nl-NL": "nl"}  # the other languages: the English screenshots, until they have their own
 SHOT_SETS = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129"}
 BASE = "https://api.appstoreconnect.apple.com"
 BAZIBO = "6842174422"  # the review contact is copied from Bazibo's (Mark's name, phone and mail)
@@ -91,6 +93,9 @@ def sections(md):
 
 
 SEC, FIELDS = sections((STORE / "app-store.md").read_text())
+for _loc, _file in LOCALES.items():  # German, French, Spanish: the fields are in the listing's own "App Store" section
+    if _loc not in FIELDS:
+        FIELDS[_loc] = sections((STORE / _file).read_text())[1]["App Store"]
 LIMITS = {"Name": 30, "Subtitle": 30, "Keywords": 100, "Promotional text": 170, "Purchase name": 30, "Purchase description": 45}
 
 
@@ -100,7 +105,7 @@ def texts(locale):
         if len(f[k]) > n:
             sys.exit(f"store/app-store.md {locale}: {k} is {len(f[k])} characters, Apple allows {n}")
     lsec, _ = sections((STORE / LOCALES[locale]).read_text())
-    full = "\n\n".join(" ".join(p.split("\n")) for p in lsec["Full description"].split("\n\n"))
+    full = "\n\n".join(re.sub(r"\n(?!• )", " ", p) for p in lsec["Full description"].split("\n\n"))
     if re.search(r"Google|Android|Play Store", full):
         sys.exit(f"{LOCALES[locale]}: the description names another store (guideline 2.3.10)")
     if len(full) > 4000:
@@ -109,7 +114,7 @@ def texts(locale):
 
 
 def whats_new():
-    """What's New for VERSION (nl-NL, en-US) from store/release/<VERSION>.json, the Play release notes; the first version
+    """What's New for VERSION (every language of LOCALES) from store/release/<VERSION>.json, the Play release notes; the first version
     (1.0) has none. A later version without the file stops here: Apple refuses a submission without it."""
     if VERSION == "1.0":
         return None
@@ -244,7 +249,7 @@ def step_texts(aid, v):
         else:
             post("/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": {"locale": loc, **ia}, "relationships": {"appInfo": rel("appInfos", info["id"])}}})
         va = {"description": t["description"], "keywords": t["Keywords"], "promotionalText": t["Promotional text"],
-              "marketingUrl": SITE, "supportUrl": SITE}
+              "marketingUrl": GAMES, "supportUrl": SITE}
         notes = whats_new()
         if notes:
             va["whatsNew"] = notes[loc]
@@ -283,7 +288,7 @@ def step_iap(aid, v):
     have = [x for x in get(f"/v1/apps/{aid}/inAppPurchasesV2")["data"] if x["attributes"]["productId"] == PRODUCT]
     note = ("Open Settings (the gear on the home screen) and tap 'Open everything for ...' (Dutch: 'Alles open voor ...'), "
             "or tap a locked level in any game. 'Restore purchase' is next to the buy button. "
-            "The app follows the device language (Dutch or English); Settings > Language switches it.")
+            "The app follows the device language (Dutch, English, German, French or Spanish); Settings > Language switches it.")
     if have:
         iap = have[0]
         iap = patch(f"/v2/inAppPurchases/{iap['id']}", {"data": {"type": "inAppPurchases", "id": iap["id"], "attributes": {"reviewNote": note, "familySharable": True}}})["data"]
@@ -337,7 +342,7 @@ def step_iap(aid, v):
 def step_shots(aid, v):
     vhave = {L["attributes"]["locale"]: L for L in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
     for loc in LOCALES:
-        lang = loc[:2]
+        lang = SHOT_LANG.get(loc, "en")
         L = vhave[loc]
         sets = {s["attributes"]["screenshotDisplayType"]: s for s in get(f"/v1/appStoreVersionLocalizations/{L['id']}/appScreenshotSets")["data"]}
         for device, kind in SHOT_SETS.items():

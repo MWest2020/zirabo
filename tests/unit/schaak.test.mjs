@@ -667,6 +667,6 @@ test('the store listing names Schaak now that it is on (the listing check counts
   const cfg = JSON.parse(read('public/config.json'));
   assert.equal(cfg.platform.flags.schaak, 'on');
   assert.match(read('tests/unit/store-listing.test.mjs'), /cfg\.platform\.flags\[g\.flag\] === 'on'/);
-  assert.match(read('store/listing-nl.md'), /Schaak:/);
-  assert.match(read('store/listing-en.md'), /Chess:/);
+  // the short description (Mark, 30 Dec 2026) lists no games: the review notes name them
+  assert.match(read('store/app-store.md'), /Chess and Backgammon against the computer/);
 });

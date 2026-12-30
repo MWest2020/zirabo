@@ -787,11 +787,11 @@ test('the page, its tile in Bordspellen, offline, the mark, the colour, the how-
   assert.ok(EN[board], "the board's name");
 });
 
-test('the store listing names Backgammon now that its flag is on: the Play texts, the App Store review notes', () => {
+test('the store listing names Backgammon now that its flag is on: the App Store review notes (the short description lists no games)', () => {
   const cfg = JSON.parse(read('public/config.json'));
   assert.equal(cfg.platform.flags.backgammon, 'on');
   assert.match(read('tests/unit/store-listing.test.mjs'), /cfg\.platform\.flags\[g\.flag\] === 'on'/);
-  for (const f of ['store/listing-nl.md', 'store/listing-en.md', 'store/app-store.md']) assert.match(read(f), /Backgammon: |Backgammon against/, f);
+  assert.match(read('store/app-store.md'), /Backgammon against/);
 });
 
 test('review fixes: the evaluation reads the same from both sides; a closed-out side shoots at nothing; a 0 ms budget looks at nothing', () => {
