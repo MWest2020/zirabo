@@ -165,8 +165,8 @@ Mark's click; 1.4.0 (29 Dec 2026) is the first release sent to both.
 In this order. Step 4 is required (Mark, 23 Dec 2026: "Store
 vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds.)").
 
-1. **Release notes**: `store/release/<x.y.z>.json`, nl-NL and en-US, at most 500 characters each; the
-   English proofread (agy).
+1. **Release notes**: `store/release/<x.y.z>.json`, nl-NL, en-US, de-DE, fr-FR and es-ES (since 1.6.0), at most 500 characters each;
+   all but the Dutch proofread (agy).
    **Code flags**: a code flag (`code-tellen`, `code-ophalen`, `apparaten-vergeten`) reaches a store build only
    as `"on"` (`"web"` and `"preview"` are `"off"` there); before one goes `"on"`, Play Data safety and App
    Privacy are changed (store/forms.md step 11). `code-tellen` is `"web"` since 24 Dec 2026.
@@ -180,12 +180,13 @@ vermelding Cortibo moet ook up to date. (Altijd een check bij de store en builds
    type hosted" ran no step; `gh run rerun <id>` until one takes it (Dec 2026: two to four attempts).
 3. **Internal testing**: `scripts/play-internal.py --aab … --version-code … --commit`.
 4. **Store listing check** (every build, also when nothing seems to change):
-   - Compare `store/listing-nl.md` and `store/listing-en.md` (title, short and full description) with what
-     THIS build shows: the number of games and their names, new games and features, what is free and what
+   - Compare `store/listing-nl.md`, `store/listing-en.md` and `store/talen/listing-*.md` (title, short and full description) with what
+     THIS build shows: the number of games (the names are on https://cortibo.nl/puzzels/, not in the short description,
+     Mark, 30 Dec 2026), new features, what is free and what
      the full version adds (`needsUnlock` in `public/js/klassiek/platform.js`), no claim the build does not
      keep (no ads, no account, no tracking, offline), no price in the shared text (Play € 1,00, App Store
      € 0,99), nothing about a parental question. `tests/unit/store-listing.test.mjs` fails in CI when a game
-     the build shows is not counted or named, or the screenshot sets differ; the rest is reading.
+     the build shows is not counted, or is missing from the App Store review notes, or the screenshot sets differ; the rest is reading.
    - Compare the screenshots (`store/screenshots/<nl|en>/{phone,tablet}/`, `store/app-store/<nl|en>/{iphone,ipad}/`)
      with the build: a screen that changed, or a new game worth showing, means new shots
      (`node scripts/store-screenshots.mjs` and `--ios`, against `npm run dev` at the build's commit; look at

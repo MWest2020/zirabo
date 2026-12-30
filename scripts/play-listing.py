@@ -1,5 +1,5 @@
-"""Cortibo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL and
-en-US (store/listing-*.md), the contact details (e-mail and the website https://cortibo.nl/,
+"""Cortibo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL, en-US,
+de-DE, fr-FR and es-ES (store/listing-*.md, store/talen/listing-*.md), the contact details (e-mail and the website https://cortibo.nl/,
 which must answer 200 first, as must its /privacy/), and the graphics (icon, feature graphic, phone
 and tablet screenshots, each language its own). Never a release or a track by itself: to send a listing
 together with a production release (one edit, one review), use scripts/play-release.py --listing, which
@@ -33,7 +33,7 @@ SITE = "https://cortibo.nl/"
 # in Play Console under App content (store/forms.md step 6): the Play API has no field for it.
 PRIVACY = SITE + "privacy/"
 CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work", "contactWebsite": SITE}
-LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md"}
+LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md", "de-DE": "talen/listing-de.md", "fr-FR": "talen/listing-fr.md", "es-ES": "talen/listing-es.md"}
 # The screenshots per language (scripts/store-screenshots.mjs, its SHOTS): every PNG of the folder, in
 # name order; phone, and one tablet set for both the 7-inch and the 10-inch slots. Play takes two to eight.
 shots = lambda lang, device: [str(f.relative_to(STORE)) for f in sorted((STORE / "screenshots" / lang / device).glob("*.png"))]
@@ -45,7 +45,8 @@ IMAGES = {
         "sevenInchScreenshots": shots(short, "tablet"),
         "tenInchScreenshots": shots(short, "tablet"),
     }
-    for lang, short, graphic in (("nl-NL", "nl", "feature-graphic-1024x500.png"), ("en-US", "en", "feature-graphic-en-1024x500.png"))
+    # German, French and Spanish: the English graphics, until they have their own
+    for lang, short, graphic in (("nl-NL", "nl", "feature-graphic-1024x500.png"), *((x, "en", "feature-graphic-en-1024x500.png") for x in LANGS if x != "nl-NL"))
 }
 LIMITS = {"title": 30, "shortDescription": 80, "fullDescription": 4000}
 
@@ -55,7 +56,7 @@ def listing(lang):
     text = (STORE / LANGS[lang]).read_text()
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     sec = {parts[i].strip(): parts[i + 1].strip() for i in range(1, len(parts), 2)}
-    para = lambda s: "\n\n".join(" ".join(p.split("\n")) for p in s.split("\n\n"))
+    para = lambda s: "\n\n".join(re.sub(r"\n(?!• )", " ", p) for p in s.split("\n\n"))
     out = {"language": lang, "title": sec["Title"], "shortDescription": sec["Short description"], "fullDescription": para(sec["Full description"])}
     for k, n in LIMITS.items():
         if len(out[k]) > n:

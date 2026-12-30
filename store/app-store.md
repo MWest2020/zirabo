@@ -3,10 +3,8 @@
 The iOS app's page in App Store Connect (docs/how-to/ios.md). `scripts/app-store.py` sets everything
 here through the App Store Connect API; the description comes from the Play listing
 ([listing-nl.md](listing-nl.md), [listing-en.md](listing-en.md), section "Full description"), which names
-no store. Since 24 Dec 2026 everything here describes the NEXT iOS version (since 30 Dec 2026 the 1.5.0 content:
-twenty-six games, with Mahjong, Lichtspoor and Reeksen added to 1.4.0's twenty-three); 1.4.0 (build 147.3, submitted 29 Dec 2026)
-keeps what it was submitted with, and the live version 1.0 (build 45.1, eleven games, approved 23 Dec 2026) keeps what it was approved
-with, and Apple allows no change to it except its promotional text (`scripts/app-store.py --version <next>`).
+no store. German, French and Spanish (since 1.6.0): [talen/](talen/), each file with its own "App Store" section. Since 24 Dec 2026 everything here describes the NEXT iOS version (since 30 Dec 2026 the 1.6.0 content:
+the twenty-six games of 1.5.0, with Groei); 1.5.0 (build 158.2, for sale since 30 Dec 2026) keeps what it was approved with, and Apple allows no change to it except its promotional text (`scripts/app-store.py --version <next>`).
 Never anything about Google Play, Android or a price outside the App Store here (guideline
 2.3.10). Limits: name and subtitle 30, keywords 100 (comma-separated), promotional text 170.
 
@@ -18,7 +16,7 @@ primary language Dutch, SKU `zirabo-ios`.
 - Name: Cortibo: puzzels & spellen
 - Subtitle: Rustige puzzels zonder reclame
 - Keywords: puzzel,mahjong,schaak,sudoku,woordzoeker,kruiswoord,dammen,legpuzzel,illusie,backgammon,kakuro
-- Promotional text: Zesentwintig rustige puzzels en spellen in één app, nu met Mahjong, Lichtspoor en Reeksen. In vijf talen, zonder reclame en zonder account.
+- Promotional text: Zesentwintig rustige puzzels en spellen in één app. Nieuw: Groei, je eigen voortgang zonder score. Zonder reclame en zonder account.
 - Purchase name: Volledige versie
 - Purchase description: Elk niveau en het archief, in elk spel
 
@@ -27,14 +25,14 @@ primary language Dutch, SKU `zirabo-ios`.
 - Name: Cortibo: puzzles & games
 - Subtitle: Calm puzzles without ads
 - Keywords: mahjong,chess,sudoku,kakuro,word search,crossword,draughts,checkers,jigsaw,illusion,backgammon
-- Promotional text: Twenty-six calm puzzles and games in one app, now with Mahjong, Light Trail and Sequences. In five languages, no ads, no account.
+- Promotional text: Twenty-six calm puzzles and games in one app. New: Growth, your own progress with no score. No ads, no account.
 - Purchase name: Full version
 - Purchase description: Every level and the archive, in every game
 
 ## Everything else
 
-- URLs (both languages): support `https://cortibo.nl/`, marketing
-  `https://cortibo.nl/`, privacy policy `https://cortibo.nl/privacy/` (the same
+- URLs (every language): support `https://cortibo.nl/`, marketing
+  `https://cortibo.nl/puzzels/` (every game; since 1.6.0), privacy policy `https://cortibo.nl/privacy/` (the same
   page as on Google Play, store/forms.md step 6).
 - Category: Games, subcategories Puzzle and Word.
 - Copyright: 2026 Westerweel Works
@@ -64,4 +62,6 @@ Where to buy: Settings (the gear on the home screen) > "Open everything for €0
 
 A code: Settings also has "Have a code? Enter it here". It takes a code for the same full version that a player bought earlier on our website or in our other app Bazibo (guideline 3.1.3(b), multiplatform services). The code is checked on the device, offline. The app never shows a price, a link or any other way to buy outside the App Store; the same full version is always for sale as this in-app purchase.
 
-The app follows the device language (Dutch or English); Settings > Language switches it. Nothing is sent from the app to our servers: progress stays on the device.
+Growth (Settings > Progress, off by default): the player's own results per game over time, kept on the device only; no score and no comparison with other players.
+
+The app follows the device language (Dutch, English, German, French or Spanish); Settings > Language switches it. Nothing is sent from the app to our servers: progress stays on the device.

@@ -194,12 +194,12 @@ test('groei: record keeps a row only with the flag on and Voortgang on; Voortgan
   assert.deepEqual(readHistory(), {});
 }));
 
-test('groei: the flag is \'preview\' (previews and localhost; off on cortibo.nl and in the store apps)', () => {
+test('groei: the flag is \'on\' since 30 Dec 2026 (Mark, mail 30 Dec: "Groei live"): on cortibo.nl and in the store apps', () => {
   const cfg = JSON.parse(read('public/config.json'));
-  assert.equal(cfg.platform.flags.groei, 'preview');
+  assert.equal(cfg.platform.flags.groei, 'on');
   assert.match(cfg.platform.flags._comment, /groei \(issue #130/);
-  assert.equal(flagOn(cfg, 'groei', 'cortibo.nl'), false);
-  assert.equal(flagOn(cfg, 'groei', 'www.cortibo.nl'), false);
+  assert.equal(flagOn(cfg, 'groei', 'cortibo.nl'), true);
+  assert.equal(flagOn(cfg, 'groei', 'www.cortibo.nl'), true);
   assert.equal(flagOn(cfg, 'groei', 'groei-preview.honeybomb.pages.dev'), true);
   assert.equal(flagOn(cfg, 'groei', 'localhost'), true);
   // the shell tells groei.js, the page and Instellingen ask the same flag

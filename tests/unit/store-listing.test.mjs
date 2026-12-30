@@ -1,6 +1,6 @@
 // The store listing check (docs/how-to/android.md, "Every release"; Mark, 23 Dec 2026: "Store vermelding
 // Cortibo moet ook up to date. (Altijd een check bij de store en builds.)"): the texts and screenshots in
-// store/ describe the games the build shows. The number of games, every game's name in both languages,
+// store/ describe the games the build shows. The number of games, the short description (Mark, 30 Dec 2026: no list of games, but the page with all of them),
 // Play's and Apple's limits, and the screenshot sets (names, count, sizes). A new game, or a game's flag
 // turned on, fails here until the listing says so.
 import { test } from 'node:test';
@@ -28,7 +28,7 @@ function sections(md, { join = true } = {}) {
   const out = {};
   for (let i = 1; i < parts.length; i += 2) {
     const body = parts[i + 1].trim();
-    out[parts[i].trim()] = join ? body.split('\n\n').map((p) => p.split('\n').join(' ')).join('\n\n') : body;
+    out[parts[i].trim()] = join ? body.split('\n\n').map((p) => p.replace(/\n(?!• )/g, ' ')).join('\n\n') : body;
   }
   return out;
 }
@@ -68,11 +68,22 @@ test('the listing counts the games the build shows, in both languages and in the
   }
 });
 
-test('the full description names every game of the build, in Dutch and in English', () => {
+/** The description is short: every section of the home on a line of its own, no game listed, the page with all games. */
+function shortText(text, tr, label) {
+  assert.ok(text.length >= 600 && text.length <= 900, `${label}: ${text.length} characters`);
+  const secs = [...read('public/puzzels/index.html').matchAll(/class="z-section-title"[^>]*>([^<]+)</g)].map((m) => m[1]);
+  assert.ok(secs.length >= 6);
+  for (const s of secs) assert.match(text, new RegExp(`^• ${tr(s)}\\s?: `, 'm'), `${label}: section ${tr(s)}`);
+  for (const g of games()) assert.ok(!new RegExp(`${tr(g)}\\s?: `).test(text), `${label}: lists ${tr(g)}`);
+  assert.ok(text.includes(tr('Groei')), `${label}: Groei`);
+  assert.match(text, /: cortibo\.nl\/puzzels$/, `${label}: ends with the page of all games`);
+}
+
+test('the full description is short, names the sections and points to the page with every game; the review notes name every game', () => {
+  shortText(LISTING.nl['Full description'], (s) => s, 'listing-nl.md');
+  shortText(LISTING.en['Full description'], (s) => EN[s] ?? s, 'listing-en.md');
   for (const name of games()) {
-    assert.ok(LISTING.nl['Full description'].includes(`${name}:`), `listing-nl.md: ${name}`);
     const en = EN[name] ?? name;
-    assert.ok(LISTING.en['Full description'].includes(`${en}:`), `listing-en.md: ${en}`);
     assert.ok(read('store/app-store.md').includes(en), `app-store.md review notes: ${en}`);
   }
 });
@@ -120,9 +131,8 @@ test('the screenshot sets: the same shots for every language and device, the siz
   }
 });
 
-// German, French and Spanish (flag taal-defres; store/talen/README.md): drafts for the release that turns the
-// flag on. They count and name the games each language plays (lang.js GAME_LANGS: the games of words wait).
-test('the drafts in German, French and Spanish count and name the games those languages play', async () => {
+// German, French and Spanish (store/talen/README.md; in both stores since 1.6.0). They count the games each language plays (lang.js GAME_LANGS: the games of words wait).
+test('the texts in German, French and Spanish count the games those languages play', async () => {
   const { GAME_LANGS, gameInLang } = await import('../../public/js/klassiek/lang.js');
   const html = read('public/puzzels/index.html');
   const tiles = html.split('<div class="z-tile"').slice(1).map((t) => ({
@@ -140,9 +150,7 @@ test('the drafts in German, French and Spanish count and name the games those la
     const L = sections(read(`store/talen/listing-${l}.md`));
     assert.match(L['Short description'], new RegExp(`^${word}\\b`, 'i'), `listing-${l}.md short description: "${word}"`);
     assert.match(L['Full description'].split('\n\n')[0], new RegExp(`\\b${word}\\b`, 'i'), `listing-${l}.md first line`);
-    for (const g of mine) assert.ok(new RegExp(`${T[g.name] ?? g.name}\\s?:`).test(L['Full description']), `listing-${l}.md: ${T[g.name] ?? g.name}`);
-    // no game of words that this language does not play
-    for (const g of tiles.filter((x) => !gameInLang(x.game, l))) assert.ok(!L['Full description'].includes(`${T[g.name]}:`), `listing-${l}.md names ${T[g.name]}`);
+    shortText(L['Full description'], (s) => T[s] ?? s, `listing-${l}.md`);
     assert.ok(L.Title.length <= 30 && L['Short description'].length <= 80 && L['Full description'].length <= 4000, l);
     assert.doesNotMatch(L['Full description'], /Google|Android|Play Store|App Store|iPhone/, `${l}: the description is shared by both stores`);
     const apple = sections(read(`store/talen/listing-${l}.md`), { join: false })['App Store'];

@@ -286,7 +286,7 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   only with Voortgang. Rules `public/js/klassiek/tegelberg.js`, tiles `tegelberg-faces.js`, page `tegelberg-app.js`,
   note [docs/plans/klassiekers-tegelberg.md](docs/plans/klassiekers-tegelberg.md).
 
-- **Groei** (EN *Growth*; issue #130, flag `groei` = `"preview"` since 30 Dec 2026: previews and localhost only,
+- **Groei** (EN *Growth*; issue #130, flag `groei` = `"on"` since 30 Dec 2026, Mark, mail 30 Dec: "Groei live"; the apps with 1.6.0,
   `/puzzels/groei/`; Mark, mail 29 Dec 2026: "what I REALLY like is the reference"): an opt-in view of the player's own
   course per game over their play days, per area as on the home (Kijken: Schijn, Draaiblok; Logica: Patroonraam,
   Reeksen, Raadsel, Logigram; Onthouden: Lichtspoor; Klassiekers: Mahjong): how many right (Mahjong and Logigram: done
