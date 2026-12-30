@@ -2253,7 +2253,8 @@ rounds on a phone mostly measure practice; brain-training claims were sanctioned
 shows only the player's own course over time. Flag `groei`, `'preview'`; cortibo.nl and the store apps unchanged.
 
 - **Where.** Instellingen gets a card **Voortgang** (Uit/Aan, the same switch the games have, `kijken.js setProgress`;
-  Uit forgets, as in the games, but asks once more when Groei holds kept days). Only while it is on, the card shows **Bekijk je groei**, to `/puzzels/groei/`.
+  Uit forgets, as in the games; in both places it asks once more when Groei holds kept days, in the games with the
+  browser's own question). Only while it is on, the card shows **Bekijk je groei**, to `/puzzels/groei/`.
   The page with Voortgang off says so and links back; with the flag off it sends the player home.
 - **What is kept.** `groei.js`: one row per game, level and the device's own calendar day: `[answers, right, timed
   answers, their ms, longest trail]`, at most 400 days per game and level (a year's play is a few kB), one round counting
@@ -2294,7 +2295,8 @@ twice, a Draaiblok series' time, kept days at two levels, Lichtspoor's six level
 
 Review (independent Opus, scale 1–10): round 1 7 (no HIGH; fixed: the day's label overflowing its box and staying on
 touch, Lichtspoor's levels clipped at 360 px, type under 15 px, the words miscounting past 30 days, Uit erasing a year
-without asking, the precache; and the 3 h cap, storage read only for known games, de/es wording, figures hidden whole).
+without asking, the precache; and the 3 h cap, storage read only for known games, de/es wording, figures hidden whole);
+round 2 8 (no HIGH; fixed: the games' own Voortgang switch now asks too before it erases kept days; fr Oui/Non).
 
 ## Focus: only the game while it is played (22 Dec 2026)
 

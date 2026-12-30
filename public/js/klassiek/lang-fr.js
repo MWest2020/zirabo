@@ -1105,8 +1105,8 @@ export default {
   ', laag {z}': ', niveau {z}',
   // ---- end tegelberg ----
   // ---- groei (flag groei, issue #130) ----
-  'Uit': 'Désactivé',
-  'Aan': 'Activé',
+  'Uit': 'Non',
+  'Aan': 'Oui',
   'Bekijk je groei': 'Voir votre évolution',
   'Groei': 'Évolution',
   'Groei · Cortibo': 'Évolution · Cortibo',

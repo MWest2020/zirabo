@@ -263,7 +263,8 @@ test('groei: the words speak of the player\'s own days only: no brain, no IQ, no
 test('groei: offline as every page: the service worker precaches the page and its files, under a new cache name', () => {
   const sw = read('public/sw.js');
   for (const f of ['/puzzels/groei/', '/js/klassiek/groei.js', '/js/klassiek/groei-app.js', '/css/groei.css']) assert.match(sw, new RegExp(`'${f.replace(/\//g, '\\/').replace(/\./g, '\\.')}'`), f);
-  assert.match(sw, /const CACHE = 'honeybomb-v33';/);
+  // a new cache name with Groei's files (v32 was the last without them)
+  assert.doesNotMatch(sw, /const CACHE = 'honeybomb-v(?:[0-9]|[12][0-9]|3[0-2])';/);
 });
 
 test('groei: the page asks nothing of another host and the CSP is unchanged', () => {

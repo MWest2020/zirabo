@@ -321,3 +321,27 @@ test('groei: at 360 px in German every Lichtspoor level can be tapped, a day\'s 
   await expect(rs.locator('.gr-summary')).toContainText('Erster gezeigter Tag');
   await expect(rs.locator('[data-chart="main"] .gr-hit')).toHaveCount(30);
 });
+
+test('groei: a game\'s Voortgang switch asks before it erases kept days; no question when nothing is kept', async ({ page }) => {
+  await keep(page, { groei: { reeksen: { makkelijk: { [daysAgo(1)]: [3, 2, 0, 0, 0] } } } });
+  await page.goto('/klassiek/reeksen/?niveau=makkelijk&nr=e2egr005');
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'true');
+  const asked = [];
+  page.once('dialog', (d) => { asked.push(d.message()); d.dismiss(); });
+  await page.locator('#progressBtn').click();
+  await expect.poll(() => asked.length).toBe(1);
+  expect(asked[0]).toContain('ook je groei');
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).not.toBeNull();
+  page.once('dialog', (d) => d.accept());
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  // nothing kept: on and off at once, no question
+  let more = 0;
+  page.on('dialog', (d) => { more++; d.dismiss(); });
+  await page.locator('#progressBtn').click();
+  await page.locator('#progressBtn').click();
+  await expect(page.locator('#progressBtn')).toHaveAttribute('aria-pressed', 'false');
+  expect(more).toBe(0);
+});

@@ -52,6 +52,12 @@ export function clearProgress() {
   for (const k of PROGRESS_KEYS) savePref(k, undefined); // undefined removes the key
 }
 
+/** True when Groei (groei.js) holds kept days on this device; never with the flag 'groei' off, which writes none. */
+function keptDays() {
+  const h = loadPref(GROEI_KEY, null);
+  return !!h && typeof h === 'object' && Object.keys(h).length > 0;
+}
+
 /** Keeps progress on this device, or stops and forgets it at once (the game's switch and Instellingen › Voortgang). */
 export function setProgress(on) {
   savePref(PROGRESS, on === true);
@@ -73,7 +79,10 @@ export function progressSwitch(btn, onChange = () => {}) {
     onChange(on);
   };
   btn?.addEventListener('click', () => {
-    setProgress(!progressOn());
+    const on = !progressOn();
+    // Groei's kept days (flag 'groei') may be a year of play: turning off here asks once more, as in Instellingen
+    if (!on && keptDays() && !globalThis.confirm?.(msg('Voortgang uitzetten wist alles wat bewaard is, ook je groei. Dit kan niet terug.'))) return;
+    setProgress(on);
     apply();
   });
   apply();
