@@ -2250,7 +2250,7 @@ a held face. The board measures the stage at the layout's own shape (`--aspect`)
 Issue #130, after Mark's mail of 29 Dec 2026 18:29 CET: "Next is linking it to brain growth/age, but what I REALLY like
 is the reference." A brain age or an IQ-like number is not valid for these puzzles (not normed on a population; a few
 rounds on a phone mostly measure practice; brain-training claims were sanctioned in FTC v. Lumos Labs, 2016), so Groei
-shows only the player's own course over time. Flag `groei`, `'preview'`; cortibo.nl and the store apps unchanged.
+shows only the player's own course over time. Flag `groei`, `'on'` since 30 Dec 2026 (Mark, mail 30 Dec 2026: "Groei live"; the store apps with 1.6.0).
 
 - **Where.** Instellingen gets a card **Voortgang** (Uit/Aan, the same switch the games have, `kijken.js setProgress`;
   Uit forgets, as in the games; in both places it asks once more when Groei holds kept days, in the games with the
