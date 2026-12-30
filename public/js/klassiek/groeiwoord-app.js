@@ -3,9 +3,9 @@
 // into a word. Any real word with exactly those letters counts. Hussel, Wis, Hint (one letter in its
 // place). NL and EN ladders, the puzzle's language switch as in Kruiswoord.
 import {
-  makePuzzle, accepts, hintFor, addedLetter, GROEIWOORD_LEVELS, GROEIWOORD_LABELS, GW_LANGS, GW_LEVELS,
+  makePuzzle, accepts, recognisedOnly, hintFor, addedLetter, GROEIWOORD_LEVELS, GROEIWOORD_LABELS, GW_LANGS, GW_LEVELS,
 } from './groeiwoord.js';
-import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref } from './platform.js';
+import { loadProgress, saveProgress, markDone, doneEntry, formatTime, loadPref, savePref, flagOn } from './platform.js';
 import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, loadJson } from './shell.js';
 import { msg, tx, lang, MORE } from './lang.js';
 import { keyLetter } from './letters.js';
@@ -17,7 +17,8 @@ const GAME = 'groeiwoord';
 const st = {
   ctx: null,
   lang: 'nl',
-  list: null,
+  list: null, // every word of the built file (kept progress is checked against this)
+  counts: null, // the list a new guess is checked against
   p: null, // { ladder, rungs: [{ word, key, added, pool }] }
   rung: 1, // the rung being played (0 is the given start word)
   found: [], // the word laid on every finished rung (rung 0: the start word)
@@ -45,6 +46,8 @@ async function boot() {
     status(msg('De woordenlijst kon niet laden. Herlaad de pagina.'));
     return;
   }
+  // flag 'groeiwoord-woorden': only words an ordinary player recognises count
+  st.counts = flagOn(ctx.cfg, 'groeiwoord-woorden', ctx.host) ? recognisedOnly(st.list) : st.list;
   st.p = makePuzzle(st.list, ctx.pick.seed, ctx.level);
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, GROEIWOORD_LABELS);
@@ -221,7 +224,7 @@ function changed() {
   const r = st.p.rungs[st.rung];
   if (!st.laid.includes(-1)) {
     const guess = st.laid.map((k) => st.pool[k]).join('');
-    if (accepts(st.list, r, guess)) {
+    if (accepts(st.counts, r, guess)) {
       st.found.push(guess);
       st.rung += 1;
       $('app').dataset.rung = String(st.rung);

@@ -4,7 +4,7 @@
 // The test makes the same ladder as the page (same list, same seed).
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { makePuzzle, keyOf } from '../../public/js/klassiek/groeiwoord.js';
+import { makePuzzle, keyOf, recognisedOnly } from '../../public/js/klassiek/groeiwoord.js';
 import { withoutFocus } from './flags.mjs';
 
 withoutFocus(test);
@@ -52,7 +52,7 @@ test('groeiwoord: a non-word, Wis, Hussel and a hint; the ladder climbed to the 
   // the letters in alphabetical order: (almost always) no word
   const r1 = p.rungs[1];
   const sorted = r1.key;
-  const isWord = sorted === r1.word || (LIST.nl.accept[r1.key] ?? []).includes(sorted);
+  const isWord = sorted === r1.word || (recognisedOnly(LIST.nl).accept[r1.key] ?? []).includes(sorted);
   if (!isWord) {
     await tapWord(page, sorted);
     await expect(page.locator('.gw-row.now')).toHaveClass(/wrong/);
@@ -100,7 +100,7 @@ test('groeiwoord: another real word with the same letters counts; progress is ke
   let other = null;
   for (let s = 0; s < 3000 && !other; s++) {
     const p = makePuzzle(LIST.nl, `alt${s}`, '4-7');
-    const alt = (LIST.nl.accept[p.rungs[1].key] ?? []).find((w) => w !== p.rungs[1].word);
+    const alt = (recognisedOnly(LIST.nl).accept[p.rungs[1].key] ?? []).find((w) => w !== p.rungs[1].word);
     if (alt) { seed = `alt${s}`; other = alt; }
   }
   test.skip(!other, 'no ladder with a second word on its first rung');
@@ -109,6 +109,29 @@ test('groeiwoord: another real word with the same letters counts; progress is ke
   await expect(page.locator('.gw-row.done')).toHaveCount(2);
   await expect(page.locator('.gw-row.done').nth(1)).toContainText(other.toUpperCase().split('').join(''));
   await page.reload();
+  await expect(page.locator('.gw-row.done')).toHaveCount(2);
+});
+
+test('groeiwoord: an obscure word does not count behind flag groeiwoord-woorden, and does without it', async ({ page }) => {
+  // a seed whose first rung has an obscure word with its letters
+  const known = recognisedOnly(LIST.nl);
+  let seed = null;
+  let obscure = null;
+  for (let s = 0; s < 3000 && !obscure; s++) {
+    const p = makePuzzle(LIST.nl, `obs${s}`, '4-7');
+    const { key, word } = p.rungs[1];
+    const w = (LIST.nl.accept[key] ?? []).find((x) => x !== word && !known.accept[key].includes(x));
+    if (w) { seed = `obs${s}`; obscure = w; }
+  }
+  expect(obscure).toBeTruthy();
+  await open(page, `/klassiek/groeiwoord/?niveau=4-7&nr=${seed}`);
+  await page.keyboard.type(obscure);
+  await expect(page.locator('.gw-row.now')).toHaveClass(/wrong/);
+  await expect(page.locator('#statusText')).toContainText('kennen we niet');
+  await page.addInitScript(() => { window.__zbTestFlags = { ...(window.__zbTestFlags ?? {}), 'groeiwoord-woorden': false }; });
+  await page.reload();
+  await page.locator('#eraseBtn').click();
+  await page.keyboard.type(obscure);
   await expect(page.locator('.gw-row.done')).toHaveCount(2);
 });
 
