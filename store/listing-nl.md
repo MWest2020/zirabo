@@ -9,11 +9,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Drieëntwintig puzzels en spellen in vijf talen. Geen reclame, geen account.
+Zesentwintig puzzels en spellen in vijf talen. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: drieëntwintig rustige puzzels en spellen in één app, in het Nederlands, Engels, Duits, Frans en Spaans (Honeybomb en Logigram in het Nederlands en het Engels).
+Cortibo: zesentwintig rustige puzzels en spellen in één app, in het Nederlands, Engels, Duits, Frans en Spaans (Honeybomb en Logigram in het Nederlands en het Engels).
 
 Woorden. Honeybomb: veeg woorden op de honingraat; elke dag een nieuwe, voor iedereen dezelfde, en hoe
 sneller je ze vindt, hoe meer punten; na afloop zie je welke woorden je vond en miste. Woordzoeker: een
@@ -30,23 +30,30 @@ symbool zie je of het op de goede plek staat, elders in de code zit of er niet i
 hoort bij wat? Zet kruisjes en vinkjes tot elke aanwijzing klopt. Raadsel: echte raadsels met een
 verrassing, kies het goede antwoord en lees daarna waarom. Patroonraam: een raam van negen vakken waarin
 elke rij dezelfde regels volgt (vorm, aantal, draaiing, kleur); kies het vak dat op het vraagteken hoort
-en lees daarna de regels.
+en lees daarna de regels. Reeksen: een rij getallen of figuren; wat komt er hierna? Daarna lees je de
+regel.
 
 Kijken. Schijn: klassieke figuren uit het onderzoek naar waarneming, zoals die van Müller-Lyer, Ponzo en
 Ebbinghaus, in eigen tekeningen; kies welke groter lijkt, of schuif tot ze voor jou gelijk zijn, en zie
 daarna hoe het echt zit. Draaiblok: twee figuren van blokjes; is de tweede dezelfde, alleen gedraaid, of
-gespiegeld? Naar het onderzoek naar mentale rotatie van Shepard en Metzler (1971). In Schijn, Draaiblok en
-Patroonraam staan de klok en je voortgang uit tot je ze aanzet.
+gespiegeld? Naar het onderzoek naar mentale rotatie van Shepard en Metzler (1971).
+
+Onthouden. Lichtspoor: vakjes lichten een voor een op; tik ze na in dezelfde volgorde of achterstevoren.
+Elke keer goed maakt het spoor een vakje langer. Naar de bloktaak van Corsi.
 
 Klassiekers. Schenken: giet de kleuren over tot elke buis één kleur heeft. Verdubbel: schuif de tegels,
 twee gelijke worden er één. Kiezels: vul rijen met groepjes van vier vallende kiezels. Legpuzzel:
 een rustige plaat in 16, 32 of 64 stukjes. Schuifpuzzel: schuif de tegels op hun plek. Beide ook met je
-eigen foto; die blijft op je telefoon.
+eigen foto; die blijft op je telefoon. Mahjong: een berg stenen in lagen, tot 144 stenen; haal steeds twee
+gelijke vrije stenen weg tot de berg leeg is. Elk spel is op te lossen, met hint, ongedaan maken en schudden.
 
 Bordspellen. Dammen: tegen de computer op een bord van 8 × 8, met de internationale regels, op drie
 sterktes. Schaak: tegen de computer met alle regels, op drie sterktes, met wit of zwart.
 Backgammon: tegen de computer met de verdubbelkubus, één partij of een match tot vijf punten, op
 drie sterktes.
+
+In Schijn, Draaiblok, Patroonraam, Reeksen, Lichtspoor en Mahjong staan de klok en je voortgang uit tot je
+ze aanzet.
 
 Tijdens het spelen zie je alleen het spel, ook liggend; de rest zit achter één knop.
 
@@ -64,11 +71,11 @@ Gemaakt door Westerweel Works.
 - App icon: `store/play-icon-512.png`
 - Feature graphic: `store/feature-graphic-1024x500.png` (`node scripts/app-icons.mjs --feature`)
 - Screenshots, Dutch (`node scripts/store-screenshots.mjs` with `npm run dev` running; the app with the
-  full version, every how-to card seen, light, focus on; since 29 Dec 2026 for 1.4.0: Schijn (the answer's
-  reveal with its method), Draaiblok and Patroonraam in slots 3 to 5, Schaak and Kluis moved down, Trapjes,
-  Rekenpuzzel and Groeiwoord out): phone 1080×1920 (the page as on a Galaxy S23, 360×780, on Play's 9:16)
-  `store/screenshots/nl/phone/1-puzzels.png`, `2-honeybomb`, `3-schijn`, `4-draaiblok`, `5-patroonraam`,
-  `6-schaak`, `7-kluis`, `8-legpuzzel`; tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight,
+  full version, every how-to card seen, light, focus on; since 30 Dec 2026 for 1.5.0: Mahjong (the full pile
+  of 144, eight pairs taken), Schijn, Lichtspoor (a trail being tapped back) and Reeksen in slots 3 to 6, Schaak and
+  Legpuzzel close the set; Draaiblok, Patroonraam and Kluis out): phone 1080×1920 (the page as on a Galaxy S23,
+  360×780, on Play's 9:16) `store/screenshots/nl/phone/1-puzzels.png`, `2-honeybomb`, `3-mahjong`, `4-schijn`,
+  `5-lichtspoor`, `6-reeksen`, `7-schaak`, `8-legpuzzel`; tablet 1920×1200 `store/screenshots/nl/tablet/` (the same eight,
   for 7-inch and 10-inch tablets)
 
 ## Store settings
