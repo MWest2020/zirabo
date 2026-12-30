@@ -65,7 +65,10 @@ test('groei: addRound leaves the history alone and makes a new one; nonsense cou
   assert.deepEqual(addRound({}, 'schijn', 'normaal', '2026-12-30', {}), {});
 });
 
-test('groei: one round counts half an hour at most; a timed round needs a time', () => {
+test('groei: one round counts three hours at most (a long Mahjong still counts as long); a timed round needs a time', () => {
+  assert.equal(MAX_ROUND_MS, 3 * 3600 * 1000);
+  const long = addRound({}, 'logigram', '5x5', '2026-12-30', { n: 1, r: 1, timed: 1, ms: 40 * 60 * 1000 });
+  assert.deepEqual(long.logigram['5x5']['2026-12-30'], [1, 1, 1, 40 * 60 * 1000, 0]);
   const h = addRound({}, 'tegelberg', 'moeilijk', '2026-12-30', { n: 1, r: 1, timed: 1, ms: 9 * 3600 * 1000 });
   assert.deepEqual(h.tegelberg.moeilijk['2026-12-30'], [1, 1, 1, MAX_ROUND_MS, 0]);
   assert.deepEqual(addRound({}, 'tegelberg', 'moeilijk', '2026-12-30', { n: 1, timed: 1, ms: -5 }).tegelberg.moeilijk['2026-12-30'], [1, 0, 0, 0, 0]);
@@ -101,6 +104,15 @@ test('groei: cleanHistory keeps only rows this code writes', () => {
     schijn: [1, 2, 3],
   });
   assert.deepEqual(h, { reeksen: { normaal: { '2026-12-30': [2, 1, 1, 5000, 0] } } });
+  // only the games Groei follows and their levels: nothing lands on Object's prototype or as a stray key
+  const evil = cleanHistory(JSON.parse('{"constructor":{"normaal":{"2026-12-30":[1,1,0,0,0]}},"reeksen":{"constructor":{"2026-12-30":[1,1,0,0,0]},"normaal":{"2026-99-99":[1,1,0,0,0],"2026-02-30":[1,1,0,0,0]}},"tegelberg":{"hard":{"2026-12-30":[1,1,0,0,0]}}}'));
+  assert.deepEqual(evil, {});
+  assert.equal(Object.normaal, undefined);
+  assert.equal(Object['2026-12-30'], undefined);
+  assert.deepEqual(addRound({}, 'constructor', 'normaal', '2026-12-30', { n: 1 }), {});
+  assert.deepEqual(addRound({}, 'reeksen', 'constructor', '2026-12-30', { n: 1 }), {});
+  // a kept time is never more than its answers' rounds can hold
+  assert.deepEqual(cleanRow([1, 1, 1, 1e15, 0]), [1, 1, 1, MAX_ROUND_MS, 0]);
 });
 
 test('groei: course gives the last SHOWN_DAYS play days, oldest first, with the share right and the time per timed answer', () => {
@@ -248,6 +260,12 @@ test('groei: the words speak of the player\'s own days only: no brain, no IQ, no
   assert.match(read('public/puzzels/groei/index.html'), /Geen score, geen norm en geen vergelijking met anderen: alleen jij, door de tijd\./);
 });
 
+test('groei: offline as every page: the service worker precaches the page and its files, under a new cache name', () => {
+  const sw = read('public/sw.js');
+  for (const f of ['/puzzels/groei/', '/js/klassiek/groei.js', '/js/klassiek/groei-app.js', '/css/groei.css']) assert.match(sw, new RegExp(`'${f.replace(/\//g, '\\/').replace(/\./g, '\\.')}'`), f);
+  assert.match(sw, /const CACHE = 'honeybomb-v33';/);
+});
+
 test('groei: the page asks nothing of another host and the CSP is unchanged', () => {
   const app = (read('public/js/klassiek/groei-app.js') + read('public/js/klassiek/groei.js')).replace("'http://www.w3.org/2000/svg'", '');
   assert.doesNotMatch(app, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\//);
@@ -260,5 +278,5 @@ test('groei: the page asks nothing of another host and the CSP is unchanged', ()
   const src = read('public/js/klassiek/groei-app.js');
   assert.match(src, /'aria-hidden': 'true', focusable: 'false'/);
   assert.match(src, /h\('summary', \{\}, msg\('Als tabel'\)\)/);
-  assert.match(src, /h\('p', \{ class: 'gr-summary' \}, summary\(info\.kind, pts\)\)/);
+  assert.match(src, /h\('p', \{ class: 'gr-summary' \}, summary\(info\.kind, pts, total\)\)/);
 });

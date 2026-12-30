@@ -12,7 +12,7 @@ import {
 import { countLine } from './devices.js';
 import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, NAMES, gameInLang } from './lang.js';
 import { progressOn, setProgress } from './kijken.js';
-import { GROEI_FLAG } from './groei.js';
+import { GROEI_FLAG, readHistory } from './groei.js';
 
 async function boot() {
   bindSettings();
@@ -53,8 +53,8 @@ async function boot() {
 // ---------- Instellingen › Voortgang (flag 'groei'): the games' one switch, and the way to Groei ----------
 
 /**
- * The card Voortgang: Uit or Aan, the same switch as in the games (kijken.js; off forgets at once), and the link to
- * Groei, shown only while Voortgang is on.
+ * The card Voortgang: Uit or Aan, the same switch as in the games (kijken.js; off forgets), and the link to Groei, shown
+ * only while Voortgang is on. Uit asks once more when Groei holds kept days (a year of them may be there).
  */
 function bindProgress() {
   const card = $('progressCard');
@@ -66,13 +66,30 @@ function bindProgress() {
     for (const b of buttons) b.setAttribute('aria-pressed', String((b.dataset.choice === 'aan') === on));
     $('groeiLink').hidden = !on;
   };
+  const ask = (open) => {
+    $('progressAsk').hidden = !open;
+    if (open) $('progressOffNo').focus({ preventScroll: true });
+  };
   for (const b of buttons) {
     b.addEventListener('click', () => {
       const on = b.dataset.choice === 'aan';
-      if (on !== progressOn()) setProgress(on);
+      if (on === progressOn()) { ask(false); return; }
+      if (!on && Object.keys(readHistory()).length) { ask(true); return; }
+      setProgress(on);
+      ask(false);
       show();
     });
   }
+  $('progressOffYes').addEventListener('click', () => {
+    setProgress(false);
+    ask(false);
+    show();
+    card.querySelector('[data-choice="uit"]').focus({ preventScroll: true });
+  });
+  $('progressOffNo').addEventListener('click', () => {
+    ask(false);
+    card.querySelector('[data-choice="aan"]').focus({ preventScroll: true });
+  });
   show();
 }
 

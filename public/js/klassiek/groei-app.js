@@ -90,15 +90,22 @@ function dayWords(kind, p) {
   return msg('{r} van {all} goed', { r: p.r, all: p.n });
 }
 
-/** The course of the shown days in one or two sentences: the first day and the last, nothing else compared. */
-function summary(kind, pts) {
+/**
+ * The course of the shown days in one or two sentences: the first day and the last, nothing else compared. `total` is
+ * every kept day at this level; past SHOWN_DAYS the words say that the first one is the first shown.
+ */
+function summary(kind, pts, total) {
   const first = pts[0];
   const last = pts[pts.length - 1];
-  const days = msg('{n} {n|speeldag|speeldagen} op dit niveau.', { n: pts.length });
-  const parts = [days];
+  const more = total > pts.length;
+  const parts = [more
+    ? msg('{n} speeldagen op dit niveau; hier de laatste {shown}.', { n: total, shown: pts.length })
+    : msg('{n} {n|speeldag|speeldagen} op dit niveau.', { n: pts.length })];
   if (pts.length === 1) parts.push(msg('{day}: {what}.', { day: dayLabel(first.day, 'long'), what: dayWords(kind, first) }));
   else {
-    parts.push(msg('Eerste dag ({day}): {what}.', { day: dayLabel(first.day, 'long'), what: dayWords(kind, first) }));
+    parts.push(more
+      ? msg('Eerste getoonde dag ({day}): {what}.', { day: dayLabel(first.day, 'long'), what: dayWords(kind, first) })
+      : msg('Eerste dag ({day}): {what}.', { day: dayLabel(first.day, 'long'), what: dayWords(kind, first) }));
     parts.push(msg('Laatste dag ({day}): {what}.', { day: dayLabel(last.day, 'long'), what: dayWords(kind, last) }));
   }
   const timed = pts.filter((p) => p.msPer !== null);
@@ -118,8 +125,8 @@ const svg = (tag, attrs = {}) => {
   return n;
 };
 
-const H = 132; // the chart's height in px
-const PAD = { top: 10, right: 6, bottom: 24, left: 44 };
+const H = 136; // the chart's height in px
+const PAD = { top: 10, right: 6, bottom: 26, left: 52 };
 
 /** A bar from the baseline up, its top corners rounded (4 px), its foot square on the baseline. */
 function barPath(x, w, y, base) {
@@ -180,7 +187,9 @@ function chart(box, { values, top, ticks, mode, days, tip }) {
   const tipEl = h('p', { class: 'gr-tip', 'aria-hidden': 'true', hidden: '' });
   const hl = svg('rect', { class: 'gr-hl', x: 0, y: PAD.top, width: slot, height: base - PAD.top, visibility: 'hidden' });
   s.insertBefore(hl, s.firstChild);
+  let shown = -1;
   const show = (i) => {
+    shown = i;
     hl.setAttribute('x', PAD.left + slot * i);
     hl.setAttribute('visibility', 'visible');
     tipEl.textContent = `${dayLabel(days[i])} · ${tip(i)}`;
@@ -188,13 +197,15 @@ function chart(box, { values, top, ticks, mode, days, tip }) {
     const left = Math.min(Math.max(cx(i) - tipEl.offsetWidth / 2, 0), W - tipEl.offsetWidth);
     tipEl.style.left = `${left}px`;
   };
-  const hide = () => { hl.setAttribute('visibility', 'hidden'); tipEl.hidden = true; };
+  const hide = () => { shown = -1; hl.setAttribute('visibility', 'hidden'); tipEl.hidden = true; };
   values.forEach((v, i) => {
     const hit = svg('rect', { class: 'gr-hit', x: PAD.left + slot * i, y: 0, width: slot, height: H });
-    hit.addEventListener('pointerenter', () => show(i));
-    hit.addEventListener('pointerdown', () => show(i));
+    hit.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+    // a tap shows the day; the same day tapped again, or a tap anywhere else (boot), hides it
+    hit.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && shown === i) hide(); else show(i); });
     s.append(hit);
   });
+  box.zbHide = hide;
   s.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
   box.replaceChildren(s, tipEl);
 }
@@ -230,6 +241,10 @@ async function boot() {
   // a turned phone or a resized window draws the charts at their new width
   let t = 0;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(redraw, 150); });
+  // a tap outside a chart hides its day label
+  document.addEventListener('pointerdown', (e) => {
+    for (const box of document.querySelectorAll('.gr-plot')) if (!box.contains(e.target)) box.zbHide?.();
+  });
   // back from a game (the browser's back, or another tab): the latest days
   window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
   $('app').dataset.ready = 'true';
@@ -287,15 +302,16 @@ function gameCard(game) {
       card.append(group);
     } else card.append(h('p', { class: 'gr-level' }, `${msg('Niveau')}: ${levelName(level)}`));
     const pts = course(st.hist, game, level);
-    card.append(h('p', { class: 'gr-summary' }, summary(info.kind, pts)));
-    const shownNote = played.find((p) => p.level === level).days > SHOWN_DAYS ? msg('De laatste {n} speeldagen.', { n: SHOWN_DAYS }) : '';
-    card.append(h('figure', { class: 'gr-fig' },
+    const total = played.find((p) => p.level === level).days;
+    card.append(h('p', { class: 'gr-summary' }, summary(info.kind, pts, total)));
+    const shownNote = total > SHOWN_DAYS ? msg('De laatste {n} speeldagen.', { n: SHOWN_DAYS }) : '';
+    card.append(h('figure', { class: 'gr-fig', 'aria-hidden': 'true' },
       h('figcaption', {}, info.kind === 'span' ? msg('Langste spoor per speeldag') : info.kind === 'solve' ? msg('Zonder hulp opgelost, per speeldag') : msg('Goed per speeldag'), shownNote ? ` · ${shownNote}` : ''),
       h('div', { class: 'gr-plot', 'data-chart': 'main' })));
     if (info.kind !== 'span') {
       const timed = pts.some((p) => p.msPer !== null);
       card.append(timed
-        ? h('figure', { class: 'gr-fig' }, h('figcaption', {}, info.kind === 'solve' ? msg('Tijd per puzzel, alleen met de klok aan') : msg('Tijd per antwoord, alleen met de klok aan')), h('div', { class: 'gr-plot', 'data-chart': 'time' }))
+        ? h('figure', { class: 'gr-fig', 'aria-hidden': 'true' }, h('figcaption', {}, info.kind === 'solve' ? msg('Tijd per puzzel, alleen met de klok aan') : msg('Tijd per antwoord, alleen met de klok aan')), h('div', { class: 'gr-plot', 'data-chart': 'time' }))
         : h('p', { class: 'gr-note' }, msg('Nog geen tijd: die telt alleen met de klok aan.')));
     }
     card.append(table(info.kind, pts));

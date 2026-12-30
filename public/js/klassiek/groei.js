@@ -6,14 +6,18 @@
 //
 // The flag decides two things: whether the games write these rows (useGroei, set by shell.js startPage) and whether
 // the view and its card in Instellingen show. With the flag off nothing here stores anything.
-import { loadPref, savePref } from './platform.js';
+import { loadPref, savePref, isDate } from './platform.js';
 import { progressOn, GROEI_KEY } from './kijken.js';
 
 export const GROEI_FLAG = 'groei';
 /** The most days kept per game and level (the oldest go first): a year and a bit, a few kB at most. */
 export const MAX_DAYS = 400;
-/** One round counts at most half an hour (a phone left on a puzzle overnight does not make a day slow). */
-export const MAX_ROUND_MS = 30 * 60 * 1000;
+/**
+ * One round counts three hours at most: the games' clocks already rest while the page is hidden, so this only keeps a
+ * clock left running in view (a laptop left open overnight) from turning a day into nonsense; a long Logigram 5 × 5 or
+ * Mahjong Moeilijk still counts as long as it took.
+ */
+export const MAX_ROUND_MS = 3 * 3600 * 1000;
 /** The play days a chart shows. */
 export const SHOWN_DAYS = 30;
 
@@ -61,8 +65,10 @@ export function dayOf(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const ID = /^[a-z0-9:-]{1,40}$/;
+/** A real calendar day YYYY-MM-DD. */
+const isDay = (d) => typeof d === 'string' && isDate(d);
+/** A game Groei follows, and one of its levels (nothing else is ever kept or read, not even `constructor`). */
+const known = (game, level) => Object.hasOwn(GAMES, game) && (level === undefined || GAMES[game].levels.includes(level));
 const count = (v) => {
   const x = Number(v);
   return Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
@@ -74,7 +80,7 @@ export function cleanRow(row) {
   const n = count(row[0]);
   const r = Math.min(count(row[1]), n);
   const tn = count(row[2]);
-  const tms = tn ? count(row[3]) : 0;
+  const tms = tn ? Math.min(count(row[3]), tn * MAX_ROUND_MS) : 0;
   const best = count(row[4]);
   if (!n && !tn && !best) return null;
   return [n, r, tn, tms, best];
@@ -85,11 +91,11 @@ export function cleanHistory(h) {
   const out = {};
   if (!h || typeof h !== 'object' || Array.isArray(h)) return out;
   for (const [game, levels] of Object.entries(h)) {
-    if (!ID.test(game) || !levels || typeof levels !== 'object' || Array.isArray(levels)) continue;
+    if (!known(game) || !levels || typeof levels !== 'object' || Array.isArray(levels)) continue;
     for (const [level, days] of Object.entries(levels)) {
-      if (!ID.test(level) || !days || typeof days !== 'object' || Array.isArray(days)) continue;
+      if (!known(game, level) || !days || typeof days !== 'object' || Array.isArray(days)) continue;
       for (const [day, row] of Object.entries(days)) {
-        const clean = DAY.test(day) ? cleanRow(row) : null;
+        const clean = isDay(day) ? cleanRow(row) : null;
         if (!clean) continue;
         ((out[game] ??= {})[level] ??= {})[day] = clean;
       }
@@ -106,7 +112,7 @@ export function cleanHistory(h) {
  * The oldest days of that game and level go once there are more than MAX_DAYS.
  */
 export function addRound(h, game, level, day, { n = 0, r = 0, timed = 0, ms = 0, best = 0 } = {}) {
-  if (!ID.test(game) || !ID.test(level) || !DAY.test(day)) return h;
+  if (!known(game, level) || !isDay(day)) return h;
   const answers = count(n);
   const right = Math.min(count(r), answers);
   const tn = Number.isFinite(Number(ms)) && Number(ms) >= 0 ? count(timed) : 0;

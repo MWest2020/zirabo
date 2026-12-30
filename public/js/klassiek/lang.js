@@ -1197,7 +1197,6 @@ export const EN = {
   // ---- groei (flag groei, issue #130) ----
   'Uit': 'Off',
   'Aan': 'On',
-  'Alleen op dit toestel, nooit verstuurd. Uit wist meteen wat er bewaard is.': 'On this device only, never sent. Off clears what was kept at once.',
   'Bekijk je groei': 'See your growth',
   'Groei': 'Growth',
   'Groei · Cortibo': 'Growth · Cortibo',
@@ -1243,6 +1242,11 @@ export const EN = {
   'Tijd per puzzel, alleen met de klok aan': 'Time per puzzle, only with the clock on',
   'Tijd per puzzel': 'Time per puzzle',
   '{t} per puzzel': '{t} per puzzle',
+  'Alleen op dit toestel, nooit verstuurd. Uit wist wat er bewaard is.': 'On this device only, never sent. Off clears what was kept.',
+  'Voortgang uitzetten wist alles wat bewaard is, ook je groei. Dit kan niet terug.': 'Turning Progress off clears everything that was kept, your growth too. This cannot be undone.',
+  'Zet uit en wis': 'Turn off and clear',
+  '{n} speeldagen op dit niveau; hier de laatste {shown}.': '{n} days played at this level; here the last {shown}.',
+  'Eerste getoonde dag ({day}): {what}.': 'First day shown ({day}): {what}.',
   // ---- end groei ----
 };
 

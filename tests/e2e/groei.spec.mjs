@@ -5,6 +5,7 @@
 // English; no request to another host.
 import { test, expect } from '@playwright/test';
 import { makePuzzle } from '../../public/js/klassiek/reeksen.js';
+import { makeSeries } from '../../public/js/klassiek/draaiblok.js';
 import { withoutFocus } from './flags.mjs';
 
 withoutFocus(test);
@@ -43,9 +44,16 @@ test('groei: Instellingen › Voortgang: off by default, Aan shows the way to Gr
   await expect(page.locator('#groeiLink')).toBeVisible();
   expect(await page.evaluate((k) => localStorage.getItem(k), `${P}kijken:voortgang`)).toBe('true');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ reeksen: { normaal: { '2026-12-30': [1, 1, 0, 0, 0] } } })]);
+  // with kept days, Uit asks once more (the next test); here it is confirmed
   await card.locator('[data-choice="uit"]').click();
+  await page.locator('#progressOffYes').click();
   await expect(page.locator('#groeiLink')).toBeHidden();
   expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+  // nothing kept: Uit and Aan switch at once
+  await card.locator('[data-choice="aan"]').click();
+  await card.locator('[data-choice="uit"]').click();
+  await expect(page.locator('#progressAsk')).toBeHidden();
+  await expect(card.locator('[data-choice="uit"]')).toHaveAttribute('aria-pressed', 'true');
   await card.locator('[data-choice="aan"]').click();
   await page.locator('#groeiLink a').click();
   await expect(page).toHaveURL(/\/puzzels\/groei\/$/);
@@ -229,4 +237,87 @@ test('groei: German, French and Spanish: every word translated, nothing wider th
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(wide, `${l}: wider than the phone`).toBeLessThanOrEqual(0);
   }
+});
+
+test('groei: a reload after an answer counts nothing twice; a Draaiblok series with the clock on gives its time once', async ({ page }) => {
+  await keep(page, { clock: ['draaiblok'] });
+  const seed = 'e2egr003';
+  const p = makePuzzle(seed, 'makkelijk');
+  await page.goto(`/klassiek/reeksen/?niveau=makkelijk&nr=${seed}`);
+  await page.locator(`.rs-opt[data-i="${p.answerIndex}"]`).click();
+  await page.locator('#pickBtn').click();
+  await expect(page.locator('#verdict')).toHaveText('Goed!');
+  const before = await page.evaluate((k) => localStorage.getItem(k), KEY);
+  await page.reload();
+  await expect(page.locator('#verdict')).toHaveText('Goed!');
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(before);
+  // Draaiblok: six answers, the series' time once, not again after a reload
+  const series = makeSeries('e2egr004', 'makkelijk');
+  await page.goto('/klassiek/draaiblok/?niveau=makkelijk&nr=e2egr004');
+  for (let i = 0; i < 6; i++) {
+    await page.locator(series[i].answer === 'same' ? '#sameBtn' : '#mirrorBtn').click();
+    if (i < 5) { await expect(page.locator('#nextBtn')).toBeVisible(); await page.locator('#nextBtn').click(); }
+  }
+  const rows = async () => Object.values(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY)).draaiblok.makkelijk)[0];
+  const row = await rows();
+  expect(row.slice(0, 3)).toEqual([6, 6, 6]);
+  expect(row[3]).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await page.waitForTimeout(300);
+  expect(await rows()).toEqual(row);
+});
+
+test('groei: Instellingen › Uit asks once more when Groei holds days; Annuleren keeps them', async ({ page }) => {
+  await keep(page, { groei: { reeksen: { makkelijk: { [daysAgo(1)]: [3, 2, 0, 0, 0] } } } });
+  await page.goto('/puzzels/instellingen/');
+  const card = page.locator('#progressCard');
+  await expect(card.locator('[data-choice="aan"]')).toHaveAttribute('aria-pressed', 'true');
+  await card.locator('[data-choice="uit"]').click();
+  await expect(page.locator('#progressAsk')).toBeVisible();
+  await expect(page.locator('#progressOffNo')).toBeFocused();
+  await page.locator('#progressOffNo').click();
+  await expect(page.locator('#progressAsk')).toBeHidden();
+  await expect(card.locator('[data-choice="aan"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).not.toBeNull();
+  await card.locator('[data-choice="uit"]').click();
+  await page.locator('#progressOffYes').click();
+  await expect(card.locator('[data-choice="uit"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#groeiLink')).toBeHidden();
+  expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+});
+
+test('groei: at 360 px in German every Lichtspoor level can be tapped, a day\'s label stays on its dark box, more than 30 days say so', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const lv = {};
+  for (const l of ['makkelijk', 'normaal', 'moeilijk', 'makkelijk:achteruit', 'normaal:achteruit', 'moeilijk:achteruit']) lv[l] = { [daysAgo(3)]: [5, 3, 0, 0, 4], [daysAgo(1)]: [6, 3, 0, 0, 5] };
+  const many = {};
+  for (let d = 40; d >= 1; d--) many[daysAgo(d)] = [4, d % 4, 0, 0, 0];
+  await keep(page, { groei: { lichtspoor: lv, reeksen: { makkelijk: many } } });
+  await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:pref:taal', '"de"'));
+  await page.goto('/puzzels/groei/');
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  const ls = page.locator('.gr-game[data-game="lichtspoor"]');
+  const box = await ls.boundingBox();
+  const buttons = ls.locator('.gr-levels button');
+  await expect(buttons).toHaveCount(6);
+  for (const b of await buttons.all()) {
+    const r = await b.boundingBox();
+    expect(r.x).toBeGreaterThanOrEqual(box.x);
+    expect(r.x + r.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+  }
+  // a tap shows the day's label inside the card, on its own box; a second tap hides it
+  const hit = ls.locator('[data-chart="main"] .gr-hit').last();
+  await hit.dispatchEvent('pointerdown', { pointerType: 'touch' });
+  const tip = ls.locator('[data-chart="main"] .gr-tip');
+  await expect(tip).toBeVisible();
+  const fits = await tip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth && el.getBoundingClientRect().left >= 0);
+  expect(fits).toBe(true);
+  await hit.dispatchEvent('pointerdown', { pointerType: 'touch' });
+  await expect(tip).toBeHidden();
+  // 40 kept days: the words count them all and say the chart shows the last 30
+  const rs = page.locator('.gr-game[data-game="reeksen"]');
+  await expect(rs.locator('.gr-summary')).toContainText('40 Tage mit Spiel auf diesem Level; hier die letzten 30.');
+  await expect(rs.locator('.gr-summary')).toContainText('Erster gezeigter Tag');
+  await expect(rs.locator('[data-chart="main"] .gr-hit')).toHaveCount(30);
 });

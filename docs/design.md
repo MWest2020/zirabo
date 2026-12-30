@@ -2253,11 +2253,12 @@ rounds on a phone mostly measure practice; brain-training claims were sanctioned
 shows only the player's own course over time. Flag `groei`, `'preview'`; cortibo.nl and the store apps unchanged.
 
 - **Where.** Instellingen gets a card **Voortgang** (Uit/Aan, the same switch the games have, `kijken.js setProgress`;
-  Uit forgets at once, as in the games). Only while it is on, the card shows **Bekijk je groei**, to `/puzzels/groei/`.
+  Uit forgets, as in the games, but asks once more when Groei holds kept days). Only while it is on, the card shows **Bekijk je groei**, to `/puzzels/groei/`.
   The page with Voortgang off says so and links back; with the flag off it sends the player home.
 - **What is kept.** `groei.js`: one row per game, level and the device's own calendar day: `[answers, right, timed
   answers, their ms, longest trail]`, at most 400 days per game and level (a year's play is a few kB), one round counting
-  half an hour at most. Written only when the flag is on (`useGroei`, set by `shell.js startPage`) and Voortgang is on;
+  three hours at most (the clocks already rest while the page is hidden). Only the games and levels Groei follows are
+  read back, so nothing in storage can land anywhere else. Written only when the flag is on (`useGroei`, set by `shell.js startPage`) and Voortgang is on;
   its key is one of Voortgang's keys, so Voortgang off, "Wis mijn voortgang" and `clearProgress` forget it with the
   tallies. Nothing older is converted: the existing tallies have no dates, so Groei starts on the day it is switched on.
 - **Which games, which measure.** The games with a right or wrong per round: Schijn (Kies), Draaiblok, Patroonraam,
@@ -2267,7 +2268,8 @@ shows only the player's own course over time. Flag `groei`, `'preview'`; cortibo
   games keep no course: they have no right or wrong per round.
 - **How fast.** Only rounds played with the clock on (the player's own switch; Raadsel and Logigram always show their
   clock). Schijn and Draaiblok time the whole series of six, so their time per answer is the series' time over its
-  answers; Mahjong and Logigram read "per puzzel".
+  answers (reveals included, as on their end card); Mahjong and Logigram read "per puzzel". The clock counts as on when
+  it is on at the end of the round, as the end card's "Tijd".
 - **The view.** Per area in the home's order, per game a card in the game's own colour: the level switch (only levels
   played; the last played first), one or two sentences in words (the first and the last day, the text equivalent), a
   bar chart of the share right per play day (thin bars, rounded tops, the baseline and two quiet grid lines; a day with
@@ -2281,12 +2283,18 @@ shows only the player's own course over time. Flag `groei`, `'preview'`; cortibo
   puzzel."). The unit test looks for such words in every line of the page in Dutch and English.
 - **Wis mijn voortgang.** A button that asks once more ("Alles wissen? Dit kan niet terug.") and then forgets every
   tally, the longest trails, Schijn's settings and Groei's days; Voortgang stays on.
-- Nothing is sent, no new request, no new host; the CSP is unchanged. Five languages (`lang.js`, `lang-de|fr|es.js`).
+- Nothing is sent, no new request, no new host; the CSP is unchanged. The page and its files are precached for offline
+  use (`sw.js`, cache `honeybomb-v33`). Five languages (`lang.js`, `lang-de|fr|es.js`).
 
 Tests: `tests/unit/groei.test.mjs` (the rows, cleaning, pruning, the cap, the course, levels, the flag and the switch,
-the method lines against the games' own, the words, no request) and `tests/e2e/groei.spec.mjs` (Instellingen, the page
-off and on, a Reeksen answer with the clock on end to end, kept days at two levels, Lichtspoor and Mahjong, the wipe, the
-flag off as on cortibo.nl, English, German, French and Spanish at 360 px).
+the method lines against the games' own, the words, the precache, no request) and `tests/e2e/groei.spec.mjs` (Instellingen
+and its Uit question, the page off and on, a Reeksen answer with the clock on end to end, a reload that counts nothing
+twice, a Draaiblok series' time, kept days at two levels, Lichtspoor's six levels and a day's label at 360 px, more than
+30 days, Mahjong, the wipe, the flag off as on cortibo.nl, English, German, French and Spanish at 360 px).
+
+Review (independent Opus, scale 1–10): round 1 7 (no HIGH; fixed: the day's label overflowing its box and staying on
+touch, Lichtspoor's levels clipped at 360 px, type under 15 px, the words miscounting past 30 days, Uit erasing a year
+without asking, the precache; and the 3 h cap, storage read only for known games, de/es wording, figures hidden whole).
 
 ## Focus: only the game while it is played (22 Dec 2026)
 

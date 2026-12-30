@@ -1105,9 +1105,8 @@ export default {
   ', laag {z}': ', niveau {z}',
   // ---- end tegelberg ----
   // ---- groei (flag groei, issue #130) ----
-  'Uit': 'Désactivée',
-  'Aan': 'Activée',
-  'Alleen op dit toestel, nooit verstuurd. Uit wist meteen wat er bewaard is.': 'Sur cet appareil seulement, jamais envoyée. Désactivée, elle efface aussitôt ce qui était gardé.',
+  'Uit': 'Désactivé',
+  'Aan': 'Activé',
   'Bekijk je groei': 'Voir votre évolution',
   'Groei': 'Évolution',
   'Groei · Cortibo': 'Évolution · Cortibo',
@@ -1153,6 +1152,11 @@ export default {
   'Tijd per puzzel, alleen met de klok aan': 'Temps par partie, seulement avec le chrono',
   'Tijd per puzzel': 'Temps par partie',
   '{t} per puzzel': '{t} par partie',
+  'Alleen op dit toestel, nooit verstuurd. Uit wist wat er bewaard is.': 'Sur cet appareil seulement, jamais envoyée. Désactivée, elle efface ce qui était gardé.',
+  'Voortgang uitzetten wist alles wat bewaard is, ook je groei. Dit kan niet terug.': 'Désactiver la progression efface tout ce qui était gardé, votre évolution aussi. Impossible de revenir en arrière.',
+  'Zet uit en wis': 'Désactiver et effacer',
+  '{n} speeldagen op dit niveau; hier de laatste {shown}.': '{n} jours de jeu à ce niveau ; ici les {shown} derniers.',
+  'Eerste getoonde dag ({day}): {what}.': 'Premier jour affiché ({day}) : {what}.',
   // ---- end groei ----
 };
 

@@ -50,7 +50,14 @@
           <button type="button" data-choice="uit" aria-pressed="true">Uit</button>
           <button type="button" data-choice="aan" aria-pressed="false">Aan</button>
         </div>
-        <p id="progressNote">Alleen op dit toestel, nooit verstuurd. Uit wist meteen wat er bewaard is.</p>
+        <p id="progressNote">Alleen op dit toestel, nooit verstuurd. Uit wist wat er bewaard is.</p>
+        <div id="progressAsk" hidden>
+          <p id="progressQuestion">Voortgang uitzetten wist alles wat bewaard is, ook je groei. Dit kan niet terug.</p>
+          <div class="kl-actions" role="group" aria-labelledby="progressQuestion">
+            <button type="button" class="kl-btn kl-primary" id="progressOffYes">Zet uit en wis</button>
+            <button type="button" class="kl-btn" id="progressOffNo">Annuleren</button>
+          </div>
+        </div>
         <p id="groeiLink" hidden><a class="kl-btn kl-primary" href="/puzzels/groei/">Bekijk je groei</a></p>
       </section>
 

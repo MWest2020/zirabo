@@ -4,10 +4,11 @@
 // Never touched: the share pages and images (/r/, /og/, made per result) and Cloudflare's own
 // paths (/cdn-cgi/, e.g. the Access login). Only plain 200 answers from this site are cached, never
 // a redirect (an expired Access session) or an HTML page in place of a script or data file.
-const CACHE = 'honeybomb-v32';
+const CACHE = 'honeybomb-v33';
 const PRECACHE = [
   '/puzzels/',
   '/puzzels/instellingen/',
+  '/puzzels/groei/',
   '/klassiek/woordzoeker/',
   '/klassiek/sudoku/',
   '/klassiek/sterren/',
@@ -49,6 +50,7 @@ const PRECACHE = [
   '/css/fonts.css',
   '/css/zirabo.css',
   '/css/klassiek.css',
+  '/css/groei.css',
   '/css/kiss.css',
   '/css/schijn.css',
   '/css/patroonraam.css',
@@ -109,6 +111,8 @@ const PRECACHE = [
   '/js/klassiek/raadsel-data.js',
   '/js/klassiek/raadsel-app.js',
   '/js/klassiek/kijken.js',
+  '/js/klassiek/groei.js',
+  '/js/klassiek/groei-app.js',
   '/js/klassiek/schijn.js',
   '/js/klassiek/schijn-app.js',
   '/js/klassiek/patroonraam.js',
