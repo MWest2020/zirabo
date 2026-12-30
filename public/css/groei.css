@@ -49,7 +49,7 @@
 .gr-scroll { overflow-x: auto; }
 .gr-table table { width: 100%; border-collapse: collapse; font-size: var(--z-text-s); font-variant-numeric: tabular-nums; }
 .gr-table th, .gr-table td { padding: 6px 8px; border-bottom: 1px solid var(--z-line); text-align: left; white-space: nowrap; }
-.gr-table thead th { color: var(--z-ink-soft); font-size: var(--z-text-s); }
+.gr-table thead th { color: var(--z-ink-soft); font-size: var(--z-text-s); white-space: normal; vertical-align: bottom; }
 .gr-table tbody th { font-weight: 500; }
 
 .gr-actions { margin-top: 0; }
