@@ -1056,9 +1056,9 @@ export default {
   'Hint: kijk naar de stappen ertussen.': 'Pista: fíjate en los pasos entre ellos.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Pista: fíjate en la flecha y en los puntos, cada uno por separado.',
   // ---- tegelberg ----
-  'Tegelberg': 'Cima de fichas',
-  'Tegelberg · Cortibo': 'Cima de fichas · Cortibo',
-  'Tegelberg heeft JavaScript nodig.': 'Cima de fichas necesita JavaScript.',
+  'Mahjong': 'Mahjong',
+  'Mahjong · Cortibo': 'Mahjong · Cortibo',
+  'Mahjong heeft JavaScript nodig.': 'Mahjong necesita JavaScript.',
   'Een berg stenen in lagen: haal steeds twee gelijke vrije stenen weg tot de berg leeg is.': 'Un montón de fichas en capas: ve quitando dos fichas libres iguales hasta vaciar el montón.',
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'El montón de fichas. Solo puedes elegir fichas libres; las flechas van a la siguiente ficha libre.',
   'Schud': 'Mezclar',
@@ -1075,6 +1075,7 @@ export default {
   'zon': 'sol',
   'blad': 'hoja',
   'raam': 'marco',
+  'maan': 'luna',
   'Die steen ligt nog vast: er ligt iets op, of hij zit links en rechts klem.': 'Esa ficha sigue bloqueada: tiene algo encima o está encerrada a izquierda y derecha.',
   'Die twee zijn niet gelijk. Nu gekozen: {face}.': 'Esas dos no son iguales. Elegida ahora: {face}.',
   'Gekozen: {face}.': 'Elegida: {face}.',
@@ -1100,7 +1101,7 @@ export default {
   'Poort': 'Puerta',
   'Muur': 'Muro',
   'Piramide': 'Pirámide',
-  'Kasteel': 'Castillo',
+  'Krater': 'Cráter',
   ', laag {z}': ', capa {z}',
   // ---- end tegelberg ----
 };

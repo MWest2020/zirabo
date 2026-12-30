@@ -58,6 +58,8 @@ function faceName(f) {
   if (f === 'ww') return msg('pijl naar het westen');
   if (f === 'dz') return msg('zon');
   if (f === 'db') return msg('blad');
+  if (f === 'dm') return msg('maan');
+  if (f === 'ds') return msg('ster');
   return msg('raam');
 }
 

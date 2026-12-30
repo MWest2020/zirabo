@@ -1,10 +1,10 @@
-// Tegelberg (flag 'tegelberg'): layouts, the free rule, deals solvable by construction (checked here with a free
+// Mahjong (page and flag 'tegelberg'): layouts, the free rule, deals solvable by construction (checked here with a free
 // rule of this file's own), Makkelijk that can never get stuck, Schud that always leaves a solvable pile, hints.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   TB_LEVELS, LAYOUTS, FACES, COPIES, places, geometry, isFree, freeTiles, freePairs, deal, reshuffle, shuffleState, solve, hint,
-  validOn, validFaces, layoutById, TRIES, randomWins,
+  validOn, validFaces, layoutById, TRIES, randomWins, layersOf,
 } from '../../public/js/klassiek/tegelberg.js';
 import { faceSvg } from '../../public/js/klassiek/tegelberg-faces.js';
 import { makeRng } from '../../public/js/klassiek/rng.js';
@@ -98,10 +98,15 @@ test('layouts: three per level, whole tiles only, every tile resting fully on ti
       }
     }
   }
-  // the levels grow
+  // the levels grow (Mark, mail 29 Dec 2026: more tiles): Makkelijk 72 (every face once), Normaal over a hundred,
+  // Moeilijk the full pile of 144 (every face four times); each a multiple of four at Normaal and Moeilijk
   const size = (lv) => LAYOUTS[lv].map((l) => places(l).length);
-  assert.ok(Math.max(...size('makkelijk')) < Math.min(...size('normaal')));
+  assert.deepEqual(size('makkelijk'), [72, 72, 72]);
+  assert.ok(Math.min(...size('normaal')) >= 100 && size('normaal').every((n) => n % 4 === 0), `normaal ${size('normaal')}`);
+  assert.deepEqual(size('moeilijk'), [144, 144, 144]);
   assert.ok(Math.max(...size('normaal')) < Math.min(...size('moeilijk')));
+  // a height map and its layers say the same
+  for (const lv of TB_LEVELS) for (const l of LAYOUTS[lv]) assert.deepEqual(l.layers, layersOf(l.heights), l.id);
 });
 
 test('the free rule: nothing on top, and the left or the right side open', () => {
@@ -144,7 +149,9 @@ for (const lv of TB_LEVELS) {
       for (const f of d.faces) counts.set(f, (counts.get(f) ?? 0) + 1);
       const cs = [...counts.values()];
       if (COPIES[lv] === 2) assert.ok(cs.every((c) => c === 2), `${lv} t${s}: one pair per face`);
-      else assert.ok(cs.filter((c) => c !== 4).length <= 1 && cs.every((c) => c === 4 || c === 2), `${lv} t${s}: four of a face`);
+      else assert.ok(cs.every((c) => c === 4), `${lv} t${s}: four of a face`);
+      // Moeilijk is the full pile: every face, four times
+      if (lv === 'moeilijk') assert.equal(counts.size, FACES.length, `moeilijk t${s}: all ${FACES.length} faces`);
     }
     assert.equal(layouts.size, LAYOUTS[lv].length, `${lv}: every layout dealt`);
   });
@@ -163,7 +170,7 @@ test('the same seed deals the same pile; another seed another', () => {
     assert.deepEqual(again.faces, d.faces);
     assert.equal(again.k, d.k);
   }
-  assert.equal(deal('x', 'moeilijk', 'kasteel').layout.id, 'kasteel');
+  assert.equal(deal('x', 'moeilijk', 'krater').layout.id, 'krater');
 });
 
 test('the levels play apart: Moeilijk keeps the hardest of six deals, Normaal of two; random play wins less often', () => {
@@ -271,11 +278,11 @@ test('kept games are checked: validOn and validFaces', () => {
   assert.ok(!validFaces(['zz', 'zz', 'wn', 'wn'], 4));
 });
 
-test('the faces: 34, each its own drawing, no text but the numerals, no ids or styles in the drawings', () => {
-  assert.equal(FACES.length, 34);
-  assert.equal(new Set(FACES).size, 34);
+test('the faces: 36, each its own drawing, no text but the numerals, no ids or styles in the drawings', () => {
+  assert.equal(FACES.length, 36);
+  assert.equal(new Set(FACES).size, 36);
   const svgs = FACES.map(faceSvg);
-  assert.equal(new Set(svgs).size, 34);
+  assert.equal(new Set(svgs).size, 36);
   FACES.forEach((f, i) => {
     assert.ok(!/\bid=|style=|url\(/.test(svgs[i]), f);
     if (f[0] === 'c') assert.match(svgs[i], new RegExp(`>${f[1]}</text>`));

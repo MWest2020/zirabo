@@ -1,4 +1,11 @@
-# Tegelberg: the tile-matching patience (29 Dec 2026)
+# Mahjong (first called Tegelberg): the tile-matching patience (29 Dec 2026)
+
+**Update, Mark's mail of 29 Dec 2026 (23:30–23:53 CET):** "Noem mahjong gewoon Mahjong aub ... Maar mahjong voor
+Cortibo moet meer tiles zijn? Mag beide live." So the game is shown as **Mahjong** in all five languages (tile,
+title, how-to, store texts); the id, the flag, the page path `/klassiek/tegelberg/` and the saved keys stay
+`tegelberg` (as Verdubbel kept `tweeling`). And the piles grew: Makkelijk 72 tiles, Normaal 104 to 120, Moeilijk the
+full pile of **144**, every one of 36 faces four times, as in the classic patience. The sections below describe the
+game as it is now.
 
 Mark asked three times (17 Dec in the queue, 21 Dec, and in chat on 29 Dec 2026: "volgens mij had ik het al een
 keer gevraagd, maar mahjong voor cortibo?"). The design round of 22 Dec dropped the classic game as "too close to an
@@ -24,15 +31,20 @@ a perception test).
 
 | | Tiles | Layers | Faces | Layouts |
 |---|---|---|---|---|
-| Makkelijk (free, endless) | 44–46 | 3 | each face **once** (one pair) | Heuvel, Brug, Bloem |
-| Normaal (full version) | 62–84 | 2–4 | four of a face; the harder of two deals | Golf, Toren, Poort |
-| Moeilijk (full version) | 106–124 | 3–4 | four of a face; the hardest of six deals | Muur, Piramide, Kasteel |
+| Makkelijk (free, endless) | 72 | 2–3 | each of the 36 faces **once** (one pair) | Heuvel, Brug, Bloem |
+| Normaal (full version) | 104–120 | 3–4 | 26–30 faces, four of each; the harder of two deals | Golf (116), Toren (120), Poort (104) |
+| Moeilijk (full version) | 144 | 3–4 | all 36 faces, four of each (the full pile); the hardest of six deals | Muur, Piramide, Krater |
 
-**The levels play apart.** Layouts alone barely change how forgiving a pile is (random legal play clears 45–77% of
-them, whatever the shape). So a Normaal seed tries two deals and a Moeilijk seed six, and keeps the one that ten
-random games clear least often (`randomWins`, the same in every browser). Measured over 80 deals per layout: random
-play clears Normaal 55–73% (Golf 73, Poort 62, Toren 55) and Moeilijk 25–35% (Muur 25, Piramide 33, Kasteel 35). A
-Moeilijk deal takes about 25 ms on a laptop. The test checks the two levels stay at least 15 points apart.
+Every layout is a height map of at most eight by eight whole tiles (`tegelberg.js` `layersOf`: one digit per tile,
+how many lie stacked there). The pile of 144 fits that square by standing two to four high, the way the classic
+pyramid stands five high; a wider layout of fifteen across would leave a 390 px phone with tiles of 24 px.
+
+**The levels play apart.** Layouts alone barely change how forgiving a pile is. So a Normaal seed tries two deals
+and a Moeilijk seed six, and keeps the one that ten random games clear least often (`randomWins`, the same in every
+browser, counted incrementally: a tile taken away only changes its neighbours). Measured over 40 deals per layout:
+random play clears Normaal 48–53% (Golf 53, Toren 48, Poort 48) and Moeilijk 21–30% (Muur 30, Piramide 21,
+Krater 22). A Moeilijk deal of 144 takes 20–40 ms on a laptop under load. The test checks the two levels stay at
+least 15 points apart.
 
 **Makkelijk can never get stuck.** With one pair per face, any order of legal moves wins: taking tiles away only
 frees others, so the first pair of the deal's own solution that is still on the table is always free (both tiles
@@ -45,13 +57,18 @@ which two of four you take matters, and a pile can run dry.
 A deal is built **backwards**: from the full layout, take two free places at a time (a little weighted towards
 tiles that hold others in, so the last tiles are seldom two on top of each other) until none are left; give each
 pair one face. That order is a solution. `tests/unit/tegelberg.test.mjs` replays it for 3,000 Makkelijk, 1,500
-Normaal and 1,000 Moeilijk deals with a free rule of its own (written from the places alone, not the module's).
+Normaal and 1,000 Moeilijk deals with a free rule of its own (written from the places alone, not the module's), and
+checks that every Normaal and Moeilijk deal holds each face exactly four times (Moeilijk all 36).
 
 ## Hint, Ongedaan, Schud
 
-- **Hint**: a depth-first search from the current table (the last two of a face both free, or all four free, are
-  taken without branching; the last two of a face with one under the other is a dead end), in a worker
-  (`tegelberg-worker.js`) with a budget of 12,000 positions, so a big pile never stalls the screen. The hint is the
+- **Hint**: a search from the current table in a worker (`tegelberg-worker.js`) with a budget of 12,000 positions,
+  so a big pile never stalls the screen. First a depth-first search over a third of the budget (the last two of a
+  face both free, or all four free, are taken without branching; the last two of a face with one under the other is
+  a dead end): on a small table it goes through every way and can prove one is stuck. Then playouts with the rest:
+  games played to the end with sense and a little chance (safe moves first, otherwise a pair that frees many tiles,
+  more often than one that frees few). On a pile of 144 the depth-first search alone found a way from the start for
+  only half of the Piramide deals; with the playouts it finds one for all (20 of 20 per layout, about 80 ms). The hint is the
   first move of a way to clear the pile; when the search proves there is none, the hint still shows a pair and says
   so ("zo wordt de berg niet leeg: schud, of maak zetten ongedaan"). Counted in the end card.
 - **Ongedaan**: unlimited (400 kept), shuffles too.
@@ -63,14 +80,15 @@ Normaal and 1,000 Moeilijk deals with a free rule of its own (written from the p
 
 ## Tiles (our own drawings)
 
-34 faces, drawn in SVG for a 100 x 130 box (`tegelberg-faces.js`), inspired by the traditional set but plain enough
+36 faces, drawn in SVG for a 100 x 130 box (`tegelberg-faces.js`), inspired by the traditional set but plain enough
 to read at 40 px:
 
 - **Stippen** 1–9: rings with a dot, blue, in dice-like arrangements.
 - **Stokjes** 1–9: upright sticks with a knot, green (the 5, 7 and 9 carry one red stick).
 - **Cijfers** 1–9: a large numeral in red with a brush stroke (instead of characters most players cannot read).
 - **Winden**: four bold arrows pointing north, east, south, west (no letters, so no language).
-- **Zon, Blad, Raam**: a red sun, a green leaf, a blue double frame.
+- **Zon, Blad, Raam, Maan, Ster**: a red sun, a green leaf, a blue double frame, a blue crescent with a spark, a dark
+  star in a ring (Maan and Ster since the full pile of 144: 36 faces, four of each).
 
 Every face differs by shape and count, never by colour alone (the colours only repeat the suit), so a colour-blind
 player loses nothing. The pigments have 3:1 or more on a free and a held face, light and dark
@@ -79,7 +97,7 @@ explain); a question for Mark.
 
 ## Screen
 
-- Layouts at most eight tiles across and eight down, every layer on whole tiles (a tile on top covers the one under
+- Layouts at most eight tiles across and eight down (the pile of 144 too), every layer on whole tiles (a tile on top covers the one under
   it fully, so no drawing is ever half hidden), and no cliffs: a visible tile never has a stack two layers higher just
   right of it, under it or diagonally right under it (each layer up is drawn a tenth of a tile up and to the left, so
   such a stack would cover part of its drawing). A higher tile casts a longer, softer shade, so height reads. On a 390 px phone the tiles are about 40 px wide; the board takes

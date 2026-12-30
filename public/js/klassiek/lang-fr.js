@@ -1056,9 +1056,9 @@ export default {
   'Hint: kijk naar de stappen ertussen.': 'Indice : regarde les écarts entre eux.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Indice : regarde la flèche et les points, chacun à part.',
   // ---- tegelberg ----
-  'Tegelberg': 'Mont de tuiles',
-  'Tegelberg · Cortibo': 'Mont de tuiles · Cortibo',
-  'Tegelberg heeft JavaScript nodig.': 'Mont de tuiles a besoin de JavaScript.',
+  'Mahjong': 'Mahjong',
+  'Mahjong · Cortibo': 'Mahjong · Cortibo',
+  'Mahjong heeft JavaScript nodig.': 'Mahjong a besoin de JavaScript.',
   'Een berg stenen in lagen: haal steeds twee gelijke vrije stenen weg tot de berg leeg is.': 'Un tas de tuiles en couches : retirez deux tuiles libres identiques à la fois jusqu\'à vider le tas.',
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'Le tas de tuiles. Vous ne pouvez choisir que des tuiles libres ; les flèches mènent à la tuile libre suivante.',
   'Schud': 'Mélanger',
@@ -1075,6 +1075,7 @@ export default {
   'zon': 'soleil',
   'blad': 'feuille',
   'raam': 'cadre',
+  'maan': 'lune',
   'Die steen ligt nog vast: er ligt iets op, of hij zit links en rechts klem.': 'Cette tuile est encore bloquée : quelque chose repose dessus, ou elle est coincée à gauche et à droite.',
   'Die twee zijn niet gelijk. Nu gekozen: {face}.': 'Ces deux tuiles ne sont pas identiques. Choix actuel : {face}.',
   'Gekozen: {face}.': 'Choisie : {face}.',
@@ -1100,7 +1101,7 @@ export default {
   'Poort': 'Porte',
   'Muur': 'Mur',
   'Piramide': 'Pyramide',
-  'Kasteel': 'Château',
+  'Krater': 'Cratère',
   ', laag {z}': ', niveau {z}',
   // ---- end tegelberg ----
 };

@@ -1,4 +1,4 @@
-// Tegelberg (flag 'tegelberg', 'preview': on at localhost): the tile in Klassiekers; a pile played to the end card
+// Mahjong (page and flag 'tegelberg', 'preview': on at localhost): the tile in Klassiekers; a pile played to the end card
 // by taps (the deal's own order, made here with the same seed); a held tile and two unequal tiles explained; undo
 // and a reload keep the game; the hint; a stuck Normaal pile and Schud; the keys; the clock off until asked; progress
 // only with Voortgang; the locked levels; English.
@@ -193,7 +193,7 @@ test('tegelberg: the clock only when asked; Voortgang keeps a tally on this devi
 test('tegelberg: in English', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('honeybomb:v1:klassiek:pref:taal', JSON.stringify('en')));
   await open(page, 'e2etb007');
-  await expect(page.locator('h1')).toHaveText('Tile Peak');
+  await expect(page.locator('h1')).toHaveText('Mahjong');
   await expect(page.locator('#left')).toHaveAttribute('aria-label', /^\d+ tiles$/);
   await expect(page.locator('.tb-tile.tb-free').first()).toHaveAttribute('aria-label', /, free, row \d+, column \d+(, layer \d+)?$/);
 });

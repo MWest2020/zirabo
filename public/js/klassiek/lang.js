@@ -1154,10 +1154,10 @@ export const EN = {
   'Hint: kijk naar de stappen ertussen.': 'Hint: look at the steps in between.',
   'Hint: kijk naar de pijl én naar de stippen, elk apart.': 'Hint: look at the arrow and at the dots, each on its own.',
   // ---- end reeksen ----
-  // ---- tegelberg (tegelberg-app.js, klassiek/tegelberg/) ----
-  'Tegelberg': 'Tile Peak',
-  'Tegelberg · Cortibo': 'Tile Peak · Cortibo',
-  'Tegelberg heeft JavaScript nodig.': 'Tile Peak needs JavaScript.',
+  // ---- tegelberg, shown as Mahjong (tegelberg-app.js, klassiek/tegelberg/) ----
+  'Mahjong': 'Mahjong',
+  'Mahjong · Cortibo': 'Mahjong · Cortibo',
+  'Mahjong heeft JavaScript nodig.': 'Mahjong needs JavaScript.',
   'Een berg stenen in lagen: haal steeds twee gelijke vrije stenen weg tot de berg leeg is.': 'A pile of tiles in layers: keep taking away two matching free tiles until the pile is gone.',
   'De berg stenen. Alleen vrije stenen kun je kiezen; de pijltjes gaan naar de volgende vrije steen.': 'The pile of tiles. Only free tiles can be picked; the arrow keys go to the next free tile.',
   'Schud': 'Shuffle',
@@ -1174,6 +1174,7 @@ export const EN = {
   'zon': 'sun',
   'blad': 'leaf',
   'raam': 'frame',
+  'maan': 'moon',
   'Die steen ligt nog vast: er ligt iets op, of hij zit links en rechts klem.': 'That tile is still held: something lies on it, or it is shut in on both sides.',
   'Die twee zijn niet gelijk. Nu gekozen: {face}.': 'Those two do not match. Now picked: {face}.',
   'Gekozen: {face}.': 'Picked: {face}.',
