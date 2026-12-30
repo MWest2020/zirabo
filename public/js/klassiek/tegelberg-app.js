@@ -15,6 +15,7 @@ import { makeRng } from './rng.js';
 import { msg, tx } from './lang.js';
 import { showEnd } from './endcard.js';
 import { clockSwitch, progressSwitch, progressOn, tally, reducedMotion } from './kijken.js';
+import { record } from './groei.js';
 
 const GAME = 'tegelberg';
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -37,6 +38,7 @@ const st = {
   hints: 0,
   shuffles: 0,
   watch: null,
+  clock: null,
   done: false,
   els: [],
   worker: null,
@@ -71,7 +73,7 @@ async function boot() {
   st.ctx = ctx;
   bindLevels(ctx, TB_LABELS);
   renderMore(ctx);
-  clockSwitch(GAME, $('clockBtn'), $('timer'));
+  st.clock = clockSwitch(GAME, $('clockBtn'), $('timer'));
   progressSwitch($('progressBtn'), () => { if (st.done) status(doneStatus()); });
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id);
   // a kept game names the deal that was kept, so only that one is built again (no new trials)
@@ -431,7 +433,11 @@ function finish(ms, fresh) {
   st.watch.stop();
   $('timer').textContent = formatTime(ms);
   const { ctx } = st;
-  if (fresh) count.add(ctx.level, st.hints === 0 && st.shuffles === 0); // stores nothing unless Voortgang is on
+  if (fresh) {
+    const alone = st.hints === 0 && st.shuffles === 0;
+    count.add(ctx.level, alone); // stores nothing unless Voortgang is on
+    record(GAME, ctx.level, { n: 1, r: alone ? 1 : 0, timed: st.clock?.on() ? 1 : 0, ms }); // Groei: the same, per day
+  }
   puzzleFinished(ctx);
   persist();
   $('app').dataset.done = 'true';

@@ -184,7 +184,7 @@ test('the games of words wait for their word lists in German, French and Spanish
 const SAME = new Set(['Cortibo', 'Honeybomb', 'Sudoku', 'Privacy', 'Westerweel Works', 'NL', 'EN', 'Hint', 'Cortibo · Puzzels', 'English', 'Nederlands', 'Later']);
 
 test('every visible word of every Cortibo page has its English (EN in lang.js)', () => {
-  const pages = ['public/puzzels/index.html', 'public/puzzels/instellingen/index.html',
+  const pages = ['public/puzzels/index.html', 'public/puzzels/instellingen/index.html', 'public/puzzels/groei/index.html',
     ...readdirSync(new URL('../../public/klassiek', import.meta.url)).filter((d) => statSync(new URL(`../../public/klassiek/${d}`, import.meta.url)).isDirectory())
       .map((d) => `public/klassiek/${d}/index.html`)];
   const missing = [];

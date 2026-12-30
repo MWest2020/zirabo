@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Groei · Cortibo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/zirabo.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/zirabo-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/zirabo.css">
+  <link rel="stylesheet" href="/css/klassiek.css">
+  <link rel="stylesheet" href="/css/kiss.css">
+  <link rel="stylesheet" href="/css/groei.css">
+  <script type="module" src="/js/klassiek/groei-app.js"></script>
+</head>
+<body>
+  <div class="kl z-settings gr" id="app">
+    <header class="kl-top">
+      <a class="kl-back" href="/puzzels/instellingen/" aria-label="Terug naar Instellingen">←</a>
+      <h1>Groei</h1>
+    </header>
+
+    <main>
+      <section class="z-card gr-intro" aria-labelledby="introHead">
+        <h2 id="introHead" class="sr-only">Over Groei</h2>
+        <p>Je eigen verloop per spel, dag na dag: hoeveel goed, hoe snel (alleen met de klok aan) en op welk niveau.</p>
+        <p>Alleen op dit toestel, nooit verstuurd. Geen score, geen norm en geen vergelijking met anderen: alleen jij, door de tijd. Beter worden in een puzzel zegt iets over die puzzel.</p>
+      </section>
+
+      <section class="z-card" id="offCard" hidden>
+        <h2>Voortgang staat uit</h2>
+        <p>Zet Voortgang aan in Instellingen. Daarna houden de spellen hier je eigen verloop bij.</p>
+        <p><a class="kl-btn kl-primary" href="/puzzels/instellingen/">Naar Instellingen</a></p>
+      </section>
+
+      <div id="areas"></div>
+
+      <section class="z-card" id="wipeCard" aria-labelledby="wipeHead" hidden>
+        <h2 id="wipeHead">Wis mijn voortgang</h2>
+        <p>Wist op dit toestel alles wat de spellen voor Voortgang bewaren: de tellingen, je langste sporen, je laatste instellingen bij Schijn en dit verloop. Voortgang blijft aan.</p>
+        <p id="wipeStart"><button type="button" class="kl-btn" id="wipeBtn">Wis mijn voortgang</button></p>
+        <div id="wipeAsk" hidden>
+          <p id="wipeQuestion">Alles wissen? Dit kan niet terug.</p>
+          <div class="kl-actions gr-actions" role="group" aria-labelledby="wipeQuestion">
+            <button type="button" class="kl-btn kl-primary" id="wipeYes">Ja, wis alles</button>
+            <button type="button" class="kl-btn" id="wipeNo">Annuleren</button>
+          </div>
+        </div>
+        <p class="gr-done" id="wipeDone" role="status"></p>
+      </section>
+    </main>
+  </div>
+  <noscript><p>Groei heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

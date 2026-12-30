@@ -9,6 +9,8 @@ import { withoutFocus } from './flags.mjs';
 
 withoutFocus(test);
 test.use({ serviceWorkers: 'block' });
+// Voortgang off asks once more when Groei (flag 'groei', on at localhost) holds kept days: these tests say yes
+test.beforeEach(({ page }) => { page.on('dialog', (d) => d.accept()); });
 
 const open = async (page, seed, level = 'makkelijk') => {
   await page.goto(`/klassiek/draaiblok/?niveau=${level}&nr=${seed}`);

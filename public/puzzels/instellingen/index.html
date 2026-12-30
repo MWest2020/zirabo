@@ -44,6 +44,23 @@
       </section>
       <section class="z-card full-box" id="full" aria-live="polite"></section>
 
+      <section class="z-card" id="progressCard" aria-labelledby="progressHead" hidden>
+        <h2 id="progressHead">Voortgang</h2>
+        <div class="kl-levels" role="group" aria-labelledby="progressHead" id="progressSwitch">
+          <button type="button" data-choice="uit" aria-pressed="true">Uit</button>
+          <button type="button" data-choice="aan" aria-pressed="false">Aan</button>
+        </div>
+        <p id="progressNote">Alleen op dit toestel, nooit verstuurd. Uit wist wat er bewaard is.</p>
+        <div id="progressAsk" hidden>
+          <p id="progressQuestion">Voortgang uitzetten wist alles wat bewaard is, ook je groei. Dit kan niet terug.</p>
+          <div class="kl-actions" role="group" aria-labelledby="progressQuestion">
+            <button type="button" class="kl-btn kl-primary" id="progressOffYes">Zet uit en wis</button>
+            <button type="button" class="kl-btn" id="progressOffNo">Annuleren</button>
+          </div>
+        </div>
+        <p id="groeiLink" hidden><a class="kl-btn kl-primary" href="/puzzels/groei/">Bekijk je groei</a></p>
+      </section>
+
       <section class="z-card" aria-labelledby="aboutHead">
         <h2 id="aboutHead">Over Cortibo</h2>
         <p>Puzzels van <a href="https://westerweel.work">Westerweel Works</a>. Geen reclame, geen account: je voortgang blijft op dit apparaat.</p>

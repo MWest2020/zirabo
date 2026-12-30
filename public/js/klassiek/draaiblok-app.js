@@ -12,6 +12,7 @@ import { $, h, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzle
 import { msg, num, locale } from './lang.js';
 import { showEnd } from './endcard.js';
 import { clockSwitch, progressSwitch, progressOn, reducedMotion, tally } from './kijken.js';
+import { record } from './groei.js';
 
 const GAME = 'draaiblok';
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -166,6 +167,7 @@ function answer(choice) {
   const right = isRight(it, choice);
   st.answers.push(choice);
   st.tally.add(st.ctx.level, right);
+  record(GAME, st.ctx.level, { n: 1, r: right ? 1 : 0 }); // Groei: per day (the time with the whole series)
   if (st.answers.length >= SERIES) complete();
   persist();
   show(true);
@@ -209,6 +211,8 @@ function complete() {
   const { ctx } = st;
   const ms = st.watch.stop();
   if (ctx.pick.kind !== 'extra') markDone(GAME, ctx.level, ctx.pick.id, ms);
+  // Groei: with the clock on, the series' time for its answers (once, like the rest of complete)
+  if (st.clock?.on()) record(GAME, ctx.level, { timed: SERIES, ms });
   puzzleFinished(ctx);
 }
 
