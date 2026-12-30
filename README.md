@@ -260,7 +260,7 @@ device, so it works offline. Every level and the archive (30 days) belong to the
     page `draaiblok-app.js`, note [docs/plans/kijken-draaiblok.md](docs/plans/kijken-draaiblok.md).
 
 - **Onthouden and Reeksen** (the second slice; Mark, mail 29 Dec 2026: "Laten we die Testora-achtige apps
-  aanpakken"; flags `lichtspoor`, `reeksen` = `"preview"` since 29 Dec 2026), on the same terms as Kijken (untimed
+  aanpakken"; flags `lichtspoor`, `reeksen` = `"on"` since 30 Dec 2026, Mark, mail 29 Dec: "Geweldig dit. Live."; the apps with 1.5.0), on the same terms as Kijken (untimed
   unless asked, progress opt-in and on the device only, the method named after an answer, no claims about a brain).
   [docs/design.md](docs/design.md#onthouden-and-reeksen-lichtspoor-and-reeksen-29-dec-2026).
   - **Lichtspoor** (EN *Light Trail*, a new section **Onthouden**, `/klassiek/lichtspoor/`): tiles light up calmly
@@ -274,7 +274,7 @@ device, so it works offline. Every level and the archive (30 days) belong to the
     listed reading over thousands of seeds. Generator `public/js/klassiek/reeksen.js`, page `reeksen-app.js`, note
     [docs/plans/kijken-reeksen.md](docs/plans/kijken-reeksen.md).
 - **Mahjong** (the same name in every language; internal id, flag and page `tegelberg`, its first name; section
-  **Klassiekers**, flag `tegelberg` = `"preview"` since 29 Dec 2026: previews and localhost only,
+  **Klassiekers**, flag `tegelberg` = `"on"` since 30 Dec 2026 (Mark, mail 29 Dec: "Mag beide live"; the apps with 1.5.0),
   `/klassiek/tegelberg/`; Mark, chat 17, 21 and 29 Dec 2026: "mahjong voor cortibo?", and mail 29 Dec 2026: "Noem
   mahjong gewoon Mahjong aub ... moet meer tiles zijn?"): the traditional tile-matching patience with our own
   layouts and tiles. Take two equal free tiles (nothing on them, the left or right side open) until the pile is
