@@ -19,6 +19,7 @@ import { RAADSEL_LEVELS } from '../../public/js/klassiek/raadsel.js';
 import { LOGIGRAM_LEVELS } from '../../public/js/klassiek/logigram.js';
 import { LICHT_LEVELS, BOARDS } from '../../public/js/klassiek/lichtspoor.js';
 import { TB_LEVELS } from '../../public/js/klassiek/tegelberg.js';
+import { IW_LEVELS } from '../../public/js/klassiek/inlegwerk.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const P = 'honeybomb:v1:klassiek:pref:';
@@ -212,7 +213,7 @@ test('groei: the flag is \'on\' since 30 Dec 2026 (Mark, mail 30 Dec: "Groei liv
 });
 
 test('groei: every game Groei follows writes its rows, and its levels are the game\'s own', () => {
-  const levels = { schijn: SCHIJN_LEVELS, draaiblok: DRAAIBLOK_LEVELS, patroonraam: PATROON_LEVELS, reeksen: REEKS_LEVELS, raadsel: RAADSEL_LEVELS, logigram: LOGIGRAM_LEVELS, tegelberg: TB_LEVELS };
+  const levels = { schijn: SCHIJN_LEVELS, draaiblok: DRAAIBLOK_LEVELS, patroonraam: PATROON_LEVELS, reeksen: REEKS_LEVELS, raadsel: RAADSEL_LEVELS, logigram: LOGIGRAM_LEVELS, tegelberg: TB_LEVELS, inlegwerk: IW_LEVELS };
   for (const [g, lv] of Object.entries(levels)) assert.deepEqual(GAMES[g].levels, lv, g);
   assert.deepEqual(GAMES.lichtspoor.levels, [...LICHT_LEVELS, ...LICHT_LEVELS.map((l) => `${l}:achteruit`)]);
   for (const l of LICHT_LEVELS) assert.equal(GAMES.lichtspoor.max[l], BOARDS[l].max, l);
@@ -229,7 +230,7 @@ test('groei: every game Groei follows writes its rows, and its levels are the ga
     for (const g of a.games) assert.match(sec, new RegExp(`data-game="${g}"`), `${g} in ${a.id}`);
   }
   // the time only with the clock on, in the games where it is the player's choice
-  for (const g of ['reeksen', 'patroonraam', 'tegelberg']) assert.match(read(`public/js/klassiek/${g}-app.js`), /timed: st\.clock\?\.on\(\) \? 1 : 0/, g);
+  for (const g of ['reeksen', 'patroonraam', 'tegelberg', 'inlegwerk']) assert.match(read(`public/js/klassiek/${g}-app.js`), /timed: st\.clock\?\.on\(\) \? 1 : 0/, g);
   assert.match(read('public/js/klassiek/draaiblok-app.js'), /if \(st\.clock\?\.on\(\)\) record\(GAME, ctx\.level, \{ timed: SERIES, ms \}\);/);
   assert.match(read('public/js/klassiek/schijn-app.js'), /if \(st\.clock\?\.on\(\) && st\.answers/);
   assert.doesNotMatch(read('public/js/klassiek/lichtspoor-app.js'), /record\([^)]*timed/);

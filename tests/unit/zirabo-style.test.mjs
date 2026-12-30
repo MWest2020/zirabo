@@ -29,11 +29,11 @@ export const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars', 'guess', 'pour', 'twin', 'pebble', 'jig', 'slide', 'draughts', 'steps', 'grow', 'vault', 'sum', 'chess', 'gammon', 'logic', 'riddle', 'seem', 'matrix', 'spin', 'trail', 'series', 'tile'];
+const GAMES = ['honey', 'words', 'sudoku', 'cross', 'stars', 'guess', 'pour', 'twin', 'pebble', 'jig', 'slide', 'draughts', 'steps', 'grow', 'vault', 'sum', 'chess', 'gammon', 'logic', 'riddle', 'seem', 'matrix', 'spin', 'trail', 'series', 'tile', 'inlay'];
 const TEXT = [
   ['z-ink', 'z-bg'], ['z-ink', 'z-surface'], ['z-ink', 'z-surface-2'], ['z-ink-soft', 'z-bg'], ['z-ink-soft', 'z-surface'],
   ['z-link', 'z-bg'], ['z-link', 'z-surface'], ['z-on-primary', 'z-primary'], ['z-good', 'z-surface'], ['z-bad', 'z-surface'],
-  ['z-words-on', 'z-words'], ['z-logic-on', 'z-logic'], ['z-riddle-on', 'z-riddle'], ['z-seem-on', 'z-seem'], ['z-matrix-on', 'z-matrix'], ['z-spin-on', 'z-spin'], ['z-tile-on', 'z-tile'], ['z-trail-on', 'z-trail'], ['z-series-on', 'z-series'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-guess-on', 'z-guess'], ['z-pour-on', 'z-pour'], ['z-twin-on', 'z-twin'], ['z-pebble-on', 'z-pebble'], ['z-jig-on', 'z-jig'], ['z-slide-on', 'z-slide'], ['z-draughts-on', 'z-draughts'], ['z-steps-on', 'z-steps'], ['z-grow-on', 'z-grow'], ['z-vault-on', 'z-vault'], ['z-sum-on', 'z-sum'], ['z-chess-on', 'z-chess'], ['z-gammon-on', 'z-gammon'], ['z-ink-soft', 'z-surface-2'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
+  ['z-words-on', 'z-words'], ['z-logic-on', 'z-logic'], ['z-riddle-on', 'z-riddle'], ['z-seem-on', 'z-seem'], ['z-matrix-on', 'z-matrix'], ['z-spin-on', 'z-spin'], ['z-tile-on', 'z-tile'], ['z-inlay-on', 'z-inlay'], ['z-trail-on', 'z-trail'], ['z-series-on', 'z-series'], ['z-sudoku-on', 'z-sudoku'], ['z-stars-on', 'z-stars'], ['z-guess-on', 'z-guess'], ['z-pour-on', 'z-pour'], ['z-twin-on', 'z-twin'], ['z-pebble-on', 'z-pebble'], ['z-jig-on', 'z-jig'], ['z-slide-on', 'z-slide'], ['z-draughts-on', 'z-draughts'], ['z-steps-on', 'z-steps'], ['z-grow-on', 'z-grow'], ['z-vault-on', 'z-vault'], ['z-sum-on', 'z-sum'], ['z-chess-on', 'z-chess'], ['z-gammon-on', 'z-gammon'], ['z-ink-soft', 'z-surface-2'], ['z-good', 'z-bg'], ['z-surface', 'z-bad'], ['z-bad', 'z-sudoku-soft'],
   // a tile: name, line and state on the puzzle's soft colour; the sudoku's own digits on the board
   ...GAMES.flatMap((g) => [['z-ink', `z-${g}-soft`], ['z-ink-soft', `z-${g}-soft`], [`z-${g}-ink`, `z-${g}-soft`], [`z-${g}-ink`, 'z-surface']]),
 ];
@@ -107,6 +107,16 @@ for (const [name, set] of [['light', light], ['dark', dark]]) {
     }
     // a free tile and a held one differ in lightness, so the held ones read as shaded without colour
     assert.ok(contrast(set['z-tb-face'], set['z-tb-shut']) >= 1.15, `${name}: free and held faces too alike`);
+  });
+}
+
+for (const [name, set] of [['light', light], ['dark', dark]]) {
+  test(`zirabo.css ${name}: Inlegwerk's twelve pieces stand out on an empty cell and on the panel (3:1), no two the same`, () => {
+    const c = Array.from({ length: 12 }, (_, i) => set[`z-iw-${i}`]);
+    c.forEach((v, i) => {
+      for (const bg of ['z-surface', 'z-surface-2', 'z-inlay-soft']) assert.ok(contrast(v, set[bg]) >= 3, `${name}: --z-iw-${i} on ${bg} is ${contrast(v, set[bg]).toFixed(2)}:1`);
+    });
+    assert.equal(new Set(c).size, 12);
   });
 }
 
@@ -188,7 +198,7 @@ test('layoutHome: a flagged tile shows only where its flag is on, an empty secti
 });
 
 test('every Cortibo page sets the theme before it paints and uses Cortibo\'s styles', () => {
-  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'puzzels/groei/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/logigram/index.html', 'klassiek/raadsel/index.html', 'klassiek/schijn/index.html', 'klassiek/lichtspoor/index.html', 'klassiek/reeksen/index.html', 'klassiek/patroonraam/index.html', 'klassiek/draaiblok/index.html', 'klassiek/tegelberg/index.html', 'klassiek/sudoku/index.html', 'klassiek/kluis/index.html', 'klassiek/schaak/index.html', 'klassiek/backgammon/index.html', 'klassiek/rekenpuzzel/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/dammen/index.html', 'klassiek/trapjes/index.html', 'klassiek/groeiwoord/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
+  for (const p of ['puzzels/index.html', 'puzzels/instellingen/index.html', 'puzzels/groei/index.html', 'klassiek/woordzoeker/index.html', 'klassiek/logigram/index.html', 'klassiek/raadsel/index.html', 'klassiek/schijn/index.html', 'klassiek/lichtspoor/index.html', 'klassiek/reeksen/index.html', 'klassiek/patroonraam/index.html', 'klassiek/draaiblok/index.html', 'klassiek/tegelberg/index.html', 'klassiek/inlegwerk/index.html', 'klassiek/sudoku/index.html', 'klassiek/kluis/index.html', 'klassiek/schaak/index.html', 'klassiek/backgammon/index.html', 'klassiek/rekenpuzzel/index.html', 'klassiek/sterren/index.html', 'klassiek/kruiswoord/index.html', 'klassiek/woordraden/index.html', 'klassiek/schenken/index.html', 'klassiek/dammen/index.html', 'klassiek/trapjes/index.html', 'klassiek/groeiwoord/index.html', 'klassiek/kiezels/index.html', 'klassiek/tweeling/index.html', 'klassiek/legpuzzel/index.html', 'klassiek/schuifpuzzel/index.html', 'privacy/index.html']) {
     const html = read(`public/${p}`);
     const theme = html.indexOf('<script src="/js/theme.js"></script>');
     assert.ok(theme > 0, `${p}: no theme.js`);

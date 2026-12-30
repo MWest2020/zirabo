@@ -3347,3 +3347,9 @@ dialog.z-menu {
 .z-art .a-tb-face { fill: var(--z-surface); stroke: var(--accent-ink); stroke-width: 1.4; }
 .z-art .a-tb-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
 .z-art .a-tb-mark { fill: var(--accent); }
+/* Inlegwerk's tile (flag inlegwerk; its page's own styles are in inlegwerk.css): three pieces laid, one gap left */
+.z-art .a-iw-board { fill: var(--z-surface); stroke: var(--z-surface); stroke-width: 6; stroke-linejoin: round; }
+.z-art .a-iw-gap { fill: var(--z-surface-2); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 2.5; stroke-linejoin: round; }
+.z-art :is(.a-iw-a, .a-iw-b, .a-iw-c) { fill: var(--accent); stroke: var(--z-surface); stroke-width: 2; stroke-linejoin: round; }
+.z-art .a-iw-b { fill: var(--accent-ink); }
+.z-art .a-iw-c { fill: color-mix(in srgb, var(--accent) 60%, var(--z-surface)); }

@@ -47,6 +47,7 @@ export const GAMES = Object.freeze({
   logigram: { kind: 'solve', levels: ['3x4', '4x4', '4x5', '5x5'], token: 'logic' },
   lichtspoor: { kind: 'span', levels: [...LEVELS3, ...LEVELS3.map((l) => `${l}:achteruit`)], token: 'trail', max: { makkelijk: 9, normaal: 10, moeilijk: 12 } },
   tegelberg: { kind: 'solve', levels: LEVELS3, token: 'tile' },
+  inlegwerk: { kind: 'solve', levels: LEVELS3, token: 'inlay' },
 });
 
 /** The areas in the home's order, each with its games in the home's order. */
@@ -54,7 +55,7 @@ export const AREAS = Object.freeze([
   { id: 'kijken', games: ['schijn', 'draaiblok'] },
   { id: 'logica', games: ['patroonraam', 'reeksen', 'raadsel', 'logigram'] },
   { id: 'onthouden', games: ['lichtspoor'] },
-  { id: 'klassiekers', games: ['tegelberg'] },
+  { id: 'klassiekers', games: ['tegelberg', 'inlegwerk'] },
 ]);
 
 // ---------- the rows ----------

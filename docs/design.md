@@ -2298,6 +2298,14 @@ touch, Lichtspoor's levels clipped at 360 px, type under 15 px, the words miscou
 without asking, the precache; and the 3 h cap, storage read only for known games, de/es wording, figures hidden whole);
 round 2 8 (no HIGH; fixed: the games' own Voortgang switch now asks too before it erases kept days; fr Oui/Non).
 
+## Inlegwerk (30 Dec 2026)
+
+The packing puzzle in Klassiekers (flag `inlegwerk`, `'preview'`); the whole design is in
+[plans/klassiekers-inlegwerk.md](plans/klassiekers-inlegwerk.md). For the look: the game's colour is a deep sea green
+(`--z-inlay`); twelve stone colours (`--z-iw-0` to `-11`), each 3:1 or more on an empty cell, the board's frame and the
+panel, in light and dark. A piece has a darker edge and a cut facet per cell; one that lies fast has a pin per cell. Shape
+tells the pieces apart, never colour alone. One measure, `--u` (a cell's width), from `tableLayout`.
+
 ## Focus: only the game while it is played (22 Dec 2026)
 
 Mark, 22 Dec 2026 (mail, after playing on a Samsung S23 Ultra): "Ik denk dat voor alle games, met de game bezig

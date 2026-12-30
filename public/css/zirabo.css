@@ -68,6 +68,10 @@
   --z-tile: #1c40a6;        --z-tile-soft: #e0e6f7;   --z-tile-ink: #15307d;   --z-tile-on: #ffffff;
   --z-tb-face: #fffdf7; --z-tb-shut: #e6dfcf; --z-tb-side: #cbbfa3;
   --z-tb-blue: #1f5fa8; --z-tb-green: #276f39; --z-tb-red: #c23a22; --z-tb-ink: #26262e;
+  /* Inlegwerk: the game's colour, and its twelve pieces (inlegwerk.js PIECES, in order) */
+  --z-inlay: #0c6f6a;       --z-inlay-soft: #d6ebe8;  --z-inlay-ink: #084e4a;  --z-inlay-on: #ffffff;
+  --z-iw-0: #b8203f; --z-iw-1: #9c5c00; --z-iw-2: #0f7350; --z-iw-3: #7d46b0; --z-iw-4: #2358b8; --z-iw-5: #8a3a1e;
+  --z-iw-6: #0b7180; --z-iw-7: #59740f; --z-iw-8: #b93872; --z-iw-9: #4a4f5c; --z-iw-10: #bd4214; --z-iw-11: #6a2458;
   /* Tweeling's tiles: pale for the small values (ink on them), deep for the big ones (white on them) */
   --z-tw1: #f1dfc6; --z-tw2: #f8dcc6; --z-tw3: #f6cdb4; --z-tw4: #f3c9d7; --z-tw5: #e6cdee; --z-tw6: #cfd5f4;
   --z-tw7: #4054b2; --z-tw8: #7b4fa3; --z-tw9: #a3436b; --z-tw10: #a44e39; --z-tw11: #1d6f80;
@@ -153,6 +157,9 @@
     --z-tile: #93a8f0; --z-tile-soft: #1f2742; --z-tile-ink: #c3cfff; --z-tile-on: #13161d;
     --z-tb-face: #384050; --z-tb-shut: #1f232b; --z-tb-side: #0b0d12;
     --z-tb-blue: #8fbaf2; --z-tb-green: #84d095; --z-tb-red: #f39079; --z-tb-ink: #efeadf;
+    --z-inlay: #63cbc3; --z-inlay-soft: #16322f; --z-inlay-ink: #a5e6e0; --z-inlay-on: #13161d;
+    --z-iw-0: #f0708a; --z-iw-1: #eeb04a; --z-iw-2: #5cc99a; --z-iw-3: #c09af0; --z-iw-4: #7ca8f5; --z-iw-5: #d99070;
+    --z-iw-6: #5cc6d4; --z-iw-7: #b3cd5e; --z-iw-8: #f392bf; --z-iw-9: #b4bccd; --z-iw-10: #ff9a6b; --z-iw-11: #cb84ba;
     --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
     --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
     --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
@@ -218,6 +225,9 @@
   --z-tile: #93a8f0; --z-tile-soft: #1f2742; --z-tile-ink: #c3cfff; --z-tile-on: #13161d;
   --z-tb-face: #384050; --z-tb-shut: #1f232b; --z-tb-side: #0b0d12;
   --z-tb-blue: #8fbaf2; --z-tb-green: #84d095; --z-tb-red: #f39079; --z-tb-ink: #efeadf;
+  --z-inlay: #63cbc3; --z-inlay-soft: #16322f; --z-inlay-ink: #a5e6e0; --z-inlay-on: #13161d;
+  --z-iw-0: #f0708a; --z-iw-1: #eeb04a; --z-iw-2: #5cc99a; --z-iw-3: #c09af0; --z-iw-4: #7ca8f5; --z-iw-5: #d99070;
+  --z-iw-6: #5cc6d4; --z-iw-7: #b3cd5e; --z-iw-8: #f392bf; --z-iw-9: #b4bccd; --z-iw-10: #ff9a6b; --z-iw-11: #cb84ba;
   --z-tw1: #343641; --z-tw2: #3f3630; --z-tw3: #4c3a2c; --z-tw4: #4a2c3a; --z-tw5: #3e2f4c; --z-tw6: #2e3656;
   --z-tw7: #97a6f2; --z-tw8: #c7a2ec; --z-tw9: #ec8fb5; --z-tw10: #ec9680; --z-tw11: #6cc3d3;
   --z-tw1-on: #f3efe7; --z-tw2-on: #f3efe7; --z-tw3-on: #f3efe7; --z-tw4-on: #f3efe7; --z-tw5-on: #f3efe7; --z-tw6-on: #f3efe7;
@@ -259,4 +269,5 @@
 [data-game="schaak"] { --accent: var(--z-chess); --accent-soft: var(--z-chess-soft); --accent-ink: var(--z-chess-ink); --accent-on: var(--z-chess-on); }
 [data-game="backgammon"] { --accent: var(--z-gammon); --accent-soft: var(--z-gammon-soft); --accent-ink: var(--z-gammon-ink); --accent-on: var(--z-gammon-on); }
 [data-game="tegelberg"] { --accent: var(--z-tile); --accent-soft: var(--z-tile-soft); --accent-ink: var(--z-tile-ink); --accent-on: var(--z-tile-on); }
+[data-game="inlegwerk"] { --accent: var(--z-inlay); --accent-soft: var(--z-inlay-soft); --accent-ink: var(--z-inlay-ink); --accent-on: var(--z-inlay-on); }
 [data-game="rekenpuzzel"] { --accent: var(--z-sum); --accent-soft: var(--z-sum-soft); --accent-ink: var(--z-sum-ink); --accent-on: var(--z-sum-on); }

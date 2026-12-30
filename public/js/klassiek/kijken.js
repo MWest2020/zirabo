@@ -42,7 +42,7 @@ const PROGRESS = 'kijken:voortgang';
 /** Groei's per-day history (groei.js, flag 'groei'), kept under the same switch. */
 export const GROEI_KEY = 'groei:dagen';
 /** The keys this device keeps progress under (the tallies, Lichtspoor's longest sequences, Schijn's settings and Groei's days); cleared when it is turned off. */
-const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'tally:reeksen', 'span:lichtspoor', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk', GROEI_KEY];
+const PROGRESS_KEYS = ['tally:schijn', 'tally:patroonraam', 'tally:draaiblok', 'tally:tegelberg', 'tally:inlegwerk', 'tally:reeksen', 'span:lichtspoor', 'schijn:schuif:makkelijk', 'schijn:schuif:normaal', 'schijn:schuif:moeilijk', GROEI_KEY];
 
 /** True when the player chose to keep progress on this device (off by default). */
 export const progressOn = () => loadPref(PROGRESS, false) === true;
