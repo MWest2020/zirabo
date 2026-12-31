@@ -2303,7 +2303,7 @@ round 2 8 (no HIGH; fixed: the games' own Voortgang switch now asks too before i
 
 ## Inlegwerk (30 Dec 2026)
 
-The packing puzzle in Klassiekers (flag `inlegwerk`, `'preview'`); the whole design is in
+The packing puzzle in Klassiekers (flag `inlegwerk`, `'on'` since 31 Dec 2026); the whole design is in
 [plans/klassiekers-inlegwerk.md](plans/klassiekers-inlegwerk.md). For the look: the game's colour is a deep sea green
 (`--z-inlay`); twelve stone colours (`--z-iw-0` to `-11`), each 3:1 or more on an empty cell, the board's frame and the
 panel, in light and dark. A piece has a darker edge and a cut facet per cell; one that lies fast has a pin per cell. Shape

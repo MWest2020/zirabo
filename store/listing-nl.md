@@ -10,11 +10,11 @@ Cortibo: puzzels & spellen
 
 ## Short description
 
-Zesentwintig puzzels en spellen in vijf talen. Geen reclame, geen account.
+Zevenentwintig puzzels en spellen in vijf talen. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: zesentwintig rustige puzzels en spellen in één app, voor even tussendoor of een hele avond.
+Cortibo: zevenentwintig rustige puzzels en spellen in één app, voor even tussendoor of een hele avond.
 
 • Woorden: zoek, raad en veeg, met elke dag een nieuwe honingraat.
 • Logica: puzzels met cijfers, vormen en aanwijzingen.

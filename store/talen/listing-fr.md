@@ -6,11 +6,11 @@ Cortibo : casse-têtes et jeux
 
 ## Short description
 
-Vingt-quatre casse-têtes et jeux calmes. Sans publicité, sans compte.
+Vingt-cinq casse-têtes et jeux calmes. Sans publicité, sans compte.
 
 ## Full description
 
-Cortibo : vingt-quatre casse-têtes et jeux calmes, pour une pause ou une soirée.
+Cortibo : vingt-cinq casse-têtes et jeux calmes, pour une pause ou une soirée.
 
 • Mots : cherchez, devinez et croisez les mots.
 • Logique : des énigmes avec des chiffres, des formes et des indices.
@@ -32,6 +32,6 @@ Tous les jeux : cortibo.nl/puzzels
 - Name: Cortibo : casse-têtes et jeux
 - Subtitle: Jeux calmes sans publicité
 - Keywords: échecs,sudoku,kakuro,dames,puzzle,logique,backgammon,taquin,code,casse-tête,illusion
-- Promotional text: Vingt-quatre casse-têtes et jeux calmes dans une seule app. Nouveau : Évolution, vos propres progrès, sans score. Sans publicité et sans compte.
+- Promotional text: Vingt-cinq casse-têtes et jeux calmes dans une seule app. Nouveau : Évolution, vos propres progrès, sans score. Sans publicité et sans compte.
 - Purchase name: Version complète
 - Purchase description: Tous les niveaux et archives de chaque jeu

@@ -1,4 +1,4 @@
-// Inlegwerk (flag 'inlegwerk', 'preview': on at localhost): the tile in Klassiekers; a puzzle solved by dragging and by keys
+// Inlegwerk (flag 'inlegwerk', 'on'): the tile in Klassiekers; a puzzle solved by dragging and by keys
 // alone; taps (pick, turn, lay, take back); a place that does not fit; undo and a reload; both hints; the locked levels;
 // the flag off. The solution comes from the generator with the same seed.
 import { test, expect } from '@playwright/test';
