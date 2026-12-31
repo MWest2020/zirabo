@@ -296,8 +296,8 @@ device, so it works offline. Every level and the archive (30 days) belong to the
   (`public/js/klassiek/groei.js`, key `pref:groei:dagen`), forgotten with Voortgang off or "Wis mijn voortgang"; no brain
   age, no IQ-like number, no norm, no other players. Page `groei-app.js`, styles `groei.css`:
   [docs/design.md](docs/design.md#groei-the-players-own-course-30-dec-2026).
-- **Inlegwerk** (EN *Inlay*, section **Klassiekers**, flag `inlegwerk` = `"preview"` since 30 Dec 2026: previews and
-  localhost only, `/klassiek/inlegwerk/`; Mark, mail 30 Dec 2026): a packing puzzle on a board of hexagons. Two or three
+- **Inlegwerk** (EN *Inlay*, section **Klassiekers**, flag `inlegwerk` = `"on"` since 31 Dec 2026, Mark, mail 31 Dec: "Inleg live";
+  the apps with 1.7.0; `/klassiek/inlegwerk/`; Mark, mail 30 Dec 2026): a packing puzzle on a board of hexagons. Two or three
   pieces lie there already; lay in the rest until the board is full. Our own set of twelve pieces, each its own mirror
   image, so a piece is only ever turned. Drag, tap or keys; hint and undo. One dial: the board (24, 37 or 44 cells)
   and the pieces to place (4, 7 or 8). Every puzzle has exactly one solution, checked by the solver when it is made.

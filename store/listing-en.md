@@ -10,11 +10,11 @@ Cortibo: puzzles & games
 
 ## Short description
 
-Twenty-six puzzles and games in five languages. No ads, no account.
+Twenty-seven puzzles and games in five languages. No ads, no account.
 
 ## Full description
 
-Cortibo: twenty-six calm puzzles and games in one app, for a short break or a whole evening.
+Cortibo: twenty-seven calm puzzles and games in one app, for a short break or a whole evening.
 
 • Words: search, guess and swipe, with a new honeycomb every day.
 • Logic: puzzles with numbers, shapes and clues.

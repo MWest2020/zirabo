@@ -1,7 +1,8 @@
 # Inlegwerk: a packing puzzle of hexagons
 
 Mark, mail 30 Dec 2026, with a photo of a physical puzzle: two pieces lie there, work all the others in until it is
-complete; hexagons are fine, the principle is the same. Flag `inlegwerk`, `'preview'` (off on cortibo.nl and in the apps).
+complete; hexagons are fine, the principle is the same. Flag `inlegwerk`, `'on'` since 31 Dec 2026 (Mark, mail
+31 Dec: "Inleg live"; the apps with 1.7.0).
 
 **A concept, not a copy.** Packing pieces of joined cells into a board is an old, general idea. The board, the piece set, the
 colours, the name and every puzzle are our own; the product in the photo is not named or imitated anywhere.

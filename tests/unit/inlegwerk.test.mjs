@@ -158,11 +158,11 @@ test('inlegwerk: an outline closes round its cells; every piece fits its tray sl
   }
 });
 
-test('inlegwerk: behind its flag: on the previews, never on cortibo.nl or in the app', () => {
+test('inlegwerk: the flag is \'on\' since 31 Dec 2026 (Mark, mail 31 Dec: "Inleg live"): on cortibo.nl and in the store apps', () => {
   const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url), 'utf8'));
-  assert.equal(cfg.platform.flags.inlegwerk, 'preview');
-  assert.equal(flagOn(cfg, 'inlegwerk', 'cortibo.nl'), false);
+  assert.equal(cfg.platform.flags.inlegwerk, 'on');
+  assert.equal(flagOn(cfg, 'inlegwerk', 'cortibo.nl'), true);
   assert.equal(flagOn(cfg, 'inlegwerk', 'www.cortibo.nl'), false);
   assert.equal(flagOn(cfg, 'inlegwerk', 'inlegwerk-preview.honeybomb.pages.dev'), true);
-  assert.notEqual(appConfig(cfg).platform.flags.inlegwerk, 'on');
+  assert.equal(appConfig(cfg).platform.flags.inlegwerk, 'on');
 });

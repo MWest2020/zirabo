@@ -6,11 +6,11 @@ Cortibo: puzles y juegos
 
 ## Short description
 
-Veinticuatro puzles y juegos tranquilos. Sin anuncios, sin cuenta.
+Veinticinco puzles y juegos tranquilos. Sin anuncios, sin cuenta.
 
 ## Full description
 
-Cortibo: veinticuatro puzles y juegos tranquilos en una sola app, para una pausa corta o toda una tarde.
+Cortibo: veinticinco puzles y juegos tranquilos en una sola app, para una pausa corta o toda una tarde.
 
 • Palabras: busca, adivina y cruza palabras.
 • Lógica: puzles con números, formas y pistas.
@@ -32,6 +32,6 @@ Todos los juegos: cortibo.nl/puzzels
 - Name: Cortibo: puzles y juegos
 - Subtitle: Puzles tranquilos sin anuncios
 - Keywords: ajedrez,sudoku,kakuro,damas,puzle,lógica,backgammon,código,deslizante,rompecabezas,ilusión
-- Promotional text: Veinticuatro puzles y juegos tranquilos en una sola app. Nuevo: Evolución, tu propio progreso, sin puntuación. Sin anuncios y sin cuenta.
+- Promotional text: Veinticinco puzles y juegos tranquilos en una sola app. Nuevo: Evolución, tu propio progreso, sin puntuación. Sin anuncios y sin cuenta.
 - Purchase name: Versión completa
 - Purchase description: Todos los niveles y el archivo en cada juego

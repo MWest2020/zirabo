@@ -6,11 +6,11 @@ Cortibo: Rätsel & Spiele
 
 ## Short description
 
-Vierundzwanzig ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
+Fünfundzwanzig ruhige Rätsel und Spiele. Ohne Werbung, ohne Konto.
 
 ## Full description
 
-Cortibo: vierundzwanzig ruhige Rätsel und Spiele in einer App, für eine kurze Pause oder einen ganzen Abend.
+Cortibo: fünfundzwanzig ruhige Rätsel und Spiele in einer App, für eine kurze Pause oder einen ganzen Abend.
 
 • Wörter: suchen, raten und Kreuzworträtsel lösen.
 • Logik: Rätsel mit Zahlen, Formen und Hinweisen.
@@ -32,6 +32,6 @@ Alle Spiele im Überblick: cortibo.nl/puzzels
 - Name: Cortibo: Rätsel & Spiele
 - Subtitle: Ruhige Rätsel ohne Werbung
 - Keywords: schach,sudoku,kakuro,dame,puzzle,logik,backgammon,codeknacker,schiebepuzzle,denkspiel,täuschung
-- Promotional text: Vierundzwanzig ruhige Rätsel und Spiele in einer App. Neu: Entwicklung, dein eigener Fortschritt ohne Punktzahl. Ohne Werbung und ohne Konto.
+- Promotional text: Fünfundzwanzig ruhige Rätsel und Spiele in einer App. Neu: Entwicklung, dein eigener Fortschritt ohne Punktzahl. Ohne Werbung und ohne Konto.
 - Purchase name: Vollversion
 - Purchase description: Jedes Level und das Archiv in jedem Spiel
