@@ -19,19 +19,19 @@ Cortibo: fünfundzwanzig ruhige Rätsel und Spiele in einer App, für eine kurze
 • Klassiker: vertraute Spiele in ruhigem Design.
 • Brettspiele: gegen den Computer, in drei Schwierigkeitsstufen.
 
-Neu: Entwicklung. In einigen Spielen siehst du deinen eigenen Fortschritt, ohne Punktzahl. Nur wenn du das einschaltest.
+Neu: Intarsie, ein Legespiel auf einem Brett aus Sechsecken. Mit Entwicklung siehst du in einigen Spielen deinen Fortschritt, ohne Punktzahl. Nur wenn du das einschaltest.
 
 Gratis: in jedem Spiel immer neue Rätsel auf dem leichtesten Level. Die Vollversion ist ein einmaliger Kauf, kein Abo: alle Level und das Archiv.
 
 Keine Werbung, kein Konto, kein Tracking. Dein Fortschritt bleibt auf deinem Gerät und alles funktioniert offline.
 
-Alle Spiele im Überblick: cortibo.nl/puzzels
+Alle Spiele: cortibo.nl/puzzels
 
 ## App Store
 
 - Name: Cortibo: Rätsel & Spiele
 - Subtitle: Ruhige Rätsel ohne Werbung
 - Keywords: schach,sudoku,kakuro,dame,puzzle,logik,backgammon,codeknacker,schiebepuzzle,denkspiel,täuschung
-- Promotional text: Fünfundzwanzig ruhige Rätsel und Spiele in einer App. Neu: Entwicklung, dein eigener Fortschritt ohne Punktzahl. Ohne Werbung und ohne Konto.
+- Promotional text: Fünfundzwanzig ruhige Rätsel und Spiele in einer App. Neu: Intarsie, ein Legespiel mit Sechsecken. Ohne Werbung und ohne Konto.
 - Purchase name: Vollversion
 - Purchase description: Jedes Level und das Archiv in jedem Spiel
