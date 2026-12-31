@@ -162,7 +162,7 @@ test('inlegwerk: the flag is \'on\' since 31 Dec 2026 (Mark, mail 31 Dec: "Inleg
   const cfg = JSON.parse(readFileSync(new URL('../../public/config.json', import.meta.url), 'utf8'));
   assert.equal(cfg.platform.flags.inlegwerk, 'on');
   assert.equal(flagOn(cfg, 'inlegwerk', 'cortibo.nl'), true);
-  assert.equal(flagOn(cfg, 'inlegwerk', 'www.cortibo.nl'), false);
+  assert.equal(flagOn(cfg, 'inlegwerk', 'www.cortibo.nl'), true);
   assert.equal(flagOn(cfg, 'inlegwerk', 'inlegwerk-preview.honeybomb.pages.dev'), true);
   assert.equal(appConfig(cfg).platform.flags.inlegwerk, 'on');
 });
