@@ -104,20 +104,33 @@ test('groeiwoord: any real word with the rung\'s letters counts; other letters o
 test('groeiwoord: without the obscure words "postten" does not count, everyday words do', () => {
   const list = recognisedOnly(built.nl);
   const counts = (w) => accepts(list, { word: '', key: keyOf(w) }, w);
-  // the whole file still has it (flag off: the live game is unchanged)
+  // the whole file still has it (flag off: the game as it was)
   assert.ok(built.nl.accept[keyOf('postten')].includes('postten'));
-  for (const w of ['postten', 'sopten', 'spoten', 'stopen', 'potsen', 'protsen', 'sproten', 'rosten', 'nopte']) assert.ok(!counts(w), w);
-  const seen = words('data/nl/groeiwoord-seen.txt');
+  assert.ok(!counts('postten'));
   const targets = words('data/nl/targets.txt');
-  for (const w of ['spotten', 'stopten', 'posten', 'sporen', 'stoppen', 'snoep', 'poten']) {
-    assert.ok(seen.has(w) || targets.has(w), w);
+  for (const w of ['repen', 'spotten', 'stopten', 'posten', 'sporen', 'stoppen', 'snoep', 'poten']) {
+    // a word no rung has the letters of is not in the file; it is then a rung word or never asked for
     if (built.nl.accept[keyOf(w)]?.includes(w)) assert.ok(counts(w), w);
+    else assert.ok(targets.has(w), w);
   }
-  // a rung word is never obscure
+});
+
+test('groeiwoord: every accepted word was judged; deny beats yes and allow; rung words always count', () => {
   for (const lang of LANGS) {
+    const verdicts = JSON.parse(read(`data/${lang}/groeiwoord-verdicts.json`));
+    const all = Object.values(built[lang].accept).flat().sort();
+    assert.deepEqual(read(`data/${lang}/groeiwoord-candidates.txt`).split('\n').filter(Boolean), all, lang);
+    // the two or so words Haiku skipped do not count
+    assert.ok(all.filter((w) => !verdicts[w]).length <= 5, lang);
     const rungWords = words(`data/${lang}/targets.txt`);
     for (const w of built[lang].obscure) assert.ok(!rungWords.has(w), `${lang}: ${w}`);
   }
+  const deny = words('data/nl/groeiwoord-deny.txt');
+  for (const w of deny) if (built.nl.accept[keyOf(w)]?.includes(w)) assert.ok(built.nl.obscure.includes(w), w);
+});
+
+test('groeiwoord: the same build twice gives the same words', () => {
+  for (const lang of LANGS) assert.deepEqual(buildLadders(lang), buildLadders(lang), lang);
 });
 
 test('groeiwoord: a hint puts the first wrong or empty place right', () => {

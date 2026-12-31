@@ -1562,7 +1562,10 @@ Behind the flag `groeiwoord` (`preview`: previews and localhost; not on cortibo.
 
 - **Rules:** a ladder of words that grows one letter a rung. The first rung is given; every next rung uses all
   letters of the word above plus one new letter (shown: "nieuwe letter: M"), shuffled. Any real word with
-  exactly those letters counts (OVER, OEVER, VOERDE, VERMOED, MEERVOUD).
+  exactly those letters counts (OVER, OEVER, VOERDE, VERMOED, MEERVOUD). Behind flag
+  `groeiwoord-woorden` only words players recognise count (Mark, 30 Dec 2026: "postten" is no word): the rung
+  words, those Claude Haiku judged recognisable (one pass, `data/<lang>/groeiwoord-verdicts.json`) and the
+  hand-kept allow list, minus the deny list.
 - **Levels:** 4 tot 7 (free), 4 tot 8 and 5 tot 9 (full version: Bazibo's code or the store purchase, as every
   game; the archive too). NL and EN ladders: the puzzle's language has its own switch (as Kruiswoord), its
   first choice the platform's language; progress is kept per language.
