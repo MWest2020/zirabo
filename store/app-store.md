@@ -4,7 +4,7 @@ The iOS app's page in App Store Connect (docs/how-to/ios.md). `scripts/app-store
 here through the App Store Connect API; the description comes from the Play listing
 ([listing-nl.md](listing-nl.md), [listing-en.md](listing-en.md), section "Full description"), which names
 no store. German, French and Spanish (since 1.6.0): [talen/](talen/), each file with its own "App Store" section. Since 24 Dec 2026 everything here describes the NEXT iOS version (since 31 Dec 2026 the 1.7.0 content:
-the twenty-six games of 1.6.0 and Inlegwerk; 1.6.0 went to review on 30 Dec with the texts of commit 54e9d71); 1.5.0 (build 158.2, for sale since 30 Dec 2026) keeps what it was approved with, and Apple allows no change to it except its promotional text (`scripts/app-store.py --version <next>`).
+the twenty-six games of 1.6.0 and Inlegwerk); 1.6.0 (build 163.1, for sale since 31 Dec 2026) keeps what it was approved with, and Apple allows no change to it except its promotional text (`scripts/app-store.py --version <next>`).
 Never anything about Google Play, Android or a price outside the App Store here (guideline
 2.3.10). Limits: name and subtitle 30, keywords 100 (comma-separated), promotional text 170.
 
@@ -16,7 +16,7 @@ primary language Dutch, SKU `zirabo-ios`.
 - Name: Cortibo: puzzels & spellen
 - Subtitle: Rustige puzzels zonder reclame
 - Keywords: puzzel,mahjong,schaak,sudoku,woordzoeker,kruiswoord,dammen,legpuzzel,illusie,backgammon,kakuro
-- Promotional text: Zevenentwintig rustige puzzels en spellen in één app. Nieuw: Groei, je eigen voortgang zonder score. Zonder reclame en zonder account.
+- Promotional text: Zevenentwintig rustige puzzels en spellen in één app. Nieuw: Inlegwerk, een legpuzzel met zeshoeken. Zonder reclame en zonder account.
 - Purchase name: Volledige versie
 - Purchase description: Elk niveau en het archief, in elk spel
 
@@ -25,7 +25,7 @@ primary language Dutch, SKU `zirabo-ios`.
 - Name: Cortibo: puzzles & games
 - Subtitle: Calm puzzles without ads
 - Keywords: mahjong,chess,sudoku,kakuro,word search,crossword,draughts,checkers,jigsaw,illusion,backgammon
-- Promotional text: Twenty-seven calm puzzles and games in one app. New: Growth, your own progress with no score. No ads, no account.
+- Promotional text: Twenty-seven calm puzzles and games in one app. New: Inlay, a packing puzzle with hexagons. No ads, no account.
 - Purchase name: Full version
 - Purchase description: Every level and the archive, in every game
 

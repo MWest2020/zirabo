@@ -23,7 +23,7 @@ Cortibo: zevenentwintig rustige puzzels en spellen in één app, voor even tusse
 • Klassiekers: vertrouwde spellen in een rustig jasje.
 • Bordspellen: speel tegen de computer, op drie niveaus.
 
-Nieuw: Groei. Bij een aantal spellen zie je je eigen voortgang, zonder score. Alleen als je dat aanzet.
+Nieuw: Inlegwerk, een legpuzzel op een bord van zeshoeken. Met Groei zie je bij een aantal spellen je eigen voortgang, zonder score. Alleen als je dat aanzet.
 
 Gratis: in elk spel steeds nieuwe puzzels op het makkelijkste niveau. De volledige versie is één aankoop, geen abonnement: alle niveaus en het archief.
 

@@ -23,7 +23,7 @@ Cortibo: twenty-seven calm puzzles and games in one app, for a short break or a 
 • Classics: familiar games with a calm design.
 • Board games: play the computer at three difficulty levels.
 
-New: Growth. In a number of games you can see your own progress, with no score. Only if you turn it on.
+New: Inlay, a packing puzzle on a board of hexagons. With Growth you can see your own progress in a number of games, with no score. Only if you turn it on.
 
 Free: new puzzles in every game at the easiest level, as often as you like. The full version is a single purchase, not a subscription: every level and the archive.
 
