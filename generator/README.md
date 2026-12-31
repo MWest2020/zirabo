@@ -6,7 +6,7 @@ Node 20 without dependencies.
 | Command | What it does |
 |---|---|
 | `node generator/wordlists.mjs` | Rebuilds `data/<lang>/targets.txt` (common words) and `data/<lang>/dictionary.txt` (every real word that counts when swiped) from the pinned word sources (downloads them once into `~/.cache/honeybomb-words/`, checks sha256). Only needed when the sources, the frequency threshold or the blocklist change. |
-| `node generator/groeiwoord-seen.mjs` | Rebuilds `data/<lang>/groeiwoord-seen.txt` (dictionary words that occur in Tatoeba) for Groeiwoord's obscure words; then `node generator/groeiwoord.mjs`. |
+| `node generator/groeiwoord-haiku.mjs` | Writes `data/<lang>/groeiwoord-candidates.txt` and asks Claude Haiku (paid API, capped at USD 2) about every candidate without a verdict in `groeiwoord-verdicts.json`; then `node generator/groeiwoord.mjs`. Corrections by hand: `groeiwoord-allow.txt`, `groeiwoord-deny.txt`. |
 | `node generator/generate.mjs` | Extends every `public/puzzles/<lang>-<level>.json` up to `generator.backlogDays` puzzles. Existing puzzles keep their grid and words (only their `extra` list is recomputed from the dictionary), so this is safe to run when the backlog runs low or after the dictionary changes. |
 | `node generator/generate.mjs --lang nl --level hard` | One language and/or one level (easy, normal, hard). The six backlogs are independent, so they can run in parallel. |
 | `node generator/generate.mjs --regenerate` | Starts over. **Never after launch**: every past and current puzzle would change. |
