@@ -15,7 +15,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 - Name: Cortibo: puzzels & spellen
 - Subtitle: Rustige puzzels zonder reclame
-- Keywords: puzzel,mahjong,schaak,sudoku,woordzoeker,kruiswoord,dammen,legpuzzel,illusie,backgammon,kakuro
+- Keywords: woordspel,sudoku,kruiswoord,logigram,mahjong,denkspel,volwassenen,raadsel,offline,schaak,dammen
 - Promotional text: Zevenentwintig rustige puzzels en spellen in één app. Nieuw: Inlegwerk, een legpuzzel met zeshoeken. Zonder reclame en zonder account.
 - Purchase name: Volledige versie
 - Purchase description: Elk niveau en het archief, in elk spel
@@ -24,7 +24,7 @@ primary language Dutch, SKU `zirabo-ios`.
 
 - Name: Cortibo: puzzles & games
 - Subtitle: Calm puzzles without ads
-- Keywords: mahjong,chess,sudoku,kakuro,word search,crossword,draughts,checkers,jigsaw,illusion,backgammon
+- Keywords: word game,offline,sudoku,crossword,logic grid,mahjong,adult,chess,checkers,jigsaw,sequences
 - Promotional text: Twenty-seven calm puzzles and games in one app. New: Inlay, a packing puzzle with hexagons. No ads, no account.
 - Purchase name: Full version
 - Purchase description: Every level and the archive, in every game

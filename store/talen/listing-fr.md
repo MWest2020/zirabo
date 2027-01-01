@@ -10,14 +10,14 @@ Vingt-cinq casse-têtes et jeux calmes. Sans publicité, sans compte.
 
 ## Full description
 
-Cortibo : vingt-cinq casse-têtes et jeux calmes, pour une pause ou une soirée.
+Cortibo : vingt-cinq casse-têtes et jeux de réflexion calmes pour adultes, sans pub.
 
-• Mots : cherchez, devinez et croisez les mots.
-• Logique : énigmes avec chiffres, formes et indices.
+• Mots : jeux de mots et mots croisés.
+• Logique : sudoku, énigmes avec chiffres et formes, et plus.
 • Regarder : illusions d’optique et figures qui tournent.
 • Mémoire : reproduisez un parcours de lumière.
-• Classiques : des jeux familiers dans un style calme.
-• Jeux de plateau : contre l’ordinateur, trois niveaux de difficulté.
+• Classiques : mahjong et autres jeux familiers.
+• Jeux de plateau : hors ligne contre l’ordinateur, trois niveaux.
 
 Nouveau : Marqueterie, des pièces à poser sur un plateau d’hexagones. Avec Évolution, suivez vos progrès dans plusieurs jeux, sans score. Seulement si vous l’activez.
 
@@ -31,7 +31,7 @@ Tous les jeux : cortibo.nl/puzzels
 
 - Name: Cortibo : casse-têtes et jeux
 - Subtitle: Jeux calmes sans publicité
-- Keywords: échecs,sudoku,kakuro,dames,puzzle,logique,backgammon,taquin,code,casse-tête,illusion
+- Keywords: mots croisés,sudoku,hors ligne,mahjong,jeu de mots,énigmes,adultes,sans abonnement,échecs
 - Promotional text: Vingt-cinq casse-têtes et jeux calmes dans une seule app. Nouveau : Marqueterie, des pièces à poser sur des hexagones. Sans publicité et sans compte.
 - Purchase name: Version complète
 - Purchase description: Tous les niveaux et archives de chaque jeu

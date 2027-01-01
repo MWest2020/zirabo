@@ -14,14 +14,14 @@ Zevenentwintig puzzels en spellen in vijf talen. Geen reclame, geen account.
 
 ## Full description
 
-Cortibo: zevenentwintig rustige puzzels en spellen in één app, voor even tussendoor of een hele avond.
+Cortibo: zevenentwintig rustige puzzels en denkspellen voor volwassenen in één app, zonder reclame.
 
-• Woorden: zoek, raad en veeg, met elke dag een nieuwe honingraat.
-• Logica: puzzels met cijfers, vormen en aanwijzingen.
+• Woorden: woordspel en kruiswoord, en elke dag een nieuwe honingraat.
+• Logica: sudoku, logigram, raadsels en meer.
 • Kijken: gezichtsbedrog en figuren die draaien.
 • Onthouden: tik een spoor van licht na.
-• Klassiekers: vertrouwde spellen in een rustig jasje.
-• Bordspellen: speel tegen de computer, op drie niveaus.
+• Klassiekers: mahjong en andere vertrouwde spellen.
+• Bordspellen: offline tegen de computer, op drie niveaus.
 
 Nieuw: Inlegwerk, een legpuzzel op een bord van zeshoeken. Met Groei zie je bij een aantal spellen je eigen voortgang, zonder score. Alleen als je dat aanzet.
 
