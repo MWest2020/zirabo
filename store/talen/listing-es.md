@@ -10,14 +10,14 @@ Veinticinco puzles y juegos tranquilos. Sin anuncios, sin cuenta.
 
 ## Full description
 
-Cortibo: veinticinco puzles y juegos tranquilos en una sola app, para una pausa corta o toda una tarde.
+Cortibo: veinticinco puzles y juegos de lógica tranquilos para adultos en una app, sin anuncios.
 
-• Palabras: busca, adivina y cruza palabras.
-• Lógica: puzles con números, formas y pistas.
+• Palabras: juegos de palabras y crucigramas.
+• Lógica: sudoku, acertijos con números y formas, y más.
 • Mirar: ilusiones ópticas y figuras que giran.
 • Memoria: reproduce un rastro de luz.
-• Clásicos: juegos conocidos con un diseño tranquilo.
-• Juegos de mesa: juega contra el ordenador en tres niveles de dificultad.
+• Clásicos: mahjong y otros juegos conocidos.
+• Juegos de mesa: sin internet contra el ordenador, en tres niveles.
 
 Nuevo: Taracea, un juego de encajar piezas en un tablero de hexágonos. Con Evolución puedes ver tu propio progreso en varios juegos, sin puntuación. Solo si lo activas.
 
@@ -31,7 +31,7 @@ Todos los juegos: cortibo.nl/puzzels
 
 - Name: Cortibo: puzles y juegos
 - Subtitle: Puzles tranquilos sin anuncios
-- Keywords: ajedrez,sudoku,kakuro,damas,puzle,lógica,backgammon,código,deslizante,rompecabezas,ilusión
+- Keywords: crucigramas,sudoku,sin internet,palabras,mahjong,acertijos,adultos,sin suscripción,ajedrez
 - Promotional text: Veinticinco puzles y juegos tranquilos en una sola app. Nuevo: Taracea, piezas para encajar en un tablero de hexágonos. Sin anuncios y sin cuenta.
 - Purchase name: Versión completa
 - Purchase description: Todos los niveles y el archivo en cada juego

@@ -14,14 +14,14 @@ Twenty-seven puzzles and games in five languages. No ads, no account.
 
 ## Full description
 
-Cortibo: twenty-seven calm puzzles and games in one app, for a short break or a whole evening.
+Cortibo: twenty-seven calm puzzle games for adults in one app, with no ads.
 
-• Words: search, guess and swipe, with a new honeycomb every day.
-• Logic: puzzles with numbers, shapes and clues.
+• Words: word games and a crossword, and a new honeycomb every day.
+• Logic: sudoku, logic grid puzzles, riddles and more.
 • Seeing: optical illusions and rotating figures.
 • Memory: repeat a trail of light.
-• Classics: familiar games with a calm design.
-• Board games: play the computer at three difficulty levels.
+• Classics: mahjong solitaire and other familiar games.
+• Board games: play offline against the computer, at three levels.
 
 New: Inlay, a packing puzzle on a board of hexagons. With Growth you can see your own progress in a number of games, with no score. Only if you turn it on.
 
