@@ -172,7 +172,8 @@ test('kruiswoord: English clues with EN; the choice is kept; a new puzzle is fre
   await open(page, '/klassiek/kruiswoord/?niveau=klein');
   await page.locator('#langs button[data-lang="en"]').click();
   await expect(page.locator('#langs button[data-lang="en"]')).toHaveAttribute('aria-pressed', 'true');
-  const p = generateCrossword(words('en'), DATE, 'klein', 'en');
+  // a day before daily.enNeutralFrom keeps the English list of 1 Jan 2027 (flag en-neutraal)
+  const p = generateCrossword(words('en-v1'), DATE, 'klein', 'en');
   await expect(page.locator('#clue')).toContainText(p.entries[0].clue);
   // Backspace clears, the page's ⌫ too
   await sq(page, p.entries[0].row, p.entries[0].col).click();

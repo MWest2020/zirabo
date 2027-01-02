@@ -65,3 +65,11 @@ export function puzzleRules(cfg, d) {
 export function puzzleFileName(lang, d) {
   return `${lang}-${d}.json`;
 }
+
+/**
+ * Site path of the English replacements (flag en-neutraal, 2 Jan 2027): the puzzles from daily.enNeutralFrom on
+ * that hid a US-only or UK-only word (data/en/regional.txt), made again without one (generator/generate.mjs --neutral).
+ */
+export function neutralFileName(lang, d) {
+  return `${lang}-${d}-neutral.json`;
+}

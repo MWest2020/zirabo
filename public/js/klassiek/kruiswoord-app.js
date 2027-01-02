@@ -7,6 +7,7 @@ import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwat
 import { msg, tx, lang, MORE } from './lang.js';
 import { KEYBOARDS, keyLetter, isGameWord } from './letters.js';
 import { showEnd } from './endcard.js';
+import { useNeutral } from './neutral.js';
 
 const GAME = 'kruiswoord';
 const DIR = { across: 'horizontaal', down: 'verticaal' };
@@ -39,7 +40,10 @@ async function boot() {
   if (own && $('langs')) $('langs').hidden = true;
   let words;
   try {
-    ({ words } = await loadJson(`/klassiek/kruiswoord/woorden-${st.lang}.json`));
+    // English (flag en-neutraal): the list that reads the same in the US and the UK for new puzzles and days from
+    // daily.enNeutralFrom; else the list of 1 Jan 2027, so a day played before keeps its crossword
+    const file = st.lang === 'en' && !useNeutral(ctx, 'en') ? 'en-v1' : st.lang;
+    ({ words } = await loadJson(`/klassiek/kruiswoord/woorden-${file}.json`));
   } catch {
     status('De woordenlijst kon niet laden. Herlaad de pagina.');
     return;

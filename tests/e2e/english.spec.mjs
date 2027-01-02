@@ -185,7 +185,8 @@ const STATES = [
       const lang = document.querySelector('#langs [aria-pressed="true"]').dataset.lang;
       const d = await (await fetch(`/klassiek/woordraden/${lang}-4.json`)).json();
       const { answerFor } = await import('/js/klassiek/guess.js');
-      return answerFor(d.answers, { kind: 'extra', seed: 'layout01' }, '2026-12-05');
+      // a new English puzzle takes the answers without a US-only or UK-only word (flag en-neutraal, on here)
+      return answerFor(d.answersNeutral ?? d.answers, { kind: 'extra', seed: 'layout01' }, '2026-12-05');
     });
     await page.keyboard.type(answer.toLowerCase());
     await expect(page.locator('#endCard')).toBeVisible();

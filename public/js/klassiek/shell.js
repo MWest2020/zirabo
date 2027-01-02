@@ -433,7 +433,7 @@ export function bindLevels(ctx, labels, groupId = 'levels') {
   group.textContent = '';
   const open = isUnlocked(ctx.cfg, ctx.host);
   for (const lvl of ctx.levels) {
-    const done = ctx.pick.kind !== 'extra' && doneEntry(ctx.game, lvl, ctx.pick.id);
+    const done = ctx.pick.kind !== 'extra' && doneEntry(ctx.progressGame ?? ctx.game, lvl, ctx.pick.id);
     const shut = !open && ctx.pick.kind === 'extra' && lvl !== freeLevel(ctx.levels);
     const b = h('button', { type: 'button', 'data-level': lvl, 'aria-pressed': String(lvl === ctx.level), 'data-locked': shut ? 'true' : null },
       labels[lvl], done ? h('span', { class: 'kl-tick', 'aria-hidden': 'true' }, ' ✓') : null,
@@ -689,7 +689,7 @@ export function renderMore(ctx, container = $('more')) {
   const select = h('select', { id: 'archive', 'aria-label': unlocked ? 'Archief: kies een dag' : 'Archief (volledige versie): kies een dag', 'data-locked': unlocked ? null : '' },
     h('option', { value: '' }, msg('Archief')),
     archiveDates(ctx.date, days).map((d) => {
-      const done = doneEntry(ctx.game, ctx.level, d);
+      const done = doneEntry(ctx.progressGame ?? ctx.game, ctx.level, d);
       return h('option', { value: d, selected: ctx.pick.date === d && ctx.pick.kind === 'archive' },
         `${dateLabel(d)}${done ? ` ✓ ${formatTime(done.ms)}` : ''}`);
     }));

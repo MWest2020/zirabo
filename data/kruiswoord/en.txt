@@ -3,6 +3,10 @@
 # Every word is checked against the English list (data/en/dictionary.txt) by
 # tests/unit/crossword.test.mjs. Build the site file with: node generator/kruiswoord.mjs
 # Clues: short, plain, never copied from another puzzle; a clue never contains its own word.
+# US and UK (2 Jan 2027): every word and clue reads the same in both countries (no -our/-or, -re/-er or grey/gray,
+# no word or sense only one of them uses: torch, garden for a yard, round for around, the tap, notes for bills, a
+# fruit's stone); no word of data/en/regional.txt. Without the flag en-neutraal the page plays the frozen list of
+# 1 Jan 2027 (public/klassiek/kruiswoord/woorden-en-v1.json).
 
 apple | Round fruit from an orchard, red or green
 baker | Up before dawn to make the bread
@@ -18,16 +22,16 @@ bread | Baked from flour, water and yeast
 bridge | It crosses a river from bank to bank
 brush | Tool for paint, hair or sweeping
 butter | Yellow spread churned from cream
-cake | Sweet bake for a birthday
+cake | Sweet treat with candles on a birthday
 candle | Wax stick with a small flame
 castle | Stone fortress with towers and a moat
 chair | Seat with a back and four legs
-cheese | Made from milk, mild or mature
-cherry | Small red fruit with a stone
+cheese | Made from milk, soft or hard
+cherry | Small red fruit on a long stem
 chess | Board game with kings, queens and knights
 city | Large town with many streets
 clock | It shows the time
-cloud | White or grey shape in the sky
+cloud | White shape drifting across the sky
 coat | Warm layer to wear outdoors
 coffee | Dark morning drink
 crown | Gold headwear for a monarch
@@ -39,22 +43,22 @@ dream | Story your mind tells while you sleep
 drum | Instrument you beat with sticks
 duck | Water bird that quacks
 eagle | Large bird of prey with sharp eyes
-earth | Our planet, or soil in the garden
+earth | Our planet, or the soil under your feet
 engine | Machine that makes a car go
 farm | Land with crops and animals
 farmer | Works the land and keeps cows
 feather | One of many on a bird
 field | Open land with grass or crops
-film | Moving pictures at the cinema
+film | A story told on the big screen
 fire | Flames that burn and give heat
 fish | Swims with fins and gills
 flag | Flies from a pole
-flower | Colourful part of a plant, often in a vase
+flower | Bright part of a plant, often in a vase
 fork | Pronged piece of cutlery
 friend | Someone you like spending time with
-frog | Green jumper that croaks by the pond
+frog | Green hopper that croaks by the pond
 fruit | Apples, pears and bananas, for example
-garden | Green patch of land by a house
+garden | Where you grow flowers and vegetables
 gate | Opening in a fence or wall
 ghost | Spooky spirit in an old house
 gift | Present wrapped in paper
@@ -66,7 +70,6 @@ guitar | Instrument with six strings
 hair | It grows on your head
 hammer | Tool for driving nails
 hand | Five fingers at the end of your arm
-harbour | Where ships come in
 heart | It beats in your chest
 hill | Small mountain
 honey | Sweet golden food from the hive
@@ -81,7 +84,7 @@ knife | Cutlery for cutting
 ladder | Rungs to climb up
 lake | Large body of still water
 lamp | It gives light when it is dark
-leaf | Grows on a tree and falls in autumn
+leaf | Grows on a twig and turns brown before winter
 lemon | Sour yellow fruit
 letter | Character of the alphabet, or a written message
 light | The opposite of dark
@@ -90,7 +93,7 @@ lock | It keeps a door shut
 market | Square with stalls and sellers
 milk | White drink from the cow
 mirror | You see yourself in it
-money | Coins and notes to pay with
+money | Coins and cash to pay with
 moon | Shines in the night sky
 mountain | Very high hill, sometimes with snow on top
 mouse | Small rodent, or a computer gadget
@@ -101,8 +104,8 @@ night | Dark part of the day
 nose | You smell with it
 ocean | Vast body of salt water
 onion | Vegetable that makes you cry
-orange | Citrus fruit, or a colour
-paint | Colour you put on with a brush
+orange | Citrus fruit, also a shade between red and yellow
+paint | You put it on walls with a brush or a roller
 palace | Home of a king or queen
 paper | You write on it
 park | Green space in a town for walking
@@ -117,7 +120,7 @@ pocket | Small pouch sewn into clothes
 queen | Female monarch
 rabbit | Long-eared animal that hops
 rain | Drops from the clouds
-rainbow | Seven colours in the sky
+rainbow | Arc of bright bands in the sky after rain
 ring | Jewel for your finger
 river | Flowing water on its way to the sea
 road | Cars drive along it
@@ -133,7 +136,7 @@ shell | Hard home of a sea creature, found on the beach
 ship | Large vessel at sea
 shoe | You wear it on your foot
 shop | Place where you buy things
-silver | Shiny grey precious metal
+silver | Shiny precious metal for coins and spoons
 snail | Slow creature that carries its house
 snake | Long reptile without legs
 snow | White flakes in winter
@@ -164,7 +167,7 @@ village | Small place where people live
 violin | String instrument played with a bow
 wall | Brick side of a room
 watch | Clock on your wrist, or to look at
-water | It comes out of the tap
+water | Clear drink that also falls as rain
 wave | It rolls onto the beach
 wheel | Round part of a bike or car
 wind | Moving air
@@ -177,7 +180,6 @@ year | Twelve months
 zebra | Striped horse of Africa
 anchor | Holds a ship in place
 answer | Reply to a question
-autumn | Season when leaves fall
 beach | Sandy strip by the sea
 blanket | Warm cover on your bed
 bottle | Container with a narrow neck
@@ -191,7 +193,7 @@ desert | Dry land of sand and heat
 dinner | Evening meal
 dust | Fine dirt on a shelf
 feast | Big festive meal
-fence | Barrier round a garden or field
+fence | Barrier along the edge of a field
 forest | Large area full of trees
 glove | Covers your hand in the cold
 hammock | Hanging bed between two trees
@@ -207,7 +209,7 @@ marble | Glass ball for a game, or polished stone
 meadow | Grassy field with flowers
 needle | You sew with it
 paddle | Oar for a canoe
-parrot | Colourful bird that can talk
+parrot | Bright bird that can copy your words
 puzzle | Brain teaser like this one
 riddle | Question with a clever answer
 rope | Thick cord for tying
@@ -220,7 +222,296 @@ smile | Happy look on your face
 sword | Long sharp weapon of a knight
 thread | Thin strand for sewing
 thunder | Rumble after lightning
-torch | Light you carry in your hand
 tulip | Spring flower from a bulb
 wagon | Cart pulled by a horse
 whale | Largest animal in the sea
+acorn | Nut that grows into an oak
+actor | Plays a part on stage or screen
+airport | Where planes take off and land
+album | Book for photos, or a set of songs
+alarm | Bell that wakes you up
+angel | Winged messenger with a halo
+ankle | Joint between your foot and your leg
+anthem | Song of a nation
+apron | Protects your clothes while you cook
+arch | Curved top of a doorway
+arrow | Shot from a bow
+artist | Paints or draws for a living
+atlas | Book of maps
+attic | Room under the roof
+avocado | Green fruit with one big seed
+badge | Pin that shows a name or a rank
+bakery | Shop that sells fresh loaves
+balloon | Filled with air for a party
+bamboo | Tall grass that pandas eat
+banana | Long yellow fruit that monkeys love
+bandage | Wrap for a cut or a sprain
+banjo | String instrument of folk songs
+barn | Farm building for hay and animals
+barrel | Round wooden container for wine
+basket | Woven holder for a picnic
+battery | Stores power for a phone or a toy
+beard | Hair on a man's chin
+beetle | Insect with a hard shell
+bench | Long seat in a park
+berry | Small juicy fruit on a bush
+bicycle | Two wheels and two pedals
+blossom | Flowers on a fruit tree in spring
+bone | Part of a skeleton
+bonfire | Big fire outdoors on a festive night
+bowl | Deep dish for soup or cereal
+bracelet | Band worn around the wrist
+brain | It does the thinking inside your head
+branch | Arm of a tree
+breakfast | First meal of the day
+brick | Block for building walls
+broom | Brush with a long handle for sweeping
+bubble | Round film of soap that floats
+bucket | Pail for carrying water
+cabbage | Leafy vegetable with a round head
+cabin | Small wooden hut in the woods
+cactus | Prickly plant of the desert
+calendar | Shows the days and the months
+camel | Desert animal with a hump
+camera | It takes pictures
+canal | Waterway dug for boats
+canoe | Narrow boat you paddle
+captain | Leader of a ship or a team
+carpet | Covers a floor from wall to wall
+carrot | Orange root that rabbits love
+cello | Large string instrument held between the knees
+cereal | Breakfast in a bowl with milk
+chain | Linked metal rings
+chapter | Part of a book
+cheetah | Fastest animal on land
+chef | Cook in charge of a restaurant kitchen
+chest | Front of your body, or a box with a lid
+chimney | The smoke goes up it
+circle | Round shape with no corners
+clay | Soft earth a potter shapes
+cliff | Steep rock face by the sea
+clown | Joker at the circus
+coast | Where the land meets the sea
+comb | It has teeth and tidies your hair
+comet | Icy visitor with a tail in the night sky
+compass | Its needle points north
+copper | Reddish metal for wires
+cork | Stopper in a bottle of wine
+costume | Clothes for dressing up
+cottage | Small house in the country
+cotton | Soft white plant spun into cloth
+cousin | Child of your aunt or uncle
+cowboy | Rides a horse on the ranch
+crab | Walks sideways on the beach
+cradle | Rocking bed for a baby
+crayon | Wax stick for drawing
+cricket | Insect that chirps at night
+crow | Black bird that caws
+cushion | Soft pad on a sofa
+daisy | Small white flower with a yellow heart
+deer | Forest animal; the male has antlers
+dentist | Looks after your teeth
+dessert | Sweet course at the end of a meal
+diamond | The hardest gem of all
+diary | Book for your private thoughts
+dinosaur | Giant reptile of long ago
+doctor | Treats the sick
+dolphin | Clever sea mammal that leaps
+donkey | Animal with long ears that brays
+dove | White bird of peace
+drawer | It slides out of a desk
+dune | Hill of sand
+eclipse | When the moon hides the sun
+elbow | The bend in your arm
+elephant | Huge animal with a trunk and tusks
+envelope | Paper cover for a letter
+factory | Building where goods are made
+fairy | Tiny winged creature of tales
+ferry | Boat that carries people and cars across
+festival | Days of music and celebration
+finger | One of five on a hand
+flute | Wind instrument held sideways
+fossil | Trace of ancient life in stone
+fountain | Water shooting up in a square
+galaxy | Billions of stars together
+gallery | Room where paintings hang
+garlic | Strong bulb used in cooking
+giant | Huge person in a fairy tale
+ginger | Spicy root used in cooking and tea
+giraffe | Tallest animal, with a long neck
+glacier | Slow river of ice
+globe | Round map of the world
+glue | It sticks things together
+goose | Bird that honks
+grape | Grows in bunches on a vine
+guest | Someone you invite over
+hamster | Small pet that runs on a wheel
+harp | Instrument with many strings plucked by hand
+harvest | Bringing in the crops
+hedge | Row of bushes along a field
+hedgehog | Small spiny animal that rolls up
+helmet | Hard hat that protects your head
+hive | Home of the bees
+hospital | Where nurses care for patients
+hotel | Place to stay the night on a trip
+iceberg | Floating mountain of ice
+igloo | Home made of snow blocks
+insect | Six legs and a body in three parts
+jungle | Thick tropical forest
+kangaroo | Australian animal with a pouch that hops
+kennel | House for a dog
+keyboard | Keys to type on
+kitten | Young cat
+knight | Soldier on horseback in old tales
+koala | Sleepy animal in a eucalyptus tree
+ladle | Big spoon for serving soup
+lantern | A light in a case you can carry
+laptop | Computer you can fold shut
+lettuce | Green leaves in a salad
+library | Place to borrow books
+lizard | Small reptile that suns itself
+lobster | Red sea creature with big claws
+magic | Tricks that seem impossible
+magnet | It pulls iron toward it
+mammal | Animal that feeds its young on milk
+mango | Sweet tropical fruit, orange inside
+maple | Tree whose sap makes syrup
+mask | It covers your face
+meal | Breakfast, lunch or dinner
+medal | Prize for first, second or third place
+melon | Big juicy fruit with many seeds
+minute | Sixty seconds
+mitten | Glove without separate fingers
+monkey | Swings from tree to tree
+moth | Night insect drawn to a flame
+museum | Building full of old and precious things
+mushroom | Fungus with a cap and a stem
+nail | Hit it with a hammer
+napkin | Cloth or paper to wipe your mouth
+necklace | Chain worn around the neck
+nephew | Son of your brother or sister
+niece | Daughter of your brother or sister
+noodle | Long thin strip of pasta
+notebook | Blank pages to write in
+nurse | Cares for patients
+octopus | Eight arms and it lives in the sea
+olive | Small fruit pressed for oil
+orchard | Field of fruit trees
+ostrich | Big bird that runs but cannot fly
+otter | Playful animal of rivers
+oven | You bake in it
+oyster | Shellfish that can hold a pearl
+painter | Works with a brush and an easel
+palm | Tree of the tropics, or the inside of your hand
+pancake | Thin round cake fried in a pan
+panda | Black and white bear that eats bamboo
+parade | March through the streets
+parcel | Wrapped package to send
+passport | It lets you cross borders
+pasta | Italian dough in many shapes
+peach | Soft fruit with a fuzzy skin
+peanut | Nut that grows underground
+pearl | Gem found in an oyster
+pebble | Small smooth stone
+penguin | Black and white bird that swims
+pepper | Spice that makes you sneeze
+picnic | A meal on a blanket outdoors
+pigeon | Bird of city squares
+pilot | Flies the plane
+pizza | Flat bread with toppings, baked hot
+planet | Mars or Venus, for example
+plum | Purple fruit that dries into a prune
+poem | Verses that may rhyme
+poet | Writes verses
+pond | Small pool for ducks and frogs
+postcard | Card you send from a trip
+potato | Dug up, then mashed or baked
+pottery | Pots and bowls of baked clay
+prince | Son of a king
+pumpkin | Big orange squash
+puppet | Doll moved by strings or a hand
+puppy | Young dog
+pyramid | Tomb with four sloping sides
+quilt | Stitched bed cover
+radio | It plays music and news
+raft | Flat boat of logs
+raven | Large black bird
+recipe | Steps to cook a dish
+reindeer | It pulls a sleigh through the snow
+robot | Machine that can act on its own
+rocket | It flies into space
+ruler | Straight edge for measuring, or a king
+salad | Bowl of leaves with a dressing
+sandwich | Filling between two slices of bread
+saucer | Small plate under a cup
+scissors | Two blades for cutting paper
+season | One of the four parts of the year
+seed | A plant starts from it
+shark | Hunter of the sea with many teeth
+shelf | Board on the wall for books
+shield | A knight holds it up for protection
+shirt | Top with a collar and buttons
+shower | You wash under it standing up
+singer | Performs songs
+sister | Girl with the same parents as you
+skate | Glide on ice
+skeleton | All the bones of a body
+skirt | It hangs from the waist
+sleep | Rest at night with your eyes closed
+slipper | Soft shoe for indoors
+snowman | Built in winter with a carrot nose
+sofa | Soft seat for two or three
+soldier | Serves in the army
+spice | Cinnamon or nutmeg, for example
+sponge | It soaks up water
+squirrel | Bushy-tailed animal that hides nuts
+stairs | Steps between floors
+stamp | Stick it on a letter
+statue | Figure carved in stone
+stool | Seat with no back
+stove | You cook on top of it
+strawberry | Red summer fruit with seeds on the outside
+submarine | Ship that travels under water
+suitcase | Bag you pack for a trip
+sunflower | Tall yellow bloom that follows the sun
+sunset | When the sun goes down
+swan | Graceful white bird on a lake
+swing | Seat on ropes in a playground
+tail | A dog wags it
+tailor | Makes suits to measure
+teacher | Works in a classroom
+teapot | You brew tea in it
+telescope | It brings the stars closer
+thimble | Cap that guards a finger when sewing
+throne | Seat of a king
+thumb | Short thick finger
+ticket | Lets you on a train or into a show
+toast | Bread browned by heat
+tomato | Red fruit used in salads and sauces
+tongue | It tastes your food
+tortoise | Slow reptile with a shell on its back
+towel | Dries you after a bath
+tractor | Farm machine with big back wheels
+treasure | Gold hidden in a chest
+trumpet | Brass instrument you blow
+turkey | Big bird of a festive dinner
+turtle | Reptile with a shell that swims
+twin | One of two born together
+uncle | Your parent's brother
+unicorn | Horse of legend with one horn
+vampire | Pale creature of the night that fears garlic
+vase | It holds cut flowers
+volcano | Mountain that can erupt
+waiter | Brings food to your table
+walnut | Nut with a wrinkled shell
+walrus | Tusked animal of the Arctic
+weekend | Saturday and Sunday
+wheat | Grain ground into flour
+whisk | Beats eggs and cream
+whistle | Blow it for a shrill sound
+wing | A bird flies with it
+wizard | Magician with a wand
+wool | Spun from a sheep's fleece
+yacht | Sailing boat for pleasure
+yawn | Wide open mouth when you are tired
+zero | Nothing at all, as a number

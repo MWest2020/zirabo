@@ -541,3 +541,17 @@ export function themeForDate(themes, date) {
   const order = makeRng(`woordzoeker-themes:${block}`).shuffle(themes.map((_, i) => i));
   return themes[order[((day % themes.length) + themes.length) % themes.length]];
 }
+
+/**
+ * The themes' language: German, French and Spanish pages (flag taal-defres) play their own themes
+ * (data/woordzoeker/<lang>.txt); English pages their own English ones under the flag 'en-neutraal' (2 Jan 2027:
+ * words spelled and used the same in the US and the UK), else the Dutch ones, as before; Dutch pages the Dutch.
+ */
+export const themesLang = (l, neutral) => (['de', 'fr', 'es'].includes(l) || (l === 'en' && neutral) ? l : 'nl');
+/**
+ * Progress per themes' language: the Dutch key as before; German, French, Spanish and English their own
+ * (woordzoeker-de ... woordzoeker-en). An English player's puzzles played before the flag were Dutch themes and
+ * stay under the Dutch key, where the Dutch page still shows them; the English themes start with no puzzle
+ * marked done, so none is marked finished that was not played.
+ */
+export const progressKey = (l) => (l === 'nl' ? 'woordzoeker' : `woordzoeker-${l}`);

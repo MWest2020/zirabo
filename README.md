@@ -78,7 +78,7 @@ player taps Afronden ([design](docs/design.md#honeybomb-open-clock-17-dec-2026))
 | `public/fonts/`, `public/css/fonts.css` | Cortibo's fonts, Newsreader and Public Sans (SIL OFL 1.1, licences beside them and in `/licenses.txt`), cut by `scripts/subset-fonts.sh` |
 | `public/js/theme.js` | Light/dark as chosen under Instellingen, applied on every page before it paints |
 | `data/kruiswoord/nl.txt`, `en.txt` | Our own crossword words and clues; `node generator/kruiswoord.mjs` checks them and writes `public/klassiek/kruiswoord/woorden-<lang>.json` |
-| `data/woordzoeker/nl.txt` | Our own woordzoeker word lists by theme, with `= ` lines: the theme's solutions for the classic ending (flag `woordzoeker-oplossing`, [docs/design.md](docs/design.md#woordzoeker-the-solution-word-the-classic-ending-23-dec-2026)); `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
+| `data/woordzoeker/nl.txt`, `en.txt` | Our own woordzoeker word lists by theme (English: under the flag `en-neutraal`), with `= ` lines: the theme's solutions for the classic ending (flag `woordzoeker-oplossing`, [docs/design.md](docs/design.md#woordzoeker-the-solution-word-the-classic-ending-23-dec-2026)); `node generator/woordzoeker.mjs` checks them against OpenTaal and writes `public/klassiek/woordzoeker/thema-nl.json` |
 | `public/sw.js` | Offline support for the puzzle pages (network first, cache as fallback) |
 | `android/`, `capacitor.config.json` | The Android app (Capacitor); `scripts/build-app.mjs` writes its pages to `app/www/` (generated) |
 | `design/app/`, `store/` | The app icon's drawings (the three variants in `design/app/variants/`, contact sheet: `node scripts/icon-sheet.mjs`); the Play icon, feature graphics, screenshots, listing texts (nl, en) and the Console form answers (`store/forms.md`) |
@@ -343,6 +343,34 @@ device, so it works offline. Every level and the archive (30 days) belong to the
 - **Preview:** `scripts/deploy.sh preview` on the branch, then
   `https://<branch>.honeybomb.pages.dev/puzzels/` (behind Cloudflare Access, like every preview); everything is open there
   (the test build, [docs/how-to/test-build.md](docs/how-to/test-build.md)).
+
+## English for the US and the UK (flag `en-neutraal`, 2 Jan 2027)
+
+Cortibo's English is prepared for the US (first) and the UK (analysis: westerweelworks-marketing
+`cortibo/vs-vk.md`, sections 3 and 7). Under the flag `en-neutraal` (`"preview"`: previews and localhost only;
+production stays as before until Mark says "live"):
+
+- **Woordzoeker** on an English page plays its own sixteen English themes (`data/woordzoeker/en.txt`, built by
+  `node generator/woordzoeker.mjs` into `thema-en.json`) instead of the Dutch ones. Every word reads the same in
+  both countries. Progress goes under its own key (`woordzoeker-en`): what an English player played before were
+  Dutch themes, which stay under the Dutch key and keep their ticks there; no English puzzle starts as done.
+- **Kruiswoord** in English takes the neutral list (`data/kruiswoord/en.txt`, 507 words: the old clues with a
+  UK-only word or spelling rewritten, torch, harbour and autumn dropped, the rest new). Without the flag, and for
+  days before `daily.enNeutralFrom`, it plays the list of 1 Jan 2027, frozen in `woorden-en-v1.json`.
+- **Honeybomb, Woordraden, Groeiwoord**: `data/en/regional.txt` lists the words that are not neutral (both forms
+  of a US/UK spelling pair, and words one country does not use: lorry, petrol; trash, elevator). They stay in
+  `targets.txt` and `dictionary.txt`, so both spellings count as a guess or a bonus word and past puzzles still
+  validate, but none is a new hidden word, answer or rung: Honeybomb's days from `daily.enNeutralFrom` that hid one
+  are replaced (`public/puzzles/en-<level>-neutral.json`, `node generator/generate.mjs --neutral`; the validator
+  checks each backlog with its replacements, "(US/UK)" in the report), Woordraden takes `answersNeutral` and
+  Groeiwoord `levelsNeutral` for new puzzles and those days. A day before `daily.enNeutralFrom` never changes.
+- **Going live** (Mark's "live"): if it is on or after `daily.enNeutralFrom`, first move that date to the day after
+  and run `node generator/generate.mjs --neutral`, `node generator/validate.mjs`; then the flag to `"on"`.
+- **Store:** an `en-GB` Google Play listing (`store/listing-en-gb.md`, British spelling in the texts only), sent by
+  `scripts/play-listing.py` with the next listing commit. The full version's price per country:
+  `scripts/play-price.py` reads it (Play converted €1,00 into USD 1.09; GBP 0.99 is already right) and, with
+  `--commit`, sets USD 0.99 and GBP 0.99 (a product price sends nothing to review). The App Store is already at
+  USD 0.99 and GBP 0.99 (Apple's equalisation of the EUR 0.99 base).
 
 ## Android app
 

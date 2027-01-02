@@ -64,3 +64,17 @@ export function formatCountdown(ms) {
   const sec = s % 60;
   return [h, m, sec].map((v) => String(v).padStart(2, '0')).join(':');
 }
+
+/**
+ * A backlog with its replacements (flag en-neutraal; public/puzzles/<lang>-<level>-neutral.json): every puzzle
+ * from `overlay.from` on that hid a US-only or UK-only word is the replacement with its number; every other
+ * puzzle, and every day before `from`, stays as it is. `avoid`: the indices a new puzzle (Vrij spel) skips, the
+ * puzzles before `from` that hide such a word (`overlay.regional`).
+ */
+export function withNeutral(data, overlay) {
+  if (!overlay || !Array.isArray(overlay.puzzles) || !Number.isInteger(overlay.from)) return { ...data, avoid: [] };
+  const by = new Map(overlay.puzzles.filter((p) => Number.isInteger(p?.n) && p.n >= overlay.from).map((p) => [p.n, p]));
+  const puzzles = data.puzzles.map((p) => by.get(p.n) ?? p);
+  const avoid = (Array.isArray(overlay.regional) ? overlay.regional : []).map((n) => n - 1).filter((i) => i >= 0 && i < puzzles.length);
+  return { ...data, puzzles, avoid };
+}

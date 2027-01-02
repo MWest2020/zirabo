@@ -8,6 +8,7 @@ import { $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwat
 import { msg, tx, lang, MORE } from './lang.js';
 import { KEYBOARDS, keyLetter } from './letters.js';
 import { showEnd } from './endcard.js';
+import { useNeutral } from './neutral.js';
 
 const GAME = 'woordraden';
 const SAID_NL = { right: 'goede plek', elsewhere: 'zit erin, andere plek', absent: 'zit er niet in' };
@@ -50,7 +51,9 @@ async function boot() {
     return;
   }
   st.allowed = new Set(list.allowed);
-  st.answer = answerFor(list.answers, ctx.pick, ctx.cfg.daily.launchDate);
+  // English (flag en-neutraal): no US-only or UK-only answer for new puzzles and days from daily.enNeutralFrom
+  const answers = list.answersNeutral && useNeutral(ctx, st.lang) ? list.answersNeutral : list.answers;
+  st.answer = answerFor(answers, ctx.pick, ctx.cfg.daily.launchDate);
 
   const saved = loadProgress(GAME, ctx.level, ctx.pick.id)?.[st.lang];
   const ok = (g) => typeof g === 'string' && g.length === st.n && st.allowed.has(g);

@@ -1,8 +1,8 @@
 // Shared helpers for the generator and the validator (Node only).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { DIFFICULTY_LABELS, puzzleFileName } from '../public/js/difficulty.js';
+import { DIFFICULTY_LABELS, neutralFileName, puzzleFileName } from '../public/js/difficulty.js';
 import { isGameWord, vowels } from '../public/js/klassiek/letters.js';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -87,6 +87,18 @@ export function loadBlocklist(lang) {
   return { blocked, avoided, severe };
 }
 
+/**
+ * The words that are not trans-Atlantic neutral (data/<lang>/regional.txt; English only, 2 Jan 2027): a US
+ * or a UK spelling (both forms) or a word one of the two countries does not use. They stay real words and
+ * common words; only a new hidden word, answer or rung is never one (flag 'en-neutraal'). Empty for a
+ * language without the file.
+ */
+export function loadRegional(lang) {
+  const file = join(ROOT, 'data', lang, 'regional.txt');
+  if (!existsSync(file)) return new Set();
+  return new Set(readFileSync(file, 'utf8').split('\n').map((w) => w.trim()).filter((w) => w && !w.startsWith('#')));
+}
+
 export function loadWordFile(lang, name) {
   return readFileSync(join(ROOT, 'data', lang, `${name}.txt`), 'utf8').split('\n').filter(Boolean);
 }
@@ -152,4 +164,9 @@ export function shuffle(arr, rand) {
 
 export function puzzlePath(lang, difficulty) {
   return join(ROOT, 'public', 'puzzles', puzzleFileName(lang, difficulty));
+}
+
+/** The English replacements' file (flag en-neutraal; generator/generate.mjs --neutral). */
+export function neutralPath(lang, difficulty) {
+  return join(ROOT, 'public', 'puzzles', neutralFileName(lang, difficulty));
 }

@@ -1,5 +1,5 @@
 """Cortibo's Play store listing through the Play Developer API (store/forms.md): the texts in nl-NL, en-US,
-de-DE, fr-FR and es-ES (store/listing-*.md, store/talen/listing-*.md), the contact details (e-mail and the website https://cortibo.nl/,
+en-GB (since 2 Jan 2027: British spelling in the texts only), de-DE, fr-FR and es-ES (store/listing-*.md, store/talen/listing-*.md), the contact details (e-mail and the website https://cortibo.nl/,
 which must answer 200 first, as must its /privacy/), and the graphics (icon, feature graphic, phone
 and tablet screenshots, each language its own). Never a release or a track by itself: to send a listing
 together with a production release (one edit, one review), use scripts/play-release.py --listing, which
@@ -33,7 +33,7 @@ SITE = "https://cortibo.nl/"
 # in Play Console under App content (store/forms.md step 6): the Play API has no field for it.
 PRIVACY = SITE + "privacy/"
 CONTACT = {"defaultLanguage": "nl-NL", "contactEmail": "mark@westerweel.work", "contactWebsite": SITE}
-LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md", "de-DE": "talen/listing-de.md", "fr-FR": "talen/listing-fr.md", "es-ES": "talen/listing-es.md"}
+LANGS = {"nl-NL": "listing-nl.md", "en-US": "listing-en.md", "en-GB": "listing-en-gb.md", "de-DE": "talen/listing-de.md", "fr-FR": "talen/listing-fr.md", "es-ES": "talen/listing-es.md"}
 # The screenshots per language (scripts/store-screenshots.mjs, its SHOTS): every PNG of the folder, in
 # name order; phone, and one tablet set for both the 7-inch and the 10-inch slots. Play takes two to eight.
 shots = lambda lang, device: [str(f.relative_to(STORE)) for f in sorted((STORE / "screenshots" / lang / device).glob("*.png"))]
@@ -45,7 +45,7 @@ IMAGES = {
         "sevenInchScreenshots": shots(short, "tablet"),
         "tenInchScreenshots": shots(short, "tablet"),
     }
-    # German, French and Spanish: the English graphics, until they have their own
+    # British English, German, French and Spanish: the English graphics (German, French and Spanish until they have their own)
     for lang, short, graphic in (("nl-NL", "nl", "feature-graphic-1024x500.png"), *((x, "en", "feature-graphic-en-1024x500.png") for x in LANGS if x != "nl-NL"))
 }
 LIMITS = {"title": 30, "shortDescription": 80, "fullDescription": 4000}

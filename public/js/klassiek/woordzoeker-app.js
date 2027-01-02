@@ -5,15 +5,16 @@
 // solution, which the player types in (or asks to see); the end card shows it. Groot keeps its fillers.
 import {
   generateWordSearch, generateWithSolution, WS_SIZES, WS_SIZE_IDS, lineCells, matchSelection, cellsOf, themeForDate,
-  wsShape, parseShape, wsLevels, solutionMatches, solutionLetters,
+  wsShape, parseShape, wsLevels, solutionMatches, solutionLetters, themesLang, progressKey,
 } from './wordsearch.js';
 import { loadProgress, saveProgress, markDone, doneEntry, formatTime, flagOn } from './platform.js';
 import { makeRng } from './rng.js';
 import {
   $, h, loadJson, startPage, bindLevels, renderMore, puzzleTitle, stopwatch, puzzleFinished, puzzleUrl,
 } from './shell.js';
-import { msg, tx, word, lang, MORE } from './lang.js';
+import { msg, tx, word, lang } from './lang.js';
 import { showEnd } from './endcard.js';
+import { neutralOn } from './neutral.js';
 
 const GAME = 'woordzoeker';
 const LABELS = Object.fromEntries(WS_SIZE_IDS.map((id) => [id, WS_SIZES[id].label]));
@@ -36,17 +37,17 @@ const st = {
 const SOLUTION_FLAG = 'woordzoeker-oplossing';
 
 
-/**
- * The themes' language: German, French and Spanish pages (flag taal-defres) play their own themes
- * (data/woordzoeker/<lang>.txt); Dutch and English pages the Dutch ones, as before.
- */
-const wsLang = () => (MORE.includes(lang()) ? lang() : 'nl');
-/** Progress per themes' language: the Dutch key as before; German, French and Spanish their own (woordzoeker-de ...). */
-const progressGame = () => (wsLang() === 'nl' ? GAME : `${GAME}-${wsLang()}`);
+/** The themes' language, set when the page starts (themesLang). */
+let themesOf = 'nl';
+const wsLang = () => themesOf;
+const progressGame = () => progressKey(wsLang());
 async function boot() {
   const ctx = await startPage({ game: GAME, levels: WS_SIZE_IDS, defaultLevel: 'middel' });
   if (!ctx) return;
   st.ctx = ctx;
+  themesOf = themesLang(lang(), neutralOn(ctx.cfg, ctx.host));
+  // the level ticks and the archive's ticks read the same key as this page writes
+  ctx.progressGame = progressGame();
   // A phone offers the sizes that stay readable there (wordsearch.js wsLevels: no Groot; Mark, 22 Dec 2026:
   // "Groter is altijd beter. Het moet voor de gemiddelde gebruiker lekker werken"). Groot asked for on a phone
   // (a link, the remembered size): the same puzzle number in Middel.
@@ -87,7 +88,9 @@ async function boot() {
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
-  $('meta').append(...(title ? [`${title} · `] : []), `${msg('Thema')}: `, h('span', { lang: wsLang() }, theme.title));
+  // an English page with its own English themes (flag en-neutraal) says Theme; with the Dutch ones, "Theme (Dutch words)"
+  const themeWord = wsLang() === 'en' ? tx('Thema', 'Theme') : msg('Thema');
+  $('meta').append(...(title ? [`${title} · `] : []), `${themeWord}: `, h('span', { lang: wsLang() }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
