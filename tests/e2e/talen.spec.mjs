@@ -15,6 +15,11 @@ test.beforeEach(({ context }) => siteFromDisk(context));
 
 const LANGS = ['de', 'fr', 'es'];
 const H1 = { de: 'Einstellungen', fr: 'Réglages', es: 'Ajustes' };
+// the languages whose pages are read and measured: also Ukrainian (flag taal-uk, 'preview'), without the
+// games of words (tests/e2e/talen-uk.spec.mjs)
+const READ = [...LANGS, 'uk'];
+const UK_HIDDEN = new Set(['woordraden', 'groeiwoord', 'kruiswoord', 'woordzoeker', 'raadsel', 'raadsel answered']);
+const plays = (l, name) => l !== 'uk' || !UK_HIDDEN.has(name);
 
 // every game a language plays (not the games of words: lang.js GAME_LANGS)
 const PAGES = [
@@ -74,6 +79,7 @@ const SAME_LANG = {
   de: /^(Klein|Dame|Dame · Cortibo|Tipp|Remis|Info|Normal|Automatisch|Level|Start|Pause|Ⅱ Pause|Match)$/,
   fr: /^(Dames|Double|Puzzle|Normal|Taquin|Info|Niveau|Notes|Licences|triangle|Points|Match|Score|Solution|Pause|Ⅱ Pause|1 point|pips|Partie|\(rond\))$/,
   es: /^(Normal|Puzle|Info|Total|Pausa|Match)$/,
+  uk: /^(Українська)$/,
 };
 
 function shownTexts() {
@@ -120,7 +126,7 @@ const STATES = [
 ];
 
 for (const [name, path, open] of STATES) {
-  test(`de, fr, es: ${name} has no text left in Dutch or English`, async ({ browser }, testInfo) => {
+  test(`de, fr, es, uk: ${name} has no text left in Dutch or English`, async ({ browser }, testInfo) => {
     // the words are the same in every browser: one project reads them
     test.skip(testInfo.project.name !== 'desktop-chromium', 'read once, in desktop Chromium');
     test.setTimeout(120_000);
@@ -139,7 +145,7 @@ for (const [name, path, open] of STATES) {
     };
     const known = new Set([...(await read('nl')), ...(await read('en'))]);
     const left = {};
-    for (const l of LANGS) {
+    for (const l of READ.filter((x) => plays(x, name))) {
       const same = [...new Set((await read(l)).filter((t) => known.has(t) && !SAME.test(t) && !SAME_LANG[l].test(t)))];
       if (same.length) left[l] = same;
     }
@@ -167,11 +173,11 @@ function overflow() {
 
 for (const [w, h, label] of [[360, 740, 'phone 360'], [1280, 800, 'desktop']]) {
   for (const [name, path] of PAGES) {
-    test(`de, fr, es at ${label}: ${name} fits`, async ({ browser }, testInfo) => {
+    test(`de, fr, es, uk at ${label}: ${name} fits`, async ({ browser }, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop-chromium', 'the layout once, in Chromium at the given sizes');
       test.setTimeout(120_000);
       const shots = process.env.TALEN_SHOTS;
-      for (const l of LANGS) {
+      for (const l of READ.filter((x) => plays(x, name))) {
         const ctx = await browser.newContext({ storageState: 'tests/e2e/how-seen.json', serviceWorkers: 'block', viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1, hasTouch: w < 500 });
         await siteFromDisk(ctx);
         const page = await ctx.newPage();
@@ -266,10 +272,10 @@ for (const l of LANGS) {
   });
 }
 
-test('Instellingen › Taal: six choices with taal-defres, Deutsch and back to automatic', async ({ page }) => {
+test('Instellingen › Taal: seven choices with taal-defres and taal-uk, Deutsch and back to automatic', async ({ page }) => {
   await page.goto('/puzzels/instellingen/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
-  await expect(page.locator('#langSwitch button')).toHaveCount(6);
+  await expect(page.locator('#langSwitch button')).toHaveCount(7);
   for (const [l, h1] of Object.entries(H1)) {
     await page.locator(`#langSwitch [data-choice="${l}"]`).click();
     await expect(page.locator('html')).toHaveAttribute('lang', l);
@@ -285,7 +291,7 @@ test('Instellingen › Taal: six choices with taal-defres, Deutsch and back to a
 
 test.describe('flag taal-defres off', () => {
   test.use({ serviceWorkers: 'block' });
-  test('flag taal-defres off: a German choice is not kept, three choices in Taal', async ({ page }) => {
+  test('flag taal-defres off: a German choice is not kept, four choices in Taal (Ukrainian has its own flag)', async ({ page }) => {
     await page.route('**/config.json', async (r) => {
       const res = await r.fetch();
       const j = await res.json();
@@ -295,7 +301,7 @@ test.describe('flag taal-defres off', () => {
     await choose(page, 'de');
     await page.goto('/puzzels/instellingen/');
     await expect(page.locator('html')).not.toHaveAttribute('lang', 'de');
-    await expect(page.locator('#langSwitch button')).toHaveCount(3);
+    await expect(page.locator('#langSwitch button')).toHaveCount(4);
     await page.goto('/puzzels/');
     await expect(page.locator('.z-tile[data-game="honeybomb"]')).toBeVisible();
   });

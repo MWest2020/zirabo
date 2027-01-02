@@ -1,12 +1,13 @@
 // The platform's language. Flag 'taal-en' (Mark, 17 Dec 2026, after Chrome had machine-translated a
 // Dutch page into "Notes / Knowledge / Undone"): Dutch or English for every Cortibo page. Flag
 // 'taal-defres' (Mark, 25 Dec 2026: "I think we need Cortibo to also work with German, French and
-// Spanish"): German, French and Spanish as well, 'preview' until Mark says they may go live. The
+// Spanish"): German, French and Spanish as well. Flag 'taal-uk' (Mark, 2 Jan 2027: "kun je cortibo en
+// bazibo oekraiens als taal toevoegen?"): Ukrainian as well, 'preview' until Mark says it may go live. The
 // pages pick the player's choice (Instellingen › Taal), else Honeybomb's EN/NL switch, else the
 // browser's first language Cortibo speaks; Dutch when none. Both flags off: Dutch, as before.
 //
 // How: the pages are written in Dutch, and every language has one message table keyed by that Dutch
-// text: EN below, DE/FR/ES in lang-de.js, lang-fr.js and lang-es.js (loaded only for that language).
+// text: EN below, DE/FR/ES/UK in lang-de.js, lang-fr.js, lang-es.js and lang-uk.js (loaded only for that language).
 //   - the page's fixed words (HTML, the shell's labels) are swapped through the table by one
 //     MutationObserver on the body, so a line set later (a status, a dialog) is swapped before it paints;
 //   - a sentence made in code is msg('Dutch {name} text', { name }): the table's line for that Dutch
@@ -14,27 +15,33 @@
 //     word for n by the language's plural rules (Intl.PluralRules);
 //   - tx(nl, en), the old pair: the Dutch, the English, and in another language the table's line for
 //     the Dutch (a word from a game's data, a name), else the English. Kept for code not yet moved to msg().
-// Every key of EN is in DE, FR and ES, with the same {placeholders} (tests/unit/lang.test.mjs).
+// Every key of EN is in DE, FR, ES and UK, with the same {placeholders} (tests/unit/lang.test.mjs). Ukrainian
+// has three plural forms (1 / 2-4 / 5+), which {n|one|other} cannot give: its lines say a count with a
+// label ('Слів: {n}') and never inflect a placeholder.
 
 import { addHowTo } from './howto.js';
 
-const PREF = 'honeybomb:v1:klassiek:pref:taal'; // 'nl' | 'en' | 'de' | 'fr' | 'es' (absent: automatic)
+const PREF = 'honeybomb:v1:klassiek:pref:taal'; // 'nl' | 'en' | 'de' | 'fr' | 'es' | 'uk' (absent: automatic)
 const HB_PREF = 'honeybomb:v1:lang'; // Honeybomb's EN/NL choice (js/storage.js)
 /** The languages of the flag taal-en. */
 export const LANGS = ['nl', 'en'];
 /** The languages the flag taal-defres adds. */
 export const MORE = ['de', 'fr', 'es'];
-/** Every language Cortibo can speak. */
+/** The language the flag taal-uk adds: Ukrainian. */
+export const UKR = ['uk'];
+/** Every language of the flags taal-en and taal-defres (the games of words play in these). */
 export const ALL = [...LANGS, ...MORE];
+/** The languages with a table to load (lang-<l>.js). */
+export const TABLED = [...MORE, ...UKR];
 /** The locale for dates and numbers. */
-export const LOCALES = Object.freeze({ nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' });
+export const LOCALES = Object.freeze({ nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', uk: 'uk-UA' });
 /** Each language's own name (Instellingen › Taal). */
-export const NAMES = Object.freeze({ nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español' });
+export const NAMES = Object.freeze({ nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', uk: 'Українська' });
 
 let current = 'nl';
 let table = null; // the current language's table (null for Dutch)
 
-/** The page's language: 'nl', 'en', 'de', 'fr' or 'es'. */
+/** The page's language: 'nl', 'en', 'de', 'fr', 'es' or 'uk'. */
 export const lang = () => current;
 /** The page's locale ('nl-NL', 'en-GB', ...). */
 export const locale = () => LOCALES[current] ?? LOCALES.nl;
@@ -50,7 +57,7 @@ export const pick = (obj) => obj?.[current] ?? (current === 'nl' ? undefined : o
 
 const numFmts = new Map();
 /**
- * A number the language's way: in German, French and Spanish a thousands mark from 10 000 on (a year or a
+ * A number the language's way: in German, French, Spanish and Ukrainian a thousands mark from 10 000 on (a year or a
  * tile of 2048 keeps none); Dutch and English as they always were, plain. useGrouping is a plain true or
  * false, so an older WebView that does not know 'min2' cannot group from 1 000.
  */
@@ -65,23 +72,40 @@ export function num(n) {
 }
 
 const plurals = new Map();
-/** 'one' or 'other' for n, by the page's language. */
-function plural(n) {
+/** The plural category of n by the page's language: 'one', 'few', 'many' or 'other' (Intl.PluralRules). */
+function category(n) {
   const loc = locale();
   if (!plurals.has(loc)) {
     try { plurals.set(loc, new Intl.PluralRules(loc)); } catch { plurals.set(loc, null); }
   }
   const rules = plurals.get(loc);
   if (!rules) return n === 1 ? 'one' : 'other';
-  return rules.select(n) === 'one' ? 'one' : 'other';
+  return rules.select(n);
 }
 
-/** A template's {name} and {name|one|other} filled in from `vars`. */
+/** Ukrainian's three forms without Intl: 1, 21, 31 ...; 2-4, 22-24 ...; the rest (5-20, 25-30 ...). */
+function slavic(n) {
+  const i = Math.abs(Math.trunc(n));
+  if (i !== Math.abs(n)) return 'few'; // a fraction (1,5) takes the 2-4 form
+  if (i % 10 === 1 && i % 100 !== 11) return 'one';
+  if (i % 10 >= 2 && i % 10 <= 4 && (i % 100 < 12 || i % 100 > 14)) return 'few';
+  return 'many';
+}
+
+/**
+ * A template's {name}, {name|one|other} and {name|one|few|many} filled in from `vars`. The three forms are
+ * for Ukrainian (1 / 2-4 / 5+), where a number is drawn apart from its word and no label can take its place.
+ */
 export function fill(s, vars = {}) {
-  return s.replace(/\{(\w+)(?:\|([^|{}]*)\|([^|{}]*))?\}/g, (all, name, one, other) => {
+  return s.replace(/\{(\w+)(?:\|([^|{}]*)\|([^|{}]*)(?:\|([^|{}]*))?)?\}/g, (all, name, one, other, many) => {
     if (!(name in vars)) return all;
     const v = vars[name];
-    if (one !== undefined) return plural(Number(v)) === 'one' ? one : other;
+    if (many !== undefined) {
+      const n = Number(v);
+      const c = !Number.isFinite(n) ? 'many' : category(n) && plurals.get(locale()) === null ? slavic(n) : category(n);
+      return c === 'one' ? one : c === 'few' || c === 'other' ? other : many;
+    }
+    if (one !== undefined) return category(Number(v)) === 'one' ? one : other;
     return typeof v === 'number' ? num(v) : String(v ?? '');
   });
 }
@@ -98,6 +122,9 @@ export function msg(key, vars) {
   return vars ? fill(s, vars) : s;
 }
 
+/** The languages the flags allow: taal-en's, with taal-defres's (`more`) and taal-uk's (`uk`). */
+export const knownLangs = (more = false, uk = false) => [...LANGS, ...(more ? MORE : []), ...(uk ? UKR : [])];
+
 const read = (k) => {
   try { return JSON.parse(globalThis.localStorage?.getItem(k) ?? 'null'); } catch { return null; }
 };
@@ -105,11 +132,11 @@ const read = (k) => {
 /**
  * The language to use: the player's choice in Instellingen, else Honeybomb's EN/NL choice, else the
  * browser's first language that Cortibo speaks (Dutch when none). `on`: the flag taal-en; `more`:
- * the flag taal-defres (German, French and Spanish too).
+ * the flag taal-defres (German, French and Spanish too); `uk`: the flag taal-uk (Ukrainian too).
  */
-export function chooseLang({ on = true, more = false, chosen = read(PREF), honeybomb = read(HB_PREF), languages = globalThis.navigator?.languages ?? [] } = {}) {
+export function chooseLang({ on = true, more = false, uk = false, chosen = read(PREF), honeybomb = read(HB_PREF), languages = globalThis.navigator?.languages ?? [] } = {}) {
   if (!on) return 'nl';
-  const known = more ? ALL : LANGS;
+  const known = knownLangs(more, uk);
   if (known.includes(chosen)) return chosen;
   if (LANGS.includes(honeybomb)) return honeybomb;
   for (const l of languages) {
@@ -1290,14 +1317,15 @@ export const EN = {
   // ---- end inlegwerk ----
 };
 
-// ---------- the other languages' tables (lang-de.js, lang-fr.js, lang-es.js) ----------
+// ---------- the other languages' tables (lang-de.js, lang-fr.js, lang-es.js, lang-uk.js) ----------
 
 const packs = { en: { default: EN } };
 
 /** Loads a language's table (and its how-to cards); EN is here already. */
 export async function loadPack(l, { waitMs = PACK_WAIT_MS } = {}) {
   if (!packs[l]) {
-    const load = l === 'de' ? import('./lang-de.js') : l === 'fr' ? import('./lang-fr.js') : l === 'es' ? import('./lang-es.js') : null;
+    const load = l === 'de' ? import('./lang-de.js') : l === 'fr' ? import('./lang-fr.js') : l === 'es' ? import('./lang-es.js')
+      : l === 'uk' ? import('./lang-uk.js') : null;
     if (!load) return null;
     // a table that does not come (offline on a first visit, a stalled network) never holds the page: English
     let timer;
@@ -1363,19 +1391,20 @@ let observer = null;
 let pageshowBound = false;
 const FLAG = 'honeybomb:v1:klassiek:taal-en';
 const FLAG_MORE = 'honeybomb:v1:klassiek:taal-defres';
+const FLAG_UK = 'honeybomb:v1:klassiek:taal-uk';
 
 /**
  * Starts the page's language: sets <html lang>, and outside Dutch swaps the page's words now and
- * every time something changes. `on` is the flag 'taal-en', `more` the flag 'taal-defres'. Returns
- * (a promise of) the language; German, French and Spanish first load their table. Should that fail
- * (offline, never cached), the page shows in English.
+ * every time something changes. `on` is the flag 'taal-en', `more` the flag 'taal-defres', `uk` the flag
+ * 'taal-uk'. Returns (a promise of) the language; German, French, Spanish and Ukrainian first load their
+ * table. Should that fail (offline, never cached), the page shows in English.
  */
-export async function startLang(on, { more = false, doc = globalThis.document } = {}) {
-  let want = chooseLang({ on, more: on && more });
-  if (MORE.includes(want)) {
+export async function startLang(on, { more = false, uk = false, doc = globalThis.document } = {}) {
+  let want = chooseLang({ on, more: on && more, uk: on && uk });
+  if (TABLED.includes(want)) {
     try { await useLang(want); } catch { want = 'en'; }
   }
-  if (!MORE.includes(want)) await useLangNow(want);
+  if (!TABLED.includes(want)) await useLangNow(want);
   const root = doc?.documentElement;
   if (!root) return current;
   root.lang = current;
@@ -1384,11 +1413,12 @@ export async function startLang(on, { more = false, doc = globalThis.document } 
   try {
     globalThis.localStorage?.setItem(FLAG, on ? '1' : '0');
     globalThis.localStorage?.setItem(FLAG_MORE, on && more ? '1' : '0');
+    globalThis.localStorage?.setItem(FLAG_UK, on && uk ? '1' : '0');
   } catch { /* storage blocked */ }
   // back from Instellingen through the back/forward cache: a language changed meanwhile reloads
   if (on && !pageshowBound) {
     pageshowBound = true;
-    globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted && chooseLang({ on: true, more }) !== current) location.reload(); });
+    globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted && chooseLang({ on: true, more, uk }) !== current) location.reload(); });
   }
   if (current !== 'nl') {
     doc.title = translated(doc.title) ?? doc.title;
@@ -1440,8 +1470,8 @@ export function saveLang(choice) {
   }
 }
 
-/** The kept choice: a language or 'auto'; German, French or Spanish only under the flag taal-defres (`more`). */
-export const keptLang = (more = false) => ((more ? ALL : LANGS).includes(read(PREF)) ? read(PREF) : 'auto');
+/** The kept choice: a language or 'auto'; German, French or Spanish only under the flag taal-defres (`more`), Ukrainian under taal-uk (`uk`). */
+export const keptLang = (more = false, uk = false) => (knownLangs(more, uk).includes(read(PREF)) ? read(PREF) : 'auto');
 
 /** A fixed Dutch word or line in the page's language (a level's name inside a sentence). */
 export const word = (nl) => (current === 'nl' ? nl : translated(nl) ?? (current === 'en' ? nl : english(nl) ?? nl));
@@ -1451,7 +1481,8 @@ export const word = (nl) => (current === 'nl' ? nl : translated(nl) ?? (current 
 /**
  * The games whose content is words or text written per language: only in the languages listed
  * here. Phase 2 (the word lists for German, French and Spanish) adds a language to a game once its
- * lists are in. Every other game plays in every language.
+ * lists are in. Every other game plays in every language. Ukrainian (flag taal-uk) is in none of them:
+ * no checked Ukrainian word lists, clues or riddles yet (2 Jan 2027), so its games of words stay hidden.
  */
 export const GAME_LANGS = Object.freeze({
   honeybomb: ['nl', 'en'],

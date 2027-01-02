@@ -69,8 +69,8 @@ export async function startPage({ game, levels, defaultLevel, flag, archive = tr
     return null;
   }
   const host = location.hostname;
-  // the platform's language (flags taal-en, taal-defres): Dutch, English, German, French or Spanish, before anything is drawn
-  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host) });
+  // the platform's language (flags taal-en, taal-defres, taal-uk): Dutch, English, German, French, Spanish or Ukrainian, before anything is drawn
+  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host), uk: flagOn(cfg, 'taal-uk', host) });
   if (!klassiekOpen(cfg, host)) {
     fatal('Klassiek is nog niet open. Speel zolang Honeybomb.', '/honeybomb/');
     return null;

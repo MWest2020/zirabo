@@ -229,7 +229,7 @@ async function boot() {
     return;
   }
   const host = location.hostname;
-  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host) });
+  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host), uk: flagOn(cfg, 'taal-uk', host) });
   if (!klassiekOpen(cfg, host)) { location.replace('/honeybomb/'); return; }
   // behind its flag: where it is off, the address goes home (nothing to see, nothing kept)
   if (!flagOn(cfg, GROEI_FLAG, host)) { location.replace('/puzzels/'); return; }

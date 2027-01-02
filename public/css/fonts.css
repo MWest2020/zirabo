@@ -1,5 +1,7 @@
 /* Cortibo's two fonts, served from this site (scripts/subset-fonts.sh; SIL OFL 1.1, /licenses.txt):
-   Newsreader for headings ("Cortibo Serif"), Public Sans for text and the puzzles ("Cortibo Sans"). */
+   Newsreader for headings ("Cortibo Serif"), Public Sans for text and the puzzles ("Cortibo Sans").
+   Neither has Cyrillic: for Ukrainian (flag taal-uk) the same two names take their Cyrillic letters from
+   Source Serif 4 and Inter. A browser loads those only for a page with Cyrillic text (unicode-range). */
 
 @font-face {
   font-family: "Cortibo Serif";
@@ -15,4 +17,22 @@
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
+}
+
+@font-face {
+  font-family: "Cortibo Serif";
+  src: url("../fonts/zirabo-serif-cyr.woff2") format("woff2");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+}
+
+@font-face {
+  font-family: "Cortibo Sans";
+  src: url("../fonts/zirabo-sans-cyr.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
 }
