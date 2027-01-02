@@ -369,7 +369,8 @@ production stays as before until Mark says "live"):
 - **Store:** an `en-GB` Google Play listing (`store/listing-en-gb.md`, British spelling in the texts only), sent by
   `scripts/play-listing.py` with the next listing commit. The full version's price per country:
   `scripts/play-price.py` reads it (Play converted €1,00 into USD 1.09; GBP 0.99 is already right) and, with
-  `--commit`, sets USD 0.99 and GBP 0.99 (a product price sends nothing to review).
+  `--commit`, sets USD 0.99 and GBP 0.99 (a product price sends nothing to review). The App Store is already at
+  USD 0.99 and GBP 0.99 (Apple's equalisation of the EUR 0.99 base).
 
 ## Android app
 
