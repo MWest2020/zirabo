@@ -15,13 +15,14 @@
 // can be traced (the game accepts those as bonus words too), none of them blocklisted. Across puzzles: numbering 1..N without gaps, at least
 // generator.minBacklogDays puzzles, no word reused within generator.minDaysBetweenReuse days,
 // no repeated grid.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findPath, isValidPath, layout, tileCount } from '../public/js/hex.js';
 import { DIFFICULTIES, puzzleRules } from '../public/js/difficulty.js';
 import {
-  buildTrie, inShareText, isMain, loadBlocklist, loadConfig, loadWordFile, puzzlePath, ROOT, traceableWords,
+  buildTrie, inShareText, isMain, loadBlocklist, loadConfig, loadRegional, loadWordFile, neutralPath, puzzlePath, ROOT, traceableWords,
 } from './lib.mjs';
+import { puzzleNumberForDate, withNeutral } from '../public/js/daily.js';
 
 const isIndex = (t, size) => Number.isInteger(t) && t >= 0 && t < size;
 const redact = (msg) => msg.replace(/"[a-z]+"/g, '"…"');
@@ -162,6 +163,42 @@ export function validateBacklog(lang, level, cfg, puzzleFile = null) {
   return { lang, level, count: puzzles.length, errors, rows };
 }
 
+/**
+ * English for the US and the UK (flag en-neutraal): the backlog with its replacements
+ * (public/puzzles/<lang>-<level>-neutral.json) passes every check above as one backlog (the reuse window too), and
+ * on top: the file starts at daily.enNeutralFrom, holds only numbers from there that hid a regional word
+ * (data/<lang>/regional.txt), one each, and from there no puzzle of the merged backlog hides one; `regional` lists
+ * exactly the puzzles before it that do (a new puzzle skips them). Null when the language has no such file.
+ */
+export function validateNeutral(lang, level, cfg) {
+  const file = neutralPath(lang, level);
+  if (!existsSync(file)) return null;
+  const overlay = JSON.parse(readFileSync(file, 'utf8'));
+  const base = JSON.parse(readFileSync(puzzlePath(lang, level), 'utf8'));
+  const regional = loadRegional(lang);
+  const merged = withNeutral(base, overlay);
+  const result = validateBacklog(lang, level, cfg, { ...base, puzzles: merged.puzzles });
+  result.level = `${level} (US/UK)`;
+  const err = (n, msg) => result.errors.push(`${lang}-${level}-neutral #${n}: ${msg}`);
+  const from = puzzleNumberForDate(cfg.daily.enNeutralFrom, cfg.daily.launchDate);
+  const hides = (p) => p.words.some((w) => regional.has(w.word));
+  if (overlay.lang !== lang || overlay.difficulty !== level || overlay.format !== 2) err('-', 'lang, difficulty or format differ');
+  if (overlay.from !== from) err('-', `from ${overlay.from}, daily.enNeutralFrom is #${from}: run node generator/generate.mjs --neutral`);
+  if (overlay.count !== overlay.puzzles.length) err('-', `count ${overlay.count} but ${overlay.puzzles.length} puzzles`);
+  const seen = new Set();
+  for (const p of overlay.puzzles) {
+    if (seen.has(p.n)) err(p.n, 'twice');
+    seen.add(p.n);
+    const was = base.puzzles[p.n - 1];
+    if (!was || p.n < from) err(p.n, `outside #${from}..#${base.puzzles.length}`);
+    else if (!hides(was)) err(p.n, 'replaces a puzzle that hid no regional word');
+  }
+  for (const p of merged.puzzles) if (p.n >= from && hides(p)) err(p.n, 'hides a regional word');
+  const before = base.puzzles.filter((p) => p.n < from && hides(p)).map((p) => p.n);
+  if (JSON.stringify(before) !== JSON.stringify(overlay.regional)) err('-', '"regional" is not the list of earlier puzzles that hide a regional word');
+  return result;
+}
+
 function stats(rows, key) {
   const v = rows.map((r) => r[key]);
   if (!v.length) return { min: 0, avg: 0, max: 0 };
@@ -232,6 +269,7 @@ function markdown(results, cfg) {
     `- bonus words = all other common words of ${cfg.puzzle.minWordLength}-${cfg.puzzle.maxWordLength} letters that can be traced; at most the level's cap (table above)`,
     '- other real words = every other dictionary word that can be traced (the game accepts them as bonus words too); none blocklisted',
     `- no hidden word is reused within ${G.minDaysBetweenReuse} days (per backlog)`,
+    `- "(US/UK)": the English backlog with its replacements (flag en-neutraal) passes every check above, and from ${cfg.daily.enNeutralFrom} on no puzzle hides a word of data/en/regional.txt; earlier days are never replaced`,
   );
   for (const r of results) {
     lines.push('', `## Errors: ${name(r)}`, '');
@@ -249,7 +287,7 @@ function markdown(results, cfg) {
 
 if (isMain(import.meta.url)) {
   const cfg = loadConfig();
-  const results = cfg.languages.flatMap((lang) => DIFFICULTIES.map((level) => validateBacklog(lang, level, cfg)));
+  const results = cfg.languages.flatMap((lang) => DIFFICULTIES.flatMap((level) => [validateBacklog(lang, level, cfg), validateNeutral(lang, level, cfg)].filter(Boolean)));
   for (const r of results) {
     const s = summarise(r);
     console.log(`${r.lang}-${r.level}: ${s.puzzles} puzzles, ${s.passed} passed, ${s.failed} failed`);

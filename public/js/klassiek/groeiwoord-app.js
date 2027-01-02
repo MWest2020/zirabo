@@ -11,6 +11,7 @@ import { msg, tx, lang, MORE } from './lang.js';
 import { keyLetter } from './letters.js';
 import { showEnd } from './endcard.js';
 import { makeRng, randomSeed } from './rng.js';
+import { useNeutral } from './neutral.js';
 
 const GAME = 'groeiwoord';
 
@@ -48,7 +49,10 @@ async function boot() {
   }
   // flag 'groeiwoord-woorden': only words an ordinary player recognises count
   st.counts = flagOn(ctx.cfg, 'groeiwoord-woorden', ctx.host) ? recognisedOnly(st.list) : st.list;
-  st.p = makePuzzle(st.list, ctx.pick.seed, ctx.level);
+  // English (flag en-neutraal): ladders without a US-only or UK-only rung for new puzzles and days from
+  // daily.enNeutralFrom (the same words count)
+  const ladders = st.list.levelsNeutral && useNeutral(ctx, st.lang) ? { ...st.list, levels: st.list.levelsNeutral } : st.list;
+  st.p = makePuzzle(ladders, ctx.pick.seed, ctx.level);
   $('meta').textContent = puzzleTitle(ctx.pick);
   bindLevels(ctx, GROEIWOORD_LABELS);
   renderMore(ctx);

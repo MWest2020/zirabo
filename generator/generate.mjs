@@ -7,6 +7,11 @@
 //   node generator/generate.mjs --level hard    one level only (combine with --lang)
 //   node generator/generate.mjs --regenerate    throw away existing puzzles and start over
 //                                               (never do this once the game is live: past puzzles change)
+//   node generator/generate.mjs --neutral       English for the US and the UK (flag en-neutraal, 2 Jan 2027):
+//                                               writes public/puzzles/en-<level>-neutral.json, a new puzzle for
+//                                               every day from daily.enNeutralFrom whose hidden words hold one of
+//                                               data/en/regional.txt, made without those words; the backlog
+//                                               itself, and every day before, stay as they are
 //
 // Algorithm (docs/design.md has the long version), with the rules of the level:
 //   1. pick a word count N (wordsPerPuzzle) and a grid from gridRings (with both sizes: 2 rings
@@ -29,9 +34,10 @@ import { dirname } from 'node:path';
 import { layout } from '../public/js/hex.js';
 import { DIFFICULTIES, puzzleRules } from '../public/js/difficulty.js';
 import {
-  buildTrie, isDictionaryWord, isMain, isTargetCandidate, loadBlocklist, loadConfig, loadWordFile, puzzlePath, rng,
-  shuffle, traceableWords,
+  buildTrie, isDictionaryWord, isMain, isTargetCandidate, loadBlocklist, loadConfig, loadRegional, loadWordFile, neutralPath,
+  puzzlePath, rng, shuffle, traceableWords,
 } from './lib.mjs';
+import { puzzleNumberForDate } from '../public/js/daily.js';
 
 const cfg = loadConfig();
 const G = cfg.generator;
@@ -243,8 +249,60 @@ function save(file, lang, level, puzzles) {
   writeFileSync(file, `{"lang":${JSON.stringify(lang)},"difficulty":${JSON.stringify(level)},"format":2,"count":${puzzles.length},"puzzles":[\n${body}\n]}\n`);
 }
 
+/**
+ * The hidden-word pools without the words of data/<lang>/regional.txt (flag en-neutraal), and the first puzzle
+ * number they apply to (daily.enNeutralFrom); null for a language without regional words. Bonus words and the
+ * `extra` list stay as they are: a regional word may still be traced and counts.
+ */
+export function neutralContext(ctx) {
+  const regional = loadRegional(ctx.lang);
+  const from = cfg.daily.enNeutralFrom;
+  if (!regional.size || typeof from !== 'string') return null;
+  return {
+    ctx: { ...ctx, targets: ctx.targets.filter((w) => !regional.has(w)), long: ctx.long.filter((w) => !regional.has(w)) },
+    from: puzzleNumberForDate(from, cfg.daily.launchDate),
+    regional,
+  };
+}
+
+const hidesRegional = (p, regional) => p.words.some((w) => regional.has(w.word));
+
+/**
+ * The replacements for one English backlog: every puzzle from `from` on that hides a regional word, made again
+ * with the same number (its own seeds, the neutral pools), no hidden word within minDaysBetweenReuse days of the
+ * same word anywhere in the backlog with its replacements, no repeated grid.
+ */
+function generateNeutral(lang, level) {
+  const ctx = makeContext(lang, level);
+  const nc = neutralContext(ctx);
+  if (!nc) return;
+  const base = JSON.parse(readFileSync(puzzlePath(lang, level), 'utf8')).puzzles;
+  const merged = base.slice();
+  const seenGrids = new Set(base.map((p) => p.grid));
+  const replaced = [];
+  for (const [i, p] of base.entries()) {
+    if (p.n < nc.from || !hidesRegional(p, nc.regional)) continue;
+    const recent = new Set();
+    for (const q of merged) if (q.n !== p.n && Math.abs(q.n - p.n) < G.minDaysBetweenReuse) for (const w of q.words) recent.add(w.word);
+    let puzzle = null;
+    for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(nc.ctx, p.n, k, recent, seenGrids);
+    if (!puzzle) throw new Error(`${lang}-${level} #${p.n}: no neutral puzzle after ${G.attemptsPerPuzzle} attempts`);
+    merged[i] = puzzle;
+    seenGrids.add(puzzle.grid);
+    replaced.push(puzzle);
+  }
+  const before = base.filter((p) => p.n < nc.from && hidesRegional(p, nc.regional)).map((p) => p.n);
+  const file = neutralPath(lang, level);
+  const body = replaced.map((p) => '    ' + JSON.stringify(p)).join(',\n');
+  writeFileSync(file, `{"lang":${JSON.stringify(lang)},"difficulty":${JSON.stringify(level)},"format":2,"from":${nc.from},"regional":${JSON.stringify(before)},"count":${replaced.length},"puzzles":[\n${body}\n]}\n`);
+  console.log(`${lang}-${level}: ${replaced.length} puzzles from #${nc.from} made again without a regional word (${before.length} before #${nc.from} kept) -> ${file}`);
+}
+
 function generateBacklog(lang, level, regenerate) {
   const ctx = makeContext(lang, level);
+  // English: a new puzzle from daily.enNeutralFrom on never hides a regional word (flag en-neutraal)
+  const nc = neutralContext(ctx);
+  const ctxFor = (n) => (nc && n >= nc.from ? nc.ctx : ctx);
   const file = puzzlePath(lang, level);
   const existing = !regenerate && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).puzzles : [];
   // Existing puzzles keep their grid and words; only their word lists are brought up to date.
@@ -256,7 +314,7 @@ function generateBacklog(lang, level, regenerate) {
   for (let n = puzzles.length + 1; n <= G.backlogDays; n++) {
     const recent = new Set([...lastUse].filter(([, at]) => n - at < G.minDaysBetweenReuse).map(([w]) => w));
     let puzzle = null;
-    for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(ctx, n, k, recent, seenGrids);
+    for (let k = 0; k < G.attemptsPerPuzzle && !puzzle; k++) puzzle = attempt(ctxFor(n), n, k, recent, seenGrids);
     if (!puzzle) console.error(JSON.stringify(Object.fromEntries(Object.entries(failures).filter(([k]) => !k.endsWith('Sizes')))));
     if (!puzzle) throw new Error(`${lang}-${level} #${n}: no puzzle after ${G.attemptsPerPuzzle} attempts`);
     puzzles.push(puzzle);
@@ -285,7 +343,10 @@ if (isMain(import.meta.url)) {
   const onlyLevel = arg('--level', DIFFICULTIES);
   for (const lang of cfg.languages) {
     for (const level of DIFFICULTIES) {
-      if ((!only || only === lang) && (!onlyLevel || onlyLevel === level)) generateBacklog(lang, level, args.includes('--regenerate'));
+      if ((!only || only === lang) && (!onlyLevel || onlyLevel === level)) {
+        if (args.includes('--neutral')) generateNeutral(lang, level);
+        else generateBacklog(lang, level, args.includes('--regenerate'));
+      }
     }
   }
 }

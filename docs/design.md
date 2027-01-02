@@ -1203,8 +1203,8 @@ machine-translated the Dutch page ("Wissen" read as German). The platform's own 
   flashes Dutch; with the flag off nothing waits. Instellingen › Taal › Automatisch clears Honeybomb's
   choice too; a page brought back by the back button in an older language reloads.
 - **Content:** Kruiswoord and Woordraden start in the platform's language (their own NL/EN switch
-  still picks the words); dates use `en-GB`. Woordzoeker's word lists are Dutch only (a known gap: an English theme
-  list is still to be written).
+  still picks the words); dates use `en-GB`. Woordzoeker's word lists were Dutch only until 2 Jan 2027; since then sixteen English
+  themes that read the same in the US and the UK, under the flag `en-neutraal` (README, "English for the US and the UK").
 - **English names** of the games: Word Search, Crossword, Word Guess, Sudoku, Stars, Pour, Pebbles,
   Double Up (Twins until 18 Dec 2026; Honeybomb stays Honeybomb); sections Words, Logic, Classics.
 - **Tests:** `tests/unit/lang.test.mjs` (the choice, the swap, every visible line of every Cortibo page

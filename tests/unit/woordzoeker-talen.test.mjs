@@ -6,10 +6,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseThemes, checkThemes, siteJson, source, out, LANGS } from '../../generator/woordzoeker.mjs';
-import { generateWithSolution, generateWordSearch, wsShape, WS_SIZE_IDS, restCells, solutionLetters } from '../../public/js/klassiek/wordsearch.js';
+import { parseThemes, checkThemes, siteJson, source, out, LANGS, SPELLED } from '../../generator/woordzoeker.mjs';
+import { generateWithSolution, generateWordSearch, wsShape, WS_SIZE_IDS, restCells, solutionLetters, themesLang, progressKey } from '../../public/js/klassiek/wordsearch.js';
 import { alphabet, fold } from '../../public/js/klassiek/letters.js';
-import { loadBlocklist } from '../../generator/lib.mjs';
+import { loadBlocklist, loadRegional } from '../../generator/lib.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const SCREENS = [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 844, height: 390 }];
@@ -26,7 +26,7 @@ for (const lang of LANGS) {
     assert.deepEqual(checkThemes(themes, known, lang), []);
     // the list shows each word as written (generator/woordzoeker.mjs SPELLED): the spelling folds back to the
     // grid's word; German writes every theme word (a noun) with a capital, French and Spanish keep their accents
-    if (lang !== 'nl') {
+    if (SPELLED.includes(lang)) {
       for (const t of themes) {
         for (const [w, shown] of Object.entries(t.show)) assert.equal(fold(shown, lang).toUpperCase(), w, `${t.id}: ${shown}`);
         if (lang === 'de') for (const w of t.words) assert.match(t.show[w.toUpperCase()] ?? '', /^[A-ZÄÖÜ]/, `${t.id}: ${w}`);
@@ -66,3 +66,35 @@ for (const lang of LANGS) {
     assert.deepEqual(failed, []);
   });
 }
+
+// English (flag en-neutraal, 2 Jan 2027: the US and UK markets): the themes' words and solutions read the same in
+// both countries, none from data/en/regional.txt; an English page plays them only under the flag, with their own
+// progress key, so the Dutch themes' puzzles an English player played before keep their ticks under the Dutch key
+// and no English puzzle starts as done.
+test('en: no theme word or solution word is a US-only or UK-only word or spelling', () => {
+  const regional = loadRegional('en');
+  assert.ok(regional.has('colour') && regional.has('color') && regional.has('petrol') && regional.has('trash'));
+  const themes = parseThemes(readFileSync(source('en'), 'utf8'), 'en');
+  const hits = themes.flatMap((t) => [...t.words, ...t.solutions.flatMap((x) => x.split(' '))].filter((w) => regional.has(w)).map((w) => `${t.id}: ${w}`));
+  assert.deepEqual(hits, []);
+  // the pairs the plan names, by hand: none on either side
+  const all = new Set(themes.flatMap((t) => [...t.words, ...t.solutions.flatMap((x) => x.split(' '))]));
+  for (const w of ['chips', 'crisps', 'football', 'soccer', 'biscuit', 'cookie', 'pavement', 'sidewalk', 'torch', 'flashlight', 'petrol', 'gasoline', 'jumper', 'sweater', 'pants', 'trousers', 'vest', 'zip', 'zipper', 'tights', 'lift', 'elevator', 'flat', 'apartment', 'holiday', 'vacation', 'autumn', 'jug', 'nappy', 'diaper', 'mom', 'mum']) assert.ok(!all.has(w), w);
+  assert.ok(!themes.some((t) => /our$|our |re$| gr[ae]y/.test(t.title)), 'titles');
+});
+
+test('en: the themes only under the flag; progress under its own key', () => {
+  assert.equal(themesLang('en', true), 'en');
+  assert.equal(themesLang('en', false), 'nl');
+  assert.equal(themesLang('nl', true), 'nl');
+  for (const l of ['de', 'fr', 'es']) assert.equal(themesLang(l, false), l);
+  assert.equal(progressKey('nl'), 'woordzoeker');
+  assert.equal(progressKey('en'), 'woordzoeker-en');
+  assert.equal(progressKey('de'), 'woordzoeker-de');
+  const app = read('public/js/klassiek/woordzoeker-app.js');
+  assert.match(app, /themesOf = themesLang\(lang\(\), neutralOn\(ctx\.cfg, ctx\.host\)\)/);
+  assert.match(app, /ctx\.progressGame = progressGame\(\)/);
+  // the level ticks and the archive read the page's own key (shell.js)
+  const shell = read('public/js/klassiek/shell.js');
+  assert.equal((shell.match(/doneEntry\(ctx\.progressGame \?\? ctx\.game,/g) ?? []).length, 2);
+});

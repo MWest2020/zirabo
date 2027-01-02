@@ -12,8 +12,8 @@ import { isGameWord, fold } from '../public/js/klassiek/letters.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SOURCE = join(ROOT, 'data/woordzoeker/nl.txt');
 export const OUT = join(ROOT, 'public/klassiek/woordzoeker/thema-nl.json');
-/** Dutch (also played on the English page), and German, French and Spanish (flag taal-defres, 26 Dec 2026). */
-export const LANGS = ['nl', 'de', 'fr', 'es'];
+/** Dutch (also played on the English page without the flag en-neutraal), German, French and Spanish (flag taal-defres, 26 Dec 2026), and English (flag en-neutraal, 2 Jan 2027). */
+export const LANGS = ['nl', 'de', 'fr', 'es', 'en'];
 export const source = (lang) => join(ROOT, `data/woordzoeker/${lang}.txt`);
 export const out = (lang) => join(ROOT, `public/klassiek/woordzoeker/thema-${lang}.json`);
 const OPENTAAL = join(homedir(), '.cache/honeybomb-words/opentaal-wordlist-b250510.txt');

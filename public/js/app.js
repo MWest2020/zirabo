@@ -3,11 +3,11 @@
 // site's own files; no analytics.
 import { layout, tileCenter, hexCorners, areAdjacent, findPath, tileCount } from './hex.js';
 import { Round, formatClock } from './game.js';
-import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown, practiceIndex } from './daily.js';
+import { puzzleNumber, backlogIndex, msUntilNextPuzzle, formatCountdown, practiceIndex, withNeutral } from './daily.js';
 import { shareText, shareUrl, emojiRow, formatAvg } from './share.js';
 import { t, pickLanguage } from './i18n.js';
 import {
-  DIFFICULTIES, difficultyLabel, pickDifficulty, gameConfig, levelOf, puzzleFileName,
+  DIFFICULTIES, difficultyLabel, pickDifficulty, gameConfig, levelOf, puzzleFileName, neutralFileName,
 } from './difficulty.js';
 import {
   storageAvailable, loadStats, recordPlay, currentStreak, loadPref, savePref, playedEntry,
@@ -176,7 +176,7 @@ function replacing(a) {
 /** True when Vrij spel may play `level` here: the free level, or every level with the full version. */
 const practiceOpen = (level) => state.unlocked || level === FREE_LEVEL;
 
-function nextPracticeIndex(count, todayIndex) {
+function nextPracticeIndex(count, todayIndex, avoid = []) {
   const key = `seen:${state.lang}:${state.level}`;
   const kept = loadPref(key);
   const seen = Array.isArray(kept) ? kept.filter((i) => Number.isInteger(i)) : [];
@@ -184,7 +184,9 @@ function nextPracticeIndex(count, todayIndex) {
     const c = globalThis.crypto;
     return c?.getRandomValues ? c.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 : Math.random();
   };
-  const i = practiceIndex(count, todayIndex, seen, rand);
+  // `avoid` (flag en-neutraal): the earlier English puzzles that hide a US-only or UK-only word; never picked,
+  // never remembered as seen
+  const i = practiceIndex(count, todayIndex, [...seen, ...avoid], rand);
   savePref(key, [...seen, i].slice(-SEEN_MAX));
   return i;
 }
@@ -210,6 +212,12 @@ async function loadPuzzle() {
   let data;
   try {
     data = await loadJson(`/puzzles/${puzzleFileName(state.lang, state.level)}`);
+    // English for the US and the UK (flag en-neutraal): from daily.enNeutralFrom on, the days that hid a US-only
+    // or UK-only word play their replacement; every earlier day stays as it was. Without the file: as before.
+    if (state.lang === 'en' && flagOn(state.cfg, 'en-neutraal', location.hostname)) {
+      const overlay = await loadJson(`/puzzles/${neutralFileName(state.lang, state.level)}`).catch(() => null);
+      data = withNeutral(data, overlay);
+    }
   } catch {
     if (seq === state.loadSeq) {
       state.loading = false;
@@ -222,7 +230,7 @@ async function loadPuzzle() {
   $('playBtn').disabled = false;
   state.n = puzzleNumber(Date.now(), state.cfg.daily);
   const todayIndex = backlogIndex(state.n, data.count);
-  state.puzzle = data.puzzles[state.practice ? nextPracticeIndex(data.count, todayIndex) : todayIndex];
+  state.puzzle = data.puzzles[state.practice ? nextPracticeIndex(data.count, todayIndex, data.avoid ?? []) : todayIndex];
   state.lay = layout(state.puzzle.rings);
   state.round = new Round(state.puzzle, gameConfig(state.cfg, state.level), { openClock: state.openClock });
   state.path = [];

@@ -4,9 +4,9 @@ The same text as https://cortibo.nl/privacy/ (`public/privacy/index.html`). [Ned
 
 ## Privacybeleid van Cortibo
 
-Laatst bijgewerkt: 24 december 2026.
+Laatst bijgewerkt: 2 januari 2027.
 
-Cortibo is een verzameling dagelijkse puzzels (Honeybomb, woordzoeker, sudoku), als app voor Android,
+Cortibo is een verzameling puzzels en spellen (woordspellen zoals Honeybomb, kruiswoord en woordzoeker; logica zoals sudoku en logigrammen; kijk- en geheugenpuzzels; klassiekers zoals mahjong en de legpuzzel; en dammen, schaak en backgammon tegen de computer), als app voor Android,
 iPhone en iPad, en op de site. Cortibo is gemaakt door Mark Westerweel, [Westerweel Works](https://westerweel.work).
 Kort gezegd: **Cortibo verzamelt geen gegevens over jou.**
 
@@ -87,9 +87,9 @@ browsergegevens te wissen. Verandert dit beleid, dan staat de nieuwe versie hier
 
 ## Cortibo privacy policy
 
-Last updated: 24 December 2026.
+Last updated: 2 January 2027.
 
-Cortibo is a set of daily puzzles (Honeybomb, word search, sudoku), as an app for Android,
+Cortibo is a set of puzzles and games (word games such as Honeybomb, the crossword and word search; logic such as sudoku and logic grids; seeing and memory puzzles; classics such as mahjong and the jigsaw; and draughts, chess and backgammon against the computer), as an app for Android,
 iPhone and iPad, and on the site. Cortibo is made by Mark Westerweel, [Westerweel Works](https://westerweel.work). In short:
 **Cortibo collects no data about you.**
 
@@ -128,10 +128,10 @@ devices yourself is only possible in test versions for now.
 
 For this the app or the site sends, once, the code, a random device number and the app's name
 ("zirabo", Cortibo's earlier name) to our server, api.westerweel.work. The app makes the device number itself, at random; it
-says nothing about your device or about you. When you remove devices ("Andere apparaten vergeten" or
-"Dit apparaat vergeten"), the same data goes along with what you want removed. If the full version
+says nothing about your device or about you. When you remove devices ("Forget other devices" or
+"Forget this device"), the same data goes along with what you want removed. If the full version
 was bought through Google Play, you can ask for the code that belongs to that purchase under
-Instellingen in the app: the app then sends Google Play's proof of purchase (a purchase token) to
+Settings in the app: the app then sends Google Play's proof of purchase (a purchase token) to
 our server, which asks Google whether the purchase was paid.
 
 We send no name, no email address and nothing about how you play. Our server uses this data only to

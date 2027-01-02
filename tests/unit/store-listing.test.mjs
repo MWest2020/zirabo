@@ -160,3 +160,21 @@ test('the texts in German, French and Spanish count the games those languages pl
     assert.ok(notes[loc] && notes[loc].length <= 500, `release-notes ${loc}`);
   }
 });
+
+// British English on Google Play (en-GB, 2 Jan 2027; westerweelworks-marketing cortibo/vs-vk.md sections 3 and 5): the
+// same count and sections as en-US, Play's limits, British spelling and words in the texts (the games stay neutral),
+// no brain-training claim, and scripts/play-listing.py sends it.
+test('the en-GB listing: the same games and sections as en-US, British spelling, Play\'s limits, sent by play-listing.py', () => {
+  const GB = sections(read('store/listing-en-gb.md'));
+  const word = NUMBER.en[games().length];
+  assert.match(GB['Short description'], new RegExp(`^${word}\\b`, 'i'), 'short description');
+  assert.match(GB['Full description'].split('\n\n')[0], new RegExp(`\\b${word}\\b`, 'i'), 'first line');
+  shortText(GB['Full description'], (s) => EN[s] ?? s, 'listing-en-gb.md');
+  assert.ok(GB.Title.length <= 30 && GB['Short description'].length <= 80 && GB['Full description'].length <= 4000);
+  const all = `${GB.Title}\n${GB['Short description']}\n${GB['Full description']}`;
+  assert.doesNotMatch(all, /Google|Android|Play Store|App Store|iPhone/);
+  assert.doesNotMatch(all, /\b(colors?|favorite|center|checkers|gray|vacation|one-time|turn it on)\b/i, 'American words');
+  assert.match(all, /\bdraughts\b/);
+  assert.doesNotMatch(all, /brain|\bIQ\b|memory boost|dementia|cognitive/i, 'no brain-training claims (FTC, CMA)');
+  assert.match(read('scripts/play-listing.py'), /"en-GB": "listing-en-gb\.md"/);
+});

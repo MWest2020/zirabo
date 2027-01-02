@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRng } from '../public/js/klassiek/rng.js';
-import { loadBlocklist } from './lib.mjs';
+import { loadBlocklist, loadRegional } from './lib.mjs';
 import { GW_LEVELS, keyOf, isStep } from '../public/js/klassiek/groeiwoord.js';
 import { alphabet, isGameWord } from '../public/js/klassiek/letters.js';
 import { MPL } from './woordraden.mjs';
@@ -52,57 +52,67 @@ export function buildLadders(lang) {
   const dict = [...new Set(words(`data/${lang}/dictionary.txt`))].filter((w) => plain(w) && !block.blocked(w));
   const known = new Set(dict);
   const targets = [...new Set(words(`data/${lang}/targets.txt`))].filter((w) => plain(w) && known.has(w) && !block.avoided(w)).sort();
-  // the next rungs of each word: a common word one letter longer with its letters plus one
-  const byKey = new Map();
-  for (const w of targets) {
-    const k = keyOf(w);
-    if (!byKey.has(k)) byKey.set(k, []);
-    byKey.get(k).push(w);
-  }
-  const next = new Map();
-  for (const w of targets) {
-    const k = keyOf(w);
-    const out = [];
-    for (const ch of alphabet(lang)) {
-      const nk = keyOf(k + ch);
-      for (const v of byKey.get(nk) ?? []) if (isStep(w, v)) out.push(v);
+  /** The ladders per level from these rung words: { result: level -> { found, ladders }, used: rung keys }. */
+  const build = (targets) => {
+    // the next rungs of each word: a common word one letter longer with its letters plus one
+    const byKey = new Map();
+    for (const w of targets) {
+      const k = keyOf(w);
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(w);
     }
-    next.set(w, out);
-  }
-  const result = {};
-  const used = new Set(); // every rung key that needs an `accept` entry
-  for (const [level, [lo, hi]] of Object.entries(GW_LEVELS)) {
-    const rng = makeRng(`groeiwoord-build:${lang}:${level}`);
-    const chains = [];
-    const walk = (chain) => {
-      const w = chain[chain.length - 1];
-      if (w.length === hi) { chains.push(chain.slice()); return; }
-      for (const v of next.get(w)) {
-        // no rung contains an earlier rung as a whole (a stem that only grows is no puzzle)
-        if (chain.some((u) => v.includes(u))) continue;
-        chain.push(v);
-        walk(chain);
-        chain.pop();
+    const next = new Map();
+    for (const w of targets) {
+      const k = keyOf(w);
+      const out = [];
+      for (const ch of alphabet(lang)) {
+        const nk = keyOf(k + ch);
+        for (const v of byKey.get(nk) ?? []) if (isStep(w, v)) out.push(v);
       }
-    };
-    for (const start of targets.filter((w) => w.length === lo)) walk([start]);
-    // variety: in a random order, each start word and each last word at most a few times
-    const starts = new Map();
-    const ends = new Map();
-    const picked = [];
-    const cap = chains.length < 300 ? MAX_PER_END_FEW : MAX_PER_END;
-    for (const c of rng.shuffle(chains)) {
-      const s = c[0];
-      const e = c[c.length - 1];
-      if ((starts.get(s) ?? 0) >= cap || (ends.get(e) ?? 0) >= cap) continue;
-      starts.set(s, (starts.get(s) ?? 0) + 1);
-      ends.set(e, (ends.get(e) ?? 0) + 1);
-      picked.push(c);
-      if (picked.length >= MAX_LADDERS) break;
+      next.set(w, out);
     }
-    result[level] = { found: chains.length, ladders: picked };
-    for (const c of picked) for (const w of c.slice(1)) used.add(keyOf(w));
-  }
+    const result = {};
+    const used = new Set(); // every rung key that needs an `accept` entry
+    for (const [level, [lo, hi]] of Object.entries(GW_LEVELS)) {
+      const rng = makeRng(`groeiwoord-build:${lang}:${level}`);
+      const chains = [];
+      const walk = (chain) => {
+        const w = chain[chain.length - 1];
+        if (w.length === hi) { chains.push(chain.slice()); return; }
+        for (const v of next.get(w)) {
+          // no rung contains an earlier rung as a whole (a stem that only grows is no puzzle)
+          if (chain.some((u) => v.includes(u))) continue;
+          chain.push(v);
+          walk(chain);
+          chain.pop();
+        }
+      };
+      for (const start of targets.filter((w) => w.length === lo)) walk([start]);
+      // variety: in a random order, each start word and each last word at most a few times
+      const starts = new Map();
+      const ends = new Map();
+      const picked = [];
+      const cap = chains.length < 300 ? MAX_PER_END_FEW : MAX_PER_END;
+      for (const c of rng.shuffle(chains)) {
+        const s = c[0];
+        const e = c[c.length - 1];
+        if ((starts.get(s) ?? 0) >= cap || (ends.get(e) ?? 0) >= cap) continue;
+        starts.set(s, (starts.get(s) ?? 0) + 1);
+        ends.set(e, (ends.get(e) ?? 0) + 1);
+        picked.push(c);
+        if (picked.length >= MAX_LADDERS) break;
+      }
+      result[level] = { found: chains.length, ladders: picked };
+      for (const c of picked) for (const w of c.slice(1)) used.add(keyOf(w));
+    }
+    return { result, used };
+  };
+  const { result, used } = build(targets);
+  // English (flag en-neutraal, 2 Jan 2027): ladders without a US-only or UK-only rung (data/en/regional.txt), for
+  // new puzzles and days from daily.enNeutralFrom; their rungs' other words count too
+  const regional = loadRegional(lang);
+  const neutral = regional.size ? build(targets.filter((w) => !regional.has(w))) : null;
+  if (neutral) for (const k of neutral.used) used.add(k);
   // what else counts on a rung: every other real word with exactly its letters
   const dictByKey = new Map();
   for (const w of dict) {
@@ -122,9 +132,10 @@ export function buildLadders(lang) {
   for (const w of optional(`data/${lang}/groeiwoord-deny.txt`)) recognised.delete(w);
   const obscure = Object.values(accept).flat().filter((w) => !recognised.has(w)).sort();
   return {
-    _comment: `Generated by generator/groeiwoord.mjs from data/${lang}/targets.txt (the rungs) and dictionary.txt (what else counts), offensive words out (generator/blocklist/${lang}.txt).${MPL[lang] ?? ''}`,
+    _comment: `Generated by generator/groeiwoord.mjs from data/${lang}/targets.txt (the rungs) and dictionary.txt (what else counts), offensive words out (generator/blocklist/${lang}.txt)${regional.size ? `; levelsNeutral without data/${lang}/regional.txt` : ''}.${MPL[lang] ?? ''}`,
     language: lang,
     levels: Object.fromEntries(Object.entries(result).map(([lvl, r]) => [lvl, r.ladders])),
+    ...(neutral ? { levelsNeutral: Object.fromEntries(Object.entries(neutral.result).map(([lvl, r]) => [lvl, r.ladders])) } : {}),
     found: Object.fromEntries(Object.entries(result).map(([lvl, r]) => [lvl, r.found])),
     accept,
     obscure,

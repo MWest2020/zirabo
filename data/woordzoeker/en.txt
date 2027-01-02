@@ -1,0 +1,994 @@
+# Woordzoeker: English word lists by theme. Our own lists (Westerweel Works), written for Cortibo (2 Jan 2027,
+# the US and UK markets). Every word is spelled and used the same way in the US and in the UK: no -our/-or or
+# -re/-er pairs, no -ise/-ize, no grey/gray, and none of the words the two countries use for different things
+# (chips/crisps, football/soccer, biscuit/cookie, pavement/sidewalk, torch/flashlight, petrol/gasoline, jumper,
+# pants, vest, zip, tights, lift, flat, holiday, autumn/fall ...). Every word of 4 to 10 letters is checked against
+# the English list (data/en/dictionary.txt) by tests/unit/woordzoeker-talen.test.mjs; none is in data/en/regional.txt.
+# Format: "## <id> | <title>" starts a theme (the ids are those of the Dutch themes), then one word per line
+# (lowercase, a-z). Lines "= <words>" are the theme's solutions (the classic ending, where the letters no word uses
+# spell a word or a short phrase): lowercase words with single spaces, 5-22 letters; the grid takes one with as
+# many letters as it has cells left. Build the site file with: node generator/woordzoeker.mjs
+
+## keuken | In the kitchen
+pan
+pot
+oven
+stove
+kettle
+toaster
+blender
+mixer
+knife
+fork
+spoon
+ladle
+whisk
+grater
+sieve
+bowl
+plate
+cup
+mug
+lid
+tray
+apron
+sink
+towel
+flour
+sugar
+salt
+butter
+bread
+dough
+cheese
+soup
+sauce
+recipe
+bake
+boil
+roast
+stir
+chop
+slice
+= cooking
+= baking
+= dinner
+= supper
+= hot soup
+= fresh bread
+= home cooking
+= time to eat
+= smells good
+= lunch is ready
+= stir the pot
+= a warm meal
+= made with care
+= the table is set
+= dinner for two
+= baking a cake
+= a long lunch
+= good food
+
+## tuin | In the garden
+spade
+shovel
+rake
+hoe
+hose
+seed
+soil
+weed
+rose
+tulip
+daisy
+lily
+shed
+fence
+gate
+lawn
+grass
+hedge
+pond
+bench
+worm
+snail
+bee
+compost
+mower
+bulb
+sprout
+vine
+ivy
+moss
+path
+herb
+mint
+basil
+sage
+thyme
+bloom
+petal
+stem
+root
+= gardening
+= planting
+= sunshine
+= summer day
+= fresh air
+= in full bloom
+= roses in bloom
+= mow the lawn
+= water the plants
+= pull the weeds
+= bees at work
+= a quiet corner
+= sow the seeds
+= grow your own
+= birds singing
+= tea on the lawn
+
+## weer | The weather
+rain
+snow
+sleet
+hail
+fog
+mist
+cloud
+storm
+thunder
+lightning
+wind
+breeze
+gale
+frost
+ice
+sun
+sunny
+rainbow
+drizzle
+shower
+heat
+humid
+dew
+flood
+drought
+gust
+tornado
+blizzard
+forecast
+climate
+season
+sky
+haze
+chill
+thaw
+overcast
+cold
+warm
+dry
+wet
+= sunny
+= windy
+= cloudy
+= stormy
+= blue sky
+= clear sky
+= heavy rain
+= light rain
+= fresh snow
+= a cold front
+= warm and dry
+= rain then sun
+= winds from the west
+= a sunny day
+= thick fog
+= a mild breeze
+
+## muziek | Music
+piano
+guitar
+violin
+cello
+drum
+flute
+harp
+organ
+trumpet
+tuba
+banjo
+choir
+song
+tune
+melody
+rhythm
+chord
+note
+beat
+tempo
+band
+concert
+singer
+voice
+opera
+jazz
+blues
+lyrics
+scale
+octave
+bass
+pianist
+conductor
+orchestra
+album
+record
+radio
+solo
+duet
+hymn
+= music
+= singing
+= a love song
+= play it again
+= sing along
+= a sweet tune
+= the band plays
+= piano lessons
+= a quiet song
+= music all night
+= dance and sing
+= strike up the band
+= the last note
+= a happy tune
+= music and dance
+
+## sport | On the field
+tennis
+golf
+rugby
+hockey
+cricket
+baseball
+boxing
+rowing
+sailing
+skiing
+cycling
+running
+swimming
+diving
+archery
+judo
+karate
+fencing
+racket
+ball
+net
+goal
+team
+coach
+referee
+whistle
+medal
+trophy
+race
+sprint
+marathon
+relay
+score
+player
+captain
+helmet
+stadium
+gym
+yoga
+polo
+squash
+javelin
+= winning
+= training
+= game on
+= first place
+= the final
+= ready set go
+= a close race
+= team spirit
+= keep going
+= fair play
+= gold medal
+= the home team
+= a great game
+= play to win
+= a new record
+= well played
+
+## gereedschap | Tools
+hammer
+nail
+screw
+drill
+saw
+chisel
+pliers
+ladder
+glue
+tape
+rope
+bolt
+nut
+file
+level
+ruler
+pencil
+brush
+paint
+roller
+sander
+clamp
+bucket
+toolbox
+workbench
+hinge
+hook
+pin
+tack
+staple
+needle
+knife
+blade
+crowbar
+mallet
+trowel
+sandpaper
+anvil
+tongs
+scissors
+hacksaw
+gloves
+goggles
+= tinkering
+= repairs
+= handy work
+= fix it up
+= a new shelf
+= measure twice
+= hammer and nails
+= hard at work
+= a steady hand
+= built to last
+= do it yourself
+= sawdust everywhere
+= a job well done
+= tools of the trade
+= glue and tape
+
+## kleding | Clothes
+shirt
+skirt
+dress
+coat
+jacket
+hat
+cap
+scarf
+glove
+mitten
+sock
+shoe
+boot
+sandal
+belt
+tie
+suit
+blouse
+jeans
+shorts
+hood
+collar
+sleeve
+button
+pocket
+robe
+gown
+apron
+hoodie
+leggings
+uniform
+costume
+bikini
+swimsuit
+slipper
+raincoat
+cardigan
+poncho
+beret
+kilt
+shawl
+cloak
+linen
+cotton
+wool
+silk
+denim
+lace
+velvet
+= fashion
+= dressed up
+= a warm coat
+= new shoes
+= hat and scarf
+= a summer dress
+= a thick coat
+= best clothes
+= a perfect fit
+= socks and shoes
+= a knitted hat
+= looking sharp
+= cotton and silk
+= what to wear
+= a good coat
+
+## vogels | Birds
+robin
+sparrow
+crow
+raven
+owl
+eagle
+hawk
+falcon
+swan
+duck
+goose
+heron
+stork
+gull
+pigeon
+dove
+parrot
+finch
+wren
+thrush
+lark
+swallow
+swift
+magpie
+pelican
+penguin
+ostrich
+flamingo
+egret
+turkey
+hen
+rooster
+chicken
+quail
+puffin
+osprey
+kingfisher
+woodpecker
+cuckoo
+starling
+blackbird
+vulture
+canary
+crane
+emu
+toucan
+jay
+= birdsong
+= nesting
+= in flight
+= a full nest
+= spread your wings
+= the early bird
+= up in the air
+= feathers
+= flying south
+= birds of a feather
+= a dawn chorus
+= a wise old owl
+= singing at dawn
+= a swan on the lake
+= wings and beaks
+
+## bomen | Trees and plants
+oak
+ash
+elm
+pine
+fir
+birch
+willow
+maple
+beech
+cedar
+yew
+holly
+palm
+poplar
+spruce
+larch
+alder
+hazel
+cherry
+apple
+plum
+olive
+fern
+bamboo
+cactus
+orchid
+lavender
+heather
+clover
+thistle
+nettle
+reed
+shrub
+bush
+bark
+twig
+acorn
+cone
+sap
+trunk
+= green leaves
+= a tall tree
+= an old oak
+= in the shade
+= from a seed
+= deep roots
+= new growth
+= fresh buds
+= a green world
+= branches sway
+= a shady tree
+= pine needles
+= spring blossom
+= roots and shoots
+= strong and tall
+
+## beroepen | Jobs
+doctor
+nurse
+teacher
+farmer
+baker
+butcher
+chef
+cook
+pilot
+driver
+lawyer
+judge
+artist
+writer
+author
+actor
+singer
+dancer
+painter
+plumber
+builder
+carpenter
+tailor
+barber
+dentist
+vet
+officer
+soldier
+sailor
+engineer
+architect
+scientist
+banker
+clerk
+cashier
+waiter
+manager
+editor
+reporter
+librarian
+gardener
+miner
+surgeon
+mechanic
+designer
+potter
+tutor
+= hard work
+= at work
+= a day job
+= nine to five
+= a new job
+= the night shift
+= skilled hands
+= work and play
+= on the job
+= a busy day
+= back to work
+= time off
+= a helping hand
+= good at it
+= learning a trade
+
+## reizen | Travel
+passport
+ticket
+suitcase
+bag
+map
+train
+plane
+boat
+ship
+ferry
+bus
+taxi
+hotel
+hostel
+motel
+camp
+tent
+tour
+tourist
+guide
+luggage
+journey
+trip
+flight
+airport
+station
+platform
+visa
+border
+route
+compass
+camera
+souvenir
+postcard
+cruise
+cabin
+seat
+delay
+arrival
+backpack
+hiking
+road
+bridge
+island
+port
+coin
+= far away
+= a long trip
+= by train
+= safe travels
+= on the road
+= pack your bags
+= a window seat
+= see the world
+= a road trip
+= across the sea
+= a new city
+= wish you were here
+= the way home
+= a good map
+= off we go
+
+## zee | Sea and beach
+sea
+wave
+tide
+sand
+shell
+crab
+fish
+shark
+whale
+dolphin
+seal
+boat
+sail
+anchor
+buoy
+coral
+reef
+pier
+dune
+cliff
+rock
+lighthouse
+surf
+swim
+kite
+umbrella
+pebble
+oyster
+lobster
+octopus
+squid
+jellyfish
+starfish
+seaweed
+salt
+shore
+coast
+bay
+lagoon
+current
+sunset
+towel
+bucket
+= seaside
+= salt air
+= sand castle
+= a day at the beach
+= high tide
+= low tide
+= by the sea
+= waves crash
+= a sandy beach
+= sea breeze
+= shells and stones
+= sun and sea
+= swim in the sea
+= a boat trip
+= the open sea
+
+## huis | At home
+door
+window
+roof
+wall
+floor
+ceiling
+stairs
+kitchen
+bedroom
+bathroom
+attic
+cellar
+basement
+garage
+hall
+sofa
+couch
+chair
+table
+bed
+lamp
+rug
+carpet
+curtain
+shelf
+mirror
+clock
+pillow
+blanket
+sheet
+towel
+sink
+shower
+bath
+oven
+fridge
+kettle
+drawer
+cupboard
+chimney
+fireplace
+porch
+doorbell
+key
+lock
+radiator
+heater
+fan
+vase
+candle
+= home sweet home
+= at home
+= snug and warm
+= a warm home
+= come on in
+= make yourself at home
+= a quiet room
+= the front door
+= a cup of tea
+= a soft bed
+= open the window
+= by the fire
+= a full house
+= home at last
+= safe and sound
+
+## kantoor | At the office
+desk
+chair
+computer
+laptop
+screen
+keyboard
+mouse
+printer
+paper
+pen
+pencil
+stapler
+folder
+file
+binder
+envelope
+stamp
+letter
+email
+phone
+meeting
+agenda
+report
+memo
+calendar
+boss
+manager
+team
+colleague
+client
+deadline
+budget
+invoice
+contract
+coffee
+lunch
+badge
+notebook
+whiteboard
+marker
+scissors
+tape
+clip
+calculator
+schedule
+project
+salary
+shift
+= teamwork
+= office work
+= a busy week
+= coffee break
+= out of office
+= the big meeting
+= on schedule
+= a new project
+= sign here
+= reply all
+= working late
+= a short break
+= lunch at noon
+= see you tomorrow
+= a good plan
+
+## groente | Fruit and vegetables
+apple
+pear
+plum
+cherry
+grape
+banana
+orange
+lemon
+lime
+peach
+mango
+melon
+kiwi
+berry
+strawberry
+raspberry
+carrot
+potato
+onion
+garlic
+leek
+pea
+bean
+pepper
+tomato
+cabbage
+lettuce
+spinach
+celery
+radish
+turnip
+broccoli
+cucumber
+pumpkin
+squash
+avocado
+olive
+fig
+date
+coconut
+pineapple
+apricot
+kale
+mushroom
+parsnip
+asparagus
+= fresh fruit
+= a green salad
+= eat more fruit
+= ripe and sweet
+= fresh from the farm
+= a full basket
+= fruit salad
+= at the market
+= vegetable soup
+= a juicy pear
+= crisp and fresh
+= picked today
+= sweet cherries
+= apple pie
+= eat your greens
+
+## bos | In the forest
+tree
+wood
+leaf
+moss
+fern
+mushroom
+deer
+fox
+wolf
+bear
+owl
+badger
+squirrel
+rabbit
+hare
+hedgehog
+boar
+beaver
+path
+trail
+stream
+river
+log
+stump
+acorn
+cone
+pine
+oak
+bark
+nest
+cabin
+camp
+hike
+berry
+branch
+twig
+shade
+clearing
+lodge
+ranger
+woodpecker
+snake
+beetle
+ant
+spider
+= deep woods
+= a forest walk
+= into the woods
+= a quiet path
+= tall pines
+= a hidden path
+= wild and free
+= fresh air
+= the old forest
+= a long hike
+= deer at dawn
+= leaves fall
+= a shady trail
+= the woods at night
+= nature walk

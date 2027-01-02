@@ -10,6 +10,7 @@ adverts
 aeries
 after
 afters
+against
 agent
 aides
 ailed
@@ -45,6 +46,7 @@ armed
 armrest
 arose
 arrest
+artists
 ascot
 ashamed
 ashes
@@ -168,6 +170,7 @@ danger
 dangers
 dares
 darting
+dasher
 dater
 dates
 dating
@@ -204,11 +207,17 @@ depots
 derives
 derma
 desalt
+desert
+deserts
 desire
 despair
 despot
+dessert
+desserts
+destress
 detail
 details
+deters
 deviser
 dialect
 dialects
@@ -266,6 +275,7 @@ ethos
 euros
 events
 external
+fares
 farther
 faster
 fastest
@@ -273,6 +283,7 @@ fasting
 father
 fathers
 feared
+fears
 feathers
 federal
 feeding
@@ -308,6 +319,7 @@ garden
 gardens
 giant
 giants
+gifts
 glanced
 grade
 graders
@@ -328,6 +340,7 @@ gusset
 hades
 hamster
 hardest
+hared
 hares
 harps
 harvest
@@ -341,6 +354,7 @@ hatreds
 hatter
 hatters
 heads
+heard
 hears
 heart
 hearts
@@ -350,6 +364,7 @@ heats
 hectare
 hectares
 heros
+holes
 holiest
 horse
 horses
@@ -415,6 +430,7 @@ lights
 lines
 lingos
 lions
+listed
 listen
 listens
 loess
@@ -488,8 +504,11 @@ padres
 palace
 paler
 palest
+panels
+papers
 paradise
 parcel
+parceled
 pares
 parole
 paroled
@@ -530,6 +549,7 @@ piton
 place
 placer
 places
+planes
 planet
 planets
 plans
@@ -649,6 +669,7 @@ rented
 repairs
 repeat
 replace
+replaced
 resat
 rescue
 rescued
@@ -668,6 +689,7 @@ resow
 resown
 respect
 respond
+rested
 resting
 result
 reteach
@@ -695,6 +717,7 @@ rules
 ruses
 rustle
 sacred
+safer
 sailed
 saint
 saline
@@ -702,6 +725,7 @@ sallow
 salted
 salting
 saner
+sapper
 sated
 sates
 satin
@@ -757,6 +781,7 @@ shamed
 shaper
 shapes
 share
+shared
 shares
 sharp
 shatter
@@ -782,6 +807,7 @@ signers
 signore
 signori
 silent
+silted
 since
 sincere
 sinecure
@@ -794,6 +820,7 @@ siren
 siring
 sister
 sisters
+sitars
 sites
 situs
 skating
@@ -852,6 +879,7 @@ spread
 spreading
 sprite
 stain
+stairs
 staking
 stale
 stalking
@@ -860,6 +888,7 @@ stare
 stared
 starer
 staring
+stars
 started
 starting
 startled
@@ -894,8 +923,10 @@ store
 stories
 strafe
 strain
+straits
 straw
 stream
+stressed
 strikes
 string
 strip
@@ -974,6 +1005,7 @@ throes
 thunder
 tiers
 tigers
+tildes
 tings
 tinsel
 tired
@@ -1005,6 +1037,8 @@ tricked
 tried
 tries
 trips
+tsarist
+tsars
 turned
 turtles
 twiner
