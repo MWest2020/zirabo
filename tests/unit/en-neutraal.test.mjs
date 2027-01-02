@@ -1,8 +1,8 @@
 // English for the US and the UK (flag en-neutraal, 2 Jan 2027; westerweelworks-marketing cortibo/vs-vk.md sections 3
 // and 7): the words of data/en/regional.txt (a US or UK spelling, both forms, or a word one country does not use)
 // are never a new hidden word, answer or rung, while both spellings still count as a guess; Kruiswoord's clues read
-// the same in both countries; days before daily.enNeutralFrom never change; production stays as it was until
-// Mark's "live" (the flag is 'preview').
+// the same in both countries; days before daily.enNeutralFrom never change; the flag is 'on' since Mark's mail
+// of 2 Jan 2027 ("Engels live dus").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,8 +18,8 @@ const json = (p) => JSON.parse(read(p));
 const cfg = loadConfig();
 const regional = loadRegional('en');
 
-test("the flag en-neutraal is 'preview' (previews and localhost only) until Mark says live; the cutoff is a date", () => {
-  assert.equal(cfg.platform.flags[NEUTRAL_FLAG], 'preview');
+test("the flag en-neutraal is 'on' since 2 Jan 2027 (Mark, mail 2 Jan: 'Engels live dus'); the cutoff is a date", () => {
+  assert.equal(cfg.platform.flags[NEUTRAL_FLAG], 'on');
   assert.match(cfg.daily.enNeutralFrom, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(cfg.daily.enNeutralFrom > '2027-01-02', 'a day after the flag was made: no day played before changes');
   assert.equal(loadRegional('nl').size, 0);
@@ -32,7 +32,8 @@ test('useNeutral: English only, the flag on, a new puzzle or a day from the cuto
   assert.equal(at({ kind: 'daily', date: from }), true);
   assert.equal(at({ kind: 'archive', date: '2027-01-01' }), false, 'a day before the cutoff keeps its puzzle');
   assert.equal(at({ kind: 'extra', seed: 'abcd1234' }, 'localhost', 'nl'), false);
-  assert.equal(at({ kind: 'extra', seed: 'abcd1234' }, 'cortibo.nl'), false, 'production: as before');
+  assert.equal(at({ kind: 'extra', seed: 'abcd1234' }, 'cortibo.nl'), true, 'production, since 2 Jan 2027');
+  assert.equal(at({ kind: 'archive', date: '2027-01-01' }, 'cortibo.nl'), false, 'production: a day before the cutoff keeps its puzzle');
   assert.equal(at({ kind: 'extra', seed: 'abcd1234' }, 'en-us-uk-neutral.honeybomb.pages.dev'), true, 'the preview');
 });
 

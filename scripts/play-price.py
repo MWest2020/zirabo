@@ -69,7 +69,10 @@ def main():
         rs[c]["price"] = as_money(cur, amount)
     params = {"updateMask": "purchaseOptions", "regionsVersion.version": product["regionsVersion"]["version"],
               "latencyTolerance": "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE"}
-    play.ok(s.patch(url, params=params, json=product, timeout=120))
+    # the patch method's path is spelled onetimeproducts (the get, list and delete paths: oneTimeProducts);
+    # the camel-case path answers 404 on PATCH (Google's discovery document, read 2 Jan 2027)
+    patch_url = f"{play.API}/onetimeproducts/{PRODUCT}"
+    play.ok(s.patch(patch_url, params=params, json=product, timeout=120))
     print("set; Play now says:")
     show(play.ok(s.get(url, timeout=60)))
 
