@@ -136,7 +136,8 @@ test('groeiwoord: an obscure word does not count behind flag groeiwoord-woorden,
 });
 
 test('groeiwoord: the English ladder from the language switch', async ({ page }) => {
-  const p = makePuzzle(LIST.en, 'e2egw002', '4-7');
+  // a new English puzzle takes the ladders without a US-only or UK-only rung (flag en-neutraal, on here)
+  const p = makePuzzle({ ...LIST.en, levels: LIST.en.levelsNeutral }, 'e2egw002', '4-7');
   await open(page, '/klassiek/groeiwoord/?niveau=4-7&nr=e2egw002');
   await page.locator('#langs button[data-lang="en"]').click();
   await expect(page.locator('#langs button[data-lang="en"]')).toHaveAttribute('aria-pressed', 'true');
