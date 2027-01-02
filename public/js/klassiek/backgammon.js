@@ -359,7 +359,7 @@ export function validPosition(pos) {
 export const throwDie = (rng) => 1 + rng.int(6);
 
 /** The bar and borne off in a play's text, per language (playText). */
-export const PLAY_WORDS = Object.freeze({ nl: ['bar', 'af'], en: ['bar', 'off'], de: ['Bar', 'ab'], fr: ['barre', 'sortie'], es: ['barra', 'fuera'] });
+export const PLAY_WORDS = Object.freeze({ nl: ['bar', 'af'], en: ['bar', 'off'], de: ['Bar', 'ab'], fr: ['barre', 'sortie'], es: ['barra', 'fuera'], uk: ['бар', 'вихід'] });
 
 /**
  * A play as text, in the side's own numbering: "13/8 6/5*", a checker moving on with the next die "13/8/5",

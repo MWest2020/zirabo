@@ -16,9 +16,10 @@ import { msgKeys } from './msg-keys.mjs';
 import * as DE from '../../public/js/klassiek/lang-de.js';
 import * as FR from '../../public/js/klassiek/lang-fr.js';
 import * as ES from '../../public/js/klassiek/lang-es.js';
+import * as UK from '../../public/js/klassiek/lang-uk.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-const PACKS = { de: DE, fr: FR, es: ES };
+const PACKS = { de: DE, fr: FR, es: ES, uk: UK };
 
 test('chooseLang: flag off is Dutch; else the choice, then Honeybomb\'s, then the browser', () => {
   assert.equal(chooseLang({ on: false, chosen: 'en', honeybomb: 'en', languages: ['en-GB'] }), 'nl');
@@ -98,8 +99,9 @@ const DATA_WORDS = [
   'Je kunt oude apparaten zelf weghalen.',
 ];
 
-// the names filled in; a translation may add a plural form ({n|one|other}) for a number the Dutch only fills in
-const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)(?:\|[^|{}]*\|[^|{}]*)?\}/g)].map((m) => m[1]))].sort();
+// the names filled in; a translation may add a plural form ({n|one|other}, Ukrainian {n|one|few|many}) for a
+// number the Dutch only fills in
+const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)(?:\|[^|{}]*\|[^|{}]*(?:\|[^|{}]*)?)?\}/g)].map((m) => m[1]))].sort();
 
 for (const [l, pack] of Object.entries(PACKS)) {
   test(`${l}: every key of EN and every data word, with the same placeholders; nothing empty`, () => {
@@ -208,10 +210,11 @@ test('the flags: taal-en on, taal-defres on since Mark\'s word; every page start
   assert.equal(cfg.platform.flags['taal-defres'], 'on');
   assert.match(cfg.platform.flags._comment, /'on' since 26 Dec 2026 after a strict read-through \(Mark, mails 26 Dec/);
   assert.match(cfg.platform.flags._comment, /taal-defres \(Mark, 25 Dec 2026/);
-  const start = /await startLang\(flagOn\(cfg, 'taal-en', host\), \{ more: flagOn\(cfg, 'taal-defres', host\) \}\)/;
+  const start = /await startLang\(flagOn\(cfg, 'taal-en', host\), \{ more: flagOn\(cfg, 'taal-defres', host\), uk: flagOn\(cfg, 'taal-uk', host\) \}\)/;
   assert.match(read('public/js/klassiek/shell.js'), start);
   assert.match(read('public/js/klassiek/hub.js'), start);
-  assert.match(read('public/js/klassiek/settings.js'), /const more = langOn && flagOn\(cfg, 'taal-defres', host\);\n\s+await startLang\(langOn, \{ more \}\);/);
+  assert.match(read('public/js/klassiek/groei-app.js'), start);
+  assert.match(read('public/js/klassiek/settings.js'), /const more = langOn && flagOn\(cfg, 'taal-defres', host\);\n\s+const uk = langOn && flagOn\(cfg, 'taal-uk', host\);\n\s+await startLang\(langOn, \{ more, uk \}\);/);
   // a page in another language waits unpainted, never forever
   assert.match(read('public/js/theme.js'), /read\('honeybomb:v1:klassiek:taal-en'\) !== 1\) return;/);
   assert.match(read('public/js/theme.js'), /read\('honeybomb:v1:klassiek:taal-defres'\) === 1 \?/);
@@ -220,7 +223,7 @@ test('the flags: taal-en on, taal-defres on since Mark\'s word; every page start
   assert.match(read('public/sw.js'), /'\/js\/klassiek\/lang\.js'/);
   // German, French and Spanish are not precached (a Dutch or English visitor never needs them): the worker
   // keeps the one a page loaded, like every script it has seen
-  for (const f of ['lang-de', 'lang-fr', 'lang-es']) assert.doesNotMatch(read('public/sw.js'), new RegExp(`'/js/klassiek/${f}\\.js'`));
+  for (const f of ['lang-de', 'lang-fr', 'lang-es', 'lang-uk']) assert.doesNotMatch(read('public/sw.js'), new RegExp(`'/js/klassiek/${f}\\.js'`));
 });
 
 test('every file that calls msg, tx, word or lang imports it from lang.js (Verdubbel once called msg without)', () => {

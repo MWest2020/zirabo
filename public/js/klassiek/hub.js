@@ -22,7 +22,7 @@ async function boot() {
     return; // the tiles are plain links: they still work
   }
   const host = location.hostname;
-  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host) });
+  await startLang(flagOn(cfg, 'taal-en', host), { more: flagOn(cfg, 'taal-defres', host), uk: flagOn(cfg, 'taal-uk', host) });
   if (!klassiekOpen(cfg, host)) {
     location.replace('/honeybomb/');
     return;

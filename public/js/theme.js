@@ -48,7 +48,7 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) apply(kept()); });
 }());
 
-// The platform's language (flags 'taal-en' and 'taal-defres', js/klassiek/lang.js): a Cortibo page that will show in
+// The platform's language (flags 'taal-en', 'taal-defres' and 'taal-uk', js/klassiek/lang.js): a Cortibo page that will show in
 // another language than Dutch waits, unpainted, until lang.js has swapped its Dutch words, so it never flashes Dutch.
 // The same choice as lang.js chooseLang; lang.js lets the page show (at most 1.5 s later in any case).
 (function () {
@@ -59,6 +59,8 @@
   if (read('honeybomb:v1:klassiek:taal-en') !== 1) return;
   // German, French and Spanish only where the flag taal-defres was on at the last visit too
   var known = read('honeybomb:v1:klassiek:taal-defres') === 1 ? ['nl', 'en', 'de', 'fr', 'es'] : ['nl', 'en'];
+  // Ukrainian only where the flag taal-uk was on at the last visit too
+  if (read('honeybomb:v1:klassiek:taal-uk') === 1) known.push('uk');
   var chosen = read('honeybomb:v1:klassiek:pref:taal');
   var hb = read('honeybomb:v1:lang');
   var want = known.indexOf(chosen) >= 0 ? chosen : (hb === 'nl' || hb === 'en') ? hb : null;

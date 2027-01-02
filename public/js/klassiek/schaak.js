@@ -506,7 +506,8 @@ export function moveFromText(pos, text) {
 const SAN_LETTER = ' PNBRQK';
 /**
  * The letters of the pieces in the move list: English (K Q R B N), Dutch (K D T L P), German
- * (K D T L S), French (R D T F C) and Spanish (R D T A C).
+ * (K D T L S), French (R D T F C), Spanish (R D T A C) and Ukrainian (Кр Ф Т С К: король, ферзь, тура,
+ * слон, кінь; the files stay Latin, as in Ukrainian chess books).
  */
 export const PIECE_LETTERS = Object.freeze({
   en: Object.freeze({ K: 'K', Q: 'Q', R: 'R', B: 'B', N: 'N' }),
@@ -514,11 +515,12 @@ export const PIECE_LETTERS = Object.freeze({
   de: Object.freeze({ K: 'K', Q: 'D', R: 'T', B: 'L', N: 'S' }),
   fr: Object.freeze({ K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' }),
   es: Object.freeze({ K: 'R', Q: 'D', R: 'T', B: 'A', N: 'C' }),
+  uk: Object.freeze({ K: 'Кр', Q: 'Ф', R: 'Т', B: 'С', N: 'К' }),
 });
 
 /**
  * A move in standard algebraic notation ('e4', 'Nf3', 'exd5', 'O-O', 'e8=Q+', 'Qh7#'), from the
- * position before it. `lang` 'nl' gives the Dutch piece letters (Pf3, Dh7#, e8=D), 'de', 'fr' and 'es'
+ * position before it. `lang` 'nl' gives the Dutch piece letters (Pf3, Dh7#, e8=D), 'de', 'fr', 'es' and 'uk'
  * theirs (PIECE_LETTERS).
  */
 export function san(pos, m, lang = 'en') {

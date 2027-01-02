@@ -10,7 +10,7 @@ import {
   wordingLine, forgetText, kissOn, markKiss, codePageLink, OTHER_APPS, ONE_CODE, ONE_CODE_SETTINGS, OTHER_APPS_TIP,
 } from './shell.js';
 import { countLine } from './devices.js';
-import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, NAMES, gameInLang } from './lang.js';
+import { msg, startLang, tx, lang, keptLang, saveLang, LANGS, MORE, UKR, NAMES, gameInLang } from './lang.js';
 import { progressOn, setProgress } from './kijken.js';
 import { GROEI_FLAG, readHistory } from './groei.js';
 
@@ -27,8 +27,9 @@ async function boot() {
   const host = location.hostname;
   const langOn = flagOn(cfg, 'taal-en', host);
   const more = langOn && flagOn(cfg, 'taal-defres', host);
-  await startLang(langOn, { more });
-  if (langOn) bindLang(more);
+  const uk = langOn && flagOn(cfg, 'taal-uk', host);
+  await startLang(langOn, { more, uk });
+  if (langOn) bindLang(more, uk);
   if (!klassiekOpen(cfg, host)) {
     location.replace('/honeybomb/');
     return;
@@ -126,9 +127,9 @@ function bindSettings() {
 
 // ---------- Instellingen › Taal (flag taal-en, lang.js): Automatisch, Nederlands, English ----------
 // With the flag taal-defres also Deutsch, Français and Español, each in its own language (made here,
-// so the switch is as before where the flag is off); three to a row.
+// so the switch is as before where the flag is off); three to a row. With the flag taal-uk also Українська.
 
-function bindLang(more = false) {
+function bindLang(more = false, uk = false) {
   const card = $('langCard');
   if (!card) return;
   card.hidden = false;
@@ -137,12 +138,16 @@ function bindLang(more = false) {
     for (const l of MORE) box.append(h('button', { type: 'button', 'data-choice': l, 'aria-pressed': 'false', lang: l, 'data-no-swap': true }, NAMES[l]));
     box.dataset.more = '';
   }
+  if (uk && box && !box.querySelector('[data-choice="uk"]')) {
+    for (const l of UKR) box.append(h('button', { type: 'button', 'data-choice': l, 'aria-pressed': 'false', lang: l, 'data-no-swap': true }, NAMES[l]));
+    box.dataset.more = '';
+  }
   const buttons = [...card.querySelectorAll('button[data-choice]')];
-  const kept = keptLang(more);
+  const kept = keptLang(more, uk);
   for (const b of buttons) {
     b.setAttribute('aria-pressed', String(b.dataset.choice === kept));
     b.addEventListener('click', () => {
-      if (b.dataset.choice === keptLang(more)) return;
+      if (b.dataset.choice === keptLang(more, uk)) return;
       saveLang(b.dataset.choice);
       location.reload(); // every word of the page in the new language at once
     });
