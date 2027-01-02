@@ -88,7 +88,9 @@ async function boot() {
   $('app').dataset.shape = shape.rows > shape.cols ? 'tall' : shape.rows < shape.cols ? 'wide' : 'square';
   $('meta').textContent = '';
   const title = puzzleTitle(ctx.pick);
-  $('meta').append(...(title ? [`${title} · `] : []), `${msg('Thema')}: `, h('span', { lang: wsLang() }, theme.title));
+  // an English page with its own English themes (flag en-neutraal) says Theme; with the Dutch ones, "Theme (Dutch words)"
+  const themeWord = wsLang() === 'en' ? tx('Thema', 'Theme') : msg('Thema');
+  $('meta').append(...(title ? [`${title} · `] : []), `${themeWord}: `, h('span', { lang: wsLang() }, theme.title));
   bindLevels(ctx, LABELS);
   renderMore(ctx);
 
