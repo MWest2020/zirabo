@@ -347,8 +347,8 @@ device, so it works offline. Every level and the archive (30 days) belong to the
 ## English for the US and the UK (flag `en-neutraal`, 2 Jan 2027)
 
 Cortibo's English is prepared for the US (first) and the UK (analysis: westerweelworks-marketing
-`cortibo/vs-vk.md`, sections 3 and 7). Under the flag `en-neutraal` (`"preview"`: previews and localhost only;
-production stays as before until Mark says "live"):
+`cortibo/vs-vk.md`, sections 3 and 7). Under the flag `en-neutraal`, `"on"` since 2 Jan 2027 (Mark, mail 2 Jan 2027: "Engels live dus"; the apps
+with the next store build):
 
 - **Woordzoeker** on an English page plays its own sixteen English themes (`data/woordzoeker/en.txt`, built by
   `node generator/woordzoeker.mjs` into `thema-en.json`) instead of the Dutch ones. Every word reads the same in
