@@ -39,7 +39,8 @@ test('Instellingen › Taal: Українська, in Ukrainian at once, and bac
 });
 
 test.describe('a Ukrainian browser', () => {
-  test.use({ locale: 'uk-UA' });
+  // no kept choice (the suite's own storage keeps Dutch): the browser decides
+  test.use({ locale: 'uk-UA', storageState: { cookies: [], origins: [] } });
   test('the browser language uk picks Ukrainian; the games of words are hidden, the rest plays', async ({ page }) => {
     await page.goto('/puzzels/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
